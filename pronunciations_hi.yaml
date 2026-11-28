@@ -1,24 +1,15 @@
-# Sutradhar Hindi Pronunciation Overrides for Kokoro-82M (Hindi)
+# Sutradhar Hindi Pronunciation Overrides for ElevenLabs v4 Neural Engine
 # Format:
-#   text_replacements: Exact Devanagari text substitutions for schwa restoration and halant clarity
-#   ipa_replacements: Regex substitutions directly on Hindi phoneme stream
+#   text_replacements: Exact Devanagari substitutions for schwa restoration, halant clarity & sandhi spacing
+#   (All identity no-op mappings removed cleanly in Schema v4 foundation cleanup.)
 
 text_replacements:
+  # Classical Sanskrit Halant & Schwa Restoration
   "स्वयं": "स्वयम्"
-  "लंकापति": "लंका पति"
-  "दशानन": "दशानन"
-  "कैलाश": "कैलाश"
-  "महादेव": "महादेव"
-  "शिव": "शिव"
-  "स्तुति": "स्तुति"
-  "स्तोत्र": "स्तोत्र"
+  "ब्रह्मांड": "ब्रह्माण्ड"
+  "अहंकार": "अहङ्कार"
 
-ipa_replacements:
-  - pattern: "sʋˈʌjən"
-    replacement: "sʋˈʌjəm"
-  - pattern: "ləŋkˈaːptˌɪ"
-    replacement: "lˈʌŋkaː pˈʌtɪ"
-  - pattern: "mˌahaːdˈeʋ"
-    replacement: "mˌahaːdˈeːʋ"
-  - pattern: "ʊkʰˈaːr\\.\\s*pʰẽːkˈũnɡaː"
-    replacement: "ʊkʰˈaːɽ pʰˈẽːkʊ̃ŋɡaː"
+  # Compound Sandhi Pacing (improves vocal cadence and pause timing)
+  "लंकापति": "लंका पति"
+  "कालचक्र": "काल चक्र"
+  "सर्वनाश": "सर्व नाश"
