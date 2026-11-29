@@ -59,6 +59,13 @@ export const CHARACTER_PRESETS = {
     headgear: "asura_horned_kirita", tilak: "asura_flame_mark",
     adornment: "gold_kanthihara", garment: "royal_dhoti", tigerSeatDefault: false,
   },
+  bhagiratha: {
+    skin: "#C98B62", skinDark: "#995737", dhotiA: "#C58D45", dhotiB: "#6E4429",
+    sash: "#326A58", trim: "#EEC878", hair: "#261914", lip: "#74362D", iris: "#36231A",
+    role: "king", upperW: 16, elbowW: 12, wristW: 8, defaultScale: 0.87, beard: true,
+    headgear: "sage_jataknot", tilak: "chandan_bindu",
+    adornment: "rudraksha_mala", garment: "sage_dhoti", tigerSeatDefault: false,
+  },
   kakudmi: {
     skin: "#E8B186", skinDark: "#C88A62", dhotiA: "#E88B2C", dhotiB: "#B5481A",
     sash: "#A61D33", trim: "#FFD365", hair: "#1E1218", lip: "#8F423B", iris: "#3E2216",

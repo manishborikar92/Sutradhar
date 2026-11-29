@@ -122,6 +122,7 @@ AERIAL_CENTERED_PROPS: set[str] = {
 
 CAMERA_MOVE_PARAMS: dict[str, dict[str, float]] = {
     "static": {"base_zoom": 1.032, "amp_zoom": 0.008, "drift_zoom": 0.018, "pan_amp_x": 14.0},
+    "push_in": {"base_zoom": 1.055, "amp_zoom": 0.020, "drift_zoom": 0.205, "pan_amp_x": 44.0},
     "slow_push_in": {"base_zoom": 1.055, "amp_zoom": 0.014, "drift_zoom": 0.048, "pan_amp_x": 27.0},
     "slow_pull_out": {"base_zoom": 1.080, "amp_zoom": 0.014, "drift_zoom": -0.042, "pan_amp_x": 27.0},
     "pan_left": {"base_zoom": 1.058, "amp_zoom": 0.014, "drift_zoom": 0.040, "pan_amp_x": 28.0},

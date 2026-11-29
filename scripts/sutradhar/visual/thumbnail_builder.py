@@ -24,6 +24,20 @@ THUMBNAIL_MAX_BYTES = 2_097_152
 SHORTS_2X3_CROP_BOX = (0, 150, 1080, 1770)
 
 THEME_COVER_CONFIGS: dict[str, dict[str, Any]] = {
+    "ganga_descent": {
+        "backdrop": "cosmic_dawn",
+        "horizon_y": 1465,
+        "heading_font": "Inter",
+        "sky": {"top": "#101C2B", "mid": "#244A61", "bot": "#936B60"},
+        "sunburst": False,
+        "kailash": {"x": 430, "base_y": 1465, "scale": 1.16, "gold_rim": 0.66},
+        "floor_color": "#1C2D3A",
+        "floor_trim": "#9C7957",
+        "props": [{"id": "ganga_descent", "x": 580, "y": 562, "scale": 1.08, "stage": 1}],
+        "characters": [
+            {"x": 580, "y": 1465, "scale": 1.39, "role": "shiva", "pose": "neutral", "expr": "determined"}
+        ],
+    },
     "dawn_epic": {
         "backdrop": "cosmic_dawn",
         "horizon_y": 1465,
@@ -270,6 +284,7 @@ def build_thumbnail(
             foot_bottom_px=208,
             h1_size_px=h1_size_px,
             h2_size_px=h2_size_px,
+            heading_font=resolved_cover.get("heading_font", "Cinzel"),
             cover_config_json=json.dumps(resolved_cover, ensure_ascii=False),
         )
         # Honor ThumbnailSpec.font_weight cleanly while capping <= 800

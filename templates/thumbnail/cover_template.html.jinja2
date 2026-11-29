@@ -19,11 +19,11 @@
       margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
     }
     .h1 {
-      font-family: "Cinzel", serif; font-size: {{ h1_size_px | default(98) }}px; font-weight: 800; line-height: 1.02;
+      font-family: "{{ heading_font | default('Cinzel') }}", serif; font-size: {{ h1_size_px | default(98) }}px; font-weight: 800; line-height: 1.02;
       color: #FFFFFF; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.88);
     }
     .h2 {
-      font-family: "Cinzel", serif; font-size: {{ h2_size_px | default(106) }}px; font-weight: 800; color: #FFD750;
+      font-family: "{{ heading_font | default('Cinzel') }}", serif; font-size: {{ h2_size_px | default(106) }}px; font-weight: 800; color: #FFD750;
       line-height: 1.04; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.92); margin-top: 4px;
     }
     .sub-pill {

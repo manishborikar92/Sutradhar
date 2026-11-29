@@ -502,6 +502,12 @@ characters:
     archetype: Halayudha / Elder Yadava Hero
     rig_role: king
     file: assets/characters/balarama.json
+  bhagiratha:
+    name: King Bhagiratha
+    category: royal
+    archetype: Ikshvaku Monarch / Ascetic
+    rig_role: king
+    file: assets/characters/bhagiratha.json
   brahma:
     name: Lord Brahma
     category: deity
@@ -643,6 +649,12 @@ props:
     renderer: drawEternalDiyaPedestal
     default_mount: floor
     file: assets/props/eternal_diya_pedestal.json
+  ganga_descent:
+    name: Ganga Descent and Seven Streams
+    category: mythic_landmark
+    renderer: drawGangaDescent
+    default_mount: sky
+    file: assets/props/ganga_descent.json
   halahala_orb:
     name: Emerald Halahala Poison Orb
     category: vfx_prop

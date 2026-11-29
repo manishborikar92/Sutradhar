@@ -1,0 +1,8 @@
+{
+  "id": "ganga_descent",
+  "name": "Ganga Descent and Seven Streams",
+  "category": "mythic_landmark",
+  "renderer": "drawGangaDescent",
+  "default_mount": "sky",
+  "description": "The falling river, the eddy held in Shiva's hair, seven outgoing streams, and the bend that reaches Sagara's sons."
+}

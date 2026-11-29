@@ -345,9 +345,9 @@ class TestSutradharPhase2Runtime(unittest.TestCase):
         self.assertEqual(len(sfx_md5s), len(set(sfx_md5s)), "Duplicate MD5 hashes found in assets/audio/sfx/")
 
         # Parametric JSON registries match manifest v2
-        self.assertEqual(len(manifest["characters"]), 12)
+        self.assertEqual(len(manifest["characters"]), 13)
         self.assertEqual(len(manifest["environments"]), 8)
-        self.assertEqual(len(manifest["props"]), 21)
+        self.assertEqual(len(manifest["props"]), 22)
         for section in ("characters", "environments", "props"):
             for item_id, entry in manifest[section].items():
                 p = REPO_ROOT / entry["file"]
@@ -469,7 +469,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
     const seek7_5_after_scrub = await capturePng(7.5);
     const seek12_6_after_scrub = await capturePng(12.6);
 
-    // Module-level checks: all 17 manifest props, all 12 character JSONs, veena_play, Vasuki/Kurma visibility,
+    // Module-level checks: registered props and characters, veena_play, Vasuki/Kurma visibility,
     // all 8 environment JSONs & 0-bird checks for palace_court, archival, cosmic_explainer, cosmic_ocean_manthan
     const moduleTelemetry = await page.evaluate(async () => {
       const regRes = await fetch(window.location.origin + "/registry_payload.json");
@@ -511,7 +511,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         return [cv, cv.getContext("2d")];
       };
 
-      // 1. All 17 manifest props draw visibly via drawRegisteredProp + default vasuki_serpent is on-screen
+      // 1. Registered props draw visibly via drawRegisteredProp
       const propPixels = {};
       for (const pSpec of registry.props) {
         const [, pCtx] = makeCanvas();
@@ -542,7 +542,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
       charMod.drawMythCharacter(cNeutral, { x: 540, y: 1142, scale: 1.0, role: "revati", pose: "neutral", expr: "serene", t: 7.5 });
       const veenaPoseDiff = countDiffPixels(cVeena, cNeutral);
 
-      // 4. All 12 character JSONs match preset defaultScale/headgear/tilak and render non-empty
+      // 4. Registered characters match preset defaultScale/headgear/tilak and render visibly
       const charResults = {};
       for (const ch of registry.characters) {
         const preset = charMod.CHARACTER_PRESETS[ch.id] || {};
@@ -863,8 +863,8 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
                 )
 
                 mt = telemetry["moduleTelemetry"]
-                # All 21 manifest props render non-empty
-                self.assertEqual(len(mt["propPixels"]), 21)
+                # Registered props render visibly
+                self.assertEqual(len(mt["propPixels"]), 22)
                 for prop_id, px in mt["propPixels"].items():
                     self.assertGreater(px, 500, f"Prop '{prop_id}' rendered insufficient pixels: {px}")
 
@@ -875,8 +875,8 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
                 # Revati veena_play pose draws distinct instrument + strum posture
                 self.assertGreater(mt["veenaPoseDiff"], 2000, f"veena_play pose did not alter character render: {mt['veenaPoseDiff']}")
 
-                # All 12 character JSONs match preset properties & render cleanly
-                self.assertEqual(len(mt["charResults"]), 12)
+                # Registered characters match preset properties and render visibly
+                self.assertEqual(len(mt["charResults"]), 13)
                 for char_id, cres in mt["charResults"].items():
                     self.assertGreater(cres["pixels"], 5000, f"Character '{char_id}' rendered empty")
                     self.assertTrue(cres["scaleMatch"], f"{char_id} defaultScale mismatch")
