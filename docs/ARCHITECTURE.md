@@ -1,7 +1,8 @@
 # Sutradhar — System Architecture & Maintainer Reference
 
 > **Scope:** Developer, maintainer, and historical engineering reference for the **Sutradhar** autonomous YouTube Shorts production system (*Sutradhar Kinetic Storycraft v2*).  
-> **Note:** Production story-directing rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); operator setup and the 6-command daily runbook live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).
+> **Note:** Active production story-directing rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); operator setup and the 6-command daily runbook live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).  
+> **Planned Upgrade:** See [WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md](./WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md) for the verified codebase & audio-provenance audit, BGM replacement policy, and Phase 1–5 simplification roadmap (not yet executed).
 
 ---
 
