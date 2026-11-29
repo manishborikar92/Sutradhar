@@ -45,6 +45,7 @@ from sutradhar.qa.quality_gate import (  # noqa: E402
     _measure_full_res_temporal_motion,
     reject_synthetic_dom_snapshots,
     run_v2_quality_gate,
+    validate_narrator_lip_sync,
 )
 from sutradhar.qa.render_optimizer import (  # noqa: E402
     DEFAULT_MAX_FILE_BYTES,
@@ -143,13 +144,8 @@ def _make_sample_v2_plan_and_audio(
             ScenePlan(
                 scene_index=idx,
                 narration_text=text,
-                visual_mode="character_drama",
-                backdrop_rig=env_id,
                 primary_character=role,
                 speaker_role="narrator",
-                mood_palette=mode,
-                particle_theme="golden_embers",
-                camera_motion="slow_push",
                 emphasis_word=kw,
                 speed=0.9,
                 pause_after_ms=300 if idx < len(scene_specs) else int(trailing_silence_sec * 1000),
@@ -214,7 +210,7 @@ def _make_sample_v2_plan_and_audio(
 
     n_sc = len(plan_scenes)
     plan = EpisodePlanV2(
-        content_format="standalone",
+        playlist={"create_new": False, "playlist_id": 1, "title": "Sanatan Cosmos"},
         story_arc=StoryArc(
             arc_title="Kailash Time Shift",
             premise="Sacred realms experience cosmic time differently across Kailash and Brahmaloka.",
@@ -239,13 +235,7 @@ def _make_sample_v2_plan_and_audio(
             source_references=["Shiva Purana, Rudra Samhita"],
         ),
         target_duration_sec=50,
-        target_duration_range={"min_seconds": 2, "max_seconds": 65},
-        series_id=1,
-        series_title="Sanatan Cosmos",
         pillar="mythology_science",
-        episode_number_in_series=1,
-        total_planned_episodes=5,
-        global_episode_number=1,
         tts_voice="uuyFQegRan8rpIQCGu9K",
         bgm_track="dramatic_mythology.mp3",
         bespoke_asset_path="assets/characters/shiva.json",
@@ -314,7 +304,25 @@ def _valid_probe_stub(duration_sec: float = 1.5) -> dict:
         "loaded_fonts_main": [{"family": "Inter", "status": "loaded"}],
         "loaded_fonts_captions": [{"family": "Noto Sans Devanagari", "status": "loaded"}],
         "pill_boxes": [],
-        "caption_checks": [{"t": 0.3, "bottom": 1350.0, "hasDevanagari": True}],
+        "stage_width": 1080.0,
+        "caption_sample_count": 6,
+        "caption_max_center_offset_px": 0.0,
+        "caption_centering_passed": True,
+        "caption_checks": [
+            {
+                "t": round(max(0.1, duration_sec * (i + 1) / 7.0), 3),
+                "left": 202.0,
+                "right": 878.0,
+                "top": 1256.0,
+                "bottom": 1350.0,
+                "width": 676.0,
+                "height": 94.0,
+                "center_x": 540.0,
+                "stage_width": 1080.0,
+                "hasDevanagari": True,
+            }
+            for i in range(6)
+        ],
         "caption_mount_status": {"mounted": True, "hasChildren": True, "hasDevanagari": True},
         "hf_timeline_captions": {"mounted": True, "src": "captions/captions.html", "sourceFile": "captions/captions.html"},
         "idempotency_time_sec": round(duration_sec * 0.5, 3),
@@ -560,9 +568,9 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
     assert (build_dir / "composition" / "audio" / "master_mix.wav").is_file()
     assert (build_dir / "qa_grid.jpg").is_file()
     assert (build_dir / "qa_grid_safezones.jpg").is_file()
-    assert (build_dir / "qa_report.json").is_file()
+    assert (build_dir / "preview_qa_report.json").is_file()
 
-    preview_rep = json.loads((build_dir / "qa_report.json").read_text(encoding="utf-8"))
+    preview_rep = json.loads((build_dir / "preview_qa_report.json").read_text(encoding="utf-8"))
     assert preview_rep["lint_clean"] is True
     assert preview_rep["preview_sheet"]["frame_count"] == 15
 
@@ -613,7 +621,16 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
     assert p_probe["caption_mount_status"]["mounted"] is True
     assert p_probe["caption_mount_status"]["hasChildren"] is True
     assert p_probe["caption_mount_status"]["hasDevanagari"] is True
-    assert p_probe["caption_checks"] and all(b["bottom"] <= CAPTION_SAFE_BOTTOM_MAX for b in p_probe["caption_checks"])
+    assert p_probe["caption_checks"] and len(p_probe["caption_checks"]) >= 6
+    assert p_probe["caption_centering_passed"] is True
+    assert p_probe["caption_max_center_offset_px"] <= 2.0
+    assert all(
+        abs(((b["left"] + b["right"]) * 0.5) - 540.0) <= 2.0
+        and b["right"] <= 888.0
+        and b["bottom"] <= CAPTION_SAFE_BOTTOM_MAX
+        for b in p_probe["caption_checks"]
+    )
+    assert gate["geometry_gate"]["narrator_lip_sync_passed"] is True
     assert p_probe["pill_boxes"] and all(
         SHORTS_PILL_MIN_X <= p["left"] and p["right"] <= SHORTS_PILL_MAX_X
         and SHORTS_PILL_MIN_Y <= p["top"] and p["bottom"] <= SHORTS_PILL_MAX_Y
@@ -847,8 +864,8 @@ def test_fail_closed_quality_gate_real_chromium_and_hf_check_defects(tmp_path: P
         REPO_ROOT,
         comp.index_html,
         duration_sec=comp.duration_sec,
-        caption_sample_times=[0.2],
     )
+    assert len(probe_defects["caption_checks"]) >= 6
     defect_errs = validate_runtime_probe_and_hf_check(
         probe_defects,
         caption_safe_bottom_max=CAPTION_SAFE_BOTTOM_MAX,
@@ -892,7 +909,10 @@ def test_remediation_fail_closed_warnings_true_peak_and_shared_probe_validation(
         "idempotency_time_sec": 12.6,
         "idempotency_mae": 0.0,
         "caption_mount_status": {"mounted": True, "hasChildren": True, "hasDevanagari": True},
-        "caption_checks": [{"t": 1.0, "bottom": 1350.0}],
+        "caption_checks": [
+            {"t": round(0.2 * (i + 1), 2), "left": 202.0, "right": 878.0, "bottom": 1350.0, "stage_width": 1080.0, "hasDevanagari": True}
+            for i in range(6)
+        ],
         "hf_timeline_captions": {"mounted": False},
         "pill_boxes": [{"left": 20.0, "right": 920.0, "top": 296.0, "bottom": 380.0, "scrollHeight": 84, "clientHeight": 84}],
     }
@@ -900,6 +920,19 @@ def test_remediation_fail_closed_warnings_true_peak_and_shared_probe_validation(
     assert any("hf_timeline_captions" in e or "timeline #captions" in e for e in probe_errs)
     assert any("contextual pill out of Shorts bounds" in e for e in probe_errs)
     assert any("text_below_floor" in e for e in probe_errs)
+
+    # Off-center caption boxes, right > 888 overflow, and < 6 sample counts all fail closed
+    offcenter_probe = _valid_probe_stub(10.0)
+    offcenter_probe["caption_checks"] = [
+        {"t": 0.5 + i, "left": 62.0, "right": 866.0, "bottom": 1350.0, "stage_width": 1080.0, "hasDevanagari": True}
+        for i in range(2)
+    ] + [
+        {"t": 5.0, "left": 240.0, "right": 900.0, "bottom": 1350.0, "stage_width": 1080.0, "hasDevanagari": True}
+    ]
+    offcenter_errs = validate_runtime_probe_and_hf_check(offcenter_probe)
+    assert any("sampled 3 cues (< required 6)" in e for e in offcenter_errs)
+    assert any("horizontally off-center" in e and "464.0px" in e for e in offcenter_errs)
+    assert any("caption right 900.0px > 888.0px" in e for e in offcenter_errs)
 
     # 3. Quality gate enforces literal MP4 true peak <= -1.5 dBTP (rejects -1.2 dBTP; no +0.5 dB loophole)
     plan, audio_manifest = _make_sample_v2_plan_and_audio(
@@ -1091,3 +1124,159 @@ def test_kinocut_long_short_proxy_and_full_res_temporal_motion(tmp_path: Path) -
     static_tm = _measure_full_res_temporal_motion(static_mp4, width=1080, height=1920)
     assert static_tm["static_fraction"] == 1.0
     assert static_tm["frames_analyzed"] >= 58
+
+
+def test_evaluate_kinocut_checks_reads_qa_config_thresholds(tmp_path: Path) -> None:
+    """Verify _evaluate_kinocut_checks reads kinocut_dark/default thresholds from cfg['qa']."""
+    cfg = load_config(REPO_ROOT)
+    assert cfg["qa"]["kinocut_dark_min_score"] == 88
+    assert cfg["qa"]["kinocut_default_min_score"] == 55
+
+    sample_mp4 = tmp_path / "sample_1s.mp4"
+    _encode_fast_mp4(sample_mp4, duration_sec=1.0, video_filter="testsrc2=size=360x640:rate=30")
+
+    kc_pair = [
+        {"overall_score": 91.0, "all_passed": True, "checks": []},
+        {
+            "overall_score": 62.0,
+            "all_passed": True,
+            "checks": [
+                {"name": "color_balance", "passed": True, "score": 70.0},
+                {"name": "temporal_motion", "passed": True, "score": 90.0, "details": {"static_fraction": 0.02}},
+            ],
+        },
+    ]
+    with mock.patch("sutradhar.qa.quality_gate.kinocut.quality_check", side_effect=kc_pair):
+        _, failures_ok = _evaluate_kinocut_checks(sample_mp4, cfg)
+    assert failures_ok == []
+
+    strict_cfg = {**cfg, "qa": {**cfg["qa"], "kinocut_dark_min_score": 95, "kinocut_default_min_score": 70}}
+    with mock.patch("sutradhar.qa.quality_gate.kinocut.quality_check", side_effect=kc_pair):
+        _, failures_strict = _evaluate_kinocut_checks(sample_mp4, strict_cfg)
+    assert any("ui-capture-dark failed" in f and "min=95.0" in f for f in failures_strict)
+    assert any("KinoCut default failed" in f and "min=70.0" in f for f in failures_strict)
+
+
+def test_narrator_lip_sync_fix_and_quality_gate_enforcement(tmp_path: Path) -> None:
+    """Verify speaking=False during speaker_role=='narrator', speaking=True only on dialogue primary, and QA gate enforcement."""
+    plan, audio_manifest = _make_sample_v2_plan_and_audio(
+        tmp_path,
+        short_durations=(0.30, 0.25, 0.25, 0.25, 0.25),
+        trailing_silence_sec=0.5,
+    )
+    # Scene 3 (idx=3) uses speaker_role='character_dialogue' with primary_character='ancient_scholar' and secondary 'brahma'
+    mod_scenes = list(plan.scenes)
+    mod_scenes[3] = mod_scenes[3].model_copy(
+        update={"speaker_role": "character_dialogue", "primary_character": "ancient_scholar", "secondary_character": "brahma"}
+    )
+    ir = plan.storyboard_ir.model_copy(deep=True)
+    ir.scenes[3].characters.append(
+        CharacterPlacement(id="brahma_listener", role="brahma", x=760.0, surface_type="dais", pose="bless", expr="serene")
+    )
+    plan_mod = plan.model_copy(update={"scenes": mod_scenes, "storyboard_ir": ir})
+
+    cfg = load_config(REPO_ROOT)
+    comp = compose_storyboard(
+        REPO_ROOT, plan_mod, audio_manifest=audio_manifest,
+        output_dir=tmp_path / "comp_lipsync", mix_audio=False, cfg=cfg,
+    )
+
+    compiled_meta = json.loads(comp.compiled_metadata_json.read_text(encoding="utf-8"))
+    rt_scenes = compiled_meta["episode_runtime"]["scenes"]
+
+    # Scenes 0,1,2,4 have speaker_role='narrator' (including scene 2 sutradhar_narrator) -> ALL characters speaking=False
+    for idx in (0, 1, 2, 4):
+        assert rt_scenes[idx]["speaker_role"] == "narrator"
+        assert rt_scenes[idx]["characters"]
+        assert all(ch["speaking"] is False for ch in rt_scenes[idx]["characters"])
+
+    # Scene 3 has speaker_role='character_dialogue' -> ONLY primary_character ('ancient_scholar') speaking=True
+    assert rt_scenes[3]["speaker_role"] == "character_dialogue"
+    chars_s3 = {ch["role"]: ch["speaking"] for ch in rt_scenes[3]["characters"]}
+    assert chars_s3 == {"ancient_scholar": True, "brahma": False}
+    assert validate_narrator_lip_sync(compiled_meta, audio_manifest) == []
+
+    # Mutate scene 0 character speaking=True during narrator interval -> run_v2_quality_gate fails closed
+    tampered = json.loads(json.dumps(compiled_meta))
+    tampered["episode_runtime"]["scenes"][0]["characters"][0]["speaking"] = True
+    comp.compiled_metadata_json.write_text(json.dumps(tampered), encoding="utf-8")
+    assert len(validate_narrator_lip_sync(tampered, audio_manifest)) == 1
+
+    dummy_wav = tmp_path / "dummy_ls.wav"
+    _write_speech_wav(dummy_wav, duration_sec=comp.duration_sec)
+    out_mp4 = tmp_path / "ls_test.mp4"
+    _encode_fast_mp4(out_mp4, duration_sec=comp.duration_sec)
+    thumb_jpg, crop_jpg = _make_dummy_thumb_and_crop(tmp_path, "ls")
+
+    with mock.patch("sutradhar.qa.quality_gate.kinocut.quality_check", side_effect=_kc_passing_stub()), \
+         mock.patch("sutradhar.qa.quality_gate.measure_loudness_ebur128", return_value={"integrated_lufs": -14.0, "true_peak_dbtp": -2.2, "lra_lu": 3.0}), \
+         mock.patch("sutradhar.qa.quality_gate.run_chromium_runtime_probe", return_value=_valid_probe_stub(comp.duration_sec)), \
+         mock.patch("sutradhar.qa.quality_gate.run_hf_measure_look", return_value={"skipped": True}), \
+         mock.patch(
+             "sutradhar.qa.quality_gate.verify_per_scene_motion_and_grid",
+             return_value={"grid_frame_count": 15, "final_qa_grid": "stub", "black_frames": [], "frozen_scenes": [], "scene_motion": []},
+         ), \
+         mock.patch("sutradhar.qa.quality_gate.detect_silences", return_value=[]), \
+         mock.patch("sutradhar.qa.quality_gate._check_tail_quietness", return_value={"tail_rms_dbfs": -70.0}), \
+         mock.patch("sutradhar.qa.quality_gate.validate_local_thumbnail", return_value={"bytes": 50000, "width": 1080, "height": 1920}):
+        with pytest.raises(QualityGateError, match="narrator lip-sync violation"):
+            run_v2_quality_gate(
+                REPO_ROOT,
+                composition_dir=comp.output_dir,
+                mp4_path=out_mp4,
+                thumbnail_jpg=thumb_jpg,
+                crop_2x3_jpg=crop_jpg,
+                master_wav_path=dummy_wav,
+                audio_manifest=audio_manifest,
+                cfg=cfg,
+                run_hf_shorts_check=False,
+            )
+
+
+def test_caption_centering_gate_in_quality_gate(tmp_path: Path) -> None:
+    """Verify run_v2_quality_gate fails closed when Chromium probe reports off-center captions."""
+    plan, audio_manifest = _make_sample_v2_plan_and_audio(
+        tmp_path,
+        short_durations=(0.30, 0.25, 0.25, 0.25, 0.25),
+        trailing_silence_sec=0.5,
+    )
+    cfg = load_config(REPO_ROOT)
+    comp = compose_storyboard(
+        REPO_ROOT, plan, audio_manifest=audio_manifest,
+        output_dir=tmp_path / "comp_cap_gate", mix_audio=False, cfg=cfg,
+    )
+    dummy_wav = tmp_path / "dummy_cg.wav"
+    _write_speech_wav(dummy_wav, duration_sec=comp.duration_sec)
+    out_mp4 = tmp_path / "cg_test.mp4"
+    _encode_fast_mp4(out_mp4, duration_sec=comp.duration_sec)
+    thumb_jpg, crop_jpg = _make_dummy_thumb_and_crop(tmp_path, "cg")
+
+    bad_center_probe = _valid_probe_stub(comp.duration_sec)
+    bad_center_probe["caption_checks"] = [
+        {"t": round(0.2 * (i + 1), 2), "left": 62.0, "right": 866.0, "bottom": 1350.0, "stage_width": 1080.0, "hasDevanagari": True}
+        for i in range(6)
+    ]
+
+    with mock.patch("sutradhar.qa.quality_gate.kinocut.quality_check", side_effect=_kc_passing_stub()), \
+         mock.patch("sutradhar.qa.quality_gate.measure_loudness_ebur128", return_value={"integrated_lufs": -14.0, "true_peak_dbtp": -2.2, "lra_lu": 3.0}), \
+         mock.patch("sutradhar.qa.quality_gate.run_chromium_runtime_probe", return_value=bad_center_probe), \
+         mock.patch("sutradhar.qa.quality_gate.run_hf_measure_look", return_value={"skipped": True}), \
+         mock.patch(
+             "sutradhar.qa.quality_gate.verify_per_scene_motion_and_grid",
+             return_value={"grid_frame_count": 15, "final_qa_grid": "stub", "black_frames": [], "frozen_scenes": [], "scene_motion": []},
+         ), \
+         mock.patch("sutradhar.qa.quality_gate.detect_silences", return_value=[]), \
+         mock.patch("sutradhar.qa.quality_gate._check_tail_quietness", return_value={"tail_rms_dbfs": -70.0}), \
+         mock.patch("sutradhar.qa.quality_gate.validate_local_thumbnail", return_value={"bytes": 50000, "width": 1080, "height": 1920}):
+        with pytest.raises(QualityGateError, match="horizontally off-center"):
+            run_v2_quality_gate(
+                REPO_ROOT,
+                composition_dir=comp.output_dir,
+                mp4_path=out_mp4,
+                thumbnail_jpg=thumb_jpg,
+                crop_2x3_jpg=crop_jpg,
+                master_wav_path=dummy_wav,
+                audio_manifest=audio_manifest,
+                cfg=cfg,
+                run_hf_shorts_check=False,
+            )

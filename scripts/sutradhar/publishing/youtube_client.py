@@ -11,19 +11,28 @@ from typing import Any, Optional
 
 from sutradhar.config import StateError, load_config, resolve_paths
 from sutradhar.db import (
+    _load_audio_ledger_ids,
+    checkpoint_uploaded_video,
     connect_db,
     ensure_db_initialized,
     immediate_transaction,
-    record_published_episode,
+    record_published_video,
+    resolve_or_insert_local_playlist,
 )
-from sutradhar.models import EpisodePlanV2, PublishResult, has_devanagari
+from sutradhar.models import (
+    EpisodePlanV2,
+    PublishResult,
+    has_devanagari,
+    normalize_playlist_title,
+)
 from sutradhar.publishing.metadata_policy import (
     MetadataPolicyError,
     PlaylistResolutionError,
     build_video_metadata,
     list_channel_playlists_paginated,
     list_playlist_video_ids_paginated,
-    resolve_or_create_series_playlist,
+    resolve_or_create_playlist,
+    validate_english_playlist_description,
     validate_english_playlist_title,
 )
 from sutradhar.publishing.oauth_refresh import (
@@ -146,7 +155,7 @@ def _validate_pre_publish_artifacts(
     final_video_path: Path,
     episode_plan_path: Path,
     thumbnail_path: Path,
-) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+) -> tuple[dict[str, Any], EpisodePlanV2, dict[str, Any], dict[str, Any]]:
     if not final_video_path.is_file():
         raise PublishPipelineError(f"Missing master video file at '{final_video_path}'. Run render_and_qa.py first.")
     if not episode_plan_path.is_file():
@@ -158,7 +167,7 @@ def _validate_pre_publish_artifacts(
         raise PublishPipelineError(f"Invalid JSON in '{episode_plan_path}': {exc}") from exc
 
     try:
-        EpisodePlanV2.model_validate(plan_data, context={"config": cfg})
+        ep_model = EpisodePlanV2.model_validate(plan_data, context={"config": cfg})
     except Exception as exc:
         raise PublishPipelineError(f"EpisodePlanV2 validation failed before publishing: {exc}") from exc
 
@@ -180,7 +189,7 @@ def _validate_pre_publish_artifacts(
 
     metadata = build_video_metadata(plan_data, cfg, strict_v2=True)
     quality_metrics = _extract_quality_metrics(build_dir, final_video_path, thumbnail_path, plan_data)
-    return plan_data, metadata, quality_metrics
+    return plan_data, ep_model, metadata, quality_metrics
 
 
 def publish_episode(
@@ -189,10 +198,11 @@ def publish_episode(
     youtube_client: Any = None,
     commit_db: Optional[bool] = None,
 ) -> dict[str, Any]:
-    """Validate EpisodePlan + QA artifacts, upload MP4, assign playlist, verify CDN thumb, and commit DB atomically."""
+    """Execute 4-step crash-safe YouTube upload, playlist attach, CDN verify & atomic DB commit."""
     root = Path(root).resolve()
     cfg = load_config(root)
     pub_cfg = cfg.get("publishing", {})
+    playlists_cfg = cfg.get("playlists", {})
 
     upload_mode = pub_cfg.get("upload_mode", "public")
     if upload_mode not in ("public", "private_review", "scheduled"):
@@ -225,9 +235,11 @@ def publish_episode(
     episode_plan_path = build_dir / "episode_plan.json"
     thumbnail_path = build_dir / "thumbnail.jpg"
     crop_path = build_dir / "thumbnail_2x3_crop.jpg"
+    out_path = build_dir / "publish_result.json"
+    verif_path = build_dir / "publish_verification.json"
 
     try:
-        plan_data, metadata, quality_metrics = _validate_pre_publish_artifacts(
+        plan_data, ep_model, metadata, quality_metrics = _validate_pre_publish_artifacts(
             cfg, build_dir, final_video_path, episode_plan_path, thumbnail_path
         )
     except MetadataPolicyError as exc:
@@ -238,14 +250,19 @@ def publish_episode(
     has_valid_creds = bool(client_id and client_secret and refresh_token) or (youtube_client is not None)
     is_offline_dry_run = offline_force or not has_valid_creds
 
-    fmt = plan_data.get("content_format", "episodic_series")
+    should_commit_db = (
+        commit_db
+        if commit_db is not None
+        else (not is_offline_dry_run and paths["db_file"].is_file())
+    )
+    audio_ledger_ids = _load_audio_ledger_ids(build_dir)
+
     title = metadata["title"]
     description = metadata["description"]
     tags = metadata["tags"]
     category_id = metadata["categoryId"]
     default_lang = metadata["defaultLanguage"]
     default_audio_lang = metadata["defaultAudioLanguage"]
-    series_title = metadata["series_title"] or plan_data.get("series_title") or "Sutradhar Series"
 
     verification_audit: dict[str, Any] = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -257,6 +274,7 @@ def publish_episode(
         "verification_verdict": "PENDING",
     }
 
+    local_playlist_id: Optional[int] = ep_model.playlist.playlist_id
     db_sync_result: Optional[dict[str, Any]] = None
 
     if is_offline_dry_run:
@@ -269,10 +287,9 @@ def publish_episode(
                 crop_path=crop_path if crop_path.is_file() else None,
             )
 
-        ep_num = int(plan_data.get("global_episode_number", 1))
-        series_id = int(plan_data.get("series_id") or 1)
-        simulated_video_id = f"dryrun_{ep_num:03d}_{int(time.time())}"
-        simulated_playlist_id = None if fmt == "standalone" else f"PL_dryrun_{series_id:03d}"
+        pl_num = int(local_playlist_id or 1)
+        simulated_video_id = f"dryrun_{pl_num:03d}_{int(time.time())}"
+        simulated_playlist_id = f"PL_dryrun_{pl_num:03d}"
 
         result_dict = {
             "video_id": simulated_video_id,
@@ -302,13 +319,16 @@ def publish_episode(
                     "containsSyntheticMedia": {"expected": True, "actual": True, "match": True},
                     "playlist_membership": {
                         "playlist_id": simulated_playlist_id,
-                        "is_member": simulated_playlist_id is not None or fmt == "standalone",
+                        "is_member": True,
+                        "match": True,
                     },
                 },
                 "verification_verdict": "PASSED (OFFLINE SIMULATION)",
             }
         )
     else:
+        uploaded_video_id: Optional[str] = None
+        resolved_yt_playlist_id: Optional[str] = None
         try:
             from googleapiclient.http import MediaFileUpload
 
@@ -323,6 +343,41 @@ def publish_episode(
                     crop_path=crop_path if crop_path.is_file() else None,
                 )
 
+            # Step 1: Resolve/insert local playlist row & guard bespoke_asset_path before consuming quota
+            default_pl_privacy = "private" if (upload_mode == "private_review" and not allow_pub) else "public"
+            playlist_title = ep_model.playlist.title or "Sutradhar Shorts"
+            playlist_desc = ep_model.playlist.description or f"Self-contained Hindi Shorts exploring {playlist_title}."
+            playlist_privacy = default_pl_privacy
+
+            if should_commit_db:
+                ensure_db_initialized(paths["db_file"])
+                conn = connect_db(paths["db_file"])
+                try:
+                    with immediate_transaction(conn) as cur:
+                        dup_asset = cur.execute(
+                            "SELECT video_id FROM videos WHERE bespoke_asset_path = ? AND status NOT IN ('FAILED', 'SUPERSEDED')",
+                            (ep_model.bespoke_asset_path,),
+                        ).fetchone()
+                        if dup_asset is not None:
+                            raise PublishPipelineError(
+                                f"bespoke_asset_path '{ep_model.bespoke_asset_path}' was already used by video_id={dup_asset['video_id']}."
+                            )
+                        pl_row = resolve_or_insert_local_playlist(
+                            cur,
+                            cfg,
+                            ep_model.playlist,
+                            ep_model.pillar,
+                            allow_existing_pending_on_create=True,
+                        )
+                        local_playlist_id = int(pl_row["playlist_id"])
+                        playlist_title = pl_row["title"]
+                        playlist_desc = pl_row["description"]
+                        resolved_yt_playlist_id = pl_row.get("youtube_playlist_id")
+                        playlist_privacy = pl_row.get("privacy_status") or default_pl_privacy
+                finally:
+                    conn.close()
+
+            # Step 2: Upload MP4 and immediately checkpoint status='UPLOADED'
             status_body: dict[str, Any] = {
                 "privacyStatus": target_privacy,
                 "selfDeclaredMadeForKids": False,
@@ -351,41 +406,90 @@ def publish_episode(
             video_id = (response or {}).get("id")
             if not video_id:
                 raise PublishPipelineError(f"YouTube videos.insert returned no video ID: {response}")
+            uploaded_video_id = str(video_id)
 
-            # Resolve & assign series playlist (fail closed for episodic_series / serial!)
-            playlist_id = None
-            playlist_privacy = "public" if upload_mode == "public" else "private"
-            if fmt != "standalone":
-                auto_create = bool(pub_cfg.get("auto_create_series_playlist", True))
-                playlist_id = resolve_or_create_series_playlist(
-                    youtube,
-                    series_title=series_title,
-                    explicit_playlist_id=playlist_id,
-                    playlist_privacy=playlist_privacy,
-                    auto_create=auto_create,
+            if should_commit_db and local_playlist_id is not None:
+                checkpoint_uploaded_video(
+                    root,
+                    cfg,
+                    ep_plan=ep_model,
+                    youtube_video_id=uploaded_video_id,
+                    local_playlist_id=local_playlist_id,
+                    scheduled_publish_at=scheduled_publish_at,
+                    quality_metrics=quality_metrics,
+                    audio_ledger_ids=audio_ledger_ids,
                 )
-                try:
-                    youtube.playlistItems().insert(
-                        part="snippet",
-                        body={
-                            "snippet": {
-                                "playlistId": playlist_id,
-                                "resourceId": {"kind": "youtube#video", "videoId": video_id},
-                            }
-                        },
-                    ).execute()
-                except Exception as pl_exc:
-                    raise PlaylistResolutionError(
-                        f"Failed assigning video {video_id} to playlist '{playlist_id}': {pl_exc}"
-                    ) from pl_exc
 
-            # Wait for processing & verify live sardefault.jpg CDN parity
+            checkpoint_payload = PublishResult.model_validate(
+                {
+                    "video_id": uploaded_video_id,
+                    "playlist_id": resolved_yt_playlist_id,
+                    "upload_status": "UPLOADED",
+                    "scheduled_publish_at": scheduled_publish_at,
+                    "upload_mode": upload_mode,
+                    "privacy_status": target_privacy,
+                    "video_url": f"https://youtu.be/{uploaded_video_id}",
+                    "error_message": None,
+                },
+                context={"config": cfg},
+            ).model_dump()
+            out_path.write_text(json.dumps(checkpoint_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+            # Step 3: Unconditionally resolve/create YouTube playlist & attach video
+            auto_create = bool(playlists_cfg.get("auto_create", True))
+            pl_resolved = resolve_or_create_playlist(
+                youtube,
+                title=playlist_title,
+                description=playlist_desc,
+                explicit_playlist_id=resolved_yt_playlist_id,
+                playlist_privacy=playlist_privacy,
+                auto_create=auto_create,
+            )
+            resolved_yt_playlist_id = pl_resolved["playlist_id"]
+
+            if should_commit_db and local_playlist_id is not None and resolved_yt_playlist_id:
+                conn = connect_db(paths["db_file"])
+                try:
+                    with immediate_transaction(conn) as cur:
+                        cur.execute(
+                            """
+                            UPDATE playlists
+                            SET youtube_playlist_id = COALESCE(youtube_playlist_id, ?),
+                                privacy_status = ?,
+                                updated_at = CURRENT_TIMESTAMP
+                            WHERE playlist_id = ?
+                            """,
+                            (
+                                resolved_yt_playlist_id,
+                                pl_resolved.get("privacy_status") or playlist_privacy,
+                                local_playlist_id,
+                            ),
+                        )
+                finally:
+                    conn.close()
+
+            try:
+                youtube.playlistItems().insert(
+                    part="snippet",
+                    body={
+                        "snippet": {
+                            "playlistId": resolved_yt_playlist_id,
+                            "resourceId": {"kind": "youtube#video", "videoId": uploaded_video_id},
+                        }
+                    },
+                ).execute()
+            except Exception as pl_exc:
+                raise PlaylistResolutionError(
+                    f"Failed assigning video {uploaded_video_id} to playlist '{resolved_yt_playlist_id}': {pl_exc}"
+                ) from pl_exc
+
+            # Step 4: Wait for processing, upload & verify thumbnail CDN parity, read-back verify
             thumbnail_status = "not_provided"
             thumbnail_verification: dict[str, Any] = {"upload_status": "not_provided", "match": True}
             if thumbnail_path.is_file():
                 thumbnail_verification = upload_thumbnail_and_verify(
                     youtube,
-                    video_id,
+                    uploaded_video_id,
                     thumbnail_path,
                     is_short=True,
                     expected_build_dir=build_dir,
@@ -395,14 +499,13 @@ def publish_episode(
 
             verification_audit.update(
                 {
-                    "video_id": video_id,
-                    "playlist_id": playlist_id,
+                    "video_id": uploaded_video_id,
+                    "playlist_id": resolved_yt_playlist_id,
                     "thumbnail_upload_status": thumbnail_status,
                 }
             )
 
-            # Live API read-back verification
-            vid_read = youtube.videos().list(part="snippet,status", id=video_id).execute() or {}
+            vid_read = youtube.videos().list(part="snippet,status", id=uploaded_video_id).execute() or {}
             items = vid_read.get("items") or []
             if items:
                 stored = items[0]
@@ -458,21 +561,14 @@ def publish_episode(
             else:
                 verification_audit["checks"]["video_read_back"] = {"error": "No items returned for video ID", "match": False}
 
-            if playlist_id:
-                pl_vid_ids = list_playlist_video_ids_paginated(youtube, playlist_id)
-                is_member = video_id in pl_vid_ids
-                verification_audit["checks"]["playlist_membership"] = {
-                    "playlist_id": playlist_id,
-                    "is_member": is_member,
-                    "playlist_items_count": len(pl_vid_ids),
-                    "match": is_member,
-                }
-            elif fmt == "standalone":
-                verification_audit["checks"]["playlist_membership"] = {
-                    "playlist_id": None,
-                    "is_member": True,
-                    "note": "Standalone video: no playlist required",
-                }
+            pl_vid_ids = list_playlist_video_ids_paginated(youtube, resolved_yt_playlist_id)
+            is_member = uploaded_video_id in pl_vid_ids
+            verification_audit["checks"]["playlist_membership"] = {
+                "playlist_id": resolved_yt_playlist_id,
+                "is_member": is_member,
+                "playlist_items_count": len(pl_vid_ids),
+                "match": is_member,
+            }
 
             all_checks_passed = all(
                 c.get("match", True)
@@ -482,64 +578,58 @@ def publish_episode(
             verification_audit["verification_verdict"] = "PASSED" if all_checks_passed else "WARNING"
 
             result_dict = {
-                "video_id": video_id,
-                "playlist_id": playlist_id,
+                "video_id": uploaded_video_id,
+                "playlist_id": resolved_yt_playlist_id,
                 "upload_status": target_publish_status,
                 "scheduled_publish_at": scheduled_publish_at,
                 "upload_mode": upload_mode,
                 "privacy_status": target_privacy,
-                "video_url": f"https://youtu.be/{video_id}",
+                "video_url": f"https://youtu.be/{uploaded_video_id}",
                 "error_message": None,
             }
         except Exception as exc:
+            verification_audit["video_id"] = uploaded_video_id
+            verification_audit["playlist_id"] = resolved_yt_playlist_id
             verification_audit["verification_verdict"] = f"FAILED: {exc}"
             result_dict = {
-                "video_id": None,
-                "playlist_id": None,
+                "video_id": uploaded_video_id,
+                "playlist_id": resolved_yt_playlist_id,
                 "upload_status": "FAILED",
                 "scheduled_publish_at": scheduled_publish_at,
                 "upload_mode": upload_mode,
                 "privacy_status": target_privacy,
-                "video_url": None,
+                "video_url": f"https://youtu.be/{uploaded_video_id}" if uploaded_video_id else None,
                 "error_message": str(exc),
             }
 
-    # Validate result_dict strictly before DB commit or file output
     validated_res = PublishResult.model_validate(result_dict, context={"config": cfg})
     clean_dict = validated_res.model_dump()
 
-    should_commit_db = (
-        commit_db
-        if commit_db is not None
-        else (not is_offline_dry_run and paths["db_file"].is_file())
-    )
     if should_commit_db and validated_res.upload_status in ("PUBLISHED", "PRIVATE_REVIEW"):
-        ep_model = EpisodePlanV2.model_validate(plan_data, context={"config": cfg})
-        db_sync_result = record_published_episode(
+        db_sync_result = record_published_video(
             root,
             cfg,
             ep_plan=ep_model,
             pub_res=validated_res,
             verification_audit=verification_audit,
             quality_metrics=quality_metrics,
+            local_playlist_id=local_playlist_id,
+            audio_ledger_ids=audio_ledger_ids,
         )
         verification_audit["db_sync"] = db_sync_result
 
-    verif_path = build_dir / "publish_verification.json"
     verif_path.write_text(json.dumps(verification_audit, indent=2, ensure_ascii=False), encoding="utf-8")
-
-    out_path = build_dir / "publish_result.json"
     out_path.write_text(json.dumps(clean_dict, indent=2, ensure_ascii=False), encoding="utf-8")
     return clean_dict
 
 
-def update_playlists(
+def sync_playlists(
     root: Path,
     *,
     youtube_client: Any = None,
-    series_id: Optional[int] = None,
+    playlist_id: Optional[int] = None,
 ) -> dict[str, Any]:
-    """Synchronize English playlist titles & privacy statuses for active/configured series."""
+    """Sync English playlist titles, descriptions & per-playlist privacy (never downgrading public playlists)."""
     root = Path(root).resolve()
     cfg = load_config(root)
     paths = resolve_paths(root, cfg)
@@ -547,34 +637,60 @@ def update_playlists(
     ensure_db_initialized(db_path)
 
     youtube = youtube_client if youtube_client is not None else build_youtube_client(root, readonly=False)
-    pub_cfg = cfg.get("publishing", {})
-    playlist_privacy = "public" if pub_cfg.get("upload_mode", "public") == "public" else "private"
+    playlists_cfg = cfg.get("playlists", {})
+    auto_create = bool(playlists_cfg.get("auto_create", True))
+    pillars = cfg["channel"]["pillars"]
 
     conn = connect_db(db_path)
-    updated_rows: list[dict[str, Any]] = []
+    synced_rows: list[dict[str, Any]] = []
+    adopted_rows: list[dict[str, Any]] = []
     try:
-        query = "SELECT * FROM series WHERE status IN ('ACTIVE', 'COMPLETED')"
+        query = "SELECT * FROM playlists WHERE status = 'ACTIVE'"
         params: tuple[Any, ...] = ()
-        if series_id is not None:
-            query += " AND series_id = ?"
-            params = (series_id,)
-        query += " ORDER BY series_id ASC"
-        series_rows = conn.execute(query, params).fetchall()
-        channel_playlists = {p.get("id"): p for p in list_channel_playlists_paginated(youtube) if p.get("id")}
+        if playlist_id is not None:
+            query += " AND playlist_id = ?"
+            params = (playlist_id,)
+        query += " ORDER BY playlist_id ASC"
+        db_rows = conn.execute(query, params).fetchall()
+
+        yt_list = list_channel_playlists_paginated(youtube)
+        yt_by_id = {p.get("id"): p for p in yt_list if p.get("id")}
+        known_yt_ids: set[str] = set()
+        known_norm_titles: set[str] = set()
 
         with immediate_transaction(conn) as cur:
-            for row in series_rows:
-                en_title = validate_english_playlist_title(row["series_title_en"] or row["series_title"])
+            for row in db_rows:
+                en_title = validate_english_playlist_title(row["title"])
+                en_desc = validate_english_playlist_description(row["description"], fallback_title=en_title)
+                stored_privacy = row["privacy_status"] or "public"
                 pl_id = row["youtube_playlist_id"]
-                if pl_id and pl_id in channel_playlists:
-                    pl_item = channel_playlists[pl_id]
+
+                if pl_id and pl_id in yt_by_id:
+                    pl_item = yt_by_id[pl_id]
                     snip = pl_item.get("snippet") or {}
                     stat = pl_item.get("status") or {}
-                    desc = snip.get("description") or f"Sutradhar Series: {en_title}"
+                    live_title = (snip.get("title") or "").strip()
+                    live_desc = (snip.get("description") or "").strip()
+                    live_lang = snip.get("defaultLanguage")
+                    live_privacy = stat.get("privacyStatus") or stored_privacy
+
+                    # Preserve public status: never downgrade an existing public playlist to private
+                    target_privacy = (
+                        "public"
+                        if (live_privacy == "public" or stored_privacy == "public")
+                        else stored_privacy
+                    )
+                    if target_privacy != stored_privacy:
+                        cur.execute(
+                            "UPDATE playlists SET privacy_status = ?, updated_at = CURRENT_TIMESTAMP WHERE playlist_id = ?",
+                            (target_privacy, row["playlist_id"]),
+                        )
+
                     if (
-                        (snip.get("title") or "").strip() != en_title
-                        or snip.get("defaultLanguage") != "en"
-                        or stat.get("privacyStatus") != playlist_privacy
+                        live_title != en_title
+                        or live_desc != en_desc
+                        or live_lang != "en"
+                        or live_privacy != target_privacy
                     ):
                         youtube.playlists().update(
                             part="id,snippet,status",
@@ -582,29 +698,101 @@ def update_playlists(
                                 "id": pl_id,
                                 "snippet": {
                                     "title": en_title,
-                                    "description": desc,
+                                    "description": en_desc,
                                     "defaultLanguage": "en",
                                 },
-                                "status": {"privacyStatus": playlist_privacy},
+                                "status": {"privacyStatus": target_privacy},
                             },
                         ).execute()
+                    resolved_privacy = target_privacy
                 else:
-                    pl_id = resolve_or_create_series_playlist(
+                    res = resolve_or_create_playlist(
                         youtube,
-                        series_title=en_title,
+                        title=en_title,
+                        description=en_desc,
                         explicit_playlist_id=pl_id,
-                        playlist_privacy=playlist_privacy,
-                        auto_create=bool(pub_cfg.get("auto_create_series_playlist", True)),
+                        playlist_privacy=stored_privacy,
+                        auto_create=auto_create,
                     )
+                    pl_id = res["playlist_id"]
+                    resolved_privacy = res.get("privacy_status") or stored_privacy
                     cur.execute(
-                        "UPDATE series SET youtube_playlist_id = ?, updated_at = CURRENT_TIMESTAMP WHERE series_id = ?",
-                        (pl_id, row["series_id"]),
+                        """
+                        UPDATE playlists
+                        SET youtube_playlist_id = ?, privacy_status = ?, updated_at = CURRENT_TIMESTAMP
+                        WHERE playlist_id = ?
+                        """,
+                        (pl_id, resolved_privacy, row["playlist_id"]),
                     )
-                updated_rows.append({"series_id": row["series_id"], "title": en_title, "playlist_id": pl_id})
+
+                if pl_id:
+                    known_yt_ids.add(pl_id)
+                known_norm_titles.add(normalize_playlist_title(en_title))
+                synced_rows.append(
+                    {
+                        "playlist_id": row["playlist_id"],
+                        "title": en_title,
+                        "youtube_playlist_id": pl_id,
+                        "privacy_status": resolved_privacy,
+                    }
+                )
+
+            # Import untracked pure-English playlists from YouTube Studio into SQLite when syncing all
+            if playlist_id is None:
+                all_db_pl = cur.execute("SELECT youtube_playlist_id, title FROM playlists").fetchall()
+                for dbp in all_db_pl:
+                    if dbp["youtube_playlist_id"]:
+                        known_yt_ids.add(dbp["youtube_playlist_id"])
+                    known_norm_titles.add(normalize_playlist_title(dbp["title"]))
+
+                for yt_item in yt_list:
+                    yt_id = yt_item.get("id")
+                    if not yt_id or yt_id in known_yt_ids:
+                        continue
+                    snip = yt_item.get("snippet") or {}
+                    stat = yt_item.get("status") or {}
+                    yt_title = (snip.get("title") or "").strip()
+                    if len(yt_title) < 3 or has_devanagari(yt_title):
+                        continue
+                    norm_t = normalize_playlist_title(yt_title)
+                    if norm_t in known_norm_titles:
+                        continue
+                    yt_desc_raw = (snip.get("description") or "").strip()
+                    if len(yt_desc_raw) < 15 or has_devanagari(yt_desc_raw):
+                        yt_desc = f"Self-contained Hindi Shorts exploring {yt_title}."
+                    else:
+                        yt_desc = yt_desc_raw[:5000]
+                    yt_privacy = stat.get("privacyStatus")
+                    if yt_privacy not in ("public", "unlisted", "private"):
+                        yt_privacy = "public"
+                    cur.execute(
+                        """
+                        INSERT INTO playlists (
+                            title, description, default_pillar, youtube_playlist_id, privacy_status, status
+                        ) VALUES (?, ?, ?, ?, ?, 'ACTIVE')
+                        """,
+                        (yt_title[:150], yt_desc, pillars[0], yt_id, yt_privacy),
+                    )
+                    new_local_id = int(cur.lastrowid)
+                    known_yt_ids.add(yt_id)
+                    known_norm_titles.add(norm_t)
+                    adopted_rows.append(
+                        {
+                            "playlist_id": new_local_id,
+                            "title": yt_title[:150],
+                            "youtube_playlist_id": yt_id,
+                            "privacy_status": yt_privacy,
+                        }
+                    )
     finally:
         conn.close()
 
-    return {"status": "ok", "action": "update_playlists", "synced": updated_rows}
+    return {
+        "status": "ok",
+        "action": "sync_playlists",
+        "synced": synced_rows,
+        "adopted": adopted_rows,
+    }
 
 
 def update_thumbnail_only(
@@ -629,10 +817,11 @@ def update_thumbnail_only(
         if pub_res and pub_res.get("video_id"):
             resolved_vid = pub_res["video_id"]
     if not resolved_vid and paths["db_file"].is_file():
+        ensure_db_initialized(paths["db_file"])
         conn = connect_db(paths["db_file"])
         try:
             row = conn.execute(
-                "SELECT youtube_video_id FROM episodes WHERE youtube_video_id IS NOT NULL ORDER BY episode_id DESC LIMIT 1"
+                "SELECT youtube_video_id FROM videos WHERE youtube_video_id IS NOT NULL ORDER BY video_id DESC LIMIT 1"
             ).fetchone()
             if row:
                 resolved_vid = row["youtube_video_id"]
@@ -653,31 +842,30 @@ def update_thumbnail_only(
     )
 
     if paths["db_file"].is_file():
+        ensure_db_initialized(paths["db_file"])
         conn = connect_db(paths["db_file"])
         try:
-            ep_row = conn.execute(
-                "SELECT episode_id, series_id FROM episodes WHERE youtube_video_id = ?",
+            vid_row = conn.execute(
+                "SELECT video_id, playlist_id FROM videos WHERE youtube_video_id = ?",
                 (resolved_vid,),
             ).fetchone()
-            if ep_row is not None:
-                pl_id = None
-                if ep_row["series_id"] is not None:
-                    srow = conn.execute(
-                        "SELECT youtube_playlist_id FROM series WHERE series_id = ?",
-                        (ep_row["series_id"],),
-                    ).fetchone()
-                    pl_id = srow["youtube_playlist_id"] if srow else None
+            if vid_row is not None:
+                pl_row = conn.execute(
+                    "SELECT youtube_playlist_id FROM playlists WHERE playlist_id = ?",
+                    (vid_row["playlist_id"],),
+                ).fetchone()
+                pl_id = pl_row["youtube_playlist_id"] if pl_row else None
                 sim = thumb_verif.get("similarity") or {}
                 with immediate_transaction(conn) as cur:
                     cur.execute(
                         """
                         INSERT INTO publishing_history (
-                            episode_id, action, youtube_video_id, playlist_id, status, notes,
+                            video_id, action, youtube_video_id, playlist_id, status, notes,
                             cdn_thumbnail_url, cdn_mae, cdn_dhash_distance, details_json
                         ) VALUES (?, 'THUMBNAIL_UPDATED', ?, ?, 'PUBLISHED', ?, ?, ?, ?, ?)
                         """,
                         (
-                            ep_row["episode_id"],
+                            vid_row["video_id"],
                             resolved_vid,
                             pl_id,
                             f"Thumbnail updated & CDN verified for {resolved_vid}",
@@ -704,30 +892,31 @@ def verify_live_channel_state(
     youtube_client: Any = None,
     fetch_url_fn: Any = None,
 ) -> dict[str, Any]:
-    """Strictly read-only live audit of DB integrity, Series 1-3 English playlists, and Ep 1-4 YouTube/CDN parity."""
+    """Strictly read-only live audit of DB integrity, English playlists, published videos & CDN parity."""
     root = Path(root).resolve()
     cfg = load_config(root)
     paths = resolve_paths(root, cfg)
     db_path = paths["db_file"]
     if not db_path.is_file():
         raise StateError(f"Database file not found at {db_path}.")
+    ensure_db_initialized(db_path)
 
     youtube = youtube_client if youtube_client is not None else build_youtube_client(root, readonly=True)
 
     conn = connect_db(db_path)
     try:
         integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
-        series_rows = [dict(r) for r in conn.execute("SELECT * FROM series ORDER BY series_id ASC").fetchall()]
-        ep_rows = [
+        playlist_rows = [dict(r) for r in conn.execute("SELECT * FROM playlists ORDER BY playlist_id ASC").fetchall()]
+        video_rows = [
             dict(r)
             for r in conn.execute(
-                "SELECT * FROM episodes WHERE status = 'PUBLISHED' AND youtube_video_id IS NOT NULL ORDER BY global_episode_number ASC"
+                "SELECT * FROM videos WHERE status = 'PUBLISHED' AND youtube_video_id IS NOT NULL ORDER BY video_id ASC"
             ).fetchall()
         ]
         history_counts = {
-            r["episode_id"]: int(r["cnt"])
+            r["video_id"]: int(r["cnt"])
             for r in conn.execute(
-                "SELECT episode_id, COUNT(*) AS cnt FROM publishing_history GROUP BY episode_id"
+                "SELECT video_id, COUNT(*) AS cnt FROM publishing_history GROUP BY video_id"
             ).fetchall()
         }
     finally:
@@ -747,18 +936,19 @@ def verify_live_channel_state(
             "regenerate it with '.\\.venv\\Scripts\\python.exe scripts\\refresh_youtube_token.py' "
             "(see docs/SETUP_AND_OPERATIONS.md)."
         ) from exc
+
     playlist_results: list[dict[str, Any]] = []
     playlist_video_cache: dict[str, set[str]] = {}
 
-    for srow in series_rows:
-        pl_id = srow.get("youtube_playlist_id")
+    for prow in playlist_rows:
+        pl_id = prow.get("youtube_playlist_id")
         if not pl_id:
             continue
         pl_item = channel_playlists.get(pl_id)
-        expected_en = srow.get("series_title_en") or srow.get("series_title") or ""
+        expected_en = prow.get("title") or ""
         pl_failures: list[str] = []
         if pl_item is None:
-            pl_failures.append(f"Series {srow['series_id']} playlist '{pl_id}' not found on channel.")
+            pl_failures.append(f"Playlist {prow['playlist_id']} ('{pl_id}') not found on channel.")
             live_title = None
             live_lang = None
         else:
@@ -776,9 +966,9 @@ def verify_live_channel_state(
         failures.extend(pl_failures)
         playlist_results.append(
             {
-                "series_id": srow["series_id"],
-                "playlist_id": pl_id,
-                "expected_title_en": expected_en,
+                "playlist_id": prow["playlist_id"],
+                "youtube_playlist_id": pl_id,
+                "expected_title": expected_en,
                 "live_title": live_title,
                 "default_language": live_lang,
                 "passed": len(pl_failures) == 0,
@@ -786,8 +976,8 @@ def verify_live_channel_state(
             }
         )
 
-    # 2. Verify Published Videos + CDN sardefault.jpg parity (mandatory from Episode 3 onward)
-    video_ids = [ep["youtube_video_id"] for ep in ep_rows]
+    # 2. Verify Published Videos + CDN sardefault.jpg parity (enforced for all non-v1_legacy_svg videos)
+    video_ids = [v["youtube_video_id"] for v in video_rows]
     live_videos: dict[str, dict[str, Any]] = {}
     for start in range(0, len(video_ids), 50):
         batch = video_ids[start : start + 50]
@@ -803,20 +993,21 @@ def verify_live_channel_state(
             if item.get("id"):
                 live_videos[item["id"]] = item
 
-    series_by_id = {s["series_id"]: s for s in series_rows}
-    episode_results: list[dict[str, Any]] = []
+    playlists_by_id = {p["playlist_id"]: p for p in playlist_rows}
+    video_results: list[dict[str, Any]] = []
 
-    for ep in ep_rows:
-        vid = ep["youtube_video_id"]
-        g_num = int(ep["global_episode_number"])
-        ep_failures: list[str] = []
+    for vrow in video_rows:
+        vid = vrow["youtube_video_id"]
+        db_vid_id = int(vrow["video_id"])
+        vis_ver = vrow.get("visual_direction_version") or "v2_storycraft"
+        vid_failures: list[str] = []
         v_item = live_videos.get(vid)
 
-        if history_counts.get(ep["episode_id"], 0) < 1:
-            ep_failures.append(f"Episode {g_num} ({vid}) missing publishing_history audit row in episodes.db.")
+        if history_counts.get(db_vid_id, 0) < 1:
+            vid_failures.append(f"Video {db_vid_id} ({vid}) missing publishing_history audit row in episodes.db.")
 
         if v_item is None:
-            ep_failures.append(f"Episode {g_num} ({vid}) not returned by YouTube videos.list.")
+            vid_failures.append(f"Video {db_vid_id} ({vid}) not returned by YouTube videos.list.")
             thumb_audit: dict[str, Any] = {"passed": False}
         else:
             sn = v_item.get("snippet") or {}
@@ -824,51 +1015,50 @@ def verify_live_channel_state(
             pd = v_item.get("processingDetails") or {}
 
             if st.get("uploadStatus") != "processed":
-                ep_failures.append(f"Episode {g_num} ({vid}) uploadStatus={st.get('uploadStatus')!r} != 'processed'")
+                vid_failures.append(f"Video {db_vid_id} ({vid}) uploadStatus={st.get('uploadStatus')!r} != 'processed'")
             if pd.get("processingStatus") not in ("succeeded", None):
-                ep_failures.append(
-                    f"Episode {g_num} ({vid}) processingStatus={pd.get('processingStatus')!r} != 'succeeded'"
+                vid_failures.append(
+                    f"Video {db_vid_id} ({vid}) processingStatus={pd.get('processingStatus')!r} != 'succeeded'"
                 )
 
-            if g_num >= 3:
+            if vis_ver != "v1_legacy_svg":
                 live_title = sn.get("title") or ""
                 live_desc = sn.get("description") or ""
                 live_tags = sn.get("tags") or []
                 if has_devanagari(live_title) or has_devanagari(live_desc) or any(has_devanagari(t) for t in live_tags):
-                    ep_failures.append(f"Episode {g_num} ({vid}) contains Devanagari leak in YouTube metadata.")
-                if live_title != ep["youtube_title"]:
-                    ep_failures.append(f"Episode {g_num} ({vid}) title mismatch: live={live_title!r} != db={ep['youtube_title']!r}")
+                    vid_failures.append(f"Video {db_vid_id} ({vid}) contains Devanagari leak in YouTube metadata.")
+                if live_title != vrow["youtube_title"]:
+                    vid_failures.append(f"Video {db_vid_id} ({vid}) title mismatch: live={live_title!r} != db={vrow['youtube_title']!r}")
                 if sn.get("defaultLanguage") != "en":
-                    ep_failures.append(f"Episode {g_num} ({vid}) defaultLanguage={sn.get('defaultLanguage')!r} != 'en'")
+                    vid_failures.append(f"Video {db_vid_id} ({vid}) defaultLanguage={sn.get('defaultLanguage')!r} != 'en'")
                 if sn.get("defaultAudioLanguage") != "hi":
-                    ep_failures.append(f"Episode {g_num} ({vid}) defaultAudioLanguage={sn.get('defaultAudioLanguage')!r} != 'hi'")
-                if ep.get("content_format") != "standalone" and ep.get("series_id") is not None:
-                    pl_id = (series_by_id.get(ep["series_id"]) or {}).get("youtube_playlist_id")
-                    if not pl_id or vid not in playlist_video_cache.get(pl_id, set()):
-                        ep_failures.append(f"Episode {g_num} ({vid}) missing from series playlist '{pl_id}'.")
+                    vid_failures.append(f"Video {db_vid_id} ({vid}) defaultAudioLanguage={sn.get('defaultAudioLanguage')!r} != 'hi'")
+                pl_id = (playlists_by_id.get(vrow["playlist_id"]) or {}).get("youtube_playlist_id")
+                if not pl_id or vid not in playlist_video_cache.get(pl_id, set()):
+                    vid_failures.append(f"Video {db_vid_id} ({vid}) missing from playlist '{pl_id}'.")
 
-            local_thumb = (root / ep["thumbnail_asset_path"]).resolve() if ep.get("thumbnail_asset_path") else None
+            local_thumb = (root / vrow["thumbnail_asset_path"]).resolve() if vrow.get("thumbnail_asset_path") else None
             thumb_audit = verify_live_sardefault_parity(
                 v_item,
                 local_thumb if (local_thumb is not None and local_thumb.is_file()) else None,
-                global_episode_number=g_num,
+                visual_direction_version=vis_ver,
                 is_short=True,
                 fetch_url_fn=fetch_url_fn,
             )
             if not thumb_audit["passed"]:
-                ep_failures.extend(thumb_audit.get("failures") or [])
+                vid_failures.extend(thumb_audit.get("failures") or [])
 
-        failures.extend(ep_failures)
-        episode_results.append(
+        failures.extend(vid_failures)
+        video_results.append(
             {
-                "episode_id": ep["episode_id"],
-                "global_episode_number": g_num,
-                "video_id": vid,
-                "content_format": ep.get("content_format"),
-                "history_rows": history_counts.get(ep["episode_id"], 0),
+                "video_id": db_vid_id,
+                "playlist_id": vrow["playlist_id"],
+                "youtube_video_id": vid,
+                "visual_direction_version": vis_ver,
+                "history_rows": history_counts.get(db_vid_id, 0),
                 "thumbnail_cdn": thumb_audit,
-                "passed": len(ep_failures) == 0,
-                "failures": ep_failures,
+                "passed": len(vid_failures) == 0,
+                "failures": vid_failures,
             }
         )
 
@@ -879,6 +1069,6 @@ def verify_live_channel_state(
         "read_only": True,
         "db_integrity": integrity,
         "playlists": playlist_results,
-        "episodes": episode_results,
+        "videos": video_results,
         "failures": failures,
     }

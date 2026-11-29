@@ -134,19 +134,8 @@ def make_episode_plan(
                 {
                     "scene_index": idx,
                     "narration_text": narration,
-                    "visual_mode": "explainer_diagram",
-                    "backdrop_rig": "deep_cosmos_nebula",
-                    "diagram_rig": "kailash_axis_diagram",
-                    "active_diagram_stage": 1,
-                    "primary_character": None,
-                    "secondary_character": None,
-                    "callout_headline": None,
-                    "callout_subtext": None,
+                    "speaker_role": "narrator",
                     "emotion": "calm",
-                    "action_gesture": "idle_breathe",
-                    "mood_palette": "cosmic_indigo",
-                    "particle_theme": "starfield_warp",
-                    "camera_motion": "dramatic_zoom",
                     "transition_sfx": "sub_hit.wav",
                     "pause_after_ms": 200,
                     "emphasis_word": "Kailash",
@@ -157,31 +146,21 @@ def make_episode_plan(
                 {
                     "scene_index": idx,
                     "narration_text": narration,
-                    "visual_mode": "character_drama",
-                    "backdrop_rig": "mount_kailash",
-                    "diagram_rig": None,
-                    "active_diagram_stage": None,
-                    "primary_character": "sutradhar_narrator",
-                    "secondary_character": None,
-                    "callout_headline": None,
-                    "callout_subtext": None,
+                    "speaker_role": "narrator",
                     "emotion": "calm",
-                    "action_gesture": "idle_breathe",
-                    "mood_palette": "golden_imperial",
-                    "particle_theme": "golden_embers",
-                    "camera_motion": "slow_push",
                     "transition_sfx": "whoosh_soft.wav",
                     "pause_after_ms": 150,
                     "emphasis_word": "Ravana",
                 }
             )
     return {
-        "series_id": 1,
-        "series_title": "Echoes of Kailash",
+        "playlist": {
+            "create_new": True,
+            "playlist_id": None,
+            "title": "Echoes of Kailash",
+            "description": "Self-contained Hindi Shorts exploring the sacred legends of Mount Kailash.",
+        },
         "pillar": "Ancient Epics & Lore",
-        "episode_number_in_series": 1,
-        "total_planned_episodes": 3,
-        "global_episode_number": 1,
         "tts_voice": voice,
         "bgm_track": "dramatic_mythology.mp3",
         "bespoke_asset_path": "canvas_prop:kailash_axis_diagram",
@@ -509,20 +488,19 @@ class TestBuildAudio(unittest.TestCase):
             decode_audio_bytes(b"")
         self.assertIn("empty audio payload", str(ctx.exception))
 
-    # 11. Standalone & Extended Duration Manifest Verification
+    # 11. Extended Duration & Playlist/Audio Ledger Manifest Verification
     def test_11_standalone_and_extended_duration_manifest(self) -> None:
-        """Verify audio build handles standalone format, extended duration (140s), and custom story_arc."""
-        # 1. Initialize DB and create an ACTIVE series in db to ensure standalone ignores it cleanly
+        """Verify audio build handles non-colliding new playlist, extended duration (140s), and audio_ledger_ids."""
+        # 1. Initialize DB and create a separate ACTIVE playlist in db
         cfg = self.mod.load_config(self.root)
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod_for_audio")
         db_mod.cmd_init(self.root, cfg)
-        conn = self.mod.connect_db(self.root / "episodes.db")
+        conn = db_mod.connect_db(self.root / "episodes.db")
         try:
             conn.execute(
                 """
-                INSERT INTO series (series_id, series_title, pillar, tts_voice, bgm_track,
-                                    series_bible_json, total_planned_episodes, completed_episodes, status, created_at)
-                VALUES (99, 'Conflicting Series', 'Hidden History', 'uuyFQegRan8rpIQCGu9K', 'epic_history.mp3', '{}', 3, 0, 'ACTIVE', '2026-01-01T00:00:00Z')
+                INSERT INTO playlists (playlist_id, title, description, default_pillar, privacy_status, status, created_at)
+                VALUES (99, 'Conflicting Series', 'Self-contained Hindi Shorts exploring conflicting historical stories.', 'Hidden History', 'public', 'ACTIVE', '2026-01-01T00:00:00Z')
                 """
             )
             conn.commit()
@@ -531,13 +509,7 @@ class TestBuildAudio(unittest.TestCase):
 
         # 2. 10-scene plan for ~140s total duration
         plan = make_episode_plan(scene_count=10)
-        plan["content_format"] = "standalone"
-        plan["series_id"] = None
-        plan["series_title"] = None
-        plan["episode_number_in_series"] = None
-        plan["total_planned_episodes"] = None
         plan["target_duration_sec"] = 150.0
-        plan["target_duration_range"] = {"min_seconds": 120.0, "max_seconds": 180.0}
         plan["narrative_structure"] = "eight_phase_complete_arc"
         plan["story_arc"] = {
             "arc_title": "Mythological Confrontation",
@@ -557,42 +529,39 @@ class TestBuildAudio(unittest.TestCase):
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=14.0),
             whisper_factory=lambda c: FakeWhisper(),
+            ledger_db_path=self.root / "episodes.db",
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(res["scene_count"], 10)
         self.assertGreaterEqual(res["total_duration_sec"], 120.0)
         self.assertLessEqual(res["total_duration_sec"], 180.0)
 
-        # 4. Parse manifest.js and verify metadata fields
+        # 4. Parse manifest.js and audio_manifest.json to verify Schema v5 fields & ledger IDs
         manifest_path = self.root / "build/manifest.js"
         self.assertTrue(manifest_path.is_file())
         raw_js = manifest_path.read_text(encoding="utf-8")
         prefix = "window.EPISODE_MANIFEST = "
         json_body = raw_js.split(prefix, 1)[1].strip().rstrip(";")
         manifest = json.loads(json_body)
-        self.assertEqual(manifest["content_format"], "standalone")
-        self.assertIsNone(manifest["series_id"])
+        self.assertEqual(manifest["playlist"]["title"], "Echoes of Kailash")
         self.assertEqual(manifest["duration_target_seconds"], 150.0)
-        self.assertEqual(manifest["target_duration_range"], {"min_seconds": 120.0, "max_seconds": 180.0})
         self.assertEqual(manifest["narrative_structure"], "eight_phase_complete_arc")
         self.assertIsNotNone(manifest["story_arc"])
         self.assertEqual(len(manifest["scenes"]), 10)
+        self.assertEqual(len(manifest["audio_ledger_ids"]), 10)
+
+        audio_manifest = json.loads((self.root / "build/audio/audio_manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(audio_manifest["audio_ledger_ids"], manifest["audio_ledger_ids"])
 
     def test_12_dynamic_pacing_and_pause_calculation(self) -> None:
         """Verify build_episode_audio dynamically computes emotion-aware speed and narrative pauses."""
-        # Setup clean standalone DB & plan
+        # Setup clean DB & plan
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod")
         cfg = yaml.safe_load((self.root / "config.yaml").read_text(encoding="utf-8"))
         db_mod.cmd_init(self.root, cfg)
 
         plan = make_episode_plan(scene_count=5)
-        plan["content_format"] = "standalone"
-        plan["series_id"] = None
-        plan["series_title"] = None
-        plan["episode_number_in_series"] = None
-        plan["total_planned_episodes"] = None
         plan["target_duration_sec"] = 45.0
-        plan["target_duration_range"] = {"min_seconds": 40.0, "max_seconds": 60.0}
         plan["narrative_structure"] = "five_phase_compact_arc"
         plan["story_arc"] = {
             "arc_title": "The Celestial Reckoning",
@@ -671,20 +640,14 @@ class TestBuildAudio(unittest.TestCase):
         # Scene 5: final scene gets FINAL_SCENE_PAD_SEC (0.85s)
         self.assertAlmostEqual(scenes[4]["applied_pause_sec"], self.mod.FINAL_SCENE_PAD_SEC, places=2)
 
-    def test_13_acceptance_standalone_two_minute_eight_phase_audio(self) -> None:
-        """Verify acceptance criterion: 2-minute standalone video with 8-phase narrative arc audio build."""
+    def test_13_acceptance_two_minute_eight_phase_audio(self) -> None:
+        """Verify acceptance criterion: 2-minute video with 8-phase narrative arc audio build."""
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod")
         cfg = yaml.safe_load((self.root / "config.yaml").read_text(encoding="utf-8"))
         db_mod.cmd_init(self.root, cfg)
 
         plan = make_episode_plan(scene_count=8)
-        plan["content_format"] = "standalone"
-        plan["series_id"] = None
-        plan["series_title"] = None
-        plan["episode_number_in_series"] = None
-        plan["total_planned_episodes"] = None
         plan["target_duration_sec"] = 120.0
-        plan["target_duration_range"] = {"min_seconds": 100.0, "max_seconds": 140.0}
         plan["narrative_structure"] = "eight_phase_complete_arc"
         plan["story_arc"] = {
             "arc_title": "The Humbling of Ravana",
@@ -719,6 +682,7 @@ class TestBuildAudio(unittest.TestCase):
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=14.5),
             whisper_factory=lambda c: FakeWhisper(),
+            ledger_db_path=self.root / "episodes.db",
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(res["scene_count"], 8)
@@ -731,9 +695,10 @@ class TestBuildAudio(unittest.TestCase):
         prefix = "window.EPISODE_MANIFEST = "
         json_body = raw_js.split(prefix, 1)[1].strip().rstrip(";")
         manifest = json.loads(json_body)
-        self.assertEqual(manifest["content_format"], "standalone")
+        self.assertEqual(manifest["playlist"]["title"], "Echoes of Kailash")
         self.assertEqual(manifest["narrative_structure"], "eight_phase_complete_arc")
         self.assertEqual(len(manifest["scenes"]), 8)
+        self.assertEqual(len(manifest["audio_ledger_ids"]), 8)
         self.assertAlmostEqual(manifest["scenes"][5]["applied_pause_sec"], 0.40, places=2)
 
     # 14. Native 44.1 kHz scene and master audio validation
@@ -867,8 +832,8 @@ class TestBuildAudio(unittest.TestCase):
             session=mock_session,
             project_root=self.root,
         )
-        from sutradhar.models import EpisodePlan
-        ep = EpisodePlan.model_validate(plan, context={"config": cfg})
+        from sutradhar.models import AudioScriptPlan
+        ep = AudioScriptPlan.model_validate(plan, context={"config": cfg})
         reps = self.mod._load_pronunciations_map(self.root, cfg, lang="hi")
         tag_templates = {**self.mod.DEFAULT_TAG_TEMPLATES, **cfg["tts"].get("tag_templates", {})}
         vs_base = {**self.mod.DEFAULT_VOICE_SETTINGS, **cfg["tts"].get("voice_settings", {})}
@@ -886,6 +851,47 @@ class TestBuildAudio(unittest.TestCase):
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(mock_session.request.call_count, 0)
+
+    def test_19_normalized_playlist_collision_blocks_before_tts(self) -> None:
+        cfg = self.mod.load_config(self.root)
+        db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod_collision")
+        db_mod.cmd_init(self.root, cfg)
+        conn = db_mod.connect_db(self.root / "episodes.db")
+        try:
+            conn.execute(
+                """
+                INSERT INTO playlists (playlist_id, title, description, default_pillar, privacy_status, status)
+                VALUES (1, 'Legends - Ancient India', 'Self-contained Hindi Shorts exploring legends of ancient India.', 'Ancient Epics & Lore', 'public', 'ACTIVE')
+                """
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        plan = make_episode_plan(scene_count=5)
+        plan["playlist"] = {
+            "create_new": True,
+            "playlist_id": None,
+            "title": "  legends — ancient india! ",
+            "description": "Self-contained Hindi Shorts exploring ancient Indian legends and tales.",
+        }
+        self.write_plan(plan)
+
+        tts_called = False
+
+        def fail_if_called(c, r):
+            nonlocal tts_called
+            tts_called = True
+            return FakeElevenLabs()
+
+        with self.assertRaises(self.mod.AudioBuildError) as ctx:
+            self.mod.build_episode_audio(
+                root=self.root,
+                tts_factory=fail_if_called,
+                whisper_factory=lambda c: FakeWhisper(),
+            )
+        self.assertFalse(tts_called)
+        self.assertIn("collides", str(ctx.exception).lower())
 
 
 if __name__ == "__main__":

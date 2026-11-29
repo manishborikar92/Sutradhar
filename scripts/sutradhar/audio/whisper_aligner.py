@@ -678,6 +678,11 @@ def _extract_segment_words(segments: Any) -> list[dict[str, Any]]:
     return words
 
 
+def get_loaded_whisper_model_name(whisper_model: Any) -> str:
+    """Return the exact Whisper model identifier loaded or resolved for telemetry."""
+    return _resolve_whisper_cache_tag(whisper_model)
+
+
 def _resolve_whisper_cache_tag(whisper_model: Any) -> str:
     """Resolve model identifier for `.words.json` cache key without loading heavy weights."""
     if isinstance(whisper_model, LazyWhisperProxy):

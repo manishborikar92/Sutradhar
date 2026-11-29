@@ -107,37 +107,17 @@ def _make_hindi_plan(scene_texts: list[str]) -> dict[str, Any]:
             {
                 "scene_index": idx,
                 "narration_text": txt,
-                "visual_mode": "character_drama",
-                "backdrop_rig": "kailash_horizon",
-                "primary_character": "shiva",
-                "mood_palette": "kailash_himalayan",
-                "particle_theme": "himalayan_snow",
-                "camera_motion": "slow_push",
                 "speaker_role": "narrator",
                 "emotion": "calm",
-                "visual_spec": {
-                    "atmosphere_mode": "dawn_epic",
-                    "environment_preset": "kailash_horizon",
-                    "horizon_y": 1142,
-                    "camera_move": "push_slow",
-                    "transition_in": "fade",
-                    "bgm_mood": "dramatic",
-                    "props": (
-                        [{"id": "samudra_manthan_halahala", "kind": "halahala_orb", "mount": "terrain", "x": 540.0}]
-                        if idx == 1
-                        else []
-                    ),
-                    "characters": [{"id": "shiva", "role": "protagonist", "x": 540.0}],
-                },
             }
         )
     return {
-        "content_format": "standalone",
-        "series_id": None,
-        "series_title": None,
-        "episode_number_in_series": None,
-        "total_planned_episodes": None,
-        "global_episode_number": 99,
+        "playlist": {
+            "create_new": True,
+            "playlist_id": None,
+            "title": "Sacred Legends",
+            "description": "Self-contained Hindi Shorts exploring Puranic stories and wisdom.",
+        },
         "pillar": "Ancient Epics & Lore",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
@@ -430,21 +410,29 @@ class TestPhase3AudioPipeline(unittest.TestCase):
         self.assertGreater(peak_off, 1.5)
         self.assertAlmostEqual(cues[0]["start_sec"], 5.0 + 0.033 - peak_off, places=2)
 
-        # 3. Loudness-matched multi-act mix (-17 LUFS Wikimedia + -44 LUFS repo bed) -> single 2-pass loudnorm
-        lufs_veena = measure_integrated_lufs(REPO_ROOT / "assets" / "audio" / "bgm" / "veena_devotional_serene.mp3")
+        # 3. Loudness-matched multi-act mix across project stems + quiet temp bed -> single 2-pass loudnorm
+        lufs_serene = measure_integrated_lufs(REPO_ROOT / "assets" / "audio" / "bgm" / "serene_devotional.mp3")
         lufs_myth = measure_integrated_lufs(REPO_ROOT / "assets" / "audio" / "bgm" / "dramatic_mythology.mp3")
-        self.assertGreater(abs(lufs_veena - lufs_myth), 18.0)
+        self.assertGreaterEqual(lufs_serene, -30.0)
+        self.assertLessEqual(lufs_serene, -16.0)
+        self.assertGreaterEqual(lufs_myth, -30.0)
+        self.assertLessEqual(lufs_myth, -16.0)
 
         with tempfile.TemporaryDirectory() as td:
             td_p = Path(td)
             narr_wav = td_p / "narr.wav"
             _write_two_burst_wav(narr_wav, sr=44100)  # 6.0s w/ 0.85s quiet tail
+            quiet_bgm = td_p / "quiet_pad.wav"
+            t_q = np.linspace(0.0, 6.0, int(6.0 * 48000), endpoint=False, dtype=np.float32)
+            sf.write(str(quiet_bgm), (0.008 * np.sin(2.0 * np.pi * 110.0 * t_q)).astype(np.float32), 48000, subtype="PCM_16")
+            self.assertGreater(abs(lufs_serene - measure_integrated_lufs(quiet_bgm)), 14.0)
+
             out_mix = td_p / "master_mix.wav"
             mix_manifest = {
                 "audio": {"narration_full_path": str(narr_wav), "total_duration_sec": 6.0},
                 "bgm_cues": [
                     {"track": "dramatic_mythology.mp3", "start_sec": 0.0, "end_sec": 3.0},
-                    {"track": "veena_devotional_serene.mp3", "start_sec": 3.0, "end_sec": 6.0},
+                    {"track": "serene_devotional.mp3", "start_sec": 3.0, "end_sec": 6.0},
                 ],
                 "scenes": [
                     {"scene_index": 1, "start_sec": 0.0, "end_sec": 3.0, "visual_spec": {"props": []}},
@@ -452,7 +440,7 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                         "scene_index": 2,
                         "start_sec": 3.0,
                         "end_sec": 6.0,
-                        "visual_spec": {"transition_sfx": "whoosh-short.mp3", "props": []},
+                        "visual_spec": {"transition_sfx": "whoosh.mp3", "props": []},
                     },
                 ],
             }
@@ -706,6 +694,7 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             self.assertEqual(mock_session.request.call_count, 0)
 
             man = json.loads((root / "build" / "audio" / "audio_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(man["audio_ledger_ids"]), 5)
             for sc, exp_txt in zip(man["scenes"], expected_legacy_texts):
                 self.assertEqual(sc["tts_text_applied"], exp_txt)
                 self.assertEqual(sc["billed_chars"], len(exp_txt))
@@ -722,6 +711,136 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             # And verify live REPO_ROOT DB is protected under pytest
             with patch.dict(os.environ, {"PYTEST_CURRENT_TEST": "tests/test_audio_pipeline_v2.py::test_09"}):
                 self.assertIsNone(build_audio._resolve_cli_ledger_db(REPO_ROOT))
+
+    def test_10_phase1_sfx_cue_non_drop_bgm_act_cap_tail_fade_and_provenance(self) -> None:
+        """Verify Phase 1 mixer fixes (sfx_cue non-drop, <=3 BGM acts, outro fade) & zero-speech BGM."""
+        # 1. Both transition_sfx and sfx_cue on the same scene must be scheduled (zero silent drop)
+        manifest_both = {
+            "audio": {"total_duration_sec": 12.0},
+            "scenes": [
+                {
+                    "scene_index": 1,
+                    "start_sec": 0.0,
+                    "end_sec": 5.0,
+                    "transition_sfx": "whoosh.mp3",
+                    "sfx_cue": "chime.mp3",
+                    "visual_spec": {"transition_sfx": "whoosh.mp3", "props": []},
+                },
+                {
+                    "scene_index": 2,
+                    "start_sec": 5.0,
+                    "end_sec": 12.0,
+                    "transition_sfx": "whoosh_soft.wav",
+                    "sfx_cue": "impact-bass-1.mp3",
+                    "visual_spec": {"transition_sfx": "whoosh_soft.wav", "props": []},
+                },
+            ],
+        }
+        scheduled = collect_sfx_schedule(REPO_ROOT, manifest_both)
+        names = [evt["sfx"] for evt in scheduled]
+        self.assertEqual(len(scheduled), 4)
+        self.assertIn("whoosh.mp3", names)
+        self.assertIn("chime.mp3", names)
+        self.assertIn("whoosh_soft.wav", names)
+        self.assertIn("impact-bass-1.mp3", names)
+
+        # 2. parse_bgm_schedule enforces <= 3 BGM acts even when 5 mood/track switches are requested
+        manifest_5_acts = {
+            "audio": {"total_duration_sec": 30.0},
+            "scenes": [
+                {"scene_index": 1, "start_sec": 0.0, "end_sec": 7.0, "visual_spec": {"bgm_mood": "cosmic"}},
+                {"scene_index": 2, "start_sec": 7.0, "end_sec": 11.0, "visual_spec": {"bgm_mood": "dramatic"}},
+                {"scene_index": 3, "start_sec": 11.0, "end_sec": 19.0, "visual_spec": {"bgm_mood": "serene"}},
+                {"scene_index": 4, "start_sec": 19.0, "end_sec": 22.0, "visual_spec": {"bgm_mood": "wrath"}},
+                {"scene_index": 5, "start_sec": 22.0, "end_sec": 30.0, "visual_spec": {"bgm_mood": "sorrow"}},
+            ],
+        }
+        capped = parse_bgm_schedule(REPO_ROOT, manifest_5_acts, self.cfg)
+        self.assertLessEqual(len(capped), 3)
+        self.assertGreaterEqual(len(capped), 1)
+        self.assertAlmostEqual(capped[0]["start_sec"], 0.0, places=3)
+        self.assertAlmostEqual(capped[-1]["end_sec"], 30.0, places=3)
+
+        # 3. SFX truncated near outro tail receives micro fade-out and keeps quiet tail >= 0.7s
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            narr_wav = td_p / "narr.wav"
+            _write_two_burst_wav(narr_wav, sr=44100)  # 6.0s w/ 0.85s quiet tail
+            out_mix = td_p / "tail_fade_mix.wav"
+            tail_manifest = {
+                "audio": {"narration_full_path": str(narr_wav), "total_duration_sec": 6.0},
+                "bgm_cues": [{"track": "heroic_history.mp3", "start_sec": 0.0, "end_sec": 6.0}],
+                "scenes": [
+                    {
+                        "scene_index": 1,
+                        "start_sec": 0.0,
+                        "end_sec": 6.0,
+                        "sfx_events": [{"sfx": "chime.mp3", "timestamp": 4.5}],  # 2.54s chime clipped at 5.28s
+                        "visual_spec": {"props": []},
+                    }
+                ],
+            }
+            res = mix_episode_audio(
+                REPO_ROOT,
+                tail_manifest,
+                self.cfg,
+                narration_path=narr_wav,
+                output_wav_path=out_mix,
+                allow_synth_fallback=False,
+            )
+            self.assertEqual(res["sfx_cues"], 1)
+            self.assertAlmostEqual(res["integrated_lufs"], -14.0, delta=0.5)
+            tail_silences = [s for s in res["silences"] if s["end"] >= 5.8]
+            self.assertTrue(tail_silences and tail_silences[-1]["duration"] >= 0.7)
+
+        # 4. BGM provenance & zero-speech VAD verification + normalized WAV levels
+        bgm_dir = REPO_ROOT / "assets" / "audio" / "bgm"
+        bgm_files = sorted(bgm_dir.glob("*.mp3"))
+        self.assertEqual(len(bgm_files), 8)
+        forbidden_names = {
+            "veena_devotional_serene.mp3",
+            "raga_kiravani_meditative.mp3",
+            "veena_viriboni_royal.mp3",
+            "cosmic_synth_pad.mp3",
+            "orchestral_sarabande_strings.mp3",
+        }
+        self.assertFalse(any(p.name in forbidden_names for p in bgm_files))
+
+        import re as _re
+        import subprocess as _sp
+        from faster_whisper import WhisperModel
+        from sutradhar.audio.whisper_aligner import resolve_local_whisper_model
+
+        model_name = resolve_local_whisper_model("base", "base", quiet=True)
+        vad_model = WhisperModel(model_name, device="cpu", compute_type="int8", local_files_only=True)
+        with tempfile.TemporaryDirectory() as td:
+            for p in bgm_files:
+                w16 = Path(td) / f"{p.stem}_30s.wav"
+                _sp.run(
+                    ["ffmpeg", "-y", "-loglevel", "error", "-i", str(p), "-t", "30", "-ar", "16000", "-ac", "1", str(w16)],
+                    check=True,
+                )
+                arr, _ = sf.read(str(w16), dtype="float32")
+                arr = np.ascontiguousarray((arr / (float(np.max(np.abs(arr))) + 1e-12)) * 0.9, dtype=np.float32)
+                segs, _ = vad_model.transcribe(arr, vad_filter=True)
+                self.assertEqual([s.text.strip() for s in segs if s.text.strip()], [], f"Unexpected speech in {p.name}")
+
+        sfx_dir = REPO_ROOT / "assets" / "audio" / "sfx"
+        for wav_name in ("chain_rattle.wav", "conch_blast.wav", "foot_thud.wav", "metal_clang.wav"):
+            proc = _sp.run(
+                ["ffmpeg", "-hide_banner", "-i", str(sfx_dir / wav_name), "-af", "volumedetect", "-f", "null", "-"],
+                capture_output=True, text=True, check=False,
+            )
+            m_max = _re.search(r"max_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", proc.stderr)
+            self.assertIsNotNone(m_max)
+            self.assertGreaterEqual(float(m_max.group(1)), -3.0, f"{wav_name} too quiet: {m_max.group(1)}")
+        fc_proc = _sp.run(
+            ["ffmpeg", "-hide_banner", "-i", str(sfx_dir / "fire_crackle.wav"), "-af", "volumedetect", "-f", "null", "-"],
+            capture_output=True, text=True, check=False,
+        )
+        m_mean = _re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", fc_proc.stderr)
+        self.assertIsNotNone(m_mean)
+        self.assertGreaterEqual(float(m_mean.group(1)), -26.0)
 
 
 if __name__ == "__main__":

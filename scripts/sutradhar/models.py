@@ -1,13 +1,13 @@
-"""Pydantic production contracts for Series Bibles, Episode Plans, Storyboard IR & Publishing."""
+"""Pydantic production contracts for Playlist Selections, AudioScriptPlan, EpisodePlan, Storyboard IR & Publishing."""
 
 from __future__ import annotations
 
-import json
 import re
+import sqlite3
 import sys
 from datetime import datetime
-from pathlib import PurePosixPath
-from typing import Any, Literal, Optional
+from pathlib import Path, PurePosixPath
+from typing import Any, Literal, Optional, Union
 
 from pydantic import (
     BaseModel,
@@ -27,6 +27,7 @@ SNAKE_CASE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 AUDIO_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.(mp3|wav|ogg|flac)$")
 YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,128}$")
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+EPISODE_BADGE_RE = re.compile(r"\bep(?:isode)?[\s.\-:#]*\d+\b", re.IGNORECASE)
 
 BESPOKE_ASSET_DIRS = (
     "assets/props",
@@ -64,6 +65,19 @@ HINDI_CLIFFHANGER_TRIGGERS = (
 
 ALL_CLIFFHANGER_TRIGGERS = ENGLISH_CLIFFHANGER_TRIGGERS + HINDI_CLIFFHANGER_TRIGGERS
 
+BgmMoodLiteral = Literal[
+    "dramatic",
+    "epic",
+    "heroic",
+    "mystic",
+    "cosmic",
+    "wrath",
+    "sorrow",
+    "serene",
+    "wonder",
+    "meditative",
+]
+
 
 # ---------------------------------------------------------------------------
 # Shared Field Validators & Text Utilities
@@ -85,7 +99,7 @@ def devanagari_token_ratio(text: str) -> float:
 
 
 def count_billed_chars(scenes: list[Any], default_tag: str = "[slowly, solemn, deep]") -> int:
-    """Compute exact pre-TTS ElevenLabs billed characters across all scenes (including [tags])."""
+    """Compute exact pre-TTS ElevenLabs billed characters across all narration segments (including [tags])."""
     total = 0
     for sc in scenes:
         text = (getattr(sc, "narration_text", None) or "").strip()
@@ -103,6 +117,25 @@ def _blank_to_none(v: Any) -> Any:
     if isinstance(v, str) and v.strip() == "":
         return None
     return v
+
+
+_UNICODE_DASHES_RE = re.compile(r"[\u2010-\u2015\u2212]+")
+_DUP_PUNCT_RE = re.compile(r"([^\w\s])\1+")
+_DASH_SPACE_RE = re.compile(r"\s*-\s*")
+_MULTI_WS_RE = re.compile(r"\s+")
+
+
+def normalize_playlist_title(title: Optional[str]) -> str:
+    """Fold Unicode dashes, whitespace, outer/duplicate punctuation, and case for playlist matching."""
+    s = (title or "").strip()
+    if not s:
+        return ""
+    s = _UNICODE_DASHES_RE.sub("-", s)
+    s = _DUP_PUNCT_RE.sub(r"\1", s)
+    s = _DASH_SPACE_RE.sub(" - ", s)
+    s = s.strip(" \t\r\n.,;:!?-_\"'()[]{}")
+    s = _MULTI_WS_RE.sub(" ", s)
+    return s.casefold()
 
 
 def _validate_tts_voice(value: str) -> str:
@@ -145,6 +178,22 @@ def _validate_configured_bgm(value: str, cfg: Optional[dict[str, Any]]) -> str:
     return cleaned
 
 
+def _validate_configured_sfx(value: str, field_name: str, cfg: Optional[dict[str, Any]]) -> str:
+    cleaned = _validate_audio_filename(value, field_name)
+    if cfg:
+        configured = (cfg.get("assets") or {}).get("sfx_tracks")
+        if configured:
+            allowed = set(configured)
+        else:
+            from sutradhar.audio.sound_mixer import discover_sfx_tracks
+            from sutradhar.config import get_project_root
+
+            allowed = set(discover_sfx_tracks(get_project_root(), fallback_to_repo=True))
+        if allowed and cleaned not in allowed:
+            raise ValueError(f"{field_name} '{cleaned}' not in available sfx_tracks: {sorted(allowed)}")
+    return cleaned
+
+
 def _validate_rig_slug(value: str, field_name: str) -> str:
     cleaned = value.strip()
     if not RIG_SLUG_RE.match(cleaned):
@@ -159,7 +208,6 @@ def _validate_bespoke_asset_path(value: str) -> str:
     while cleaned.startswith("./"):
         cleaned = cleaned[2:]
 
-    # Canonical Schema v4 asset IDs (canvas_prop:<slug>, character:<slug>, environment:<slug>)
     for prefix in CANONICAL_ASSET_PREFIXES:
         if cleaned.startswith(prefix):
             slug = cleaned[len(prefix) :]
@@ -254,137 +302,131 @@ class StoryResearch(BaseModel):
         return _blank_to_none(v)
 
 
-class SeriesBibleEpisode(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    episode_number: int = Field(..., ge=1)
-    working_title: str = Field(..., min_length=3, max_length=120)
-    hook: str = Field(..., min_length=10, max_length=300)
-    narrative_direction: str = Field(..., min_length=15, max_length=1000)
-    planned_bespoke_asset: str = Field(..., min_length=6, max_length=255)
-    satisfying_takeaway: str = Field(..., min_length=10, max_length=400)
-    standalone_story_synopsis: Optional[str] = Field(default=None, min_length=15, max_length=1000)
-    central_conflict: Optional[str] = Field(default=None, min_length=10, max_length=500)
-    resolution: Optional[str] = Field(default=None, min_length=10, max_length=500)
-    series_connection: Optional[str] = Field(default=None, max_length=500)
-
-    @field_validator(
-        "standalone_story_synopsis",
-        "central_conflict",
-        "resolution",
-        "series_connection",
-        mode="before",
-    )
-    @classmethod
-    def clean_optional_bible_strings(cls, v: Any) -> Any:
-        return _blank_to_none(v)
-
-    @field_validator("planned_bespoke_asset")
-    @classmethod
-    def check_planned_asset(cls, v: str) -> str:
-        return _validate_bespoke_asset_path(v)
-
-
-class SeriesBible(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    arc_summary: str = Field(..., min_length=15, max_length=1500)
-    content_format: Optional[Literal["episodic_series", "serial"]] = "episodic_series"
-    continuity_notes: Optional[str] = Field(default=None, max_length=1000)
-    episodes: list[SeriesBibleEpisode] = Field(..., min_length=1)
-
-    @field_validator("continuity_notes", mode="before")
-    @classmethod
-    def clean_continuity_notes(cls, v: Any) -> Any:
-        return _blank_to_none(v)
-
-
-class NewSeriesPlan(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    content_format: Optional[Literal["episodic_series", "serial"]] = "episodic_series"
-    series_title: str = Field(..., min_length=3, max_length=150)
-    series_title_hi: Optional[str] = Field(default=None, min_length=2, max_length=150)
-    pillar: str = Field(..., min_length=2, max_length=100)
-    tts_voice: str = Field(..., min_length=4, max_length=120)
-    bgm_track: str = Field(..., min_length=5, max_length=120)
-    total_planned_episodes: Optional[int] = None
-    series_bible_json: SeriesBible
-
-    @field_validator("pillar")
-    @classmethod
-    def check_pillar(cls, v: str, info: ValidationInfo) -> str:
-        cfg = (info.context or {}).get("config")
-        if cfg:
-            allowed = cfg["channel"]["pillars"]
-            if v not in allowed:
-                raise ValueError(f"pillar '{v}' is not in configured pillars: {allowed}")
-        return v
-
-    @field_validator("tts_voice")
-    @classmethod
-    def check_tts_voice(cls, v: str) -> str:
-        return _validate_tts_voice(v)
-
-    @field_validator("bgm_track")
-    @classmethod
-    def check_bgm_track(cls, v: str, info: ValidationInfo) -> str:
-        cfg = (info.context or {}).get("config")
-        return _validate_configured_bgm(v, cfg)
-
-    @field_validator("total_planned_episodes")
-    @classmethod
-    def check_episode_count(cls, v: Optional[int], info: ValidationInfo) -> Optional[int]:
-        if v is None:
+def _read_playlists_for_validation(db_path: Path) -> Optional[list[dict[str, Any]]]:
+    if not db_path.is_file():
+        return None
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    try:
+        has_table = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='playlists'"
+        ).fetchone()
+        if not has_table:
             return None
-        cfg = (info.context or {}).get("config")
-        series_cfg = cfg.get("series", {}) if cfg else {}
-        min_ep = series_cfg.get("min_episodes", 1)
-        max_ep = series_cfg.get("max_episodes", 999999)
-        if not (min_ep <= v <= max_ep):
-            raise ValueError(f"total_planned_episodes must be between {min_ep} and {max_ep} (got {v})")
-        return v
+        rows = conn.execute(
+            "SELECT playlist_id, title, description, youtube_playlist_id, status FROM playlists"
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
 
-    @field_validator("series_bible_json", mode="before")
+
+def validate_playlist_selection_against_rows(
+    selection: "PlaylistSelection",
+    rows: list[dict[str, Any]],
+) -> None:
+    """Enforce active playlist_id lookup and normalized title collision rules against DB rows."""
+    if selection.create_new:
+        target_norm = normalize_playlist_title(selection.title)
+        for row in rows:
+            if normalize_playlist_title(row.get("title")) == target_norm:
+                raise ValueError(
+                    f"Playlist '{selection.title}' collides with existing playlist_id={row['playlist_id']} "
+                    f"('{row['title']}'). Reuse create_new=False with playlist_id={row['playlist_id']}."
+                )
+        return
+
+    match = next(
+        (row for row in rows if int(row["playlist_id"]) == int(selection.playlist_id or 0)),
+        None,
+    )
+    if match is None:
+        raise ValueError(f"playlist_id={selection.playlist_id} does not exist in playlists.")
+    if str(match.get("status") or "ACTIVE") != "ACTIVE":
+        raise ValueError(
+            f"playlist_id={selection.playlist_id} is not ACTIVE (status={match.get('status')!r})."
+        )
+    if selection.title:
+        if normalize_playlist_title(selection.title) != normalize_playlist_title(match.get("title")):
+            raise ValueError(
+                f"playlist.title '{selection.title}' does not match existing playlist "
+                f"#{selection.playlist_id} ('{match.get('title')}')."
+            )
+
+
+def validate_playlist_selection_against_db(
+    selection: "PlaylistSelection",
+    db_path: Path,
+) -> None:
+    """Validate PlaylistSelection against SQLite playlists table when present."""
+    rows = _read_playlists_for_validation(db_path)
+    if rows is not None:
+        validate_playlist_selection_against_rows(selection, rows)
+
+
+class PlaylistSelection(BaseModel):
+    """Automated topical playlist selection (reuse existing or create new pure-English playlist)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    create_new: bool = False
+    playlist_id: Optional[int] = Field(default=None, ge=1)
+    title: Optional[str] = Field(default=None, min_length=3, max_length=150)
+    description: Optional[str] = Field(default=None, min_length=15, max_length=5000)
+
+    @field_validator("title", "description", mode="before")
     @classmethod
-    def decode_series_bible_str(cls, v: Any) -> Any:
-        if isinstance(v, str):
-            try:
-                return json.loads(v)
-            except json.JSONDecodeError as exc:
-                raise ValueError(f"series_bible_json string is not valid JSON: {exc}") from exc
+    def clean_optional_playlist_strings(cls, v: Any) -> Any:
+        return _blank_to_none(v)
+
+    @field_validator("title", "description")
+    @classmethod
+    def enforce_english_only(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
+        if v is not None and has_devanagari(v):
+            raise ValueError(f"playlist.{info.field_name} must be pure English (found Devanagari)")
         return v
 
     @model_validator(mode="after")
-    def validate_bible_episode_alignment(self) -> "NewSeriesPlan":
-        episodes = self.series_bible_json.episodes
-        if self.total_planned_episodes is not None:
-            if len(episodes) != self.total_planned_episodes:
-                raise ValueError(
-                    f"series_bible_json.episodes length ({len(episodes)}) must match "
-                    f"total_planned_episodes ({self.total_planned_episodes})"
-                )
-            expected_nums = list(range(1, self.total_planned_episodes + 1))
+    def validate_selection_contract(self, info: ValidationInfo) -> "PlaylistSelection":
+        if self.create_new:
+            if self.playlist_id is not None:
+                raise ValueError("playlist.playlist_id must be null when create_new=True")
+            if not self.title:
+                raise ValueError("playlist.title is required (3..150 chars) when create_new=True")
+            if not self.description:
+                raise ValueError("playlist.description is required (15..5000 chars) when create_new=True")
         else:
-            expected_nums = list(range(1, len(episodes) + 1))
-        actual_nums = [ep.episode_number for ep in episodes]
-        if actual_nums != expected_nums:
-            raise ValueError(
-                f"series_bible_json episode_number values must be strictly sequential "
-                f"{expected_nums} (got {actual_nums})"
-            )
-        planned_assets = [ep.planned_bespoke_asset for ep in episodes]
-        if len(planned_assets) != len(set(planned_assets)):
-            raise ValueError("series_bible_json planned_bespoke_asset values must be unique across all episodes")
+            if self.playlist_id is None:
+                raise ValueError("playlist.playlist_id is required when create_new=False")
+
+        ctx = info.context or {}
+        cfg = ctx.get("config")
+        if self.create_new and cfg:
+            if not bool((cfg.get("playlists") or {}).get("auto_create", True)):
+                raise ValueError("playlists.auto_create is false in config.yaml; cannot create a new playlist.")
+
+        existing_rows = ctx.get("existing_playlists")
+        if existing_rows is None and ctx.get("db_path"):
+            existing_rows = _read_playlists_for_validation(Path(ctx["db_path"]))
+        if existing_rows is not None:
+            validate_playlist_selection_against_rows(self, existing_rows)
         return self
 
-    def serialized_bible(self) -> str:
-        return json.dumps(self.series_bible_json.model_dump(exclude_none=True), ensure_ascii=False)
-
 
 # ---------------------------------------------------------------------------
-# Redesign v2 Storyboard IR, Thumbnail & Visual Specification Models
+# Audio-First Storyboard IR, Shot Choreography & Audio Cue Models
 # ---------------------------------------------------------------------------
+
+class WordCueRef(BaseModel):
+    """Disambiguated reference to an aligned spoken word inside a NarrationSegment."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    segment_index: int = Field(..., ge=1)
+    word: str = Field(..., min_length=1, max_length=80)
+    occurrence: int = Field(default=1, ge=1)
+    offset_sec: float = Field(default=0.0, ge=-2.0, le=2.0)
+
 
 class PropPlacement(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -396,7 +438,25 @@ class PropPlacement(BaseModel):
     y: Optional[float] = Field(default=None, ge=-200.0, le=2000.0)
     scale: float = Field(default=1.0, gt=0.1, le=4.0)
     cue_word: Optional[str] = Field(default=None, max_length=80)
+    cue_occurrence: int = Field(default=1, ge=1)
+    cue_segment_index: Optional[int] = Field(default=None, ge=1)
+    sfx: Optional[str] = Field(default=None, max_length=80)
+    reveal_mode: Literal["instant", "fade", "scale_pop", "progressive"] = "instant"
+    stage: Optional[int] = Field(default=None, ge=1, le=4)
     params: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("cue_word", "sfx", mode="before")
+    @classmethod
+    def clean_optional_prop_strings(cls, v: Any) -> Any:
+        return _blank_to_none(v)
+
+    @field_validator("sfx")
+    @classmethod
+    def check_prop_sfx(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
+        if v is None:
+            return None
+        cfg = (info.context or {}).get("config")
+        return _validate_configured_sfx(v, "prop.sfx", cfg)
 
 
 class CharacterPlacement(BaseModel):
@@ -405,12 +465,23 @@ class CharacterPlacement(BaseModel):
     id: str = Field(..., min_length=2, max_length=80)
     role: str = Field(..., min_length=2, max_length=80)
     x: float = Field(default=540.0, ge=0.0, le=1080.0)
+    end_x: Optional[float] = Field(default=None, ge=0.0, le=1080.0)
     surface_type: Literal["floor", "dais", "lotus", "terrain", "rock"] = "floor"
     pose: str = Field(default="standing_hero", min_length=2, max_length=60)
+    end_pose: Optional[str] = Field(default=None, min_length=2, max_length=60)
     expr: str = Field(default="calm", min_length=2, max_length=60)
+    end_expr: Optional[str] = Field(default=None, min_length=2, max_length=60)
+    action_at_cue: Optional[Union[str, WordCueRef, float]] = Field(default=None)
+    action_occurrence: int = Field(default=1, ge=1)
     turn: float = Field(default=0.0, ge=-0.45, le=0.45)
     gaze_target: Optional[str] = Field(default=None, max_length=80)
     seated: Optional[bool] = Field(default=None)
+    acting: bool = True
+
+    @field_validator("gaze_target", "end_pose", "end_expr", "action_at_cue", mode="before")
+    @classmethod
+    def clean_optional_char_strings(cls, v: Any) -> Any:
+        return _blank_to_none(v)
 
 
 class ContextualPill(BaseModel):
@@ -428,26 +499,122 @@ class ContextualPill(BaseModel):
         return self
 
 
-class SceneVisualSpec(BaseModel):
-    """Declarative Canvas2D + DOM Storyboard IR descriptor for a single scene."""
+class SfxEvent(BaseModel):
+    """Explicit sound effect event anchored to a spoken word cue or timestamp."""
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
+    sfx: str = Field(..., min_length=3, max_length=80)
+    timestamp: Optional[float] = Field(default=None, ge=0.0)
+    cue_word: Optional[str] = Field(default=None, max_length=80)
+    segment_index: Optional[int] = Field(default=None, ge=1)
+    occurrence: int = Field(default=1, ge=1)
+    offset_sec: float = Field(default=0.0, ge=-5.0, le=60.0)
+    gain_db: float = Field(default=-2.0, ge=-24.0, le=6.0)
+
+    @field_validator("cue_word", mode="before")
+    @classmethod
+    def clean_cue_word(cls, v: Any) -> Any:
+        return _blank_to_none(v)
+
+    @field_validator("sfx")
+    @classmethod
+    def check_sfx(cls, v: str, info: ValidationInfo) -> str:
+        cfg = (info.context or {}).get("config")
+        return _validate_configured_sfx(v, "sfx_event.sfx", cfg)
+
+
+class BgmCue(BaseModel):
+    """Explicit BGM act boundary (at most 3 acts per episode)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    track: Optional[str] = Field(default=None, max_length=120)
+    mood: Optional[BgmMoodLiteral] = None
+    start_sec: Optional[float] = Field(default=None, ge=0.0)
+    end_sec: Optional[float] = Field(default=None, ge=0.0)
+    start_cue: Optional[WordCueRef] = None
+    gain_offset_db: float = Field(default=0.0, ge=-18.0, le=12.0)
+
+    @field_validator("track", mode="before")
+    @classmethod
+    def clean_track(cls, v: Any) -> Any:
+        return _blank_to_none(v)
+
+    @field_validator("track")
+    @classmethod
+    def check_track(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
+        if v is None:
+            return None
+        cfg = (info.context or {}).get("config")
+        return _validate_configured_bgm(v, cfg)
+
+    @model_validator(mode="after")
+    def validate_bgm_cue(self) -> "BgmCue":
+        if not self.track and not self.mood:
+            raise ValueError("BgmCue requires either 'track' or 'mood'")
+        if self.start_sec is not None and self.end_sec is not None and self.end_sec <= self.start_sec:
+            raise ValueError(f"BgmCue end_sec ({self.end_sec}) must be > start_sec ({self.start_sec})")
+        return self
+
+
+class VisualShot(BaseModel):
+    """Declarative Canvas2D + DOM Storyboard IR descriptor for a single visual shot."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    shot_id: Optional[str] = Field(default=None, max_length=60)
+    start_sec: Optional[float] = Field(default=None, ge=0.0)
+    end_sec: Optional[float] = Field(default=None, gt=0.0)
+    start_cue: Optional[WordCueRef] = None
     atmosphere_mode: Literal["palace_court", "dawn_epic", "archival", "cosmic_explainer"]
     environment_preset: str = Field(..., min_length=2, max_length=100)
     horizon_y: int = Field(default=1142, ge=700, le=1500)
+    framing: Literal["wide", "medium", "close_up", "extreme_close_up"] = "wide"
+    focus_target: Optional[Union[dict[str, float], Literal["center", "left", "right", "upper", "lower"]]] = None
+    focus_rack: float = Field(default=0.0, ge=0.0, le=0.75)
     camera_move: str = Field(..., min_length=2, max_length=60)
     transition_in: str = Field(default="fade", min_length=2, max_length=60)
     transition_sfx: Optional[str] = Field(default=None, max_length=80)
-    bgm_mood: Literal["dramatic", "epic", "mystic", "cosmic", "wrath", "sorrow", "serene"] = "dramatic"
+    bgm_mood: BgmMoodLiteral = "dramatic"
     props: list[PropPlacement] = Field(default_factory=list)
     characters: list[CharacterPlacement] = Field(default_factory=list)
+    sfx_events: list[SfxEvent] = Field(default_factory=list)
     contextual_pill: ContextualPill = Field(default_factory=ContextualPill)
     environment_overrides: dict[str, Any] = Field(default_factory=dict)
 
+    @field_validator("shot_id", "transition_sfx", mode="before")
+    @classmethod
+    def clean_optional_shot_strings(cls, v: Any) -> Any:
+        return _blank_to_none(v)
+
+    @field_validator("transition_sfx")
+    @classmethod
+    def check_shot_transition_sfx(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
+        if v is None:
+            return None
+        cfg = (info.context or {}).get("config")
+        return _validate_configured_sfx(v, "shot.transition_sfx", cfg)
+
+    @model_validator(mode="after")
+    def validate_shot_timing(self) -> "VisualShot":
+        if self.start_sec is not None and self.end_sec is not None and self.end_sec <= self.start_sec:
+            raise ValueError(
+                f"VisualShot end_sec ({self.end_sec}) must be > start_sec ({self.start_sec})"
+            )
+        if isinstance(self.focus_target, dict):
+            for k in ("x", "y"):
+                if k in self.focus_target and not isinstance(self.focus_target[k], (int, float)):
+                    raise ValueError(f"focus_target.{k} must be numeric")
+        return self
+
+
+# Backward-compatible alias for code importing SceneVisualSpec
+SceneVisualSpec = VisualShot
+
 
 class StoryboardIR(BaseModel):
-    """Episode-level deterministic visual runtime contract."""
+    """Episode-level deterministic visual runtime & multi-shot sound choreography contract."""
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -456,7 +623,23 @@ class StoryboardIR(BaseModel):
     height: int = Field(default=1920, ge=854, le=3840)
     fps: int = Field(default=30, ge=24, le=60)
     horizon_y: int = Field(default=1142, ge=700, le=1500)
-    scenes: list[SceneVisualSpec] = Field(default_factory=list)
+    shots: list[VisualShot] = Field(default_factory=list)
+    scenes: list[VisualShot] = Field(default_factory=list)
+    bgm_cues: list[BgmCue] = Field(default_factory=list)
+    sfx_events: list[SfxEvent] = Field(default_factory=list)
+
+    @property
+    def resolved_shots(self) -> list[VisualShot]:
+        """Return canonical shot list (`shots` preferred; falls back to legacy `scenes`)."""
+        return self.shots if self.shots else self.scenes
+
+    @model_validator(mode="after")
+    def validate_storyboard_contract(self) -> "StoryboardIR":
+        if self.shots and self.scenes:
+            raise ValueError("StoryboardIR cannot specify both 'shots' and legacy 'scenes' simultaneously.")
+        if len(self.bgm_cues) > 3:
+            raise ValueError(f"StoryboardIR bgm_cues count ({len(self.bgm_cues)}) exceeds maximum of 3 acts.")
+        return self
 
 
 class ThumbnailSpec(BaseModel):
@@ -476,184 +659,90 @@ class ThumbnailSpec(BaseModel):
     def enforce_english_only(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
         if v is not None and has_devanagari(v):
             raise ValueError(f"thumbnail_spec.{info.field_name} must be English-only (found Devanagari)")
+        if v is not None and EPISODE_BADGE_RE.search(v):
+            raise ValueError(
+                f"thumbnail_spec.{info.field_name} must not contain episode numbering badges "
+                f"like 'EP NN' or 'EPISODE N' (got {v!r})"
+            )
         return v
 
 
-class ScenePlan(BaseModel):
+class NarrationSegment(BaseModel):
+    """Pure audio-first narration block (decoupled from visual shots)."""
+
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     scene_index: int = Field(..., ge=1)
     narration_text: str = Field(..., min_length=5)
-    visual_mode: Literal["character_drama", "explainer_diagram", "kinetic_callout"]
-    backdrop_rig: str = Field(..., min_length=2, max_length=100)
-    diagram_rig: Optional[str] = None
-    active_diagram_stage: Optional[int] = Field(default=None, ge=1, le=4)
+    speaker_role: Literal["narrator", "character_dialogue"] = "narrator"
     primary_character: Optional[str] = None
-    secondary_character: Optional[str] = None
-    tertiary_character: Optional[str] = None
-    callout_headline: Optional[str] = None
-    callout_subtext: Optional[str] = None
     emotion: Literal[
         "calm", "wrath", "rage", "fear", "joy", "shock", "smirk", "meditating"
     ] = "calm"
-    action_gesture: Literal[
-        "idle_breathe", "raise_weapon", "point_accuse", "bless_hand", "tremble"
-    ] = "idle_breathe"
-    mood_palette: str = Field(..., min_length=2, max_length=60)
-    particle_theme: str = Field(..., min_length=2, max_length=60)
-    camera_motion: str = Field(..., min_length=2, max_length=60)
-    transition_sfx: Optional[str] = None
+    vocal_tag: Optional[str] = None
+    voice_override: Optional[str] = None
+    speed: Optional[float] = Field(default=None, ge=0.5, le=2.0)
     pause_after_ms: Optional[int] = Field(default=None, ge=50, le=1200)
     emphasis_word: Optional[str] = None
-    speaker_role: Literal["narrator", "character_dialogue"] = "narrator"
-    voice_override: Optional[str] = None
-    vocal_tag: Optional[str] = None
-    speed: Optional[float] = Field(default=None, ge=0.5, le=2.0)
-    shot_type: Optional[str] = None
-    transition_type: Optional[str] = None
     sfx_cue: Optional[str] = None
-    fx_theme: Optional[str] = None
-    vfx_elements: Optional[list[str]] = None
-    characters: Optional[list[str]] = None
-    pose_preset: Optional[str] = None
-    expression_preset: Optional[str] = None
-    infographic_type: Optional[str] = None
-    infographic_text: Optional[str] = None
-    expression_change: Optional[dict[str, Any]] = None
-    visual_spec: Optional[SceneVisualSpec] = None
+    sfx_cue_word: Optional[str] = None
+    transition_sfx: Optional[str] = None
+    shot_type: Optional[str] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def accept_segment_index_alias(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "scene_index" not in data and "segment_index" in data:
+            copied = dict(data)
+            copied["scene_index"] = copied.pop("segment_index")
+            return copied
+        return data
 
     @field_validator(
-        "diagram_rig",
         "primary_character",
-        "secondary_character",
-        "tertiary_character",
-        "callout_headline",
-        "callout_subtext",
-        "transition_sfx",
-        "emphasis_word",
-        "voice_override",
         "vocal_tag",
-        "shot_type",
-        "transition_type",
+        "voice_override",
+        "emphasis_word",
         "sfx_cue",
-        "fx_theme",
-        "pose_preset",
-        "expression_preset",
-        "infographic_type",
-        "infographic_text",
+        "sfx_cue_word",
+        "transition_sfx",
+        "shot_type",
         mode="before",
     )
     @classmethod
     def clean_optional_strings(cls, v: Any) -> Any:
         return _blank_to_none(v)
 
-    @field_validator("infographic_type")
+    @field_validator("primary_character")
     @classmethod
-    def check_infographic_type(cls, v: Optional[str]) -> Optional[str]:
+    def check_optional_rig(cls, v: Optional[str]) -> Optional[str]:
         if v is None:
             return None
-        cleaned = v.strip().lower()
-        if not SNAKE_CASE_RE.match(cleaned):
-            raise ValueError(f"infographic_type '{v}' must be lowercase snake_case")
-        return cleaned
+        return _validate_rig_slug(v, "primary_character")
 
-    @field_validator("vfx_elements")
+    @field_validator("sfx_cue", "transition_sfx")
     @classmethod
-    def check_vfx_elements(cls, v: Optional[list[str]]) -> Optional[list[str]]:
+    def check_segment_sfx(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
         if v is None:
             return None
-        valid_items: list[str] = []
-        for item in v:
-            if not isinstance(item, str):
-                continue
-            cleaned = item.strip().lower()
-            if not SNAKE_CASE_RE.match(cleaned):
-                raise ValueError(f"vfx_element '{item}' must be lowercase snake_case")
-            valid_items.append(cleaned)
-        return valid_items
-
-    @field_validator("backdrop_rig")
-    @classmethod
-    def check_backdrop_rig(cls, v: str) -> str:
-        return _validate_rig_slug(v, "backdrop_rig")
-
-    @field_validator("diagram_rig", "primary_character", "secondary_character", "tertiary_character")
-    @classmethod
-    def check_optional_rig(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
-        if v is None:
-            return None
-        return _validate_rig_slug(v, info.field_name or "rig")
-
-    @field_validator("mood_palette")
-    @classmethod
-    def check_mood_palette(cls, v: str, info: ValidationInfo) -> str:
         cfg = (info.context or {}).get("config")
-        if cfg:
-            allowed = cfg["assets"]["mood_palettes"]
-            if v not in allowed:
-                raise ValueError(f"mood_palette '{v}' not in allowed palettes: {allowed}")
-        return v
-
-    @field_validator("particle_theme")
-    @classmethod
-    def check_particle_theme(cls, v: str, info: ValidationInfo) -> str:
-        cfg = (info.context or {}).get("config")
-        if cfg:
-            allowed = cfg["assets"]["particle_themes"]
-            if v not in allowed:
-                raise ValueError(f"particle_theme '{v}' not in allowed themes: {allowed}")
-        return v
-
-    @field_validator("camera_motion")
-    @classmethod
-    def check_camera_motion(cls, v: str) -> str:
-        if not SNAKE_CASE_RE.match(v):
-            raise ValueError(f"camera_motion '{v}' must be lowercase snake_case")
-        return v
-
-    @field_validator("transition_sfx")
-    @classmethod
-    def check_transition_sfx(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
-        if v is None:
-            return None
-        cleaned = _validate_audio_filename(v, "transition_sfx")
-        cfg = (info.context or {}).get("config")
-        if cfg:
-            allowed = cfg["assets"]["sfx_tracks"]
-            if cleaned not in allowed:
-                raise ValueError(f"transition_sfx '{cleaned}' not in configured sfx_tracks: {allowed}")
-        return cleaned
+        return _validate_configured_sfx(v, info.field_name or "sfx", cfg)
 
     @model_validator(mode="after")
-    def validate_mode_and_text_requirements(self) -> "ScenePlan":
+    def validate_segment_text_and_role(self) -> "NarrationSegment":
         if len(self.narration_text.split()) < 3:
-            raise ValueError(f"Scene {self.scene_index}: narration_text must contain at least 3 words")
-
-        if self.visual_mode == "character_drama":
-            if not self.primary_character:
-                raise ValueError(f"Scene {self.scene_index}: primary_character is required for character_drama")
-            if self.secondary_character and self.secondary_character == self.primary_character:
-                raise ValueError(f"Scene {self.scene_index}: secondary_character cannot duplicate primary_character")
-            if self.tertiary_character and (
-                self.tertiary_character == self.primary_character
-                or self.tertiary_character == self.secondary_character
-            ):
-                raise ValueError(
-                    f"Scene {self.scene_index}: tertiary_character cannot duplicate primary or secondary character"
-                )
-            if self.active_diagram_stage is not None:
-                raise ValueError(f"Scene {self.scene_index}: active_diagram_stage must be null for character_drama")
-        elif self.visual_mode == "explainer_diagram":
-            if not self.diagram_rig:
-                raise ValueError(f"Scene {self.scene_index}: diagram_rig is required for explainer_diagram")
-            if self.active_diagram_stage is None:
-                raise ValueError(f"Scene {self.scene_index}: active_diagram_stage (1..4) is required for explainer_diagram")
-        elif self.visual_mode == "kinetic_callout":
-            if not self.callout_headline or len(self.callout_headline) < 2:
-                raise ValueError(f"Scene {self.scene_index}: callout_headline is required for kinetic_callout")
-            if self.active_diagram_stage is not None:
-                raise ValueError(f"Scene {self.scene_index}: active_diagram_stage must be null for kinetic_callout")
+            raise ValueError(
+                f"Segment {self.scene_index}: narration_text must contain at least 3 words"
+            )
+        if self.speaker_role == "character_dialogue" and not self.primary_character:
+            raise ValueError(
+                f"Segment {self.scene_index}: primary_character is required when speaker_role='character_dialogue'"
+            )
         return self
+
+
+# Clean alias so existing imports of ScenePlan use the decoupled NarrationSegment contract
+ScenePlan = NarrationSegment
 
 
 class StoryPhase(BaseModel):
@@ -699,22 +788,51 @@ class StoryArc(BaseModel):
         return _blank_to_none(v)
 
 
-class EpisodePlan(BaseModel):
+def _check_bespoke_asset_in_shots(bespoke_asset_path: str, shots: list[VisualShot]) -> None:
+    asset = bespoke_asset_path
+    if asset.startswith("canvas_prop:") or asset.startswith("assets/props/"):
+        slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
+        featured = any(
+            any(p.id == slug or p.kind == slug for p in shot.props)
+            for shot in shots
+        )
+        expected_field = "storyboard_ir.shots[].props"
+    elif asset.startswith("environment:") or asset.startswith("assets/environments/"):
+        slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
+        featured = any(shot.environment_preset == slug for shot in shots)
+        expected_field = "storyboard_ir.shots[].environment_preset"
+    elif asset.startswith("character:") or asset.startswith("assets/characters/"):
+        slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
+        featured = any(
+            any(c.id == slug or c.role == slug for c in shot.characters)
+            for shot in shots
+        )
+        expected_field = "storyboard_ir.shots[].characters"
+    elif asset.startswith("assets/episodes/"):
+        featured = True
+        expected_field = "episode_bespoke_asset"
+    else:
+        featured = False
+        expected_field = "canonical_asset"
+
+    if not featured:
+        raise ValueError(
+            f"bespoke_asset_path '{bespoke_asset_path}' must be actively featured in at least one shot's {expected_field}"
+        )
+
+
+class AudioScriptPlan(BaseModel):
+    """Stage-1 pre-TTS contract validated by build_audio.py (storyboard_ir optional)."""
+
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    content_format: Optional[Literal["standalone", "episodic_series", "serial"]] = "episodic_series"
+    playlist: PlaylistSelection
     story_arc: Optional[StoryArc] = None
     story_research: Optional[StoryResearch] = None
     target_duration_sec: Optional[float] = Field(default=None, ge=30.0, le=180.0)
-    target_duration_range: Optional[dict[str, float]] = None
     narrative_structure: Optional[str] = None
 
-    series_id: Optional[int] = Field(default=None, ge=1)
-    series_title: Optional[str] = Field(default=None, min_length=3, max_length=150)
     pillar: str = Field(..., min_length=2, max_length=100)
-    episode_number_in_series: Optional[int] = Field(default=None, ge=1)
-    total_planned_episodes: Optional[int] = Field(default=None, ge=1)
-    global_episode_number: int = Field(..., ge=1)
     tts_voice: str = Field(..., min_length=4, max_length=120)
     bgm_track: str = Field(..., min_length=5, max_length=120)
     bespoke_asset_path: str = Field(..., min_length=6, max_length=255)
@@ -722,21 +840,30 @@ class EpisodePlan(BaseModel):
     youtube_description: str = Field(..., min_length=10, max_length=5000)
     youtube_tags: Optional[list[str]] = None
     summary: str = Field(..., min_length=10, max_length=1000)
-    language: Literal["en", "hi"] = "en"
+    language: Literal["en", "hi"] = "hi"
     audio_language: Optional[Literal["hi"]] = None
     caption_language: Optional[Literal["hi"]] = None
     metadata_language: Optional[Literal["en"]] = None
     thumbnail_language: Optional[Literal["en"]] = None
     thumbnail_spec: Optional[ThumbnailSpec] = None
     storyboard_ir: Optional[StoryboardIR] = None
-    scenes: list[ScenePlan]
+    scenes: list[NarrationSegment]
+
+    @model_validator(mode="before")
+    @classmethod
+    def accept_narration_segments_alias(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "scenes" not in data and "narration_segments" in data:
+            copied = dict(data)
+            copied["scenes"] = copied.pop("narration_segments")
+            return copied
+        return data
 
     @field_validator("language")
     @classmethod
     def check_language(cls, v: str, info: ValidationInfo) -> str:
         cfg = (info.context or {}).get("config")
         if cfg:
-            expected = cfg["channel"].get("primary_language", "en")
+            expected = cfg["channel"].get("primary_language", "hi")
             if v != expected:
                 raise ValueError(
                     f"episode_plan language '{v}' must match channel.primary_language '{expected}'"
@@ -751,19 +878,6 @@ class EpisodePlan(BaseModel):
             allowed = cfg["channel"]["pillars"]
             if v not in allowed:
                 raise ValueError(f"pillar '{v}' is not in configured pillars: {allowed}")
-        return v
-
-    @field_validator("total_planned_episodes")
-    @classmethod
-    def check_total_planned(cls, v: Optional[int], info: ValidationInfo) -> Optional[int]:
-        if v is None:
-            return None
-        cfg = (info.context or {}).get("config")
-        series_cfg = cfg.get("series", {}) if cfg else {}
-        min_ep = series_cfg.get("min_episodes", 1)
-        max_ep = series_cfg.get("max_episodes", 999999)
-        if not (min_ep <= v <= max_ep):
-            raise ValueError(f"total_planned_episodes must be between {min_ep} and {max_ep} (got {v})")
         return v
 
     @field_validator("tts_voice")
@@ -793,31 +907,17 @@ class EpisodePlan(BaseModel):
         return count_billed_chars(self.scenes)
 
     @model_validator(mode="after")
-    def validate_scenes_and_originality(self, info: ValidationInfo) -> "EpisodePlan":
+    def validate_segments_and_originality(self, info: ValidationInfo) -> "AudioScriptPlan":
         cfg = (info.context or {}).get("config")
-        fmt = self.content_format or "serial"
         if cfg:
-            format_pacing = cfg.get("format_pacing", {}).get(fmt, {})
             default_pacing = cfg.get("episode_pacing", {})
-            min_scenes = format_pacing.get("min_scenes", default_pacing.get("min_scenes", 5))
-            max_scenes = format_pacing.get("max_scenes", default_pacing.get("max_scenes", 15))
+            min_scenes = default_pacing.get("min_scenes", 5)
+            max_scenes = default_pacing.get("max_scenes", 15)
+            require_bespoke = (cfg.get("playlists") or {}).get("require_bespoke_asset_per_video", True)
         else:
             min_scenes = 5
             max_scenes = 15
-        require_bespoke = cfg["series"].get("require_bespoke_asset_per_episode", True) if cfg else True
-
-        if fmt != "standalone":
-            if self.series_id is None:
-                raise ValueError(f"series_id is required when content_format is '{fmt}'")
-            if self.series_title is None:
-                raise ValueError(f"series_title is required when content_format is '{fmt}'")
-            if self.episode_number_in_series is None:
-                raise ValueError(f"episode_number_in_series is required when content_format is '{fmt}'")
-            if self.total_planned_episodes is not None and self.episode_number_in_series > self.total_planned_episodes:
-                raise ValueError(
-                    f"episode_number_in_series ({self.episode_number_in_series}) exceeds "
-                    f"total_planned_episodes ({self.total_planned_episodes})"
-                )
+            require_bespoke = True
 
         if not (min_scenes <= len(self.scenes) <= max_scenes):
             raise ValueError(f"scenes count must be between {min_scenes} and {max_scenes} (got {len(self.scenes)})")
@@ -827,58 +927,12 @@ class EpisodePlan(BaseModel):
         if actual_indices != expected_indices:
             raise ValueError(f"scene_index values must be strictly sequential {expected_indices} (got {actual_indices})")
 
-        if require_bespoke:
-            asset = self.bespoke_asset_path
-            if asset.startswith("canvas_prop:") or asset.startswith("assets/props/"):
-                slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
-                featured = any(
-                    s.diagram_rig == slug
-                    or s.backdrop_rig == slug
-                    or (s.visual_spec is not None and any(p.id == slug or p.kind == slug for p in s.visual_spec.props))
-                    for s in self.scenes
-                )
-                expected_field = "diagram_rig/backdrop_rig/visual_spec.props"
-            elif asset.startswith("environment:") or asset.startswith("assets/environments/"):
-                slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
-                featured = any(
-                    s.backdrop_rig == slug
-                    or (s.visual_spec is not None and s.visual_spec.environment_preset == slug)
-                    for s in self.scenes
-                )
-                expected_field = "backdrop_rig/visual_spec.environment_preset"
-            elif asset.startswith("character:") or asset.startswith("assets/characters/"):
-                slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
-                featured = any(
-                    s.primary_character == slug
-                    or s.secondary_character == slug
-                    or s.tertiary_character == slug
-                    or (s.characters and slug in s.characters)
-                    or (s.visual_spec is not None and any(c.id == slug for c in s.visual_spec.characters))
-                    for s in self.scenes
-                )
-                expected_field = "characters/visual_spec.characters"
-            elif asset.startswith("assets/episodes/"):
-                featured = True
-                expected_field = "episode_bespoke_asset"
-            else:
-                featured = False
-                expected_field = "canonical_asset"
-
-            if not featured:
-                raise ValueError(
-                    f"bespoke_asset_path '{self.bespoke_asset_path}' must be actively featured in at least one scene's {expected_field}"
-                )
-
-        if self.storyboard_ir is not None and self.storyboard_ir.scenes:
-            if len(self.storyboard_ir.scenes) != len(self.scenes):
-                raise ValueError(
-                    f"storyboard_ir.scenes length ({len(self.storyboard_ir.scenes)}) must match scenes ({len(self.scenes)})"
-                )
+        if require_bespoke and self.storyboard_ir is not None and self.storyboard_ir.resolved_shots:
+            _check_bespoke_asset_in_shots(self.bespoke_asset_path, self.storyboard_ir.resolved_shots)
         return self
 
     @model_validator(mode="after")
-    def validate_story_completeness(self) -> "EpisodePlan":
-        fmt = self.content_format or "serial"
+    def validate_story_completeness(self) -> "AudioScriptPlan":
         total_scenes = len(self.scenes)
 
         if self.story_arc is not None:
@@ -914,28 +968,43 @@ class EpisodePlan(BaseModel):
                                 f"invalid scene_index {s_idx} (total scenes: {total_scenes})"
                             )
 
-        if fmt in ("standalone", "episodic_series", "serial"):
-            last_scene_text = self.scenes[-1].narration_text.lower()
-            res_text = self.story_arc.resolution.lower() if self.story_arc and self.story_arc.resolution else ""
-            summary_text = self.summary.lower()
+        last_scene_text = self.scenes[-1].narration_text.lower()
+        res_text = self.story_arc.resolution.lower() if self.story_arc and self.story_arc.resolution else ""
+        summary_text = self.summary.lower()
 
-            for trigger in ALL_CLIFFHANGER_TRIGGERS:
-                if trigger in last_scene_text or trigger in res_text or trigger in summary_text:
-                    prefix = (
-                        "Standalone story completeness violation"
-                        if fmt == "standalone"
-                        else f"Episodic series story completeness violation ({fmt})"
-                    )
-                    raise ValueError(
-                        f"{prefix}: found cliffhanger phrase '{trigger}'. "
-                        "Every episode (standalone and episodic series) must fully resolve its central conflict "
-                        "without unresolved forward cliffhangers."
-                    )
+        for trigger in ALL_CLIFFHANGER_TRIGGERS:
+            if trigger in last_scene_text or trigger in res_text or trigger in summary_text:
+                raise ValueError(
+                    f"Story completeness violation: found cliffhanger phrase '{trigger}'. "
+                    "Every video must fully resolve its central conflict "
+                    "without unresolved forward cliffhangers."
+                )
+        return self
+
+
+class EpisodePlan(AudioScriptPlan):
+    """Stage-2 full episode plan requiring StoryboardIR visual shots before preview/render/publish."""
+
+    storyboard_ir: StoryboardIR
+
+    @model_validator(mode="after")
+    def validate_storyboard_shots_present(self, info: ValidationInfo) -> "EpisodePlan":
+        shots = self.storyboard_ir.resolved_shots
+        if not shots:
+            raise ValueError("EpisodePlan requires non-empty storyboard_ir.shots (or scenes).")
+        cfg = (info.context or {}).get("config")
+        require_bespoke = (
+            (cfg.get("playlists") or {}).get("require_bespoke_asset_per_video", True)
+            if cfg
+            else True
+        )
+        if require_bespoke:
+            _check_bespoke_asset_in_shots(self.bespoke_asset_path, shots)
         return self
 
 
 class EpisodePlanV2(EpisodePlan):
-    """Strict pre-TTS & pre-render EpisodePlan v2 enforcing bilingual policy."""
+    """Strict pre-render & pre-publish EpisodePlan v2 enforcing bilingual policy + StoryboardIR."""
 
     language: Literal["hi"] = "hi"
     audio_language: Literal["hi"] = "hi"
@@ -946,7 +1015,6 @@ class EpisodePlanV2(EpisodePlan):
 
     @model_validator(mode="after")
     def validate_v2_pre_tts_policy(self, info: ValidationInfo) -> "EpisodePlanV2":
-        # 1. Pure English metadata guard (0 Devanagari allowed on YouTube metadata)
         if has_devanagari(self.youtube_title):
             raise ValueError("youtube_title must be pure English (found Devanagari)")
         if has_devanagari(self.youtube_description):
@@ -956,7 +1024,6 @@ class EpisodePlanV2(EpisodePlan):
                 if has_devanagari(tag):
                     raise ValueError(f"youtube_tags entry '{tag}' must be pure English (found Devanagari)")
 
-        # 2. Pure Hindi spoken narration guard (>= 70% Devanagari tokens)
         combined_narration = " ".join(s.narration_text for s in self.scenes)
         hi_ratio = devanagari_token_ratio(combined_narration)
         if hi_ratio < 0.70:
@@ -964,7 +1031,6 @@ class EpisodePlanV2(EpisodePlan):
                 f"narration_text must contain >= 70% Devanagari tokens for audio_language='hi' "
                 f"(got {hi_ratio:.2%})"
             )
-
         return self
 
 
@@ -973,7 +1039,7 @@ class PublishResult(BaseModel):
 
     video_id: Optional[str] = None
     playlist_id: Optional[str] = None
-    upload_status: Literal["PUBLISHED", "PRIVATE_REVIEW", "FAILED"]
+    upload_status: Literal["UPLOADED", "PUBLISHED", "PRIVATE_REVIEW", "FAILED"]
     scheduled_publish_at: Optional[str] = None
     upload_mode: Optional[Literal["public", "private_review", "scheduled"]] = None
     privacy_status: Optional[Literal["private", "unlisted", "public"]] = None
@@ -1033,7 +1099,7 @@ class PublishResult(BaseModel):
 
     @model_validator(mode="after")
     def validate_status_and_publishing_policy(self, info: ValidationInfo) -> "PublishResult":
-        if self.upload_status in ("PUBLISHED", "PRIVATE_REVIEW") and not self.video_id:
+        if self.upload_status in ("UPLOADED", "PUBLISHED", "PRIVATE_REVIEW") and not self.video_id:
             raise ValueError(f"video_id is required when upload_status is '{self.upload_status}'")
 
         cfg = (info.context or {}).get("config")
@@ -1077,35 +1143,35 @@ class PublishResult(BaseModel):
 
 
 StoryResearch.model_rebuild()
-SeriesBibleEpisode.model_rebuild()
-SeriesBible.model_rebuild()
-NewSeriesPlan.model_rebuild()
+PlaylistSelection.model_rebuild()
 StoryPhase.model_rebuild()
 StoryArc.model_rebuild()
+WordCueRef.model_rebuild()
 PropPlacement.model_rebuild()
 CharacterPlacement.model_rebuild()
 ContextualPill.model_rebuild()
-SceneVisualSpec.model_rebuild()
+SfxEvent.model_rebuild()
+BgmCue.model_rebuild()
+VisualShot.model_rebuild()
 StoryboardIR.model_rebuild()
 ThumbnailSpec.model_rebuild()
-ScenePlan.model_rebuild()
+NarrationSegment.model_rebuild()
+AudioScriptPlan.model_rebuild()
 EpisodePlan.model_rebuild()
 EpisodePlanV2.model_rebuild()
 PublishResult.model_rebuild()
 
 
-def emit_pacing_warnings(plan: EpisodePlan, cfg: dict[str, Any]) -> None:
+def emit_pacing_warnings(plan: AudioScriptPlan, cfg: dict[str, Any]) -> None:
     """Log non-fatal narration prosody word-count warnings to stderr."""
-    fmt = getattr(plan, "content_format", None) or cfg.get("content_format", "episodic_series")
-    format_pacing = cfg.get("format_pacing", {}).get(fmt, {})
     default_pacing = cfg.get("episode_pacing", {})
-    min_words = format_pacing.get("min_words_per_scene", default_pacing.get("min_words_per_scene", 8))
-    max_words = format_pacing.get("max_words_per_scene", default_pacing.get("max_words_per_scene", 35))
+    min_words = default_pacing.get("min_words_per_scene", 8)
+    max_words = default_pacing.get("max_words_per_scene", 35)
     for scene in plan.scenes:
         wc = len(scene.narration_text.split())
         if wc < min_words or wc > max_words:
             print(
-                f"[WARN] Scene {scene.scene_index} has {wc} words "
+                f"[WARN] Segment {scene.scene_index} has {wc} words "
                 f"(target narration sweet spot: {min_words}-{max_words}).",
                 file=sys.stderr,
             )

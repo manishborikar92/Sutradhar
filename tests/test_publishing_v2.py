@@ -23,7 +23,6 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import db_manager  # noqa: E402
 import publish_youtube  # noqa: E402
-import thumbnail_utils  # noqa: E402
 from sutradhar.publishing import (  # noqa: E402
     MetadataPolicyError,
     PlaylistResolutionError,
@@ -31,8 +30,8 @@ from sutradhar.publishing import (  # noqa: E402
     build_video_metadata,
     list_channel_playlists_paginated,
     publish_episode,
-    resolve_or_create_series_playlist,
-    update_playlists,
+    resolve_or_create_playlist,
+    sync_playlists,
     update_thumbnail_only,
     validate_2x3_crop_bounds,
     validate_english_metadata,
@@ -58,17 +57,25 @@ def _make_jpeg_bytes(size: tuple[int, int] = (1080, 1920), *, variant: str = "he
     return buf.getvalue()
 
 
-def _make_v2_episode_plan(*, content_format: str = "episodic_series", series_id: int | None = 1) -> dict:
+def _make_v2_episode_plan(*, create_new: bool = False, playlist_id: int | None = 1) -> dict:
     return {
-        "content_format": content_format,
-        "series_id": series_id if content_format != "standalone" else None,
-        "series_title": "Hidden History of Ancient India" if content_format != "standalone" else None,
+        "playlist": (
+            {
+                "create_new": True,
+                "playlist_id": None,
+                "title": "Hidden History of Ancient India",
+                "description": "Self-contained Hindi Shorts exploring overlooked turning points in ancient Indian history.",
+            }
+            if create_new
+            else {
+                "create_new": False,
+                "playlist_id": playlist_id,
+                "title": "Hidden History of Ancient India",
+            }
+        ),
         "pillar": "Hidden History",
-        "episode_number_in_series": 1 if content_format != "standalone" else None,
-        "total_planned_episodes": None,
-        "global_episode_number": 1,
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
-        "bgm_track": "epic_history.mp3",
+        "bgm_track": "heroic_history.mp3",
         "bespoke_asset_path": "canvas_prop:meru_route_scroll",
         "youtube_title": "How Ancient Indian Astronomers Mapped the Sky #Shorts",
         "youtube_description": (
@@ -133,25 +140,8 @@ def _make_v2_episode_plan(*, content_format: str = "episodic_series", series_id:
             {
                 "scene_index": i,
                 "narration_text": f"[slowly, solemn, deep] प्राचीन भारत के खगोलशास्त्र में ब्रह्माण्ड का अद्भुत गणित छिपा था भाग {i}।",
-                "visual_mode": "character_drama",
-                "backdrop_rig": "nalanda_archival",
-                "primary_character": "ancient_scholar",
                 "emotion": "calm",
-                "action_gesture": "idle_breathe",
-                "mood_palette": "golden_imperial",
-                "particle_theme": "golden_embers",
-                "camera_motion": "slow_push",
                 "speaker_role": "narrator",
-                "visual_spec": {
-                    "atmosphere_mode": "archival",
-                    "environment_preset": "nalanda_archival",
-                    "horizon_y": 1142,
-                    "camera_move": "slow_push_in",
-                    "transition_in": "fade",
-                    "bgm_mood": "epic",
-                    "props": [{"id": "meru_route_scroll", "kind": "meru_route_scroll", "mount": "table", "x": 540}],
-                    "characters": [{"id": "ancient_scholar", "role": "scholar", "x": 420, "surface_type": "floor", "pose": "gesture", "expr": "determined"}],
-                },
             }
             for i in range(1, 6)
         ],
@@ -192,16 +182,16 @@ class TestPhase5Publishing(unittest.TestCase):
         with self.assertRaises(ThumbnailValidationError):
             validate_2x3_crop_bounds(thumb_path, crop_path=wrong_crop)
 
-        # Ep 1-2 historical baselines are exempt from sardefault.jpg enforcement
+        # v1_legacy_svg historical baselines are exempt from sardefault.jpg enforcement
         ep2_item = {"id": "hcKmhzjQkz4", "snippet": {"thumbnails": {}}, "contentDetails": {"hasCustomThumbnail": False}}
-        res_ep2 = verify_live_sardefault_parity(ep2_item, thumb_path, global_episode_number=2)
+        res_ep2 = verify_live_sardefault_parity(ep2_item, thumb_path, visual_direction_version="v1_legacy_svg")
         self.assertFalse(res_ep2["enforced"])
         self.assertTrue(res_ep2["legacy_baseline"])
         self.assertTrue(res_ep2["passed"])
 
-        # Ep 3+ requires live 1080x1920 sardefault.jpg matching MAE <= 12 & dhash <= 16
+        # v2_storycraft requires live 1080x1920 sardefault.jpg matching MAE <= 12 & dhash <= 16
         ep3_missing = {"id": "ep3_vid", "snippet": {"thumbnails": {"maxres": {"url": "https://x/m.jpg"}}}, "contentDetails": {"hasCustomThumbnail": True}}
-        res_missing = verify_live_sardefault_parity(ep3_missing, thumb_path, global_episode_number=3)
+        res_missing = verify_live_sardefault_parity(ep3_missing, thumb_path, visual_direction_version="v2_storycraft")
         self.assertTrue(res_missing["enforced"])
         self.assertFalse(res_missing["passed"])
 
@@ -213,7 +203,7 @@ class TestPhase5Publishing(unittest.TestCase):
         res_ok = verify_live_sardefault_parity(
             ep3_ok,
             thumb_path,
-            global_episode_number=3,
+            visual_direction_version="v2_storycraft",
             fetch_url_fn=lambda _u: (200, hero_bytes),
         )
         self.assertTrue(res_ok["passed"])
@@ -224,7 +214,7 @@ class TestPhase5Publishing(unittest.TestCase):
         res_bad = verify_live_sardefault_parity(
             ep3_ok,
             thumb_path,
-            global_episode_number=4,
+            visual_direction_version="v2_storycraft",
             fetch_url_fn=lambda _u: (200, alt_bytes),
         )
         self.assertFalse(res_bad["passed"])
@@ -256,27 +246,35 @@ class TestPhase5Publishing(unittest.TestCase):
         with self.assertRaises(MetadataPolicyError):
             validate_english_playlist_title("शनि कथा")
 
-        # Paginated playlists.list across 2 pages finds series on page 2
+        # Paginated playlists.list across 2 pages finds normalized title match on page 2 and never downgrades public privacy
         yt = MagicMock()
         yt.playlists().list().execute.side_effect = [
             {"items": [{"id": "PL_1", "snippet": {"title": "Other Series", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}], "nextPageToken": "PAGE_2"},
-            {"items": [{"id": "PL_2", "snippet": {"title": "Hidden History of Ancient India", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}]},
+            {"items": [{"id": "PL_2", "snippet": {"title": "Hidden History of Ancient India", "defaultLanguage": "en", "description": "Self-contained Hindi Shorts exploring overlooked turning points in ancient Indian history."}, "status": {"privacyStatus": "public"}}]},
         ]
         found_all = list_channel_playlists_paginated(yt)
         self.assertEqual(len(found_all), 2)
 
         yt.playlists().list().execute.side_effect = [
             {"items": [{"id": "PL_1", "snippet": {"title": "Other Series", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}], "nextPageToken": "PAGE_2"},
-            {"items": [{"id": "PL_2", "snippet": {"title": "Hidden History of Ancient India", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}]},
+            {"items": [{"id": "PL_2", "snippet": {"title": "Hidden History — Ancient India!", "defaultLanguage": "en", "description": "Self-contained Hindi Shorts exploring ancient Indian history."}, "status": {"privacyStatus": "public"}}]},
         ]
-        pl_id = resolve_or_create_series_playlist(yt, series_title="Hidden History of Ancient India", auto_create=False)
-        self.assertEqual(pl_id, "PL_2")
+        pl_res = resolve_or_create_playlist(
+            yt,
+            title="hidden history - ancient india",
+            description="Self-contained Hindi Shorts exploring ancient Indian history.",
+            playlist_privacy="private",
+            auto_create=False,
+        )
+        self.assertEqual(pl_res["playlist_id"], "PL_2")
+        self.assertEqual(pl_res["privacy_status"], "public")
+        self.assertTrue(pl_res["adopted"])
 
         # Fail closed when playlist lookup fails
         yt_err = MagicMock()
         yt_err.playlists().list().execute.side_effect = RuntimeError("network timeout")
         with self.assertRaises(PlaylistResolutionError):
-            resolve_or_create_series_playlist(yt_err, series_title="Hidden History of Ancient India")
+            resolve_or_create_playlist(yt_err, title="Hidden History of Ancient India")
 
     # ------------------------------------------------------------------
     # 3. Atomic --publish + Rollback Safety + Maintenance Flags
@@ -289,21 +287,33 @@ class TestPhase5Publishing(unittest.TestCase):
             with db_manager.immediate_transaction(conn) as cur:
                 cur.execute(
                     """
-                    INSERT INTO series (
-                        series_title, series_title_en, pillar, tts_voice, bgm_track,
-                        total_planned_episodes, completed_episodes, series_bible_json, status
-                    ) VALUES (?, ?, ?, ?, ?, NULL, 0, '{}', 'ACTIVE')
+                    INSERT INTO playlists (
+                        title, description, default_pillar, privacy_status, status
+                    ) VALUES (?, ?, ?, 'public', 'ACTIVE')
                     """,
                     (
                         "Hidden History of Ancient India",
-                        "Hidden History of Ancient India",
+                        "Self-contained Hindi Shorts exploring overlooked turning points in ancient Indian history.",
                         "Hidden History",
-                        "uuyFQegRan8rpIQCGu9K",
-                        "epic_history.mp3",
                     ),
                 )
+                cur.execute(
+                    """
+                    INSERT INTO audio_ledger (
+                        video_id, scene_index, sha256_key, billed_chars, model_id, voice_id, cache_hit
+                    ) VALUES (NULL, 1, 'hash_seed_1', 88, 'eleven_v4', 'uuyFQegRan8rpIQCGu9K', 0)
+                    """
+                )
+                self._seeded_ledger_id = int(cur.lastrowid)
         finally:
             conn.close()
+
+        audio_dir = self.build_dir / "audio"
+        audio_dir.mkdir(parents=True, exist_ok=True)
+        (audio_dir / "audio_manifest.json").write_text(
+            json.dumps({"audio_ledger_ids": [self._seeded_ledger_id]}, indent=2),
+            encoding="utf-8",
+        )
 
         ep_plan = plan or _make_v2_episode_plan()
         (self.build_dir / "episode_plan.json").write_text(json.dumps(ep_plan, ensure_ascii=False), encoding="utf-8")
@@ -327,7 +337,7 @@ class TestPhase5Publishing(unittest.TestCase):
         )
         return ep_plan, hero_bytes
 
-    def test_03_atomic_publish_commits_episodes_and_publishing_history(self) -> None:
+    def test_03_atomic_publish_commits_videos_playlists_and_audio_ledger(self) -> None:
         ep_plan, hero_bytes = self._seed_v2_build_and_db()
         desc_expected = publish_youtube.format_description_with_citations(
             ep_plan["youtube_description"], ep_plan["story_research"]
@@ -393,7 +403,7 @@ class TestPhase5Publishing(unittest.TestCase):
                 "YOUTUBE_REFRESH_TOKEN": "rtok",
             },
         ), patch("googleapiclient.http.MediaFileUpload"), patch(
-            "thumbnail_utils.fetch_cdn_image", return_value=(200, hero_bytes)
+            "sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, hero_bytes)
         ), patch("time.sleep"):
             res = publish_episode(self.tmp_dir, youtube_client=mock_yt)
 
@@ -403,37 +413,41 @@ class TestPhase5Publishing(unittest.TestCase):
 
         conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
         try:
-            ep_row = conn.execute("SELECT * FROM episodes WHERE youtube_video_id = 'vid_p5_ok'").fetchone()
-            self.assertIsNotNone(ep_row)
-            self.assertEqual(ep_row["status"], "PUBLISHED")
-            self.assertEqual(ep_row["video_url"], "https://youtu.be/vid_p5_ok")
-            self.assertIsNotNone(ep_row["published_at"])
-            self.assertAlmostEqual(float(ep_row["kinocut_score"]), 92.5, places=1)
-            self.assertAlmostEqual(float(ep_row["static_fraction"]), 0.04, places=2)
+            vid_row = conn.execute("SELECT * FROM videos WHERE youtube_video_id = 'vid_p5_ok'").fetchone()
+            self.assertIsNotNone(vid_row)
+            self.assertEqual(vid_row["status"], "PUBLISHED")
+            self.assertEqual(vid_row["playlist_id"], 1)
+            self.assertEqual(vid_row["video_url"], "https://youtu.be/vid_p5_ok")
+            self.assertIsNotNone(vid_row["published_at"])
+            self.assertAlmostEqual(float(vid_row["kinocut_score"]), 92.5, places=1)
+            self.assertAlmostEqual(float(vid_row["static_fraction"]), 0.04, places=2)
 
-            hist_row = conn.execute("SELECT * FROM publishing_history WHERE youtube_video_id = 'vid_p5_ok'").fetchone()
+            hist_row = conn.execute("SELECT * FROM publishing_history WHERE youtube_video_id = 'vid_p5_ok' AND action = 'PUBLISHED'").fetchone()
             self.assertIsNotNone(hist_row)
             self.assertEqual(hist_row["playlist_id"], "PL_P5_NEW")
             self.assertEqual(hist_row["cdn_thumbnail_url"], "https://i.ytimg.com/vi/vid_p5_ok/sardefault.jpg")
             self.assertLessEqual(float(hist_row["cdn_mae"]), 12.0)
 
-            series_row = conn.execute("SELECT completed_episodes, youtube_playlist_id FROM series WHERE series_id = 1").fetchone()
-            self.assertEqual(series_row["completed_episodes"], 1)
-            self.assertEqual(series_row["youtube_playlist_id"], "PL_P5_NEW")
+            pl_row = conn.execute("SELECT youtube_playlist_id, privacy_status FROM playlists WHERE playlist_id = 1").fetchone()
+            self.assertEqual(pl_row["youtube_playlist_id"], "PL_P5_NEW")
+            self.assertEqual(pl_row["privacy_status"], "public")
+
+            ledger_row = conn.execute("SELECT video_id FROM audio_ledger WHERE ledger_id = ?", (self._seeded_ledger_id,)).fetchone()
+            self.assertEqual(ledger_row["video_id"], vid_row["video_id"])
         finally:
             conn.close()
 
-    def test_04_cdn_failure_and_playlist_failure_rollback_safely(self) -> None:
+    def test_04_cdn_failure_checkpoints_uploaded_and_recovers_idempotently(self) -> None:
         _, _ = self._seed_v2_build_and_db()
         wrong_bytes = _make_jpeg_bytes((1080, 1920), variant="alt")
 
-        # 1. Failed QA report blocks publish before any YouTube call
+        # 1. Failed QA report blocks publish before any YouTube call (zero DB rows)
         (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": False, "failures": ["dark_score < 88"]}), encoding="utf-8")
         with self.assertRaises(publish_youtube.PublishPipelineError):
             publish_episode(self.tmp_dir, youtube_client=MagicMock())
         (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": True}), encoding="utf-8")
 
-        # 2. CDN parity mismatch must return FAILED and NOT write episode to DB
+        # 2. CDN parity mismatch must return FAILED AND retain UPLOADED checkpoint for crash recovery
         mock_yt = MagicMock()
         mock_yt.videos().insert().next_chunk.return_value = (None, {"id": "vid_cdn_fail"})
         mock_yt.playlists().list().execute.return_value = {
@@ -464,20 +478,56 @@ class TestPhase5Publishing(unittest.TestCase):
                 "YOUTUBE_REFRESH_TOKEN": "rtok",
             },
         ), patch("googleapiclient.http.MediaFileUpload"), patch(
-            "thumbnail_utils.fetch_cdn_image", return_value=(200, wrong_bytes)
+            "sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, wrong_bytes)
         ), patch("time.sleep"):
             res = publish_episode(self.tmp_dir, youtube_client=mock_yt)
 
         self.assertEqual(res["upload_status"], "FAILED")
+        self.assertEqual(res["video_id"], "vid_cdn_fail")
         self.assertIn("does not match local", res["error_message"])
         conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
         try:
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM episodes").fetchone()[0], 0)
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM publishing_history").fetchone()[0], 0)
+            vid_chk = conn.execute("SELECT video_id, status, youtube_video_id FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()
+            self.assertIsNotNone(vid_chk)
+            self.assertEqual(vid_chk["status"], "UPLOADED")
+            hist_chk = conn.execute("SELECT action FROM publishing_history WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()
+            self.assertEqual(hist_chk["action"], "VIDEO_UPLOADED")
         finally:
             conn.close()
 
-        # 3. Playlist assignment failure for episodic_series must fail closed (not warn & continue)
+        # Idempotent recovery via --record-published promotes UPLOADED -> PUBLISHED & links audio_ledger
+        (self.build_dir / "publish_result.json").write_text(
+            json.dumps(
+                {
+                    "video_id": "vid_cdn_fail",
+                    "playlist_id": "PL_OK",
+                    "upload_status": "PUBLISHED",
+                    "scheduled_publish_at": None,
+                    "upload_mode": "public",
+                    "privacy_status": "public",
+                    "video_url": "https://youtu.be/vid_cdn_fail",
+                    "error_message": None,
+                }
+            ),
+            encoding="utf-8",
+        )
+        rec = db_manager.cmd_record_published(self.tmp_dir, self.cfg)
+        self.assertEqual(rec["status"], "ok")
+        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        try:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()[0], 1)
+            self.assertEqual(conn.execute("SELECT status FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()["status"], "PUBLISHED")
+            self.assertEqual(conn.execute("SELECT video_id FROM audio_ledger WHERE ledger_id = ?", (self._seeded_ledger_id,)).fetchone()["video_id"], rec["video_id"])
+        finally:
+            conn.close()
+
+        # 3. Playlist assignment failure must fail closed while keeping UPLOADED checkpoint
+        plan_pl_fail = json.loads((self.build_dir / "episode_plan.json").read_text(encoding="utf-8"))
+        plan_pl_fail["bespoke_asset_path"] = "canvas_prop:vedic_astrolabe_ring"
+        plan_pl_fail["scenes"][0]["visual_spec"]["props"] = [{"id": "vedic_astrolabe_ring", "kind": "vedic_astrolabe_ring", "mount": "table", "x": 540}]
+        plan_pl_fail["storyboard_ir"]["scenes"][0]["props"] = [{"id": "vedic_astrolabe_ring", "kind": "vedic_astrolabe_ring", "mount": "table", "x": 540}]
+        (self.build_dir / "episode_plan.json").write_text(json.dumps(plan_pl_fail, ensure_ascii=False), encoding="utf-8")
+
         mock_yt_pl = MagicMock()
         mock_yt_pl.videos().insert().next_chunk.return_value = (None, {"id": "vid_pl_fail"})
         mock_yt_pl.playlists().list().execute.return_value = {
@@ -497,38 +547,51 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertEqual(res_pl["upload_status"], "FAILED")
         self.assertIn("Failed assigning video", res_pl["error_message"])
 
-    def test_05_update_playlists_update_thumbnail_and_verify_only(self) -> None:
+    def test_05_sync_playlists_update_thumbnail_and_verify_only(self) -> None:
         ep_plan, hero_bytes = self._seed_v2_build_and_db()
         conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
         try:
             with db_manager.immediate_transaction(conn) as cur:
-                cur.execute("UPDATE series SET youtube_playlist_id = 'PL_EXIST_1' WHERE series_id = 1")
+                cur.execute("UPDATE playlists SET youtube_playlist_id = 'PL_EXIST_1', privacy_status = 'public' WHERE playlist_id = 1")
                 cur.execute(
                     """
-                    INSERT INTO episodes (
-                        series_id, episode_number_in_series, global_episode_number, content_format,
+                    INSERT INTO videos (
+                        playlist_id, pillar, tts_voice, bgm_track,
                         youtube_title, summary, bespoke_asset_path, script_json, youtube_video_id,
-                        thumbnail_asset_path, status
-                    ) VALUES (1, 1, 3, 'episodic_series', ?, ?, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/thumbnail.jpg', 'PUBLISHED')
+                        thumbnail_asset_path, visual_direction_version, status
+                    ) VALUES (1, 'Hidden History', 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', ?, ?, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
                     """,
                     (ep_plan["youtube_title"], ep_plan["summary"]),
                 )
-                ep_id = int(cur.lastrowid)
+                vid_id = int(cur.lastrowid)
                 cur.execute(
-                    "INSERT INTO publishing_history (episode_id, action, youtube_video_id, playlist_id, status) VALUES (?, 'PUBLISHED', 'ep3_live_id', 'PL_EXIST_1', 'PUBLISHED')",
-                    (ep_id,),
+                    "INSERT INTO publishing_history (video_id, action, youtube_video_id, playlist_id, status) VALUES (?, 'PUBLISHED', 'ep3_live_id', 'PL_EXIST_1', 'PUBLISHED')",
+                    (vid_id,),
                 )
         finally:
             conn.close()
 
-        # 1. --update-playlists syncs mismatched title/language
+        # Force upload_mode='private_review' in config.yaml to verify --sync-playlists NEVER downgrades public playlists
+        cfg_text = (self.tmp_dir / "config.yaml").read_text(encoding="utf-8")
+        cfg_text = cfg_text.replace("upload_mode: public", "upload_mode: private_review")
+        cfg_text = cfg_text.replace("allow_public_or_scheduled: true", "allow_public_or_scheduled: false")
+        (self.tmp_dir / "config.yaml").write_text(cfg_text, encoding="utf-8")
+
+        # 1. --sync-playlists syncs mismatched title/language, keeps privacy='public', and imports untracked Studio playlist
         yt_pl = MagicMock()
         yt_pl.playlists().list().execute.return_value = {
-            "items": [{"id": "PL_EXIST_1", "snippet": {"title": "Old Title", "defaultLanguage": None}, "status": {"privacyStatus": "private"}}]
+            "items": [
+                {"id": "PL_EXIST_1", "snippet": {"title": "Old Title", "defaultLanguage": None, "description": "Old desc"}, "status": {"privacyStatus": "public"}},
+                {"id": "PL_STUDIO_NEW", "snippet": {"title": "Untracked Studio Legends", "defaultLanguage": "en", "description": "Self-contained Hindi Shorts curated on Studio."}, "status": {"privacyStatus": "public"}},
+            ]
         }
-        up_res = update_playlists(self.tmp_dir, youtube_client=yt_pl)
+        up_res = sync_playlists(self.tmp_dir, youtube_client=yt_pl)
         self.assertEqual(up_res["status"], "ok")
+        self.assertEqual(len(up_res["adopted"]), 1)
+        self.assertEqual(up_res["adopted"][0]["youtube_playlist_id"], "PL_STUDIO_NEW")
         yt_pl.playlists().update.assert_called_once()
+        update_call_body = yt_pl.playlists().update.call_args.kwargs["body"]
+        self.assertEqual(update_call_body["status"]["privacyStatus"], "public")
 
         # 2. --update-thumbnail uploads thumbnail only and appends THUMBNAIL_UPDATED history
         yt_th = MagicMock()
@@ -551,7 +614,7 @@ class TestPhase5Publishing(unittest.TestCase):
             "items": [{"shortsAspectRatio": {"url": "https://i.ytimg.com/vi/ep3_live_id/sardefault.jpg"}}]
         }
         with patch("googleapiclient.http.MediaFileUpload"), patch(
-            "thumbnail_utils.fetch_cdn_image", return_value=(200, hero_bytes)
+            "sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, hero_bytes)
         ), patch("time.sleep"):
             th_res = update_thumbnail_only(self.tmp_dir, video_id="ep3_live_id", youtube_client=yt_th)
         self.assertEqual(th_res["status"], "ok")
@@ -561,13 +624,19 @@ class TestPhase5Publishing(unittest.TestCase):
         try:
             cnt = conn.execute("SELECT COUNT(*) FROM publishing_history WHERE action = 'THUMBNAIL_UPDATED'").fetchone()[0]
             self.assertEqual(cnt, 1)
+            adopted_row = conn.execute("SELECT title, privacy_status FROM playlists WHERE youtube_playlist_id = 'PL_STUDIO_NEW'").fetchone()
+            self.assertIsNotNone(adopted_row)
+            self.assertEqual(adopted_row["title"], "Untracked Studio Legends")
         finally:
             conn.close()
 
         # 3. --verify-only performs zero writes and passes when live matches DB
         yt_ro = MagicMock()
         yt_ro.playlists().list().execute.return_value = {
-            "items": [{"id": "PL_EXIST_1", "snippet": {"title": "Hidden History of Ancient India", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}]
+            "items": [
+                {"id": "PL_EXIST_1", "snippet": {"title": "Hidden History of Ancient India", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}},
+                {"id": "PL_STUDIO_NEW", "snippet": {"title": "Untracked Studio Legends", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}},
+            ]
         }
         yt_ro.playlistItems().list().execute.return_value = {
             "items": [{"snippet": {"resourceId": {"videoId": "ep3_live_id"}}}]
@@ -618,11 +687,13 @@ class TestPhase5Publishing(unittest.TestCase):
         pkg = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))
         reqs = (REPO_ROOT / "requirements.txt").read_text(encoding="utf-8")
 
-        # 16-Part spec structure & reasonable dense length
+        # Lean 6-section Playbook structure & companion ASSET_AUTHORING.md
+        asset_guide = (REPO_ROOT / "docs" / "ASSET_AUTHORING.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(len(asset_guide.splitlines()), 40)
         instr_lines = instructions.splitlines()
-        self.assertGreaterEqual(len(instr_lines), 180)
-        self.assertLessEqual(len(instr_lines), 450)
-        for sec in range(1, 17):
+        self.assertGreaterEqual(len(instr_lines), 120)
+        self.assertLessEqual(len(instr_lines), 320)
+        for sec in range(1, 7):
             self.assertRegex(instructions, rf"(?m)^## {sec}\.\s")
 
         # Zero legacy contradictions across rewritten docs
@@ -669,7 +740,8 @@ class TestPhase5Publishing(unittest.TestCase):
 
         # db_manager --context aligns cleanly with config.yaml language & budget locks
         ctx = db_manager.cmd_context(REPO_ROOT, db_manager.load_config(REPO_ROOT))
-        self.assertEqual(ctx["schema_version"], 4)
+        self.assertEqual(ctx["schema_version"], 5)
+        self.assertLessEqual(len(json.dumps(ctx, indent=2, ensure_ascii=False).encode("utf-8")), 10240)
         self.assertEqual(ctx["language_policy"]["audio_language"], "hi")
         self.assertEqual(ctx["language_policy"]["metadata_language"], "en")
         self.assertNotIn("monthly_tts_budget", ctx)

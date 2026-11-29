@@ -426,9 +426,11 @@ def record_audio_ledger(
     model_id: str = DEFAULT_MODEL_ID,
     voice_id: str = DEFAULT_VOICE_ID,
     cache_hit: bool = False,
+    video_id: Optional[int] = None,
     episode_id: Optional[int] = None,
 ) -> int:
-    """Insert a per-scene synthesis or cache-hit event into Schema v4 `audio_ledger`."""
+    """Insert a per-scene synthesis or cache-hit event into Schema v5 `audio_ledger`."""
+    resolved_video_id = video_id if video_id is not None else episode_id
     owns_conn = not isinstance(db_or_conn, sqlite3.Connection)
     conn = connect_db(Path(db_or_conn)) if owns_conn else db_or_conn
     try:
@@ -436,12 +438,12 @@ def record_audio_ledger(
             cur.execute(
                 """
                 INSERT INTO audio_ledger (
-                    episode_id, scene_index, sha256_key, billed_chars,
+                    video_id, scene_index, sha256_key, billed_chars,
                     model_id, voice_id, cache_hit
                 ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
-                    episode_id,
+                    resolved_video_id,
                     int(scene_index),
                     sha256_key,
                     int(billed_chars),
@@ -479,7 +481,7 @@ class ElevenLabsEngine:
         tag_templates: Optional[dict[str, str]] = None,
         timeout_sec: float = DEFAULT_TIMEOUT_SEC,
         max_retries: int = DEFAULT_MAX_RETRIES,
-        cache_algo: str = "md5",
+        cache_algo: str = "sha256",
     ) -> None:
         self.project_root = project_root or get_project_root()
         self._load_environment()
@@ -491,7 +493,7 @@ class ElevenLabsEngine:
         self.base_url = base_url.rstrip("/")
         self.timeout_sec = float(timeout_sec)
         self.max_retries = int(max_retries)
-        self.cache_algo = cache_algo if cache_algo in ("md5", "sha256") else "md5"
+        self.cache_algo = cache_algo if cache_algo in ("md5", "sha256") else "sha256"
 
         tts_cfg = (config or {}).get("tts", {}) if isinstance(config, dict) else {}
         self.voice_id = voice_id or tts_cfg.get("voice_id") or DEFAULT_VOICE_ID

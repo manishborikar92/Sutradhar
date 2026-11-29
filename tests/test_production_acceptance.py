@@ -117,21 +117,19 @@ def _make_v2_plan_dict() -> dict[str, Any]:
             {
                 "scene_index": idx,
                 "narration_text": text,
-                "visual_mode": "character_drama",
-                "backdrop_rig": env_id,
                 "primary_character": char_id,
                 "speaker_role": role,
                 "emotion": emo,
-                "mood_palette": "kailash_himalayan",
-                "particle_theme": "himalayan_snow",
-                "camera_motion": "slow_push",
                 "transition_sfx": "whoosh_soft.wav" if idx > 1 else None,
-                "visual_spec": vis_spec,
             }
         )
     return {
-        "content_format": "standalone",
-        "global_episode_number": 1,
+        "playlist": {
+            "create_new": True,
+            "playlist_id": None,
+            "title": "Shiva Sacred Legends",
+            "description": "Self-contained Hindi Shorts exploring Shiva Purana stories.",
+        },
         "pillar": "Ancient Epics & Lore",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",

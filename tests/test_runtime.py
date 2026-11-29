@@ -77,7 +77,7 @@ def _stage_sample_composition(stage_dir: Path) -> None:
     shutil.copytree(REPO_ROOT / "templates" / "runtime", stage_dir / "runtime", dirs_exist_ok=True)
     # Use a 10s sample audio clip (riser.mp3 is 10.03s) + silence/loop pad or copy cosmic_mystery clipped to 15s via ffmpeg,
     # or simple sample audio so HyperFrames --craft sees real audio
-    shutil.copy2(REPO_ROOT / "assets" / "audio" / "bgm" / "veena_devotional_serene.mp3", stage_dir / "audio" / "bgm.mp3")
+    shutil.copy2(REPO_ROOT / "assets" / "audio" / "bgm" / "serene_devotional.mp3", stage_dir / "audio" / "bgm.mp3")
     shutil.copy2(REPO_ROOT / "templates" / "runtime" / "styles.css", stage_dir / "styles.css")
 
     captions_data = [
@@ -319,32 +319,45 @@ class TestSutradharPhase2Runtime(unittest.TestCase):
         for wf in woffs:
             self.assertIn(wf.name, fonts_css)
 
-        # Curated unique BGM library (0 duplicate MD5s)
+        # Curated unique project-owned BGM library (0 duplicate MD5s, 0 external Wikimedia assets)
         bgm_dir = REPO_ROOT / "assets" / "audio" / "bgm"
-        self.assertTrue((bgm_dir / "CREDITS.md").is_file())
+        credits_bgm = (bgm_dir / "CREDITS.md").read_text(encoding="utf-8")
+        self.assertNotIn("wikimedia.org", credits_bgm.lower())
+        self.assertNotIn("build_assets.py", credits_bgm)
         bgm_files = sorted(bgm_dir.glob("*.mp3"))
         self.assertGreaterEqual(len(bgm_files), 8)
         md5s = [hashlib.md5(p.read_bytes()).hexdigest() for p in bgm_files]
         self.assertEqual(len(md5s), len(set(md5s)), "Duplicate MD5 hashes found in assets/audio/bgm/")
+        manifest_text = manifest_path.read_text(encoding="utf-8")
+        self.assertNotIn("wikimedia.org", manifest_text.lower())
+        self.assertNotIn("legacy_svg_path", manifest_text)
         for stem, info in manifest["audio"]["bgm"].items():
             self.assertTrue((REPO_ROOT / info["file"]).is_file(), f"Missing manifest BGM: {stem}")
 
-        # Unified SFX catalog
+        # Unified SFX catalog (0 duplicate MD5s)
         sfx_dir = REPO_ROOT / "assets" / "audio" / "sfx"
         self.assertTrue((sfx_dir / "CREDITS.md").is_file())
-        self.assertGreaterEqual(len(list(sfx_dir.glob("*.mp3"))), 19)
-        self.assertGreaterEqual(len(list(sfx_dir.glob("*.wav"))), 17)
+        sfx_mp3s = sorted(sfx_dir.glob("*.mp3"))
+        sfx_wavs = sorted(sfx_dir.glob("*.wav"))
+        self.assertGreaterEqual(len(sfx_mp3s), 17)
+        self.assertGreaterEqual(len(sfx_wavs), 17)
+        sfx_md5s = [hashlib.md5(p.read_bytes()).hexdigest() for p in (sfx_mp3s + sfx_wavs)]
+        self.assertEqual(len(sfx_md5s), len(set(sfx_md5s)), "Duplicate MD5 hashes found in assets/audio/sfx/")
 
         # Parametric JSON registries match manifest v2
         self.assertEqual(len(manifest["characters"]), 12)
         self.assertEqual(len(manifest["environments"]), 8)
-        self.assertEqual(len(manifest["props"]), 20)
+        self.assertEqual(len(manifest["props"]), 21)
         for section in ("characters", "environments", "props"):
             for item_id, entry in manifest[section].items():
                 p = REPO_ROOT / entry["file"]
                 self.assertTrue(p.is_file(), f"Missing {section}/{item_id}: {p}")
                 parsed = json.loads(p.read_text(encoding="utf-8"))
                 self.assertEqual(parsed["id"], item_id)
+                if section == "props":
+                    self.assertNotIn("legacy_svg_path", parsed)
+        dwaraka = json.loads((REPO_ROOT / "assets" / "environments" / "dwaraka_durbar.json").read_text(encoding="utf-8"))
+        self.assertFalse(dwaraka.get("include_curtains", True))
 
         # Cover template uses Inter 800 (matching bundled Inter woff2 weights) and no 900 fallback
         cover_tpl = (REPO_ROOT / "templates" / "thumbnail" / "cover_template.html.jinja2").read_text(encoding="utf-8")
@@ -388,7 +401,7 @@ class TestSutradharPhase2Runtime(unittest.TestCase):
             #    - 0 console/page errors
             #    - Inter 800, Cinzel 800, Noto Sans Devanagari 800 loaded
             #    - Contextual pill inside [48..888, 288..1248]
-            #    - Captions inside [48..888, 1244..1390]
+            #    - Captions centered inside [192..888, 1244..1392] (center 540.0 ± 2.0px) + multi-viewport 0.500 ± 0.002
             #    - Kailash snow mask strictly bounded inside KAILASH_SILHOUETTE_POINTS (0 pixel overhang)
             #    - hf-seek(7.5s) deterministic parity against scrub 0 -> 2.5 -> 5.0 -> 12.6 -> 7.5s
             server, port = _serve_directory(stage_dir)
@@ -426,6 +439,11 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         cinzel800: document.fonts.check('800 98px "Cinzel"'),
         devanagari800: document.fonts.check('800 46px "Noto Sans Devanagari"', "शांत"),
       };
+    });
+
+    const captionsZIndex = await page.evaluate(() => {
+      const el = document.getElementById("captions");
+      return el ? window.getComputedStyle(el).zIndex : null;
     });
 
     // Seek directly to 2.5s to verify pill box
@@ -582,7 +600,52 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         };
       }
 
-      return { propPixels, vasukiSceneDiff, kurmaSceneDiff, veenaPoseDiff, charResults, envResults };
+      // 6. Silent acting decoupling: speaking=false keeps mouthOpen=0 while acting animates arm/head deterministically
+      const makeActingPlan = (chOverrides) => ({
+        duration_sec: 5.0,
+        enable_contextual_pills: false,
+        vignette_strength: 0,
+        grain_alpha: 0,
+        scenes: [
+          {
+            s0: 0,
+            s1: 5.0,
+            environment: { atmosphere_mode: "dawn_epic", horizon_y: 1142, has_kailash: false, flora: false, bird_flock: false },
+            props: [],
+            characters: [{ x: 540, y: 1142, role: "ancient_scholar", pose: "gesture", expr: "serene", speaking: false, ...chOverrides }],
+          },
+        ],
+      });
+      const [cSilentT1, ctxSilentT1] = makeCanvas();
+      const [cZeroMouth, ctxZeroMouth] = makeCanvas();
+      const [cFrozen, ctxFrozen] = makeCanvas();
+      const [cSnapT1, ctxSnapT1] = makeCanvas();
+      const [cSilentT2, ctxSilentT2] = makeCanvas();
+      dirMod.createEpisodeDirector({ canvas: cSilentT1, episodePlan: makeActingPlan({}), compositionId: "silent_t1" });
+      dirMod.createEpisodeDirector({ canvas: cZeroMouth, episodePlan: makeActingPlan({ mouthOpen: 0 }), compositionId: "silent_zero_mouth" });
+      dirMod.createEpisodeDirector({ canvas: cFrozen, episodePlan: makeActingPlan({ acting: false }), compositionId: "silent_frozen" });
+      window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: 0.75 } }));
+      const silentMouthZeroDiff = countDiffPixels(ctxSilentT1, ctxZeroMouth);
+      const actingDisabledDiff = countDiffPixels(ctxSilentT1, ctxFrozen);
+      ctxSnapT1.drawImage(cSilentT1, 0, 0);
+
+      dirMod.createEpisodeDirector({ canvas: cSilentT2, episodePlan: makeActingPlan({}), compositionId: "silent_t2" });
+      window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: 2.0 } }));
+      const silentActingAnimDiff = countDiffPixels(ctxSnapT1, ctxSilentT2);
+
+      return {
+        propPixels,
+        vasukiSceneDiff,
+        kurmaSceneDiff,
+        veenaPoseDiff,
+        charResults,
+        envResults,
+        silentActingTests: {
+          silentMouthZeroDiff,
+          actingDisabledDiff,
+          silentActingAnimDiff,
+        },
+      };
     });
 
     // Check Kailash snow peak clipping bounds directly inside module context:
@@ -695,6 +758,38 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
       };
     });
 
+    // Multi-viewport proportional centering check on captions.html (720x1280, 1080x1920, 1440x2560)
+    const viewportChecks = [];
+    for (const [vpW, vpH] of [[720, 1280], [1080, 1920], [1440, 2560]]) {
+      const vpPage = await browser.newPage();
+      await vpPage.setViewport({ width: vpW, height: vpH, deviceScaleFactor: 1 });
+      vpPage.on("pageerror", (err) => errors.push(`vp(${vpW}x${vpH}) pageerror: ` + err.message));
+      vpPage.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(`vp(${vpW}x${vpH}) console.error: ` + msg.text());
+      });
+      await vpPage.goto(baseUrl + "/captions/captions.html", { waitUntil: "networkidle0" });
+      await vpPage.evaluate(() => window.__sutradharFontsReady);
+      const rect = await vpPage.evaluate(async () => {
+        window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: 2.3 } }));
+        await document.fonts.ready;
+        const g = document.getElementById("caption-group").getBoundingClientRect();
+        const l = document.getElementById("caption-line").getBoundingClientRect();
+        return {
+          vpW: window.innerWidth,
+          vpH: window.innerHeight,
+          left: g.left,
+          right: g.right,
+          top: g.top,
+          bottom: g.bottom,
+          lineLeft: l.left,
+          lineRight: l.right,
+          lineText: document.getElementById("caption-line").textContent,
+        };
+      });
+      viewportChecks.push(rect);
+      await vpPage.close();
+    }
+
     // Check cover composition
     await page.goto(baseUrl + "/thumb/index.html", { waitUntil: "networkidle0" });
     await page.evaluate(() => window.__sutradharFontsReady);
@@ -710,12 +805,14 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
 
     console.log(JSON.stringify({
       errors,
+      captionsZIndex,
       fontStatus,
       pillRect,
       kailashBounds,
       moduleTelemetry,
       afterFonts126,
       captionCheck,
+      viewportChecks,
       thumbFontCheck,
       seekExactParity7_5: seek7_5_direct === seek7_5_after_scrub,
       seekExactParity12_6: seek12_6_direct === seek12_6_after_scrub,
@@ -766,8 +863,8 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
                 )
 
                 mt = telemetry["moduleTelemetry"]
-                # All 17 manifest props render non-empty
-                self.assertEqual(len(mt["propPixels"]), 20)
+                # All 21 manifest props render non-empty
+                self.assertEqual(len(mt["propPixels"]), 21)
                 for prop_id, px in mt["propPixels"].items():
                     self.assertGreater(px, 500, f"Prop '{prop_id}' rendered insufficient pixels: {px}")
 
@@ -805,17 +902,35 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
                 self.assertIn("मंथन", af126["lineText"])
                 self.assertEqual(af126["kwTexts"], ["समुद्र", "मंथन", "हलाहल"])
 
+                self.assertEqual(telemetry["captionsZIndex"], "35")
+
                 cap = telemetry["captionCheck"]
-                self.assertGreaterEqual(cap["left"], 48)
+                self.assertGreaterEqual(cap["left"], 192)
                 self.assertLessEqual(cap["right"], 888)
+                self.assertAlmostEqual((cap["left"] + cap["right"]) / 2.0, 540.0, delta=2.0)
                 self.assertGreaterEqual(cap["top"], 1244)
-                self.assertLessEqual(cap["bottom"], 1390)
+                self.assertLessEqual(cap["bottom"], 1392)
                 self.assertTrue(cap["loadedDeva"], "Noto Sans Devanagari 800 font failed to load in captions")
                 self.assertEqual(cap["activeWord"], "शांत")
                 self.assertEqual(cap["kwActiveWord"], "कैलाश")
                 self.assertEqual(cap["kwActiveColor"], "rgb(255, 244, 179)")
                 self.assertEqual(cap["kwActiveWeight"], "800")
                 self.assertEqual(cap["at0"], "")
+
+                self.assertEqual(len(telemetry["viewportChecks"]), 3)
+                for vp in telemetry["viewportChecks"]:
+                    center_ratio = ((vp["left"] + vp["right"]) / 2.0) / float(vp["vpW"])
+                    line_center_ratio = ((vp["lineLeft"] + vp["lineRight"]) / 2.0) / float(vp["vpW"])
+                    self.assertAlmostEqual(center_ratio, 0.500, delta=0.002, msg=f"Caption group off-center at {vp}")
+                    self.assertAlmostEqual(line_center_ratio, 0.500, delta=0.002, msg=f"Caption line off-center at {vp}")
+                    self.assertLessEqual(vp["right"], vp["vpW"] * (888.0 / 1080.0) + 1.0)
+                    self.assertLessEqual(vp["bottom"], vp["vpH"] * (1395.0 / 1920.0) + 1.0)
+                    self.assertIn("शांत", vp["lineText"])
+
+                sa = mt["silentActingTests"]
+                self.assertEqual(sa["silentMouthZeroDiff"], 0, "Silent character mouth did not stay closed")
+                self.assertGreater(sa["actingDisabledDiff"], 100, "Silent acting arm/head motion did not animate")
+                self.assertGreater(sa["silentActingAnimDiff"], 300, "Silent acting did not progress from t=0.75 to t=2.0")
 
                 self.assertEqual(telemetry["thumbFontCheck"]["pillWeight"], "800")
                 self.assertTrue(telemetry["thumbFontCheck"]["inter800"])
@@ -839,8 +954,15 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         self.assertIn("align-items: center;", captions_tpl)
         self.assertIn("justify-content: center;", captions_tpl)
         self.assertIn("text-align: center;", captions_tpl)
-        self.assertIn("left: 52px;", captions_tpl)
-        self.assertIn("right: 204px;", captions_tpl)
+        self.assertIn("left: 192px;", captions_tpl)
+        self.assertIn("right: 192px;", captions_tpl)
+        self.assertIn("z-index: 35;", captions_tpl)
+        self.assertIn("max_window_words | default(4)", captions_tpl)
+
+        styles_css = (REPO_ROOT / "templates" / "runtime" / "styles.css").read_text(encoding="utf-8")
+        index_tpl = (REPO_ROOT / "templates" / "runtime" / "index.html.jinja2").read_text(encoding="utf-8")
+        self.assertIn("z-index: 35;", styles_css)
+        self.assertIn("z-index:35;", index_tpl)
 
         prop = PropPlacement(
             id="meru_route_scroll",

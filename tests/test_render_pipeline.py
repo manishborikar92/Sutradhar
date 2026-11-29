@@ -55,6 +55,8 @@ from sutradhar.visual.storyboard_composer import (  # noqa: E402
 from sutradhar.visual.thumbnail_builder import (  # noqa: E402
     SHORTS_2X3_CROP_BOX,
     THEME_COVER_CONFIGS,
+    ThumbnailBuildError,
+    build_thumbnail,
     save_shorts_2x3_crop,
 )
 
@@ -78,13 +80,13 @@ class TestRenderPipelineV2(unittest.TestCase):
 
     def test_02_parse_manifest_js(self) -> None:
         manifest_path = self.root / "manifest.js"
-        payload = {"schema_version": "4.0", "series_id": 42, "scenes": [{"scene_index": 1}]}
+        payload = {"schema_version": "5.0", "playlist_id": 42, "scenes": [{"scene_index": 1}]}
         manifest_path.write_text(
             f"// Comment\nwindow.EPISODE_MANIFEST = {json.dumps(payload)};\n",
             encoding="utf-8",
         )
         parsed = parse_manifest_js(manifest_path)
-        self.assertEqual(parsed["series_id"], 42)
+        self.assertEqual(parsed["playlist_id"], 42)
         self.assertEqual(len(parsed["scenes"]), 1)
 
         with self.assertRaises(CompositionError):
@@ -190,6 +192,15 @@ class TestRenderPipelineV2(unittest.TestCase):
         self.assertIn("Noto Sans Devanagari", captions_tpl)
         self.assertIn("hf-seek", captions_tpl)
         self.assertIn("max-height: 148px", captions_tpl)
+        self.assertIn("left: 192px;", captions_tpl)
+        self.assertIn("right: 192px;", captions_tpl)
+        self.assertIn("max_window_words | default(4)", captions_tpl)
+        self.assertIn("z-index: 35;", captions_tpl)
+
+        styles_txt = (rt_dir / "styles.css").read_text(encoding="utf-8")
+        index_txt = (rt_dir / "index.html.jinja2").read_text(encoding="utf-8")
+        self.assertIn("z-index: 35;", styles_txt)
+        self.assertIn("z-index:35;", index_txt)
 
     def test_06_thumbnail_template_and_2x3_crop_contract(self) -> None:
         """Verify cover_template.html.jinja2 font weights <= 800, THEME_COVER_CONFIGS, and 2:3 crop."""
@@ -211,6 +222,20 @@ class TestRenderPipelineV2(unittest.TestCase):
         self.assertEqual(spec.font_weight, 800)
         self.assertIn("kailash_horizon", THEME_COVER_CONFIGS)
         self.assertIn("cosmic_ocean_manthan", THEME_COVER_CONFIGS)
+        for theme_name, theme_cfg in THEME_COVER_CONFIGS.items():
+            for ch in theme_cfg.get("characters", []):
+                self.assertNotEqual(
+                    ch.get("role"),
+                    "sutradhar_narrator",
+                    f"THEME_COVER_CONFIGS[{theme_name!r}] must not default to sutradhar_narrator",
+                )
+        with self.assertRaises(ThumbnailBuildError):
+            build_thumbnail(
+                REPO_ROOT,
+                spec,
+                self.root / "bad_ep_thumb.jpg",
+                footer_text="SUTRADHAR • EP 02",
+            )
 
         src_jpg = self.root / "thumb.jpg"
         crop_jpg = self.root / "thumb_2x3.jpg"
@@ -260,13 +285,8 @@ class TestRenderPipelineV2(unittest.TestCase):
                 ScenePlan(
                     scene_index=idx,
                     narration_text=txt,
-                    visual_mode="character_drama",
-                    backdrop_rig="kailash_horizon",
                     primary_character="shiva",
-                    mood_palette="kailash_himalayan",
-                    particle_theme="himalayan_snow",
-                    camera_motion="slow_push",
-                    visual_spec=vis,
+                    speaker_role="narrator",
                 )
             )
             s0 = float(idx - 1)
@@ -283,8 +303,7 @@ class TestRenderPipelineV2(unittest.TestCase):
             )
 
         plan = EpisodePlanV2(
-            content_format="standalone",
-            global_episode_number=1,
+            playlist={"create_new": False, "playlist_id": 1, "title": "Shiva Legends"},
             pillar="Ancient Epics & Lore",
             tts_voice="uuyFQegRan8rpIQCGu9K",
             bgm_track="dramatic_mythology.mp3",
@@ -309,6 +328,17 @@ class TestRenderPipelineV2(unittest.TestCase):
         self.assertTrue(comp.index_html.is_file())
         self.assertTrue((comp.output_dir / "lib" / "gsap.min.js").is_file())
         self.assertEqual(validate_storyboard_grounding(comp.grounding_report), [])
+        compiled_meta = json.loads(comp.compiled_metadata_json.read_text(encoding="utf-8"))
+        self.assertEqual(compiled_meta["playlist_id"], 1)
+        self.assertNotIn("series_id", compiled_meta)
+        for rt_sc in compiled_meta["episode_runtime"]["scenes"]:
+            self.assertEqual(rt_sc["speaker_role"], "narrator")
+            for ch in rt_sc["characters"]:
+                self.assertFalse(ch["speaking"])
+        rendered_caps = comp.captions_html.read_text(encoding="utf-8")
+        self.assertIn("const MAX_WINDOW_WORDS = 4;", rendered_caps)
+        self.assertIn("left: 192px;", rendered_caps)
+        self.assertIn("right: 192px;", rendered_caps)
 
     def test_08_canonical_audio_catalog_zero_duplicates(self) -> None:
         """Verify canonical assets/audio/{bgm,sfx} and assets/manifest.yaml have zero duplicate BGM MD5s."""

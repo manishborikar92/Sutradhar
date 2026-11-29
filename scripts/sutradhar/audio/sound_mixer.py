@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -14,6 +17,8 @@ import yaml
 
 from sutradhar.audio.whisper_aligner import probe_duration_sec, require_executable
 
+logger = logging.getLogger("sutradhar.audio.sound_mixer")
+
 BROADCAST_SAMPLE_RATE = 48000
 BROADCAST_CHANNELS = 2
 DEFAULT_TARGET_LUFS = -14.0
@@ -22,6 +27,7 @@ DEFAULT_AAC_TRUE_PEAK_HEADROOM_DB = 0.7  # Leaves headroom so AAC-encoded MP4 st
 DEFAULT_LRA = 10.0
 DEFAULT_BGM_TARGET_LUFS = -34.0
 DEFAULT_CUT_CREST_OFFSET_SEC = 0.033  # +1 frame @ 30fps
+MAX_BGM_ACTS = 3
 
 _LUFS_CACHE: dict[tuple[str, int], float] = {}
 _PEAK_OFFSET_CACHE: dict[tuple[str, int], float] = {}
@@ -49,8 +55,41 @@ def load_audio_catalog(root: Path) -> dict[str, Any]:
     return raw if isinstance(raw, dict) else {}
 
 
+def discover_sfx_tracks(
+    root: Path,
+    catalog: Optional[dict[str, Any]] = None,
+    *,
+    fallback_to_repo: bool = False,
+) -> list[str]:
+    """Discover available SFX filenames from `assets/manifest.yaml` and `assets/audio/sfx/`."""
+    valid_ext = {".mp3", ".wav", ".ogg", ".flac"}
+    found: set[str] = set()
+
+    def _scan_root(base: Path, cat_obj: Optional[dict[str, Any]] = None) -> None:
+        cat = cat_obj if cat_obj is not None else load_audio_catalog(base)
+        sfx_cat = ((cat.get("audio") or {}).get("sfx") or {}) if isinstance(cat, dict) else {}
+        for bucket in ("pixabay", "repo"):
+            entries = sfx_cat.get(bucket, {})
+            if isinstance(entries, dict):
+                for entry in entries.values():
+                    if isinstance(entry, dict) and entry.get("file"):
+                        found.add(Path(str(entry["file"])).name)
+        sfx_dir = base / "assets" / "audio" / "sfx"
+        if sfx_dir.is_dir():
+            for p in sfx_dir.iterdir():
+                if p.is_file() and p.suffix.lower() in valid_ext:
+                    found.add(p.name)
+
+    _scan_root(root, catalog)
+    if fallback_to_repo and not (root / "assets" / "manifest.yaml").is_file():
+        repo_root = Path(__file__).resolve().parents[3]
+        if repo_root.resolve() != root.resolve():
+            _scan_root(repo_root)
+    return sorted(found)
+
+
 def measure_integrated_lufs(audio_path: Path) -> float:
-    """Measure integrated LUFS via FFmpeg `ebur128` (cached by path + mtime_ns)."""
+    """Measure full-file integrated LUFS via FFmpeg `ebur128` (cached by path + mtime_ns)."""
     require_executable("ffmpeg")
     stat = audio_path.stat()
     cache_key = (str(audio_path.resolve()), stat.st_mtime_ns)
@@ -63,8 +102,6 @@ def measure_integrated_lufs(audio_path: Path) -> float:
             "-hide_banner",
             "-i",
             str(audio_path),
-            "-t",
-            "45",
             "-af",
             "ebur128=peak=true",
             "-f",
@@ -196,6 +233,51 @@ def resolve_sfx_path(
     return None
 
 
+def _compact_bgm_schedule(
+    schedule: list[dict[str, Any]],
+    max_acts: int = MAX_BGM_ACTS,
+) -> list[dict[str, Any]]:
+    """Coalesce adjacent matching BGM paths and enforce `1 <= len(schedule) <= max_acts`."""
+    if not schedule:
+        return schedule
+
+    coalesced: list[dict[str, Any]] = [dict(schedule[0])]
+    for act in schedule[1:]:
+        prev = coalesced[-1]
+        same_path = (
+            prev["path"] == act["path"]
+            and abs(float(prev["gain_offset_db"]) - float(act["gain_offset_db"])) < 1e-6
+        )
+        if same_path:
+            prev["end_sec"] = max(float(prev["end_sec"]), float(act["end_sec"]))
+        else:
+            coalesced.append(dict(act))
+
+    if len(coalesced) > max_acts:
+        orig_count = len(coalesced)
+        while len(coalesced) > max_acts:
+            shortest_idx = min(
+                range(len(coalesced)),
+                key=lambda i: float(coalesced[i]["end_sec"]) - float(coalesced[i]["start_sec"]),
+            )
+            if shortest_idx == 0:
+                coalesced[1]["start_sec"] = coalesced[0]["start_sec"]
+                coalesced.pop(0)
+            else:
+                coalesced[shortest_idx - 1]["end_sec"] = max(
+                    float(coalesced[shortest_idx - 1]["end_sec"]),
+                    float(coalesced[shortest_idx]["end_sec"]),
+                )
+                coalesced.pop(shortest_idx)
+        logger.warning(
+            "BGM schedule exceeded max %d acts (%d -> %d); merged shortest adjacent acts.",
+            max_acts,
+            orig_count,
+            len(coalesced),
+        )
+    return coalesced
+
+
 def parse_bgm_schedule(
     root: Path,
     manifest: dict[str, Any],
@@ -203,8 +285,9 @@ def parse_bgm_schedule(
     *,
     allow_synth_fallback: bool = False,
     catalog: Optional[dict[str, Any]] = None,
+    max_acts: int = MAX_BGM_ACTS,
 ) -> list[dict[str, Any]]:
-    """Build ordered multi-act BGM schedule with start/end boundaries and canonical paths."""
+    """Build ordered multi-act BGM schedule (1..max_acts) with start/end boundaries and canonical paths."""
     cat = catalog if catalog is not None else load_audio_catalog(root)
     total_dur = float((manifest.get("audio") or {}).get("total_duration_sec", 0.0))
     cues_spec = manifest.get("bgm_cues")
@@ -264,7 +347,10 @@ def parse_bgm_schedule(
                 "is_fallback": is_fallback,
             }
         )
-    return schedule
+    compacted = _compact_bgm_schedule(schedule, max_acts=max(1, int(max_acts)))
+    if not (1 <= len(compacted) <= max(1, int(max_acts))):
+        raise AudioMixError(f"BGM act count out of bounds: {len(compacted)} (max {max_acts})")
+    return compacted
 
 
 def _match_cue_word_time(scene: dict[str, Any], cue_word: Optional[str]) -> Optional[float]:
@@ -286,7 +372,7 @@ def collect_sfx_schedule(
     cut_crest_offset_sec: float = DEFAULT_CUT_CREST_OFFSET_SEC,
     allow_missing_sfx: bool = False,
 ) -> list[dict[str, Any]]:
-    """Schedule SFX strictly from verified Storyboard IR props and scene transitions."""
+    """Schedule SFX strictly from verified Storyboard IR props, scene transitions, and scene cues."""
     cat = catalog if catalog is not None else load_audio_catalog(root)
     scenes = manifest.get("scenes", [])
     ir_scenes = (manifest.get("storyboard_ir") or {}).get("scenes") or []
@@ -294,36 +380,58 @@ def collect_sfx_schedule(
 
     raw_events: list[tuple[str, float, float, str]] = []  # (sfx_name, target_time, gain_db, kind)
 
-    for idx, sc in enumerate(scenes):
-        st = float(sc.get("start_sec", 0.0))
-        dur = float(sc.get("end_sec", st)) - st
-        vs = sc.get("visual_spec") or (ir_scenes[idx] if idx < len(ir_scenes) else None)
-
-        # 1. Scene transition SFX from verified visual_spec or scene.transition_sfx
-        trans_sfx = (vs.get("transition_sfx") if isinstance(vs, dict) else None) or sc.get("transition_sfx") or sc.get("sfx_cue")
-        if trans_sfx:
-            target_t = st + (cut_crest_offset_sec if idx > 0 else 0.05)
-            raw_events.append((str(trans_sfx), target_t, -2.0, "transition"))
-
-        # 2. Verified Storyboard IR prop cues (only props explicitly present in visual_spec!)
-        if isinstance(vs, dict):
-            for prop in vs.get("props") or []:
-                if not isinstance(prop, dict):
-                    continue
-                prop_sfx = prop.get("sfx") or prop.get("transition_sfx")
-                if not prop_sfx:
-                    continue
-                cue_t = _match_cue_word_time(sc, prop.get("cue_word"))
-                if cue_t is None:
-                    cue_t = st + min(0.35, max(0.05, dur * 0.20))
-                raw_events.append((str(prop_sfx), cue_t, -2.5, f"prop:{prop.get('id', 'prop')}"))
-
-        # 3. Explicit scene sfx_events (verified against disk)
-        for evt in sc.get("sfx_events") or []:
+    top_sfx_events = manifest.get("sfx_events")
+    if isinstance(top_sfx_events, list):
+        for evt in top_sfx_events:
             if not isinstance(evt, dict) or not evt.get("sfx"):
                 continue
-            t_evt = float(evt["timestamp"]) if "timestamp" in evt else (st + float(evt.get("offset", 0.0)))
-            raw_events.append((str(evt["sfx"]), t_evt, float(evt.get("gain_db", -2.0)), "explicit"))
+            t_evt = float(evt.get("timestamp", evt.get("target_time_sec", 0.0)))
+            gain_db = float(evt.get("gain_db", evt.get("gain_offset_db", -2.0)))
+            source = str(evt.get("source") or evt.get("kind") or "explicit")
+            raw_events.append((str(evt["sfx"]), t_evt, gain_db, source))
+    else:
+        for idx, sc in enumerate(scenes):
+            st = float(sc.get("start_sec", 0.0))
+            dur = float(sc.get("end_sec", st)) - st
+            vs = sc.get("visual_spec") or (ir_scenes[idx] if idx < len(ir_scenes) else None)
+
+            # 1. Scene transition SFX from verified visual_spec or scene.transition_sfx
+            trans_sfx = (vs.get("transition_sfx") if isinstance(vs, dict) else None) or sc.get("transition_sfx")
+            if trans_sfx:
+                target_t = st + (cut_crest_offset_sec if idx > 0 else 0.05)
+                raw_events.append((str(trans_sfx), target_t, -2.0, "transition"))
+
+            # 1b. Scene-level sfx_cue (never silently dropped when transition_sfx is also present)
+            sfx_cue = sc.get("sfx_cue")
+            if sfx_cue:
+                cue_word = sc.get("sfx_cue_word") or sc.get("cue_word")
+                cue_t = _match_cue_word_time(sc, cue_word)
+                if not trans_sfx:
+                    target_t = cue_t if cue_t is not None else (st + (cut_crest_offset_sec if idx > 0 else 0.05))
+                    raw_events.append((str(sfx_cue), target_t, -2.0, "scene_cue"))
+                elif str(sfx_cue).strip() != str(trans_sfx).strip() or cue_t is not None:
+                    target_t = cue_t if cue_t is not None else (st + min(0.45, max(0.20, dur * 0.25)))
+                    raw_events.append((str(sfx_cue), target_t, -2.0, "scene_cue"))
+
+            # 2. Verified Storyboard IR prop cues (only props explicitly present in visual_spec!)
+            if isinstance(vs, dict):
+                for prop in vs.get("props") or []:
+                    if not isinstance(prop, dict):
+                        continue
+                    prop_sfx = prop.get("sfx") or prop.get("transition_sfx")
+                    if not prop_sfx:
+                        continue
+                    cue_t = _match_cue_word_time(sc, prop.get("cue_word"))
+                    if cue_t is None:
+                        cue_t = st + min(0.35, max(0.05, dur * 0.20))
+                    raw_events.append((str(prop_sfx), cue_t, -2.5, f"prop:{prop.get('id', 'prop')}"))
+
+            # 3. Explicit scene sfx_events (verified against disk)
+            for evt in sc.get("sfx_events") or []:
+                if not isinstance(evt, dict) or not evt.get("sfx"):
+                    continue
+                t_evt = float(evt["timestamp"]) if "timestamp" in evt else (st + float(evt.get("offset", 0.0)))
+                raw_events.append((str(evt["sfx"]), t_evt, float(evt.get("gain_db", -2.0)), "explicit"))
 
     scheduled: list[dict[str, Any]] = []
     last_seen: dict[str, float] = {}
@@ -476,6 +584,66 @@ def detect_silences(
     return silences
 
 
+def _hash_file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def compute_audio_mix_hash(
+    narration_path: Path,
+    bgm_schedule: list[dict[str, Any]],
+    sfx_schedule: list[dict[str, Any]],
+    cfg: dict[str, Any],
+    *,
+    bgm_target_lufs: float = DEFAULT_BGM_TARGET_LUFS,
+    base_sfx_gain: float = -10.0,
+) -> str:
+    """Compute deterministic SHA-256 cache key over narration, BGM/SFX schedules, and mastering config."""
+    master_cfg = cfg.get("audio_mastering", {})
+    payload = {
+        "mix_cache_version": "v2",
+        "narration_sha256": _hash_file_sha256(narration_path),
+        "bgm_target_lufs": round(float(bgm_target_lufs), 3),
+        "base_sfx_gain": round(float(base_sfx_gain), 3),
+        "audio_mastering": {
+            "target_lufs": float(master_cfg.get("target_lufs", DEFAULT_TARGET_LUFS)),
+            "true_peak_max_dbtp": float(master_cfg.get("true_peak_max_dbtp", DEFAULT_TRUE_PEAK_DBTP)),
+            "aac_true_peak_headroom_db": float(
+                master_cfg.get("aac_true_peak_headroom_db", DEFAULT_AAC_TRUE_PEAK_HEADROOM_DB)
+            ),
+            "trailing_silence_min_sec": float(master_cfg.get("trailing_silence_min_sec", 0.7)),
+            "sidechain_ducking": master_cfg.get("sidechain_ducking", {}),
+        },
+        "bgm_schedule": [
+            {
+                "track": c.get("track"),
+                "path_sha256": _hash_file_sha256(Path(c["path"])) if c.get("path") else None,
+                "start_sec": c.get("start_sec"),
+                "end_sec": c.get("end_sec"),
+                "gain_offset_db": c.get("gain_offset_db"),
+                "is_fallback": bool(c.get("is_fallback")),
+            }
+            for c in bgm_schedule
+        ],
+        "sfx_schedule": [
+            {
+                "sfx": s.get("sfx"),
+                "path_sha256": _hash_file_sha256(Path(s["path"])) if s.get("path") else None,
+                "start_sec": s.get("start_sec"),
+                "trim_front_sec": s.get("trim_front_sec"),
+                "gain_offset_db": s.get("gain_offset_db"),
+                "source": s.get("source"),
+            }
+            for s in sfx_schedule
+        ],
+    }
+    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def mix_episode_audio(
     root: Path,
     manifest: dict[str, Any],
@@ -486,6 +654,7 @@ def mix_episode_audio(
     allow_synth_fallback: bool = False,
     bgm_target_lufs: float = DEFAULT_BGM_TARGET_LUFS,
     sfx_gain_db: Optional[float] = None,
+    use_cache: bool = True,
 ) -> dict[str, Any]:
     """Mix broadcast voice EQ/comp + loudness-matched BGM + peak-aligned SFX with ONE 2-pass loudnorm."""
     require_executable("ffmpeg")
@@ -514,6 +683,29 @@ def mix_episode_audio(
         root, manifest, cfg, allow_synth_fallback=allow_synth_fallback, catalog=catalog
     )
     sfx_schedule = collect_sfx_schedule(root, manifest, catalog=catalog)
+    dropped_sfx = int(manifest.get("dropped_sfx", 0) or 0)
+
+    mix_hash = compute_audio_mix_hash(
+        resolved_narr,
+        bgm_schedule,
+        sfx_schedule,
+        cfg,
+        bgm_target_lufs=bgm_target_lufs,
+        base_sfx_gain=base_sfx_gain,
+    )
+    cache_meta_path = output_wav_path.with_suffix(".mix_cache.json")
+    if use_cache and output_wav_path.is_file() and output_wav_path.stat().st_size > 0 and cache_meta_path.is_file():
+        try:
+            cached = json.loads(cache_meta_path.read_text(encoding="utf-8"))
+            if isinstance(cached, dict) and cached.get("mix_hash") == mix_hash and isinstance(cached.get("report"), dict):
+                cached_report = dict(cached["report"])
+                cached_report["output_wav"] = str(output_wav_path)
+                cached_report["cache_hit"] = True
+                cached_report["mix_hash"] = mix_hash
+                cached_report.setdefault("dropped_sfx", dropped_sfx)
+                return cached_report
+        except Exception:
+            pass
 
     cmd = ["ffmpeg", "-y", "-hide_banner", "-i", str(resolved_narr)]
     in_idx = 1
@@ -590,12 +782,18 @@ def mix_episode_audio(
         trim_front = sfx_evt["trim_front_sec"]
         trim_part = f"atrim=start={trim_front:.4f},asetpts=PTS-STARTPTS," if trim_front > 0 else ""
         max_sfx_dur = max(0.15, (total_dur - 0.72) - sfx_evt["start_sec"])
+        sfx_dur = probe_duration_sec(sfx_evt["path"])
+        tail_fade_part = ""
+        if max(0.0, sfx_dur - trim_front) > max_sfx_dur + 0.005:
+            fade_dur = min(0.12, max_sfx_dur * 0.4)
+            fade_st = max(0.0, max_sfx_dur - fade_dur)
+            tail_fade_part = f"afade=t=out:st={fade_st:.4f}:d={fade_dur:.4f},"
         delay_part = f",adelay={delay_ms}|{delay_ms}" if delay_ms > 0 else ""
         lbl = f"[sfx_{k}]"
         filters.append(
             f"[{i_num}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
             f"{trim_part}atrim=0:{max_sfx_dur:.4f},asetpts=PTS-STARTPTS,"
-            f"volume={gain_db}dB{delay_part}{lbl}"
+            f"{tail_fade_part}volume={gain_db}dB{delay_part}{lbl}"
         )
         mix_labels.append(lbl)
 
@@ -656,7 +854,7 @@ def mix_episode_audio(
     loudness = measure_loudness_ebur128(output_wav_path)
     silences = detect_silences(output_wav_path, noise_db=-42.0, min_duration=0.45)
 
-    return {
+    report = {
         "output_wav": str(output_wav_path),
         "sample_rate": stream_info["sample_rate"],
         "channels": stream_info["channels"],
@@ -666,5 +864,18 @@ def mix_episode_audio(
         "lra_lu": loudness["lra_lu"],
         "bgm_acts": len(bgm_inputs),
         "sfx_cues": len(sfx_inputs),
+        "dropped_sfx": dropped_sfx,
+        "mix_hash": mix_hash,
+        "cache_hit": False,
         "silences": silences,
     }
+    try:
+        tmp_cache = cache_meta_path.with_suffix(".tmp.json")
+        tmp_cache.write_text(
+            json.dumps({"mix_hash": mix_hash, "report": report}, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        os.replace(tmp_cache, cache_meta_path)
+    except Exception:
+        pass
+    return report

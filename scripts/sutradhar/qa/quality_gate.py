@@ -33,7 +33,9 @@ from sutradhar.qa.hyperframes_runner import (
 )
 from sutradhar.qa.render_optimizer import DEFAULT_MAX_FILE_BYTES, validate_mp4_contract
 from sutradhar.visual.storyboard_composer import (
+    CAPTION_CENTER_TOLERANCE_PX,
     CAPTION_SAFE_BOTTOM_MAX,
+    CAPTION_SAFE_RIGHT_MAX,
     GROUND_TOLERANCE_PX,
     SHORTS_PILL_MAX_X,
     SHORTS_PILL_MAX_Y,
@@ -41,8 +43,8 @@ from sutradhar.visual.storyboard_composer import (
     SHORTS_PILL_MIN_Y,
     validate_storyboard_grounding,
 )
+from sutradhar.publishing.thumbnail_verifier import validate_local_thumbnail
 from sutradhar.visual.thumbnail_builder import SHORTS_2X3_CROP_BOX
-from thumbnail_utils import validate_local_thumbnail
 
 
 class QualityGateError(RuntimeError):
@@ -83,6 +85,111 @@ def reject_synthetic_dom_snapshots(payload: dict[str, Any]) -> None:
             "Synthetic 'dom_snapshots' are strictly forbidden in v2 fail-closed QA; "
             "run real Chromium DOM + StoryboardIR geometry verification instead."
         )
+
+
+def validate_narrator_lip_sync(
+    compiled_meta: dict[str, Any],
+    audio_manifest: Optional[dict[str, Any]] = None,
+) -> list[str]:
+    """Fail closed if any character has speaking=True during a speaker_role=='narrator' interval."""
+    ep_rt = compiled_meta.get("episode_runtime") or {}
+    scenes = ep_rt.get("scenes") or []
+    aud_scenes = (audio_manifest or {}).get("scenes") if isinstance(audio_manifest, dict) else None
+
+    errors: list[str] = []
+    for idx, sc in enumerate(scenes):
+        if not isinstance(sc, dict):
+            continue
+        s0 = float(sc.get("s0", 0.0))
+        s1 = float(sc.get("s1", s0))
+        role = sc.get("speaker_role")
+        if role is None and isinstance(aud_scenes, list):
+            mid = (s0 + s1) * 0.5
+            for asc in aud_scenes:
+                if not isinstance(asc, dict):
+                    continue
+                as0 = asc.get("start_sec")
+                as1 = asc.get("end_sec")
+                if as0 is not None and as1 is not None and float(as0) <= mid <= float(as1):
+                    role = asc.get("speaker_role")
+                    break
+            if role is None and idx < len(aud_scenes) and isinstance(aud_scenes[idx], dict):
+                role = aud_scenes[idx].get("speaker_role")
+        if role == "narrator":
+            for ch in sc.get("characters") or []:
+                if isinstance(ch, dict) and bool(ch.get("speaking")):
+                    char_label = ch.get("id") or ch.get("role") or "unknown"
+                    errors.append(
+                        f"narrator lip-sync violation in scene {sc.get('scene_index', idx)} "
+                        f"[{s0:.2f}s..{s1:.2f}s]: character {char_label!r} has speaking=True "
+                        "during speaker_role='narrator'"
+                    )
+    return errors
+
+
+def validate_shot_pacing(
+    compiled_meta: dict[str, Any],
+    *,
+    max_static_shot_sec: float = 5.0,
+) -> list[str]:
+    """Fail closed if any VisualShot exceeds max_static_shot_sec without internal keyframe motion."""
+    ep_rt = compiled_meta.get("episode_runtime") or {}
+    shots = ep_rt.get("scenes") or []
+    errors: list[str] = []
+    for idx, sc in enumerate(shots):
+        if not isinstance(sc, dict):
+            continue
+        s0 = float(sc.get("s0", 0.0))
+        s1 = float(sc.get("s1", s0))
+        dur = s1 - s0
+        if dur <= float(max_static_shot_sec) + 1e-6:
+            continue
+        chars = sc.get("characters") or []
+        props = sc.get("props") or []
+        has_char_motion = any(
+            isinstance(c, dict)
+            and (
+                (c.get("end_x") is not None and abs(float(c["end_x"]) - float(c.get("x", 0.0))) >= 1.0)
+                or c.get("action_local_t") is not None
+            )
+            for c in chars
+        )
+        has_prop_reveal = any(
+            isinstance(pr, dict)
+            and (
+                pr.get("reveal_local_t") is not None
+                or pr.get("reveal_mode") in ("progressive", "fade", "scale_pop")
+            )
+            for pr in props
+        )
+        if not (has_char_motion or has_prop_reveal):
+            errors.append(
+                f"static shot hold violation in shot {sc.get('scene_index', idx)} "
+                f"[{s0:.2f}s..{s1:.2f}s]: duration {dur:.2f}s > {max_static_shot_sec:.2f}s "
+                "without internal keyframe motion"
+            )
+    return errors
+
+
+def validate_audio_mix_contract(
+    compiled_meta: dict[str, Any],
+    *,
+    max_bgm_acts: int = 3,
+) -> list[str]:
+    """Fail closed on dropped_sfx > 0 or BGM act count outside [1..max_bgm_acts]."""
+    mix_rep = compiled_meta.get("audio_mix_report") or {}
+    if not isinstance(mix_rep, dict) or not mix_rep:
+        return []
+    errors: list[str] = []
+    if mix_rep.get("bgm_acts") is not None:
+        bgm_acts = int(mix_rep["bgm_acts"])
+        if not (1 <= bgm_acts <= int(max_bgm_acts)):
+            errors.append(f"audio mix bgm_acts={bgm_acts} out of bounds [1..{max_bgm_acts}]")
+    if mix_rep.get("dropped_sfx") is not None:
+        dropped = int(mix_rep["dropped_sfx"])
+        if dropped > 0:
+            errors.append(f"audio mix dropped_sfx={dropped} (must be 0)")
+    return errors
 
 
 def _decode_frame_array(mp4_path: Path, timestamp_sec: float, out_png: Path) -> np.ndarray:
@@ -542,14 +649,12 @@ def _evaluate_kinocut_checks(
     return summary, failures
 
 
-def _extract_whisper_alignment_summary(
+def _load_audio_manifest_dict(
     *,
     audio_manifest: Optional[dict[str, Any] | Path],
     audio_manifest_path: Optional[Path],
-    compiled_meta: dict[str, Any],
     composition_dir: Path,
-) -> dict[str, Any]:
-    """Extract per-scene Whisper alignment_match_ratio stats from audio_manifest or compiled metadata."""
+) -> tuple[Optional[dict[str, Any]], Optional[str]]:
     manifest_data: Optional[dict[str, Any]] = None
     manifest_source: Optional[str] = None
 
@@ -570,6 +675,27 @@ def _extract_whisper_alignment_summary(
             manifest_source = str(candidate_path)
         except Exception:
             manifest_data = None
+    return manifest_data, manifest_source
+
+
+def _extract_whisper_alignment_summary(
+    *,
+    audio_manifest: Optional[dict[str, Any] | Path],
+    audio_manifest_path: Optional[Path],
+    compiled_meta: dict[str, Any],
+    composition_dir: Path,
+    loaded_manifest: Optional[tuple[Optional[dict[str, Any]], Optional[str]]] = None,
+) -> dict[str, Any]:
+    """Extract per-scene Whisper alignment_match_ratio stats from audio_manifest or compiled metadata."""
+    manifest_data, manifest_source = (
+        loaded_manifest
+        if loaded_manifest is not None
+        else _load_audio_manifest_dict(
+            audio_manifest=audio_manifest,
+            audio_manifest_path=audio_manifest_path,
+            composition_dir=composition_dir,
+        )
+    )
 
     if isinstance(manifest_data, dict) and isinstance(manifest_data.get("scenes"), list):
         per_scene: list[dict[str, Any]] = []
@@ -595,6 +721,8 @@ def _extract_whisper_alignment_summary(
                 "scene_count": len(per_scene),
                 "avg_match_ratio": round(sum(ratios) / len(ratios), 4) if ratios else None,
                 "min_match_ratio": round(min(ratios), 4) if ratios else None,
+                "whisper_model_loaded": manifest_data.get("whisper_model_loaded")
+                or (manifest_data.get("audio") or {}).get("whisper_model_loaded"),
                 "per_scene": per_scene,
             }
 
@@ -657,10 +785,31 @@ def run_v2_quality_gate(
     scene_ranges = [(float(sc["s0"]), float(sc["s1"])) for sc in scenes]
     failures: list[str] = []
 
-    # 1. Geometry, grounding, live Chromium DOM & HyperFrames Shorts Check Gate
+    loaded_audio_manifest = _load_audio_manifest_dict(
+        audio_manifest=audio_manifest,
+        audio_manifest_path=audio_manifest_path,
+        composition_dir=composition_dir,
+    )
+    manifest_data, _ = loaded_audio_manifest
+
+    # 1. Geometry, grounding, narrator lip-sync, live Chromium DOM & HyperFrames Shorts Check Gate
     grounding_errors = validate_storyboard_grounding(compiled_meta.get("grounding_report") or [])
     if grounding_errors:
         failures.extend(f"grounding: {e}" for e in grounding_errors)
+
+    lip_sync_errors = validate_narrator_lip_sync(compiled_meta, manifest_data)
+    if lip_sync_errors:
+        failures.extend(lip_sync_errors)
+
+    qa_cfg = resolved_cfg.get("qa") or {}
+    max_static_shot_sec = float(qa_cfg.get("max_static_shot_sec", 5.0))
+    shot_pacing_errors = validate_shot_pacing(compiled_meta, max_static_shot_sec=max_static_shot_sec)
+    if shot_pacing_errors:
+        failures.extend(shot_pacing_errors)
+
+    mix_contract_errors = validate_audio_mix_contract(compiled_meta, max_bgm_acts=3)
+    if mix_contract_errors:
+        failures.extend(mix_contract_errors)
 
     probe_res = run_chromium_runtime_probe(
         root,
@@ -678,11 +827,17 @@ def run_v2_quality_gate(
             no_craft=no_craft,
         )
 
+    cap_cfg = resolved_cfg.get("captions") or {}
+    inset_px = float(cap_cfg.get("horizontal_inset_px", 192.0))
+    caption_safe_right_max = min(float(CAPTION_SAFE_RIGHT_MAX), 1080.0 - inset_px)
     failures.extend(
         validate_runtime_probe_and_hf_check(
             probe_res,
             hf_check_res if run_hf_shorts_check else None,
             caption_safe_bottom_max=CAPTION_SAFE_BOTTOM_MAX,
+            caption_safe_right_max=caption_safe_right_max,
+            caption_center_tolerance_px=CAPTION_CENTER_TOLERANCE_PX,
+            min_caption_samples=6,
             pill_min_x=SHORTS_PILL_MIN_X,
             pill_max_x=SHORTS_PILL_MAX_X,
             pill_min_y=SHORTS_PILL_MIN_Y,
@@ -693,6 +848,11 @@ def run_v2_quality_gate(
     geometry_gate = {
         "grounding_entities": len(compiled_meta.get("grounding_report") or []),
         "grounding_tolerance_px": GROUND_TOLERANCE_PX,
+        "narrator_lip_sync_passed": len(lip_sync_errors) == 0,
+        "narrator_lip_sync_errors": lip_sync_errors,
+        "shot_pacing_passed": len(shot_pacing_errors) == 0,
+        "shot_pacing_errors": shot_pacing_errors,
+        "max_static_shot_sec": max_static_shot_sec,
         "chromium_probe": probe_res,
         "hyperframes_check": hf_check_res,
     }
@@ -783,6 +943,7 @@ def run_v2_quality_gate(
         audio_manifest_path=audio_manifest_path,
         compiled_meta=compiled_meta,
         composition_dir=composition_dir,
+        loaded_manifest=loaded_audio_manifest,
     )
 
     audio_gate = {
@@ -792,6 +953,9 @@ def run_v2_quality_gate(
         "mid_episode_silences": mid_silences,
         "tail_check": tail_info,
         "whisper_alignment": whisper_alignment,
+        "mix_contract_passed": len(mix_contract_errors) == 0,
+        "mix_contract_errors": mix_contract_errors,
+        "audio_mix_report": compiled_meta.get("audio_mix_report") or {},
     }
 
     # 5. Thumbnail + 2:3 Shorts Center-Crop Gate

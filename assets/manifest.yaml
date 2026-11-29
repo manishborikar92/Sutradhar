@@ -16,10 +16,10 @@ composition_defaults:
     - 888
     - 1248
     caption_band_xyxy:
-    - 52
-    - 1246
-    - 876
-    - 1390
+    - 192
+    - 1244
+    - 888
+    - 1392
   thumbnail_2x3_crop:
     x: 0
     y: 150
@@ -73,277 +73,422 @@ audio:
   bgm:
     cosmic_mystery:
       file: assets/audio/bgm/cosmic_mystery.mp3
-      duration_sec: 165.34
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3968684
-      md5: 2ad448da0b960d821fdf6303f9842a22
-      author: Sutradhar Repo (`scripts/build_assets.py`)
+      bytes: 2305196
+      md5: 1dfb45e996d733cc0519d725ffcdd16a
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
       license: Project Internal (MIT/Repo)
-      source: Internal (`assets/bgm/cosmic_mystery.mp3`)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: D Dorian cosmic tanpura, glass shimmer pad, and celestial chimes for cosmic paradoxes and space astronomy.
       mood_tags:
       - cosmic_mystery
+      - cosmic
+      - mystic
       - divine_cosmic
-      - serene_blessing
       - epic_cosmos
+      - observatory
     dramatic_mythology:
       file: assets/audio/bgm/dramatic_mythology.mp3
-      duration_sec: 165.14
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3964076
-      md5: 13fd74c89eb4deb5ba605e64620ddc2f
-      author: Sutradhar Repo (`scripts/build_assets.py`)
+      bytes: 2305196
+      md5: 9177a9bd6ae9cbfb90f930e5aa85a1b9
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
       license: Project Internal (MIT/Repo)
-      source: Internal (`assets/bgm/dramatic_mythology.mp3`)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: C Raga Bhairav epic string/brass ensemble with 60 BPM dundubhi drum pulse for grand mythological drama.
       mood_tags:
       - dramatic_mythology
-      - epic_history
+      - dramatic
       - theatrical_narrative
+      - solemn_drama
     sorrow_tragedy:
       file: assets/audio/bgm/sorrow_tragedy.mp3
-      duration_sec: 165.24
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3966380
-      md5: 02d8b2c568e84725ae44a3884554d000
-      author: Sutradhar Repo (`scripts/build_assets.py`)
+      bytes: 2305196
+      md5: 8c23e7238f7a7188e5b37d316bd521fa
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
       license: Project Internal (MIT/Repo)
-      source: Internal (`assets/bgm/sorrow_tragedy.mp3`)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: A Natural Minor poignant mid-range ensemble, flute phrases, and delicate harp plucks for tragedy and sacrifice.
       mood_tags:
       - sorrow_tragedy
+      - sorrow
       - melancholy_tragedy
+      - grief
     tense_confrontation:
       file: assets/audio/bgm/tense_confrontation.mp3
-      duration_sec: 165.19
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3965228
-      md5: 6de030fe30225ee69e1c461d230ae5ba
-      author: Sutradhar Repo (`scripts/build_assets.py`)
+      bytes: 2305196
+      md5: c26f542d77b9ddf47be64aa4ee3a7ea4
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
       license: Project Internal (MIT/Repo)
-      source: Internal (`assets/bgm/tense_confrontation.mp3`)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: E Phrygian Dominant 100 BPM frame-drum ostinato and upper-mid bowed grit for confrontation and wrath.
       mood_tags:
       - tense_confrontation
+      - wrath
       - wrath_confrontation
-    veena_devotional_serene:
-      file: assets/audio/bgm/veena_devotional_serene.mp3
-      duration_sec: 165.02
+      - confrontation
+      - suspense
+    serene_devotional:
+      file: assets/audio/bgm/serene_devotional.mp3
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3961196
-      md5: 57fb32e37cacc564311e89b1b183ba89
-      author: L Ramakrishnan
-      license: CC0 1.0 Universal (Public Domain Dedication)
-      source: https://commons.wikimedia.org/wiki/File:Shri_Nilotpala_Nayike,_rendered_on_the_Veena_by_L_Ramakishnan.ogg
+      bytes: 2305196
+      md5: e3ee168eb91273391ddd70f4dd9399e8
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
+      license: Project Internal (MIT/Repo)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: G Raga Yaman warm plucked veena phrases, tanpura, and gentle bansuri for sacred devotion and blessings.
       mood_tags:
-      - devotional
+      - serene_devotional
       - serene
-      - ashram_calm
+      - devotional
       - bhakti
-    veena_viriboni_royal:
-      file: assets/audio/bgm/veena_viriboni_royal.mp3
-      duration_sec: 165.02
+      - serene_blessing
+    heroic_history:
+      file: assets/audio/bgm/heroic_history.mp3
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3961196
-      md5: 2ee29f9c5a194dac896610c64cb750e2
-      author: Smt. Pushpa Srivatsan
-      license: CC0 1.0 Universal (Public Domain Dedication)
-      source: https://commons.wikimedia.org/wiki/File:Viriboni,_rendered_on_the_Veena.ogg
+      bytes: 2305196
+      md5: bdbb68bd25edb3bac7e87bbe6d9f9a4b
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
+      license: Project Internal (MIT/Repo)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: D Raga Bilawal/Lydian 90 BPM regal march with mridangam pulse and noble fifths for historical epics.
       mood_tags:
+      - heroic_history
+      - epic
+      - epic_history
+      - heroic
       - royal_durbar
-      - classical_courtyard
       - majestic
-    raga_kiravani_meditative:
-      file: assets/audio/bgm/raga_kiravani_meditative.mp3
-      duration_sec: 165.02
+    wonder_discovery:
+      file: assets/audio/bgm/wonder_discovery.mp3
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3961196
-      md5: 79b8ea5d8bfae764a1fd78aba0a0c548
-      author: L Ramakrishnan
-      license: CC0 1.0 Universal (Public Domain Dedication)
-      source: https://commons.wikimedia.org/wiki/File:Kiravani-L_Ramakrishnan.ogg
+      bytes: 2305196
+      md5: 9c1aeb9296b1db255b364af6d2a71478
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
+      license: Project Internal (MIT/Repo)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: F Lydian luminous harmonic pad with cascading bell-harp arpeggios for scientific and astronomical wonder.
       mood_tags:
-      - meditative
-      - philosophical
-      - time_mystery
-    cosmic_synth_pad:
-      file: assets/audio/bgm/cosmic_synth_pad.mp3
-      duration_sec: 165.02
-      sample_rate: 48000
-      channels: 2
-      bytes: 3961196
-      md5: 7c11e05902c272af2f558b4526791193
-      author: Wilfredor
-      license: CC0 1.0 Universal (Public Domain Dedication)
-      source: https://commons.wikimedia.org/wiki/File:Ambient_music_test,_Yamaha_CK61.flac
-      mood_tags:
+      - wonder_discovery
+      - wonder
+      - discovery
       - ambient_cosmos
       - stellar_scale
-      - observatory
-    orchestral_sarabande_strings:
-      file: assets/audio/bgm/orchestral_sarabande_strings.mp3
-      duration_sec: 165.02
+    meditative_ashram:
+      file: assets/audio/bgm/meditative_ashram.mp3
+      duration_sec: 96.02
       sample_rate: 48000
       channels: 2
-      bytes: 3961702
-      md5: 10b131dc8b0863b75ffec0b4fec626d6
-      author: Edvard Grieg (perf. United States Marine Band Chamber Orchestra)
-      license: Public Domain (US Government Work / Pre-1929 Composition)
-      source: https://commons.wikimedia.org/wiki/File:Grieg%27s_Suite_for_Strings,_Op._40,_%22From_Holberg%E2%80%99s_Time%22_-_II._Sarabande_-_Chamber_Orchestra_-_United_States_Marine_Band.mp3
+      bytes: 2305196
+      md5: 72ae7960b3d0cfe3a0e5299a83418e03
+      author: Sutradhar Repo (`scripts/generate_bgm_library.py`)
+      license: Project Internal (MIT/Repo)
+      source: Project-synthesized (`scripts/generate_bgm_library.py`)
+      description: E Raga Kiravani contemplative tanpura resonance, sparse temple bells, and modal swells for philosophical calm.
       mood_tags:
-      - solemn_drama
-      - emotional_climax
-      - grave_reveal
+      - meditative_ashram
+      - meditative
+      - ashram_calm
+      - philosophical
+      - time_mystery
   sfx:
     pixabay:
       chime:
         file: assets/audio/sfx/chime.mp3
         bytes: 27309
         md5: e466b99ab7e28be6035a7755c45986c0
-      click-soft:
-        file: assets/audio/sfx/click-soft.mp3
-        bytes: 11702
-        md5: 7f90c47fcc5f15e0c0e94b3bfb6467f7
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - divine_reveal
       click:
         file: assets/audio/sfx/click.mp3
         bytes: 11702
         md5: 7f90c47fcc5f15e0c0e94b3bfb6467f7
+        category: ui_modern_only
+        tags:
+        - ui_modern_only
       error:
         file: assets/audio/sfx/error.mp3
         bytes: 51827
         md5: e77530478844f5163034f37ec0df559f
+        category: ui_modern_only
+        tags:
+        - ui_modern_only
       glitch-1:
         file: assets/audio/sfx/glitch-1.mp3
         bytes: 84427
         md5: efc6377036b966277abe5969d718415f
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - paradox_warp
       glitch-2:
         file: assets/audio/sfx/glitch-2.mp3
         bytes: 112128
         md5: c1fd5c1d66134ebf06265d80c8b2ccd2
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - paradox_warp
       glitch-3:
         file: assets/audio/sfx/glitch-3.mp3
         bytes: 99072
         md5: d8bb50944a0bb1e09b781a1876708f64
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - paradox_warp
       impact-bass-1:
         file: assets/audio/sfx/impact-bass-1.mp3
         bytes: 67709
         md5: 2ede2174d78ffd20cb4a2e526e5f1535
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
+        - dramatic_hit
       impact-bass-2:
         file: assets/audio/sfx/impact-bass-2.mp3
         bytes: 82944
         md5: db82ef8ce4c5f350ca9cd7dc50be1d08
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
+        - transition_reveal
       key-press:
         file: assets/audio/sfx/key-press.mp3
         bytes: 3909
         md5: 55e2b9bd93f20d3378dd5a78bb6782ec
+        category: ui_modern_only
+        tags:
+        - ui_modern_only
       notification:
         file: assets/audio/sfx/notification.mp3
         bytes: 78576
         md5: 02dfd453e36c5478c1449413f0e97876
+        category: ui_modern_only
+        tags:
+        - ui_modern_only
       ping:
         file: assets/audio/sfx/ping.mp3
         bytes: 26400
         md5: 7f9c4eebbd788db39983eb557cedd658
+        category: ui_modern_only
+        tags:
+        - ui_modern_only
       pop:
         file: assets/audio/sfx/pop.mp3
         bytes: 23040
         md5: f7573505e51e4db50ba516a03844ef55
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - prop_appear
       riser:
         file: assets/audio/sfx/riser.mp3
         bytes: 321024
         md5: 70640c1caa0dc736ab2ea72fad017eda
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - climax_build
       sparkle:
         file: assets/audio/sfx/sparkle.mp3
         bytes: 57678
         md5: 2581ca6b0e0c006bb0b670f9a861503c
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - divine_reveal
       typing:
         file: assets/audio/sfx/typing.mp3
         bytes: 26852
         md5: 47534526463f9241ad1a9215465f345e
+        category: ui_modern_only
+        tags:
+        - ui_modern_only
       whoosh-cinematic:
         file: assets/audio/sfx/whoosh-cinematic.mp3
         bytes: 177408
         md5: b88d7ac2c94867f9674961084298afbe
-      whoosh-short:
-        file: assets/audio/sfx/whoosh-short.mp3
-        bytes: 18390
-        md5: e7e7597bde6612d2ac1a24d5b5590b18
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
       whoosh:
         file: assets/audio/sfx/whoosh.mp3
         bytes: 18390
         md5: e7e7597bde6612d2ac1a24d5b5590b18
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
     repo:
       chain_rattle:
         file: assets/audio/sfx/chain_rattle.wav
-        bytes: 547302
-        md5: 25dd8e2c1aad37ea64497cfdf7380aa0
+        bytes: 547244
+        md5: 905121eddd314dc1ebd0bd5d0acac88b
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       conch_blast:
         file: assets/audio/sfx/conch_blast.wav
-        bytes: 921702
-        md5: c7860b2a68fbae99b960cc1a538c502d
+        bytes: 921644
+        md5: 4152f20c1b87c161ab4f22b3734877e1
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
+        - sacred_call
       cosmic_chime:
         file: assets/audio/sfx/cosmic_chime.wav
         bytes: 458684
         md5: d9a9ca8d03794fb72909df9a2bb59237
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
+        - cosmic
       crystal_shatter:
         file: assets/audio/sfx/crystal_shatter.wav
         bytes: 282284
         md5: 68e3e4bff5e7b3f2d52eb70a765446a9
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       curtain_whoosh:
         file: assets/audio/sfx/curtain_whoosh.wav
         bytes: 282284
         md5: 17c13430fc86b65acd495eca4fa968fc
+        category: deprecated
+        deprecated: true
+        priority: low
+        tags:
+        - deprecated
+        - legacy_theatre
       energy_hum:
         file: assets/audio/sfx/energy_hum.wav
         bytes: 529244
         md5: f3d0c4fcbc8107e26ccfff53d63c9df3
+        category: atmosphere
+        tags:
+        - storytelling
+        - atmosphere
       fire_crackle:
         file: assets/audio/sfx/fire_crackle.wav
-        bytes: 720102
-        md5: 9017c4a9b6a072a33ad697a9bfe46289
+        bytes: 720044
+        md5: 7fc918debfaefd16145433a971800eb9
+        category: atmosphere
+        tags:
+        - storytelling
+        - atmosphere
       foot_thud:
         file: assets/audio/sfx/foot_thud.wav
-        bytes: 276582
-        md5: a720e2acb0d264acf11a3cd69da791ed
+        bytes: 276524
+        md5: abb0f29ad3e2d0cc7b06ff3d00e6704a
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       footstep_heavy:
         file: assets/audio/sfx/footstep_heavy.wav
         bytes: 194084
         md5: c64d2df944fde7deb6db85102b4f5cc3
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       laser_strike:
         file: assets/audio/sfx/laser_strike.wav
         bytes: 211724
         md5: e0919633dadae798d4825990b25504f9
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       magma_crack:
         file: assets/audio/sfx/magma_crack.wav
         bytes: 441044
         md5: fa9b8f0a04a42aee377b0e6d427df2f8
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       metal_clang:
         file: assets/audio/sfx/metal_clang.wav
-        bytes: 455142
-        md5: 8251113004c1c9d2d94e6ffabf4f2d71
+        bytes: 455084
+        md5: 0db721bfde173ea0cea0de7cb2e522a7
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       sub_hit:
         file: assets/audio/sfx/sub_hit.wav
         bytes: 229364
         md5: f0bfd43cd044c339a6f227a2a3c328dd
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       sword_clash:
         file: assets/audio/sfx/sword_clash.wav
         bytes: 247000
         md5: 7680dfca02e7192690a67ba927f7892f
+        category: mythology_action
+        tags:
+        - storytelling
+        - mythology_action
       tension_swell:
         file: assets/audio/sfx/tension_swell.wav
         bytes: 282284
         md5: db6f35aa17b5e25344d60e67c0be5130
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
       thunder_rumble:
         file: assets/audio/sfx/thunder_rumble.wav
         bytes: 617444
         md5: 81ad9b0c19afcb4d65847354309505fc
+        category: atmosphere
+        tags:
+        - storytelling
+        - atmosphere
       whoosh_soft:
         file: assets/audio/sfx/whoosh_soft.wav
         bytes: 149984
         md5: 2dcd643ebd0718da9394f4fa9914fb9a
+        category: transition_reveal
+        tags:
+        - storytelling
+        - transition_reveal
 characters:
   ancient_scholar:
     name: Ancient Scholar (Acharya)
@@ -408,6 +553,9 @@ characters:
   sutradhar_narrator:
     name: Sutradhar (Cosmic Narrator)
     category: narrator
+    role_category: opt_in_host
+    opt_in: true
+    opt_in_host: true
     archetype: Sage / Cosmic Storyteller
     rig_role: sage
     file: assets/characters/sutradhar_narrator.json
@@ -471,7 +619,6 @@ props:
     renderer: drawKalachakra
     default_mount: sky
     file: assets/props/brahmaloka_time_chakra.json
-    legacy_svg_path: assets/svg/backdrops/brahmaloka_time_chakra.svg
   brass_clock:
     name: Ornate Brass Timepiece
     category: explainer_prop
@@ -526,7 +673,6 @@ props:
     renderer: drawIronPillar
     default_mount: floor
     file: assets/props/mehrauli_iron_pillar.json
-    legacy_svg_path: assets/svg/backdrops/mehrauli_iron_pillar.svg
   meru_route_scroll:
     name: Royal Mt. Meru Trajectory Scroll
     category: archival_prop
@@ -551,20 +697,24 @@ props:
     renderer: drawHalahalaOrb + drawVasukiSerpent + drawKurmaAvatar + drawMountMandara
     default_mount: terrain
     file: assets/props/samudra_manthan_halahala.json
-    legacy_svg_path: assets/svg/backdrops/samudra_manthan_halahala.svg
   shani_drishti_mandala:
     name: Shani Drishti Karmic Astrological Mandala
     category: cosmic_mandala
     renderer: drawKalachakra
     default_mount: sky
     file: assets/props/shani_drishti_mandala.json
-    legacy_svg_path: assets/svg/diagrams/shani_drishti_mandala.svg
   spacetime_comparator:
     name: Relativity & Surya Siddhanta Comparator
     category: explainer_prop
     renderer: drawSpacetimeComparator
     default_mount: sky
     file: assets/props/spacetime_comparator.json
+  surya_siddhanta_kalpa_wheel:
+    name: Surya Siddhanta 4.32B-Year Kalpa Wheel
+    category: cosmic_mandala
+    renderer: drawSuryaSiddhantaKalpaWheel
+    default_mount: sky
+    file: assets/props/surya_siddhanta_kalpa_wheel.json
   trishul:
     name: Grounded Sacred Trishul & Damaru
     category: sacred_weapon

@@ -63,11 +63,40 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
         self.assertEqual(policy.metadata_language, "en")
         self.assertEqual(policy.thumbnail_language, "en")
 
-        # Verify cleaned canonical config consolidation
+        # Verify cleaned canonical config consolidation & QA thresholds placement
         self.assertNotIn("target_duration_range", self.cfg)
         self.assertNotIn("format_pacing", self.cfg)
+        self.assertNotIn("series", self.cfg)
+        self.assertNotIn("content_format", self.cfg)
+        self.assertNotIn("contextual_text", self.cfg)
+        self.assertNotIn("auto_create_series_playlist", self.cfg.get("publishing", {}))
+        self.assertEqual(
+            self.cfg.get("playlists"),
+            {
+                "auto_create": True,
+                "require_bespoke_asset_per_video": True,
+                "history_window": 40,
+            },
+        )
         self.assertEqual(self.cfg.get("audio_mastering", {}).get("sidechain_ducking", {}).get("ratio"), 6.5)
+        self.assertNotIn("kinocut_dark_min_score", self.cfg.get("audio_mastering", {}))
+        self.assertEqual(self.cfg.get("qa", {}).get("kinocut_min_score"), 80)
+        self.assertEqual(self.cfg.get("qa", {}).get("kinocut_dark_min_score"), 88)
+        self.assertEqual(self.cfg.get("qa", {}).get("kinocut_default_min_score"), 55)
         self.assertEqual(self.cfg.get("paths", {}).get("auditions_dir"), "build/auditions")
+
+        # Verify all configured BGM stems exist in assets/audio/bgm and sfx_tracks resolves dynamically
+        bgm_dir = REPO_ROOT / "assets" / "audio" / "bgm"
+        for track in self.cfg["assets"]["bgm_tracks"]:
+            self.assertTrue((bgm_dir / track).is_file(), f"Missing configured BGM track: {track}")
+        for track in self.cfg["assets"]["bgm_by_mood"].values():
+            self.assertTrue((bgm_dir / track).is_file(), f"Missing bgm_by_mood track: {track}")
+        for track in self.cfg["assets"]["bgm_by_pillar"].values():
+            self.assertTrue((bgm_dir / track).is_file(), f"Missing bgm_by_pillar track: {track}")
+        loaded_cfg = db_manager.load_config(REPO_ROOT)
+        self.assertGreaterEqual(len(loaded_cfg["assets"]["sfx_tracks"]), 34)
+        for sfx_name in loaded_cfg["assets"]["sfx_tracks"]:
+            self.assertTrue((REPO_ROOT / "assets" / "audio" / "sfx" / sfx_name).is_file())
 
     def test_02_english_purged_from_languages(self) -> None:
         """Verify obsolete English ('en') profile is completely removed from languages."""

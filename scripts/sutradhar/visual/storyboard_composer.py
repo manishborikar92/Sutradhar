@@ -19,13 +19,17 @@ from sutradhar.audio.elevenlabs_tts import (
     prepare_scene_tts_text,
     strip_audio_tags,
 )
-from sutradhar.audio.sound_mixer import mix_episode_audio
-from sutradhar.audio.whisper_aligner import write_text_atomic
+from sutradhar.audio.sound_mixer import (
+    DEFAULT_CUT_CREST_OFFSET_SEC,
+    mix_episode_audio,
+)
+from sutradhar.audio.whisper_aligner import norm_indic_token, write_text_atomic
 from sutradhar.config import load_config
 from sutradhar.models import (
     EpisodePlan,
     EpisodePlanV2,
     StoryboardIR,
+    WordCueRef,
     count_billed_chars,
 )
 
@@ -36,6 +40,8 @@ GROUND_TOLERANCE_PX = 6.0
 DEFAULT_DAIS_HEIGHT = 98
 LOTUS_DAIS_HEIGHT = 54
 CAPTION_SAFE_BOTTOM_MAX = 1395
+CAPTION_SAFE_RIGHT_MAX = 888
+CAPTION_CENTER_TOLERANCE_PX = 2.0
 SHORTS_PILL_MIN_X = 48
 SHORTS_PILL_MAX_X = 888
 SHORTS_PILL_MIN_Y = 288
@@ -123,9 +129,24 @@ CAMERA_MOVE_PARAMS: dict[str, dict[str, float]] = {
     "drift": {"base_zoom": 1.055, "amp_zoom": 0.015, "drift_zoom": 0.046, "pan_amp_x": 26.0},
 }
 
+FRAMING_ZOOM_MULT: dict[str, float] = {
+    "wide": 1.0,
+    "medium": 1.12,
+    "close_up": 1.28,
+    "extreme_close_up": 1.45,
+}
+
+FOCUS_TARGET_PRESETS: dict[str, tuple[float, float]] = {
+    "center": (540.0, 960.0),
+    "left": (320.0, 960.0),
+    "right": (760.0, 960.0),
+    "upper": (540.0, 680.0),
+    "lower": (540.0, 1180.0),
+}
+
 
 class CompositionError(RuntimeError):
-    """Raised when StoryboardIR, plan parity, presets, or grounding fail validation."""
+    """Raised when StoryboardIR, plan parity, presets, cues, or grounding fail validation."""
 
 
 @dataclass
@@ -181,19 +202,11 @@ def detect_v2_storyboard_run(root: Path, cfg: dict[str, Any]) -> bool:
     compiled_path = build_dir / "composition" / "storyboard_compiled.json"
     if compiled_path.is_file():
         return True
-    manifest_js = build_dir / "manifest.js"
-    if manifest_js.is_file():
-        try:
-            m = parse_manifest_js(manifest_js)
-            if m.get("storyboard_ir") is not None or m.get("visual_direction_version") == "v2_storycraft":
-                return True
-        except Exception:
-            pass
     return False
 
 
 def resolve_v2_episode_inputs(root: Path, cfg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Load EpisodePlanV2 dict and audio_manifest dict from build_dir."""
+    """Load EpisodePlanV2 dict and build/audio/audio_manifest.json from build_dir."""
     build_dir = (Path(root) / cfg["paths"]["build_dir"]).resolve()
     plan_path = build_dir / "episode_plan.json"
     if not plan_path.is_file():
@@ -201,12 +214,11 @@ def resolve_v2_episode_inputs(root: Path, cfg: dict[str, Any]) -> tuple[dict[str
     plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
 
     audio_manifest_path = build_dir / "audio" / "audio_manifest.json"
-    if audio_manifest_path.is_file():
-        audio_manifest = json.loads(audio_manifest_path.read_text(encoding="utf-8"))
-    elif (build_dir / "manifest.js").is_file():
-        audio_manifest = parse_manifest_js(build_dir / "manifest.js")
-    else:
-        raise CompositionError(f"Missing audio_manifest.json at '{audio_manifest_path}'.")
+    if not audio_manifest_path.is_file():
+        raise CompositionError(
+            f"Missing audio_manifest.json at '{audio_manifest_path}'. Run scripts/build_audio.py first."
+        )
+    audio_manifest = json.loads(audio_manifest_path.read_text(encoding="utf-8"))
     return plan_data, audio_manifest
 
 
@@ -291,6 +303,8 @@ def _load_or_build_captions(
     audio_manifest: dict[str, Any],
     plan: EpisodePlanV2,
     total_duration: float,
+    *,
+    chunk_max_words: int = 4,
 ) -> list[dict[str, Any]]:
     if isinstance(captions, Path):
         if not captions.is_file():
@@ -311,6 +325,7 @@ def _load_or_build_captions(
             audio_manifest["scenes"],
             total_duration,
             story_keywords=story_kws,
+            chunk_max_words=chunk_max_words,
         )
     else:
         raise CompositionError(f"Unsupported captions type: {type(captions).__name__}")
@@ -347,6 +362,214 @@ def _load_or_build_captions(
     return normalized
 
 
+# ---------------------------------------------------------------------------
+# Word-Cue Resolution & Multi-Shot Timeline Compilation
+# ---------------------------------------------------------------------------
+
+_SPLIT_COMPOUND_RE = re.compile(r"[—–\-/]+")
+
+
+def _word_matches_cue(word_text: str, cue_norm: str) -> bool:
+    if not cue_norm:
+        return False
+    w_norm = norm_indic_token(word_text)
+    if not w_norm:
+        return False
+    if w_norm == cue_norm:
+        return True
+    parts = [norm_indic_token(p) for p in _SPLIT_COMPOUND_RE.split(word_text)]
+    if cue_norm in parts:
+        return True
+    return len(cue_norm) >= 3 and cue_norm in w_norm
+
+
+def resolve_word_cue_time(
+    audio_scenes: list[dict[str, Any]],
+    word: str,
+    *,
+    segment_index: Optional[int] = None,
+    occurrence: int = 1,
+    offset_sec: float = 0.0,
+    window: Optional[tuple[float, float]] = None,
+    total_duration: Optional[float] = None,
+) -> float:
+    """Resolve a spoken word cue (with optional segment_index & 1-based occurrence) to global seconds."""
+    cue_norm = norm_indic_token(word)
+    if not cue_norm:
+        raise CompositionError(f"Empty or punctuation-only cue_word={word!r} cannot be resolved.")
+
+    candidates: list[dict[str, Any]] = []
+    for idx, asc in enumerate(audio_scenes):
+        sc_idx = int(asc.get("scene_index", idx + 1))
+        if segment_index is not None and sc_idx != int(segment_index):
+            continue
+        seg_start = float(asc.get("start_sec", 0.0))
+        for w in asc.get("words") or []:
+            w_text = str(w.get("word") or w.get("text") or "")
+            g_start = float(w.get("global_start", seg_start + float(w.get("start", 0.0))))
+            if _word_matches_cue(w_text, cue_norm):
+                candidates.append({"time": g_start, "word": w_text, "segment_index": sc_idx})
+
+    if window is not None and segment_index is None:
+        w0, w1 = window
+        in_win = [c for c in candidates if (w0 - 0.15) <= c["time"] <= (w1 + 0.15)]
+        if len(in_win) >= occurrence:
+            chosen = in_win[occurrence - 1]
+            t = max(0.0, chosen["time"] + float(offset_sec))
+            return round(min(total_duration, t) if total_duration is not None else t, 4)
+
+    if len(candidates) >= occurrence:
+        chosen = candidates[occurrence - 1]
+        t = max(0.0, chosen["time"] + float(offset_sec))
+        return round(min(total_duration, t) if total_duration is not None else t, 4)
+
+    seg_hint = f" in segment {segment_index}" if segment_index is not None else ""
+    raise CompositionError(
+        f"Word cue {word!r} (occurrence={occurrence}{seg_hint}) did not match any aligned word "
+        f"in audio_manifest (found {len(candidates)} match(es))."
+    )
+
+
+def _resolve_shot_timings(
+    ir_shots: list[Any],
+    audio_scenes: list[dict[str, Any]],
+    total_duration: float,
+) -> list[tuple[float, float]]:
+    """Resolve continuous [0.0..total_duration] (s0, s1) intervals for all VisualShots."""
+    n_shots = len(ir_shots)
+    if n_shots <= 0:
+        raise CompositionError("StoryboardIR must contain at least 1 VisualShot.")
+
+    has_explicit_timing = any(
+        getattr(sh, "start_cue", None) is not None
+        or getattr(sh, "start_sec", None) is not None
+        or getattr(sh, "end_sec", None) is not None
+        for sh in ir_shots
+    )
+
+    # Legacy 1:1 mode when shot count matches segment count and no explicit shot timings are set
+    if not has_explicit_timing and n_shots == len(audio_scenes):
+        ranges: list[tuple[float, float]] = []
+        cursor = 0.0
+        for idx, asc in enumerate(audio_scenes):
+            dur = float(asc["duration_sec"])
+            s0 = float(asc["start_sec"]) if asc.get("start_sec") is not None else cursor
+            s1 = float(asc["end_sec"]) if asc.get("end_sec") is not None else (s0 + dur)
+            if idx == 0:
+                s0 = 0.0
+            if idx == n_shots - 1:
+                s1 = total_duration
+            ranges.append((round(s0, 4), round(s1, 4)))
+            cursor = s1
+        return ranges
+
+    # Multi-shot audio-first mode
+    starts: list[Optional[float]] = [None] * n_shots
+    ends: list[Optional[float]] = [None] * n_shots
+
+    for i, sh in enumerate(ir_shots):
+        scue = getattr(sh, "start_cue", None)
+        if scue is not None:
+            starts[i] = resolve_word_cue_time(
+                audio_scenes,
+                scue.word,
+                segment_index=scue.segment_index,
+                occurrence=scue.occurrence,
+                offset_sec=scue.offset_sec,
+                total_duration=total_duration,
+            )
+        elif getattr(sh, "start_sec", None) is not None:
+            starts[i] = float(sh.start_sec)
+
+        if getattr(sh, "end_sec", None) is not None:
+            ends[i] = min(total_duration, float(sh.end_sec))
+
+    # Propagate explicit end_sec into next shot's start_sec when next shot is unanchored
+    for i in range(n_shots - 1):
+        if ends[i] is not None and starts[i + 1] is None:
+            starts[i + 1] = ends[i]
+
+    if starts[0] is None:
+        starts[0] = 0.0
+    elif starts[0] <= 0.25:
+        starts[0] = 0.0
+    else:
+        raise CompositionError(
+            f"First VisualShot starts at {starts[0]:.3f}s (> 0.25s); timeline must start at 0.0s."
+        )
+
+    # Interpolate any remaining unanchored shot starts evenly between bounding anchors
+    i = 0
+    while i < n_shots:
+        if starts[i] is not None:
+            i += 1
+            continue
+        run_start = i
+        while i < n_shots and starts[i] is None:
+            i += 1
+        run_end = i  # exclusive
+        t_left = starts[run_start - 1]
+        assert t_left is not None
+        t_right = starts[run_end] if run_end < n_shots else total_duration
+        assert t_right is not None
+        span = t_right - t_left
+        if span <= 0.0:
+            raise CompositionError(
+                f"Non-increasing shot timeline around shot {run_start}: left={t_left:.3f}s, right={t_right:.3f}s"
+            )
+        slots = (run_end - run_start) + 1
+        for k in range(run_end - run_start):
+            starts[run_start + k] = round(t_left + span * ((k + 1) / slots), 4)
+
+    resolved: list[tuple[float, float]] = []
+    for i in range(n_shots):
+        s0 = float(starts[i])  # type: ignore[arg-type]
+        if i > 0 and s0 <= resolved[-1][0]:
+            raise CompositionError(
+                f"VisualShot {i} start_sec ({s0:.3f}s) must be strictly greater than previous shot start ({resolved[-1][0]:.3f}s)."
+            )
+        if i < n_shots - 1:
+            next_s0 = float(starts[i + 1])  # type: ignore[arg-type]
+            s1 = ends[i] if ends[i] is not None else next_s0
+            if abs(s1 - next_s0) > 0.05:
+                raise CompositionError(
+                    f"Gap or overlap between VisualShot {i} (end={s1:.3f}s) and shot {i + 1} (start={next_s0:.3f}s)."
+                )
+            s1 = next_s0
+        else:
+            s1 = total_duration
+
+        if s1 <= s0 + 0.05:
+            raise CompositionError(
+                f"VisualShot {i} duration too short ({s1 - s0:.3f}s; s0={s0:.3f}s, s1={s1:.3f}s)."
+            )
+        resolved.append((round(s0, 4), round(s1, 4)))
+
+    return resolved
+
+
+def _find_active_segment_for_shot(
+    s0: float,
+    s1: float,
+    plan_scenes: list[Any],
+    audio_scenes: list[dict[str, Any]],
+) -> Any:
+    """Return the NarrationSegment active at the midpoint of [s0, s1]."""
+    mid = (s0 + s1) * 0.5
+    best_seg = plan_scenes[0]
+    best_overlap = -1.0
+    for psc, asc in zip(plan_scenes, audio_scenes):
+        a0 = float(asc.get("start_sec", 0.0))
+        a1 = float(asc.get("end_sec", a0 + float(asc.get("duration_sec", 0.0))))
+        if a0 <= mid <= a1:
+            return psc
+        overlap = min(s1, a1) - max(s0, a0)
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best_seg = psc
+    return best_seg
+
+
 def verify_plan_audio_parity(
     plan: EpisodePlanV2,
     audio_manifest: dict[str, Any],
@@ -354,7 +577,7 @@ def verify_plan_audio_parity(
     root: Path | None = None,
     cfg: dict[str, Any] | None = None,
 ) -> tuple[StoryboardIR, float]:
-    """Fail closed on any mismatch between EpisodePlan, StoryboardIR, and audio manifest."""
+    """Fail closed on any mismatch between EpisodePlan segments, StoryboardIR, and audio manifest."""
     if plan.storyboard_ir is None:
         raise CompositionError("EpisodePlanV2.storyboard_ir is required for v2 composition")
     ir = plan.storyboard_ir
@@ -362,14 +585,15 @@ def verify_plan_audio_parity(
         raise CompositionError(
             f"StoryboardIR geometry must be 1080x1920@30fps, got {ir.width}x{ir.height}@{ir.fps}"
         )
+    if not ir.resolved_shots:
+        raise CompositionError("StoryboardIR must define at least one VisualShot in 'shots' (or 'scenes').")
 
     plan_scenes = plan.scenes
-    ir_scenes = ir.scenes
     audio_scenes = audio_manifest["scenes"]
-    if not (len(plan_scenes) == len(ir_scenes) == len(audio_scenes)):
+    if len(plan_scenes) != len(audio_scenes):
         raise CompositionError(
-            f"Plan-before-render scene count mismatch: plan={len(plan_scenes)}, "
-            f"storyboard_ir={len(ir_scenes)}, audio_manifest={len(audio_scenes)}"
+            f"Plan-before-render narration segment mismatch: plan={len(plan_scenes)}, "
+            f"audio_manifest={len(audio_scenes)}"
         )
 
     text_reps: dict[str, str] = {}
@@ -387,11 +611,11 @@ def verify_plan_audio_parity(
         a_idx = asc.get("scene_index")
         if a_idx is not None and int(a_idx) != int(psc.scene_index):
             raise CompositionError(
-                f"Scene {idx} index mismatch: plan={psc.scene_index}, audio={a_idx}"
+                f"Segment {idx} index mismatch: plan={psc.scene_index}, audio={a_idx}"
             )
         dur = float(asc.get("duration_sec", 0.0))
         if dur <= 0.0:
-            raise CompositionError(f"Scene {idx} audio duration_sec must be > 0, got {dur}")
+            raise CompositionError(f"Segment {idx} audio duration_sec must be > 0, got {dur}")
         sum_dur += dur
 
         a_speed_raw = asc.get("speed") if asc.get("speed") is not None else asc.get("applied_speed")
@@ -400,11 +624,11 @@ def verify_plan_audio_parity(
             if psc.speed is not None:
                 if abs(a_speed - float(psc.speed)) > 0.015:
                     raise CompositionError(
-                        f"Scene {idx} spoken speed mismatch: plan={psc.speed}, audio={a_speed}"
+                        f"Segment {idx} spoken speed mismatch: plan={psc.speed}, audio={a_speed}"
                     )
             elif not (0.5 <= a_speed <= 1.5):
                 raise CompositionError(
-                    f"Scene {idx} applied_speed {a_speed} outside valid [0.5, 1.5] bounds"
+                    f"Segment {idx} applied_speed {a_speed} outside valid [0.5, 1.5] bounds"
                 )
 
         if asc.get("narration_text") is not None:
@@ -412,7 +636,7 @@ def verify_plan_audio_parity(
             aud_clean = strip_audio_tags(str(asc["narration_text"])).strip()
             if plan_clean and aud_clean != plan_clean:
                 raise CompositionError(
-                    f"Scene {idx} narration text mismatch between plan and audio_manifest"
+                    f"Segment {idx} narration text mismatch between plan and audio_manifest"
                 )
 
         if asc.get("billed_chars") is not None:
@@ -431,23 +655,22 @@ def verify_plan_audio_parity(
                 tts_str = str(tts_text)
                 if actual_chars != len(tts_str):
                     raise CompositionError(
-                        f"Scene {idx} narration char count mismatch: "
+                        f"Segment {idx} narration char count mismatch: "
                         f"prepared_text={len(tts_str)}, audio={actual_chars}"
                     )
                 stripped_tts = strip_audio_tags(tts_str).strip()
                 expected_phonetic = apply_pronunciations_preserving_tags(clean_text, text_reps).strip()
                 if stripped_tts not in (clean_text, expected_phonetic):
-                    # Allow legacy/custom pronunciation substitution only when token overlap is high
                     clean_toks = set(clean_text.split())
                     tts_toks = set(stripped_tts.split())
                     overlap = len(clean_toks & tts_toks) / max(1, len(clean_toks))
                     if overlap < 0.70:
                         raise CompositionError(
-                            f"Scene {idx} tts_text_applied diverges from plan narration (overlap={overlap:.2f})"
+                            f"Segment {idx} tts_text_applied diverges from plan narration (overlap={overlap:.2f})"
                         )
             elif actual_chars not in (raw_chars, len(prepared_tts)):
                 raise CompositionError(
-                    f"Scene {idx} narration char count mismatch: plan={raw_chars}, "
+                    f"Segment {idx} narration char count mismatch: plan={raw_chars}, "
                     f"prepared={len(prepared_tts)}, audio={actual_chars}"
                 )
 
@@ -460,7 +683,7 @@ def verify_plan_audio_parity(
         raise CompositionError(f"Total audio duration must be > 0, got {total_duration}")
     if abs(total_duration - sum_dur) > 0.15:
         raise CompositionError(
-            f"Audio total_duration_sec ({total_duration:.3f}s) diverges from scene sum ({sum_dur:.3f}s)"
+            f"Audio total_duration_sec ({total_duration:.3f}s) diverges from segment sum ({sum_dur:.3f}s)"
         )
     return ir, total_duration
 
@@ -558,7 +781,7 @@ def _normalize_pose_and_expr(
     supported_poses = set(char_preset.get("supported_poses") or ENGINE_POSES)
     if norm_pose not in ENGINE_POSES or norm_pose not in supported_poses:
         raise CompositionError(
-            f"Scene {scene_idx} character {role!r} uses unsupported pose {raw_pose!r} "
+            f"Shot {scene_idx} character {role!r} uses unsupported pose {raw_pose!r} "
             f"(supported={sorted(supported_poses)})"
         )
 
@@ -567,7 +790,7 @@ def _normalize_pose_and_expr(
     supported_exprs = set(char_preset.get("supported_expressions") or ENGINE_EXPRS)
     if norm_expr not in ENGINE_EXPRS or norm_expr not in supported_exprs:
         raise CompositionError(
-            f"Scene {scene_idx} character {role!r} uses unsupported expr {raw_expr!r} "
+            f"Shot {scene_idx} character {role!r} uses unsupported expr {raw_expr!r} "
             f"(supported={sorted(supported_exprs)})"
         )
     return norm_pose, norm_expr, seated
@@ -580,8 +803,18 @@ def _resolve_prop_key(raw_id: str, raw_kind: str, prop_presets: dict[str, dict[s
     if raw_kind in known:
         return raw_kind
     raise CompositionError(
-        f"Scene {scene_idx} references unknown prop id={raw_id!r}, kind={raw_kind!r}"
+        f"Shot {scene_idx} references unknown prop id={raw_id!r}, kind={raw_kind!r}"
     )
+
+
+def _resolve_focus_target(raw_focus: Any) -> tuple[float, float]:
+    if isinstance(raw_focus, str) and raw_focus in FOCUS_TARGET_PRESETS:
+        return FOCUS_TARGET_PRESETS[raw_focus]
+    if isinstance(raw_focus, dict):
+        fx = float(raw_focus.get("x", 540.0))
+        fy = float(raw_focus.get("y", 960.0))
+        return (round(max(0.0, min(1080.0, fx)), 1), round(max(0.0, min(1920.0, fy)), 1))
+    return (540.0, 960.0)
 
 
 def _compile_scene_visuals(
@@ -593,25 +826,29 @@ def _compile_scene_visuals(
     registry: dict[str, Any],
     *,
     enable_contextual_pills: bool,
-) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    audio_scenes: Optional[list[dict[str, Any]]] = None,
+    total_duration: Optional[float] = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Compile a single VisualShot into runtime dict, grounding checks, and resolved shot SFX."""
     env_presets = registry["environments"]
     char_presets = registry["characters"]
     prop_presets = registry["props"]
+    shot_dur = max(0.05, float(s1) - float(s0))
 
     env_id = sc_vis.environment_preset
     if env_id not in env_presets:
-        raise CompositionError(f"Scene {scene_idx} references unknown environment_preset={env_id!r}")
+        raise CompositionError(f"Shot {scene_idx} references unknown environment_preset={env_id!r}")
     env_preset = env_presets[env_id]
     preset_mode = env_preset.get("atmosphere_mode")
     if preset_mode and preset_mode != sc_vis.atmosphere_mode:
         raise CompositionError(
-            f"Scene {scene_idx} atmosphere_mode {sc_vis.atmosphere_mode!r} conflicts with "
+            f"Shot {scene_idx} atmosphere_mode {sc_vis.atmosphere_mode!r} conflicts with "
             f"environment_preset {env_id!r} ({preset_mode!r})"
         )
 
     horizon_y = int(sc_vis.horizon_y)
     if not (850 <= horizon_y <= 1500):
-        raise CompositionError(f"Scene {scene_idx} horizon_y={horizon_y} outside [850, 1500]")
+        raise CompositionError(f"Shot {scene_idx} horizon_y={horizon_y} outside [850, 1500]")
 
     stage_elements: list[dict[str, Any]] = []
     if env_id in ("brahmaloka_sabha", "dwaraka_durbar", "lanka_citadel"):
@@ -623,21 +860,33 @@ def _compile_scene_visuals(
         )
 
     grounding_checks: list[dict[str, Any]] = []
+    shot_sfx_events: list[dict[str, Any]] = []
 
-    # Resolve characters & ground supports first so dais placements exist for props/telemetry
+    # 1. Shot transition SFX
+    if getattr(sc_vis, "transition_sfx", None):
+        target_t = s0 + (DEFAULT_CUT_CREST_OFFSET_SEC if scene_idx > 0 else 0.05)
+        shot_sfx_events.append(
+            {
+                "sfx": str(sc_vis.transition_sfx),
+                "timestamp": round(target_t, 4),
+                "gain_db": -2.0,
+                "source": "transition",
+            }
+        )
+
+    # 2. Resolve characters & ground supports
     runtime_chars: list[dict[str, Any]] = []
     for ch in sc_vis.characters:
-        # Support lookup by role first, then fall back to character id
         if ch.role in char_presets:
             preset_key = ch.role
         elif ch.id in char_presets:
             preset_key = ch.id
         else:
-            raise CompositionError(f"Scene {scene_idx} references unknown character role={ch.role!r} id={ch.id!r}")
+            raise CompositionError(f"Shot {scene_idx} references unknown character role={ch.role!r} id={ch.id!r}")
         c_preset = char_presets[preset_key]
         if not (90.0 <= float(ch.x) <= 990.0):
             raise CompositionError(
-                f"Scene {scene_idx} character {ch.role!r} x={ch.x} clipped outside safe horizontal margin [90, 990]"
+                f"Shot {scene_idx} character {ch.role!r} x={ch.x} clipped outside safe horizontal margin [90, 990]"
             )
         norm_pose, norm_expr, pose_seated = _normalize_pose_and_expr(
             ch.pose, ch.expr, c_preset, preset_key, scene_idx
@@ -656,16 +905,14 @@ def _compile_scene_visuals(
             support_top_y = float(horizon_y)
             support_kind = ch.surface_type
         else:
-            raise CompositionError(f"Scene {scene_idx} invalid surface_type={ch.surface_type!r}")
+            raise CompositionError(f"Shot {scene_idx} invalid surface_type={ch.surface_type!r}")
 
         foot_y = support_top_y
         delta_px = abs(foot_y - support_top_y)
-        speaking = (
-            (sc_plan.speaker_role == "character_dialogue" and preset_key == sc_plan.primary_character)
-            or (
-                sc_plan.speaker_role == "narrator"
-                and (preset_key == "sutradhar_narrator" or preset_key == sc_plan.primary_character or len(runtime_chars) == 0)
-            )
+        speaking = bool(
+            sc_plan is not None
+            and getattr(sc_plan, "speaker_role", "narrator") == "character_dialogue"
+            and preset_key == getattr(sc_plan, "primary_character", None)
         )
 
         ch_dict: dict[str, Any] = {
@@ -680,8 +927,59 @@ def _compile_scene_visuals(
             "turn": float(ch.turn),
             "seated": seated,
             "speaking": bool(speaking),
+            "acting": bool(getattr(ch, "acting", True)),
             "surface_type": ch.surface_type,
         }
+
+        end_x = getattr(ch, "end_x", None)
+        if end_x is not None:
+            if not (90.0 <= float(end_x) <= 990.0):
+                raise CompositionError(
+                    f"Shot {scene_idx} character {ch.role!r} end_x={end_x} outside safe margin [90, 990]"
+                )
+            ch_dict["end_x"] = round(float(end_x), 2)
+
+        raw_end_pose = getattr(ch, "end_pose", None)
+        raw_end_expr = getattr(ch, "end_expr", None)
+        if raw_end_pose is not None or raw_end_expr is not None:
+            ep_norm, ee_norm, _ = _normalize_pose_and_expr(
+                raw_end_pose or ch.pose,
+                raw_end_expr or ch.expr,
+                c_preset,
+                preset_key,
+                scene_idx,
+            )
+            if raw_end_pose is not None:
+                ch_dict["end_pose"] = ep_norm
+            if raw_end_expr is not None:
+                ch_dict["end_expr"] = ee_norm
+
+            action_cue = getattr(ch, "action_at_cue", None)
+            if isinstance(action_cue, (int, float)):
+                action_local_t = max(0.0, min(shot_dur, float(action_cue)))
+            elif isinstance(action_cue, WordCueRef) and audio_scenes:
+                g_t = resolve_word_cue_time(
+                    audio_scenes,
+                    action_cue.word,
+                    segment_index=action_cue.segment_index,
+                    occurrence=action_cue.occurrence,
+                    offset_sec=action_cue.offset_sec,
+                    total_duration=total_duration,
+                )
+                action_local_t = max(0.0, min(shot_dur, g_t - s0))
+            elif isinstance(action_cue, str) and audio_scenes:
+                g_t = resolve_word_cue_time(
+                    audio_scenes,
+                    action_cue,
+                    occurrence=int(getattr(ch, "action_occurrence", 1) or 1),
+                    window=(s0, s1),
+                    total_duration=total_duration,
+                )
+                action_local_t = max(0.0, min(shot_dur, g_t - s0))
+            else:
+                action_local_t = shot_dur * 0.5
+            ch_dict["action_local_t"] = round(action_local_t, 4)
+
         if preset_key == "shiva" and norm_pose == "palm_cup":
             ch_dict["halahalaInHand"] = 0.9
         if preset_key == "shiva" and (
@@ -706,13 +1004,13 @@ def _compile_scene_visuals(
             }
         )
 
-    # Resolve props & grounding checks
+    # 3. Resolve props, reveal timing, prop SFX & grounding checks
     runtime_props: list[dict[str, Any]] = []
     for p in sc_vis.props:
         canonical = _resolve_prop_key(p.id, p.kind, prop_presets, scene_idx)
         if not (48.0 <= float(p.x) <= 1032.0):
             raise CompositionError(
-                f"Scene {scene_idx} prop {p.id!r} x={p.x} clipped outside safe horizontal margin [48, 1032]"
+                f"Shot {scene_idx} prop {p.id!r} x={p.x} clipped outside safe horizontal margin [48, 1032]"
             )
         mount = p.mount
         explicit_y = float(p.y) if p.y is not None else None
@@ -722,7 +1020,40 @@ def _compile_scene_visuals(
             "x": round(float(p.x), 2),
             "scale": round(float(p.scale), 3),
             "mount": mount,
+            "reveal_mode": getattr(p, "reveal_mode", "instant"),
         }
+        if getattr(p, "stage", None) is not None:
+            prop_dict["stage"] = int(p.stage)
+
+        prop_global_t: Optional[float] = None
+        if getattr(p, "cue_word", None):
+            if audio_scenes:
+                prop_global_t = resolve_word_cue_time(
+                    audio_scenes,
+                    p.cue_word,
+                    segment_index=getattr(p, "cue_segment_index", None),
+                    occurrence=int(getattr(p, "cue_occurrence", 1) or 1),
+                    window=(s0, s1),
+                    total_duration=total_duration,
+                )
+                prop_dict["reveal_local_t"] = round(max(0.0, min(shot_dur, prop_global_t - s0)), 4)
+                prop_dict["cue_global_t"] = round(prop_global_t, 4)
+
+        if getattr(p, "sfx", None):
+            sfx_t = (
+                prop_global_t
+                if prop_global_t is not None
+                else (s0 + min(0.35, max(0.05, shot_dur * 0.20)))
+            )
+            shot_sfx_events.append(
+                {
+                    "sfx": str(p.sfx),
+                    "timestamp": round(sfx_t, 4),
+                    "gain_db": -2.5,
+                    "source": f"prop:{p.id}",
+                }
+            )
+
         if getattr(p, "params", None):
             prop_dict["params"] = dict(p.params)
             for pk, pv in p.params.items():
@@ -737,7 +1068,7 @@ def _compile_scene_visuals(
             py = explicit_y if explicit_y is not None else 540.0
             if not (80.0 <= py <= horizon_y - 60.0):
                 raise CompositionError(
-                    f"Scene {scene_idx} sky/aerial prop {p.id!r} y={py} outside aerial band [80, {horizon_y - 60}]"
+                    f"Shot {scene_idx} sky/aerial prop {p.id!r} y={py} outside aerial band [80, {horizon_y - 60}]"
                 )
             if canonical == "brass_clock" and not any(st.get("type") == "clock_niche" for st in stage_elements):
                 stage_elements.append({"type": "clock_niche", "x": round(float(p.x), 1), "y": round(py, 1), "r": 135})
@@ -753,14 +1084,13 @@ def _compile_scene_visuals(
             delta_px = abs(py - dais_top)
             if delta_px > GROUND_TOLERANCE_PX:
                 raise CompositionError(
-                    f"Scene {scene_idx} dais prop {p.id!r} y={py} is {delta_px:.1f}px from dais top {dais_top}"
+                    f"Shot {scene_idx} dais prop {p.id!r} y={py} is {delta_px:.1f}px from dais top {dais_top}"
                 )
             prop_dict["y"] = round(py, 2)
             prop_dict["floorY"] = round(py, 2)
             support_top_y = dais_top
         elif mount in ("floor", "table", "pedestal"):
             if mount == "pedestal":
-                # Pedestal props get elevated placement on a dais
                 dais_top = _find_dais_top_only(stage_elements, float(p.x))
                 if dais_top is None:
                     dais_top = _find_or_add_dais(stage_elements, float(p.x), horizon_y, height=DEFAULT_DAIS_HEIGHT)
@@ -771,7 +1101,7 @@ def _compile_scene_visuals(
             delta_px = abs(py - support_top_y)
             if delta_px > GROUND_TOLERANCE_PX:
                 raise CompositionError(
-                    f"Scene {scene_idx} grounded prop {p.id!r} ({mount}) y={py} is {delta_px:.1f}px from support {support_top_y}"
+                    f"Shot {scene_idx} grounded prop {p.id!r} ({mount}) y={py} is {delta_px:.1f}px from support {support_top_y}"
                 )
             prop_dict["y"] = round(py, 2)
             prop_dict["floorY"] = round(py, 2)
@@ -781,7 +1111,7 @@ def _compile_scene_visuals(
                 py = explicit_y if explicit_y is not None else support_top_y
                 if not (horizon_y - 190 <= py <= horizon_y + 12):
                     raise CompositionError(
-                        f"Scene {scene_idx} ocean terrain prop {p.id!r} y={py} outside [{horizon_y - 190}, {horizon_y + 12}]"
+                        f"Shot {scene_idx} ocean terrain prop {p.id!r} y={py} outside [{horizon_y - 190}, {horizon_y + 12}]"
                     )
                 delta_px = 0.0
             else:
@@ -790,12 +1120,12 @@ def _compile_scene_visuals(
                 delta_px = abs(py - support_top_y)
                 if delta_px > GROUND_TOLERANCE_PX:
                     raise CompositionError(
-                        f"Scene {scene_idx} terrain prop {p.id!r} y={py} is {delta_px:.1f}px from terrain {support_top_y}"
+                        f"Shot {scene_idx} terrain prop {p.id!r} y={py} is {delta_px:.1f}px from terrain {support_top_y}"
                     )
             prop_dict["y"] = round(py, 2)
             prop_dict["floorY"] = round(py, 2)
         else:
-            raise CompositionError(f"Scene {scene_idx} unsupported prop mount={mount!r}")
+            raise CompositionError(f"Shot {scene_idx} unsupported prop mount={mount!r}")
 
         runtime_props.append(prop_dict)
         grounding_checks.append(
@@ -813,27 +1143,68 @@ def _compile_scene_visuals(
             }
         )
 
-    cam_params = CAMERA_MOVE_PARAMS.get(sc_vis.camera_move, CAMERA_MOVE_PARAMS["drift"])
+    # 4. Shot-level explicit sfx_events
+    for evt in getattr(sc_vis, "sfx_events", None) or []:
+        if evt.cue_word and audio_scenes:
+            evt_t = resolve_word_cue_time(
+                audio_scenes,
+                evt.cue_word,
+                segment_index=evt.segment_index,
+                occurrence=evt.occurrence,
+                offset_sec=evt.offset_sec,
+                window=(s0, s1),
+                total_duration=total_duration,
+            )
+        elif evt.timestamp is not None:
+            evt_t = max(0.0, float(evt.timestamp) + float(evt.offset_sec))
+        else:
+            evt_t = max(0.0, s0 + float(evt.offset_sec))
+        shot_sfx_events.append(
+            {
+                "sfx": str(evt.sfx),
+                "timestamp": round(evt_t, 4),
+                "gain_db": float(evt.gain_db),
+                "source": f"shot:{scene_idx}",
+            }
+        )
+
+    # 5. Camera framing, focus target & transition
+    base_cam = dict(CAMERA_MOVE_PARAMS.get(sc_vis.camera_move, CAMERA_MOVE_PARAMS["drift"]))
+    framing = str(getattr(sc_vis, "framing", "wide") or "wide")
+    zoom_mult = FRAMING_ZOOM_MULT.get(framing, 1.0)
+    focus_x, focus_y = _resolve_focus_target(getattr(sc_vis, "focus_target", None))
+    cam_params = {
+        **base_cam,
+        "base_zoom": round(base_cam["base_zoom"] * zoom_mult, 4),
+        "framing": framing,
+        "focus_x": focus_x,
+        "focus_y": focus_y,
+    }
     t_type = TRANSITION_MAP.get(sc_vis.transition_in, "crossfade")
+    t_dur = 0.0 if (scene_idx == 0 or t_type == "cut") else 0.36
 
     scene_dict: dict[str, Any] = {
         "scene_index": scene_idx,
+        "shot_id": getattr(sc_vis, "shot_id", None) or f"shot_{scene_idx + 1}",
         "s0": round(s0, 4),
         "s1": round(s1, 4),
+        "speaker_role": str(getattr(sc_plan, "speaker_role", "narrator") or "narrator"),
         "environment": _build_env_dict(env_preset, sc_vis, horizon_y),
         "camera": cam_params,
         "transition_type": t_type,
-        "transition_duration_sec": 0.36 if scene_idx > 0 else 0.0,
+        "transition_duration_sec": t_dur,
         "stage_elements": stage_elements,
         "props": runtime_props,
         "characters": runtime_chars,
     }
+    if float(getattr(sc_vis, "focus_rack", 0.0) or 0.0) > 0.0:
+        scene_dict["focus_rack"] = round(float(sc_vis.focus_rack), 3)
 
     pill = sc_vis.contextual_pill
     if enable_contextual_pills and pill.enabled and (pill.text or pill.subtext):
         if not (SHORTS_PILL_MIN_Y <= int(pill.y_px) <= SHORTS_PILL_MAX_Y):
             raise CompositionError(
-                f"Scene {scene_idx} contextual_pill y_px={pill.y_px} outside Shorts band [{SHORTS_PILL_MIN_Y}, {SHORTS_PILL_MAX_Y}]"
+                f"Shot {scene_idx} contextual_pill y_px={pill.y_px} outside Shorts band [{SHORTS_PILL_MIN_Y}, {SHORTS_PILL_MAX_Y}]"
             )
         if pill.subtext:
             scene_dict["pill_kicker"] = pill.subtext
@@ -841,7 +1212,118 @@ def _compile_scene_visuals(
             scene_dict["pill_title"] = pill.text
         scene_dict["pill_y_px"] = int(pill.y_px)
 
-    return scene_dict, grounding_checks
+    return scene_dict, grounding_checks, shot_sfx_events
+
+
+def _build_flattened_mixer_cues(
+    plan: EpisodePlanV2,
+    ir: StoryboardIR,
+    shot_ranges: list[tuple[float, float]],
+    shot_sfx_events: list[dict[str, Any]],
+    audio_scenes: list[dict[str, Any]],
+    total_duration: float,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Build flattened bgm_cues and sfx_events in exact float seconds for sound_mixer.py."""
+    # 1. BGM cues (explicit StoryboardIR.bgm_cues preferred; otherwise derived from shots)
+    bgm_cues: list[dict[str, Any]] = []
+    if ir.bgm_cues:
+        for bc in ir.bgm_cues:
+            if bc.start_cue is not None:
+                st = resolve_word_cue_time(
+                    audio_scenes,
+                    bc.start_cue.word,
+                    segment_index=bc.start_cue.segment_index,
+                    occurrence=bc.start_cue.occurrence,
+                    offset_sec=bc.start_cue.offset_sec,
+                    total_duration=total_duration,
+                )
+            elif bc.start_sec is not None:
+                st = float(bc.start_sec)
+            else:
+                st = 0.0
+            entry: dict[str, Any] = {
+                "start_sec": round(st, 4),
+                "gain_offset_db": float(bc.gain_offset_db),
+            }
+            if bc.track:
+                entry["track"] = bc.track
+            if bc.mood:
+                entry["mood"] = bc.mood
+            if bc.end_sec is not None:
+                entry["end_sec"] = round(min(total_duration, float(bc.end_sec)), 4)
+            bgm_cues.append(entry)
+    else:
+        prev_mood: Optional[str] = None
+        for sh, (s0, _s1) in zip(ir.resolved_shots, shot_ranges):
+            mood = getattr(sh, "bgm_mood", None)
+            if mood and str(mood) != prev_mood:
+                bgm_cues.append({"mood": str(mood), "start_sec": round(s0, 4), "gain_offset_db": 0.0})
+                prev_mood = str(mood)
+
+    # 2. SFX events (shot events + top-level IR events + segment-level sfx_cue / transition_sfx)
+    sfx_events: list[dict[str, Any]] = list(shot_sfx_events)
+
+    for evt in ir.sfx_events or []:
+        if evt.cue_word:
+            evt_t = resolve_word_cue_time(
+                audio_scenes,
+                evt.cue_word,
+                segment_index=evt.segment_index,
+                occurrence=evt.occurrence,
+                offset_sec=evt.offset_sec,
+                total_duration=total_duration,
+            )
+        elif evt.timestamp is not None:
+            evt_t = max(0.0, float(evt.timestamp) + float(evt.offset_sec))
+        else:
+            evt_t = max(0.0, float(evt.offset_sec))
+        sfx_events.append(
+            {
+                "sfx": str(evt.sfx),
+                "timestamp": round(evt_t, 4),
+                "gain_db": float(evt.gain_db),
+                "source": "storyboard_ir",
+            }
+        )
+
+    for idx, (psc, asc) in enumerate(zip(plan.scenes, audio_scenes)):
+        st = float(asc.get("start_sec", 0.0))
+        dur = float(asc.get("duration_sec", 0.0))
+        seg_trans = getattr(psc, "transition_sfx", None)
+        if seg_trans:
+            t_trans = st + (DEFAULT_CUT_CREST_OFFSET_SEC if idx > 0 else 0.05)
+            sfx_events.append(
+                {
+                    "sfx": str(seg_trans),
+                    "timestamp": round(t_trans, 4),
+                    "gain_db": -2.0,
+                    "source": f"segment_transition:{psc.scene_index}",
+                }
+            )
+        seg_cue = getattr(psc, "sfx_cue", None)
+        if seg_cue:
+            cue_word = getattr(psc, "sfx_cue_word", None)
+            if cue_word:
+                t_cue = resolve_word_cue_time(
+                    audio_scenes,
+                    cue_word,
+                    segment_index=psc.scene_index,
+                    total_duration=total_duration,
+                )
+            else:
+                t_cue = st + min(0.45, max(0.20, dur * 0.25)) if seg_trans else (
+                    st + (DEFAULT_CUT_CREST_OFFSET_SEC if idx > 0 else 0.05)
+                )
+            sfx_events.append(
+                {
+                    "sfx": str(seg_cue),
+                    "timestamp": round(t_cue, 4),
+                    "gain_db": -2.0,
+                    "source": f"segment_cue:{psc.scene_index}",
+                }
+            )
+
+    return bgm_cues, sfx_events
 
 
 def validate_storyboard_grounding(grounding_report: list[dict[str, Any]]) -> list[str]:
@@ -850,7 +1332,7 @@ def validate_storyboard_grounding(grounding_report: list[dict[str, Any]]) -> lis
     for item in grounding_report:
         if not item.get("grounded", False) or float(item.get("delta_px", 999.0)) > GROUND_TOLERANCE_PX:
             errors.append(
-                f"scene {item.get('scene_index')} {item.get('entity')} {item.get('id')}: "
+                f"shot {item.get('scene_index')} {item.get('entity')} {item.get('id')}: "
                 f"delta_px={item.get('delta_px')} > {GROUND_TOLERANCE_PX}"
             )
     return errors
@@ -858,7 +1340,6 @@ def validate_storyboard_grounding(grounding_report: list[dict[str, Any]]) -> lis
 
 def _stage_runtime_bundle(root: Path, output_dir: Path, registry: dict[str, Any]) -> None:
     """Mount single copy of runtime assets (fonts, gsap, runtime modules) without legacy bloat."""
-    # Clean stale root-level runtime files & staged subdirs before writing fresh bundle
     for stale_name in ("engine.js", "gsap.min.js", "world.js"):
         stale_file = output_dir / stale_name
         if stale_file.is_file():
@@ -879,7 +1360,6 @@ def _stage_runtime_bundle(root: Path, output_dir: Path, registry: dict[str, Any]
 
     rt_src = root / "templates" / "runtime"
     shutil.copytree(rt_src, output_dir / "runtime", dirs_exist_ok=True)
-    # Remove any three.js remnants if ever present; runtime uses pure Canvas2D
     for unwanted in output_dir.rglob("three.module.min.js"):
         unwanted.unlink(missing_ok=True)
 
@@ -900,18 +1380,25 @@ def compose_storyboard(
     vignette_strength: float = 0.40,
     grain_alpha: float = 0.022,
 ) -> CompiledComposition:
-    """Compile EpisodePlanV2 + StoryboardIR + audio into a HyperFrames composition."""
+    """Compile EpisodePlanV2 + multi-shot StoryboardIR + audio into a HyperFrames composition."""
     from jinja2 import Environment, FileSystemLoader
 
     root = Path(root).resolve()
+    resolved_cfg = cfg if cfg is not None else (load_config(root) if (root / "config.yaml").is_file() else {})
+    captions_cfg = (resolved_cfg or {}).get("captions") or {}
+    max_window_words = int(captions_cfg.get("window_words", 4))
+
     registry = load_asset_registry(root)
     plan = _coerce_episode_plan(episode_plan)
     a_manifest = _load_audio_manifest(audio_manifest)
-    ir, total_duration = verify_plan_audio_parity(plan, a_manifest, root=root, cfg=cfg)
+    ir, total_duration = verify_plan_audio_parity(plan, a_manifest, root=root, cfg=resolved_cfg or cfg)
 
-    # Auto-enable contextual pills when any scene has an enabled pill with text
+    ir_shots = ir.resolved_shots
+    audio_scenes = a_manifest["scenes"]
+    shot_ranges = _resolve_shot_timings(ir_shots, audio_scenes, total_duration)
+
     if not enable_contextual_pills:
-        for sv in ir.scenes:
+        for sv in ir_shots:
             if sv.contextual_pill.enabled and (sv.contextual_pill.text or sv.contextual_pill.subtext):
                 enable_contextual_pills = True
                 break
@@ -921,35 +1408,46 @@ def compose_storyboard(
 
     runtime_scenes: list[dict[str, Any]] = []
     grounding_report: list[dict[str, Any]] = []
-    cursor = 0.0
-    for idx, (sc_vis, sc_plan, sc_aud) in enumerate(zip(ir.scenes, plan.scenes, a_manifest["scenes"])):
-        dur = float(sc_aud["duration_sec"])
-        s0 = float(sc_aud["start_sec"]) if sc_aud.get("start_sec") is not None else cursor
-        s1 = float(sc_aud["end_sec"]) if sc_aud.get("end_sec") is not None else (s0 + dur)
-        cursor = s1
-        rt_scene, sc_grounding = _compile_scene_visuals(
+    collected_shot_sfx: list[dict[str, Any]] = []
+
+    for idx, (sc_vis, (s0, s1)) in enumerate(zip(ir_shots, shot_ranges)):
+        active_seg = _find_active_segment_for_shot(s0, s1, plan.scenes, audio_scenes)
+        rt_scene, sc_grounding, sc_sfx = _compile_scene_visuals(
             idx,
             sc_vis,
-            sc_plan,
+            active_seg,
             s0,
             s1,
             registry,
             enable_contextual_pills=enable_contextual_pills,
+            audio_scenes=audio_scenes,
+            total_duration=total_duration,
         )
         runtime_scenes.append(rt_scene)
         grounding_report.extend(sc_grounding)
+        collected_shot_sfx.extend(sc_sfx)
 
     grounding_errors = validate_storyboard_grounding(grounding_report)
     if grounding_errors:
         raise CompositionError("Storyboard grounding validation failed: " + "; ".join(grounding_errors))
 
-    cues = _load_or_build_captions(captions, a_manifest, plan, total_duration)
+    cues = _load_or_build_captions(
+        captions,
+        a_manifest,
+        plan,
+        total_duration,
+        chunk_max_words=max_window_words,
+    )
 
     _stage_runtime_bundle(root, target_dir, registry)
     captions_js_path = target_dir / "captions" / "captions_data.js"
     write_captions_data_js(cues, captions_js_path)
 
-    # Audio handling: copy pre-mixed WAV or mix cleanly using sound_mixer
+    # Flattened audio schedule for sound_mixer.py (eliminating 1:1 scene indexing)
+    flat_bgm_cues, flat_sfx_events = _build_flattened_mixer_cues(
+        plan, ir, shot_ranges, collected_shot_sfx, audio_scenes, total_duration
+    )
+
     audio_out_path: Optional[Path] = target_dir / "audio" / "master_mix.wav"
     audio_mix_report: dict[str, Any] = {}
     if master_wav_path is not None:
@@ -980,16 +1478,9 @@ def compose_storyboard(
                 "total_duration_sec": total_duration,
                 "narration_wav_path": str(narration_path),
             },
-            "storyboard_ir": ir.model_dump(),
-            "scenes": [
-                {
-                    **sc_aud,
-                    "sfx_cue": sc_plan.sfx_cue,
-                    "transition_sfx": sc_vis.transition_sfx or sc_plan.transition_sfx,
-                    "visual_spec": sc_vis.model_dump(),
-                }
-                for sc_aud, sc_plan, sc_vis in zip(a_manifest["scenes"], plan.scenes, ir.scenes)
-            ],
+            "bgm_cues": flat_bgm_cues,
+            "sfx_events": flat_sfx_events,
+            "scenes": audio_scenes,
         }
         audio_mix_report = mix_episode_audio(
             root,
@@ -998,6 +1489,7 @@ def compose_storyboard(
             narration_path=narration_path,
             output_wav_path=audio_out_path,
             allow_synth_fallback=False,
+            use_cache=True,
         )
     else:
         audio_out_path = None
@@ -1035,6 +1527,7 @@ def compose_storyboard(
         gsap_src="../lib/gsap.min.js",
         captions_data_js="captions_data.js",
         duration_sec=round(total_duration, 4),
+        max_window_words=max_window_words,
     )
     write_text_atomic(captions_html_path, captions_rendered)
 
@@ -1056,20 +1549,28 @@ def compose_storyboard(
         "scene_count": len(audio_alignment_scenes),
         "avg_match_ratio": round(sum(ratios) / len(ratios), 4) if ratios else None,
         "min_match_ratio": round(min(ratios), 4) if ratios else None,
+        "whisper_model_loaded": a_manifest.get("whisper_model_loaded")
+        or (a_manifest.get("audio") or {}).get("whisper_model_loaded"),
         "per_scene": audio_alignment_scenes,
     }
 
     compiled_meta = {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "episode_title": plan.youtube_title,
-        "series_id": plan.series_id,
+        "playlist_id": plan.playlist.playlist_id,
         "duration_sec": round(total_duration, 4),
+        "narration_segment_count": len(plan.scenes),
         "scene_count": len(runtime_scenes),
+        "shot_count": len(runtime_scenes),
         "captions_count": len(cues),
         "enable_contextual_pills": bool(enable_contextual_pills),
         "grounding_report": grounding_report,
         "audio_mix_report": audio_mix_report,
         "audio_alignment": audio_alignment,
+        "mixer_schedule": {
+            "bgm_cues": flat_bgm_cues,
+            "sfx_events": flat_sfx_events,
+        },
         "episode_runtime": episode_runtime,
     }
     compiled_meta_path = target_dir / "storyboard_compiled.json"

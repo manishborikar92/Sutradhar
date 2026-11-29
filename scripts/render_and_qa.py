@@ -90,13 +90,18 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
             crop_output_jpg=crop_path,
         )
 
-        max_file_bytes = int((cfg.get("video") or {}).get("max_file_bytes", DEFAULT_MAX_FILE_BYTES))
+        video_cfg = cfg.get("video") or {}
+        max_file_bytes = int(video_cfg.get("max_file_bytes", DEFAULT_MAX_FILE_BYTES))
+        render_quality = str(video_cfg.get("render_quality", "standard") or "standard")
+        render_fps = int(video_cfg.get("fps", 30))
         render_metrics = render_episode_mp4(
             root,
             comp.output_dir,
             final_short,
             duration_sec=comp.duration_sec,
             max_file_bytes=max_file_bytes,
+            quality=render_quality,
+            fps=render_fps,
         )
 
         qa_report = run_v2_quality_gate(

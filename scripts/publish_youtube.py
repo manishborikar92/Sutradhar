@@ -2,9 +2,9 @@
 """Sutradhar YouTube Publishing & Read-Only Verification CLI Facade (`sutradhar.publishing`).
 
 Supported commands:
-    python scripts/publish_youtube.py                     # Default: --publish (6-step atomic runbook)
-    python scripts/publish_youtube.py --publish           # Validate, upload, playlist, thumb CDN & atomic DB commit
-    python scripts/publish_youtube.py --update-playlists  # Sync English playlist titles/privacy
+    python scripts/publish_youtube.py                     # Default: --publish (4-step crash-safe publish)
+    python scripts/publish_youtube.py --publish           # Validate, upload + checkpoint, playlist, thumb CDN & commit DB
+    python scripts/publish_youtube.py --sync-playlists    # Sync English playlist titles/descriptions/privacy
     python scripts/publish_youtube.py --update-thumbnail  # Thumbnail-only upload + sardefault.jpg CDN verify
     python scripts/publish_youtube.py --verify-only       # Strictly read-only live YouTube/CDN/DB audit
 """
@@ -32,7 +32,7 @@ from sutradhar.publishing.youtube_client import (  # noqa: E402
     compute_scheduled_publish_time,
     load_env_file,
     publish_episode,
-    update_playlists,
+    sync_playlists,
     update_thumbnail_only,
     verify_live_channel_state,
 )
@@ -55,13 +55,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     mode = parser.add_mutually_exclusive_group(required=False)
     mode.add_argument("--publish", action="store_true", help="Publish build/final_short.mp4 and commit DB atomically")
-    mode.add_argument("--update-playlists", action="store_true", help="Synchronize English series playlists on YouTube")
+    mode.add_argument("--sync-playlists", action="store_true", help="Synchronize English playlists & import untracked Studio playlists")
     mode.add_argument("--update-thumbnail", action="store_true", help="Upload & CDN-verify custom thumbnail only")
-    mode.add_argument("--verify-only", action="store_true", help="Read-only live audit of Ep 1-4, Series 1-3 & CDN")
+    mode.add_argument("--verify-only", action="store_true", help="Read-only live audit of playlists, videos & CDN parity")
 
     parser.add_argument("--video-id", default=None, help="Target video ID (for --update-thumbnail)")
     parser.add_argument("--thumbnail-path", default=None, help="Custom thumbnail path (for --update-thumbnail)")
-    parser.add_argument("--series-id", type=int, default=None, help="Target series_id (for --update-playlists)")
+    parser.add_argument("--playlist-id", type=int, default=None, help="Target playlist_id (for --sync-playlists)")
     return parser
 
 
@@ -82,8 +82,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             res = verify_live_channel_state(root)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0 if res.get("status") == "ok" else 1
-        if args.update_playlists:
-            res = update_playlists(root, series_id=args.series_id)
+        if args.sync_playlists:
+            res = sync_playlists(root, playlist_id=args.playlist_id)
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
         if args.update_thumbnail:
@@ -113,6 +113,7 @@ __all__ = [
     "load_env_file",
     "main",
     "run_publish_pipeline",
+    "sync_playlists",
 ]
 
 

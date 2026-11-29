@@ -13,6 +13,6 @@
     "carpet": "rgba(148, 22, 42, 0.85)"
   },
   "has_diyas": true,
-  "include_curtains": true,
+  "include_curtains": false,
   "motes_color": "#FFD68A"
 }

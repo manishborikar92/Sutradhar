@@ -76,7 +76,7 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
 
     required_sections = (
         "channel",
-        "series",
+        "playlists",
         "episode_pacing",
         "tts",
         "assets",
@@ -127,12 +127,14 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
     if not isinstance(pillars, list) or not pillars or not all(isinstance(p, str) and p.strip() for p in pillars):
         raise StateError("config.yaml channel.pillars must be a non-empty list of strings.")
 
-    series_cfg = cfg.get("series", {})
-    min_ep = series_cfg.get("min_episodes")
-    max_ep = series_cfg.get("max_episodes")
-    if min_ep is not None or max_ep is not None:
-        if not isinstance(min_ep, int) or not isinstance(max_ep, int) or not (1 <= min_ep <= max_ep):
-            raise StateError("config.yaml series.min_episodes/max_episodes must be valid integers with min <= max.")
+    playlists_cfg = cfg["playlists"]
+    if not isinstance(playlists_cfg.get("auto_create"), bool):
+        raise StateError("config.yaml playlists.auto_create must be a boolean.")
+    if not isinstance(playlists_cfg.get("require_bespoke_asset_per_video"), bool):
+        raise StateError("config.yaml playlists.require_bespoke_asset_per_video must be a boolean.")
+    history_window = playlists_cfg.get("history_window")
+    if not isinstance(history_window, int) or isinstance(history_window, bool) or history_window < 1:
+        raise StateError("config.yaml playlists.history_window must be a positive integer.")
 
     pacing = cfg["episode_pacing"]
     for key in ("min_scenes", "max_scenes", "min_words_per_scene", "max_words_per_scene"):
@@ -164,9 +166,20 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
     bgm_map = assets.get("bgm_by_pillar")
     if not isinstance(bgm_map, dict) or not bgm_map:
         raise StateError("config.yaml assets.bgm_by_pillar must be a non-empty mapping.")
-    for key in ("sfx_tracks", "mood_palettes", "particle_themes"):
+    for key in ("mood_palettes", "particle_themes"):
         if not isinstance(assets.get(key), list) or not assets[key]:
             raise StateError(f"config.yaml assets.{key} must be a non-empty list.")
+    explicit_sfx = assets.get("sfx_tracks")
+    if explicit_sfx is not None:
+        if not isinstance(explicit_sfx, list) or not explicit_sfx:
+            raise StateError("config.yaml assets.sfx_tracks must be a non-empty list when provided.")
+    else:
+        from sutradhar.audio.sound_mixer import discover_sfx_tracks
+
+        discovered_sfx = discover_sfx_tracks(config_path.parent, fallback_to_repo=True)
+        if not discovered_sfx:
+            raise StateError("No SFX assets discovered in assets/manifest.yaml or assets/audio/sfx/.")
+        assets["sfx_tracks"] = discovered_sfx
 
     pub = cfg["publishing"]
     upload_mode = pub.get("upload_mode")
@@ -183,27 +196,26 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
         if not isinstance(paths.get(key), str) or not paths[key].strip():
             raise StateError(f"config.yaml paths.{key} must be a non-empty string.")
 
-    content_format = cfg.get("content_format")
-    if content_format is not None and content_format not in ("standalone", "episodic_series", "serial"):
-        raise StateError(
-            f"config.yaml content_format must be 'standalone', 'episodic_series', or 'serial' (got {content_format!r})."
-        )
-
-    dur_range = cfg.get("target_duration_range")
-    if dur_range is not None:
-        if not isinstance(dur_range, dict):
-            raise StateError("config.yaml target_duration_range must be a mapping.")
-        min_s = dur_range.get("min_seconds")
-        max_s = dur_range.get("max_seconds")
-        if (
-            not isinstance(min_s, (int, float))
-            or not isinstance(max_s, (int, float))
-            or min_s <= 0
-            or min_s > max_s
-        ):
-            raise StateError(
-                f"config.yaml target_duration_range min_seconds/max_seconds invalid (got {dur_range})."
-            )
+    if "captions" in cfg:
+        captions_cfg = cfg["captions"]
+        if not isinstance(captions_cfg, dict):
+            raise StateError("config.yaml captions must be a mapping when present.")
+        if "window_words" in captions_cfg:
+            ww = captions_cfg["window_words"]
+            if not isinstance(ww, int) or isinstance(ww, bool) or not (1 <= ww <= 10):
+                raise StateError("config.yaml captions.window_words must be an integer between 1 and 10.")
+        if "top_px" in captions_cfg:
+            top_px = captions_cfg["top_px"]
+            if not isinstance(top_px, (int, float)) or isinstance(top_px, bool) or not (0 <= float(top_px) < 1920):
+                raise StateError("config.yaml captions.top_px must be a number in [0, 1920).")
+        if "max_height_px" in captions_cfg:
+            mh = captions_cfg["max_height_px"]
+            if not isinstance(mh, (int, float)) or isinstance(mh, bool) or not (0 < float(mh) <= 600):
+                raise StateError("config.yaml captions.max_height_px must be a number in (0, 600].")
+        if "horizontal_inset_px" in captions_cfg:
+            inset = captions_cfg["horizontal_inset_px"]
+            if not isinstance(inset, (int, float)) or isinstance(inset, bool) or not (0 <= float(inset) < 540):
+                raise StateError("config.yaml captions.horizontal_inset_px must be a number in [0, 540).")
 
     return cfg
 

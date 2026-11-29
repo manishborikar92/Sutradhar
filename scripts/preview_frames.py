@@ -17,7 +17,7 @@ Executes:
 Writes (atomically):
     - build/qa_grid.jpg
     - build/qa_grid_safezones.jpg
-    - build/qa_report.json
+    - build/preview_qa_report.json
 """
 
 from __future__ import annotations
@@ -43,7 +43,9 @@ from sutradhar.qa.hyperframes_runner import (  # noqa: E402
     validate_runtime_probe_and_hf_check,
 )
 from sutradhar.visual.storyboard_composer import (  # noqa: E402
+    CAPTION_CENTER_TOLERANCE_PX,
     CAPTION_SAFE_BOTTOM_MAX,
+    CAPTION_SAFE_RIGHT_MAX,
     CompositionError,
     SHORTS_PILL_MAX_X,
     SHORTS_PILL_MAX_Y,
@@ -84,10 +86,16 @@ def run_preview_pipeline(root: Path) -> dict[str, Any]:
 
     check_res = run_hf_check(root, comp.output_dir, safe_zone="shorts", strict=True)
     probe_res = run_chromium_runtime_probe(root, comp.index_html, duration_sec=comp.duration_sec)
+    cap_cfg = cfg.get("captions") or {}
+    inset_px = float(cap_cfg.get("horizontal_inset_px", 192.0))
+    caption_safe_right_max = min(float(CAPTION_SAFE_RIGHT_MAX), 1080.0 - inset_px)
     validation_errors = validate_runtime_probe_and_hf_check(
         probe_res,
         check_res,
         caption_safe_bottom_max=CAPTION_SAFE_BOTTOM_MAX,
+        caption_safe_right_max=caption_safe_right_max,
+        caption_center_tolerance_px=CAPTION_CENTER_TOLERANCE_PX,
+        min_caption_samples=6,
         pill_min_x=SHORTS_PILL_MIN_X,
         pill_max_x=SHORTS_PILL_MAX_X,
         pill_min_y=SHORTS_PILL_MIN_Y,
@@ -112,17 +120,20 @@ def run_preview_pipeline(root: Path) -> dict[str, Any]:
     qa_report = {
         "status": "ok",
         "action": "preview_frames",
+        "stage": "pre_render_preview",
         "runtime_version": "v2_storycraft",
         "scene_count": comp.scene_count,
         "duration_sec": comp.duration_sec,
         "qa_grid_jpg": "build/qa_grid.jpg",
         "qa_grid_safezones_jpg": "build/qa_grid_safezones.jpg",
+        "preview_qa_report_json": "build/preview_qa_report.json",
+        "audio_mix_cache_hit": bool((comp.audio_mix_report or {}).get("cache_hit", False)),
         "lint_clean": lint_res.get("ok", lint_res.get("exit_code") == 0),
         "hyperframes_check": check_res,
         "chromium_probe": probe_res,
         "preview_sheet": sheet_info,
     }
-    (build_dir / "qa_report.json").write_text(json.dumps(qa_report, indent=2), encoding="utf-8")
+    (build_dir / "preview_qa_report.json").write_text(json.dumps(qa_report, indent=2), encoding="utf-8")
     return qa_report
 
 

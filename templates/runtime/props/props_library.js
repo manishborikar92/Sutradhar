@@ -1694,8 +1694,8 @@ export const PROP_DRAWERS = {
       p.y ?? 780,
       p.r ?? 192,
       p.sectors ?? p.params?.sectors ?? 27,
-      p.progress ?? 1.0,
-      p.pop ?? 1.0,
+      p.progress ?? p._revealProgress ?? 1.0,
+      p.pop ?? p._revealScale ?? 1.0,
       p.label ?? p.params?.label ?? null
     ),
   spacetime_comparator: (c, p, t) =>
@@ -1741,9 +1741,75 @@ function resolvePropKey(prop) {
   return null;
 }
 
+function computePropReveal(prop, localT) {
+  const mode = prop?.reveal_mode || "instant";
+  const hasRevealT = prop?.reveal_local_t !== undefined && prop?.reveal_local_t !== null;
+  if (!hasRevealT) {
+    if (mode === "progressive") {
+      const p = clamp(localT / 0.85, 0, 1);
+      return { visible: true, alpha: 1.0, scaleMult: 1.0, progress: p };
+    }
+    if (mode === "fade") {
+      const p = smooth(localT / 0.35);
+      return { visible: true, alpha: p, scaleMult: 1.0, progress: p };
+    }
+    if (mode === "scale_pop") {
+      const p = smooth(localT / 0.32);
+      return { visible: true, alpha: clamp(p * 1.4, 0, 1), scaleMult: 0.72 + 0.28 * easeOutBack(p), progress: p };
+    }
+    return { visible: true, alpha: 1.0, scaleMult: 1.0, progress: 1.0 };
+  }
+  const dt = localT - Number(prop.reveal_local_t);
+  if (dt < 0) {
+    return { visible: false, alpha: 0.0, scaleMult: 0.0, progress: 0.0 };
+  }
+  if (mode === "fade") {
+    const p = smooth(dt / 0.35);
+    return { visible: true, alpha: p, scaleMult: 1.0, progress: p };
+  }
+  if (mode === "scale_pop") {
+    const p = smooth(dt / 0.32);
+    return { visible: true, alpha: clamp(p * 1.4, 0, 1), scaleMult: 0.72 + 0.28 * easeOutBack(p), progress: p };
+  }
+  if (mode === "progressive") {
+    const p = clamp(dt / 0.85, 0, 1);
+    return { visible: true, alpha: clamp(dt / 0.2, 0, 1), scaleMult: 1.0, progress: p };
+  }
+  return { visible: true, alpha: 1.0, scaleMult: 1.0, progress: 1.0 };
+}
+
+function invokePropDrawerWithReveal(ctx, key, prop, t, localT) {
+  const rev = computePropReveal(prop, localT);
+  if (!rev.visible || rev.alpha <= 0.005) return;
+  const effLocalT =
+    prop?.reveal_local_t !== undefined && prop?.reveal_local_t !== null
+      ? Math.max(0, localT - Number(prop.reveal_local_t))
+      : localT;
+  const enriched = {
+    ...prop,
+    _revealProgress: rev.progress,
+    _revealScale: rev.scaleMult,
+  };
+  if (rev.alpha < 0.999 || Math.abs(rev.scaleMult - 1.0) > 0.001) {
+    const px = Number(prop.x ?? CANVAS_WIDTH * 0.5);
+    const py = Number(prop.y ?? prop.floorY ?? 960);
+    ctx.save();
+    ctx.globalAlpha *= rev.alpha;
+    if (Math.abs(rev.scaleMult - 1.0) > 0.001) {
+      ctx.translate(px, py);
+      ctx.scale(rev.scaleMult, rev.scaleMult);
+      ctx.translate(-px, -py);
+    }
+    PROP_DRAWERS[key](ctx, enriched, t, effLocalT);
+    ctx.restore();
+  } else {
+    PROP_DRAWERS[key](ctx, enriched, t, effLocalT);
+  }
+}
+
 export function drawRegisteredProp(ctx, prop, t = 0, localT = 0) {
   const key = resolvePropKey(prop);
-  if (key) PROP_DRAWERS[key](ctx, prop, t, localT);
+  if (key) invokePropDrawerWithReveal(ctx, key, prop, t, localT);
 }
 
 /**
@@ -1805,7 +1871,7 @@ export function drawPropList(ctx, props = [], t = 0, localT = 0) {
       }
     }
 
-    PROP_DRAWERS[key](ctx, prop, t, localT);
+    invokePropDrawerWithReveal(ctx, key, prop, t, localT);
   }
 
   for (const vp of deferredVasuki) {

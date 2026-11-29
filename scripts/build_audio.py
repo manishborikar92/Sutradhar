@@ -25,9 +25,10 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from db_manager import (  # noqa: E402
+    AudioScriptPlan,
     EpisodePlan,
+    has_devanagari,
     StateError,
-    connect_db,
     emit_pacing_warnings,
     get_project_root,
     load_config,
@@ -63,7 +64,9 @@ from sutradhar.audio.whisper_aligner import (  # noqa: E402
     AudioBuildError,
     LazyWhisperProxy,
     align_narration_words,
+    DEFAULT_WHISPER_MODEL,
     default_whisper_factory,
+    get_loaded_whisper_model_name,
     measure_trailing_rms,
     probe_duration_sec,
     require_executable,
@@ -85,67 +88,6 @@ def load_pronunciations(
 ) -> tuple[dict[str, str], list[tuple[str, str]]]:
     """Load pronunciation overrides as `(text_replacements, [])` for facade callers."""
     return _load_pronunciations_map(root, cfg, lang=lang), []
-
-
-def verify_active_series_continuity_readonly(
-    db_path: Path,
-    ep_plan: EpisodePlan,
-) -> None:
-    if (
-        getattr(ep_plan, "content_format", "episodic_series") == "standalone"
-        or ep_plan.series_id is None
-    ):
-        return
-
-    if not db_path.is_file():
-        print(
-            f"[WARN] Database not found at {db_path}; skipping active-series continuity check.",
-            file=sys.stderr,
-        )
-        return
-
-    conn: Optional[sqlite3.Connection] = None
-    try:
-        conn = connect_db(db_path)
-        table_exists = conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='series'"
-        ).fetchone()
-        if not table_exists:
-            return
-        active = conn.execute(
-            "SELECT * FROM series WHERE series_id = ? AND status = 'ACTIVE'",
-            (ep_plan.series_id,),
-        ).fetchone()
-    finally:
-        if conn is not None:
-            conn.close()
-
-    if active is None:
-        print(
-            f"[WARN] No ACTIVE series #{ep_plan.series_id} in episodes.db; proceeding with standalone audio build.",
-            file=sys.stderr,
-        )
-        return
-
-    mismatches: list[str] = []
-    if active["series_title"] != ep_plan.series_title:
-        mismatches.append(f"series_title ('{ep_plan.series_title}' != '{active['series_title']}')")
-    if active["pillar"] != ep_plan.pillar:
-        mismatches.append(f"pillar ('{ep_plan.pillar}' != '{active['pillar']}')")
-    if active["tts_voice"] != ep_plan.tts_voice:
-        mismatches.append(f"tts_voice ('{ep_plan.tts_voice}' != '{active['tts_voice']}')")
-    if active["bgm_track"] != ep_plan.bgm_track:
-        mismatches.append(f"bgm_track ('{ep_plan.bgm_track}' != '{active['bgm_track']}')")
-    expected_ep = int(active["completed_episodes"]) + 1
-    if ep_plan.episode_number_in_series != expected_ep:
-        mismatches.append(
-            f"episode_number_in_series ({ep_plan.episode_number_in_series} != {expected_ep})"
-        )
-    if mismatches:
-        raise AudioBuildError(
-            "episode_plan.json does not match ACTIVE series in episodes.db: "
-            + "; ".join(mismatches)
-        )
 
 
 def default_elevenlabs_factory(cfg: dict[str, Any], root: Path) -> ElevenLabsEngine:
@@ -227,27 +169,13 @@ def _posix_rel(path: Path, root: Path) -> str:
     return PurePosixPath(path.relative_to(root).as_posix()).as_posix()
 
 
-def _resolve_duration_bounds(ep_plan: Any, cfg: dict[str, Any]) -> tuple[str, float, float, float, float]:
-    active_format = getattr(ep_plan, "content_format", None) or cfg.get("content_format", "episodic_series")
-    format_pacing = cfg.get("format_pacing", {}).get(active_format, {})
+def _resolve_duration_bounds(cfg: dict[str, Any]) -> tuple[float, float, float, float]:
     default_pacing = cfg.get("episode_pacing", {})
-
-    hard_min = float(format_pacing.get("hard_duration_min_sec", default_pacing.get("hard_duration_min_sec", 30.0)))
-    hard_max = float(format_pacing.get("hard_duration_max_sec", default_pacing.get("hard_duration_max_sec", 180.0)))
-    target_min = float(format_pacing.get("target_duration_min_sec", default_pacing.get("target_duration_min_sec", 40.0)))
-    target_max = float(format_pacing.get("target_duration_max_sec", default_pacing.get("target_duration_max_sec", 120.0)))
-
-    plan_range = getattr(ep_plan, "target_duration_range", None)
-    if isinstance(plan_range, dict):
-        p_min = plan_range.get("min_seconds")
-        p_max = plan_range.get("max_seconds")
-        if p_min is not None and p_max is not None:
-            target_min = float(p_min)
-            target_max = float(p_max)
-            hard_min = max(30.0, target_min * 0.85)
-            hard_max = min(180.0, target_max * 1.15)
-
-    return active_format, max(30.0, hard_min), min(180.0, hard_max), target_min, target_max
+    hard_min = max(30.0, float(default_pacing.get("hard_duration_min_sec", 30.0)))
+    hard_max = min(180.0, float(default_pacing.get("hard_duration_max_sec", 180.0)))
+    target_min = float(default_pacing.get("target_duration_min_sec", 40.0))
+    target_max = float(default_pacing.get("target_duration_max_sec", 120.0))
+    return hard_min, hard_max, target_min, target_max
 
 
 def build_episode_audio(
@@ -256,11 +184,13 @@ def build_episode_audio(
     whisper_factory: Optional[Callable[[dict[str, Any]], Any]] = None,
     strict_budget: Optional[bool] = None,
     ledger_db_path: Optional[Path] = None,
+    video_id: Optional[int] = None,
     episode_id: Optional[int] = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Execute pre-TTS budget validation, speech synthesis, word alignment, and mastering."""
     require_executable("ffprobe")
+    resolved_video_id = video_id if video_id is not None else episode_id
 
     cfg = load_config(root)
     paths = resolve_paths(root, cfg)
@@ -271,12 +201,26 @@ def build_episode_audio(
     ep_path = build_dir / "episode_plan.json"
     raw_ep = load_json_file(ep_path, "episode_plan.json")
     try:
-        ep_plan = EpisodePlan.model_validate(raw_ep, context={"config": cfg})
+        ep_plan = AudioScriptPlan.model_validate(
+            raw_ep,
+            context={"config": cfg, "db_path": paths["db_file"]},
+        )
     except ValidationError as exc:
         raise AudioBuildError(f"episode_plan.json validation failed:\n{exc}") from exc
 
+    if (
+        getattr(ep_plan, "metadata_language", None) == "en"
+        or getattr(ep_plan, "thumbnail_spec", None) is not None
+    ):
+        if has_devanagari(ep_plan.youtube_title):
+            raise AudioBuildError("episode_plan.json validation failed: youtube_title must be pure English (found Devanagari)")
+        if has_devanagari(ep_plan.youtube_description):
+            raise AudioBuildError("episode_plan.json validation failed: youtube_description must be pure English (found Devanagari)")
+        for tag in ep_plan.youtube_tags or []:
+            if has_devanagari(tag):
+                raise AudioBuildError(f"episode_plan.json validation failed: youtube_tags entry '{tag}' must be pure English (found Devanagari)")
+
     emit_pacing_warnings(ep_plan, cfg)
-    verify_active_series_continuity_readonly(paths["db_file"], ep_plan)
 
     active_lang = getattr(ep_plan, "language", cfg["channel"].get("primary_language", "hi"))
     text_reps = _load_pronunciations_map(root, cfg, lang=active_lang)
@@ -380,6 +324,7 @@ def build_episode_audio(
 
     concat_chunks: list[np.ndarray] = []
     manifest_scenes: list[dict[str, Any]] = []
+    audio_ledger_ids: list[int] = []
     cursor_sec = 0.0
 
     for item in prepared:
@@ -411,7 +356,7 @@ def build_episode_audio(
         if ledger_db_path is not None:
             vid = getattr(tts_engine, "voice_id", DEFAULT_VOICE_ID)
             mid = getattr(tts_engine, "model_id", "eleven_v4")
-            record_audio_ledger(
+            ledger_id = record_audio_ledger(
                 ledger_db_path,
                 scene_index=scene.scene_index,
                 sha256_key=compute_scene_sha256(synth_text, vid, mid, scene_vs),
@@ -419,8 +364,9 @@ def build_episode_audio(
                 model_id=mid,
                 voice_id=vid,
                 cache_hit=was_cached,
-                episode_id=episode_id,
+                video_id=resolved_video_id,
             )
+            audio_ledger_ids.append(ledger_id)
 
         sr = int(sr)
         if expected_sr != sr:
@@ -489,11 +435,11 @@ def build_episode_audio(
             f"sum(scenes)={sum_duration}s (tolerance={DURATION_TOLERANCE_SEC}s)."
         )
 
-    active_format, hard_min, hard_max, target_min, target_max = _resolve_duration_bounds(ep_plan, cfg)
+    hard_min, hard_max, target_min, target_max = _resolve_duration_bounds(cfg)
     if full_duration < hard_min or full_duration > hard_max:
         raise AudioBuildError(
             f"Total narration duration {full_duration:.2f}s violates hard bounds "
-            f"[{hard_min:.0f}s, {hard_max:.0f}s] for format '{active_format}'. Adjust script word count in build/episode_plan.json."
+            f"[{hard_min:.0f}s, {hard_max:.0f}s]. Adjust script word count in build/episode_plan.json."
         )
 
     norm_wav = audio_dir / "narration_norm.wav"
@@ -546,26 +492,28 @@ def build_episode_audio(
         print(f"[WARN] {duration_warning}", file=sys.stderr)
 
     caption_cues = build_caption_cues(manifest_scenes, full_duration)
+    whisper_model_preferred = str((cfg.get("alignment") or {}).get("model_size", DEFAULT_WHISPER_MODEL))
+    whisper_model_loaded = get_loaded_whisper_model_name(whisper_model)
 
+    playlist_payload = ep_plan.playlist.model_dump(exclude_none=True)
     manifest_payload = {
-        "schema_version": "4.0",
+        "schema_version": "5.0",
         "language": active_lang,
-        "content_format": active_format,
-        "series_id": ep_plan.series_id,
-        "series_title": ep_plan.series_title,
+        "playlist": playlist_payload,
         "pillar": ep_plan.pillar,
-        "episode_number_in_series": ep_plan.episode_number_in_series,
-        "total_planned_episodes": ep_plan.total_planned_episodes,
-        "global_episode_number": ep_plan.global_episode_number,
         "youtube_title": ep_plan.youtube_title,
         "duration_target_seconds": getattr(ep_plan, "target_duration_sec", None),
-        "target_duration_range": getattr(ep_plan, "target_duration_range", None),
         "story_arc": ep_plan.story_arc.model_dump() if getattr(ep_plan, "story_arc", None) else None,
         "narrative_structure": getattr(ep_plan, "narrative_structure", None),
         "tts_engine": cfg["tts"]["engine"],
         "tts_voice": ep_plan.tts_voice,
         "bgm_track": ep_plan.bgm_track,
         "bespoke_asset_path": ep_plan.bespoke_asset_path,
+        "audio_ledger_ids": audio_ledger_ids,
+        "whisper_model_preferred": whisper_model_preferred,
+        "whisper_model_loaded": whisper_model_loaded,
+        "whisper_model_preferred": whisper_model_preferred,
+        "whisper_model_loaded": whisper_model_loaded,
         "video": {
             "width": width,
             "height": height,
@@ -578,6 +526,8 @@ def build_episode_audio(
             "total_duration_sec": full_duration,
             "total_frames": int(round(full_duration * fps)),
             "trailing_silence_rms_dbfs": trailing_rms,
+            "whisper_model_preferred": whisper_model_preferred,
+            "whisper_model_loaded": whisper_model_loaded,
         },
         "scenes": manifest_scenes,
         "caption_cues": caption_cues,
@@ -600,8 +550,7 @@ def build_episode_audio(
         "status": "ok",
         "action": "build_audio",
         "language": active_lang,
-        "episode_number_in_series": ep_plan.episode_number_in_series,
-        "global_episode_number": ep_plan.global_episode_number,
+        "playlist": playlist_payload,
         "tts_voice": ep_plan.tts_voice,
         "sample_rate": expected_sr,
         "scene_count": len(manifest_scenes),
@@ -609,6 +558,7 @@ def build_episode_audio(
         "trailing_silence_rms_dbfs": trailing_rms,
         "narration_full_wav": _posix_rel(full_wav, root),
         "manifest_js": _posix_rel(manifest_path, root),
+        "audio_ledger_ids": audio_ledger_ids,
         "avg_alignment_match_ratio": round(
             sum(s["alignment_match_ratio"] for s in manifest_scenes) / len(manifest_scenes), 4
         ),

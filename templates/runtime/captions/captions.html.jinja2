@@ -7,22 +7,22 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 1080px;
-      height: 1920px;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       background: transparent;
     }
     #caption-root {
       position: relative;
-      width: 1080px;
-      height: 1920px;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       pointer-events: none;
     }
     .caption-group {
       position: absolute;
-      left: 52px;
-      right: 204px;
+      left: 192px;
+      right: 192px;
       top: 1244px;
       max-height: 148px;
       padding: 12px 10px;
@@ -32,7 +32,7 @@
       justify-content: flex-start;
       gap: 6px;
       overflow: hidden;
-      z-index: 25;
+      z-index: 35;
     }
     .caption-line {
       width: 100%;
@@ -48,6 +48,20 @@
       justify-content: center;
       text-align: center;
       gap: 4px 10px;
+    }
+    @media (max-width: 1079px), (min-width: 1081px) {
+      .caption-group {
+        left: 17.777778%;
+        right: 17.777778%;
+        top: 64.791667%;
+        max-height: 7.708333%;
+        padding: 0.625vh 0.925926vw;
+        gap: 0.3125vh;
+      }
+      .caption-line {
+        font-size: calc({{ caption_font_size_px | default(46) }} * 100vw / 1080);
+        gap: 0.208333vh 0.925926vw;
+      }
     }
     .cap-word {
       display: inline-block;
@@ -95,7 +109,7 @@
   <script>
     (function () {
       const DURATION = {{ duration_sec | default(60.0) }};
-      const MAX_WINDOW_WORDS = {{ max_window_words | default(5) }};
+      const MAX_WINDOW_WORDS = {{ max_window_words | default(4) }};
       const INLINE_DATA = {{ captions_data_json | default('null') | safe }};
       const CUES = Array.isArray(window.CAPTIONS_DATA)
         ? window.CAPTIONS_DATA
@@ -163,7 +177,7 @@
           if (t >= words[i].start) activeIdx = i;
         }
 
-        // Slide cleanly in 5-word windows so two-line Devanagari cues stay strictly within max-height: 144px
+        // Slide cleanly in 4-word windows so two-line Devanagari cues stay strictly within max-height: 148px
         const page = Math.floor(activeIdx / MAX_WINDOW_WORDS);
         const startIdx = page * MAX_WINDOW_WORDS;
         const endIdx = Math.min(words.length, startIdx + MAX_WINDOW_WORDS);

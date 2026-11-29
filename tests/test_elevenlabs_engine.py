@@ -51,6 +51,7 @@ from elevenlabs_engine import (
     SubscriptionInfo,
     VoiceInfo,
     compute_cache_key,
+    compute_scene_sha256,
     decode_audio_bytes,
     mask_api_key,
     strip_audio_tags,
@@ -103,7 +104,12 @@ class TestElevenLabsEngineUnit(unittest.TestCase):
         key_b = compute_cache_key(text, DEFAULT_VOICE_ID, DEFAULT_MODEL_ID, settings_b)
 
         self.assertEqual(key_a, key_b)
-        self.assertEqual(len(key_a), 32)  # MD5 hex length
+        self.assertEqual(len(key_a), 32)  # Legacy MD5 hex length
+
+        sha_a = compute_scene_sha256(text, DEFAULT_VOICE_ID, DEFAULT_MODEL_ID, settings_a)
+        sha_b = compute_scene_sha256(text, DEFAULT_VOICE_ID, DEFAULT_MODEL_ID, settings_b)
+        self.assertEqual(sha_a, sha_b)
+        self.assertEqual(len(sha_a), 64)  # Canonical SHA-256 hex length
 
     def test_compute_cache_key_sensitivity(self) -> None:
         base_text = "सत्य केवल काल के गाल पर..."
@@ -236,7 +242,21 @@ class TestElevenLabsEngineOperations(unittest.TestCase):
         self.assertEqual(self.engine.model_id, DEFAULT_MODEL_ID)
         self.assertEqual(self.engine.sample_rate, 44100)
         self.assertEqual(self.engine.cache_dir, self.cache_dir)
+        self.assertEqual(self.engine.cache_algo, "sha256")
+        self.assertEqual(len(self.engine.get_cache_path("test").stem), 64)
         self.assertEqual(self.engine.voice_settings["stability"], 0.55)
+
+    def test_legacy_md5_cache_hit_with_sha256_default(self) -> None:
+        """Verify SHA-256 default still resolves legacy MD5 cache files via is_scene_cached & synthesize_scene."""
+        text = "विरासत कैश परीक्षण वाक्य।"
+        md5_path = self.engine.get_cache_path(text, algo="md5")
+        self.assertEqual(len(md5_path.stem), 32)
+        md5_path.write_bytes(self.test_mp3_bytes)
+        self.assertTrue(self.engine.is_scene_cached(text))
+        samples, sr = self.engine.synthesize_scene(text)
+        self.assertEqual(sr, 44100)
+        self.assertGreater(len(samples), 0)
+        self.mock_session.request.assert_not_called()
 
     def test_missing_api_key_raises_auth_error(self) -> None:
         engine_no_key = ElevenLabsEngine(

@@ -26,10 +26,10 @@ languages:
     narrator_voice: Viraj
     narrator_voice_id: uuyFQegRan8rpIQCGu9K
     pronunciations_file: pronunciations_hi.yaml
-series:
-  completed_history_window: 20
-  require_bespoke_asset_per_episode: true
-content_format: episodic_series
+playlists:
+  auto_create: true
+  require_bespoke_asset_per_video: true
+  history_window: 40
 episode_pacing:
   target_duration_min_sec: 40
   target_duration_max_sec: 120
@@ -39,11 +39,6 @@ episode_pacing:
   max_scenes: 15
   min_words_per_scene: 8
   max_words_per_scene: 35
-contextual_text:
-  title_cards: false
-  infographics: true
-  character_labels: false
-  cta_cards: false
 tts:
   engine: elevenlabs
   model_id: eleven_v4
@@ -75,6 +70,11 @@ video:
     bottom_clear_px: 520
     right_clear_px: 192
     left_clear_px: 48
+captions:
+  window_words: 4
+  top_px: 1244
+  max_height_px: 148
+  horizontal_inset_px: 192
 audio_mastering:
   target_lufs: -14.0
   true_peak_max_dbtp: -1.5
@@ -90,43 +90,37 @@ audio_mastering:
     ratio: 6.5
     attack_ms: 20
     release_ms: 500
+qa:
   kinocut_min_score: 80
   kinocut_dark_min_score: 88
   kinocut_default_min_score: 55
+  max_static_fraction: 0.15
+  max_static_shot_sec: 5.0
 assets:
   bgm_tracks:
   - dramatic_mythology.mp3
-  - epic_history.mp3
+  - heroic_history.mp3
   - cosmic_mystery.mp3
-  - wrath_confrontation.mp3
+  - tense_confrontation.mp3
   - sorrow_tragedy.mp3
-  - serene_blessing.mp3
+  - serene_devotional.mp3
+  - wonder_discovery.mp3
+  - meditative_ashram.mp3
   bgm_by_mood:
     dramatic: dramatic_mythology.mp3
-    epic: epic_history.mp3
+    epic: heroic_history.mp3
+    heroic: heroic_history.mp3
     mystic: cosmic_mystery.mp3
     cosmic: cosmic_mystery.mp3
-    wrath: wrath_confrontation.mp3
+    wrath: tense_confrontation.mp3
     sorrow: sorrow_tragedy.mp3
-    serene: serene_blessing.mp3
+    serene: serene_devotional.mp3
+    wonder: wonder_discovery.mp3
+    meditative: meditative_ashram.mp3
   bgm_by_pillar:
     Ancient Epics & Lore: dramatic_mythology.mp3
-    Hidden History: epic_history.mp3
+    Hidden History: heroic_history.mp3
     Cosmic & Scientific Paradoxes: cosmic_mystery.mp3
-  sfx_tracks:
-  - whoosh_soft.wav
-  - sub_hit.wav
-  - tension_swell.wav
-  - laser_strike.wav
-  - crystal_shatter.wav
-  - thunder_rumble.wav
-  - conch_blast.wav
-  - sword_clash.wav
-  - magma_crack.wav
-  - cosmic_chime.wav
-  - curtain_whoosh.wav
-  - footstep_heavy.wav
-  - energy_hum.wav
   mood_palettes:
   - theatrical_folk_art
   - golden_imperial
@@ -150,7 +144,6 @@ publishing:
   require_custom_thumbnail: true
   scheduled_publish_time_ist: '18:30'
   scheduled_publish_time_utc: '13:00'
-  auto_create_series_playlist: true
 paths:
   db_file: episodes.db
   build_dir: build

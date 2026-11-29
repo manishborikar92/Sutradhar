@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import io
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -258,19 +257,14 @@ def _is_403_http_error(exc: Exception) -> bool:
 
 
 def _resolve_fetch_fn(fetch_url_fn: Optional[Callable[[str], tuple[int, bytes]]]) -> Callable[[str], tuple[int, bytes]]:
-    if fetch_url_fn is not None:
-        return fetch_url_fn
-    tu = sys.modules.get("thumbnail_utils")
-    if tu is not None and hasattr(tu, "fetch_cdn_image"):
-        return getattr(tu, "fetch_cdn_image")
-    return fetch_cdn_image
+    return fetch_url_fn if fetch_url_fn is not None else fetch_cdn_image
 
 
 def verify_live_sardefault_parity(
     video_item: dict[str, Any],
     local_thumbnail_path: Optional[Path] = None,
     *,
-    global_episode_number: Optional[int] = None,
+    visual_direction_version: Optional[str] = None,
     is_short: bool = True,
     max_mae: float = 12.0,
     max_dhash_distance: int = 16,
@@ -278,8 +272,8 @@ def verify_live_sardefault_parity(
 ) -> dict[str, Any]:
     """Verify live YouTube `shortsAspectRatio` (`sardefault.jpg`) CDN availability & parity.
 
-    Enforces mandatory `sardefault.jpg` parity from Episode 3 onward while treating
-    Episodes 1-2 as immutable historical baselines.
+    Enforces mandatory `sardefault.jpg` parity while treating `v1_legacy_svg` videos
+    as immutable historical baselines.
     """
     fetch_fn = _resolve_fetch_fn(fetch_url_fn)
     vid = video_item.get("id", "")
@@ -288,16 +282,16 @@ def verify_live_sardefault_parity(
     pd = video_item.get("processingDetails") or {}
     thumbs_map = sn.get("thumbnails") or {}
 
-    if global_episode_number is not None and global_episode_number < 3:
+    if visual_direction_version == "v1_legacy_svg":
         return {
             "enforced": False,
             "legacy_baseline": True,
             "video_id": vid,
-            "global_episode_number": global_episode_number,
+            "visual_direction_version": visual_direction_version,
             "has_custom_thumbnail": cd.get("hasCustomThumbnail"),
             "api_thumbnail_keys": sorted(thumbs_map.keys()),
             "passed": True,
-            "note": "Episodes 1-2 are locked historical baselines; sardefault.jpg enforced from Episode 3 onward.",
+            "note": "Legacy v1_legacy_svg baselines are exempt from sardefault.jpg enforcement.",
         }
 
     sar_entry = thumbs_map.get("shortsAspectRatio") or {}
@@ -354,7 +348,7 @@ def verify_live_sardefault_parity(
         "enforced": True,
         "legacy_baseline": False,
         "video_id": vid,
-        "global_episode_number": global_episode_number,
+        "visual_direction_version": visual_direction_version,
         "has_custom_thumbnail": cd.get("hasCustomThumbnail"),
         "thumbnails_availability": pd.get("thumbnailsAvailability"),
         "api_thumbnail_keys": sorted(thumbs_map.keys()),

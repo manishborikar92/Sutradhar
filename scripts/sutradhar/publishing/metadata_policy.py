@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from sutradhar.models import has_devanagari
+from sutradhar.models import has_devanagari, normalize_playlist_title
 
 DEFAULT_SHORTS_TAGS: list[str] = [
     "Shorts",
@@ -60,7 +60,7 @@ def format_description_with_citations(base_desc: str, research: Optional[dict[st
 
 
 def validate_english_playlist_title(title: Optional[str]) -> str:
-    """Ensure series playlist title is non-empty pure English (zero Devanagari)."""
+    """Ensure playlist title is non-empty pure English (zero Devanagari)."""
     cleaned = (title or "").strip()
     if len(cleaned) < 3:
         raise MetadataPolicyError(f"Playlist title must be at least 3 characters (got {cleaned!r}).")
@@ -71,10 +71,30 @@ def validate_english_playlist_title(title: Optional[str]) -> str:
     return cleaned[:150]
 
 
+def validate_english_playlist_description(
+    description: Optional[str],
+    *,
+    fallback_title: str,
+) -> str:
+    """Ensure playlist description is pure English (>= 15 chars, zero Devanagari)."""
+    if description is None or not str(description).strip():
+        return f"Self-contained Hindi Shorts exploring {fallback_title}."[:5000]
+    cleaned = str(description).strip()
+    if len(cleaned) < 15:
+        raise MetadataPolicyError(
+            f"Playlist description must be at least 15 characters (got {len(cleaned)})."
+        )
+    if has_devanagari(cleaned):
+        raise MetadataPolicyError(
+            "Playlist description must be pure English with zero Devanagari characters."
+        )
+    return cleaned[:5000]
+
+
 def _normalize_tags(
     raw_tags: Optional[list[str]],
     *,
-    series_title: Optional[str],
+    playlist_title: Optional[str],
     pillar: Optional[str],
     strict_tag_count: bool,
 ) -> list[str]:
@@ -82,8 +102,8 @@ def _normalize_tags(
         if strict_tag_count:
             raise MetadataPolicyError("youtube_tags is required (must contain 10-15 English tags).")
         candidates = list(DEFAULT_SHORTS_TAGS)
-        if series_title and series_title not in candidates:
-            candidates.insert(3, series_title)
+        if playlist_title and playlist_title not in candidates:
+            candidates.insert(3, playlist_title)
         if pillar and pillar not in candidates:
             candidates.append(pillar)
         tags = candidates[:12]
@@ -119,7 +139,7 @@ def validate_english_metadata(
     description: str,
     tags: Optional[list[str]],
     *,
-    series_title: Optional[str] = None,
+    playlist_title: Optional[str] = None,
     pillar: Optional[str] = None,
     require_shorts_hashtag: bool = True,
     strict_tag_count: bool = True,
@@ -159,12 +179,12 @@ def validate_english_metadata(
 
     clean_tags = _normalize_tags(
         tags,
-        series_title=series_title,
+        playlist_title=playlist_title,
         pillar=pillar,
         strict_tag_count=strict_tag_count,
     )
-    if series_title:
-        validate_english_playlist_title(series_title)
+    if playlist_title:
+        validate_english_playlist_title(playlist_title)
 
     return {
         "title": clean_title[:100],
@@ -185,23 +205,19 @@ def build_video_metadata(
 
     is_v2 = bool(strict_v2)
 
-    raw_title = plan_data.get("youtube_title") or "Sutradhar Episode #Shorts"
+    raw_title = plan_data.get("youtube_title") or "Sutradhar Short #Shorts"
     raw_desc = plan_data.get("youtube_description") or "Autonomous YouTube Shorts produced by Sutradhar."
     research = plan_data.get("story_research")
     description = format_description_with_citations(raw_desc, research)
 
-    fmt = plan_data.get("content_format") or "episodic_series"
-    series_title = plan_data.get("series_title")
-    if fmt == "standalone" and not series_title:
-        series_title_for_check = None
-    else:
-        series_title_for_check = series_title
+    playlist_obj = plan_data.get("playlist") or {}
+    playlist_title = playlist_obj.get("title") if isinstance(playlist_obj, dict) else None
 
     validated = validate_english_metadata(
         raw_title,
         description,
         plan_data.get("youtube_tags"),
-        series_title=series_title_for_check,
+        playlist_title=playlist_title,
         pillar=plan_data.get("pillar"),
         require_shorts_hashtag=True,
         strict_tag_count=is_v2,
@@ -234,7 +250,7 @@ def build_video_metadata(
         "categoryId": category_id,
         "defaultLanguage": meta_lang,
         "defaultAudioLanguage": audio_lang,
-        "series_title": series_title_for_check,
+        "playlist_title": playlist_title,
         "strict_v2": is_v2,
     }
 
@@ -274,54 +290,86 @@ def list_playlist_video_ids_paginated(youtube: Any, playlist_id: str, *, max_pag
     return video_ids
 
 
-def resolve_or_create_series_playlist(
+def resolve_or_create_playlist(
     youtube: Any,
     *,
-    series_title: str,
+    title: str,
+    description: Optional[str] = None,
     explicit_playlist_id: Optional[str] = None,
     playlist_privacy: str = "public",
     auto_create: bool = True,
-) -> str:
-    """Resolve an English series playlist across all pages or create it cleanly; fails closed."""
-    clean_title = validate_english_playlist_title(series_title)
+) -> dict[str, Any]:
+    """Resolve an English playlist using normalized title matching across pages or create it cleanly."""
+    clean_title = validate_english_playlist_title(title)
+    clean_desc = validate_english_playlist_description(description, fallback_title=clean_title)
     if explicit_playlist_id:
-        return explicit_playlist_id
+        return {
+            "playlist_id": explicit_playlist_id,
+            "title": clean_title,
+            "description": clean_desc,
+            "privacy_status": playlist_privacy,
+            "adopted": False,
+            "created": False,
+        }
 
     try:
         playlists = list_channel_playlists_paginated(youtube)
     except Exception as exc:
         raise PlaylistResolutionError(f"Failed listing channel playlists for '{clean_title}': {exc}") from exc
 
+    norm_target = normalize_playlist_title(clean_title)
     for item in playlists:
         snippet = item.get("snippet") or {}
-        if (snippet.get("title") or "").strip() == clean_title:
+        live_title = (snippet.get("title") or "").strip()
+        if normalize_playlist_title(live_title) == norm_target:
             pl_id = item.get("id")
             if not pl_id:
                 continue
-            current_privacy = (item.get("status") or {}).get("privacyStatus")
+            current_privacy = (item.get("status") or {}).get("privacyStatus") or "public"
             current_lang = snippet.get("defaultLanguage")
-            if (playlist_privacy == "public" and current_privacy != "public") or current_lang != "en":
+            current_desc = (snippet.get("description") or "").strip()
+            # Never downgrade a live public playlist to private
+            target_privacy = (
+                "public"
+                if (current_privacy == "public" or playlist_privacy == "public")
+                else (current_privacy or playlist_privacy)
+            )
+            desc_needs_sync = bool(description) and (not current_desc or current_desc != clean_desc)
+            needs_update = (
+                (current_privacy != target_privacy)
+                or (current_lang != "en")
+                or desc_needs_sync
+            )
+            final_desc = clean_desc if desc_needs_sync else (current_desc or clean_desc)
+            if needs_update:
                 try:
                     youtube.playlists().update(
                         part="id,snippet,status",
                         body={
                             "id": pl_id,
                             "snippet": {
-                                "title": clean_title,
-                                "description": snippet.get("description") or f"Sutradhar Series: {clean_title}",
+                                "title": live_title or clean_title,
+                                "description": final_desc,
                                 "defaultLanguage": "en",
                             },
-                            "status": {"privacyStatus": "public" if playlist_privacy == "public" else current_privacy or playlist_privacy},
+                            "status": {"privacyStatus": target_privacy},
                         },
                     ).execute()
                 except Exception as exc:
                     raise PlaylistResolutionError(
-                        f"Failed updating playlist '{pl_id}' metadata/privacy to English & {playlist_privacy}: {exc}"
+                        f"Failed updating playlist '{pl_id}' metadata/privacy to English & {target_privacy}: {exc}"
                     ) from exc
-            return pl_id
+            return {
+                "playlist_id": pl_id,
+                "title": live_title or clean_title,
+                "description": final_desc,
+                "privacy_status": target_privacy,
+                "adopted": True,
+                "created": False,
+            }
 
     if not auto_create:
-        raise PlaylistResolutionError(f"Series playlist '{clean_title}' not found and auto_create=False.")
+        raise PlaylistResolutionError(f"Playlist '{clean_title}' not found and auto_create=False.")
 
     try:
         created = (
@@ -331,7 +379,7 @@ def resolve_or_create_series_playlist(
                 body={
                     "snippet": {
                         "title": clean_title,
-                        "description": f"Sutradhar Series: {clean_title}",
+                        "description": clean_desc,
                         "defaultLanguage": "en",
                     },
                     "status": {"privacyStatus": playlist_privacy},
@@ -345,4 +393,11 @@ def resolve_or_create_series_playlist(
     pl_id = (created or {}).get("id")
     if not pl_id:
         raise PlaylistResolutionError(f"YouTube playlists.insert returned no id for '{clean_title}': {created}")
-    return pl_id
+    return {
+        "playlist_id": pl_id,
+        "title": clean_title,
+        "description": clean_desc,
+        "privacy_status": playlist_privacy,
+        "adopted": False,
+        "created": True,
+    }

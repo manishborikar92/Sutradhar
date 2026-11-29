@@ -295,6 +295,9 @@ def validate_runtime_probe_and_hf_check(
     hf_check_res: dict[str, Any] | None = None,
     *,
     caption_safe_bottom_max: float = 1395.0,
+    caption_safe_right_max: float = 888.0,
+    caption_center_tolerance_px: float = 2.0,
+    min_caption_samples: int = 6,
     pill_min_x: float = 48.0,
     pill_max_x: float = 888.0,
     pill_min_y: float = 288.0,
@@ -315,24 +318,53 @@ def validate_runtime_probe_and_hf_check(
             f"MAE={probe_res.get('idempotency_mae')} > 0.5"
         )
     cap_mount = probe_res.get("caption_mount_status") or {}
+    cap_checks = probe_res.get("caption_checks") or []
     if not cap_mount.get("mounted") or not cap_mount.get("hasChildren"):
         failures.append(
             "#captions sub-composition not mounted in index.html "
             "(data-composition-src/data-composition-id missing or failed to load)"
         )
-    elif not probe_res.get("caption_checks") or not cap_mount.get("hasDevanagari"):
+    elif not cap_checks or not cap_mount.get("hasDevanagari"):
         failures.append(
             "#captions sub-composition rendered zero Devanagari cues inside index.html at spoken timestamps"
+        )
+    if len(cap_checks) < int(min_caption_samples):
+        failures.append(
+            f"caption probe sampled {len(cap_checks)} cues (< required {int(min_caption_samples)})"
         )
     hf_tl = probe_res.get("hf_timeline_captions")
     if not isinstance(hf_tl, dict) or not hf_tl.get("mounted"):
         failures.append(
             f"hyperframes timeline #captions sub-composition not mounted: {hf_tl}"
         )
-    for box in probe_res.get("caption_checks") or []:
+    default_stage_w = float(probe_res.get("stage_width") or 1080.0)
+    for box in cap_checks:
         if float(box["bottom"]) > caption_safe_bottom_max:
             failures.append(
                 f"caption bottom {box['bottom']:.1f}px > {caption_safe_bottom_max}px (< Y=1400) at t={box['t']}s"
+            )
+        if "left" not in box or "right" not in box:
+            failures.append(f"caption box missing left/right bounds at t={box.get('t')}s")
+            continue
+        left_px = float(box["left"])
+        right_px = float(box["right"])
+        stage_w = float(box.get("stage_width") or default_stage_w)
+        right_limit = (
+            caption_safe_right_max
+            if abs(stage_w - 1080.0) < 1.0
+            else stage_w * (caption_safe_right_max / 1080.0)
+        )
+        if right_px > right_limit:
+            failures.append(
+                f"caption right {right_px:.1f}px > {right_limit:.1f}px (Shorts UI band) at t={box['t']}s"
+            )
+        center_x = (left_px + right_px) * 0.5
+        center_offset = abs(center_x - (stage_w * 0.5))
+        if center_offset > caption_center_tolerance_px:
+            failures.append(
+                f"caption horizontally off-center: center_x={center_x:.1f}px vs stage center "
+                f"{stage_w * 0.5:.1f}px (offset={center_offset:.1f}px > {caption_center_tolerance_px}px) "
+                f"at t={box['t']}s"
             )
     for pill in probe_res.get("pill_boxes") or []:
         if (
@@ -515,45 +547,61 @@ def select_storyboard_timestamps(
     scene_ranges: list[tuple[float, float]] | None = None,
     count: int = 15,
 ) -> list[float]:
-    """Choose deterministic multi-beat timestamps covering hook, middles, seams, and tail."""
+    """Choose shot-aligned deterministic timestamps prioritizing every shot midpoint before grid fill."""
     dur = max(0.5, float(duration_sec))
     max_t = max(0.08, dur - 0.12)
-    candidates: list[float] = [min(0.25, max_t * 0.2), max_t]
-    if scene_ranges:
-        for idx, (s0, s1) in enumerate(scene_ranges):
-            span = max(0.05, float(s1) - float(s0))
-            candidates.append(min(max_t, max(0.05, float(s0) + span * 0.5)))
-            if idx > 0:
-                candidates.append(min(max_t, max(0.05, float(s0) + 0.18)))
-    # Uniform grid fill so we always reach exact requested count (default 15)
-    grid_n = max(count * 2, count)
-    for k in range(grid_n):
-        frac = (k + 0.5) / grid_n
-        candidates.append(round(min(max_t, max(0.05, frac * dur)), 3))
+    picked: list[float] = []
 
-    deduped: list[float] = []
-    for t in sorted(round(min(max_t, max(0.05, c)), 3) for c in candidates):
-        if all(abs(t - prev) >= 0.04 for prev in deduped):
-            deduped.append(t)
-    if len(deduped) < count:
-        for k in range(count):
-            t = round(0.05 + (max_t - 0.05) * (k / max(1, count - 1)), 3)
-            if t not in deduped:
-                deduped.append(t)
-    if len(deduped) > count:
-        # Subsample evenly while preserving first and last timestamps
-        step = (len(deduped) - 1) / (count - 1)
-        picked = [deduped[round(i * step)] for i in range(count)]
-        deduped = sorted(set(picked))
-        while len(deduped) < count:
-            for item in sorted(candidates):
-                r = round(min(max_t, max(0.05, item)), 3)
-                if r not in deduped:
-                    deduped.append(r)
-                    if len(deduped) == count:
-                        break
-        deduped = sorted(deduped)[:count]
-    return deduped
+    def _add_unique(val: float, min_gap: float = 0.04) -> bool:
+        clamped = round(min(max_t, max(0.05, float(val))), 3)
+        if all(abs(clamped - prev) >= min_gap for prev in picked):
+            picked.append(clamped)
+            return True
+        return False
+
+    if scene_ranges:
+        shot_mids = [
+            round(min(max_t, max(0.05, (float(s0) + float(s1)) * 0.5)), 3)
+            for s0, s1 in scene_ranges
+        ]
+        if len(shot_mids) >= count:
+            step = (len(shot_mids) - 1) / max(1, count - 1)
+            for i in range(count):
+                _add_unique(shot_mids[round(i * step)], min_gap=0.02)
+        else:
+            for mid in shot_mids:
+                _add_unique(mid, min_gap=0.03)
+            # Fill remaining slots with hook, tail, and shot entry seams
+            if len(picked) < count:
+                _add_unique(min(0.25, max_t * 0.2))
+            if len(picked) < count:
+                _add_unique(max_t)
+            for idx, (s0, s1) in enumerate(scene_ranges):
+                if len(picked) >= count:
+                    break
+                if idx > 0:
+                    _add_unique(float(s0) + min(0.18, max(0.05, (float(s1) - float(s0)) * 0.2)))
+    else:
+        _add_unique(min(0.25, max_t * 0.2))
+        _add_unique(max_t)
+
+    # Uniform grid fill for any remaining slots so exact `count` is always returned
+    if len(picked) < count:
+        grid_n = max(count * 3, count)
+        for k in range(grid_n):
+            if len(picked) >= count:
+                break
+            frac = (k + 0.5) / grid_n
+            _add_unique(frac * dur, min_gap=0.04)
+
+    if len(picked) < count:
+        for k in range(count * 2):
+            if len(picked) >= count:
+                break
+            t = 0.05 + (max_t - 0.05) * (k / max(1, count * 2 - 1))
+            _add_unique(t, min_gap=0.005)
+
+    return sorted(picked)[:count]
 
 
 def stitch_contact_sheet(
@@ -696,15 +744,38 @@ def _load_caption_sample_times(project_dir: Path, duration_sec: float, limit: in
     except Exception:
         return []
     mids: list[float] = []
+    cue_spans: list[tuple[float, float, list[dict[str, Any]]]] = []
     for cue in cues:
         s = float(cue.get("start", 0.0))
         e = float(cue.get("end", 0.0))
         if e > s:
             mids.append(round((s + e) * 0.5, 3))
-    if len(mids) <= limit:
+            cue_spans.append((s, e, list(cue.get("words") or [])))
+    if len(mids) >= limit:
+        step = (len(mids) - 1) / max(1, limit - 1)
+        return [mids[round(i * step)] for i in range(limit)]
+    if not cue_spans:
         return mids
-    step = (len(mids) - 1) / max(1, limit - 1)
-    return [mids[round(i * step)] for i in range(limit)]
+
+    samples = list(mids)
+    # When fewer than `limit` cues exist (e.g. short test fixtures), sample interior word/cue points
+    # strictly inside active [start, end] cue intervals until >= `limit` samples are gathered.
+    extra_candidates: list[float] = []
+    for s, e, words in sorted(cue_spans, key=lambda item: item[1] - item[0], reverse=True):
+        for w in words:
+            ws = float(w.get("start", s))
+            we = float(w.get("end", e))
+            if s <= ws < we <= e:
+                extra_candidates.append(round((ws + we) * 0.5, 3))
+        span = e - s
+        for frac in (0.2, 0.8, 0.35, 0.65, 0.1, 0.9):
+            extra_candidates.append(round(s + span * frac, 3))
+    for cand in extra_candidates:
+        if len(samples) >= limit:
+            break
+        if all(abs(cand - existing) >= 0.005 for existing in samples):
+            samples.append(cand)
+    return sorted(samples)
 
 
 def _load_pill_sample_times(project_dir: Path) -> list[float]:
@@ -898,6 +969,7 @@ def run_chromium_runtime_probe(
           const capBox = await page.evaluate((t) => {
             window.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: t } }));
             const captionsEl = document.getElementById("captions");
+            const stageEl = document.getElementById("stage");
             const iframe = document.getElementById("__hf_probe_captions_frame");
             if (!captionsEl || !iframe || !iframe.contentDocument || !iframe.contentWindow) return null;
             iframe.contentWindow.dispatchEvent(new CustomEvent("hf-seek", { detail: { time: t } }));
@@ -907,17 +979,30 @@ def run_chromium_runtime_probe(
             const target = line && line.textContent.trim().length ? line : grp;
             if (!target) return null;
             const hostRect = captionsEl.getBoundingClientRect();
+            const stageWidth = stageEl ? stageEl.getBoundingClientRect().width : 1080;
             const innerRect = target.getBoundingClientRect();
+            const grpRect = grp ? grp.getBoundingClientRect() : innerRect;
+            const left = hostRect.left + innerRect.left;
+            const right = hostRect.left + innerRect.right;
+            const centerX = (left + right) * 0.5;
+            const groupLeft = hostRect.left + grpRect.left;
+            const groupRight = hostRect.left + grpRect.right;
             const text = (target.textContent || "").trim();
             return {
               t,
               text,
-              left: hostRect.left + innerRect.left,
+              left,
               top: hostRect.top + innerRect.top,
-              right: hostRect.left + innerRect.right,
+              right,
               bottom: hostRect.top + innerRect.bottom,
               width: innerRect.width,
               height: innerRect.height,
+              center_x: centerX,
+              stage_width: stageWidth,
+              center_offset_px: Math.abs(centerX - stageWidth * 0.5),
+              group_left: groupLeft,
+              group_right: groupRight,
+              group_center_x: (groupLeft + groupRight) * 0.5,
               hasDevanagari: /[\u0900-\u097F]/.test(text),
             };
           }, ct);
@@ -938,6 +1023,11 @@ def run_chromium_runtime_probe(
     }
   }
 
+  const stageWidth = await page.evaluate(() => {
+    const stageEl = document.getElementById("stage");
+    return stageEl ? stageEl.getBoundingClientRect().width : 1080;
+  });
+
   return {
     consoleErrors,
     pageErrors,
@@ -946,6 +1036,7 @@ def run_chromium_runtime_probe(
     captionFonts,
     pillBoxes,
     captionChecks,
+    stageWidth,
     seqPngB64: seqDataUrl.split(",", 2)[1],
     directPngB64: directDataUrl.split(",", 2)[1],
     captionMountStatus,
@@ -982,6 +1073,31 @@ def run_chromium_runtime_probe(
     mae = _compute_png_rgb_mae(raw["seqPngB64"], raw["directPngB64"])
     loaded_main = [f for f in raw.get("fontsMain", []) if f.get("status") == "loaded"]
     loaded_cap = [f for f in raw.get("captionFonts", []) if f.get("status") == "loaded"]
+    cap_checks = raw.get("captionChecks", [])
+    stage_w = float(raw.get("stageWidth") or 1080.0)
+    max_center_offset = max(
+        (
+            abs(
+                ((float(b["left"]) + float(b["right"])) * 0.5)
+                - (float(b.get("stage_width") or stage_w) * 0.5)
+            )
+            for b in cap_checks
+            if "left" in b and "right" in b
+        ),
+        default=0.0,
+    )
+    centering_passed = bool(cap_checks) and all(
+        "left" in b
+        and "right" in b
+        and abs(
+            ((float(b["left"]) + float(b["right"])) * 0.5)
+            - (float(b.get("stage_width") or stage_w) * 0.5)
+        )
+        <= 2.0
+        and float(b["right"]) <= 888.0 * (float(b.get("stage_width") or stage_w) / 1080.0)
+        and float(b["bottom"]) <= 1395.0
+        for b in cap_checks
+    )
 
     return {
         "console_errors": raw.get("consoleErrors", []),
@@ -990,7 +1106,11 @@ def run_chromium_runtime_probe(
         "loaded_fonts_main": loaded_main,
         "loaded_fonts_captions": loaded_cap,
         "pill_boxes": raw.get("pillBoxes", []),
-        "caption_checks": raw.get("captionChecks", []),
+        "caption_checks": cap_checks,
+        "caption_sample_count": len(cap_checks),
+        "stage_width": stage_w,
+        "caption_max_center_offset_px": round(max_center_offset, 4),
+        "caption_centering_passed": centering_passed,
         "caption_mount_status": raw.get("captionMountStatus", {"mounted": False, "hasChildren": False, "hasDevanagari": False}),
         "hf_timeline_captions": hf_tl_captions,
         "idempotency_time_sec": seek_t,

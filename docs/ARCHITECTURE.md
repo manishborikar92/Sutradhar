@@ -1,8 +1,8 @@
 # Sutradhar — System Architecture & Maintainer Reference
 
 > **Scope:** Developer, maintainer, and historical engineering reference for the **Sutradhar** autonomous YouTube Shorts production system (*Sutradhar Kinetic Storycraft v2*).  
-> **Note:** Active production story-directing rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); operator setup and the 6-command daily runbook live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).  
-> **Planned Upgrade:** See [WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md](./WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md) for the verified codebase & audio-provenance audit, BGM replacement policy, and Phase 1–5 simplification roadmap (not yet executed).
+> **Note:** Active production story-directing rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); operator setup and the 5-command daily runbook live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).  
+> **Implementation Roadmap:** See [WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md](./WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md) for the codebase audit, BGM replacement policy, and Phase 1–5 simplification roadmap.
 
 ---
 
@@ -14,8 +14,8 @@ Sutradhar is structured around deep, cohesive Python modules in `scripts/sutradh
 scripts/
 ├── sutradhar/
 │   ├── config.py                    # Pydantic-validated config.yaml & strict LanguagePolicy
-│   ├── db.py                        # SQLite Schema v4, migrations, pillar rotation, --context & --repair
-│   ├── models.py                    # EpisodePlanV2, SceneVisualSpec (StoryboardIR), ThumbnailSpec, PublishResult
+│   ├── db.py                        # SQLite Schema v5, v4->v5 migration, pillar rotation, --context & --repair
+│   ├── models.py                    # PlaylistSelection, EpisodePlanV2, SceneVisualSpec, ThumbnailSpec, PublishResult
 │   ├── audio/
 │   │   ├── elevenlabs_tts.py        # Tag-preserving pronunciations, pre-TTS quota gate, SHA-256 scene cache
 │   │   ├── whisper_aligner.py       # 16 kHz ffmpeg PCM + faster-whisper small + RMS speech-burst snapping
@@ -33,11 +33,11 @@ scripts/
 │       ├── thumbnail_verifier.py    # Pre-upload validation, processing poll, live sardefault.jpg CDN MAE/dhash parity
 │       ├── metadata_policy.py       # English titles/tags/descriptions + Hindi audio lock + scriptural citations
 │       └── youtube_client.py        # Resumable upload, paginated playlist sync, atomic DB + publishing_history commit
-├── db_manager.py                    # Thin CLI facade (--init, --context, --create-series, --record-published, --repair)
+├── db_manager.py                    # Thin CLI facade (--init, --context, --create-playlist, --record-published, --repair)
 ├── build_audio.py                   # Thin CLI facade for sutradhar.audio
 ├── preview_frames.py                # Thin CLI facade for StoryboardIR compile + strict Shorts check + 15-frame grid
 ├── render_and_qa.py                 # Thin CLI facade for <= 55 MiB render + 48 kHz mix + KinoCut + thumbnail
-├── publish_youtube.py               # Thin CLI facade (--publish, --update-playlists, --update-thumbnail, --verify-only)
+├── publish_youtube.py               # Thin CLI facade (--publish, --sync-playlists, --update-thumbnail, --verify-only)
 ├── thumbnail_utils.py               # Compatibility re-export facade for sutradhar.publishing.thumbnail_verifier
 └── audition_voices.py               # Standalone voice audition utility (build/auditions/)
 
@@ -85,13 +85,15 @@ templates/
 - `whisper_aligner.py` resamples scene WAVs to `16 kHz` mono PCM via `ffmpeg` and runs locally cached `WhisperModel("small", compute_type="int8", vad_filter=True, local_files_only=True)` paired with RMS speech-burst onset snapping.
 - `caption_builder.py` splits tokens on internal punctuation (`—`, `-`, `/`) before stripping non-word characters so compound Devanagari phrases like `"कहलाए—नीलकंठ!"` preserve titular keyword highlighting (`kw: true`) inside `5`-word sliding windows (`rect.bottom <= 1395px`).
 
-### 2.7 Database Schema v4 (`docs/schema.sql` & `sutradhar/db.py`)
-- Formalizes four tables: `series` (with `series_title_en`, `series_title_hi`, `metadata_language`, `audio_language`), `episodes` (with `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `visual_direction_version`, `legacy_asset_path`, `published_at`, `video_url`), `publishing_history` (full upload/thumbnail/CDN audit log), and `audio_ledger` (per-scene SHA-256 cache & TTS telemetry).
-- `compute_pillar_rotation` queries the latest non-failed `PUBLISHED` episode to cycle cleanly across `Ancient Epics & Lore -> Hidden History -> Cosmic & Scientific Paradoxes` even for open-ended (`total_planned_episodes IS NULL`) series.
+### 2.7 Database Schema v5 (`docs/schema.sql` & `sutradhar/db.py`)
+- Formalizes four playlist-first tables: `playlists` (pure-English `title`, `description`, `default_pillar`, `youtube_playlist_id`, per-playlist `privacy_status`, `status`), `videos` (`playlist_id NOT NULL`, `pillar`, `bgm_track`, `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `visual_direction_version`, `legacy_asset_path`, `published_at`, `video_url`, plus `'UPLOADED'` checkpoint state), `publishing_history` (`video_id` FK audit log), and `audio_ledger` (`video_id` linked on publish via `audio_manifest.json` `audio_ledger_ids`).
+- Lossless `v4 -> v5` migration automatically snapshots `episodes.v4.backup.db`, maps `series -> playlists` with pure-English descriptions, maps `episodes -> videos`, renames `episode_id -> video_id` across `publishing_history` and `audio_ledger`, and backfills missing `publishing_history.playlist_id` values.
+- `compute_pillar_rotation` queries the latest `PUBLISHED` / `PRIVATE_REVIEW` video in `videos` to cycle cleanly across `Ancient Epics & Lore -> Hidden History -> Cosmic & Scientific Paradoxes`.
 
 ### 2.8 YouTube Publishing & OAuth Hardening
-- `youtube_client.py` polls `videos.list` until `uploadStatus == "processed"` AND `processingDetails.processingStatus == "succeeded"` before calling `thumbnails.set` (uploading while `"processing"` drops YouTube's `shortsAspectRatio` / `sardefault.jpg` slot).
-- Live `sardefault.jpg` CDN parity (`HTTP 200`, `1080x1920`, `MAE <= 12.0`, `dhash <= 16`) is mandatory from Episode 3 onward; Episodes 1–2 remain untouched historical baselines.
+- `youtube_client.py` executes a 4-step crash-safe upload sequence: (1) resolve/insert local `playlists` row, (2) `videos.insert` followed immediately by `videos.status = 'UPLOADED'` checkpoint + `VIDEO_UPLOADED` history, (3) `resolve_or_create_playlist` (with `normalize_playlist_title` collision/adoption guard) + unconditional `playlistItems.insert` for 100% of Shorts, and (4) wait until `uploadStatus == "processed"` AND `processingDetails.processingStatus == "succeeded"` before `thumbnails.set`, `sardefault.jpg` CDN parity, and atomic `PUBLISHED` / `PRIVATE_REVIEW` commit + `audio_ledger.video_id` backfill.
+- Live `sardefault.jpg` CDN parity (`HTTP 200`, `1080x1920`, `MAE <= 12.0`, `dhash <= 16`) is mandatory for all `v2_storycraft` videos; `v1_legacy_svg` baselines (`Ep 1–2`) remain exempt.
+- `sync_playlists` honors stored per-playlist `privacy_status` (never downgrading live `public` playlists to `private` under `private_review`) and imports untracked English YouTube Studio playlists cleanly into SQLite.
 - `oauth_refresh.py` implements local loopback + PKCE token refresh; `verify_live_channel_state(..., readonly=True)` uses `scopes=None` so read-only verification works with any valid token scope set.
 
 ---
@@ -118,18 +120,45 @@ templates/
 ## 5. Maintainer Tooling, Test Architecture & Repo Layout
 
 ### 5.1 Maintainer CLI Flags
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --init`: Initialize or migrate `episodes.db` to Schema v4.
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --repair`: Run `PRAGMA integrity_check` and Schema v4 consistency repair.
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --record-published`: Manual DB recovery if a publish was interrupted after upload.
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only`: Strictly read-only live audit of published episodes, series playlists, `sardefault.jpg` CDN parity, and DB state.
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --update-playlists`: Sync English playlist titles/privacy on YouTube.
+- `.\.venv\Scripts\python.exe scripts/db_manager.py --init`: Initialize or migrate `episodes.db` to Schema v5.
+- `.\.venv\Scripts\python.exe scripts/db_manager.py --context`: Emit compact Schema v5 JSON (`<= 10 KiB`) with playlists, covered topics, pillar rotation & categorized rigs.
+- `.\.venv\Scripts\python.exe scripts/db_manager.py --create-playlist --title "..." --description "..."`: Optional standalone playlist creation helper (normally created automatically during `publish_youtube.py`).
+- `.\.venv\Scripts\python.exe scripts/db_manager.py --repair`: Run `v4 -> v5` migration if needed, `PRAGMA integrity_check`, and Schema v5 consistency repair.
+- `.\.venv\Scripts\python.exe scripts/db_manager.py --record-published`: Idempotent DB recovery (keyed on `youtube_video_id`) if a publish was interrupted after upload.
+- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only`: Strictly read-only live audit of `playlists`, published `videos`, `sardefault.jpg` CDN parity, and DB state.
+- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --sync-playlists`: Sync English playlist titles/descriptions/privacy (without downgrading `public` playlists) and adopt untracked YouTube playlists into SQLite.
 - `.\.venv\Scripts\python.exe scripts/publish_youtube.py --update-thumbnail --video-id <ID>`: Upload and CDN-verify custom thumbnail only.
 
 ### 5.2 Domain Test Suite (`tests/`)
 All tests run in isolated temporary directories with zero live ElevenLabs or YouTube write calls:
-- `test_db_models.py`: Schema v4 migrations, `EpisodePlanV2` / `StoryboardIR` validation, pillar rotation, `audio_ledger`.
+- `test_db_models.py`: Schema v5 migrations (`v4 -> v5` lossless migration + backup), `PlaylistSelection`, `EpisodePlanV2` / `StoryboardIR` validation, pillar rotation, `audio_ledger`.
 - `test_runtime.py`: Canonical assets, `templates/runtime/` ES modules, deterministic `hf-seek`, peak-clamped Kailash geometry.
 - `test_audio_pipeline_v2.py`: Tag-preserving pronunciations, `>= 70%` Devanagari validation, `faster-whisper small` + RMS alignment, em-dash tokenization, `sound_mixer`.
 - `test_render_qa.py`: Storyboard compilation, `<= 55 MiB` `render_optimizer`, fail-closed `quality_gate` & end-to-end Chromium/KinoCut checks.
-- `test_publishing_v2.py`: Metadata policy, `sardefault.jpg` CDN parity, playlist pagination, read-only verify, cross-document consistency.
+- `test_publishing_v2.py`: Metadata policy, `sardefault.jpg` CDN parity (`v1_legacy_svg` exemption), normalized playlist collision/adoption, `'UPLOADED'` crash recovery + `audio_ledger.video_id` linkage, privacy-preserving `--sync-playlists`, read-only verify, cross-document consistency.
 - Supporting unit/contract suites: `test_config_standardization.py`, `test_db_manager.py`, `test_build_audio.py`, `test_elevenlabs_engine.py`, `test_audio_speed_pacing.py`, `test_audition_voices.py`, `test_render_pipeline.py`, `test_publish_youtube.py`, `test_thumbnail_utils.py`, `test_sutradhar_oauth_refresh.py`, `test_production_acceptance.py`.
+---
+
+## 6. Low-Level Rendering, Multi-Shot Choreography, DSP & QA Reference
+
+*(Relocated from `docs/INSTRUCTIONS.md` so daily creator prompts stay concise.)*
+
+### 6.1 Audio-First Two-Stage Validation & Multi-Shot Compilation
+- **Stage 1 (`AudioScriptPlan`):** Validated by `scripts/build_audio.py` before TTS with `storyboard_ir` optional (`None`), decoupling `5–8` spoken `NarrationSegment`s from visual shot count.
+- **Stage 2 (`EpisodePlan` / `EpisodePlanV2`):** Requires `storyboard_ir.shots` (`VisualShot`s) covering `[0.0..total_duration_sec]` continuously, anchored via `start_cue` (`segment_index`, `word`, `occurrence`, `offset_sec`) or `start_sec`.
+- **Voice-Only Narration Separation:** `storyboard_composer.py` sets `speaking = False` for all characters during `"narrator"` segments while `scene_director.js` animates silent `acting` gestures (`autoHeadTilt`, `autoArmLift`, `autoTurn`), smooth `x -> end_x` translation, and timed `action_at_cue` (`action_local_t`) pose/expression switches.
+- **Transitions & Framing:** `transition_in: "cut"` compiles to `transition_duration_sec = 0.0` (never falling through to alpha crossfade). `seek_runtime.js` `applyCameraTransform` scales around shot `focus_x` / `focus_y` using framing multipliers (`wide: 1.0`, `medium: 1.12`, `close_up: 1.28`, `extreme_close_up: 1.45`).
+- **Deterministic Seek Contract:** Single paused GSAP timeline (`ease: "none"`, `immediateRender: false`, `lazy: false`), `hf-seek` listener, `mulberry32` PRNG, throttled grain (`<= 0.03` alpha, `6 fps`), zero `Math.random()` / `repeat: -1`.
+
+### 6.2 Captions, DSP Mastering & Deterministic Mix-Hash Caching
+- **Centered Captions:** `#captions` (`z-index: 35`, `templates/runtime/captions/captions.html.jinja2`) uses symmetric `left: 192px; right: 192px;` (`[192..888]`, width `696px`, center `540.0px`, `rect.bottom <= 1395px`, `max_window_words = 4`, `Noto Sans Devanagari` `46px` weight `800`).
+- **Flattened Mixer Schedule & Caching:** `storyboard_composer.py` resolves `bgm_cues` (`1..3` acts) and `sfx_events` (`transition_sfx`, `prop.sfx`, shot/IR `sfx_events`, segment `sfx_cue`) to exact float seconds. `sound_mixer.py` computes `compute_audio_mix_hash()` (SHA-256 over narration WAV + BGM/SFX file hashes + schedules + `audio_mastering` config) and writes a `.mix_cache.json` sidecar so `preview_frames.py` and `render_and_qa.py` never repeat FFmpeg mastering passes on unchanged audio.
+- **Broadcast Mastering Constants:** `48,000 Hz` 24-bit stereo WAV, `6.5:1` sidechain ducking (`threshold: 0.03`, `attack_ms: 20`, `release_ms: 500`), single 2-pass `loudnorm` (`-14.0 ± 0.5 LUFS`, `-2.2 dBTP` WAV headroom yielding AAC MP4 `<= -1.5 dBTP`), and quiet `0.7s` outro tail (`<= -16.0 dBFS`).
+
+### 6.3 Fail-Closed QA Gates (`config.yaml` `qa:`)
+- `quality_gate.py` reads thresholds from `cfg["qa"]` (`kinocut_dark_min_score: 88`, `kinocut_default_min_score: 55`, `max_static_fraction: 0.15`, `max_static_shot_sec: 5.0`), wires `cfg["video"]["render_quality"]` to `render_optimizer.py`, and enforces:
+  1. Horizontal caption centering (`abs(center_x - width / 2) <= 2.0px`), `right <= 888px`, `bottom <= 1395px`.
+  2. Zero narrator lip-sync (`validate_narrator_lip_sync`).
+  3. Shot pacing ceiling (`validate_shot_pacing`: no shot `> max_static_shot_sec` without internal keyframe motion).
+  4. Audio mix contract (`validate_audio_mix_contract`: `1 <= bgm_acts <= 3`, `dropped_sfx == 0`).
+  5. Shot-aligned 15-frame preview/QA grids (`select_storyboard_timestamps`) and separate `build/preview_qa_report.json` vs `build/qa_report.json`.

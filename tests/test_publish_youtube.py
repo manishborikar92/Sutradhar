@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive Unit and Contract Tests for scripts/publish_youtube.py (v2 Schema v4)."""
+"""Comprehensive Unit and Contract Tests for scripts/publish_youtube.py (v2 Schema v5)."""
 
 from __future__ import annotations
 
@@ -43,9 +43,10 @@ def _make_test_jpeg_bytes(size: tuple[int, int] = (1080, 1920), variant: str = "
 
 def _make_v2_plan(
     *,
-    content_format: str = "episodic_series",
-    series_id: int | None = 1,
-    series_title: str | None = "Secrets of the Cosmos",
+    create_new: bool = False,
+    playlist_id: int | None = 1,
+    playlist_title: str = "Secrets of the Cosmos",
+    playlist_description: str | None = "Self-contained Hindi Shorts exploring cosmic time and Vedic relativity.",
 ) -> dict:
     ir_scenes = [
         {
@@ -64,14 +65,16 @@ def _make_v2_plan(
         }
         for _ in range(5)
     ]
+    playlist_obj: dict[str, object] = {
+        "create_new": create_new,
+        "playlist_id": None if create_new else playlist_id,
+        "title": playlist_title,
+    }
+    if create_new:
+        playlist_obj["description"] = playlist_description or f"Self-contained Hindi Shorts exploring {playlist_title}."
     return {
-        "content_format": content_format,
-        "series_id": series_id if content_format != "standalone" else None,
-        "series_title": series_title if content_format != "standalone" else None,
+        "playlist": playlist_obj,
         "pillar": "Cosmic & Scientific Paradoxes",
-        "episode_number_in_series": 1 if content_format != "standalone" else None,
-        "total_planned_episodes": 3 if content_format != "standalone" else None,
-        "global_episode_number": 1,
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "cosmic_mystery.mp3",
         "bespoke_asset_path": "canvas_prop:brahmaloka_time_chakra",
@@ -113,16 +116,9 @@ def _make_v2_plan(
             {
                 "scene_index": i,
                 "narration_text": f"[slowly, solemn, deep] ब्रह्माण्ड के इस अद्भुत रहस्य में समय की गति बदल जाती है भाग {i}।",
-                "visual_mode": "character_drama",
-                "backdrop_rig": "observatory_cosmos",
-                "primary_character": "sutradhar_narrator",
+                "speaker_role": "narrator",
                 "emotion": "calm",
-                "action_gesture": "idle_breathe",
-                "mood_palette": "cosmic_indigo",
-                "particle_theme": "starfield_warp",
-                "camera_motion": "slow_push",
                 "transition_sfx": "sub_hit.wav",
-                "visual_spec": ir_scenes[i - 1],
             }
             for i in range(1, 6)
         ],
@@ -312,7 +308,7 @@ class TestPublishYouTube(unittest.TestCase):
             with patch("google.oauth2.credentials.Credentials"), \
                  patch("googleapiclient.discovery.build", return_value=mock_youtube), \
                  patch("googleapiclient.http.MediaFileUpload"), \
-                 patch("thumbnail_utils.fetch_cdn_image", return_value=(200, thumb_bytes)), \
+                 patch("sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, thumb_bytes)), \
                  patch("time.sleep"):
 
                 res = publish_youtube.run_publish_pipeline(self.tmp_dir)
@@ -404,6 +400,9 @@ class TestPublishYouTube(unittest.TestCase):
 
         mock_yt2 = MagicMock()
         mock_yt2.videos().insert().next_chunk.return_value = (None, {"id": "mock_vid_mismatch"})
+        mock_yt2.playlists().list().execute.return_value = {"items": []}
+        mock_yt2.playlists().insert().execute.return_value = {"id": "mock_pl_mm"}
+        mock_yt2.playlistItems().insert().execute.return_value = {"id": "mock_pli_mm"}
         mock_yt2.videos().list().execute.return_value = {
             "items": [
                 {
@@ -439,7 +438,7 @@ class TestPublishYouTube(unittest.TestCase):
             with patch("google.oauth2.credentials.Credentials"), \
                  patch("googleapiclient.discovery.build", return_value=mock_yt2), \
                  patch("googleapiclient.http.MediaFileUpload"), \
-                 patch("thumbnail_utils.fetch_cdn_image", return_value=(200, wrong_cdn_bytes)), \
+                 patch("sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, wrong_cdn_bytes)), \
                  patch("time.sleep"):
                 res_mm = publish_youtube.run_publish_pipeline(self.tmp_dir)
                 self.assertEqual(res_mm["upload_status"], "FAILED")
@@ -455,10 +454,14 @@ class TestPublishYouTube(unittest.TestCase):
             with db_manager.immediate_transaction(conn) as cur:
                 cur.execute(
                     """
-                    INSERT INTO series (series_title, series_title_en, pillar, tts_voice, bgm_track, total_planned_episodes, series_bible_json, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE')
+                    INSERT INTO playlists (title, description, default_pillar, privacy_status, status)
+                    VALUES (?, ?, ?, 'public', 'ACTIVE')
                     """,
-                    ("Secrets of the Cosmos", "Secrets of the Cosmos", "Cosmic & Scientific Paradoxes", "uuyFQegRan8rpIQCGu9K", "cosmic_mystery.mp3", 3, "{}"),
+                    (
+                        "Secrets of the Cosmos",
+                        "Self-contained Hindi Shorts exploring cosmic time and Vedic relativity.",
+                        "Cosmic & Scientific Paradoxes",
+                    ),
                 )
         finally:
             conn.close()
@@ -467,12 +470,13 @@ class TestPublishYouTube(unittest.TestCase):
             res_pub = publish_youtube.run_publish_pipeline(self.tmp_dir)
             self.assertEqual(res_pub["upload_status"], "PUBLISHED")
             self.assertEqual(res_pub["privacy_status"], "public")
+            self.assertIsNotNone(res_pub["playlist_id"])
 
             db_res = db_manager.cmd_record_published(self.tmp_dir, loaded_cfg)
             self.assertEqual(db_res["action"], "record_published")
-            self.assertEqual(db_res["episode_status"], "PUBLISHED")
-            self.assertEqual(db_res["series_status"], "ACTIVE")
-            self.assertEqual(db_res["completed_episodes"], 1)
+            self.assertEqual(db_res["video_status"], "PUBLISHED")
+            self.assertEqual(db_res["playlist_id"], 1)
+            self.assertEqual(db_res["youtube_playlist_id"], res_pub["playlist_id"])
 
     def test_09_description_citations_formatting(self) -> None:
         base_desc = "The eternal confrontation between Ravana and Shani Dev. #Shorts #Mythology"
@@ -493,13 +497,22 @@ class TestPublishYouTube(unittest.TestCase):
         self.assertEqual(publish_youtube.format_description_with_citations(base_desc, None), base_desc)
         self.assertEqual(publish_youtube.format_description_with_citations(base_desc, {}), base_desc)
 
-    def test_10_recurring_series_playlist_creation_and_reuse(self) -> None:
+    def test_10_recurring_playlist_creation_and_reuse(self) -> None:
         mock_youtube = MagicMock()
         mock_youtube.playlists().list().execute.return_value = {
             "items": [
-                {"id": "PL_EXISTING_SHANI", "snippet": {"title": "Shani Katha", "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}
+                {
+                    "id": "PL_EXISTING_SHANI",
+                    "snippet": {
+                        "title": "Shani Katha",
+                        "description": "Self-contained Hindi Shorts exploring Shani Dev legends and astrological folklore.",
+                        "defaultLanguage": "en",
+                    },
+                    "status": {"privacyStatus": "public"},
+                }
             ]
         }
+        mock_youtube.playlists().insert().execute.return_value = {"id": "mock_pl_rivers"}
         mock_youtube.videos().insert().next_chunk.return_value = (None, {"id": "mock_vid_shani"})
         mock_youtube.playlistItems().insert().execute.return_value = {"id": "mock_item_id"}
         mock_youtube.videos().list().execute.return_value = {
@@ -525,7 +538,12 @@ class TestPublishYouTube(unittest.TestCase):
         }
 
         thumb_bytes = (self.build_dir / "thumbnail.jpg").read_bytes()
-        plan_shani = _make_v2_plan(content_format="episodic_series", series_id=1, series_title="Shani Katha")
+        plan_shani = _make_v2_plan(
+            create_new=False,
+            playlist_id=1,
+            playlist_title="Shani Katha",
+            playlist_description="Self-contained Hindi Shorts exploring Shani Dev legends and astrological folklore.",
+        )
         (self.build_dir / "episode_plan.json").write_text(json.dumps(plan_shani, ensure_ascii=False), encoding="utf-8")
 
         with patch.dict(
@@ -540,18 +558,22 @@ class TestPublishYouTube(unittest.TestCase):
             with patch("google.oauth2.credentials.Credentials"), \
                  patch("googleapiclient.discovery.build", return_value=mock_youtube), \
                  patch("googleapiclient.http.MediaFileUpload"), \
-                 patch("thumbnail_utils.fetch_cdn_image", return_value=(200, thumb_bytes)), \
+                 patch("sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, thumb_bytes)), \
                  patch("time.sleep"):
 
                 res = publish_youtube.run_publish_pipeline(self.tmp_dir)
                 self.assertEqual(res["playlist_id"], "PL_EXISTING_SHANI")
 
-                plan_standalone = _make_v2_plan(content_format="standalone", series_id=None, series_title=None)
-                (self.build_dir / "episode_plan.json").write_text(
-                    json.dumps(plan_standalone, ensure_ascii=False), encoding="utf-8"
+                plan_new_playlist = _make_v2_plan(
+                    create_new=True,
+                    playlist_title="Sacred River Myths",
+                    playlist_description="Self-contained Hindi Shorts exploring the sacred rivers of ancient India.",
                 )
-                res_standalone = publish_youtube.run_publish_pipeline(self.tmp_dir)
-                self.assertIsNone(res_standalone["playlist_id"])
+                (self.build_dir / "episode_plan.json").write_text(
+                    json.dumps(plan_new_playlist, ensure_ascii=False), encoding="utf-8"
+                )
+                res_new = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                self.assertEqual(res_new["playlist_id"], "mock_pl_rivers")
 
 
 if __name__ == "__main__":

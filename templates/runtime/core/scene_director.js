@@ -11,6 +11,7 @@ import {
   applyFocusRack,
   clamp,
   createParallaxOffsets,
+  lerp,
   mountDeterministicRuntime,
   parseHexColor,
   resolveSceneAtTime,
@@ -97,12 +98,15 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
   const { ox, oy } = createParallaxOffsets(camPanX, 0);
 
   targetCtx.save();
+  const sceneDuration = Math.max(0.001, (sc.s1 ?? 16) - (sc.s0 ?? 0));
   applyCameraTransform(targetCtx, t, localT, {
     baseZoom: sc.camera?.base_zoom ?? 1.016,
     ampZoom: sc.camera?.amp_zoom ?? 0.008,
     driftZoom: sc.camera?.drift_zoom ?? 0.014,
     panAmpX,
-    sceneDuration: Math.max(0.001, (sc.s1 ?? 16) - (sc.s0 ?? 0)),
+    focusX: sc.camera?.focus_x,
+    focusY: sc.camera?.focus_y,
+    sceneDuration,
   });
 
   const rawMode = env.atmosphere_mode || "dawn_epic";
@@ -357,14 +361,25 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
   }
 
   const mouthDefault = computeSpeechMouthOpen(t);
+  const shotFrac = smooth(localT / sceneDuration);
   for (const ch of sc.characters || []) {
-    const cx = ch.x ?? 540;
-    const isExpressivePose = ch.pose === "gesture" || ch.pose === "bless" || ch.pose === "shield";
-    const autoHeadTilt = Math.sin(t * 1.1 + cx * 0.01) * 0.035;
-    const autoArmLift = (ch.speaking && isExpressivePose) ? (0.25 + Math.sin(t * 2.2) * 0.25) : 0.0;
-    const autoTurn = (ch.turn ?? 0) + (ch.speaking ? Math.sin(t * 1.4 + cx * 0.01) * 0.04 : 0);
+    const startX = ch.x ?? 540;
+    const cx = typeof ch.end_x === "number" ? lerp(startX, ch.end_x, shotFrac) : startX;
+    const hasActionTrigger = typeof ch.action_local_t === "number" && localT >= ch.action_local_t;
+    const activePose = (hasActionTrigger && ch.end_pose) ? ch.end_pose : ch.pose;
+    const activeExpr = (hasActionTrigger && ch.end_expr) ? ch.end_expr : ch.expr;
+    const isExpressivePose =
+      activePose === "gesture" || activePose === "bless" || activePose === "shield" || activePose === "awed";
+    const isActing = ch.acting !== false;
+    const shouldAnimate = Boolean(ch.speaking) || isActing;
+    const autoHeadTilt = shouldAnimate ? Math.sin(t * 1.1 + cx * 0.01) * 0.035 : 0.0;
+    const autoArmLift = (shouldAnimate && isExpressivePose) ? (0.25 + Math.sin(t * 2.2) * 0.25) : 0.0;
+    const autoTurn = (ch.turn ?? 0) + (shouldAnimate ? Math.sin(t * 1.4 + cx * 0.01) * 0.04 : 0);
     drawMythCharacter(targetCtx, {
       ...ch,
+      x: cx,
+      pose: activePose,
+      expr: activeExpr,
       t,
       turn: autoTurn,
       headTilt: ch.headTilt !== undefined ? ch.headTilt : autoHeadTilt,
@@ -442,12 +457,12 @@ export function createEpisodeDirector({ canvas, episodePlan, compositionId = "ma
     } else {
       const state = resolveSceneAtTime(scenes, rawT, duration);
       const sc = state.scene;
-      const transDur = Number(sc.transition_duration_sec ?? 0.36);
+      const tType = sc.transition_type || "crossfade";
+      const transDur = tType === "cut" ? 0.0 : Number(sc.transition_duration_sec ?? 0.36);
 
-      if (state.index > 0 && state.localT < transDur) {
+      if (state.index > 0 && tType !== "cut" && transDur > 0 && state.localT < transDur) {
         const prev = scenes[state.index - 1];
         const pFrac = clamp(state.localT / Math.max(0.05, transDur), 0, 1);
-        const tType = sc.transition_type || "crossfade";
         const drawPrev = (target) => drawSingleScene(target, prev, state.t, prev.s1 - prev.s0, atmoPools);
         const drawNext = (target) => drawSingleScene(target, sc, state.t, state.localT, atmoPools);
 

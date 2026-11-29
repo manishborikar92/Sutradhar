@@ -8,6 +8,7 @@ from sutradhar.visual.storyboard_composer import (
     compose_storyboard,
     load_asset_registry,
     parse_manifest_js,
+    resolve_word_cue_time,
     validate_storyboard_grounding,
     verify_plan_audio_parity,
 )
@@ -31,6 +32,7 @@ __all__ = [
     "compose_storyboard",
     "load_asset_registry",
     "parse_manifest_js",
+    "resolve_word_cue_time",
     "save_shorts_2x3_crop",
     "validate_storyboard_grounding",
     "verify_plan_audio_parity",

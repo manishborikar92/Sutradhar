@@ -1,6 +1,6 @@
 # Sutradhar — Setup, Configuration & Operations Guide
 
-> **Authoritative Operations Manual:** Complete guide to installing dependencies, configuring ElevenLabs & YouTube OAuth credentials, running the **6-command daily CLI pipeline**, and verifying system health.
+> **Authoritative Operations Manual:** Complete guide to installing dependencies, configuring ElevenLabs & YouTube OAuth credentials, running the **5-command daily CLI pipeline**, and verifying system health.
 
 ---
 
@@ -27,7 +27,7 @@ pip install -r requirements.txt
 npm install
 npx hyperframes browser ensure
 
-# 4. Initialize or migrate episodes.db to Schema v4
+# 4. Initialize or migrate episodes.db to Schema v5
 .\.venv\Scripts\python.exe scripts/db_manager.py --init
 ```
 
@@ -49,7 +49,7 @@ Sutradhar uses **ElevenLabs v4 (`eleven_v4`)** with **Viraj** (`uuyFQegRan8rpIQC
 
 > [!NOTE]
 > **Scene-Level Audio Caching:**  
-> Scene-level SHA-256 WAV caching in `build/cache/audio/` + SQLite `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene.
+> Scene-level SHA-256 WAV caching in `build/cache/audio/` + SQLite `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene. `audio_ledger` rows are linked to `videos.video_id` automatically on publish via `audio_ledger_ids` in `build/audio/audio_manifest.json`.
 
 ### 2.2 Google Cloud & YouTube Data API v3 OAuth Setup
 1. Open [Google Cloud Console](https://console.cloud.google.com/), create a project, and enable **YouTube Data API v3**.
@@ -71,48 +71,40 @@ Verify your channel under **YouTube Studio -> Settings -> Channel -> Feature Eli
 
 ---
 
-## 3. Daily 6-Command Operations Runbook
+## 3. Daily 5-Command Operations Runbook
 
-Once `build/episode_plan.json` (`EpisodePlanV2` + `StoryboardIR` + `ThumbnailSpec`) is authored and validated **before** TTS synthesis, execute the **6 static CLI steps**:
+Once `build/episode_plan.json` (`EpisodePlanV2` with `PlaylistSelection` + `StoryboardIR` + `ThumbnailSpec`) is authored and validated **before** TTS synthesis, execute the **5 linear CLI steps**:
 
 ```mermaid
-flowchart TD
-    S1["1. db_manager.py --context"] --> S2{"New Series?"}
-    S2 -- Yes --> S3["2. db_manager.py --create-series"]
-    S2 -- No --> S4["3. build_audio.py"]
-    S3 --> S4
-    S4 --> S5["4. preview_frames.py"]
-    S5 --> S6["5. render_and_qa.py"]
-    S6 --> S7["6. publish_youtube.py"]
+flowchart LR
+    S1["1. db_manager.py --context"] --> S2["2. build_audio.py"]
+    S2 --> S3["3. preview_frames.py"]
+    S3 --> S4["4. render_and_qa.py"]
+    S4 --> S5["5. publish_youtube.py"]
 ```
 
-### Step 1: Inspect Pipeline Context & Budget
+### Step 1: Inspect Pipeline Context & Playlists
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 ```
-- Returns Schema `v4` context: `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `next_pillar`, `active_series_list`, `previously_covered_topics`, and `previous_bespoke_assets`.
+- Returns compact Schema `v5` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `next_pillar`, `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics`, `previous_bespoke_assets`, and categorized `available_rigs` (`story_characters`, `optional_host`, `environments`, `props`, `bgm_tracks`, categorized `sfx`).
+- Choose an existing `playlist_id` (`create_new: false`) or specify a pure-English new playlist (`create_new: true`, `title`, `description`) inside `episode_plan.json["playlist"]`.
 
-### Step 2: Create Series *(Only When Starting a New Series Universe)*
-```powershell
-.\.venv\Scripts\python.exe scripts/db_manager.py --create-series
-```
-- Validates `build/new_series_plan.json` (English `series_title`, optional `series_title_hi`, pillar rotation check, unique planned bespoke assets) and inserts an `ACTIVE` series into `episodes.db`.
-
-### Step 3: Synthesize Hindi Audio & Build Captions
+### Step 2: Synthesize Hindi Audio & Build Captions
 ```powershell
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
-- Enforces `>= 70%` Devanagari ratio.
-- Applies `pronunciations_hi.yaml` via `apply_pronunciations_preserving_tags` (keeping `[pause]`/`[sighs]` intact), caches per-scene WAVs in `build/cache/audio/`, records `audio_ledger`, resamples to `16 kHz` PCM, runs locally cached **`faster-whisper small`** (`local_files_only=True`) + RMS speech-burst snapping, and generates em-dash-safe `captions_data.js` + `build/audio/audio_manifest.json`.
+- Validates `EpisodePlan` + `PlaylistSelection` against `episodes.db` (failing early on normalized duplicate playlist titles or missing/inactive `playlist_id`), enforces `>= 70%` Devanagari ratio.
+- Applies `pronunciations_hi.yaml` via `apply_pronunciations_preserving_tags` (keeping `[pause]`/`[sighs]` intact), caches per-scene WAVs in `build/cache/audio/`, records `audio_ledger` (`audio_ledger_ids` saved in `build/audio/audio_manifest.json`), resamples to `16 kHz` PCM, runs locally cached **`faster-whisper small`** (`local_files_only=True`) + RMS speech-burst snapping, and generates em-dash-safe `captions_data.js` + `build/audio/audio_manifest.json`.
 
-### Step 4: Preview Storyboard & Safe Zones
+### Step 3: Preview Storyboard & Safe Zones
 ```powershell
 .\.venv\Scripts\python.exe scripts/preview_frames.py
 ```
 - Compiles `StoryboardIR` into `build/composition/`, runs `hyperframes lint` + **`hyperframes check --strict --safe-zone shorts --json`** (`0` errors, `0` warnings), probes live Chromium DOM (`hf-seek`, caption `rect.bottom <= 1395px`, contextual pill bounds), and writes 15-frame `build/qa_grid.jpg` + `build/qa_grid_safezones.jpg`.
 - Visually inspect `build/qa_grid.jpg` before full video rendering.
 
-### Step 5: Render Video, Master Audio & Build Thumbnail
+### Step 4: Render Video, Master Audio & Build Thumbnail
 ```powershell
 .\.venv\Scripts\python.exe scripts/render_and_qa.py
 ```
@@ -121,25 +113,30 @@ flowchart TD
 - Renders English `1080x1920` JPEG `build/thumbnail.jpg` (`<= 2.0 MiB`) + `build/thumbnail_2x3_crop.jpg` (`y=150..1770`).
 - Runs fail-closed `quality_gate.py` (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`, `ebur128`, Whisper alignment telemetry, `build/final_qa_grid.jpg`).
 
-### Step 6: Atomic YouTube Publish, CDN Parity & SQLite Sync
+### Step 5: Crash-Safe YouTube Publish, Playlist Sync & SQLite Commit
 ```powershell
 .\.venv\Scripts\python.exe scripts/publish_youtube.py
 ```
-- Validates `EpisodePlanV2`, `qa_report.json`, English metadata (`#Shorts`, 10–15 tags, citations), and `1080x1920` JPEG + `2:3` crop.
-- Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`), assigns series playlist (fail-closed for `episodic_series`), waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish_result.json` & `build/publish_verification.json`, and **atomically commits `episodes` + `publishing_history` + `series` counters** in `episodes.db`.
+- **Step 1 — Validate & Resolve Local Playlist:** Validates `EpisodePlanV2`, `qa_report.json`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in SQLite `playlists`.
+- **Step 2 — Upload & Immediate Checkpoint:** Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`) and immediately checkpoints `videos.status = 'UPLOADED'` + `youtube_video_id` + `VIDEO_UPLOADED` history + `build/publish_result.json`.
+- **Step 3 — Playlist Create/Adopt & Attach:** Calls `resolve_or_create_playlist` (normalized collision check + Studio adoption) and assigns the Short unconditionally via `playlistItems().insert`.
+- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish_result.json` & `build/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in `episodes.db`.
 
 #### Additional `publish_youtube.py` & `db_manager.py` Maintenance Commands
 ```powershell
-# Strictly read-only live audit (published episodes, series playlists, sardefault.jpg CDN & DB parity)
+# Strictly read-only live audit (playlists, published videos, sardefault.jpg CDN & DB parity)
 .\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only
 
-# Sync English playlist titles/privacy on YouTube
-.\.venv\Scripts\python.exe scripts/publish_youtube.py --update-playlists
+# Sync English playlist titles, descriptions & privacy (never downgrades public playlists) and import Studio playlists
+.\.venv\Scripts\python.exe scripts/publish_youtube.py --sync-playlists
 
 # Upload & CDN-verify custom thumbnail only (without re-uploading video)
 .\.venv\Scripts\python.exe scripts/publish_youtube.py --update-thumbnail --video-id <ID>
 
-# Manual SQLite recovery / repair if a publish was interrupted after upload
+# Optional standalone playlist creation helper (rarely needed; publish_youtube.py handles new playlists automatically)
+.\.venv\Scripts\python.exe scripts/db_manager.py --create-playlist --title "..." --description "..."
+
+# Idempotent SQLite recovery / repair if a publish was interrupted after upload
 .\.venv\Scripts\python.exe scripts/db_manager.py --record-published
 .\.venv\Scripts\python.exe scripts/db_manager.py --repair
 ```
@@ -153,8 +150,8 @@ flowchart TD
 curl -X GET "https://api.elevenlabs.io/v1/user/subscription" -H "xi-api-key: $env:ELEVENLABS_API_KEY"
 ```
 
-### 4.2 Database Health & Schema v4
-Schema v4 is defined in [docs/schema.sql](./schema.sql) (`series`, `episodes`, `publishing_history`, `audio_ledger`). Verify or repair integrity via:
+### 4.2 Database Health & Schema v5
+Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, `publishing_history`, `audio_ledger`). When migrating from Schema `v4`, `db_manager.py` automatically snapshots `episodes.v4.backup.db` in the same directory prior to modifying tables. Verify or repair integrity via:
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --repair
 ```
@@ -169,4 +166,11 @@ Schema v4 is defined in [docs/schema.sql](./schema.sql) (`series`, `episodes`, `
 
 # HyperFrames strict Shorts safe-zone check (on a compiled composition)
 npm run hf:check
+```
+
+### Local `faster-whisper small` Cache Provisioning
+`whisper_aligner.py` runs offline (`local_files_only=True`) and checks `~/.cache/huggingface/hub/models--Systran--faster-whisper-small/snapshots/*/model.bin`. If `small` is incomplete or missing, it falls back cleanly to locally cached `base` and records the active model transparently in `build/audio/audio_manifest.json` (`whisper_model_loaded`) and `build/qa_report.json`. To provision `small` locally:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
 ```

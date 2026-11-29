@@ -14,9 +14,9 @@ from typing import Any, Optional
 from PIL import Image
 
 from sutradhar.audio.whisper_aligner import write_text_atomic
-from sutradhar.models import ThumbnailSpec
+from sutradhar.models import EPISODE_BADGE_RE, ThumbnailSpec
+from sutradhar.publishing.thumbnail_verifier import validate_local_thumbnail
 from sutradhar.qa.hyperframes_runner import run_node_puppeteer, serve_directory
-from thumbnail_utils import validate_local_thumbnail
 
 THUMBNAIL_WIDTH = 1080
 THUMBNAIL_HEIGHT = 1920
@@ -81,7 +81,7 @@ THEME_COVER_CONFIGS: dict[str, dict[str, Any]] = {
         "sky": {"top": "#05091D", "mid": "#0D152E", "bot": "#070C1B"},
         "props": [{"id": "brahmaloka_time_chakra", "x": 540, "y": 880, "r": 210}],
         "characters": [
-            {"x": 540, "y": 1445, "scale": 1.30, "role": "sutradhar_narrator", "pose": "gesture", "expr": "serene"}
+            {"x": 540, "y": 1445, "scale": 1.30, "role": "ancient_scholar", "pose": "gesture", "expr": "serene"}
         ],
     },
     "cosmic_indigo": {
@@ -101,7 +101,7 @@ THEME_COVER_CONFIGS: dict[str, dict[str, Any]] = {
         "sky": {"top": "#05091D", "mid": "#0D152E", "bot": "#070C1B"},
         "props": [{"id": "brahmaloka_time_chakra", "x": 540, "y": 880, "r": 210}],
         "characters": [
-            {"x": 540, "y": 1445, "scale": 1.30, "role": "sutradhar_narrator", "pose": "gesture", "expr": "serene"}
+            {"x": 540, "y": 1445, "scale": 1.30, "role": "ancient_scholar", "pose": "awed", "expr": "determined"}
         ],
     },
     "archival": {
@@ -222,6 +222,17 @@ def build_thumbnail(
 
     root = Path(root).resolve()
     spec = _coerce_thumbnail_spec(thumbnail_spec)
+    for label, text in (
+        ("pill", spec.pill),
+        ("headline_line1", spec.headline_line1),
+        ("headline_line2", spec.headline_line2),
+        ("sub_pill", spec.sub_pill),
+        ("footer_text", footer_text),
+    ):
+        if text and EPISODE_BADGE_RE.search(text):
+            raise ThumbnailBuildError(
+                f"Thumbnail {label} must not contain episode numbering badges like 'EP NN' (got {text!r})"
+            )
     output_jpg = Path(output_jpg).resolve()
     crop_jpg = Path(crop_output_jpg).resolve() if crop_output_jpg else output_jpg.with_name(f"{output_jpg.stem}_2x3_crop.jpg")
     resolved_cover = _resolve_cover_config(spec, cover_config)

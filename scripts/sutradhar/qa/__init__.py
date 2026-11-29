@@ -20,6 +20,9 @@ from sutradhar.qa.quality_gate import (
     QualityGateReport,
     reject_synthetic_dom_snapshots,
     run_v2_quality_gate,
+    validate_audio_mix_contract,
+    validate_narrator_lip_sync,
+    validate_shot_pacing,
     verify_per_scene_motion_and_grid,
 )
 from sutradhar.qa.render_optimizer import (
@@ -56,6 +59,9 @@ __all__ = [
     "select_storyboard_timestamps",
     "serve_directory",
     "stitch_contact_sheet",
+    "validate_audio_mix_contract",
     "validate_mp4_contract",
+    "validate_narrator_lip_sync",
+    "validate_shot_pacing",
     "verify_per_scene_motion_and_grid",
 ]
