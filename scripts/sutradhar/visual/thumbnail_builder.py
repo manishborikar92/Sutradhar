@@ -84,6 +84,16 @@ THEME_COVER_CONFIGS: dict[str, dict[str, Any]] = {
             {"x": 540, "y": 1445, "scale": 1.30, "role": "sutradhar_narrator", "pose": "gesture", "expr": "serene"}
         ],
     },
+    "cosmic_indigo": {
+        "backdrop": "cosmic_dawn",
+        "horizon_y": 1445,
+        "kailash": False,
+        "sky": {"top": "#05091D", "mid": "#0E1838", "bot": "#070C1B"},
+        "props": [{"id": "surya_siddhanta_kalpa_wheel", "x": 540, "y": 840, "r": 240}],
+        "characters": [
+            {"x": 540, "y": 1445, "scale": 1.30, "role": "ancient_scholar", "pose": "awed", "expr": "determined"}
+        ],
+    },
     "observatory_cosmos": {
         "backdrop": "cosmic_dawn",
         "horizon_y": 1445,

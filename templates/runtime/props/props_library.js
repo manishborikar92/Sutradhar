@@ -1198,6 +1198,117 @@ const drawKalachakraProp = (c, p, t) =>
     p.tint ? parseHexColor(p.tint) : KALACHAKRA_DEFAULT_TINT
   );
 
+/**
+ * Surya Siddhanta 4.32-billion-year Kalpa wheel:
+ * 14 Manvantara spokes, 4:3:2:1 Chatur-Yuga proportional arcs, and a radiant 12-rayed Surya core.
+ */
+export function drawSuryaSiddhantaKalpaWheel(ctx, cx, cy, r = 210, t = 0, speed = 1.0, opacity = 0.95) {
+  if (opacity <= 0.01) return;
+  const gold = parseHexColor("#FFD166");
+  const cyan = parseHexColor("#64DFDF");
+  const amber = parseHexColor("#FF9F1C");
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalCompositeOperation = "lighter";
+
+  // Soft solar-cosmic halo
+  const halo = ctx.createRadialGradient(0, 0, r * 0.18, 0, 0, r * 1.48);
+  halo.addColorStop(0, rgbaCss(amber, 0.24 * opacity));
+  halo.addColorStop(0.55, rgbaCss(gold, 0.09 * opacity));
+  halo.addColorStop(1, rgbaCss(cyan, 0));
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.48, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Concentric astronomical rings
+  for (const [rf, lw, col, al] of [
+    [1.0, 2.4, gold, 0.56],
+    [0.86, 1.5, cyan, 0.36],
+    [0.68, 2.2, gold, 0.48],
+    [0.44, 1.8, amber, 0.52],
+  ]) {
+    ctx.strokeStyle = rgbaCss(col, al * opacity);
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * rf, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Outer 14 Manvantara spokes & nodes
+  ctx.save();
+  ctx.rotate(t * 0.11 * speed);
+  for (let i = 0; i < 14; i++) {
+    const ang = (i * Math.PI * 2) / 14;
+    ctx.strokeStyle = rgbaCss(gold, 0.32 * opacity);
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(ang) * r * 0.68, Math.sin(ang) * r * 0.68);
+    ctx.lineTo(Math.cos(ang) * r * 0.98, Math.sin(ang) * r * 0.98);
+    ctx.stroke();
+
+    ctx.fillStyle = rgbaCss(i % 2 === 0 ? gold : cyan, 0.85 * opacity);
+    ctx.beginPath();
+    ctx.arc(Math.cos(ang) * r, Math.sin(ang) * r, i % 7 === 0 ? 5.8 : 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 4:3:2:1 Chatur-Yuga proportional arcs (Satya, Treta, Dwapara, Kali)
+  ctx.save();
+  ctx.rotate(-t * 0.19 * speed);
+  const yugaWeights = [4, 3, 2, 1];
+  const yugaColors = [gold, cyan, amber, parseHexColor("#FF6B6B")];
+  let startA = 0;
+  for (let i = 0; i < 4; i++) {
+    const span = (yugaWeights[i] / 10) * Math.PI * 2 - 0.08;
+    ctx.strokeStyle = rgbaCss(yugaColors[i], 0.72 * opacity);
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.56, startA, startA + span);
+    ctx.stroke();
+    startA += (yugaWeights[i] / 10) * Math.PI * 2;
+  }
+  ctx.restore();
+
+  // Radiant 12-rayed Surya core
+  ctx.save();
+  ctx.rotate(t * 0.28 * speed);
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    ctx.fillStyle = rgbaCss(amber, 0.42 * opacity);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.045, -r * 0.16);
+    ctx.lineTo(0, -r * 0.36);
+    ctx.lineTo(r * 0.045, -r * 0.16);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Sweeping Kalpa indicator hand
+  ctx.save();
+  ctx.rotate(t * 0.72 * speed);
+  ctx.strokeStyle = rgbaCss(parseHexColor("#FFF6DB"), 0.88 * opacity);
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, -r * 0.84);
+  ctx.stroke();
+  ctx.restore();
+
+  // Solar core orb
+  ctx.fillStyle = rgbaCss(parseHexColor("#FFF3C4"), 0.92 * opacity);
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 const drawIronPillarProp = (c, p) => drawIronPillar(c, p.x ?? 540, p.y ?? 1142, p.height ?? 560);
 
 /**
@@ -1592,6 +1703,16 @@ export const PROP_DRAWERS = {
   wedding_mandap: (c, p, t) => drawWeddingMandap(c, p.floorY ?? 1230, p.t ?? t),
   kalachakra: drawKalachakraProp,
   brahmaloka_time_chakra: drawKalachakraProp,
+  surya_siddhanta_kalpa_wheel: (c, p, t) =>
+    drawSuryaSiddhantaKalpaWheel(
+      c,
+      p.x ?? 540,
+      p.y ?? 580,
+      p.r ?? 210,
+      p.t ?? t,
+      p.speed ?? 1.0,
+      p.opacity ?? 0.95
+    ),
   shani_drishti_mandala: (c, p, t) =>
     drawShaniDrishtiMandala(
       c,
