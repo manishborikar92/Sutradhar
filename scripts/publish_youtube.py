@@ -38,9 +38,11 @@ from sutradhar.publishing.youtube_client import (  # noqa: E402
 )
 
 
-def run_publish_pipeline(root: Path, *, commit_db: Optional[bool] = None) -> dict[str, Any]:
+def run_publish_pipeline(
+    root: Path, *, commit_db: Optional[bool] = None, publish_at: Optional[str] = None
+) -> dict[str, Any]:
     """Compatibility entry point delegating to ``sutradhar.publishing.youtube_client.publish_episode``."""
-    return publish_episode(root, commit_db=commit_db)
+    return publish_episode(root, commit_db=commit_db, publish_at=publish_at)
 
 
 class _StrictParser(argparse.ArgumentParser):
@@ -62,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--video-id", default=None, help="Target video ID (for --update-thumbnail)")
     parser.add_argument("--thumbnail-path", default=None, help="Custom thumbnail path (for --update-thumbnail)")
     parser.add_argument("--playlist-id", type=int, default=None, help="Target playlist_id (for --sync-playlists)")
+    parser.add_argument("--publish-at", default=None, help="Schedule the upload at an explicit ISO 8601 timestamp with timezone")
     return parser
 
 
@@ -70,6 +73,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
     try:
         args = parser.parse_args(raw_args)
+        if args.publish_at is not None and (args.verify_only or args.sync_playlists or args.update_thumbnail):
+            raise ValueError("--publish-at is only supported with --publish.")
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
@@ -92,7 +97,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
 
-        res = run_publish_pipeline(root)
+        res = run_publish_pipeline(root, publish_at=args.publish_at)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("upload_status") in ("PUBLISHED", "PRIVATE_REVIEW") else 1
     except (PublishPipelineError, MetadataPolicyError, PlaylistResolutionError, StateError) as exc:

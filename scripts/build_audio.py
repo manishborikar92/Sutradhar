@@ -13,6 +13,7 @@ import json
 import os
 import shutil
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable, Optional
@@ -167,6 +168,29 @@ def _compute_scene_pause(
 
 def _posix_rel(path: Path, root: Path) -> str:
     return PurePosixPath(path.relative_to(root).as_posix()).as_posix()
+
+
+def _adjust_narration_tempo(samples: np.ndarray, sample_rate: int, tempo: float) -> np.ndarray:
+    if tempo == 1.0:
+        return samples
+    samples = np.asarray(samples, dtype="<f4")
+    if samples.ndim > 1:
+        samples = np.mean(samples, axis=1, dtype=np.float32)
+    require_executable("ffmpeg")
+    proc = subprocess.run(
+        [
+            "ffmpeg", "-hide_banner", "-loglevel", "error",
+            "-f", "f32le", "-ar", str(sample_rate), "-ac", "1", "-i", "pipe:0",
+            "-af", f"atempo={tempo}", "-f", "f32le", "pipe:1",
+        ],
+        input=samples.tobytes(),
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode or not proc.stdout:
+        error = proc.stderr.decode("utf-8", errors="replace").strip()
+        raise AudioBuildError(f"Could not adjust narration tempo: {error}")
+    return np.frombuffer(proc.stdout, dtype="<f4").copy()
 
 
 def _resolve_duration_bounds(cfg: dict[str, Any]) -> tuple[float, float, float, float]:
@@ -374,7 +398,8 @@ def build_episode_audio(
 
         pad_sec = _compute_scene_pause(scene, idx, total_scenes, ep_plan.scenes, is_climax, is_dialogue)
         scene_wav = audio_dir / f"scene_{scene.scene_index}.wav"
-        processed = trim_and_pad_audio(samples, expected_sr, pad_tail_sec=pad_sec)
+        paced = _adjust_narration_tempo(samples, expected_sr, ep_plan.narration_tempo)
+        processed = trim_and_pad_audio(paced, expected_sr, pad_tail_sec=pad_sec)
         write_wav_atomic(scene_wav, processed, expected_sr)
         scene_dur = probe_duration_sec(scene_wav)
 
@@ -522,6 +547,7 @@ def build_episode_audio(
         },
         "audio": {
             "sample_rate": expected_sr,
+            "narration_tempo": ep_plan.narration_tempo,
             "narration_full_path": _posix_rel(full_wav, root),
             "total_duration_sec": full_duration,
             "total_frames": int(round(full_duration * fps)),

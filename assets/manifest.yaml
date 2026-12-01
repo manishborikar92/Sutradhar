@@ -571,6 +571,26 @@ characters:
     archetype: Cosmic Preserver
     rig_role: deva
     file: assets/characters/vishnu.json
+  lakshmana:
+    name: Lakshmana
+    category: royal
+    rig_role: king
+    file: assets/characters/lakshmana.json
+  nidra_devi:
+    name: Nidra Devi
+    category: deity
+    rig_role: devi
+    file: assets/characters/nidra_devi.json
+  urmila:
+    name: Urmila
+    category: royal
+    rig_role: princess
+    file: assets/characters/urmila.json
+  meghanada:
+    name: Meghanada (Indrajit)
+    category: antagonist
+    rig_role: asura
+    file: assets/characters/meghanada.json
 environments:
   ashram_twilight:
     name: Himalayan Forest Ashram at Dusk
@@ -612,6 +632,21 @@ environments:
     atmosphere_mode: cosmic_explainer
     horizon_y: 1142
     file: assets/environments/observatory_cosmos.json
+  vanavasa_moonlit:
+    name: Moonlit Forest Hermitage
+    atmosphere_mode: dawn_epic
+    horizon_y: 1142
+    file: assets/environments/vanavasa_moonlit.json
+  ayodhya_urmila_chamber:
+    name: Urmila’s Chamber in Ayodhya
+    atmosphere_mode: palace_court
+    horizon_y: 1142
+    file: assets/environments/ayodhya_urmila_chamber.json
+  lanka_battlefield:
+    name: Battlefield Outside Lanka
+    atmosphere_mode: dawn_epic
+    horizon_y: 1142
+    file: assets/environments/lanka_battlefield.json
 props:
   amrita_kalash:
     name: Golden Amrita Kalash on Plinth
@@ -755,6 +790,10 @@ runtime:
   - templates/runtime/core/scene_director.js
   - templates/runtime/backdrops/atmosphere_v1.js
   - templates/runtime/backdrops/architectural_stage.js
+  - templates/runtime/backdrops/ramayana.js
+  - templates/runtime/backdrops/metric_sets.js
+  - templates/runtime/backdrops/ramayana_stage.js
+  - templates/runtime/rigs/ramayana_cast.js
   - templates/runtime/rigs/character_engine.js
   - templates/runtime/props/props_library.js
   - templates/runtime/fx/transitions.js

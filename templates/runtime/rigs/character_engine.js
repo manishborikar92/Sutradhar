@@ -354,6 +354,8 @@ export function drawMythFace(ctx, opts) {
     role = "shiva",
     turn = 0.0,
     tilt = 0.0,
+    pivotY = 0,
+    gaze = null,
     expr = "serene",
     blink = false,
     mouthOpen = 0.0,
@@ -367,7 +369,9 @@ export function drawMythFace(ctx, opts) {
   const clampedTurn = clamp(turn, -0.35, 0.35);
 
   ctx.save();
+  ctx.translate(0, pivotY);
   ctx.rotate(tilt);
+  ctx.translate(0, -pivotY);
 
   if (threeHeads) {
     for (const side of [-1, 1]) {
@@ -672,12 +676,13 @@ export function drawMythFace(ctx, opts) {
 
       ctx.save();
       ctx.clip();
-      const irisOff = clamp(clampedTurn * 6, -3.5, 3.5);
+      const irisOff = clamp(clampedTurn * 6 + (gaze?.[0] ?? 0) * 4, -5, 5);
+      const irisY = eyeY + clamp((gaze?.[1] ?? 0) * 3.5, -3.5, 3.5);
       const irisR = isFeminine ? 5.2 : 5.4;
       const irisCol = pal.iris || (effectiveRole === "shiva" ? "#26334D" : effectiveRole === "asura" ? "#6E1D1A" : "#3E2216");
       ctx.fillStyle = irisCol;
       ctx.beginPath();
-      ctx.arc(ex + irisOff, eyeY, irisR, 0, Math.PI * 2);
+      ctx.arc(ex + irisOff, irisY, irisR, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#100B0E";
       ctx.beginPath();
@@ -1052,6 +1057,106 @@ function drawStringedInstrument(ctx, kind, t, armCfg) {
   drawAnatomicalArm(ctx, 68, -134, 96, -64, 26, -24 + st, { ...armCfg, palmPose: "relax" });
 }
 
+function drawStoryBow(ctx, aiming) {
+  ctx.strokeStyle = "#1A111B";
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.moveTo(-44, -173);
+  ctx.bezierCurveTo(52, -128, 54, 126, -44, 174);
+  ctx.stroke();
+  ctx.strokeStyle = "#DCA45D";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.strokeStyle = "#FFF2BC";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-44, -173);
+  ctx.lineTo(aiming ? -130 : -43, 0);
+  ctx.lineTo(-44, 174);
+  ctx.stroke();
+  if (aiming) {
+    ctx.strokeStyle = "#F5CE8C";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-132, 0);
+    ctx.lineTo(108, 0);
+    ctx.stroke();
+    ctx.fillStyle = "#FFF4CB";
+    ctx.beginPath();
+    ctx.moveTo(124, 0);
+    ctx.lineTo(104, -8);
+    ctx.lineTo(108, 0);
+    ctx.lineTo(104, 8);
+    ctx.fill();
+  }
+}
+
+function drawSleepingCharacter(ctx, x, y, scale, t, pal) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "rgba(11, 6, 24, 0.44)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 244, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#613D36";
+  ctx.fillRect(-212, -77, 17, 77);
+  ctx.fillRect(195, -77, 17, 77);
+  ctx.fillStyle = "#BC844F";
+  ctx.beginPath();
+  ctx.roundRect(-231, -100, 462, 49, 9);
+  ctx.fill();
+  ctx.fillStyle = "#533744";
+  ctx.beginPath();
+  ctx.roundRect(-225, -115, 450, 34, 14);
+  ctx.fill();
+  ctx.fillStyle = "#AD726C";
+  ctx.beginPath();
+  ctx.ellipse(-136, -118, 70, 29, -0.10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#E0A475";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  const rise = Math.sin(t * 1.65) * 2.7;
+  const quilt = ctx.createLinearGradient(0, -176, 0, -87);
+  quilt.addColorStop(0, pal.dhotiA);
+  quilt.addColorStop(1, pal.dhotiB);
+  ctx.fillStyle = quilt;
+  ctx.beginPath();
+  ctx.moveTo(-86, -102);
+  ctx.bezierCurveTo(-106, -139, -65, -185 - rise, -27, -160 - rise);
+  ctx.bezierCurveTo(26, -143 - rise, 53, -118, 92, -130);
+  ctx.bezierCurveTo(157, -148, 193, -123, 213, -104);
+  ctx.lineTo(213, -89);
+  ctx.quadraticCurveTo(48, -81, -86, -102);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = pal.trim;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.save();
+  ctx.clip();
+  ctx.strokeStyle = "rgba(255, 208, 164, 0.45)";
+  for (let i = -64; i < 215; i += 28) {
+    ctx.beginPath();
+    ctx.moveTo(i, -169);
+    ctx.quadraticCurveTo(i + 28, -128, i + 8, -91);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(-129, -143);
+  ctx.rotate(-0.96);
+  ctx.scale(0.65, 0.65);
+  ctx.translate(0, 218);
+  drawMythFace(ctx, { role: pal.role, turn: -0.34, expr: "serene", blink: true, mouthOpen: 0, pal });
+  ctx.restore();
+  ctx.restore();
+}
+
 export function drawMythCharacter(ctx, opts) {
   const {
     x,
@@ -1075,28 +1180,40 @@ export function drawMythCharacter(ctx, opts) {
     instrument = null,
   } = opts;
 
-  const pal = resolveCharacterPreset(id || role, opts.paletteOverrides || {});
+  const pal = resolveCharacterPreset(opts.preset || id || role, opts.paletteOverrides || {});
   const effectiveRole = pal.role || role;
   const charScale = scale ?? pal.defaultScale ?? 0.9;
   const resolvedTigerSeat = opts.tigerSeat !== undefined ? Boolean(opts.tigerSeat) : Boolean(pal.tigerSeatDefault);
   const ink = "#261214";
   const breath = Math.sin(t * 2.1 + x * 0.01) * 2.8;
-  const blink = ((t * 0.48 + x * 0.002) % 3.7) > 3.55;
+  const blink = opts.eyesClosed ?? (((t * 0.48 + x * 0.002) % 3.7) > 3.55);
   const hipY = seated ? -128 : -342;
   const isFeminine = effectiveRole === "devi" || effectiveRole === "princess";
+
+  if (pose === "sleeping") {
+    drawSleepingCharacter(ctx, x, y, charScale, t, pal);
+    return;
+  }
+
+  if (pal.ethereal) {
+    drawGlow(ctx, x, y - 240 * charScale, 24, 258 * charScale, "rgba(139, 151, 255, 0.64)");
+  }
 
   ctx.save();
   ctx.translate(x, y);
 
-  // Dual-layer contact shadow grounding character firmly onto floor/terrain/dais at (0, 0)
-  ctx.fillStyle = "rgba(6, 5, 16, 0.28)";
-  ctx.beginPath();
-  ctx.ellipse(0, 2, (seated ? 138 : 108) * charScale, (seated ? 25 : 21) * charScale, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(6, 5, 16, 0.50)";
-  ctx.beginPath();
-  ctx.ellipse(0, 1, (seated ? 98 : 66) * charScale, (seated ? 14 : 13) * charScale, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (opts.drawFootShadow !== false) {
+    // Dual-layer contact shadow grounding character firmly onto floor/terrain/dais at (0, 0)
+    ctx.fillStyle = "rgba(6, 5, 16, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, 2, (seated ? 138 : 108) * charScale, (seated ? 25 : 21) * charScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(6, 5, 16, 0.50)";
+    ctx.beginPath();
+    ctx.ellipse(0, 1, (seated ? 98 : 66) * charScale, (seated ? 14 : 13) * charScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+  }
 
   ctx.scale(dir * charScale, charScale);
 
@@ -1468,9 +1585,34 @@ export function drawMythCharacter(ctx, opts) {
   }
 
   let palmGlowPos = null;
-  if (instrument === "sitar" || instrument === "veena" || pose === "veena_play" || pose === "strum") {
+  if (opts.armBlocking) {
+    if (opts.heldBow) {
+      const wrist = opts.armBlocking[1][2];
+      ctx.save();
+      ctx.translate(...wrist);
+      ctx.rotate(opts.heldBow.angle ?? 0);
+      drawStoryBow(ctx, opts.heldBow.drawn);
+      ctx.restore();
+    }
+    for (const [side, elbow, wrist, palmPose, handAng] of opts.armBlocking) {
+      drawAnatomicalArm(ctx, side * 68, -134, ...elbow, ...wrist, { ...armCfg, palmPose, handAng });
+    }
+  } else if (instrument === "sitar" || instrument === "veena" || pose === "veena_play" || pose === "strum") {
     const instKind = instrument === "sitar" ? "sitar" : "veena";
     drawStringedInstrument(ctx, instKind, t, armCfg);
+  } else if (pal.archer && (pose === "archer_guard" || pose === "archer_aim")) {
+    const aiming = pose === "archer_aim";
+    const bowX = aiming ? 157 : 94;
+    const bowY = aiming ? -118 : -45;
+    ctx.save();
+    ctx.translate(bowX, bowY);
+    ctx.rotate(aiming ? 0.10 : -0.23);
+    drawStoryBow(ctx, aiming);
+    ctx.restore();
+    drawAnatomicalArm(ctx, 68, -134, 111, aiming ? -119 : -78, bowX, bowY,
+      { ...armCfg, palmPose: "grip", handAng: -0.34 });
+    drawAnatomicalArm(ctx, -68, -134, -99, aiming ? -98 : -63, aiming ? 15 : -78, aiming ? -115 : -13,
+      { ...armCfg, palmPose: aiming ? "grip" : "relax", handAng: 0.34 });
   } else if (pose === "namaskar") {
     drawAnatomicalArm(ctx, -68, -134, -84, -74, -14, -92, { ...armCfg, palmPose: "namaskar", handAng: 0.15 });
     drawAnatomicalArm(ctx, 68, -134, 84, -74, 14, -92, { ...armCfg, palmPose: "namaskar", handAng: -0.15 });
@@ -1547,7 +1689,7 @@ export function drawMythCharacter(ctx, opts) {
     ctx.fill();
   }
 
-  drawMythFace(ctx, { role: effectiveRole, turn, tilt: headTilt, expr, blink, mouthOpen, pal });
+  drawMythFace(ctx, { role: effectiveRole, turn, tilt: headTilt, pivotY: opts.headPivotY, gaze: opts.gaze, expr, blink, mouthOpen, pal });
 
   ctx.restore();
   ctx.restore();

@@ -146,13 +146,16 @@ export function applyCameraTransform(ctx, t, localT, opts = {}) {
   const ampZoom = opts.ampZoom ?? 0.008;
   const driftZoom = opts.driftZoom ?? 0.014;
   const panAmpX = opts.panAmpX ?? 9;
+  const trackX = opts.trackX ?? 0;
   const panY = opts.panY ?? 0;
   const focusX = Number.isFinite(opts.focusX) ? opts.focusX : width * 0.5;
   const focusY = Number.isFinite(opts.focusY) ? opts.focusY : height * 0.5;
   const sceneDuration = Math.max(0.001, opts.sceneDuration ?? 16);
 
-  const camZoom = baseZoom + Math.sin(t * 0.48) * ampZoom + smooth(localT / sceneDuration) * driftZoom;
-  const camPanX = Math.sin(t * 0.55) * panAmpX;
+  const progress = clamp(localT / sceneDuration, 0, 1);
+  const zoomProgress = trackX === 0 ? smooth(progress) : progress;
+  const camZoom = baseZoom + Math.sin(t * 0.48) * ampZoom + zoomProgress * driftZoom;
+  const camPanX = Math.sin(t * 0.55) * panAmpX + (progress - 0.5) * trackX;
   const camPanY = panY + Math.cos(t * 0.72) * 6.0;
   const focusWeight = clamp((camZoom - 1.0) * 1.4, 0, 0.85);
   const shiftX = (width * 0.5 - focusX) * focusWeight;

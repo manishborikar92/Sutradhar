@@ -1,0 +1,38 @@
+{
+  "id": "urmila",
+  "runtime_style": "declarative",
+  "name": "Urmila",
+  "category": "royal",
+  "rig_role": "princess",
+  "palette": {
+    "skin": "#D9A27C",
+    "skinDark": "#9D604D",
+    "dhotiA": "#BF6474",
+    "dhotiB": "#733E58",
+    "sash": "#A95755",
+    "trim": "#E5B879",
+    "hair": "#321F28",
+    "lip": "#A84358",
+    "iris": "#352421"
+  },
+  "proportions": {
+    "defaultScale": 1.34
+  },
+  "features": {
+    "headgear": "gajara_bun_tiara",
+    "tilak": "kumkum_bindi",
+    "adornment": "gold_kanthihara",
+    "garment": "pleated_lehenga"
+  },
+  "supported_poses": [
+    "neutral",
+    "namaskar",
+    "clasp",
+    "sleeping"
+  ],
+  "supported_expressions": [
+    "serene",
+    "smile",
+    "compassionate"
+  ]
+}

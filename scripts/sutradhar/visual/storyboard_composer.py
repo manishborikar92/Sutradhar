@@ -70,6 +70,9 @@ EXPR_ALIASES: dict[str, str] = {
 }
 
 ENGINE_POSES: set[str] = {
+    "archer_guard",
+    "archer_aim",
+    "sleeping",
     "neutral",
     "namaskar",
     "gesture",
@@ -123,6 +126,10 @@ AERIAL_CENTERED_PROPS: set[str] = {
 CAMERA_MOVE_PARAMS: dict[str, dict[str, float]] = {
     "static": {"base_zoom": 1.032, "amp_zoom": 0.008, "drift_zoom": 0.018, "pan_amp_x": 14.0},
     "push_in": {"base_zoom": 1.055, "amp_zoom": 0.020, "drift_zoom": 0.205, "pan_amp_x": 44.0},
+    "portrait_push": {"base_zoom": 1.380, "amp_zoom": 0.012, "drift_zoom": 0.108, "pan_amp_x": 18.0},
+    "glide_in": {"base_zoom": 1.035, "amp_zoom": 0.004, "drift_zoom": 0.190, "pan_amp_x": 3.0, "track_x": 106.0},
+    "glide_out": {"base_zoom": 1.190, "amp_zoom": 0.004, "drift_zoom": -0.140, "pan_amp_x": 3.0, "track_x": -128.0},
+    "track_across": {"base_zoom": 1.075, "amp_zoom": 0.004, "drift_zoom": 0.085, "pan_amp_x": 3.0, "track_x": -174.0},
     "slow_push_in": {"base_zoom": 1.055, "amp_zoom": 0.014, "drift_zoom": 0.048, "pan_amp_x": 27.0},
     "slow_pull_out": {"base_zoom": 1.080, "amp_zoom": 0.014, "drift_zoom": -0.042, "pan_amp_x": 27.0},
     "pan_left": {"base_zoom": 1.058, "amp_zoom": 0.014, "drift_zoom": 0.040, "pan_amp_x": 28.0},
@@ -588,6 +595,11 @@ def verify_plan_audio_parity(
         )
     if not ir.resolved_shots:
         raise CompositionError("StoryboardIR must define at least one VisualShot in 'shots' (or 'scenes').")
+    audio_tempo = (audio_manifest.get("audio") or {}).get("narration_tempo", 1.0)
+    if audio_tempo != plan.narration_tempo:
+        raise CompositionError(
+            f"Narration tempo mismatch: plan={plan.narration_tempo}, audio_manifest={audio_tempo}."
+        )
 
     plan_scenes = plan.scenes
     audio_scenes = audio_manifest["scenes"]
@@ -733,7 +745,7 @@ def _build_env_dict(env_preset: dict[str, Any], sc_vis: Any, horizon_y: int) -> 
         "atmosphere_mode": sc_vis.atmosphere_mode,
         "horizon_y": horizon_y,
     }
-    for opt in ("palette", "sky", "sun", "terrain", "grid", "stars_alpha", "motes_color", "has_diyas", "include_curtains", "ground_top", "ground_bot"):
+    for opt in ("palette", "sky", "sun", "terrain", "grid", "stars_alpha", "motes_color", "has_diyas", "include_curtains", "ground_top", "ground_bot", "ramayana_world"):
         if opt in env_preset:
             val = env_preset[opt]
             env[opt] = dict(val) if isinstance(val, dict) else val
@@ -767,6 +779,20 @@ def _build_env_dict(env_preset: dict[str, Any], sc_vis: Any, horizon_y: int) -> 
         env.setdefault("snow_boulders", False)
         env.setdefault("ridge_set", "cosmos")
     return env
+
+
+def _bind_metric_cast(stage: dict[str, Any], presets: dict[str, Any]) -> dict[str, Any]:
+    cast = []
+    for actor in stage.get("cast", []):
+        actor_id = actor.get("id")
+        preset_id = "nidra_devi" if actor_id == "nidra" else actor_id
+        if preset_id not in presets:
+            raise CompositionError(f"Unknown metric cast member {actor_id!r}.")
+        cast.append({**actor, "rig": presets[preset_id]})
+    stage = {**stage, "cast": cast}
+    if stage.get("asleep"):
+        stage["sleeping_rig"] = presets["urmila"]
+    return stage
 
 
 def _normalize_pose_and_expr(
@@ -931,6 +957,8 @@ def _compile_scene_visuals(
             "acting": bool(getattr(ch, "acting", True)),
             "surface_type": ch.surface_type,
         }
+        if c_preset.get("runtime_style") == "declarative":
+            ch_dict["preset"] = c_preset
 
         end_x = getattr(ch, "end_x", None)
         if end_x is not None:
@@ -1184,13 +1212,17 @@ def _compile_scene_visuals(
     t_type = TRANSITION_MAP.get(sc_vis.transition_in, "crossfade")
     t_dur = 0.0 if (scene_idx == 0 or t_type == "cut") else 0.36
 
+    environment = _build_env_dict(env_preset, sc_vis, horizon_y)
+    if stage := environment.get("metric_stage"):
+        environment["metric_stage"] = _bind_metric_cast(stage, char_presets)
+
     scene_dict: dict[str, Any] = {
         "scene_index": scene_idx,
         "shot_id": getattr(sc_vis, "shot_id", None) or f"shot_{scene_idx + 1}",
         "s0": round(s0, 4),
         "s1": round(s1, 4),
         "speaker_role": str(getattr(sc_plan, "speaker_role", "narrator") or "narrator"),
-        "environment": _build_env_dict(env_preset, sc_vis, horizon_y),
+        "environment": environment,
         "camera": cam_params,
         "transition_type": t_type,
         "transition_duration_sec": t_dur,

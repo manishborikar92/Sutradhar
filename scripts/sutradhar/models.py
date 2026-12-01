@@ -830,6 +830,7 @@ class AudioScriptPlan(BaseModel):
     story_arc: Optional[StoryArc] = None
     story_research: Optional[StoryResearch] = None
     target_duration_sec: Optional[float] = Field(default=None, ge=30.0, le=180.0)
+    narration_tempo: float = Field(default=1.0, ge=0.8, le=1.25)
     narrative_structure: Optional[str] = None
 
     pillar: str = Field(..., min_length=2, max_length=100)

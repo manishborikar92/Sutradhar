@@ -109,6 +109,18 @@ def compute_scheduled_publish_time(pub_cfg: dict[str, Any]) -> str:
     return target_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _normalize_explicit_publish_time(value: str) -> str:
+    try:
+        target = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise PublishPipelineError("--publish-at requires an ISO 8601 timestamp with a timezone.") from exc
+    if target.tzinfo is None or target.utcoffset() is None:
+        raise PublishPipelineError("--publish-at requires an explicit timezone.")
+    if target <= datetime.now(timezone.utc):
+        raise PublishPipelineError("--publish-at must be in the future.")
+    return target.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def _load_optional_json(path: Path) -> Optional[dict[str, Any]]:
     if not path.is_file():
         return None
@@ -197,11 +209,15 @@ def publish_episode(
     *,
     youtube_client: Any = None,
     commit_db: Optional[bool] = None,
+    publish_at: Optional[str] = None,
 ) -> dict[str, Any]:
     """Execute 4-step crash-safe YouTube upload, playlist attach, CDN verify & atomic DB commit."""
     root = Path(root).resolve()
     cfg = load_config(root)
     pub_cfg = cfg.get("publishing", {})
+    if publish_at is not None:
+        pub_cfg = {**pub_cfg, "upload_mode": "scheduled"}
+        cfg = {**cfg, "publishing": pub_cfg}
     playlists_cfg = cfg.get("playlists", {})
 
     upload_mode = pub_cfg.get("upload_mode", "public")
@@ -223,7 +239,11 @@ def publish_episode(
     elif upload_mode == "scheduled":
         target_privacy = "private"
         target_publish_status = "PUBLISHED"
-        scheduled_publish_at = compute_scheduled_publish_time(pub_cfg)
+        scheduled_publish_at = (
+            _normalize_explicit_publish_time(publish_at)
+            if publish_at is not None
+            else compute_scheduled_publish_time(pub_cfg)
+        )
     else:
         target_privacy = "private"
         target_publish_status = "PRIVATE_REVIEW"
@@ -249,6 +269,8 @@ def publish_episode(
     offline_force = os.environ.get("SUTRADHAR_OFFLINE_STUB") == "1"
     has_valid_creds = bool(client_id and client_secret and refresh_token) or (youtube_client is not None)
     is_offline_dry_run = offline_force or not has_valid_creds
+    if publish_at is not None and is_offline_dry_run:
+        raise PublishPipelineError("An explicit YouTube schedule requires a live API connection.")
 
     should_commit_db = (
         commit_db

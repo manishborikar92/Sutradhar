@@ -41,6 +41,8 @@ import {
   drawRoyalMusicStage,
   drawSteppedDais,
 } from "../backdrops/architectural_stage.js";
+import { drawMetricRamayana } from "../backdrops/ramayana_stage.js";
+import { drawRamayanaBackdrop } from "../backdrops/ramayana.js";
 import { drawMythCharacter } from "../rigs/character_engine.js";
 import { drawOceanWaves, drawPropList } from "../props/props_library.js";
 import {
@@ -92,6 +94,10 @@ function blendSkySpec(skySpec, targetPrefix, blendAmt, fallback) {
 
 function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
   const env = sc.environment || {};
+  if (env.metric_stage) {
+    drawMetricRamayana(targetCtx, env.metric_stage, t, localT, sc.s1 - sc.s0);
+    return;
+  }
   const horizonY = Number(env.horizon_y ?? DEFAULT_HORIZON_Y);
   const panAmpX = Number(sc.camera?.pan_amp_x ?? 9);
   const camPanX = Math.sin(t * 0.55) * panAmpX;
@@ -104,6 +110,7 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
     ampZoom: sc.camera?.amp_zoom ?? 0.008,
     driftZoom: sc.camera?.drift_zoom ?? 0.014,
     panAmpX,
+    trackX: sc.camera?.track_x,
     focusX: sc.camera?.focus_x,
     focusY: sc.camera?.focus_y,
     sceneDuration,
@@ -117,7 +124,8 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
     rawMode === "durbar";
   const isCosmic = rawMode === "cosmic_explainer" || rawMode === "cosmic_manthan";
 
-  if (isPalaceOrArchival) {
+  const hasDedicatedBackdrop = drawRamayanaBackdrop(targetCtx, env, horizonY, t, camPanX, localT);
+  if (!hasDedicatedBackdrop && isPalaceOrArchival) {
     drawPalaceInterior(targetCtx, {
       ...(env.palette || {}),
       panOffsetX: camPanX,
@@ -127,7 +135,7 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
       archivalMode: rawMode === "archival",
       horizonY,
     });
-  } else if (isCosmic) {
+  } else if (!hasDedicatedBackdrop && isCosmic) {
     const sky = env.sky || { top: "#05091D", mid: "#0D152E", bot: "#070C1B" };
     drawSky(
       targetCtx,
@@ -228,7 +236,7 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
     if (env.bird_flock === true) {
       drawBirdFlock(targetCtx, t, ox, oy, env.bird_color || "rgba(42, 24, 52, 0.72)", CANVAS_WIDTH);
     }
-  } else {
+  } else if (!hasDedicatedBackdrop) {
     const terrain = env.terrain || {};
     const terrainType = terrain.type || (env.has_kailash ? "kailash_peak_and_ridges" : "ridges_and_flora");
     const rawSky = env.sky || { top: "#0B112B", mid: "#1F2654", bot: "#6E304B" };
@@ -375,13 +383,15 @@ function drawSingleScene(targetCtx, sc, t, localT, atmoPools) {
     const autoHeadTilt = shouldAnimate ? Math.sin(t * 1.1 + cx * 0.01) * 0.035 : 0.0;
     const autoArmLift = (shouldAnimate && isExpressivePose) ? (0.25 + Math.sin(t * 2.2) * 0.25) : 0.0;
     const autoTurn = (ch.turn ?? 0) + (shouldAnimate ? Math.sin(t * 1.4 + cx * 0.01) * 0.04 : 0);
+    const facesLeft = ch.preset?.features?.archer && ch.turn < -0.2;
     drawMythCharacter(targetCtx, {
       ...ch,
       x: cx,
       pose: activePose,
       expr: activeExpr,
       t,
-      turn: autoTurn,
+      dir: facesLeft ? -1 : 1,
+      turn: facesLeft ? -autoTurn : autoTurn,
       headTilt: ch.headTilt !== undefined ? ch.headTilt : autoHeadTilt,
       armLift: ch.armLift !== undefined ? ch.armLift : autoArmLift,
       mouthOpen: ch.mouthOpen !== undefined ? ch.mouthOpen : (ch.speaking ? mouthDefault : 0),
@@ -495,10 +505,22 @@ export function renderCoverComposition(canvas, coverConfig = {}) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
+  if (coverConfig.metric_stage) {
+    drawMetricRamayana(ctx, coverConfig.metric_stage, 1.0, 0, 1);
+    const shade = ctx.createLinearGradient(0, 0, 0, 820);
+    shade.addColorStop(0, "rgba(21,15,29,.65)");
+    shade.addColorStop(.64, "rgba(21,15,29,.48)");
+    shade.addColorStop(1, "transparent");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, CANVAS_WIDTH, 820);
+    drawBottomCaptionScrim(ctx, 1510);
+    return;
+  }
   const horizonY = Number(coverConfig.horizon_y ?? 1445);
   const backdrop = coverConfig.backdrop || "cosmic_dawn";
 
-  if (backdrop === "palace_interior" || backdrop === "palace_court" || backdrop === "archival") {
+  const hasDedicatedBackdrop = drawRamayanaBackdrop(ctx, coverConfig, horizonY, Number(coverConfig.t ?? 1.0));
+  if (!hasDedicatedBackdrop && (backdrop === "palace_interior" || backdrop === "palace_court" || backdrop === "archival")) {
     drawPalaceInterior(ctx, {
       ...(coverConfig.palette || {}),
       t: Number(coverConfig.t ?? 1.0),
@@ -507,7 +529,7 @@ export function renderCoverComposition(canvas, coverConfig = {}) {
       archivalMode: backdrop === "archival",
       horizonY,
     });
-  } else {
+  } else if (!hasDedicatedBackdrop) {
     const sky = coverConfig.sky || { top: "#0A102C", mid: "#192252", bot: "#3A1C32" };
     drawSky(ctx, parseHexColor(sky.top), parseHexColor(sky.mid), parseHexColor(sky.bot), CANVAS_WIDTH, CANVAS_HEIGHT);
     const maxY = Number(coverConfig.star_max_y ?? 980);

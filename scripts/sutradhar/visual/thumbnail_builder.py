@@ -24,6 +24,30 @@ THUMBNAIL_MAX_BYTES = 2_097_152
 SHORTS_2X3_CROP_BOX = (0, 150, 1080, 1770)
 
 THEME_COVER_CONFIGS: dict[str, dict[str, Any]] = {
+    "urmila_code_stage": {
+        "heading_font": "Inter",
+        "metric_stage": {
+            "set": "palace",
+            "camera": {"eye": [2.6, 1.67, 0.30], "target": [0.17, 1.47, 5.2], "focal": 1705},
+            "bed": [-1.1, 5.1],
+            "lamp": [-1.4, 0.13, 4.92],
+            "asleep": True,
+        },
+    },
+    "urmila_vigil": {
+        "ramayana_world": "cover",
+        "horizon_y": 1490,
+        "heading_font": "Inter",
+        "moon_x": 344,
+        "moon_y": 646,
+        "hut": False,
+        "window_x": 818,
+        "lamp_x": 924,
+        "characters": [
+            {"x": 345, "scale": 1.47, "role": "lakshmana", "pose": "archer_guard", "expr": "determined"},
+            {"x": 743, "scale": 1.24, "role": "urmila", "pose": "sleeping", "expr": "serene"},
+        ],
+    },
     "ganga_descent": {
         "backdrop": "cosmic_dawn",
         "horizon_y": 1465,
@@ -190,7 +214,7 @@ def _coerce_thumbnail_spec(spec: ThumbnailSpec | dict[str, Any]) -> ThumbnailSpe
     raise ThumbnailBuildError(f"Unsupported thumbnail_spec type: {type(spec).__name__}")
 
 
-def _resolve_cover_config(spec: ThumbnailSpec, override: dict[str, Any] | None) -> dict[str, Any]:
+def _resolve_cover_config(spec: ThumbnailSpec, override: dict[str, Any] | None, root: Path) -> dict[str, Any]:
     base = dict(THEME_COVER_CONFIGS.get(spec.theme, THEME_COVER_CONFIGS["dawn_epic"]))
     if override:
         base.update(override)
@@ -199,9 +223,20 @@ def _resolve_cover_config(spec: ThumbnailSpec, override: dict[str, Any] | None) 
     base.setdefault("horizon_y", 1445)
     # Enforce character grounding on cover floor
     horizon_y = float(base["horizon_y"])
-    for ch in base.get("characters") or []:
+    characters = []
+    for item in base.get("characters") or []:
+        ch = dict(item)
         if "y" not in ch or ch["y"] is None:
             ch["y"] = horizon_y
+        role = ch.get("role", "")
+        if role in ("lakshmana", "urmila"):
+            preset_path = root / "assets" / "characters" / f"{role}.json"
+            ch["preset"] = json.loads(preset_path.read_text(encoding="utf-8"))
+        characters.append(ch)
+    base["characters"] = characters
+    if base.get("metric_stage", {}).get("asleep"):
+        sleeper = root / "assets" / "characters" / "urmila.json"
+        base["metric_stage"] = {**base["metric_stage"], "sleeping_rig": json.loads(sleeper.read_text(encoding="utf-8"))}
     return base
 
 
@@ -249,7 +284,7 @@ def build_thumbnail(
             )
     output_jpg = Path(output_jpg).resolve()
     crop_jpg = Path(crop_output_jpg).resolve() if crop_output_jpg else output_jpg.with_name(f"{output_jpg.stem}_2x3_crop.jpg")
-    resolved_cover = _resolve_cover_config(spec, cover_config)
+    resolved_cover = _resolve_cover_config(spec, cover_config, root)
 
     tpl_dir = root / "templates" / "thumbnail"
     if not (tpl_dir / "cover_template.html.jinja2").is_file():

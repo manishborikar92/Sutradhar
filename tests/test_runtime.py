@@ -345,8 +345,8 @@ class TestSutradharPhase2Runtime(unittest.TestCase):
         self.assertEqual(len(sfx_md5s), len(set(sfx_md5s)), "Duplicate MD5 hashes found in assets/audio/sfx/")
 
         # Parametric JSON registries match manifest v2
-        self.assertEqual(len(manifest["characters"]), 13)
-        self.assertEqual(len(manifest["environments"]), 8)
+        self.assertEqual(len(manifest["characters"]), 17)
+        self.assertEqual(len(manifest["environments"]), 11)
         self.assertEqual(len(manifest["props"]), 22)
         for section in ("characters", "environments", "props"):
             for item_id, entry in manifest[section].items():
@@ -545,12 +545,14 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
       // 4. Registered characters match preset defaultScale/headgear/tilak and render visibly
       const charResults = {};
       for (const ch of registry.characters) {
-        const preset = charMod.CHARACTER_PRESETS[ch.id] || {};
+        const declarative = ch.runtime_style === "declarative" ? ch : null;
+        const preset = charMod.resolveCharacterPreset(declarative || ch.id);
         const [, chCtx] = makeCanvas();
         charMod.drawMythCharacter(chCtx, {
           x: 540,
           y: 1142,
           id: ch.id,
+          preset: declarative,
           role: ch.rig_role,
           pose: ch.supported_poses[0],
           expr: ch.supported_expressions[0],
@@ -565,7 +567,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         };
       }
 
-      // 5. All 8 environment JSONs render cleanly & bird presence matches atmosphere_mode/bird_flock
+      // 5. Environment JSONs render cleanly and match their bird flock settings.
       const envResults = {};
       for (const env of registry.environments) {
         const [eCv, eCtx] = makeCanvas();
@@ -876,7 +878,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
                 self.assertGreater(mt["veenaPoseDiff"], 2000, f"veena_play pose did not alter character render: {mt['veenaPoseDiff']}")
 
                 # Registered characters match preset properties and render visibly
-                self.assertEqual(len(mt["charResults"]), 13)
+                self.assertEqual(len(mt["charResults"]), 17)
                 for char_id, cres in mt["charResults"].items():
                     self.assertGreater(cres["pixels"], 5000, f"Character '{char_id}' rendered empty")
                     self.assertTrue(cres["scaleMatch"], f"{char_id} defaultScale mismatch")
@@ -884,8 +886,8 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
                     self.assertTrue(cres["tilakMatch"], f"{char_id} tilak mismatch")
                     self.assertTrue(cres["adornmentMatch"], f"{char_id} adornment mismatch")
 
-                # All 8 environment JSONs render cleanly & 0 birds in palace_court, archival, cosmic_explainer, cosmic_ocean_manthan
-                self.assertEqual(len(mt["envResults"]), 8)
+                # Palace, archival, and cosmic settings render with the appropriate bird behavior.
+                self.assertEqual(len(mt["envResults"]), 11)
                 for env_id, eres in mt["envResults"].items():
                     self.assertGreater(eres["pixels"], 500000, f"Environment '{env_id}' rendered blank")
                     if eres["mode"] in ("palace_court", "archival", "cosmic_explainer") or env_id == "cosmic_ocean_manthan":
