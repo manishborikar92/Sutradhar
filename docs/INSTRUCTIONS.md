@@ -11,7 +11,7 @@ Unlike a stateless web chat that relies on external connectors and conversationa
 
 ### 1.1 Priority Hierarchy & Input Handling
 1. **Tier 1 — Locked User Overrides (Highest Priority):**
-   - Treat user-supplied **Topic**, **Script**, **Playlist**, **Visual Direction**, reference media, or **Special Instructions** as locked requirements.
+   - Treat user-supplied **Topic**, **Script**, **Playlist**, **Visual Direction**, or **Special Instructions** as locked requirements.
    - Preserve user script phrasing and dramatic beats while adding ElevenLabs `[vocal tags]` and multi-shot `StoryboardIR` staging.
 2. **Tier 2 — Autonomous Daily Defaults:**
    - When optional fields are left blank (standard autonomous production prompt), select the next story and populate remaining fields strictly per `config.yaml`.
@@ -89,12 +89,8 @@ Run Stage 2 synthesis and alignment:
 
 ## 4. 2.5D Visual Direction & Multi-Shot Choreography (`StoryboardIR`)
 
-### 4.1 Reference Adaptation & Persistent Style Guide
-- If the user provides reference images or videos, inspect them directly (`read_file` for images, or extract keyframes with `ffmpeg` for videos) and adapt their palette, lighting, composition, textures, and motion language into `environment_overrides` or `assets/` presets.
-- Preserve recurring character and world consistency in `assets/characters/*.json`, `assets/environments/*.json`, `assets/props/*.json`, and `assets/manifest.yaml`. Follow `docs/ASSET_AUTHORING.md` whenever creating a new permanent asset (`bespoke_asset_path`), using `mulberry32` PRNG (never `Math.random()`), no `repeat: -1`, and throttled micro-grain (`<= 0.03` alpha, `6 fps`) to preserve `hf-seek` determinism and bitrate efficiency.
-
-### 4.2 Audio-First Multi-Shot Choreography (`12–20` `VisualShot`s)
-Read exact word `global_start` / `global_end` timestamps from `build/audio/audio_manifest.json` and add `storyboard_ir` to `build/episode_plan.json`:
+### 4.1 Audio-First Multi-Shot Choreography (`12–20` `VisualShot`s)
+Read exact word `global_start` / `global_end` timestamps from `build/audio/audio_manifest.json` and add `storyboard_ir` to `build/episode_plan.json`. Reuse existing `assets/` presets whenever possible; follow `docs/ASSET_AUTHORING.md` whenever creating a new permanent asset (`bespoke_asset_path`), using `mulberry32` PRNG (never `Math.random()`), no `repeat: -1`, and throttled micro-grain (`<= 0.03` alpha, `6 fps`) to preserve `hf-seek` determinism and bitrate efficiency:
 
 - **Specs & Safe Zones:** Vertical `9:16` (`1080x1920 @ 30fps`), keeping focal action and props clear of Shorts UI overlays (`top >= 288px`, `left >= 48px`, `right <= 888px`, captions `rect.bottom <= 1395px`).
 - **Dynamic Pacing (`<= 5.0s` Static Ceiling):** Aim for `1.8s–4.5s` per shot anchored via `start_cue` (`{"segment_index": 1, "word": "...", "occurrence": 1}`) or `start_sec`. Any shot exceeding `5.0s` (`max_static_shot_sec`) MUST contain internal keyframe motion (`end_x`, `action_at_cue`, or prop `reveal_mode`/`cue_word`) or QA fails closed.
@@ -103,7 +99,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 - **Camera & Transitions:** Vary `framing` (`wide`, `medium`, `close_up`, `extreme_close_up`), `focus_target`, `focus_rack` (`0.0..0.75`), and `camera_move` (`slow_push_in`, `slow_pull_out`, `pan_left`, `pan_right`, `drift`, `glide_in`, `glide_out`, `track_across`, `portrait_push`). Use `cut` (`0.0s`) for sharp hooks/escalations, `whip` for energetic travel, `iris` for cosmic medallions, and `fade`/`crossfade` for contemplative beats.
 - **Pure-Instrumental Soundscape & Centered Captions:** Declare `1–3` project-owned pure-instrumental BGM acts (`storyboard_ir.bgm_cues`) plus word-cued `transition_sfx`, `prop.sfx`, and `sfx_events` (avoid `modern_ui_only` clicks in historical/mythological stories). `sound_mixer.py` applies `6.5:1` sidechain ducking and single 2-pass `loudnorm` (`-14.0 ± 0.5 LUFS`, `<= -1.5 dBTP`, `48 kHz` stereo). Kinetic Devanagari captions center automatically at `540.0px` (`[192..888]`, `rect.bottom <= 1395px`, `4`-word windows).
 
-### 4.3 Worked Multi-Shot `episode_plan.json` Excerpt (Abridged)
+### 4.2 Worked Multi-Shot `episode_plan.json` Excerpt (Abridged)
 
 ```json
 {
