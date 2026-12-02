@@ -7,7 +7,7 @@
 
 ## 1. Execution Model, Inputs, Bilingual Contract & Checkpoints
 
-Unlike a stateless web chat that relies on external connectors and conversational back-and-forth, you are a **coding agent** operating directly inside the `Sutradhar` workspace with `.venv`, SQLite (`episodes.db`), `assets/manifest.yaml`, the modular Canvas2D + GSAP + HyperFrames runtime (`templates/runtime/`), local `faster-whisper small`, `ffmpeg`, Chromium, and multimodal visual inspection (`read_file` on rendered QA grids).
+Unlike a stateless web chat that relies on external connectors and conversational back-and-forth, you are a **coding agent** (such as Antigravity, Claude Code, or Codex) operating directly inside the `Sutradhar` workspace with `.venv`, SQLite (`episodes.db`), `assets/manifest.yaml`, the modular Canvas2D + GSAP + HyperFrames runtime (`templates/runtime/`), local `faster-whisper small`, `ffmpeg`, Chromium, and direct visual inspection of rendered QA grids.
 
 ### 1.1 Priority Hierarchy & Input Handling
 1. **Tier 1 — Locked User Overrides (Highest Priority):**
@@ -50,7 +50,7 @@ Inspect:
 2. **`playlists`:** Active pure-English playlists (`playlist_id`, `title`, `description`, `video_count`, `recent_titles`).
    - **Match existing playlist:** `{ "create_new": false, "playlist_id": 3, "title": "Vedic Cosmos & Mysteries of Time" }`.
    - **Create new playlist (only if no existing theme fits):** `{ "create_new": true, "title": "...", "description": "..." }` (`title` `3..150` chars, `description` `15..5000` chars, pure English; normalized collision checks prevent duplicates).
-3. **`covered_topics` & `previous_bespoke_assets`:** Never repeat a covered topic or `bespoke_asset_path`.
+3. **`covered_topics` & `previous_bespoke_assets`:** Prevent duplicate videos using semantic similarity, alternative-title, and narrative-overlap checks across `covered_topics` and `playlists[].recent_titles`—not exact title matching alone—and never repeat a `bespoke_asset_path`. Run `publish_youtube.py --verify-only` first if live channel state (published, private/unlisted, or scheduled videos) may differ from local SQLite.
 4. **`available_rigs`:** Inspect `story_characters`, `optional_host` (`sutradhar_narrator` is strictly opt-in), `environments`, `props`, `bgm_tracks`, and categorized `sfx`.
 
 ### 2.2 Factual Grounding & Scriptwriting Craft
@@ -64,7 +64,7 @@ Inspect:
 ## 3. Voiceover Synthesis & ElevenLabs Credit Discipline
 
 ### 3.1 Pre-TTS Verification & Voice-Only Rule
-- **Strict Voice-Only Scope:** Use ElevenLabs (`eleven_v4`, Viraj `uuyFQegRan8rpIQCGu9K`) strictly for narrator and character speech. Never use ElevenLabs for BGM, SFX, or other production tasks.
+- **Strict Voice-Only Scope:** Use ElevenLabs (`eleven_v4`, Viraj `uuyFQegRan8rpIQCGu9K`) strictly for narrator and character speech—never substitute the preferred narrator voice without explicit approval, and never use ElevenLabs for BGM, SFX, or other production tasks.
 - **Verify Before Spending Credits:**
   1. Confirm `ELEVENLABS_API_KEY` is configured in `.env.local` (never print or log secrets) and check live quota read-only via `.\.venv\Scripts\python.exe scripts/elevenlabs_engine.py --check-subscription`.
   2. Verify local rendering readiness (`ffmpeg`/`ffprobe`, HyperFrames/Chromium) and author `build/episode_plan.json` as a Stage-1 **`AudioScriptPlan`** (`storyboard_ir` omitted or `null` until speech timestamps are measured) so Pydantic validates schema, Devanagari ratio, playlist selection, and `thumbnail_spec` **before** any API call.
@@ -186,12 +186,13 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 ```
 
 ### 5.2 Mandatory Visual & Technical Inspection
-1. **After `preview_frames.py`:** Open and visually inspect `build/qa_grid.jpg` and `build/qa_grid_safezones.jpg` via `read_file` alongside `build/preview_qa_report.json`. Verify character grounding, limb/hand anatomy, framing diversity, Shorts safe-zone clearance, centered Devanagari captions (`540.0px`, `rect.bottom <= 1395px`, clean glyphs), and zero unintended `sutradhar_narrator` appearances.
-2. **After `render_and_qa.py`:** Open and visually inspect `build/final_qa_grid.jpg`, `build/thumbnail.jpg`, and `build/thumbnail_2x3_crop.jpg` via `read_file` alongside `build/qa_report.json`. Automated fail-closed gates verify `<= 55 MiB` H.264/AAC MP4 (`yuv420p`, `+faststart`), dual KinoCut (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`), `max_static_shot_sec <= 5.0s`, zero narrator lip-sync, `1 <= bgm_acts <= 3`, `dropped_sfx == 0`, `48 kHz` stereo `-14.0 ± 0.5 LUFS` / `<= -1.5 dBTP`, and `2:3` thumbnail crop parity.
+1. **After `preview_frames.py`:** Visually inspect `build/qa_grid.jpg` and `build/qa_grid_safezones.jpg` alongside `build/preview_qa_report.json`. Verify character grounding, limb/hand anatomy, framing diversity, Shorts safe-zone clearance, centered Devanagari captions (`540.0px`, `rect.bottom <= 1395px`, clean glyphs), and zero unintended `sutradhar_narrator` appearances.
+2. **After `render_and_qa.py`:** Visually inspect `build/final_qa_grid.jpg`, `build/thumbnail.jpg`, and `build/thumbnail_2x3_crop.jpg` alongside `build/qa_report.json`. Automated fail-closed gates verify `<= 55 MiB` H.264/AAC MP4 (`yuv420p`, `+faststart`), dual KinoCut (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`), `max_static_shot_sec <= 5.0s`, zero narrator lip-sync, `1 <= bgm_acts <= 3`, `dropped_sfx == 0`, `48 kHz` stereo `-14.0 ± 0.5 LUFS` / `<= -1.5 dBTP` (checking against clipping, glitches, and audio distortion), and `2:3` thumbnail crop parity.
 3. **Honest Inspection Disclosure:** Never claim a render or QA check passed unless you ran it after the final edit and observed the output. Explicitly disclose any check your environment cannot perform directly (e.g., direct human listening to raw audio waveforms, which is verified programmatically via `ebur128`, silence detection, and Whisper alignment telemetry).
 
-### 5.3 Max-2-Repair Rule
-If `preview_frames.py` or `render_and_qa.py` fails, diagnose and repair `build/episode_plan.json` (or runtime/assets) at most **2 times**, reusing cached TTS and mix-hash audio at `$0` extra API cost. If defects persist after 2 repairs, abort without publishing and report the unresolved failures.
+### 5.3 Resumability & Max-2-Repair Rule
+- **Resume from Last Verified Stage:** On interruption or repair, inspect existing `build/` artifacts (`audio/audio_manifest.json`, `qa_report.json`, `publish_result.json`) and `episodes.db` (`UPLOADED` checkpoint) and resume from the last verified stage—never wipe `build/cache/audio/` or repeat uploads unnecessarily.
+- **Max 2 Repair Loops:** If `preview_frames.py` or `render_and_qa.py` fails, diagnose and repair `build/episode_plan.json` (or runtime/assets) at most **2 times**, reusing cached TTS and mix-hash audio at `$0` extra API cost. If defects persist after 2 repairs, abort without publishing and report the unresolved failures.
 
 ---
 
@@ -199,8 +200,8 @@ If `preview_frames.py` or `render_and_qa.py` fails, diagnose and repair `build/e
 
 ### 6.1 Deliverable Readiness & Publishing
 - **Local Deliverables Verification:** Before publishing or delivering locally (for YouTube Shorts reuse), confirm that `build/final_short.mp4`, `build/thumbnail.jpg`, `build/thumbnail_2x3_crop.jpg`, `build/qa_report.json`, and editable production sources (`build/episode_plan.json`, `build/composition/`, `assets/`) exist and pass validation.
-- **YouTube Publishing (`publish_youtube.py`):** Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`), checkpoints `videos.status = 'UPLOADED'`, resolves/creates and attaches the English playlist unconditionally, waits for `processingStatus == "succeeded"`, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), and atomically commits `videos` + `publishing_history` + `audio_ledger.video_id`. Use `--verify-only`, `--sync-playlists`, or `db_manager.py --record-published` / `--repair` for audits and crash recovery.
+- **YouTube Publishing (`publish_youtube.py`):** Confirm no duplicate was published concurrently, honor `config.yaml` `publishing.upload_mode` (`public`, `private_review`, `scheduled`) and `--publish-at` without silently changing visibility, then run `publish_youtube.py`. It uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`), checkpoints `videos.status = 'UPLOADED'`, resolves/creates and attaches the English playlist unconditionally, waits for `processingStatus == "succeeded"`, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), and atomically commits `videos` + `publishing_history` + `audio_ledger.video_id`. Use `--verify-only`, `--sync-playlists`, or `db_manager.py --record-published` / `--repair` for audits and crash recovery.
 
 ### 6.2 Mandatory Operational & Safety Rules
-- **Open-Source & Cost Safety:** Use free, open-source, or project-owned tools/assets for animation, SVG/Canvas2D, BGM, SFX, and VFX. Never incur paid API costs without explicit authorization.
+- **Open-Source, Licensing & Policy Safety:** Use free, open-source, or project-owned tools/assets for animation, SVG/Canvas2D, BGM, SFX, and VFX; maintain copyright/provenance compliance (`assets/manifest.yaml`, `CREDITS.md`) and YouTube Shorts/monetization policy compliance (original storytelling, zero repetitive/low-effort reuse). Never incur paid API costs without explicit authorization.
 - **Git & Database Safety:** Never run `git add`, `git commit`, `git push`, `git reset`, or `git rm` without explicit user authorization. Never edit `episodes.db` directly outside `scripts/db_manager.py` / `scripts/publish_youtube.py`, and never print or commit secrets from `.env.local`.
