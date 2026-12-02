@@ -138,7 +138,7 @@ npm run hf:check
 
 ## 7. Documentation Index
 
-- [INSTRUCTIONS.md](./docs/INSTRUCTIONS.md) — Lean 5-Stage AI Video Creator Playbook (mandatory reading for Short production runs).
+- [INSTRUCTIONS.md](./docs/INSTRUCTIONS.md) — AI-Agent 2.5D Animation & Production Playbook (mandatory reading for Short production runs).
 - [ASSET_AUTHORING.md](./docs/ASSET_AUTHORING.md) — Contributor guide for authoring characters, environments, Canvas2D props, and project-owned BGM/SFX.
 - [SETUP_AND_OPERATIONS.md](./docs/SETUP_AND_OPERATIONS.md) — Prerequisites, OAuth & local Whisper cache setup, and daily 5-command operations runbook.
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, Schema `v5` design, Canvas2D determinism, DSP/KinoCut math, and mix-hash caching.

@@ -1,8 +1,7 @@
 # Sutradhar — System Architecture & Maintainer Reference
 
 > **Scope:** Developer, maintainer, and historical engineering reference for the **Sutradhar** autonomous YouTube Shorts production system (*Sutradhar Kinetic Storycraft v2*).  
-> **Note:** Active production story-directing rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); operator setup and the 5-command daily runbook live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).  
-> **Implementation Roadmap:** See [WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md](./WORKFLOW_AND_QUALITY_IMPROVEMENT_PLAN.md) for the codebase audit, BGM replacement policy, and Phase 1–5 simplification roadmap.
+> **Source-of-Truth Companions:** AI-agent production rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); creating new rigs, environments, props, or BGM/SFX lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md); operator setup and CLI recovery live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).
 
 ---
 
@@ -19,7 +18,7 @@ scripts/
 │   ├── audio/
 │   │   ├── elevenlabs_tts.py        # Tag-preserving pronunciations, pre-TTS quota gate, SHA-256 scene cache
 │   │   ├── whisper_aligner.py       # 16 kHz ffmpeg PCM + faster-whisper small + RMS speech-burst snapping
-│   │   ├── caption_builder.py       # Em-dash-safe tokenizer, 5-word windows, non-overlap clamp, kw highlights
+│   │   ├── caption_builder.py       # Em-dash-safe tokenizer, 4-word windows, non-overlap clamp, kw highlights
 │   │   └── sound_mixer.py           # 3-act BGM crossfade, +33ms peak-aligned SFX, 6.5:1 ducking, single 2-pass loudnorm
 │   ├── visual/
 │   │   ├── storyboard_composer.py   # Compiles EpisodePlanV2 + StoryboardIR + AudioManifest -> build/composition/
@@ -83,7 +82,7 @@ templates/
 
 ### 2.6 Speech Alignment & Em-Dash Compound Caption Tokenization
 - `whisper_aligner.py` resamples scene WAVs to `16 kHz` mono PCM via `ffmpeg` and runs locally cached `WhisperModel("small", compute_type="int8", vad_filter=True, local_files_only=True)` paired with RMS speech-burst onset snapping.
-- `caption_builder.py` splits tokens on internal punctuation (`—`, `-`, `/`) before stripping non-word characters so compound Devanagari phrases like `"कहलाए—नीलकंठ!"` preserve titular keyword highlighting (`kw: true`) inside `5`-word sliding windows (`rect.bottom <= 1395px`).
+- `caption_builder.py` splits tokens on internal punctuation (`—`, `-`, `/`) before stripping non-word characters so compound Devanagari phrases like `"कहलाए—नीलकंठ!"` preserve titular keyword highlighting (`kw: true`) inside `4`-word sliding windows (`rect.bottom <= 1395px`).
 
 ### 2.7 Database Schema v5 (`docs/schema.sql` & `sutradhar/db.py`)
 - Formalizes four playlist-first tables: `playlists` (pure-English `title`, `description`, `default_pillar`, `youtube_playlist_id`, per-playlist `privacy_status`, `status`), `videos` (`playlist_id NOT NULL`, `pillar`, `bgm_track`, `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `visual_direction_version`, `legacy_asset_path`, `published_at`, `video_url`, plus `'UPLOADED'` checkpoint state), `publishing_history` (`video_id` FK audit log), and `audio_ledger` (`video_id` linked on publish via `audio_manifest.json` `audio_ledger_ids`).

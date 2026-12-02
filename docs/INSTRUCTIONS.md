@@ -1,27 +1,25 @@
-# Sutradhar — AI Video Creator Playbook
+# Sutradhar — AI-Agent Production Playbook
 
-> **Primary AI Directive:** Read and follow `docs/INSTRUCTIONS.md` to produce every self-contained Sutradhar YouTube Short (`9:16`, `1080x1920 @ 30fps`).  
-> **Architecture Reference:** Low-level GSAP/Canvas2D determinism, FFmpeg DSP math, and Schema v5 internals live in `docs/ARCHITECTURE.md`; creating new rigs, props, or BGM stems lives in `docs/ASSET_AUTHORING.md`.
+> **Primary AI Directive:** Read and follow `docs/INSTRUCTIONS.md` to produce self-contained `9:16` (`1080x1920 @ 30fps`) 2.5D animated Shorts in the `Sutradhar` repository.  
+> **Source-of-Truth Companions:** Machine-enforced thresholds live in `config.yaml`; low-level Canvas2D determinism, DSP math, and Schema `v5` internals live in `docs/ARCHITECTURE.md`; creating permanent rigs, environments, props, or BGM/SFX lives in `docs/ASSET_AUTHORING.md`; environment setup and CLI recovery live in `docs/SETUP_AND_OPERATIONS.md`.
 
 ---
 
-## 1. Priority Hierarchy & Non-Negotiable Principles
+## 1. Execution Model, Inputs, Bilingual Contract & Checkpoints
 
-1. **Tier 1 — Explicit User Overrides (Highest Priority):**
-   - If the user provides a **Topic**, **Script**, **Playlist**, or **Visual Direction**, treat those inputs as locked requirements and fill remaining fields autonomously.
+Unlike a stateless web chat that relies on external connectors and conversational back-and-forth, you are a **coding agent** operating directly inside the `Sutradhar` workspace with `.venv`, SQLite (`episodes.db`), `assets/manifest.yaml`, the modular Canvas2D + GSAP + HyperFrames runtime (`templates/runtime/`), local `faster-whisper small`, `ffmpeg`, Chromium, and multimodal visual inspection (`read_file` on rendered QA grids).
+
+### 1.1 Priority Hierarchy & Input Handling
+1. **Tier 1 — Locked User Overrides (Highest Priority):**
+   - Treat user-supplied **Topic**, **Script**, **Playlist**, **Visual Direction**, reference media, or **Special Instructions** as locked requirements.
    - Preserve user script phrasing and dramatic beats while adding ElevenLabs `[vocal tags]` and multi-shot `StoryboardIR` staging.
-2. **Tier 2 — Six Production Principles:**
-   - **Self-Contained Complete Stories:** Every Short opens with a sharp hook (`<= 2.5s`), escalates, climaxes, and resolves cleanly in one video—zero cliffhangers (`"part 2"`, `"अगले भाग में"`, `"जारी रहेगा"`) and zero episode numbers (`"EP 02"`) on thumbnails or plans.
-   - **Unconditional Topical Playlist Assignment:** Every Short belongs to an English-titled, well-described YouTube playlist (matched from active playlists or created automatically during publishing).
-   - **Audio-First Multi-Shot Choreography:** Synthesize and align ElevenLabs voiceover first (`5–8` cohesive `NarrationSegment`s), then direct `12–20` purposeful `VisualShot`s anchored to aligned word timestamps (`<= 5.0s` static hold ceiling).
-   - **Voice-Only Narration by Default:** `sutradhar_narrator` is strictly opt-in; story characters never flap their lips during third-person `"narrator"` voiceover (`speaking = false`), acting silently via gestures, camera framing, and `0`-character vista/prop shots.
-   - **Centered Captions & Pure Project-Owned BGM:** Kinetic Hindi captions center symmetrically at `540.0px` (`[192..888]`, `rect.bottom <= 1395px`, `4`-word windows), paired with `1–3` project-owned pure-instrumental BGM stems and synchronized SFX.
-   - **Lean 5-Step Linear Workflow:** `db_manager --context` -> `build_audio.py` -> `preview_frames.py` -> `render_and_qa.py` -> `publish_youtube.py`.
+2. **Tier 2 — Autonomous Daily Defaults:**
+   - When optional fields are left blank (standard autonomous production prompt), select the next story and populate remaining fields strictly per `config.yaml`.
+3. **Linguistic Register & Conflict Rule:**
+   - Evaluate the topic, cultural context, target audience, and storytelling tone to choose the most fitting Hindi linguistic register (classical/Puranic, conversational, devotional, dramatic, or mixed).
+   - Never silently override user-provided inputs or preferences. If a custom request conflicts with `config.yaml` language locks or platform safe zones (for example, requesting English audio or 60 FPS), explain the conflict and **STOP** for confirmation before changing locked settings.
 
----
-
-## 2. Bilingual Platform Split (Hard Validation Contract)
-
+### 1.2 Bilingual Platform Split (Hard Validation Contract)
 Enforced identically by `config.yaml`, `AudioScriptPlan`, `EpisodePlanV2`, and `sutradhar.publishing.metadata_policy`:
 
 | Surface | Required Language | Hard Validation Rule |
@@ -32,11 +30,16 @@ Enforced identically by `config.yaml`, `AudioScriptPlan`, `EpisodePlanV2`, and `
 | **Cover Thumbnail** | English (`en`) | Zero Devanagari and zero `"EP NN"` badges in `thumbnail_spec`; `1080x1920` JPEG (`2:3` crop safe) |
 | **YouTube Metadata & Playlists** | English (`en`) | Zero Devanagari in `youtube_title` (`#Shorts`), `youtube_description`, `youtube_tags` (`10–15` tags), `playlist.title`, and `playlist.description`; `defaultLanguage="en"`, `defaultAudioLanguage="hi"`, `categoryId="27"` |
 
+### 1.3 Agent Checkpoints & Decision Discipline
+- Independently make routine creative, staging, and technical decisions using repository conventions and industry best practices.
+- Whenever user confirmation or choice is required (ambiguous inputs, conflicting specs, interactive brainstorming, or paid TTS re-synthesis), present clearly labeled options with the recommended option marked and a custom-instruction option. Never treat silence as approval.
+
 ---
 
-## 3. Stage 1 — Topic Research & Topical Playlist Choice
+## 2. Story Research, Scriptwriting & Playlist Selection
 
-Run the compact Schema `v5` context query first:
+### 2.1 Inspect Repository Context First
+Run the compact Schema `v5` context query before researching or drafting:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
@@ -44,53 +47,67 @@ Run the compact Schema `v5` context query first:
 
 Inspect:
 1. **`next_pillar`:** Rotates automatically across `Ancient Epics & Lore -> Hidden History -> Cosmic & Scientific Paradoxes`.
-2. **`playlists`:** Active English playlists with `playlist_id`, `title`, `description`, `video_count`, and `recent_titles`.
+2. **`playlists`:** Active pure-English playlists (`playlist_id`, `title`, `description`, `video_count`, `recent_titles`).
    - **Match existing playlist:** `{ "create_new": false, "playlist_id": 3, "title": "Vedic Cosmos & Mysteries of Time" }`.
-   - **Create new playlist (only when no existing playlist fits the theme):** `{ "create_new": true, "title": "...", "description": "..." }` (pure English, `title` `3..150` chars, `description` `15..5000` chars). Normalized title collision checks prevent duplicates automatically.
-3. **`covered_topics` & `previous_bespoke_assets`:** Never repeat a previously covered topic or `bespoke_asset_path`.
-4. **`available_rigs`:** Use `story_characters`, `environments`, `props`, `bgm_tracks`, and categorized `sfx` (`mythology_action`, `transition_reveal`; avoid `modern_ui_only` clicks in historical/mythological stories). Keep `optional_host` (`sutradhar_narrator`) excluded unless explicitly requested.
-5. **Scriptural Grounding (`story_research`):** Verify canonical facts from Puranic, Itihasic, epigraphic, or astronomical texts (*Srimad Bhagavatam*, *Vishnu/Shiva/Skanda/Padma Puranas*, *Valmiki Ramayana*, *Mahabharata*, *Surya Siddhanta*, *Aryabhatiya*, Gupta/Nalanda records). Citations render into the YouTube description automatically.
+   - **Create new playlist (only if no existing theme fits):** `{ "create_new": true, "title": "...", "description": "..." }` (`title` `3..150` chars, `description` `15..5000` chars, pure English; normalized collision checks prevent duplicates).
+3. **`covered_topics` & `previous_bespoke_assets`:** Never repeat a covered topic or `bespoke_asset_path`.
+4. **`available_rigs`:** Inspect `story_characters`, `optional_host` (`sutradhar_narrator` is strictly opt-in), `environments`, `props`, `bgm_tracks`, and categorized `sfx`.
+
+### 2.2 Factual Grounding & Scriptwriting Craft
+- **Primary Source Verification:** Ground historical, epigraphic, astronomical, and Puranic stories in reliable sources (*Srimad Bhagavatam*, *Valmiki Ramayana*, *Mahabharata*, Puranas, *Surya Siddhanta*, *Aryabhatiya*, Gupta/Nalanda records). Populate `story_research` (`source_tradition`, `key_verified_facts`, `source_references`, `cross_checked_variants`), which appends automatically to `youtube_description`. Clearly distinguish verified textual/historical facts from regional folklore or dramatized retellings—never fabricate citations or use misleading clickbait.
+- **Self-Contained Complete Arc (`<= 2.5s` Hook):** Open with an immediate dramatic question, paradox, or visual intrigue in the first `1–2.5s`, escalate conflict, climax cleanly, and resolve completely in one video (`five_phase_compact_arc`, `in_medias_res`, or `eight_phase_complete_arc`). Zero cliffhangers (`"part 2"`, `"अगले भाग में"`, `"जारी रहेगा"`) and zero `"EP NN"` badges.
+- **Duration & Segment Pacing:** Tailor duration to the story without padding or rushing—daily sweet spot **`42–58s`** (`40–120s` config target, `30–180s` hard bounds) across **`5–8` cohesive `NarrationSegment`s** (`8–35` words/segment), accounting for speech, `[pause]` beats, and visual-only moments.
+- **Autonomous vs. Interactive Ideation:** In standard autonomous runs, select the strongest original concept for `next_pillar` and proceed. If the user explicitly requests topic options or interactive brainstorming, present up to `5` grounded story pitches with estimated durations and recommend the strongest candidate, then **STOP** for approval.
 
 ---
 
-## 4. Stage 2 — Self-Contained Scriptwriting & Stage 3 — Audio-First Synthesis
+## 3. Voiceover Synthesis & ElevenLabs Credit Discipline
 
-Author `build/episode_plan.json` as a Stage-1 **`AudioScriptPlan`** (with `storyboard_ir` omitted or `null` until word timestamps are measured):
-- **Duration & Segment Pacing:** Target **`42–58s`** total runtime (config target `40–120s`, hard bounds `30–180s`) across **`5–8` cohesive `NarrationSegment`s** (`8–35` words/segment) using `five_phase_compact_arc`, `in_medias_res`, or `eight_phase_complete_arc`.
-- **Voice Roles:** Set `speaker_role: "narrator"` for third-person narration and `speaker_role: "character_dialogue"` (with `primary_character`) only for direct spoken character lines.
-- **Vocal Tags:** Add inline ElevenLabs v4 tags (`[slowly, solemn, deep]`, `[pause]`, `[sighs]`, `[building energy, intense]`); `pronunciations_hi.yaml` preserves tags while alignment/captions strip them cleanly.
-- **Cover Copy (`thumbnail_spec`):** Pure English `pill`, `headline_line1`, `headline_line2`, optional `sub_pill` (topic-only, zero `"EP NN"` numbering, `Inter` `500/700/800`).
+### 3.1 Pre-TTS Verification & Voice-Only Rule
+- **Strict Voice-Only Scope:** Use ElevenLabs (`eleven_v4`, Viraj `uuyFQegRan8rpIQCGu9K`) strictly for narrator and character speech. Never use ElevenLabs for BGM, SFX, or other production tasks.
+- **Verify Before Spending Credits:**
+  1. Confirm `ELEVENLABS_API_KEY` is configured in `.env.local` (never print or log secrets) and check live quota read-only via `.\.venv\Scripts\python.exe scripts/elevenlabs_engine.py --check-subscription`.
+  2. Verify local rendering readiness (`ffmpeg`/`ffprobe`, HyperFrames/Chromium) and author `build/episode_plan.json` as a Stage-1 **`AudioScriptPlan`** (`storyboard_ir` omitted or `null` until speech timestamps are measured) so Pydantic validates schema, Devanagari ratio, playlist selection, and `thumbnail_spec` **before** any API call.
+  3. Account for exact pre-TTS billed characters (including `[vocal tags]`) across planned segments.
 
-Run Stage 3 to synthesize and align spoken Hindi words:
+### 3.2 Authoring `NarrationSegment`s & Cover Copy
+- **Voice Roles:** Use `speaker_role: "narrator"` for third-person narration and `speaker_role: "character_dialogue"` (with `primary_character`) only for direct spoken character lines.
+- **Vocal Direction:** Add inline ElevenLabs v4 tags (`[slowly, solemn, deep]`, `[pause]`, `[sighs]`, `[building energy, intense]`); `pronunciations_hi.yaml` preserves tags while Whisper alignment and captions strip them cleanly.
+- **English Cover Copy (`thumbnail_spec`):** Pure English `pill`, `headline_line1`, `headline_line2`, optional `sub_pill` (`Inter` `500/700/800`, zero Devanagari, zero `"EP NN"`).
+
+### 3.3 Single-Take Synthesis, Caching & Regeneration Guardrail
+Run Stage 2 synthesis and alignment:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
 
-`build_audio.py` validates `AudioScriptPlan`, enforces `>= 70%` Devanagari ratio, synthesizes with Viraj (`eleven_v4`, SHA-256 cached in `build/cache/audio/` and logged to `audio_ledger`), aligns every spoken word via local `faster-whisper small` (with automatic `base` fallback logged transparently in `whisper_model_loaded`) + RMS burst snapping, and writes `build/audio/audio_manifest.json`.
+- `build_audio.py` synthesizes **one take per segment** (`SHA-256` cached in `build/cache/audio/` + `audio_ledger`), enforces `>= 70%` Devanagari tokens, aligns every spoken word via local **`faster-whisper small`** (with automatic `base` fallback logged in `whisper_model_loaded`) + RMS burst snapping, and writes `build/audio/audio_manifest.json`.
+- **Review & Protect Credits:** Inspect `total_duration_sec`, `avg_alignment_match_ratio`, `whisper_model_loaded`, and `trailing_silence_rms_dbfs`. Never generate speculative alternative takes. Visual, caption, and storyboard edits hit the SHA-256 cache at `$0` extra cost. If a post-synthesis defect requires editing `narration_text` or `[vocal tags]` and incurring new billed characters, explain the reason, estimate the additional character cost, and **STOP** for explicit user approval (unless the user pre-authorized autonomous retries). Never silently rewrite the approved script or regenerate audio just to force visual timings.
 
 ---
 
-## 5. Stage 4 — Multi-Shot Visual & Sound Choreography (`StoryboardIR.shots`)
+## 4. 2.5D Visual Direction & Multi-Shot Choreography (`StoryboardIR`)
 
+### 4.1 Reference Adaptation & Persistent Style Guide
+- If the user provides reference images or videos, inspect them directly (`read_file` for images, or extract keyframes with `ffmpeg` for videos) and adapt their palette, lighting, composition, textures, and motion language into `environment_overrides` or `assets/` presets.
+- Preserve recurring character and world consistency in `assets/characters/*.json`, `assets/environments/*.json`, `assets/props/*.json`, and `assets/manifest.yaml`. Follow `docs/ASSET_AUTHORING.md` whenever creating a new permanent asset (`bespoke_asset_path`), using `mulberry32` PRNG (never `Math.random()`), no `repeat: -1`, and throttled micro-grain (`<= 0.03` alpha, `6 fps`) to preserve `hf-seek` determinism and bitrate efficiency.
+
+### 4.2 Audio-First Multi-Shot Choreography (`12–20` `VisualShot`s)
 Read exact word `global_start` / `global_end` timestamps from `build/audio/audio_manifest.json` and add `storyboard_ir` to `build/episode_plan.json`:
 
-- **Dynamic Multi-Shot Pacing (`12–20` `VisualShot`s):** Aim for `1.8s–4.5s` per shot anchored via `start_cue` (`{"segment_index": 1, "word": "...", "occurrence": 1}`) or `start_sec`. Any shot exceeding `5.0s` (`qa.max_static_shot_sec`) MUST include internal keyframe motion (`end_x`, `action_at_cue`, or prop `reveal_mode`/`cue_word`) or QA fails closed.
-- **Visual Modes & Grounding:** Choose `palace_court`, `dawn_epic`, `archival`, or `cosmic_explainer` matching the story (zero velvet theatre curtains). Keep standing/seated characters and grounded props within `<= 6.0px` of `HORIZON_Y = 1142` (`surface_type: "floor" | "dais" | "lotus" | "terrain" | "rock"`).
-- **Camera Framing & Acting:** Vary `framing` (`wide`, `medium`, `close_up`, `extreme_close_up`), `focus_target` (`center | left | right | upper | lower | {"x": ..., "y": ...}`), `camera_move` (`slow_push_in`, `slow_pull_out`, `pan_left`, `pan_right`, `drift`), `focus_rack` (`0.0..0.75`), character motion (`x -> end_x`, `action_at_cue` -> `end_pose`/`end_expr`), and prop reveals (`cue_word`, `reveal_mode: "instant" | "fade" | "scale_pop" | "progressive"`, `stage: 1..4`).
-- **Voice-Only Narration Rule:** During `"narrator"` segments, all characters keep `speaking = false` automatically while silent expressive `acting` animates naturally; mix character shots with `0`-character vista and prop close-ups.
-- **Transitions:** Use `cut` (`0.0s` instant cut) for sharp reveals/escalations, `whip` for energetic travel, `iris` for cosmic medallions, and `fade`/`crossfade` for contemplative beats.
-- **Soundscape (`<= 3` BGM Acts + Word-Cued SFX):** Declare `1–3` project-owned pure-instrumental BGM cues in `storyboard_ir.bgm_cues` (or shot `bgm_mood`), and pair `transition_sfx`, `prop.sfx`, and `sfx_events` (`cue_word` or `timestamp`). `sound_mixer.py` applies `6.5:1` sidechain ducking and single 2-pass `loudnorm` (`-14.0 ± 0.5 LUFS`, `<= -1.5 dBTP`, `48 kHz` stereo) with deterministic mix-hash caching.
+- **Specs & Safe Zones:** Vertical `9:16` (`1080x1920 @ 30fps`), keeping focal action and props clear of Shorts UI overlays (`top >= 288px`, `left >= 48px`, `right <= 888px`, captions `rect.bottom <= 1395px`).
+- **Dynamic Pacing (`<= 5.0s` Static Ceiling):** Aim for `1.8s–4.5s` per shot anchored via `start_cue` (`{"segment_index": 1, "word": "...", "occurrence": 1}`) or `start_sec`. Any shot exceeding `5.0s` (`max_static_shot_sec`) MUST contain internal keyframe motion (`end_x`, `action_at_cue`, or prop `reveal_mode`/`cue_word`) or QA fails closed.
+- **2.5D Depth, Modes & Grounding:** Choose `atmosphere_mode` (`palace_court`, `dawn_epic`, `archival`, `cosmic_explainer`) and `environment_preset` (zero velvet theatre curtains). Keep standing/seated characters and grounded props within `<= 6.0px` of `HORIZON_Y = 1142` (`surface_type: "floor" | "dais" | "lotus" | "terrain" | "rock"`).
+- **Expressive Acting & Voice-Only Narration Rule:** Use `character_engine.js` (`traceCapsule` limbs, 5-finger sculpted hands, `2.5D` head `turn` `-0.45..+0.45`, `gaze_target`, `x -> end_x`, `action_at_cue` -> `end_pose`/`end_expr`). During `"narrator"` segments, all characters keep `speaking = false` automatically while `acting: true` drives silent blinks, head turns, and gestures; alternate character shots with `0`-character vistas and prop reveals (`reveal_mode: "instant" | "fade" | "scale_pop" | "progressive"`, `stage: 1..4`).
+- **Camera & Transitions:** Vary `framing` (`wide`, `medium`, `close_up`, `extreme_close_up`), `focus_target`, `focus_rack` (`0.0..0.75`), and `camera_move` (`slow_push_in`, `slow_pull_out`, `pan_left`, `pan_right`, `drift`, `glide_in`, `glide_out`, `track_across`, `portrait_push`). Use `cut` (`0.0s`) for sharp hooks/escalations, `whip` for energetic travel, `iris` for cosmic medallions, and `fade`/`crossfade` for contemplative beats.
+- **Pure-Instrumental Soundscape & Centered Captions:** Declare `1–3` project-owned pure-instrumental BGM acts (`storyboard_ir.bgm_cues`) plus word-cued `transition_sfx`, `prop.sfx`, and `sfx_events` (avoid `modern_ui_only` clicks in historical/mythological stories). `sound_mixer.py` applies `6.5:1` sidechain ducking and single 2-pass `loudnorm` (`-14.0 ± 0.5 LUFS`, `<= -1.5 dBTP`, `48 kHz` stereo). Kinetic Devanagari captions center automatically at `540.0px` (`[192..888]`, `rect.bottom <= 1395px`, `4`-word windows).
 
-### Worked Multi-Shot `episode_plan.json` Excerpt
+### 4.3 Worked Multi-Shot `episode_plan.json` Excerpt (Abridged)
 
 ```json
 {
-  "playlist": {
-    "create_new": false,
-    "playlist_id": 3,
-    "title": "Vedic Cosmos & Mysteries of Time"
-  },
+  "playlist": { "create_new": false, "playlist_id": 3, "title": "Vedic Cosmos & Mysteries of Time" },
   "pillar": "Cosmic & Scientific Paradoxes",
   "tts_voice": "Viraj",
   "bgm_track": "cosmic_mystery.mp3",
@@ -121,41 +138,26 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
         "transition_in": "fade",
         "props": [
           {
-            "id": "surya_siddhanta_kalpa_wheel",
-            "kind": "surya_siddhanta_kalpa_wheel",
-            "mount": "sky",
-            "x": 540,
-            "y": 560,
-            "scale": 1.1,
-            "cue_word": "पृथ्वी",
-            "reveal_mode": "scale_pop",
-            "sfx": "cosmic_chime.wav"
+            "id": "surya_siddhanta_kalpa_wheel", "kind": "surya_siddhanta_kalpa_wheel",
+            "mount": "sky", "x": 540, "y": 560, "scale": 1.1,
+            "cue_word": "पृथ्वी", "reveal_mode": "scale_pop", "sfx": "cosmic_chime.wav"
           }
         ],
         "characters": []
       },
       {
-        "shot_id": "scholar_closeup",
+        "shot_id": "scholar_medium",
         "start_cue": { "segment_index": 1, "word": "प्राचीन", "occurrence": 1 },
         "atmosphere_mode": "archival",
         "environment_preset": "nalanda_archival",
-        "framing": "medium",
-        "focus_target": "center",
-        "camera_move": "drift",
-        "transition_in": "cut",
-        "transition_sfx": "whoosh-cinematic.mp3",
+        "framing": "medium", "focus_target": "center", "camera_move": "drift",
+        "transition_in": "cut", "transition_sfx": "whoosh-cinematic.mp3",
         "characters": [
           {
-            "id": "ancient_scholar",
-            "role": "ancient_scholar",
-            "x": 500,
-            "end_x": 540,
-            "surface_type": "floor",
-            "pose": "standing_hero",
-            "end_pose": "gesture",
-            "expr": "calm",
-            "end_expr": "smile",
-            "action_at_cue": "आयु"
+            "id": "ancient_scholar", "role": "ancient_scholar",
+            "x": 500, "end_x": 540, "surface_type": "floor",
+            "pose": "standing_hero", "end_pose": "gesture",
+            "expr": "calm", "end_expr": "smile", "action_at_cue": "आयु"
           }
         ]
       }
@@ -166,9 +168,9 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 
 ---
 
-## 6. Stage 5 — Preview, Master Render, QA & Auto-Playlist Publish
+## 5. Five-Command Pipeline, Visual Inspection & Fail-Closed QA
 
-### 6.1 Five-Command Daily Production Runbook
+### 5.1 Daily Production Runbook
 
 ```powershell
 # 1. Inspect compact Schema v5 playlists, pillar rotation, covered topics & rigs
@@ -187,11 +189,22 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 .\.venv\Scripts\python.exe scripts/publish_youtube.py
 ```
 
-### 6.2 Mandatory Visual Checkpoints & Fail-Closed Gates
-1. **After `preview_frames.py`:** Visually inspect `build/qa_grid.jpg` and `build/qa_grid_safezones.jpg` (confirm centered captions at `540.0px`, `rect.bottom <= 1395px`, clean framing, grounded feet/props, and zero unwanted `sutradhar_narrator` appearances). Pre-render telemetry saves to `build/preview_qa_report.json`.
-2. **After `render_and_qa.py`:** Visually inspect `build/final_qa_grid.jpg`, `build/thumbnail.jpg`, and `build/thumbnail_2x3_crop.jpg`. Fail-closed QA (`build/qa_report.json`) enforces `<= 55 MiB` H.264/AAC MP4, dual KinoCut (`ui-capture-dark >= 88.0`, `default >= 55.0`, `static_fraction <= 0.15`), `max_static_shot_sec <= 5.0s`, zero narrator lip-sync, `1 <= bgm_acts <= 3`, `dropped_sfx == 0`, `48 kHz` stereo `-14.0 ± 0.5 LUFS` / `<= -1.5 dBTP`, and `2:3` thumbnail crop parity.
-3. **During `publish_youtube.py`:** Uploads MP4, checkpoints `videos.status = 'UPLOADED'` immediately, resolves/creates and attaches the English YouTube playlist unconditionally, waits for `processingStatus == "succeeded"`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), and atomically commits `videos` + `publishing_history` + `audio_ledger.video_id`.
+### 5.2 Mandatory Visual & Technical Inspection
+1. **After `preview_frames.py`:** Open and visually inspect `build/qa_grid.jpg` and `build/qa_grid_safezones.jpg` via `read_file` alongside `build/preview_qa_report.json`. Verify character grounding, limb/hand anatomy, framing diversity, Shorts safe-zone clearance, centered Devanagari captions (`540.0px`, `rect.bottom <= 1395px`, clean glyphs), and zero unintended `sutradhar_narrator` appearances.
+2. **After `render_and_qa.py`:** Open and visually inspect `build/final_qa_grid.jpg`, `build/thumbnail.jpg`, and `build/thumbnail_2x3_crop.jpg` via `read_file` alongside `build/qa_report.json`. Automated fail-closed gates verify `<= 55 MiB` H.264/AAC MP4 (`yuv420p`, `+faststart`), dual KinoCut (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`), `max_static_shot_sec <= 5.0s`, zero narrator lip-sync, `1 <= bgm_acts <= 3`, `dropped_sfx == 0`, `48 kHz` stereo `-14.0 ± 0.5 LUFS` / `<= -1.5 dBTP`, and `2:3` thumbnail crop parity.
+3. **Honest Inspection Disclosure:** Never claim a render or QA check passed unless you ran it after the final edit and observed the output. Explicitly disclose any check your environment cannot perform directly (e.g., direct human listening to raw audio waveforms, which is verified programmatically via `ebur128`, silence detection, and Whisper alignment telemetry).
 
-### 6.3 Safety Boundaries & Max-2-Repair Rule
-- **Max 2 Repair Loops:** If `preview_frames.py` or `render_and_qa.py` fails, diagnose and repair `build/episode_plan.json` at most **2 times** (reusing cached TTS & mix-hash audio at `$0` extra API cost). If defects persist, abort without uploading.
-- **Git & Database Safety:** Never run `git add`, `git commit`, `git push`, `git reset`, or `git rm` without explicit user authorization. Never edit `episodes.db` directly outside `scripts/db_manager.py`, and never print secrets from `.env.local`.
+### 5.3 Max-2-Repair Rule
+If `preview_frames.py` or `render_and_qa.py` fails, diagnose and repair `build/episode_plan.json` (or runtime/assets) at most **2 times**, reusing cached TTS and mix-hash audio at `$0` extra API cost. If defects persist after 2 repairs, abort without publishing and report the unresolved failures.
+
+---
+
+## 6. Deliverables, YouTube Publishing & Mandatory Safety Rules
+
+### 6.1 Deliverable Readiness & Publishing
+- **Local Deliverables Verification:** Before publishing or delivering locally (for YouTube Shorts reuse), confirm that `build/final_short.mp4`, `build/thumbnail.jpg`, `build/thumbnail_2x3_crop.jpg`, `build/qa_report.json`, and editable production sources (`build/episode_plan.json`, `build/composition/`, `assets/`) exist and pass validation.
+- **YouTube Publishing (`publish_youtube.py`):** Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`), checkpoints `videos.status = 'UPLOADED'`, resolves/creates and attaches the English playlist unconditionally, waits for `processingStatus == "succeeded"`, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), and atomically commits `videos` + `publishing_history` + `audio_ledger.video_id`. Use `--verify-only`, `--sync-playlists`, or `db_manager.py --record-published` / `--repair` for audits and crash recovery.
+
+### 6.2 Mandatory Operational & Safety Rules
+- **Open-Source & Cost Safety:** Use free, open-source, or project-owned tools/assets for animation, SVG/Canvas2D, BGM, SFX, and VFX. Never incur paid API costs without explicit authorization.
+- **Git & Database Safety:** Never run `git add`, `git commit`, `git push`, `git reset`, or `git rm` without explicit user authorization. Never edit `episodes.db` directly outside `scripts/db_manager.py` / `scripts/publish_youtube.py`, and never print or commit secrets from `.env.local`.
