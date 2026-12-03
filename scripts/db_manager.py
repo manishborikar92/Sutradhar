@@ -41,6 +41,7 @@ from sutradhar.db import (  # noqa: E402
     cmd_create_playlist,
     cmd_init,
     cmd_record_published,
+    cmd_relocate_artifacts,
     cmd_repair,
     compute_pillar_rotation,
     connect_db,
@@ -66,7 +67,6 @@ from sutradhar.models import (  # noqa: E402
     PropPlacement,
     PublishResult,
     ScenePlan,
-    SceneVisualSpec,
     SfxEvent,
     StoryboardIR,
     StoryArc,
@@ -101,6 +101,7 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument("--create-playlist", action="store_true", help="Optional: insert ACTIVE playlist from --title/--description or build/new_playlist.json")
     group.add_argument("--record-published", action="store_true", help="Idempotently record video from build/episode_plan.json & build/publish_result.json")
     group.add_argument("--repair", action="store_true", help="Repair Schema v5 consistency, backfill history & verify integrity")
+    group.add_argument("--relocate-artifacts", type=Path, metavar="JSON", help="Apply verified archive paths to published videos")
 
     parser.add_argument("--title", default=None, help="Pure-English playlist title (with --create-playlist)")
     parser.add_argument("--description", default=None, help="Pure-English playlist description (with --create-playlist)")
@@ -133,12 +134,17 @@ def main(argv: Optional[list[str]] = None) -> int:
             )
         elif args.record_published:
             result = cmd_record_published(root, cfg)
+        elif args.relocate_artifacts is not None:
+            result = cmd_relocate_artifacts(root, cfg, args.relocate_artifacts)
         elif args.repair:
             result = cmd_repair(root, cfg)
         else:
             raise StateError("No valid command flag provided.")
 
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        if args.context:
+            print(json.dumps(result, separators=(",", ":"), ensure_ascii=False))
+        else:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     except StateError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
@@ -166,7 +172,6 @@ __all__ = [
     "PropPlacement",
     "PublishResult",
     "ScenePlan",
-    "SceneVisualSpec",
     "SfxEvent",
     "StateError",
     "StoryboardIR",

@@ -231,7 +231,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
     def test_02_invalid_config_handling(self) -> None:
         self.assertEqual(self.run_cli("--init").returncode, 0)
 
-        self.update_config(lambda c: c["channel"].__setitem__("primary_language", "es"))
+        self.update_config(lambda c: c["channel"].__setitem__("audio_language", "es"))
         res = self.run_cli("--context")
         self.assertEqual(res.returncode, 1)
         self.assertIn("language lock violated", res.stderr)

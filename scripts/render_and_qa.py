@@ -38,7 +38,8 @@ if str(REPO_ROOT) not in sys.path:
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from db_manager import get_project_root, load_config  # noqa: E402
+from sutradhar.config import get_project_root, load_config  # noqa: E402
+from sutradhar.audio.whisper_aligner import write_text_atomic  # noqa: E402
 from sutradhar.qa.quality_gate import QualityGateError, run_v2_quality_gate  # noqa: E402
 from sutradhar.qa.render_optimizer import (  # noqa: E402
     DEFAULT_MAX_FILE_BYTES,
@@ -51,6 +52,7 @@ from sutradhar.visual.storyboard_composer import (  # noqa: E402
     resolve_v2_episode_inputs,
 )
 from sutradhar.visual.thumbnail_builder import ThumbnailBuildError, build_thumbnail  # noqa: E402
+from sutradhar.release_artifacts import release_fingerprints  # noqa: E402
 
 
 class RenderPipelineError(RuntimeError):
@@ -61,6 +63,8 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
     """Execute the full v2 storyboard composition, thumbnail build, MP4 encode, and QA gate."""
     cfg = load_config(root)
     build_dir = (root / cfg["paths"]["build_dir"]).resolve()
+    qa_report_path = build_dir / "qa_report.json"
+    qa_report_path.unlink(missing_ok=True)
     try:
         plan_data, audio_manifest = resolve_v2_episode_inputs(root, cfg)
         thumb_spec = plan_data.get("thumbnail_spec")
@@ -81,7 +85,6 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
         final_qa_grid_safezones = build_dir / "final_qa_grid_safezones.jpg"
         thumbnail_path = build_dir / "thumbnail.jpg"
         crop_path = build_dir / "thumbnail_2x3_crop.jpg"
-        qa_report_path = build_dir / "qa_report.json"
 
         thumb_res = build_thumbnail(
             root,
@@ -104,6 +107,9 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
             fps=render_fps,
         )
 
+        approved = release_fingerprints(build_dir)
+        if json.loads((build_dir / "episode_plan.json").read_text(encoding="utf-8")) != plan_data:
+            raise RenderPipelineError("Episode plan changed during rendering. Run render_and_qa.py again.")
         qa_report = run_v2_quality_gate(
             root,
             composition_dir=comp.output_dir,
@@ -118,6 +124,10 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
             cfg=cfg,
             max_file_bytes=max_file_bytes,
         )
+        if release_fingerprints(build_dir) != approved:
+            raise RenderPipelineError("Release artifacts changed during QA. Run render_and_qa.py again.")
+        qa_evidence = {**qa_report.to_dict(), "artifact_sha256": approved}
+        write_text_atomic(qa_report_path, json.dumps(qa_evidence, indent=2))
     except (CompositionError, ThumbnailBuildError, RenderOptimizeError, QualityGateError) as exc:
         raise RenderPipelineError(str(exc)) from exc
 
@@ -138,7 +148,7 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
         "kinocut_dark_score": qa_report.motion_and_look_gate["kinocut"]["dark_score"],
         "kinocut_default_score": qa_report.motion_and_look_gate["kinocut"]["default_score"],
         "thumbnail_bytes": thumb_res.file_bytes,
-        "v2_quality_gate": qa_report.to_dict(),
+        "v2_quality_gate": qa_evidence,
     }
     (build_dir / "render_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report

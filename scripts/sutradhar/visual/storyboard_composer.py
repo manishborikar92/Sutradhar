@@ -168,45 +168,6 @@ class CompiledComposition:
     audio_mix_report: dict[str, Any] = field(default_factory=dict)
 
 
-def parse_manifest_js(manifest_path: Path) -> dict[str, Any]:
-    """Parse ``window.EPISODE_MANIFEST = {...};``, ``MANIFEST_DATA = {...};``, or raw JSON."""
-    if not manifest_path.is_file():
-        raise CompositionError(f"Missing manifest file at '{manifest_path}'. Run build_audio.py first.")
-    raw = manifest_path.read_text(encoding="utf-8").strip()
-    match = re.search(
-        r"(?:window\.)?(?:EPISODE_MANIFEST|MANIFEST_DATA)\s*=\s*(\{.*\});?\s*$",
-        raw,
-        re.DOTALL,
-    )
-    payload_str = match.group(1) if match else raw
-    if not payload_str.startswith("{"):
-        raise CompositionError(f"Failed to parse manifest object from '{manifest_path}'.")
-    try:
-        data = json.loads(payload_str)
-    except json.JSONDecodeError as exc:
-        raise CompositionError(f"Invalid JSON in '{manifest_path}': {exc}") from exc
-    if not isinstance(data, dict):
-        raise CompositionError(f"Manifest root must be a JSON object: {manifest_path}")
-    return data
-
-
-def detect_v2_storyboard_run(root: Path, cfg: dict[str, Any]) -> bool:
-    """Return True when build artifacts represent a v2 Canvas2D/StoryboardIR episode."""
-    build_dir = (Path(root) / cfg["paths"]["build_dir"]).resolve()
-    plan_path = build_dir / "episode_plan.json"
-    if plan_path.is_file():
-        try:
-            plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
-            if isinstance(plan_data, dict):
-                return plan_data.get("storyboard_ir") is not None
-        except Exception:
-            pass
-    compiled_path = build_dir / "composition" / "storyboard_compiled.json"
-    if compiled_path.is_file():
-        return True
-    return False
-
-
 def resolve_v2_episode_inputs(root: Path, cfg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Load EpisodePlanV2 dict and build/audio/audio_manifest.json from build_dir."""
     build_dir = (Path(root) / cfg["paths"]["build_dir"]).resolve()
@@ -584,8 +545,8 @@ def verify_plan_audio_parity(
         raise CompositionError(
             f"StoryboardIR geometry must be 1080x1920@30fps, got {ir.width}x{ir.height}@{ir.fps}"
         )
-    if not ir.resolved_shots:
-        raise CompositionError("StoryboardIR must define at least one VisualShot in 'shots' (or 'scenes').")
+    if not ir.shots:
+        raise CompositionError("StoryboardIR must define at least one VisualShot in 'shots'.")
     audio_tempo = (audio_manifest.get("audio") or {}).get("narration_tempo", 1.0)
     if audio_tempo != plan.narration_tempo:
         raise CompositionError(
@@ -1265,7 +1226,7 @@ def _build_flattened_mixer_cues(
             bgm_cues.append(entry)
     else:
         prev_mood: Optional[str] = None
-        for sh, (s0, _s1) in zip(ir.resolved_shots, shot_ranges):
+        for sh, (s0, _s1) in zip(ir.shots, shot_ranges):
             mood = getattr(sh, "bgm_mood", None)
             if mood and str(mood) != prev_mood:
                 bgm_cues.append({"mood": str(mood), "start_sec": round(s0, 4), "gain_offset_db": 0.0})
@@ -1404,7 +1365,7 @@ def compose_storyboard(
     a_manifest = _load_audio_manifest(audio_manifest)
     ir, total_duration = verify_plan_audio_parity(plan, a_manifest)
 
-    ir_shots = ir.resolved_shots
+    ir_shots = ir.shots
     audio_scenes = a_manifest["scenes"]
     shot_ranges = _resolve_shot_timings(ir_shots, audio_scenes, total_duration)
 
@@ -1499,7 +1460,6 @@ def compose_storyboard(
             resolved_cfg,
             narration_path=narration_path,
             output_wav_path=audio_out_path,
-            allow_synth_fallback=False,
             use_cache=True,
         )
     else:

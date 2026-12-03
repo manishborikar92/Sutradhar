@@ -35,7 +35,7 @@ SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from elevenlabs_engine import (
+from sutradhar.audio.elevenlabs_tts import (
     DEFAULT_MODEL_ID,
     DEFAULT_SAMPLE_RATE,
     DEFAULT_VOICE_ID,
@@ -576,46 +576,6 @@ class TestElevenLabsEngineOperations(unittest.TestCase):
             self.assertIn("starter", printed_output)
             self.assertIn("16,500", printed_output)
             self.assertIn("37,188", printed_output)
-
-    @patch("sys.argv", ["elevenlabs_engine.py", "--voice-info", DEFAULT_VOICE_ID])
-    @patch("builtins.print")
-    def test_cli_voice_info(self, mock_print: MagicMock) -> None:
-        """Verify CLI --voice-info option prints voice metadata."""
-        from elevenlabs_engine import main
-
-        with patch.object(ElevenLabsEngine, "get_voice_info") as mock_vinfo:
-            mock_vinfo.return_value = VoiceInfo(
-                voice_id=DEFAULT_VOICE_ID,
-                name="Viraj",
-                category="professional",
-                description="Master voice for Sutradhar",
-            )
-            with patch.object(ElevenLabsEngine, "close"):
-                main()
-
-            mock_vinfo.assert_called_once_with(DEFAULT_VOICE_ID)
-            printed_output = " ".join(call[0][0] for call in mock_print.call_args_list if call[0])
-            self.assertIn("Viraj", printed_output)
-            self.assertIn("professional", printed_output)
-
-    @patch("sys.argv", ["elevenlabs_engine.py", "--clear-cache"])
-    @patch("builtins.print")
-    def test_cli_clear_cache(self, mock_print: MagicMock) -> None:
-        """Verify CLI --clear-cache deletes cached mp3 files."""
-        from elevenlabs_engine import main
-
-        # Create dummy mp3 in engine cache_dir
-        dummy_file = self.cache_dir / "test_dummy_cache.mp3"
-        dummy_file.write_bytes(b"dummy")
-
-        with patch.object(ElevenLabsEngine, "close"):
-            with patch("elevenlabs_engine.DEFAULT_CACHE_DIR", str(self.cache_dir)):
-                main()
-
-        self.assertFalse(dummy_file.exists())
-        printed_output = " ".join(call[0][0] for call in mock_print.call_args_list if call[0])
-        self.assertIn("Cleared 1 cached audio files", printed_output)
-
 
 class TestFakeElevenLabs(unittest.TestCase):
     """Verify FakeElevenLabs test double behaves reliably according to contract."""

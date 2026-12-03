@@ -148,9 +148,7 @@ def resolve_bgm_path(
     track_or_mood: str,
     cfg: Optional[dict[str, Any]] = None,
     catalog: Optional[dict[str, Any]] = None,
-    *,
-    allow_synth_fallback: bool = False,
-) -> tuple[Optional[Path], bool]:
+) -> Path:
     """Resolve BGM mood/filename against canonical `assets/audio/bgm/` and `manifest.yaml` v2."""
     cat = catalog if catalog is not None else load_audio_catalog(root)
     audio_cat = cat.get("audio", {}) if isinstance(cat, dict) else {}
@@ -164,7 +162,7 @@ def resolve_bgm_path(
     if stem in bgm_entries:
         rel_file = bgm_entries[stem].get("file")
         if rel_file and (root / rel_file).is_file():
-            return (root / rel_file), False
+            return root / rel_file
 
     # 2. Check mood_tags in manifest.yaml v2
     for _, entry in bgm_entries.items():
@@ -172,7 +170,7 @@ def resolve_bgm_path(
         if token_lower in tags:
             rel_file = entry.get("file")
             if rel_file and (root / rel_file).is_file():
-                return (root / rel_file), False
+                return root / rel_file
 
     # 3. Check config.yaml bgm_by_mood mapping
     mood_map = ((cfg or {}).get("assets") or {}).get("bgm_by_mood") or {}
@@ -181,25 +179,20 @@ def resolve_bgm_path(
         mapped_name = mood_map[token_lower]
         cand = bgm_dir / mapped_name
         if cand.is_file():
-            return cand, False
+            return cand
 
     # 4. Direct file search in canonical assets/audio/bgm
     if token:
         cand = bgm_dir / token
         if cand.is_file():
-            return cand, False
+            return cand
         if not Path(token).suffix:
             for ext in (".mp3", ".wav"):
                 cand_ext = bgm_dir / f"{token}{ext}"
                 if cand_ext.is_file():
-                    return cand_ext, False
+                    return cand_ext
 
-    if allow_synth_fallback:
-        return None, True
-    raise AudioMixError(
-        f"BGM track or mood '{track_or_mood}' not found in assets/audio/bgm/ or manifest.yaml "
-        "(allow_synth_fallback=False)."
-    )
+    raise AudioMixError(f"BGM track or mood '{track_or_mood}' not found in assets/audio/bgm/ or manifest.yaml.")
 
 
 def resolve_sfx_path(
@@ -283,7 +276,6 @@ def parse_bgm_schedule(
     manifest: dict[str, Any],
     cfg: dict[str, Any],
     *,
-    allow_synth_fallback: bool = False,
     catalog: Optional[dict[str, Any]] = None,
     max_acts: int = MAX_BGM_ACTS,
 ) -> list[dict[str, Any]]:
@@ -327,12 +319,11 @@ def parse_bgm_schedule(
 
     schedule: list[dict[str, Any]] = []
     for idx, (track_key, st, et, gain_off) in enumerate(raw_cues):
-        resolved_path, is_fallback = resolve_bgm_path(
+        resolved_path = resolve_bgm_path(
             root,
             track_key,
             cfg=cfg,
             catalog=cat,
-            allow_synth_fallback=allow_synth_fallback,
         )
         end_sec = et if et is not None else (
             raw_cues[idx + 1][1] if idx + 1 < len(raw_cues) else total_dur
@@ -344,7 +335,6 @@ def parse_bgm_schedule(
                 "start_sec": round(max(0.0, st), 4),
                 "end_sec": round(max(st + 0.25, end_sec), 4),
                 "gain_offset_db": gain_off,
-                "is_fallback": is_fallback,
             }
         )
     compacted = _compact_bgm_schedule(schedule, max_acts=max(1, int(max_acts)))
@@ -615,7 +605,8 @@ def compute_audio_mix_hash(
                 master_cfg.get("aac_true_peak_headroom_db", DEFAULT_AAC_TRUE_PEAK_HEADROOM_DB)
             ),
             "trailing_silence_min_sec": float(master_cfg.get("trailing_silence_min_sec", 0.7)),
-            "sidechain_ducking": master_cfg.get("sidechain_ducking", {}),
+            # Keep the v2 fingerprint compatible with mixes made before the unused switch was removed.
+            "sidechain_ducking": {"enabled": True, **master_cfg.get("sidechain_ducking", {})},
         },
         "bgm_schedule": [
             {
@@ -624,7 +615,7 @@ def compute_audio_mix_hash(
                 "start_sec": c.get("start_sec"),
                 "end_sec": c.get("end_sec"),
                 "gain_offset_db": c.get("gain_offset_db"),
-                "is_fallback": bool(c.get("is_fallback")),
+                "is_fallback": False,  # Preserve hashes for v2 mixes using library tracks.
             }
             for c in bgm_schedule
         ],
@@ -651,7 +642,6 @@ def mix_episode_audio(
     *,
     narration_path: Optional[Path] = None,
     output_wav_path: Path,
-    allow_synth_fallback: bool = False,
     bgm_target_lufs: float = DEFAULT_BGM_TARGET_LUFS,
     sfx_gain_db: Optional[float] = None,
     use_cache: bool = True,
@@ -680,7 +670,7 @@ def mix_episode_audio(
 
     catalog = load_audio_catalog(root)
     bgm_schedule = parse_bgm_schedule(
-        root, manifest, cfg, allow_synth_fallback=allow_synth_fallback, catalog=catalog
+        root, manifest, cfg, catalog=catalog
     )
     sfx_schedule = collect_sfx_schedule(root, manifest, catalog=catalog)
     dropped_sfx = int(manifest.get("dropped_sfx", 0) or 0)
@@ -711,20 +701,9 @@ def mix_episode_audio(
     in_idx = 1
 
     bgm_inputs: list[tuple[int, dict[str, Any], float]] = []
-    for act_idx, cue in enumerate(bgm_schedule):
-        if cue["is_fallback"]:
-            cmd.extend(
-                [
-                    "-f",
-                    "lavfi",
-                    "-i",
-                    "aevalsrc=exprs='0.03*sin(2*PI*110*t)+0.02*sin(2*PI*165*t)':s=48000:c=stereo",
-                ]
-            )
-            measured_lufs = -30.0
-        else:
-            cmd.extend(["-stream_loop", "-1", "-i", str(cue["path"])])
-            measured_lufs = measure_integrated_lufs(cue["path"])
+    for cue in bgm_schedule:
+        cmd.extend(["-stream_loop", "-1", "-i", str(cue["path"])])
+        measured_lufs = measure_integrated_lufs(cue["path"])
         gain_db = round(max(-36.0, min(18.0, (bgm_target_lufs - measured_lufs) + cue["gain_offset_db"])), 2)
         bgm_inputs.append((in_idx, cue, gain_db))
         in_idx += 1

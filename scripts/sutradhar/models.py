@@ -19,6 +19,8 @@ from pydantic import (
     model_validator,
 )
 
+from sutradhar.config import get_language_policy
+
 # ---------------------------------------------------------------------------
 # Constants & Validation Patterns
 # ---------------------------------------------------------------------------
@@ -601,10 +603,6 @@ class VisualShot(BaseModel):
         return self
 
 
-# Backward-compatible alias for code importing SceneVisualSpec
-SceneVisualSpec = VisualShot
-
-
 class StoryboardIR(BaseModel):
     """Episode-level deterministic visual runtime & multi-shot sound choreography contract."""
 
@@ -616,19 +614,24 @@ class StoryboardIR(BaseModel):
     fps: int = Field(default=30, ge=24, le=60)
     horizon_y: int = Field(default=1142, ge=700, le=1500)
     shots: list[VisualShot] = Field(default_factory=list)
-    scenes: list[VisualShot] = Field(default_factory=list)
     bgm_cues: list[BgmCue] = Field(default_factory=list)
     sfx_events: list[SfxEvent] = Field(default_factory=list)
 
-    @property
-    def resolved_shots(self) -> list[VisualShot]:
-        """Return canonical shot list (`shots` preferred; falls back to legacy `scenes`)."""
-        return self.shots if self.shots else self.scenes
+    @model_validator(mode="before")
+    @classmethod
+    def load_archived_shots(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or "scenes" not in data:
+            return data
+        data = dict(data)
+        archived = data.pop("scenes")
+        if archived and data.get("shots"):
+            raise ValueError("StoryboardIR cannot specify both shots and archived scenes.")
+        if archived:
+            data["shots"] = archived
+        return data
 
     @model_validator(mode="after")
     def validate_storyboard_contract(self) -> "StoryboardIR":
-        if self.shots and self.scenes:
-            raise ValueError("StoryboardIR cannot specify both 'shots' and legacy 'scenes' simultaneously.")
         if len(self.bgm_cues) > 3:
             raise ValueError(f"StoryboardIR bgm_cues count ({len(self.bgm_cues)}) exceeds maximum of 3 acts.")
         return self
@@ -856,10 +859,10 @@ class AudioScriptPlan(BaseModel):
     def check_language(cls, v: str, info: ValidationInfo) -> str:
         cfg = (info.context or {}).get("config")
         if cfg:
-            expected = cfg["channel"].get("primary_language", "hi")
+            expected = get_language_policy(cfg).audio_language
             if v != expected:
                 raise ValueError(
-                    f"episode_plan language '{v}' must match channel.primary_language '{expected}'"
+                    f"episode_plan language '{v}' must match channel.audio_language '{expected}'"
                 )
         return v
 
@@ -920,8 +923,8 @@ class AudioScriptPlan(BaseModel):
         if actual_indices != expected_indices:
             raise ValueError(f"scene_index values must be strictly sequential {expected_indices} (got {actual_indices})")
 
-        if require_bespoke and self.storyboard_ir is not None and self.storyboard_ir.resolved_shots:
-            _check_bespoke_asset_in_shots(self.bespoke_asset_path, self.storyboard_ir.resolved_shots)
+        if require_bespoke and self.storyboard_ir is not None and self.storyboard_ir.shots:
+            _check_bespoke_asset_in_shots(self.bespoke_asset_path, self.storyboard_ir.shots)
         return self
 
     @model_validator(mode="after")
@@ -982,9 +985,9 @@ class EpisodePlan(AudioScriptPlan):
 
     @model_validator(mode="after")
     def validate_storyboard_shots_present(self, info: ValidationInfo) -> "EpisodePlan":
-        shots = self.storyboard_ir.resolved_shots
+        shots = self.storyboard_ir.shots
         if not shots:
-            raise ValueError("EpisodePlan requires non-empty storyboard_ir.shots (or scenes).")
+            raise ValueError("EpisodePlan requires non-empty storyboard_ir.shots.")
         cfg = (info.context or {}).get("config")
         require_bespoke = (
             (cfg.get("playlists") or {}).get("require_bespoke_asset_per_video", True)

@@ -2,7 +2,7 @@
 """Automated tests for Configuration & Language Standardization.
 
 Verifies:
-1. config.yaml language lock: primary_language is 'hi', English 'en' profile is purged.
+1. config.yaml language lock: Hindi audio and captions, English metadata and thumbnails.
 2. config.yaml tts block: ElevenLabs v4 ('eleven_v4'), Viraj ('uuyFQegRan8rpIQCGu9K'), 44.1 kHz,
    mp3_44100_128 format, voice settings, and cache directory.
 3. db_manager compatibility: Validates updated config.yaml schema, --context CLI execution,
@@ -32,7 +32,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import db_manager
-from elevenlabs_engine import ElevenLabsEngine
+from sutradhar.audio.elevenlabs_tts import ElevenLabsEngine
 
 
 class TestPhase2ConfigStandardization(unittest.TestCase):
@@ -46,14 +46,10 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
     def test_01_channel_language_standardization(self) -> None:
         """Verify strict bilingual separation: Hindi audio/captions, English metadata/thumbnails."""
         channel = self.cfg.get("channel", {})
-        self.assertEqual(channel.get("primary_language"), "hi")
         self.assertEqual(channel.get("audio_language"), "hi")
         self.assertEqual(channel.get("caption_language"), "hi")
-        self.assertEqual(channel.get("default_audio_language"), "hi")
         self.assertEqual(channel.get("metadata_language"), "en")
         self.assertEqual(channel.get("thumbnail_language"), "en")
-        self.assertEqual(channel.get("default_language"), "en")
-        self.assertEqual(channel.get("language_mode"), "per_channel")
 
         policy = db_manager.get_language_policy(self.cfg)
         self.assertEqual(policy.audio_language, "hi")
@@ -78,34 +74,21 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
         )
         self.assertEqual(self.cfg.get("audio_mastering", {}).get("sidechain_ducking", {}).get("ratio"), 6.5)
         self.assertNotIn("kinocut_dark_min_score", self.cfg.get("audio_mastering", {}))
-        self.assertEqual(self.cfg.get("qa", {}).get("kinocut_min_score"), 80)
         self.assertEqual(self.cfg.get("qa", {}).get("kinocut_dark_min_score"), 88)
         self.assertEqual(self.cfg.get("qa", {}).get("kinocut_default_min_score"), 55)
 
         # Verify all configured BGM stems exist in assets/audio/bgm and sfx_tracks resolves dynamically
         bgm_dir = REPO_ROOT / "assets" / "audio" / "bgm"
-        for track in self.cfg["assets"]["bgm_tracks"]:
+        loaded_cfg = db_manager.load_config(REPO_ROOT)
+        for track in loaded_cfg["assets"]["bgm_tracks"]:
             self.assertTrue((bgm_dir / track).is_file(), f"Missing configured BGM track: {track}")
         for track in self.cfg["assets"]["bgm_by_mood"].values():
             self.assertTrue((bgm_dir / track).is_file(), f"Missing bgm_by_mood track: {track}")
         for track in self.cfg["assets"]["bgm_by_pillar"].values():
             self.assertTrue((bgm_dir / track).is_file(), f"Missing bgm_by_pillar track: {track}")
-        loaded_cfg = db_manager.load_config(REPO_ROOT)
         self.assertGreaterEqual(len(loaded_cfg["assets"]["sfx_tracks"]), 34)
         for sfx_name in loaded_cfg["assets"]["sfx_tracks"]:
             self.assertTrue((REPO_ROOT / "assets" / "audio" / "sfx" / sfx_name).is_file())
-
-    def test_02_english_purged_from_languages(self) -> None:
-        """Verify obsolete English ('en') profile is completely removed from languages."""
-        languages = self.cfg.get("languages", {})
-        self.assertIn("hi", languages, "languages block must contain 'hi'")
-        self.assertNotIn("en", languages, "obsolete English 'en' profile must be purged")
-
-        hi_prof = languages["hi"]
-        self.assertEqual(hi_prof.get("code"), "hi")
-        self.assertEqual(hi_prof.get("name"), "Hindi")
-        self.assertEqual(hi_prof.get("narrator_voice"), "Viraj")
-        self.assertEqual(hi_prof.get("narrator_voice_id"), "uuyFQegRan8rpIQCGu9K")
 
     def test_03_tts_elevenlabs_v4_configuration(self) -> None:
         """Verify tts block specifies ElevenLabs v4, Viraj, 44.1 kHz, and broadcast settings."""
@@ -127,9 +110,9 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
         """Verify db_manager.load_config validates the updated config.yaml without error."""
         validated_cfg = db_manager.load_config(REPO_ROOT)
         self.assertIsInstance(validated_cfg, dict)
-        self.assertEqual(validated_cfg["channel"]["primary_language"], "hi")
+        self.assertEqual(validated_cfg["channel"]["audio_language"], "hi")
         self.assertEqual(validated_cfg["tts"]["engine"], "elevenlabs")
-        self.assertIn(validated_cfg["tts"]["default_voice"], ("Viraj", "uuyFQegRan8rpIQCGu9K"))
+        self.assertEqual(validated_cfg["tts"]["voice_id"], "uuyFQegRan8rpIQCGu9K")
 
     def test_06_db_manager_voice_validator_allows_viraj_and_elevenlabs_id(self) -> None:
         """Verify db_manager allows Viraj and ElevenLabs voice IDs."""

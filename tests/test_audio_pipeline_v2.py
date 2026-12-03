@@ -344,9 +344,9 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             self.assertLessEqual(max_word_dur, 1.5, f"Word stretched across pause: {max_word_dur:.2f}s")
 
     def test_06_sound_mixer_no_synth_fallback_peak_preroll_and_ebur128(self) -> None:
-        # 1. Missing BGM track must fail cleanly when allow_synth_fallback=False
+        # 1. Missing BGM track must fail cleanly
         with self.assertRaises(AudioMixError):
-            resolve_bgm_path(REPO_ROOT, "does_not_exist.mp3", self.cfg, allow_synth_fallback=False)
+            resolve_bgm_path(REPO_ROOT, "does_not_exist.mp3", self.cfg)
 
         # 2. Check peak offset & negative pre-roll on whoosh-cinematic.mp3 and zero orphan cues
         sfx_manifest = {
@@ -420,7 +420,6 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 self.cfg,
                 narration_path=narr_wav,
                 output_wav_path=out_mix,
-                allow_synth_fallback=False,
             )
             self.assertEqual(result["sample_rate"], 48000)
             self.assertEqual(result["channels"], 2)
@@ -745,7 +744,6 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 self.cfg,
                 narration_path=narr_wav,
                 output_wav_path=out_mix,
-                allow_synth_fallback=False,
             )
             self.assertEqual(res["sfx_cues"], 1)
             self.assertAlmostEqual(res["integrated_lufs"], -14.0, delta=0.5)

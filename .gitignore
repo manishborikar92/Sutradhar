@@ -17,6 +17,8 @@ episodes.db-wal
 
 # Local backups & archives
 .backups/
+archives/
+*.v4.backup.db
 
 # Secrets & credentials (keep example files tracked)
 .secrets/

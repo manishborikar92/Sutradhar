@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
+import sqlite3
+import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -22,6 +26,7 @@ from sutradhar.db import (
 from sutradhar.models import (
     EpisodePlanV2,
     PublishResult,
+    YOUTUBE_ID_RE,
     has_devanagari,
     normalize_playlist_title,
 )
@@ -47,6 +52,8 @@ from sutradhar.publishing.thumbnail_verifier import (
     validate_local_thumbnail,
     verify_live_sardefault_parity,
 )
+
+from sutradhar.release_artifacts import archive_release, release_fingerprints
 
 
 class PublishPipelineError(RuntimeError):
@@ -174,7 +181,8 @@ def _validate_pre_publish_artifacts(
         raise PublishPipelineError(f"Missing episode plan at '{episode_plan_path}'.")
 
     try:
-        plan_data = json.loads(episode_plan_path.read_text(encoding="utf-8"))
+        plan_bytes = episode_plan_path.read_bytes()
+        plan_data = json.loads(plan_bytes.decode("utf-8"))
     except json.JSONDecodeError as exc:
         raise PublishPipelineError(f"Invalid JSON in '{episode_plan_path}': {exc}") from exc
 
@@ -190,17 +198,18 @@ def _validate_pre_publish_artifacts(
             f"Master MP4 '{final_video_path.name}' ({actual_bytes:,} B) exceeds max_file_bytes ({max_file_bytes:,} B)."
         )
 
-    qa_report = _load_optional_json(build_dir / "qa_report.json")
-    if qa_report is not None and qa_report.get("passed") is False:
-        raise PublishPipelineError(
-            f"Pre-publish QA gate failed in '{build_dir / 'qa_report.json'}': {qa_report.get('failures')}"
-        )
-
     if not thumbnail_path.is_file():
-        raise PublishPipelineError(f"Missing required v2 English cover thumbnail at '{thumbnail_path}'.")
+        raise PublishPipelineError("Missing required v2 English cover thumbnail at 'thumbnail.jpg'.")
+    qa_report = _load_optional_json(build_dir / "qa_report.json")
+    if not qa_report or qa_report.get("passed") is not True:
+        raise PublishPipelineError("A passing qa_report.json is required. Run render_and_qa.py first.")
+    approved = release_fingerprints(build_dir)
+    if qa_report.get("artifact_sha256") != approved or hashlib.sha256(plan_bytes).hexdigest() != approved["episode_plan.json"]:
+        raise PublishPipelineError("QA report does not match the plan, video and thumbnail. Run render_and_qa.py again.")
 
     metadata = build_video_metadata(plan_data, cfg, strict_v2=True)
     quality_metrics = _extract_quality_metrics(build_dir, final_video_path, thumbnail_path, plan_data)
+    quality_metrics["artifact_sha256"] = approved
     return plan_data, ep_model, metadata, quality_metrics
 
 
@@ -210,11 +219,35 @@ def publish_episode(
     youtube_client: Any = None,
     commit_db: Optional[bool] = None,
     publish_at: Optional[str] = None,
+    resume_upload: bool = False,
 ) -> dict[str, Any]:
-    """Execute 4-step crash-safe YouTube upload, playlist attach, CDN verify & atomic DB commit."""
+    """Serialize publish attempts for a workspace, then upload or resume its reviewed cut."""
     root = Path(root).resolve()
     cfg = load_config(root)
+    build_dir = resolve_paths(root, cfg)["build_dir"]
+    build_dir.mkdir(parents=True, exist_ok=True)
+    lock = sqlite3.connect(build_dir / ".publish-lock.sqlite3", timeout=0)
+    try:
+        try:
+            lock.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError as exc:
+            raise PublishPipelineError("Could not acquire the publishing lock.") from exc
+        return _publish_episode(root, cfg, youtube_client, commit_db, publish_at, resume_upload)
+    finally:
+        lock.close()
+
+
+def _publish_episode(
+    root: Path,
+    cfg: dict[str, Any],
+    youtube_client: Any,
+    commit_db: Optional[bool],
+    publish_at: Optional[str],
+    resume_upload: bool,
+) -> dict[str, Any]:
     pub_cfg = cfg.get("publishing", {})
+    if resume_upload and publish_at is not None:
+        raise PublishPipelineError("An upload checkpoint already has its own schedule.")
     if publish_at is not None:
         pub_cfg = {**pub_cfg, "upload_mode": "scheduled"}
         cfg = {**cfg, "publishing": pub_cfg}
@@ -277,6 +310,8 @@ def publish_episode(
         if commit_db is not None
         else (not is_offline_dry_run and paths["db_file"].is_file())
     )
+    if resume_upload and (is_offline_dry_run or not should_commit_db):
+        raise PublishPipelineError("Resuming an upload requires live credentials and the production database.")
     audio_ledger_ids = _load_audio_ledger_ids(build_dir)
 
     title = metadata["title"]
@@ -351,6 +386,8 @@ def publish_episode(
     else:
         uploaded_video_id: Optional[str] = None
         resolved_yt_playlist_id: Optional[str] = None
+        staging = None
+        release_dir = None
         try:
             from googleapiclient.http import MediaFileUpload
 
@@ -371,26 +408,58 @@ def publish_episode(
             playlist_desc = ep_model.playlist.description or f"Self-contained Hindi Shorts exploring {playlist_title}."
             playlist_privacy = default_pl_privacy
 
+            pending = None
             if should_commit_db:
                 ensure_db_initialized(paths["db_file"])
                 conn = connect_db(paths["db_file"])
                 try:
                     with immediate_transaction(conn) as cur:
-                        dup_asset = cur.execute(
-                            "SELECT video_id FROM videos WHERE bespoke_asset_path = ? AND status NOT IN ('FAILED', 'SUPERSEDED')",
+                        existing = cur.execute(
+                            "SELECT * FROM videos WHERE bespoke_asset_path = ? AND status NOT IN ('FAILED', 'SUPERSEDED')",
                             (ep_model.bespoke_asset_path,),
                         ).fetchone()
-                        if dup_asset is not None:
-                            raise PublishPipelineError(
-                                f"bespoke_asset_path '{ep_model.bespoke_asset_path}' was already used by video_id={dup_asset['video_id']}."
+                        if resume_upload:
+                            if existing is None or existing["status"] != "UPLOADED" or not existing["youtube_video_id"]:
+                                raise PublishPipelineError("No upload checkpoint matches the current episode.")
+                            checkpoint_plan = EpisodePlanV2.model_validate_json(existing["script_json"], context={"config": cfg})
+                            if checkpoint_plan != ep_model or (
+                                existing["file_bytes"] != quality_metrics["file_bytes"]
+                            ):
+                                raise PublishPipelineError("The reviewed episode does not match the upload checkpoint.")
+                            history = cur.execute(
+                                "SELECT details_json FROM publishing_history WHERE video_id = ? AND action = 'VIDEO_UPLOADED'",
+                                (existing["video_id"],),
+                            ).fetchone()
+                            pending = json.loads(history["details_json"] or "{}") if history else {}
+                            if pending:
+                                if pending["artifact_sha256"] != quality_metrics["artifact_sha256"]:
+                                    raise PublishPipelineError("The artifact hashes differ from the checkpoint.")
+                                upload_mode = pending["upload_mode"]
+                                if upload_mode in ("public", "scheduled") and not allow_pub:
+                                    raise PublishPipelineError("The checkpoint requires public or scheduled publishing permission.")
+                                cfg = {**cfg, "publishing": {**pub_cfg, "upload_mode": upload_mode}}
+                                target_privacy = "public" if upload_mode == "public" else "private"
+                                target_publish_status = "PRIVATE_REVIEW" if upload_mode == "private_review" else "PUBLISHED"
+                            scheduled_publish_at = existing["scheduled_publish_at"]
+                            if bool(scheduled_publish_at) != (upload_mode == "scheduled"):
+                                raise PublishPipelineError("The configured upload mode differs from the checkpoint schedule.")
+                            uploaded_video_id = existing["youtube_video_id"]
+                            pl_row = dict(cur.execute(
+                                "SELECT * FROM playlists WHERE playlist_id = ?", (existing["playlist_id"],)
+                            ).fetchone())
+                        else:
+                            if existing is not None:
+                                detail = " Use --resume-upload for a reviewed pending upload." if existing["status"] == "UPLOADED" else ""
+                                raise PublishPipelineError(
+                                    f"bespoke_asset_path '{ep_model.bespoke_asset_path}' was already used by video_id={existing['video_id']}.{detail}"
+                                )
+                            pl_row = resolve_or_insert_local_playlist(
+                                cur,
+                                cfg,
+                                ep_model.playlist,
+                                ep_model.pillar,
+                                allow_existing_pending_on_create=True,
                             )
-                        pl_row = resolve_or_insert_local_playlist(
-                            cur,
-                            cfg,
-                            ep_model.playlist,
-                            ep_model.pillar,
-                            allow_existing_pending_on_create=True,
-                        )
                         local_playlist_id = int(pl_row["playlist_id"])
                         playlist_title = pl_row["title"]
                         playlist_desc = pl_row["description"]
@@ -399,38 +468,50 @@ def publish_episode(
                 finally:
                     conn.close()
 
-            # Step 2: Upload MP4 and immediately checkpoint status='UPLOADED'
-            status_body: dict[str, Any] = {
-                "privacyStatus": target_privacy,
-                "selfDeclaredMadeForKids": False,
-                "containsSyntheticMedia": True,
-            }
-            if scheduled_publish_at:
-                status_body["publishAt"] = scheduled_publish_at
+            staging = tempfile.TemporaryDirectory(prefix=".upload-", dir=build_dir, ignore_cleanup_errors=True)
+            snapshot = Path(staging.name) / "release"
+            archive_release(build_dir, snapshot, quality_metrics["artifact_sha256"])
 
-            body = {
-                "snippet": {
-                    "title": title,
-                    "description": description,
-                    "tags": tags,
-                    "categoryId": category_id,
-                    "defaultLanguage": default_lang,
-                    "defaultAudioLanguage": default_audio_lang,
-                },
-                "status": status_body,
-            }
+            if not resume_upload:
+                # Step 2: Upload MP4 and immediately checkpoint status='UPLOADED'
+                status_body: dict[str, Any] = {
+                    "privacyStatus": target_privacy,
+                    "selfDeclaredMadeForKids": False,
+                    "containsSyntheticMedia": True,
+                }
+                if scheduled_publish_at:
+                    status_body["publishAt"] = scheduled_publish_at
 
-            media = MediaFileUpload(str(final_video_path), chunksize=1 * 1024 * 1024, resumable=True)
-            request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-            response = None
-            while response is None:
-                _, response = request.next_chunk()
-            video_id = (response or {}).get("id")
-            if not video_id:
-                raise PublishPipelineError(f"YouTube videos.insert returned no video ID: {response}")
-            uploaded_video_id = str(video_id)
+                body = {
+                    "snippet": {
+                        "title": title,
+                        "description": description,
+                        "tags": tags,
+                        "categoryId": category_id,
+                        "defaultLanguage": default_lang,
+                        "defaultAudioLanguage": default_audio_lang,
+                    },
+                    "status": status_body,
+                }
 
-            if should_commit_db and local_playlist_id is not None:
+                media = MediaFileUpload(str(snapshot / "final_short.mp4"), chunksize=1 * 1024 * 1024, resumable=True)
+                try:
+                    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+                    response = None
+                    while response is None:
+                        _, response = request.next_chunk()
+                finally:
+                    media.stream().close()
+                video_id = (response or {}).get("id")
+                if not video_id:
+                    raise PublishPipelineError(f"YouTube videos.insert returned no video ID: {response}")
+                uploaded_video_id = str(video_id)
+
+            if not resume_upload and should_commit_db and local_playlist_id is not None:
+                quality_metrics["upload_checkpoint"] = {
+                    "artifact_sha256": quality_metrics["artifact_sha256"],
+                    "upload_mode": upload_mode,
+                }
                 checkpoint_uploaded_video(
                     root,
                     cfg,
@@ -456,6 +537,14 @@ def publish_episode(
                 context={"config": cfg},
             ).model_dump()
             out_path.write_text(json.dumps(checkpoint_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+            if should_commit_db:
+                if not YOUTUBE_ID_RE.fullmatch(uploaded_video_id):
+                    raise PublishPipelineError("Invalid YouTube video ID for a local release archive.")
+                release_dir = root / "archives" / "releases" / uploaded_video_id
+                archive_release(snapshot, release_dir, quality_metrics["artifact_sha256"])
+                quality_metrics["video_asset_path"] = (release_dir / "final_short.mp4").relative_to(root).as_posix()
+                quality_metrics["thumbnail_asset_path"] = (release_dir / "thumbnail.jpg").relative_to(root).as_posix()
 
             # Step 3: Unconditionally resolve/create YouTube playlist & attach video
             auto_create = bool(playlists_cfg.get("auto_create", True))
@@ -491,15 +580,19 @@ def publish_episode(
                     conn.close()
 
             try:
-                youtube.playlistItems().insert(
-                    part="snippet",
-                    body={
-                        "snippet": {
-                            "playlistId": resolved_yt_playlist_id,
-                            "resourceId": {"kind": "youtube#video", "videoId": uploaded_video_id},
-                        }
-                    },
-                ).execute()
+                already_in_playlist = resume_upload and uploaded_video_id in list_playlist_video_ids_paginated(
+                    youtube, resolved_yt_playlist_id
+                )
+                if not already_in_playlist:
+                    youtube.playlistItems().insert(
+                        part="snippet",
+                        body={
+                            "snippet": {
+                                "playlistId": resolved_yt_playlist_id,
+                                "resourceId": {"kind": "youtube#video", "videoId": uploaded_video_id},
+                            }
+                        },
+                    ).execute()
             except Exception as pl_exc:
                 raise PlaylistResolutionError(
                     f"Failed assigning video {uploaded_video_id} to playlist '{resolved_yt_playlist_id}': {pl_exc}"
@@ -512,9 +605,9 @@ def publish_episode(
                 thumbnail_verification = upload_thumbnail_and_verify(
                     youtube,
                     uploaded_video_id,
-                    thumbnail_path,
+                    snapshot / "thumbnail.jpg",
                     is_short=True,
-                    expected_build_dir=build_dir,
+                    expected_build_dir=snapshot,
                     media_upload_cls=MediaFileUpload,
                 )
                 thumbnail_status = thumbnail_verification["upload_status"]
@@ -623,6 +716,10 @@ def publish_episode(
                 "video_url": f"https://youtu.be/{uploaded_video_id}" if uploaded_video_id else None,
                 "error_message": str(exc),
             }
+
+        finally:
+            if staging is not None:
+                staging.cleanup()
 
     validated_res = PublishResult.model_validate(result_dict, context={"config": cfg})
     clean_dict = validated_res.model_dump()
@@ -851,6 +948,8 @@ def update_thumbnail_only(
             conn.close()
     if not resolved_vid:
         raise PublishPipelineError("Cannot determine target video_id for --update-thumbnail.")
+    if not YOUTUBE_ID_RE.fullmatch(resolved_vid):
+        raise PublishPipelineError("Invalid YouTube video ID for the thumbnail update.")
 
     from googleapiclient.http import MediaFileUpload
 
@@ -879,6 +978,17 @@ def update_thumbnail_only(
                 pl_id = pl_row["youtube_playlist_id"] if pl_row else None
                 sim = thumb_verif.get("similarity") or {}
                 with immediate_transaction(conn) as cur:
+                    if thumb_verif.get("upload_status") == "uploaded" and thumb_verif.get("match"):
+                        with resolved_thumb.open("rb") as cover:
+                            cover_sha = hashlib.file_digest(cover, "sha256").hexdigest()
+                        cover_path = root / "archives" / "releases" / resolved_vid / "covers" / f"{cover_sha}.jpg"
+                        cover_path.parent.mkdir(parents=True, exist_ok=True)
+                        if not cover_path.is_file():
+                            shutil.copy2(resolved_thumb, cover_path)
+                        cur.execute(
+                            "UPDATE videos SET thumbnail_asset_path = ? WHERE video_id = ?",
+                            (cover_path.relative_to(root).as_posix(), vid_row["video_id"]),
+                        )
                     cur.execute(
                         """
                         INSERT INTO publishing_history (
@@ -921,11 +1031,10 @@ def verify_live_channel_state(
     db_path = paths["db_file"]
     if not db_path.is_file():
         raise StateError(f"Database file not found at {db_path}.")
-    ensure_db_initialized(db_path)
 
     youtube = youtube_client if youtube_client is not None else build_youtube_client(root, readonly=True)
 
-    conn = connect_db(db_path)
+    conn = connect_db(db_path, readonly=True)
     try:
         integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
         playlist_rows = [dict(r) for r in conn.execute("SELECT * FROM playlists ORDER BY playlist_id ASC").fetchall()]

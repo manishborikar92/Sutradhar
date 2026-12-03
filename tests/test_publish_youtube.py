@@ -125,6 +125,9 @@ def _make_v2_plan(
     }
 
 
+from sutradhar.release_artifacts import release_fingerprints
+
+
 class TestPublishYouTube(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="sutradhar_pub_test_"))
@@ -145,7 +148,13 @@ class TestPublishYouTube(unittest.TestCase):
         thumb_path.write_bytes(thumb_bytes)
         with Image.open(thumb_path) as im:
             im.crop((0, 150, 1080, 1770)).save(self.build_dir / "thumbnail_2x3_crop.jpg", format="JPEG", quality=92)
-        (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": True}), encoding="utf-8")
+        self._approve_release()
+
+    def _approve_release(self) -> None:
+        (self.build_dir / "qa_report.json").write_text(
+            json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}),
+            encoding="utf-8",
+        )
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp_dir, ignore_errors=True)
@@ -377,6 +386,7 @@ class TestPublishYouTube(unittest.TestCase):
 
     def test_07_thumbnail_validation_and_cdn_mismatch_fails(self) -> None:
         (self.build_dir / "thumbnail.jpg").write_bytes(_make_test_jpeg_bytes((1280, 720), "hero"))
+        self._approve_release()
         mock_youtube = MagicMock()
         with patch.dict(
             os.environ,
@@ -397,6 +407,7 @@ class TestPublishYouTube(unittest.TestCase):
         local_bytes = _make_test_jpeg_bytes((1080, 1920), "hero")
         wrong_cdn_bytes = _make_test_jpeg_bytes((1080, 1920), "autoframe")
         (self.build_dir / "thumbnail.jpg").write_bytes(local_bytes)
+        self._approve_release()
 
         mock_yt2 = MagicMock()
         mock_yt2.videos().insert().next_chunk.return_value = (None, {"id": "mock_vid_mismatch"})
@@ -545,6 +556,7 @@ class TestPublishYouTube(unittest.TestCase):
             playlist_description="Self-contained Hindi Shorts exploring Shani Dev legends and astrological folklore.",
         )
         (self.build_dir / "episode_plan.json").write_text(json.dumps(plan_shani, ensure_ascii=False), encoding="utf-8")
+        self._approve_release()
 
         with patch.dict(
             os.environ,
@@ -572,6 +584,7 @@ class TestPublishYouTube(unittest.TestCase):
                 (self.build_dir / "episode_plan.json").write_text(
                     json.dumps(plan_new_playlist, ensure_ascii=False), encoding="utf-8"
                 )
+                self._approve_release()
                 res_new = publish_youtube.run_publish_pipeline(self.tmp_dir)
                 self.assertEqual(res_new["playlist_id"], "mock_pl_rivers")
 

@@ -34,7 +34,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from db_manager import get_project_root, load_config  # noqa: E402
+from sutradhar.config import get_project_root, load_config  # noqa: E402
 from sutradhar.qa.hyperframes_runner import (  # noqa: E402
     generate_storyboard_preview_sheet,
     run_chromium_runtime_probe,

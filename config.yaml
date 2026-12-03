@@ -1,30 +1,15 @@
 project:
   name: Sutradhar
-  version: 0.4.0
-  docs_dir: docs
 channel:
-  language_mode: per_channel
   audio_language: hi
   caption_language: hi
   metadata_language: en
   thumbnail_language: en
-  primary_language: hi
-  default_audio_language: hi
-  default_language: en
   category_id: '27'
-  self_declared_made_for_kids: false
-  contains_synthetic_media: true
   pillars:
   - Ancient Epics & Lore
   - Hidden History
   - Cosmic & Scientific Paradoxes
-languages:
-  hi:
-    code: hi
-    name: Hindi
-    voice_provisional: false
-    narrator_voice: Viraj
-    narrator_voice_id: uuyFQegRan8rpIQCGu9K
 playlists:
   auto_create: true
   require_bespoke_asset_per_video: true
@@ -70,33 +55,19 @@ audio_mastering:
   target_lufs: -14.0
   true_peak_max_dbtp: -1.5
   trailing_silence_min_sec: 0.7
-  silence_floor_max_dbfs: -65.0
-  sample_rate_hz: 48000
   channels: 2
-  bgm_base_gain_db: -22.0
   sfx_gain_db: -10.0
   sidechain_ducking:
-    enabled: true
     threshold: 0.03
     ratio: 6.5
     attack_ms: 20
     release_ms: 500
 qa:
-  kinocut_min_score: 80
   kinocut_dark_min_score: 88
   kinocut_default_min_score: 55
   max_static_fraction: 0.15
   max_static_shot_sec: 5.0
 assets:
-  bgm_tracks:
-  - dramatic_mythology.mp3
-  - heroic_history.mp3
-  - cosmic_mystery.mp3
-  - tense_confrontation.mp3
-  - sorrow_tragedy.mp3
-  - serene_devotional.mp3
-  - wonder_discovery.mp3
-  - meditative_ashram.mp3
   bgm_by_mood:
     dramatic: dramatic_mythology.mp3
     epic: heroic_history.mp3
@@ -112,31 +83,11 @@ assets:
     Ancient Epics & Lore: dramatic_mythology.mp3
     Hidden History: heroic_history.mp3
     Cosmic & Scientific Paradoxes: cosmic_mystery.mp3
-  mood_palettes:
-  - theatrical_folk_art
-  - golden_imperial
-  - cosmic_indigo
-  - crimson_wrath
-  - kailash_himalayan
-  - mystic_slate
-  - obsidian_amber
-  particle_themes:
-  - golden_embers
-  - starfield_warp
-  - quantum_nodes
-  - himalayan_snow
-  - crimson_embers
-  - mystic_mist
 publishing:
-  env_file: .env.local
   upload_mode: public
   allow_public_or_scheduled: true
-  calibration_episodes_required: 0
-  require_custom_thumbnail: true
-  scheduled_publish_time_ist: '18:30'
   scheduled_publish_time_utc: '13:00'
 paths:
   db_file: episodes.db
   build_dir: build
   assets_dir: assets
-  docs_dir: docs

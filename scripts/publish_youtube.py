@@ -39,10 +39,10 @@ from sutradhar.publishing.youtube_client import (  # noqa: E402
 
 
 def run_publish_pipeline(
-    root: Path, *, commit_db: Optional[bool] = None, publish_at: Optional[str] = None
+    root: Path, *, commit_db: Optional[bool] = None, publish_at: Optional[str] = None, resume_upload: bool = False
 ) -> dict[str, Any]:
     """Compatibility entry point delegating to ``sutradhar.publishing.youtube_client.publish_episode``."""
-    return publish_episode(root, commit_db=commit_db, publish_at=publish_at)
+    return publish_episode(root, commit_db=commit_db, publish_at=publish_at, resume_upload=resume_upload)
 
 
 class _StrictParser(argparse.ArgumentParser):
@@ -57,6 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     mode = parser.add_mutually_exclusive_group(required=False)
     mode.add_argument("--publish", action="store_true", help="Publish build/final_short.mp4 and commit DB atomically")
+    mode.add_argument("--resume-upload", action="store_true", help="Finish a reviewed UPLOADED checkpoint without uploading again")
     mode.add_argument("--sync-playlists", action="store_true", help="Synchronize English playlists & import untracked Studio playlists")
     mode.add_argument("--update-thumbnail", action="store_true", help="Upload & CDN-verify custom thumbnail only")
     mode.add_argument("--verify-only", action="store_true", help="Read-only live audit of playlists, videos & CDN parity")
@@ -73,7 +74,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
     try:
         args = parser.parse_args(raw_args)
-        if args.publish_at is not None and (args.verify_only or args.sync_playlists or args.update_thumbnail):
+        if args.publish_at is not None and (args.verify_only or args.sync_playlists or args.update_thumbnail or args.resume_upload):
             raise ValueError("--publish-at is only supported with --publish.")
     except ValueError as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
@@ -97,7 +98,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
 
-        res = run_publish_pipeline(root, publish_at=args.publish_at)
+        res = run_publish_pipeline(root, publish_at=args.publish_at, resume_upload=args.resume_upload)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("upload_status") in ("PUBLISHED", "PRIVATE_REVIEW") else 1
     except (PublishPipelineError, MetadataPolicyError, PlaylistResolutionError, StateError) as exc:

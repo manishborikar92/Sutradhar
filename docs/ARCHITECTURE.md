@@ -14,7 +14,7 @@ scripts/
 ├── sutradhar/
 │   ├── config.py                    # Pydantic-validated config.yaml & strict LanguagePolicy
 │   ├── db.py                        # SQLite Schema v5, v4->v5 migration, pillar rotation, --context & --repair
-│   ├── models.py                    # PlaylistSelection, EpisodePlanV2, SceneVisualSpec, ThumbnailSpec, PublishResult
+│   ├── models.py                    # PlaylistSelection, EpisodePlanV2, VisualShot, ThumbnailSpec, PublishResult
 │   ├── audio/
 │   │   ├── elevenlabs_tts.py        # Authored prompt transport, pre-TTS quota gate, SHA-256 scene cache
 │   │   ├── whisper_aligner.py       # 16 kHz ffmpeg PCM + faster-whisper small + RMS speech-burst snapping
@@ -36,8 +36,7 @@ scripts/
 ├── build_audio.py                   # Thin CLI facade for sutradhar.audio
 ├── preview_frames.py                # Thin CLI facade for StoryboardIR compile + strict Shorts check + 15-frame grid
 ├── render_and_qa.py                 # Thin CLI facade for <= 55 MiB render + 48 kHz mix + KinoCut + thumbnail
-├── publish_youtube.py               # Thin CLI facade (--publish, --sync-playlists, --update-thumbnail, --verify-only)
-└── thumbnail_utils.py               # Compatibility re-export facade for sutradhar.publishing.thumbnail_verifier
+└── publish_youtube.py               # Thin CLI facade (--publish, --sync-playlists, --update-thumbnail, --verify-only)
 
 templates/
 ├── runtime/
@@ -130,7 +129,7 @@ All tests run in isolated temporary directories with zero live ElevenLabs or You
 - `test_audio_pipeline_v2.py`: Exact authored prompts, `>= 70%` Devanagari validation, `faster-whisper small` + RMS alignment, em-dash tokenization, `sound_mixer`.
 - `test_render_qa.py`: Storyboard compilation, `<= 55 MiB` `render_optimizer`, fail-closed `quality_gate` & end-to-end Chromium/KinoCut checks.
 - `test_publishing_v2.py`: Metadata policy, `sardefault.jpg` CDN parity (`v1_legacy_svg` exemption), normalized playlist collision/adoption, `'UPLOADED'` crash recovery + `audio_ledger.video_id` linkage, privacy-preserving `--sync-playlists`, read-only verify, cross-document consistency.
-- Supporting unit/contract suites: `test_config_standardization.py`, `test_db_manager.py`, `test_build_audio.py`, `test_elevenlabs_engine.py`, `test_audio_speed_pacing.py`, `test_render_pipeline.py`, `test_publish_youtube.py`, `test_thumbnail_utils.py`, `test_sutradhar_oauth_refresh.py`, `test_production_acceptance.py`.
+- Supporting unit/contract suites: `test_config_standardization.py`, `test_db_manager.py`, `test_build_audio.py`, `test_elevenlabs_engine.py`, `test_audio_speed_pacing.py`, `test_render_pipeline.py`, `test_publish_youtube.py`, `test_thumbnail_verifier.py`, `test_sutradhar_oauth_refresh.py`, `test_production_acceptance.py`.
 ---
 
 ## 6. Low-Level Rendering, Multi-Shot Choreography, DSP & QA Reference

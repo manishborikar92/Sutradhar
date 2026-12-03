@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from sutradhar.config import StateError, get_language_policy
 from sutradhar.models import has_devanagari, normalize_playlist_title
 
 DEFAULT_SHORTS_TAGS: list[str] = [
@@ -224,18 +225,12 @@ def build_video_metadata(
         require_scriptural_refs=bool(is_v2 and research is not None),
     )
 
-    meta_lang = (
-        plan_data.get("metadata_language")
-        or channel_cfg.get("metadata_language")
-        or channel_cfg.get("default_language")
-        or "en"
-    )
-    audio_lang = (
-        plan_data.get("audio_language")
-        or channel_cfg.get("audio_language")
-        or channel_cfg.get("default_audio_language")
-        or "hi"
-    )
+    try:
+        policy = get_language_policy(cfg)
+    except StateError as exc:
+        raise MetadataPolicyError(str(exc)) from exc
+    meta_lang = plan_data.get("metadata_language") or policy.metadata_language
+    audio_lang = plan_data.get("audio_language") or policy.audio_language
     if meta_lang != "en":
         raise MetadataPolicyError(f"metadata_language must be 'en' (got {meta_lang!r}).")
     if audio_lang != "hi":

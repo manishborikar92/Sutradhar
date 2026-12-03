@@ -26,7 +26,7 @@ from sutradhar.models import (  # noqa: E402
     EpisodePlanV2,
     PropPlacement,
     ScenePlan,
-    SceneVisualSpec,
+    VisualShot,
     StoryArc,
     StoryPhase,
     StoryResearch,
@@ -62,7 +62,6 @@ from sutradhar.visual.storyboard_composer import (  # noqa: E402
     SHORTS_PILL_MIN_X,
     SHORTS_PILL_MIN_Y,
     compose_storyboard,
-    parse_manifest_js,
 )
 from sutradhar.visual.thumbnail_builder import (  # noqa: E402
     ThumbnailBuildError,
@@ -153,7 +152,7 @@ def _make_sample_v2_plan_and_audio(
             )
         )
         ir_scenes.append(
-            SceneVisualSpec(
+            VisualShot(
                 atmosphere_mode=mode,
                 environment_preset=env_id,
                 horizon_y=1142,
@@ -358,16 +357,6 @@ def _make_dummy_thumb_and_crop(tmp_path: Path, stem: str = "t") -> tuple[Path, P
     return thumb_jpg, crop_jpg
 
 
-def test_parse_manifest_js_variants(tmp_path: Path) -> None:
-    p1 = tmp_path / "m1.js"
-    p1.write_text('// note\nwindow.EPISODE_MANIFEST = {"a": 1};\n', encoding="utf-8")
-    assert parse_manifest_js(p1) == {"a": 1}
-
-    p2 = tmp_path / "m2.js"
-    p2.write_text('MANIFEST_DATA = {"b": 2};', encoding="utf-8")
-    assert parse_manifest_js(p2) == {"b": 2}
-
-
 def test_composer_enforces_parity_and_rejects_unknown_presets(tmp_path: Path) -> None:
     plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path, short_durations=(0.5, 0.4, 0.4, 0.4, 0.4))
 
@@ -383,7 +372,7 @@ def test_composer_enforces_parity_and_rejects_unknown_presets(tmp_path: Path) ->
 
     # Unknown environment preset fails closed
     bad_ir = plan.storyboard_ir.model_copy(deep=True)
-    bad_ir.scenes[0].environment_preset = "atlantis_underwater_invalid"
+    bad_ir.shots[0].environment_preset = "atlantis_underwater_invalid"
     with pytest.raises(CompositionError, match="unknown environment_preset"):
         compose_storyboard(
             REPO_ROOT,
@@ -395,7 +384,7 @@ def test_composer_enforces_parity_and_rejects_unknown_presets(tmp_path: Path) ->
 
     # Unknown prop fails closed
     bad_ir2 = plan.storyboard_ir.model_copy(deep=True)
-    bad_ir2.scenes[0].props = [PropPlacement(id="laser_gun_invalid", kind="weapon", mount="floor", x=300.0)]
+    bad_ir2.shots[0].props = [PropPlacement(id="laser_gun_invalid", kind="weapon", mount="floor", x=300.0)]
     with pytest.raises(CompositionError, match="unknown prop"):
         compose_storyboard(
             REPO_ROOT,
@@ -407,7 +396,7 @@ def test_composer_enforces_parity_and_rejects_unknown_presets(tmp_path: Path) ->
 
     # Explicit ungrounded floor prop (> 6px off horizon) fails closed
     bad_ir3 = plan.storyboard_ir.model_copy(deep=True)
-    bad_ir3.scenes[0].props = [PropPlacement(id="trishul", kind="trishul", mount="floor", x=220.0, y=900.0)]
+    bad_ir3.shots[0].props = [PropPlacement(id="trishul", kind="trishul", mount="floor", x=220.0, y=900.0)]
     with pytest.raises(CompositionError, match="from support"):
         compose_storyboard(
             REPO_ROOT,
@@ -716,16 +705,16 @@ def test_audio_manifest_prompt_parity_and_legacy_replay(tmp_path: Path) -> None:
 
 def test_observatory_cosmos_ground_floor_and_schema_compat(tmp_path: Path) -> None:
     """Finding 3 & 4 fix: observatory_cosmos ground floor, calm_standing/id fallback, pill_y_px, pedestal clock, stale staging."""
-    from sutradhar.visual.storyboard_composer import POSE_ALIASES, detect_v2_storyboard_run
+    from sutradhar.visual.storyboard_composer import POSE_ALIASES
 
     assert POSE_ALIASES["calm_standing"] == "neutral"
 
     plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path, include_pill=True)
     ir = plan.storyboard_ir.model_copy(deep=True)
-    ir.scenes[0].characters[0] = CharacterPlacement(
+    ir.shots[0].characters[0] = CharacterPlacement(
         id="shiva", role="protagonist", x=540.0, surface_type="floor", pose="calm_standing", expr="serene"
     )
-    ir.scenes[1].props = [PropPlacement(id="brass_clock", kind="brass_clock", mount="pedestal", x=540.0, y=None, scale=1.0)]
+    ir.shots[1].props = [PropPlacement(id="brass_clock", kind="brass_clock", mount="pedestal", x=540.0, y=None, scale=1.0)]
     plan_mod = plan.model_copy(update={"storyboard_ir": ir})
 
     comp_dir = tmp_path / "comp_compat"
@@ -759,15 +748,6 @@ def test_observatory_cosmos_ground_floor_and_schema_compat(tmp_path: Path) -> No
     # observatory_cosmos floor propagated to runtime JSON
     sc2_env = comp.episode_runtime["scenes"][2]["environment"]
     assert sc2_env.get("ground_top") and sc2_env.get("ground_bot")
-
-    # detect_v2_storyboard_run rejects stale compiled/manifest when episode_plan has storyboard_ir=None
-    build_dir = tmp_path / "stale_build"
-    (build_dir / "composition").mkdir(parents=True, exist_ok=True)
-    (build_dir / "episode_plan.json").write_text(json.dumps({"storyboard_ir": None, "scenes": []}), encoding="utf-8")
-    (build_dir / "composition" / "storyboard_compiled.json").write_text("{}", encoding="utf-8")
-    (build_dir / "manifest.js").write_text('window.EPISODE_MANIFEST = {"visual_direction_version": "v2_storycraft"};', encoding="utf-8")
-    assert detect_v2_storyboard_run(tmp_path, {"paths": {"build_dir": str(build_dir)}}) is False
-
 
 def test_fail_closed_quality_gate_real_kinocut_and_ebur128(tmp_path: Path) -> None:
     """Finding 4.5 fix: Direct unmocked run_v2_quality_gate raises QualityGateError on real KinoCut + ebur128 failures."""
@@ -1178,7 +1158,7 @@ def test_narrator_lip_sync_fix_and_quality_gate_enforcement(tmp_path: Path) -> N
         update={"speaker_role": "character_dialogue", "primary_character": "ancient_scholar", "secondary_character": "brahma"}
     )
     ir = plan.storyboard_ir.model_copy(deep=True)
-    ir.scenes[3].characters.append(
+    ir.shots[3].characters.append(
         CharacterPlacement(id="brahma_listener", role="brahma", x=760.0, surface_type="dais", pose="bless", expr="serene")
     )
     plan_mod = plan.model_copy(update={"scenes": mod_scenes, "storyboard_ir": ir})

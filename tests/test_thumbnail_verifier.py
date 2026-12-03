@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/thumbnail_utils.py validation, processing wait, and CDN comparison."""
+"""Unit tests for sutradhar.publishing.thumbnail_verifier validation, processing wait, and CDN comparison."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-import thumbnail_utils
+from sutradhar.publishing import thumbnail_verifier
 
 
 def _encode_image(size: tuple[int, int], *, variant: str = "hero", fmt: str = "JPEG") -> bytes:
@@ -47,7 +47,7 @@ class TestThumbnailUtils(unittest.TestCase):
     def test_validate_local_thumbnail_accepts_valid_9_16_jpeg(self) -> None:
         p = self.tmp_dir / "valid_thumb.jpg"
         p.write_bytes(_encode_image((1080, 1920), variant="hero"))
-        info = thumbnail_utils.validate_local_thumbnail(p)
+        info = thumbnail_verifier.validate_local_thumbnail(p)
         self.assertEqual((info["width"], info["height"]), (1080, 1920))
         self.assertEqual(info["format"], "JPEG")
         self.assertGreater(info["mean_stddev"], 4.0)
@@ -55,23 +55,23 @@ class TestThumbnailUtils(unittest.TestCase):
     def test_validate_local_thumbnail_rejects_corrupt_wrong_dims_blank_and_oversized(self) -> None:
         corrupt = self.tmp_dir / "corrupt.jpg"
         corrupt.write_bytes(b"\xFF\xD8\xFF\x00corrupt")
-        with self.assertRaises(thumbnail_utils.ThumbnailValidationError):
-            thumbnail_utils.validate_local_thumbnail(corrupt)
+        with self.assertRaises(thumbnail_verifier.ThumbnailValidationError):
+            thumbnail_verifier.validate_local_thumbnail(corrupt)
 
         landscape = self.tmp_dir / "landscape.jpg"
         landscape.write_bytes(_encode_image((1280, 720), variant="hero"))
-        with self.assertRaises(thumbnail_utils.ThumbnailValidationError):
-            thumbnail_utils.validate_local_thumbnail(landscape)
+        with self.assertRaises(thumbnail_verifier.ThumbnailValidationError):
+            thumbnail_verifier.validate_local_thumbnail(landscape)
 
         blank = self.tmp_dir / "blank.jpg"
         blank.write_bytes(_encode_image((1080, 1920), variant="blank"))
-        with self.assertRaises(thumbnail_utils.ThumbnailValidationError):
-            thumbnail_utils.validate_local_thumbnail(blank)
+        with self.assertRaises(thumbnail_verifier.ThumbnailValidationError):
+            thumbnail_verifier.validate_local_thumbnail(blank)
 
         huge = self.tmp_dir / "huge.jpg"
         huge.write_bytes(b"\xFF\xD8\xFF" + b"0" * (2 * 1024 * 1024 + 50))
-        with self.assertRaises(thumbnail_utils.ThumbnailValidationError):
-            thumbnail_utils.validate_local_thumbnail(huge)
+        with self.assertRaises(thumbnail_verifier.ThumbnailValidationError):
+            thumbnail_verifier.validate_local_thumbnail(huge)
 
     def test_upload_waits_for_processing_and_verifies_cdn_parity(self) -> None:
         thumb_path = self.tmp_dir / "thumbnail.jpg"
@@ -138,7 +138,7 @@ class TestThumbnailUtils(unittest.TestCase):
         yt.videos().list().execute.side_effect = fake_vid_list_exec
         yt.thumbnails().set().execute.side_effect = fake_thumb_set_exec
 
-        res = thumbnail_utils.upload_thumbnail_and_verify(
+        res = thumbnail_verifier.upload_thumbnail_and_verify(
             yt,
             "vid123",
             thumb_path,
@@ -173,8 +173,8 @@ class TestThumbnailUtils(unittest.TestCase):
             "items": [{"maxres": {"url": "https://i.ytimg.com/vi/v1/maxresdefault.jpg"}}]
         }
 
-        with self.assertRaises(thumbnail_utils.ThumbnailVerificationError) as ctx:
-            thumbnail_utils.upload_thumbnail_and_verify(
+        with self.assertRaises(thumbnail_verifier.ThumbnailVerificationError) as ctx:
+            thumbnail_verifier.upload_thumbnail_and_verify(
                 yt,
                 "v1",
                 thumb_path,

@@ -211,7 +211,7 @@ class TestBuildAudio(unittest.TestCase):
             if idx > 0:
                 self.assertGreaterEqual(w["start"], words[idx - 1]["end"])
 
-    # 4. Full end-to-end build produces WAVs, ffprobe durations & valid manifest.js
+    # 4. Full end-to-end build produces WAVs, ffprobe durations & valid audio_manifest.json
     def test_04_end_to_end_audio_build_and_manifest_contract(self) -> None:
         plan = make_episode_plan(scene_count=7)
         self.write_plan(plan)
@@ -235,15 +235,10 @@ class TestBuildAudio(unittest.TestCase):
         for idx in range(1, 8):
             self.assertTrue((self.root / f"build/audio/scene_{idx}.wav").is_file())
         self.assertTrue((self.root / "build/audio/narration_full.wav").is_file())
-        manifest_file = self.root / "build/manifest.js"
+        manifest_file = self.root / result["audio_manifest"]
         self.assertTrue(manifest_file.is_file())
-        audio_manifest_file = self.root / "build/audio/audio_manifest.json"
-        self.assertTrue(audio_manifest_file.is_file())
 
-        raw_js = manifest_file.read_text(encoding="utf-8")
-        prefix = "window.EPISODE_MANIFEST = "
-        json_body = raw_js.split(prefix, 1)[1].strip().rstrip(";")
-        manifest = json.loads(json_body)
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
         self.assertEqual(len(manifest["scenes"]), 7)
         self.assertEqual(manifest["audio"]["sample_rate"], 44100)
         self.assertEqual(manifest["audio"]["narration_full_path"], "build/audio/narration_full.wav")
@@ -311,7 +306,7 @@ class TestBuildAudio(unittest.TestCase):
             )
         self.assertIn("silent or non-finite", str(ctx_silent.exception))
 
-        # 2. Synthesis exception mid-episode -> clean error, no manifest.js written
+        # 2. Synthesis exception mid-episode -> clean error, no audio_manifest.json written
         with self.assertRaises(self.mod.AudioBuildError) as ctx_fail:
             self.mod.build_episode_audio(
                 root=self.root,
@@ -319,7 +314,7 @@ class TestBuildAudio(unittest.TestCase):
                 whisper_factory=lambda c: FakeWhisper(),
             )
         self.assertIn("scene 3", str(ctx_fail.exception))
-        self.assertFalse((self.root / "build/manifest.js").exists())
+        self.assertFalse((self.root / "build/audio/audio_manifest.json").exists())
 
         # 3. Empty Whisper detection -> clean error
         with self.assertRaises(self.mod.AudioBuildError) as ctx_empty:
@@ -354,7 +349,7 @@ class TestBuildAudio(unittest.TestCase):
         # Verify ElevenLabsEngine correctly detects corrupt MP3 and does not raise uncaught crash
         is_corrupt = False
         try:
-            from elevenlabs_engine import decode_audio_bytes
+            from sutradhar.audio.elevenlabs_tts import decode_audio_bytes
             decode_audio_bytes(corrupt_file.read_bytes())
         except Exception:
             is_corrupt = True
@@ -362,7 +357,7 @@ class TestBuildAudio(unittest.TestCase):
 
     # 10. ElevenLabs empty audio decoding validation
     def test_10_elevenlabs_empty_payload_validation(self) -> None:
-        from elevenlabs_engine import ElevenLabsError, decode_audio_bytes
+        from sutradhar.audio.elevenlabs_tts import ElevenLabsError, decode_audio_bytes
         with self.assertRaises(ElevenLabsError) as ctx:
             decode_audio_bytes(b"")
         self.assertIn("empty audio payload", str(ctx.exception))
@@ -415,22 +410,16 @@ class TestBuildAudio(unittest.TestCase):
         self.assertGreaterEqual(res["total_duration_sec"], 120.0)
         self.assertLessEqual(res["total_duration_sec"], 180.0)
 
-        # 4. Parse manifest.js and audio_manifest.json to verify Schema v5 fields & ledger IDs
-        manifest_path = self.root / "build/manifest.js"
+        # 4. Parse audio_manifest.json to verify Schema v5 fields & ledger IDs
+        manifest_path = self.root / "build/audio/audio_manifest.json"
         self.assertTrue(manifest_path.is_file())
-        raw_js = manifest_path.read_text(encoding="utf-8")
-        prefix = "window.EPISODE_MANIFEST = "
-        json_body = raw_js.split(prefix, 1)[1].strip().rstrip(";")
-        manifest = json.loads(json_body)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         self.assertEqual(manifest["playlist"]["title"], "Echoes of Kailash")
         self.assertEqual(manifest["duration_target_seconds"], 150.0)
         self.assertEqual(manifest["narrative_structure"], "eight_phase_complete_arc")
         self.assertIsNotNone(manifest["story_arc"])
         self.assertEqual(len(manifest["scenes"]), 10)
         self.assertEqual(len(manifest["audio_ledger_ids"]), 10)
-
-        audio_manifest = json.loads((self.root / "build/audio/audio_manifest.json").read_text(encoding="utf-8"))
-        self.assertEqual(audio_manifest["audio_ledger_ids"], manifest["audio_ledger_ids"])
 
     def test_12_dynamic_pacing_and_pause_calculation(self) -> None:
         """Verify build_episode_audio dynamically computes emotion-aware speed and narrative pauses."""
@@ -495,11 +484,8 @@ class TestBuildAudio(unittest.TestCase):
         )
         self.assertEqual(res["status"], "ok")
 
-        manifest_path = self.root / "build/manifest.js"
-        raw_js = manifest_path.read_text(encoding="utf-8")
-        prefix = "window.EPISODE_MANIFEST = "
-        json_body = raw_js.split(prefix, 1)[1].strip().rstrip(";")
-        manifest = json.loads(json_body)
+        manifest_path = self.root / "build/audio/audio_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         scenes = manifest["scenes"]
 
         # Scene 1: calm pace slower than default (0.92 * 0.96 = 0.883)
@@ -569,11 +555,8 @@ class TestBuildAudio(unittest.TestCase):
         self.assertLessEqual(res["total_duration_sec"], 140.0)
 
         # Parse manifest and verify
-        manifest_path = self.root / "build/manifest.js"
-        raw_js = manifest_path.read_text(encoding="utf-8")
-        prefix = "window.EPISODE_MANIFEST = "
-        json_body = raw_js.split(prefix, 1)[1].strip().rstrip(";")
-        manifest = json.loads(json_body)
+        manifest_path = self.root / "build/audio/audio_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         self.assertEqual(manifest["playlist"]["title"], "Echoes of Kailash")
         self.assertEqual(manifest["narrative_structure"], "eight_phase_complete_arc")
         self.assertEqual(len(manifest["scenes"]), 8)
@@ -628,10 +611,8 @@ class TestBuildAudio(unittest.TestCase):
         )
         self.assertEqual(res["status"], "ok")
 
-        # Verify manifest.js
-        manifest_js = (self.root / "build/manifest.js").read_text(encoding="utf-8")
-        json_body = manifest_js.split("window.EPISODE_MANIFEST = ", 1)[1].strip().rstrip(";")
-        manifest = json.loads(json_body)
+        # Verify audio_manifest.json
+        manifest = json.loads((self.root / "build/audio/audio_manifest.json").read_text(encoding="utf-8"))
 
         for scene in manifest["scenes"]:
             # narration_text must have no brackets
@@ -643,14 +624,6 @@ class TestBuildAudio(unittest.TestCase):
                 self.assertNotIn("]", word_obj["word"])
             # tts_text_applied must preserve vocal tags
             self.assertEqual(scene["tts_text_applied"], plan["scenes"][scene["scene_index"] - 1]["narration_text"])
-
-        # Verify audio_manifest.json
-        audio_manifest = json.loads(
-            (self.root / "build/audio/audio_manifest.json").read_text(encoding="utf-8")
-        )
-        for scene in audio_manifest["scenes"]:
-            self.assertNotIn("[", scene["narration_text"])
-            self.assertNotIn("]", scene["narration_text"])
 
     def test_16_separate_legacy_direction_requires_authored_text_for_new_audio(self) -> None:
         plan = make_episode_plan(scene_count=5)

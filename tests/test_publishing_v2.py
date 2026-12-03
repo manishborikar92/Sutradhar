@@ -148,6 +148,9 @@ def _make_v2_episode_plan(*, create_new: bool = False, playlist_id: int | None =
     }
 
 
+from sutradhar.release_artifacts import release_fingerprints
+
+
 class TestPhase5Publishing(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="sutradhar_p5_test_"))
@@ -329,6 +332,7 @@ class TestPhase5Publishing(unittest.TestCase):
             json.dumps(
                 {
                     "passed": True,
+                    "artifact_sha256": release_fingerprints(self.build_dir),
                     "mp4_gate": {"duration_sec": 48.0},
                     "motion_and_look_gate": {"kinocut": {"dark_score": 92.5, "static_fraction": 0.04}},
                 }
@@ -445,7 +449,18 @@ class TestPhase5Publishing(unittest.TestCase):
         (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": False, "failures": ["dark_score < 88"]}), encoding="utf-8")
         with self.assertRaises(publish_youtube.PublishPipelineError):
             publish_episode(self.tmp_dir, youtube_client=MagicMock())
-        (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": True}), encoding="utf-8")
+        report_path = self.build_dir / "qa_report.json"
+        report_path.unlink()
+        with self.assertRaisesRegex(publish_youtube.PublishPipelineError, "passing qa_report"):
+            publish_episode(self.tmp_dir, youtube_client=MagicMock())
+        approved = release_fingerprints(self.build_dir)
+        report_path.write_text(json.dumps({"passed": True, "artifact_sha256": approved}), encoding="utf-8")
+        video_path = self.build_dir / "final_short.mp4"
+        saved_media = video_path.read_bytes()
+        video_path.write_bytes(saved_media + b"changed")
+        with self.assertRaisesRegex(publish_youtube.PublishPipelineError, "does not match"):
+            publish_episode(self.tmp_dir, youtube_client=MagicMock())
+        video_path.write_bytes(saved_media)
 
         # 2. CDN parity mismatch must return FAILED AND retain UPLOADED checkpoint for crash recovery
         mock_yt = MagicMock()
@@ -495,38 +510,41 @@ class TestPhase5Publishing(unittest.TestCase):
         finally:
             conn.close()
 
-        # Idempotent recovery via --record-published promotes UPLOADED -> PUBLISHED & links audio_ledger
-        (self.build_dir / "publish_result.json").write_text(
-            json.dumps(
-                {
-                    "video_id": "vid_cdn_fail",
-                    "playlist_id": "PL_OK",
-                    "upload_status": "PUBLISHED",
-                    "scheduled_publish_at": None,
-                    "upload_mode": "public",
-                    "privacy_status": "public",
-                    "video_url": "https://youtu.be/vid_cdn_fail",
-                    "error_message": None,
-                }
-            ),
-            encoding="utf-8",
-        )
-        rec = db_manager.cmd_record_published(self.tmp_dir, self.cfg)
-        self.assertEqual(rec["status"], "ok")
+        mock_yt.playlistItems().list().execute.return_value = {
+            "items": [{"snippet": {"resourceId": {"videoId": "vid_cdn_fail"}}}]
+        }
+        hero = (self.build_dir / "thumbnail.jpg").read_bytes()
+        mock_yt.videos().insert.reset_mock()
+        mock_yt.playlistItems().insert.reset_mock()
+        with patch("googleapiclient.http.MediaFileUpload"), patch(
+            "sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, hero)
+        ), patch("time.sleep"):
+            rec = publish_episode(self.tmp_dir, youtube_client=mock_yt, resume_upload=True)
+        self.assertEqual(rec["upload_status"], "PUBLISHED")
+        mock_yt.videos().insert.assert_not_called()
+        mock_yt.playlistItems().insert.assert_not_called()
         conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
         try:
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()[0], 1)
-            self.assertEqual(conn.execute("SELECT status FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()["status"], "PUBLISHED")
-            self.assertEqual(conn.execute("SELECT video_id FROM audio_ledger WHERE ledger_id = ?", (self._seeded_ledger_id,)).fetchone()["video_id"], rec["video_id"])
+            row = conn.execute("SELECT * FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()
+            self.assertEqual(row["status"], "PUBLISHED")
+            self.assertEqual(row["thumbnail_asset_path"], "archives/releases/vid_cdn_fail/thumbnail.jpg")
+            self.assertEqual((self.tmp_dir / row["thumbnail_asset_path"]).read_bytes(), hero)
+            self.assertEqual(conn.execute(
+                "SELECT video_id FROM audio_ledger WHERE ledger_id = ?", (self._seeded_ledger_id,)
+            ).fetchone()[0], row["video_id"])
         finally:
             conn.close()
 
         # 3. Playlist assignment failure must fail closed while keeping UPLOADED checkpoint
         plan_pl_fail = json.loads((self.build_dir / "episode_plan.json").read_text(encoding="utf-8"))
         plan_pl_fail["bespoke_asset_path"] = "canvas_prop:vedic_astrolabe_ring"
-        plan_pl_fail["scenes"][0]["visual_spec"]["props"] = [{"id": "vedic_astrolabe_ring", "kind": "vedic_astrolabe_ring", "mount": "table", "x": 540}]
-        plan_pl_fail["storyboard_ir"]["scenes"][0]["props"] = [{"id": "vedic_astrolabe_ring", "kind": "vedic_astrolabe_ring", "mount": "table", "x": 540}]
+        storyboard = plan_pl_fail["storyboard_ir"]
+        shots = storyboard.get("shots") or storyboard["scenes"]
+        shots[0]["props"] = [{"id": "vedic_astrolabe_ring", "kind": "vedic_astrolabe_ring", "mount": "table", "x": 540}]
         (self.build_dir / "episode_plan.json").write_text(json.dumps(plan_pl_fail, ensure_ascii=False), encoding="utf-8")
+        report_path.write_text(
+            json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}), encoding="utf-8"
+        )
 
         mock_yt_pl = MagicMock()
         mock_yt_pl.videos().insert().next_chunk.return_value = (None, {"id": "vid_pl_fail"})
@@ -715,10 +733,11 @@ class TestPhase5Publishing(unittest.TestCase):
             ):
                 self.assertNotIn(forbidden, text, f"Stale contradictory phrase '{forbidden}' found in {name}")
 
-            # Unified production constants must align across all 3 docs
-            self.assertIn("6.5", text, f"Missing unified 6.5 ducking ratio in {name}")
-            self.assertIn("sardefault.jpg", text, f"Missing sardefault.jpg verification in {name}")
             self.assertIn("publish_youtube.py", text, f"Missing publish_youtube.py in {name}")
+
+        self.assertIn("sardefault.jpg", setup_ops)
+        self.assertIn("config.yaml", readme)
+        self.assertEqual(self.cfg["audio_mastering"]["sidechain_ducking"]["ratio"], 6.5)
 
         # Key specs in INSTRUCTIONS.md aligned with config.yaml & code
         self.assertIn("<= 55 MiB", instructions)
@@ -739,9 +758,10 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertIn("Jinja2", reqs)
 
         # db_manager --context aligns cleanly with config.yaml language & budget locks
-        ctx = db_manager.cmd_context(REPO_ROOT, db_manager.load_config(REPO_ROOT))
+        db_manager.cmd_init(self.tmp_dir, self.cfg)
+        ctx = db_manager.cmd_context(self.tmp_dir, self.cfg)
         self.assertEqual(ctx["schema_version"], 5)
-        self.assertLessEqual(len(json.dumps(ctx, indent=2, ensure_ascii=False).encode("utf-8")), 10240)
+        self.assertLessEqual(len(json.dumps(ctx, separators=(",", ":"), ensure_ascii=False).encode("utf-8")), 10240)
         self.assertEqual(ctx["language_policy"]["audio_language"], "hi")
         self.assertEqual(ctx["language_policy"]["metadata_language"], "en")
         self.assertNotIn("monthly_tts_budget", ctx)

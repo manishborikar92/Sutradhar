@@ -37,7 +37,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import build_audio  # noqa: E402
-import elevenlabs_engine  # noqa: E402
+from sutradhar.audio import elevenlabs_tts  # noqa: E402
 from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
     DEFAULT_VOICE_SETTINGS,
     ElevenLabsEngine,
@@ -193,10 +193,10 @@ class TestPhase5ProductionGates(unittest.TestCase):
         tts_cfg = self.cfg.get("tts", {})
         self.assertEqual(tts_cfg.get("voice_id"), "uuyFQegRan8rpIQCGu9K")
         self.assertEqual(tts_cfg.get("model_id"), "eleven_v4")
-        self.assertEqual(self.cfg.get("channel", {}).get("primary_language"), "hi")
-        self.assertEqual(elevenlabs_engine.DEFAULT_VOICE_ID, "uuyFQegRan8rpIQCGu9K")
-        self.assertEqual(elevenlabs_engine.DEFAULT_MODEL_ID, "eleven_v4")
-        self.assertEqual(elevenlabs_engine.DEFAULT_SAMPLE_RATE, 44100)
+        self.assertEqual(self.cfg.get("channel", {}).get("audio_language"), "hi")
+        self.assertEqual(elevenlabs_tts.DEFAULT_VOICE_ID, "uuyFQegRan8rpIQCGu9K")
+        self.assertEqual(elevenlabs_tts.DEFAULT_MODEL_ID, "eleven_v4")
+        self.assertEqual(elevenlabs_tts.DEFAULT_SAMPLE_RATE, 44100)
 
         plan_dict = _make_v2_plan_dict()
         (self.root / "build" / "episode_plan.json").write_text(
@@ -242,10 +242,7 @@ class TestPhase5ProductionGates(unittest.TestCase):
             whisper_factory=lambda c: _FakeWhisper(),
         )
 
-        js_text = (self.root / "build" / "manifest.js").read_text(encoding="utf-8")
-        js_match = re.search(r"window\.EPISODE_MANIFEST\s*=\s*(\{.*\});", js_text, re.DOTALL)
-        self.assertIsNotNone(js_match)
-        manifest = json.loads(js_match.group(1))
+        manifest = json.loads((self.root / "build" / "audio" / "audio_manifest.json").read_text(encoding="utf-8"))
 
         tag_re = re.compile(r"\[.*?\]")
         cursor = 0.0
@@ -331,13 +328,16 @@ class TestPhase5ProductionGates(unittest.TestCase):
             whisper_factory=lambda c: _FakeWhisper(),
         )
         audio_manifest = json.loads((self.root / "build" / "audio" / "audio_manifest.json").read_text(encoding="utf-8"))
+        audio_manifest["bgm_cues"] = [
+            {"track": "dramatic_mythology.mp3", "start_sec": 0.0},
+            {"track": "wonder_discovery.mp3", "start_sec": 18.0},
+        ]
         out_wav = self.root / "build" / "master_mix.wav"
         mix_rep = mix_episode_audio(
             self.root,
             audio_manifest,
             self.cfg,
             output_wav_path=out_wav,
-            allow_synth_fallback=False,
         )
         self.assertEqual(mix_rep["sample_rate"], 48000)
         self.assertEqual(mix_rep["channels"], 2)

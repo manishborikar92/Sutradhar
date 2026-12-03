@@ -417,7 +417,7 @@ class TestSutradharSchemaV5Foundation(unittest.TestCase):
 
     def test_lossless_v4_to_v5_migration_on_live_backup_snapshot(self) -> None:
         """If episodes.v4.backup.db exists locally, verify lossless migration of all 4 series, 6 videos, 12 history & 12 ledger rows."""
-        v4_backup = REPO_ROOT / "episodes.v4.backup.db"
+        v4_backup = REPO_ROOT / "archives" / "database" / "episodes.v4.backup.db"
         if not v4_backup.is_file():
             self.skipTest("episodes.v4.backup.db not present in workspace")
 

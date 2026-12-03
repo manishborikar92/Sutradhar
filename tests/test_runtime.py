@@ -950,7 +950,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         import sys
         if str(REPO_ROOT / "scripts") not in sys.path:
             sys.path.insert(0, str(REPO_ROOT / "scripts"))
-        from sutradhar.models import CharacterPlacement, PropPlacement, SceneVisualSpec
+        from sutradhar.models import CharacterPlacement, PropPlacement, VisualShot
 
         captions_tpl = (REPO_ROOT / "templates" / "runtime" / "captions" / "captions.html.jinja2").read_text(encoding="utf-8")
         self.assertIn("align-items: center;", captions_tpl)
@@ -988,7 +988,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
         )
         self.assertTrue(ch.seated)
 
-        sc = SceneVisualSpec(
+        sc = VisualShot(
             atmosphere_mode="archival",
             environment_preset="nalanda_archival",
             camera_move="slow_pull_out",

@@ -52,14 +52,7 @@ def get_project_root() -> Path:
 def get_language_policy(cfg: dict[str, Any]) -> LanguagePolicy:
     """Validate and return the channel's LanguagePolicy from loaded config."""
     channel = cfg.get("channel") or {}
-    payload = {
-        "audio_language": channel.get("audio_language")
-        or channel.get("default_audio_language")
-        or channel.get("primary_language", "hi"),
-        "caption_language": channel.get("caption_language", "hi"),
-        "metadata_language": channel.get("metadata_language", "en"),
-        "thumbnail_language": channel.get("thumbnail_language", "en"),
-    }
+    payload = {key: channel[key] for key in LanguagePolicy.model_fields if key in channel}
     try:
         return LanguagePolicy.model_validate(payload)
     except ValidationError as exc:
@@ -88,36 +81,7 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
         raise StateError(f"config.yaml missing or invalid sections: {', '.join(missing)}")
 
     channel = cfg["channel"]
-    primary_lang = channel.get("primary_language")
-    lang_mode = channel.get("language_mode")
-    if lang_mode not in ("global_english", "per_channel") or primary_lang not in ("en", "hi"):
-        raise StateError(
-            "config.yaml language lock violated: Sutradhar requires "
-            "channel.primary_language in ('en', 'hi') and language_mode in "
-            f"('global_english', 'per_channel') (got primary_language={primary_lang!r}, "
-            f"language_mode={lang_mode!r})."
-        )
-
-    # Validate explicit strict v4 language split when declared or audio/metadata keys present
-    if any(
-        k in channel
-        for k in ("audio_language", "caption_language", "metadata_language", "thumbnail_language")
-    ):
-        get_language_policy(cfg)
-
-    if "languages" in cfg:
-        langs = cfg["languages"]
-        if not isinstance(langs, dict) or primary_lang not in langs:
-            raise StateError(
-                f"config.yaml languages must define a profile for primary_language '{primary_lang}'."
-            )
-        for lcode, lprof in langs.items():
-            if not isinstance(lprof, dict):
-                raise StateError(f"config.yaml languages.{lcode} profile must be a mapping.")
-            if "narrator_voice" not in lprof and "narrator_voice_id" not in lprof:
-                raise StateError(
-                    f"config.yaml languages.{lcode} missing required voice key: 'narrator_voice'."
-                )
+    get_language_policy(cfg)
     pillars = channel.get("pillars")
     if not isinstance(pillars, list) or not pillars or not all(isinstance(p, str) and p.strip() for p in pillars):
         raise StateError("config.yaml channel.pillars must be a non-empty list of strings.")
@@ -147,30 +111,24 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
     tts = cfg["tts"]
     if not isinstance(tts.get("engine"), str):
         raise StateError("config.yaml tts.engine must be a string.")
-    if "default_voice" not in tts and "languages" in cfg:
-        active_lprof = cfg["languages"].get(primary_lang, {})
-        narr_v = active_lprof.get("narrator_voice") or active_lprof.get("narrator_voice_id")
-        if isinstance(narr_v, str):
-            tts["default_voice"] = narr_v
-    if "default_voice" not in tts and "voice_id" in tts:
-        tts["default_voice"] = tts["voice_id"]
-    if not isinstance(tts.get("default_voice"), str):
-        raise StateError("config.yaml tts.default_voice or tts.voice_id must be resolved to a string.")
+    voice_id = tts.get("voice_id")
+    if not isinstance(voice_id, str) or not voice_id.strip():
+        raise StateError("config.yaml tts.voice_id must be a non-empty string.")
 
     assets = cfg["assets"]
     bgm_map = assets.get("bgm_by_pillar")
     if not isinstance(bgm_map, dict) or not bgm_map:
         raise StateError("config.yaml assets.bgm_by_pillar must be a non-empty mapping.")
-    for key in ("mood_palettes", "particle_themes"):
-        if not isinstance(assets.get(key), list) or not assets[key]:
-            raise StateError(f"config.yaml assets.{key} must be a non-empty list.")
+    from sutradhar.audio.sound_mixer import discover_sfx_tracks, load_audio_catalog
+
+    catalog = load_audio_catalog(config_path.parent) or load_audio_catalog(Path(__file__).resolve().parents[2])
+    bgm_entries = (catalog.get("audio") or {}).get("bgm") or {}
+    assets["bgm_tracks"] = sorted(Path(entry["file"]).name for entry in bgm_entries.values())
     explicit_sfx = assets.get("sfx_tracks")
     if explicit_sfx is not None:
         if not isinstance(explicit_sfx, list) or not explicit_sfx:
             raise StateError("config.yaml assets.sfx_tracks must be a non-empty list when provided.")
     else:
-        from sutradhar.audio.sound_mixer import discover_sfx_tracks
-
         discovered_sfx = discover_sfx_tracks(config_path.parent, fallback_to_repo=True)
         if not discovered_sfx:
             raise StateError("No SFX assets discovered in assets/manifest.yaml or assets/audio/sfx/.")

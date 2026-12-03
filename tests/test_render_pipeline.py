@@ -28,7 +28,7 @@ from sutradhar.models import (  # noqa: E402
     EpisodePlanV2,
     PropPlacement,
     ScenePlan,
-    SceneVisualSpec,
+    VisualShot,
     StoryboardIR,
     ThumbnailSpec,
 )
@@ -47,9 +47,7 @@ from sutradhar.qa.render_optimizer import (  # noqa: E402
 from sutradhar.visual.storyboard_composer import (  # noqa: E402
     CompositionError,
     compose_storyboard,
-    detect_v2_storyboard_run,
     load_asset_registry,
-    parse_manifest_js,
     validate_storyboard_grounding,
 )
 from sutradhar.visual.thumbnail_builder import (  # noqa: E402
@@ -77,20 +75,6 @@ class TestRenderPipelineV2(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 1)
             self.assertIn("zero CLI arguments", proc.stderr)
-
-    def test_02_parse_manifest_js(self) -> None:
-        manifest_path = self.root / "manifest.js"
-        payload = {"schema_version": "5.0", "playlist_id": 42, "scenes": [{"scene_index": 1}]}
-        manifest_path.write_text(
-            f"// Comment\nwindow.EPISODE_MANIFEST = {json.dumps(payload)};\n",
-            encoding="utf-8",
-        )
-        parsed = parse_manifest_js(manifest_path)
-        self.assertEqual(parsed["playlist_id"], 42)
-        self.assertEqual(len(parsed["scenes"]), 1)
-
-        with self.assertRaises(CompositionError):
-            parse_manifest_js(self.root / "nonexistent.js")
 
     def test_03_stitch_contact_sheet_and_safe_zones(self) -> None:
         img_paths = []
@@ -269,7 +253,7 @@ class TestRenderPipelineV2(unittest.TestCase):
         ir_scenes = []
         audio_scenes = []
         for idx, txt in enumerate(lines, start=1):
-            vis = SceneVisualSpec(
+            vis = VisualShot(
                 atmosphere_mode="dawn_epic",
                 environment_preset="kailash_horizon",
                 horizon_y=1142,

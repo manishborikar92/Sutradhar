@@ -23,6 +23,6 @@ All workflow steps, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credi
 
 > "Follow `AGENTS.md` end-to-end to produce today's 2.5D Hindi Short, pass all preview and render QA gates, and publish via `scripts/publish_youtube.py` (using `config.yaml` `publishing.upload_mode`, or `--publish-at "YYYY-MM-DDTHH:MM:SS+05:30"` for scheduled release). Report the YouTube video ID, English playlist assignment, `sardefault.jpg` CDN parity result, and SQLite Schema `v5` commit summary."
 
-## Offline QA & Smoke Test Prompt (Zero Credits / Zero Writes)
+## Offline QA & Smoke Test Prompt
 
-> "Follow `AGENTS.md` using read-only and isolated checks only (`scripts/db_manager.py --context`, the isolated `pytest` suite, and `scripts/publish_youtube.py --verify-only`) without spending ElevenLabs credits or mutating YouTube or `episodes.db`."
+> "Follow `AGENTS.md` using local `scripts/db_manager.py --context` and isolated `pytest` checks. Use fixtures or saved audio for previews, keep outputs inside the isolated workspace, and avoid live YouTube and ElevenLabs calls."

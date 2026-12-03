@@ -31,103 +31,7 @@ from sutradhar.models import (
 
 SCHEMA_VERSION = 5
 
-SCHEMA_SQL = """
-PRAGMA foreign_keys = ON;
-PRAGMA user_version = 5;
-
-CREATE TABLE IF NOT EXISTS playlists (
-    playlist_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    description TEXT NOT NULL,
-    default_pillar TEXT NOT NULL,
-    youtube_playlist_id TEXT UNIQUE,
-    privacy_status TEXT NOT NULL DEFAULT 'public' CHECK (privacy_status IN ('public', 'unlisted', 'private')),
-    status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'ARCHIVED')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS videos (
-    video_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    playlist_id INTEGER NOT NULL,
-    pillar TEXT NOT NULL,
-    youtube_title TEXT NOT NULL,
-    summary TEXT NOT NULL,
-    bespoke_asset_path TEXT NOT NULL,
-    legacy_asset_path TEXT,
-    tts_voice TEXT NOT NULL DEFAULT 'uuyFQegRan8rpIQCGu9K',
-    bgm_track TEXT NOT NULL,
-    script_json TEXT NOT NULL,
-    research_sources_json TEXT,
-    youtube_video_id TEXT UNIQUE,
-    video_url TEXT,
-    scheduled_publish_at TEXT,
-    published_at TEXT,
-    duration_sec REAL,
-    audio_language TEXT NOT NULL DEFAULT 'hi',
-    metadata_language TEXT NOT NULL DEFAULT 'en',
-    thumbnail_asset_path TEXT,
-    video_asset_path TEXT,
-    file_bytes INTEGER,
-    kinocut_score REAL,
-    static_fraction REAL,
-    tts_billed_chars INTEGER,
-    visual_direction_version TEXT DEFAULT 'v2_storycraft',
-    status TEXT NOT NULL CHECK (status IN ('PLANNED', 'UPLOADED', 'PUBLISHED', 'PRIVATE_REVIEW', 'FAILED', 'SUPERSEDED')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (playlist_id) REFERENCES playlists(playlist_id) ON DELETE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS publishing_history (
-    history_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    video_id INTEGER NOT NULL,
-    action TEXT NOT NULL,
-    youtube_video_id TEXT NOT NULL,
-    previous_video_id TEXT,
-    playlist_id TEXT,
-    status TEXT NOT NULL,
-    notes TEXT,
-    cdn_thumbnail_url TEXT,
-    cdn_mae REAL,
-    cdn_dhash_distance INTEGER,
-    checks_json TEXT,
-    details_json TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (video_id) REFERENCES videos(video_id) ON DELETE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS audio_ledger (
-    ledger_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    video_id INTEGER,
-    scene_index INTEGER NOT NULL CHECK (scene_index >= 1),
-    sha256_key TEXT NOT NULL,
-    billed_chars INTEGER NOT NULL CHECK (billed_chars >= 0),
-    model_id TEXT NOT NULL DEFAULT 'eleven_v4',
-    voice_id TEXT NOT NULL DEFAULT 'uuyFQegRan8rpIQCGu9K',
-    cache_hit INTEGER NOT NULL DEFAULT 0 CHECK (cache_hit IN (0, 1)),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (video_id) REFERENCES videos(video_id) ON DELETE SET NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_videos_playlist_id
-    ON videos (playlist_id);
-
-CREATE INDEX IF NOT EXISTS idx_videos_status_id
-    ON videos (status, video_id DESC);
-
-CREATE INDEX IF NOT EXISTS idx_publishing_history_video_id
-    ON publishing_history (video_id, created_at);
-
-CREATE INDEX IF NOT EXISTS idx_publishing_history_yt_id
-    ON publishing_history (youtube_video_id);
-
-CREATE INDEX IF NOT EXISTS idx_audio_ledger_video_id
-    ON audio_ledger (video_id, scene_index);
-
-CREATE INDEX IF NOT EXISTS idx_audio_ledger_sha256
-    ON audio_ledger (sha256_key);
-"""
+SCHEMA_SQL = (Path(__file__).resolve().parents[2] / "docs" / "schema.sql").read_text(encoding="utf-8")
 
 RETIRED_BGM_MAP: dict[str, str] = {
     "epic_history.mp3": "heroic_history.mp3",
@@ -249,11 +153,13 @@ def _table_columns(conn: sqlite3.Connection, table_name: str) -> set[str]:
     return {r[1] for r in conn.execute(f"PRAGMA table_info({table_name})").fetchall()}
 
 
-def connect_db(db_path: Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(str(db_path), isolation_level=None)
+def connect_db(db_path: Path, *, readonly: bool = False) -> sqlite3.Connection:
+    target = f"{db_path.resolve().as_uri()}?mode=ro" if readonly else str(db_path)
+    conn = sqlite3.connect(target, isolation_level=None, uri=readonly)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
+    if not readonly:
+        conn.execute("PRAGMA journal_mode = WAL;")
     conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
@@ -1215,10 +1121,13 @@ def checkpoint_uploaded_video(
                 cur.execute(
                     """
                     INSERT INTO publishing_history (
-                        video_id, action, youtube_video_id, playlist_id, status, notes
-                    ) VALUES (?, 'VIDEO_UPLOADED', ?, ?, 'UPLOADED', ?)
+                        video_id, action, youtube_video_id, playlist_id, status, notes, details_json
+                    ) VALUES (?, 'VIDEO_UPLOADED', ?, ?, 'UPLOADED', ?, ?)
                     """,
-                    (video_id, youtube_video_id, pl_row["youtube_playlist_id"], ep_plan.youtube_title),
+                    (
+                        video_id, youtube_video_id, pl_row["youtube_playlist_id"], ep_plan.youtube_title,
+                        json.dumps(metrics["upload_checkpoint"]) if metrics.get("upload_checkpoint") else None,
+                    ),
                 )
             linked = _link_audio_ledger(cur, video_id, ledger_ids)
     except sqlite3.IntegrityError as exc:
@@ -1391,6 +1300,9 @@ def record_published_video(
 
             if existing_video is not None:
                 video_id = int(existing_video["video_id"])
+                if quality_metrics is None:
+                    for key in ("thumbnail_asset_path", "video_asset_path"):
+                        metrics[key] = existing_video[key] or metrics.get(key)
                 cur.execute(
                     """
                     UPDATE videos
@@ -1564,15 +1476,18 @@ def cmd_init(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
 def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     paths = resolve_paths(root, cfg)
     db_path = paths["db_file"]
-    ensure_db_initialized(db_path)
+    if not db_path.is_file():
+        raise StateError(f"Database not found at {db_path}. Run scripts/db_manager.py --init first.")
 
     history_limit = min(int((cfg.get("playlists") or {}).get("history_window", 40)), 40)
     assets_dir = paths["assets_dir"]
     pillars = cfg["channel"]["pillars"]
     policy = get_language_policy(cfg)
 
-    conn = connect_db(db_path)
+    conn = connect_db(db_path, readonly=True)
     try:
+        if conn.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION or _needs_v5_migration(conn):
+            raise StateError("Channel context requires Schema v5. Run scripts/db_manager.py --init first.")
         last_completed_pillar, next_pillar = compute_pillar_rotation(conn, pillars)
 
         pl_rows = conn.execute(
@@ -1723,6 +1638,58 @@ def cmd_create_playlist(
 
 def cmd_record_published(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     return record_published_video(root, cfg)
+
+
+def cmd_relocate_artifacts(root: Path, cfg: dict[str, Any], manifest_path: Path) -> dict[str, Any]:
+    """Apply verified local archive paths to published records in one transaction."""
+    root = root.resolve()
+    archive = (root / "archives").resolve()
+    manifest = load_json_file(manifest_path, "artifact relocations")
+    if not isinstance(manifest, dict) or not manifest:
+        raise StateError("Artifact relocations must be a non-empty object keyed by YouTube video ID.")
+    db_path = resolve_paths(root, cfg)["db_file"]
+    ensure_db_initialized(db_path)
+    conn = connect_db(db_path)
+    changed = 0
+    try:
+        with immediate_transaction(conn) as cur:
+            for youtube_id, entry in manifest.items():
+                row = cur.execute(
+                    "SELECT * FROM videos WHERE youtube_video_id = ? AND status IN ('PUBLISHED', 'PRIVATE_REVIEW')",
+                    (youtube_id,),
+                ).fetchone()
+                if row is None or not isinstance(entry, dict):
+                    raise StateError(f"No published record or valid relocation for {youtube_id!r}.")
+                old, new = entry.get("previous"), entry.get("paths")
+                if not isinstance(old, dict) or not isinstance(new, dict) or not new or old.keys() != new.keys():
+                    raise StateError(f"Relocation for {youtube_id!r} needs matching previous and new path fields.")
+                video, thumb = row["video_asset_path"], row["thumbnail_asset_path"]
+                for field, value in new.items():
+                    if field not in ("video_asset_path", "thumbnail_asset_path") or row[field] not in (old[field], value):
+                        raise StateError(f"Unexpected current {field!r} for {youtube_id!r}.")
+                    if value is not None:
+                        if not isinstance(value, str) or Path(value).is_absolute():
+                            raise StateError(f"Use a repository-relative archive path for {youtube_id!r}.")
+                        path = (root / value).resolve()
+                        valid_suffixes = {".mp4"} if field == "video_asset_path" else {".jpg", ".jpeg"}
+                        if not path.is_relative_to(archive) or not path.is_file() or path.suffix.lower() not in valid_suffixes:
+                            raise StateError(f"Archive artifact is missing or invalid at {value!r}.")
+                        if field == "video_asset_path" and row["file_bytes"] and path.stat().st_size != row["file_bytes"]:
+                            raise StateError(f"Archive video size does not match the published record for {youtube_id!r}.")
+                        value = path.relative_to(root).as_posix()
+                    if field == "video_asset_path":
+                        video = value
+                    else:
+                        thumb = value
+                if (video, thumb) != (row["video_asset_path"], row["thumbnail_asset_path"]):
+                    cur.execute(
+                        "UPDATE videos SET video_asset_path = ?, thumbnail_asset_path = ? WHERE video_id = ?",
+                        (video, thumb, row["video_id"]),
+                    )
+                    changed += 1
+    finally:
+        conn.close()
+    return {"status": "ok", "action": "relocate_artifacts", "records_checked": len(manifest), "records_changed": changed}
 
 
 def cmd_repair(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:

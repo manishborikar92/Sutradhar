@@ -50,7 +50,7 @@ Sutradhar uses **ElevenLabs v4 (`eleven_v4`)** with **Viraj** (`uuyFQegRan8rpIQC
 
 > [!NOTE]
 > **Scene-Level Audio Caching:**  
-> Scene-level SHA-256 WAV caching in `build/cache/audio/` + SQLite `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene. `audio_ledger` rows are linked to `videos.video_id` automatically on publish via `audio_ledger_ids` in `build/audio/audio_manifest.json`.
+> Scene-level SHA-256 source MP3 caching in `build/cache/audio/` + SQLite `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene. `audio_ledger` rows are linked to `videos.video_id` automatically on publish via `audio_ledger_ids` in `build/audio/audio_manifest.json`.
 
 ### 2.2 Google Cloud & YouTube Data API v3 OAuth Setup
 1. Open [Google Cloud Console](https://console.cloud.google.com/), create a project, and enable **YouTube Data API v3**.
@@ -119,9 +119,9 @@ flowchart LR
 ```powershell
 .\.venv\Scripts\python.exe scripts/publish_youtube.py
 ```
-- **Step 1 — Validate & Resolve Local Playlist:** Validates `EpisodePlanV2`, `qa_report.json`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in SQLite `playlists`.
+- **Step 1 — Validate & Resolve Local Playlist:** Requires a passing `qa_report.json` with matching SHA-256 fingerprints for the plan, MP4, and cover. Validates `EpisodePlanV2`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in SQLite `playlists`.
 - **Step 2 — Upload & Immediate Checkpoint:** Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`) and immediately checkpoints `videos.status = 'UPLOADED'` + `youtube_video_id` + `VIDEO_UPLOADED` history + `build/publish_result.json`.
-- **Step 3 — Playlist Create/Adopt & Attach:** Calls `resolve_or_create_playlist` (normalized collision check + Studio adoption) and assigns the Short unconditionally via `playlistItems().insert`.
+- **Step 3 — Playlist Create/Adopt & Attach:** Calls `resolve_or_create_playlist` (normalized collision check + Studio adoption) and ensures the Short belongs to that playlist.
 - **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish_result.json` & `build/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in `episodes.db`.
 
 #### Additional `publish_youtube.py` & `db_manager.py` Maintenance Commands
@@ -138,7 +138,10 @@ flowchart LR
 # Optional standalone playlist creation helper (rarely needed; publish_youtube.py handles new playlists automatically)
 .\.venv\Scripts\python.exe scripts/db_manager.py --create-playlist --title "..." --description "..."
 
-# Idempotent SQLite recovery / repair if a publish was interrupted after upload
+# Resume the reviewed build at its existing upload checkpoint
+.\.venv\Scripts\python.exe scripts/publish_youtube.py --resume-upload
+
+# Record a separately verified upload locally or repair the database
 .\.venv\Scripts\python.exe scripts/db_manager.py --record-published
 .\.venv\Scripts\python.exe scripts/db_manager.py --repair
 ```
@@ -158,7 +161,14 @@ Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, 
 .\.venv\Scripts\python.exe scripts/db_manager.py --repair
 ```
 
-### 4.3 Automated Verification Suites
+### 4.3 Local Archives
+
+- `build/` contains the active episode and reusable caches. Keep `build/cache/audio/` because it contains paid narration. Older exact-prompt cache entries can still be read by their original keys.
+- `archives/releases/<YouTube video ID>/` stores the reviewed video, cover, plan, and available production evidence. The publisher writes stable archive paths to SQLite. Verified cover replacements are stored alongside the reviewed original.
+- `archives/review/` contains retained review cuts and experiments. The cleanup inventory in `archives/inventory.json` maps historical paths to verified copies. Before replaying an older package, check the audio paths in its manifest and point them to the archived narration in an isolated build.
+- `archives/database/` contains recovery snapshots. To repair verified historical release pointers, use `scripts/db_manager.py --relocate-artifacts <manifest.json>`. The manifest is keyed by YouTube video ID and supplies matching `previous` and `paths` objects. Use a null destination only for an artifact known to be unavailable.
+
+### 4.4 Automated Verification Suites
 ```powershell
 # Full Python test suite (isolated temp dirs; zero live ElevenLabs/YouTube mutations)
 .\.venv\Scripts\python.exe -m pytest -q
