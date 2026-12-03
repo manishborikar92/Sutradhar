@@ -16,7 +16,7 @@ scripts/
 │   ├── db.py                        # SQLite Schema v5, v4->v5 migration, pillar rotation, --context & --repair
 │   ├── models.py                    # PlaylistSelection, EpisodePlanV2, SceneVisualSpec, ThumbnailSpec, PublishResult
 │   ├── audio/
-│   │   ├── elevenlabs_tts.py        # Tag-preserving pronunciations, pre-TTS quota gate, SHA-256 scene cache
+│   │   ├── elevenlabs_tts.py        # Authored prompt transport, pre-TTS quota gate, SHA-256 scene cache
 │   │   ├── whisper_aligner.py       # 16 kHz ffmpeg PCM + faster-whisper small + RMS speech-burst snapping
 │   │   ├── caption_builder.py       # Em-dash-safe tokenizer, 4-word windows, non-overlap clamp, kw highlights
 │   │   └── sound_mixer.py           # 3-act BGM crossfade, +33ms peak-aligned SFX, 6.5:1 ducking, single 2-pass loudnorm
@@ -37,8 +37,7 @@ scripts/
 ├── preview_frames.py                # Thin CLI facade for StoryboardIR compile + strict Shorts check + 15-frame grid
 ├── render_and_qa.py                 # Thin CLI facade for <= 55 MiB render + 48 kHz mix + KinoCut + thumbnail
 ├── publish_youtube.py               # Thin CLI facade (--publish, --sync-playlists, --update-thumbnail, --verify-only)
-├── thumbnail_utils.py               # Compatibility re-export facade for sutradhar.publishing.thumbnail_verifier
-└── audition_voices.py               # Standalone voice audition utility (build/auditions/)
+└── thumbnail_utils.py               # Compatibility re-export facade for sutradhar.publishing.thumbnail_verifier
 
 templates/
 ├── runtime/
@@ -100,7 +99,7 @@ templates/
 ## 3. ElevenLabs Scene Caching & Telemetry
 
 - **Voice & Model:** `eleven_v4`, Viraj (`uuyFQegRan8rpIQCGu9K`), with read-only live subscription diagnostics via `scripts/elevenlabs_engine.py --check-subscription` (`GET /v1/user/subscription`).
-- **SHA-256 Scene Caching:** Per-scene WAVs are content-addressed by `SHA-256(tagged_text, voice_id, model_id, settings)` in `build/cache/audio/` and logged in SQLite `audio_ledger` (`cache_hit`, `billed_chars`). Visual, caption, or thumbnail iterations hit the local cache with zero TTS API calls; single-scene script edits re-synthesize only the modified scene.
+- **SHA-256 Scene Caching:** Per-scene source audio is cached as MP3 under `build/cache/audio/` using the authored prompt, voice ID, model ID, and voice settings. The SQLite `audio_ledger` records the cache hit and character count. Visual, caption, and thumbnail revisions can reuse the saved audio manifest and narration.
 
 ---
 
@@ -128,10 +127,10 @@ Full flag usage and examples live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERA
 All tests run in isolated temporary directories with zero live ElevenLabs or YouTube write calls:
 - `test_db_models.py`: Schema v5 migrations (`v4 -> v5` lossless migration + backup), `PlaylistSelection`, `EpisodePlanV2` / `StoryboardIR` validation, pillar rotation, `audio_ledger`.
 - `test_runtime.py`: Canonical assets, `templates/runtime/` ES modules, deterministic `hf-seek`, peak-clamped Kailash geometry.
-- `test_audio_pipeline_v2.py`: Tag-preserving pronunciations, `>= 70%` Devanagari validation, `faster-whisper small` + RMS alignment, em-dash tokenization, `sound_mixer`.
+- `test_audio_pipeline_v2.py`: Exact authored prompts, `>= 70%` Devanagari validation, `faster-whisper small` + RMS alignment, em-dash tokenization, `sound_mixer`.
 - `test_render_qa.py`: Storyboard compilation, `<= 55 MiB` `render_optimizer`, fail-closed `quality_gate` & end-to-end Chromium/KinoCut checks.
 - `test_publishing_v2.py`: Metadata policy, `sardefault.jpg` CDN parity (`v1_legacy_svg` exemption), normalized playlist collision/adoption, `'UPLOADED'` crash recovery + `audio_ledger.video_id` linkage, privacy-preserving `--sync-playlists`, read-only verify, cross-document consistency.
-- Supporting unit/contract suites: `test_config_standardization.py`, `test_db_manager.py`, `test_build_audio.py`, `test_elevenlabs_engine.py`, `test_audio_speed_pacing.py`, `test_audition_voices.py`, `test_render_pipeline.py`, `test_publish_youtube.py`, `test_thumbnail_utils.py`, `test_sutradhar_oauth_refresh.py`, `test_production_acceptance.py`.
+- Supporting unit/contract suites: `test_config_standardization.py`, `test_db_manager.py`, `test_build_audio.py`, `test_elevenlabs_engine.py`, `test_audio_speed_pacing.py`, `test_render_pipeline.py`, `test_publish_youtube.py`, `test_thumbnail_utils.py`, `test_sutradhar_oauth_refresh.py`, `test_production_acceptance.py`.
 ---
 
 ## 6. Low-Level Rendering, Multi-Shot Choreography, DSP & QA Reference

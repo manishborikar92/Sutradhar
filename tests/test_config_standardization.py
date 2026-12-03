@@ -4,11 +4,10 @@
 Verifies:
 1. config.yaml language lock: primary_language is 'hi', English 'en' profile is purged.
 2. config.yaml tts block: ElevenLabs v4 ('eleven_v4'), Viraj ('uuyFQegRan8rpIQCGu9K'), 44.1 kHz,
-   mp3_44100_128 format, voice settings, cache directory, and tag templates.
-3. pronunciations_hi.yaml: Valid UTF-8 encoding (no BOM), proper schema, Devanagari overrides.
-4. db_manager compatibility: Validates updated config.yaml schema, --context CLI execution,
+   mp3_44100_128 format, voice settings, and cache directory.
+3. db_manager compatibility: Validates updated config.yaml schema, --context CLI execution,
    and voice validation accepting Viraj/ElevenLabs IDs alongside Kokoro voice blends.
-5. elevenlabs_engine compatibility: Verifies that ElevenLabsEngine integrates seamlessly with config.yaml.
+4. elevenlabs_engine compatibility: Verifies that ElevenLabsEngine integrates seamlessly with config.yaml.
 """
 
 from __future__ import annotations
@@ -28,7 +27,6 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = REPO_ROOT / "config.yaml"
-PRON_HI_PATH = REPO_ROOT / "pronunciations_hi.yaml"
 SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -83,7 +81,6 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
         self.assertEqual(self.cfg.get("qa", {}).get("kinocut_min_score"), 80)
         self.assertEqual(self.cfg.get("qa", {}).get("kinocut_dark_min_score"), 88)
         self.assertEqual(self.cfg.get("qa", {}).get("kinocut_default_min_score"), 55)
-        self.assertEqual(self.cfg.get("paths", {}).get("auditions_dir"), "build/auditions")
 
         # Verify all configured BGM stems exist in assets/audio/bgm and sfx_tracks resolves dynamically
         bgm_dir = REPO_ROOT / "assets" / "audio" / "bgm"
@@ -109,7 +106,6 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
         self.assertEqual(hi_prof.get("name"), "Hindi")
         self.assertEqual(hi_prof.get("narrator_voice"), "Viraj")
         self.assertEqual(hi_prof.get("narrator_voice_id"), "uuyFQegRan8rpIQCGu9K")
-        self.assertEqual(hi_prof.get("pronunciations_file"), "pronunciations_hi.yaml")
 
     def test_03_tts_elevenlabs_v4_configuration(self) -> None:
         """Verify tts block specifies ElevenLabs v4, Viraj, 44.1 kHz, and broadcast settings."""
@@ -126,23 +122,6 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
         self.assertEqual(settings.get("similarity_boost"), 0.80)
         self.assertEqual(settings.get("style"), 0.10)
         self.assertTrue(settings.get("use_speaker_boost"))
-
-    def test_04_vocal_tag_templates(self) -> None:
-        """Verify all required character persona vocal tag templates are declared."""
-        tts = self.cfg.get("tts", {})
-        tags = tts.get("tag_templates", {})
-        required_templates = {
-            "narrator": "[slowly, solemn, deep]",
-            "divine": "[calm, serene, deep, slowly]",
-            "antagonist": "[arrogant, booming, furious, shouts]",
-            "grief": "[softly, sorrowful, trembling, sighs]",
-            "devotional": "[calm, gentle, devotional]",
-            "climax": "[building energy, intense]",
-            "outro": "[gentle, calm, peaceful]",
-        }
-        for persona, expected_tag in required_templates.items():
-            self.assertIn(persona, tags)
-            self.assertEqual(tags[persona], expected_tag)
 
     def test_05_db_manager_load_and_validate_config(self) -> None:
         """Verify db_manager.load_config validates the updated config.yaml without error."""
@@ -167,40 +146,7 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
             db_manager._validate_tts_voice("am_fenrir:0.65+bm_george:0.35")
 
 
-class TestPronunciationsHi(unittest.TestCase):
-    """Test suite for pronunciations_hi.yaml."""
-
-    def setUp(self) -> None:
-        self.assertTrue(PRON_HI_PATH.is_file(), f"pronunciations_hi.yaml not found at {PRON_HI_PATH}")
-
-    def test_01_utf8_encoding_without_bom(self) -> None:
-        """Verify file is clean UTF-8 without byte order mark (BOM)."""
-        raw_bytes = PRON_HI_PATH.read_bytes()
-        self.assertFalse(raw_bytes.startswith(b"\xef\xbb\xbf"), "pronunciations_hi.yaml must not have UTF-8 BOM")
-        # Ensure it decodes cleanly as UTF-8
-        text = raw_bytes.decode("utf-8")
-        self.assertGreater(len(text), 0)
-
-    def test_02_yaml_structure_and_overrides(self) -> None:
-        """Verify YAML structure, text replacements, and Devanagari contents."""
-        with PRON_HI_PATH.open("r", encoding="utf-8") as fh:
-            data = yaml.safe_load(fh)
-
-        self.assertIsInstance(data, dict)
-        self.assertIn("text_replacements", data)
-        reps = data["text_replacements"]
-        self.assertIsInstance(reps, dict)
-        self.assertEqual(len(reps), 6)
-        self.assertTrue(all(k != v for k, v in reps.items()), "No-op self-mappings must be pruned")
-
-        # Verify key classical terms & sandhi spacing overrides
-        self.assertEqual(reps.get("स्वयं"), "स्वयम्")
-        self.assertEqual(reps.get("ब्रह्मांड"), "ब्रह्माण्ड")
-        self.assertEqual(reps.get("अहंकार"), "अहङ्कार")
-        self.assertEqual(reps.get("लंकापति"), "लंका पति")
-        self.assertEqual(reps.get("कालचक्र"), "काल चक्र")
-        self.assertEqual(reps.get("सर्वनाश"), "सर्व नाश")
-
+class TestElevenLabsConfig(unittest.TestCase):
     def test_03_elevenlabs_engine_integration_with_config(self) -> None:
         """Verify ElevenLabsEngine loads defaults seamlessly from config.yaml."""
         with CONFIG_PATH.open("r", encoding="utf-8") as fh:
@@ -212,8 +158,6 @@ class TestPronunciationsHi(unittest.TestCase):
         self.assertEqual(engine.sample_rate, 44100)
         self.assertEqual(engine.output_format, "mp3_44100_128")
         self.assertEqual(engine.voice_settings["stability"], 0.55)
-        self.assertEqual(engine.tag_templates["narrator"], "[slowly, solemn, deep]")
-        self.assertEqual(engine.tag_templates["antagonist"], "[arrogant, booming, furious, shouts]")
         engine.close()
 
 

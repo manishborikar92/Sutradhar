@@ -33,16 +33,12 @@ from sutradhar.audio.caption_builder import (  # noqa: E402
     write_captions_data_js,
 )
 from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
-    DEFAULT_TAG_TEMPLATES,
     ElevenLabsEngine,
     FakeElevenLabs,
     TTSBudgetError,
-    apply_pronunciations_preserving_tags,
     compute_cache_key,
     compute_scene_sha256,
-    load_pronunciations,
     record_audio_ledger,
-    resolve_scene_tag,
     strip_audio_tags,
     validate_pre_tts_budget,
 )
@@ -154,7 +150,6 @@ class TestPhase3AudioPipeline(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             shutil.copy2(REPO_ROOT / "config.yaml", root / "config.yaml")
-            shutil.copy2(REPO_ROOT / "pronunciations_hi.yaml", root / "pronunciations_hi.yaml")
             (root / "build").mkdir(parents=True, exist_ok=True)
 
             # Build plan violating >= 70% Devanagari guard
@@ -183,42 +178,13 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                     language="hi",
                 )
 
-    def test_02_pause_tag_preservation_pronunciations_and_neutral_fallback(self) -> None:
-        reps = load_pronunciations(REPO_ROOT, self.cfg, lang="hi")
-        src = "[slowly, solemn, deep] ब्रह्मांड और अहंकार का अंत स्वयं शिव करते हैं। [pause] सृष्टि शांत हुई।"
-        phonetic = apply_pronunciations_preserving_tags(src, reps)
-
-        self.assertIn("[slowly, solemn, deep]", phonetic)
-        self.assertIn("[pause]", phonetic)
-        self.assertIn("ब्रह्माण्ड", phonetic)
-        self.assertIn("अहङ्कार", phonetic)
-        self.assertIn("स्वयम्", phonetic)
-
-        clean = strip_audio_tags(phonetic)
-        self.assertNotIn("[", clean)
-        self.assertNotIn("]", clean)
-        self.assertIn("सृष्टि शांत हुई।", clean)
-
-        # Verify neutral fallback replaced old antagonist fallback in resolve_scene_tag
-        class _GenericDialogue:
-            narration_text = "कहानी आगे बढ़ती है।"
-            speaker_role = "character_dialogue"
-            emotion = "neutral"
-            primary_character = "citizen"
-            shot_type = "medium"
-
-        tag = resolve_scene_tag(_GenericDialogue(), 2, 5, DEFAULT_TAG_TEMPLATES, False)
-        self.assertEqual(tag, DEFAULT_TAG_TEMPLATES["narrator"])
-        self.assertNotEqual(tag, DEFAULT_TAG_TEMPLATES["antagonist"])
-
-        # End-to-end build preserves [pause] in TTS input and removes it from captions/manifest
+    def test_02_authored_prompt_and_clean_caption_text(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             shutil.copy2(REPO_ROOT / "config.yaml", root / "config.yaml")
-            shutil.copy2(REPO_ROOT / "pronunciations_hi.yaml", root / "pronunciations_hi.yaml")
             (root / "build").mkdir(parents=True, exist_ok=True)
             lines = [
-                "[slowly, solemn, deep] अमृत के लिए सागर मथा। [pause] पर पहले विष निकला!",
+                " ब्रह्मांड में  अहंकार बढ़ा। [pause] फिर स्वयं शिव आए। [sighs]\n",
                 "[calm, serene] देवता भयभीत हो भागे। [pause] कोई रक्षक न बचा।",
                 "[solemn] तब आशा बची—कैलाश के महादेव। [pause] देव शरण में गए।",
                 "[calm] शिव ने कहा मैं विष पिऊँगा। [pause] करुणा से हृदय भरा।",
@@ -235,11 +201,12 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 strict_budget=True,
             )
             self.assertEqual(res["status"], "ok")
-            self.assertIn("[pause]", fake_tts.calls[0]["text"])
+            self.assertEqual([call["text"] for call in fake_tts.calls], lines)
             man = json.loads((root / "build" / "audio" / "audio_manifest.json").read_text(encoding="utf-8"))
-            for sc in man["scenes"]:
-                self.assertNotIn("[pause]", sc["narration_text"])
-                self.assertIn("[pause]", sc["tts_text_applied"])
+            for sc, prompt in zip(man["scenes"], lines):
+                self.assertEqual(sc["narration_text"], strip_audio_tags(prompt))
+                self.assertEqual(sc["tts_text_applied"], prompt)
+                self.assertEqual(sc["billed_chars"], len(prompt))
 
     def test_03_temp_db_audio_ledger_and_cache_hit_accounting(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -595,13 +562,12 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             self.assertEqual(len(words_2), len(words))
             self.assertGreaterEqual(ratio_2, 0.75)
 
-    def test_09_custom_tts_factory_live_budget_gate_legacy_cache_and_cli_ledger(self) -> None:
-        """Verify live-engine Devanagari gate works under custom factory, legacy cache reporting, and CLI temp DB ledger."""
+    def test_09_custom_tts_factory_live_budget_exact_cache_and_cli_ledger(self) -> None:
+        """Verify live-engine Devanagari gate works under custom factory, exact prompt cache reporting, and CLI temp DB ledger."""
         # 1. Custom tts_factory wrapping ElevenLabsEngine with strict_budget=None must STILL abort <70% Devanagari
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             shutil.copy2(REPO_ROOT / "config.yaml", root / "config.yaml")
-            shutil.copy2(REPO_ROOT / "pronunciations_hi.yaml", root / "pronunciations_hi.yaml")
             (root / "build").mkdir(parents=True, exist_ok=True)
 
             english_line = "[slowly] This is mostly English narration with one देव word."
@@ -631,11 +597,10 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             self.assertIn("Devanagari", str(ctx.exception))
             self.assertEqual(mock_session.request.call_count, 0)
 
-        # 2. Legacy stripped-tag cache hits report synth_text & len(synth_text), AND main() records temp audio_ledger
+        # 2. Exact prompt cache hits report the authored prompt and its length, AND main() records temp audio_ledger
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             shutil.copy2(REPO_ROOT / "config.yaml", root / "config.yaml")
-            shutil.copy2(REPO_ROOT / "pronunciations_hi.yaml", root / "pronunciations_hi.yaml")
             (root / "assets").mkdir()
             (root / "build" / "cache" / "audio").mkdir(parents=True, exist_ok=True)
             cmd_init(root, self.cfg)
@@ -652,7 +617,7 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 json.dumps(plan, ensure_ascii=False), encoding="utf-8"
             )
 
-            # Seed legacy stripped-tag MP3 cache for all 5 scenes using ElevenLabsEngine
+            # Seed MD5 MP3 cache for the exact prompt in all 5 scenes using ElevenLabsEngine
             buf = io.BytesIO()
             t = np.linspace(0.0, 9.0, int(9.0 * 44100), endpoint=False, dtype=np.float32)
             sf.write(buf, (0.3 * np.sin(2.0 * np.pi * 220.0 * t)).astype(np.float32), 44100, format="MP3")
@@ -668,20 +633,14 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 project_root=root,
                 session=mock_session,
             )
-            reps = load_pronunciations(root, self.cfg, lang="hi")
-            from sutradhar.audio.elevenlabs_tts import DEFAULT_VOICE_SETTINGS, apply_pronunciations
-            from sutradhar.models import EpisodePlan
+            from sutradhar.audio.elevenlabs_tts import DEFAULT_VOICE_SETTINGS
+            from sutradhar.models import AudioScriptPlan
 
-            ep_obj = EpisodePlan.model_validate(plan, context={"config": self.cfg})
-            expected_legacy_texts: list[str] = []
-            for idx, sc in enumerate(ep_obj.scenes):
+            ep_obj = AudioScriptPlan.model_validate(plan, context={"config": self.cfg})
+            for sc in ep_obj.scenes:
                 speed = build_audio._compute_scene_speed(sc, self.cfg, "hi", False, False)
                 vs = {**DEFAULT_VOICE_SETTINGS, **self.cfg["tts"].get("voice_settings", {}), "speed": speed}
-                clean_t = strip_audio_tags(sc.narration_text)
-                tag_t = resolve_scene_tag(sc, idx, len(ep_obj.scenes), self.cfg["tts"]["tag_templates"], False)
-                legacy_txt = f"{tag_t} {apply_pronunciations(clean_t, reps)}".strip()
-                expected_legacy_texts.append(legacy_txt)
-                cache_key = compute_cache_key(legacy_txt, live_engine.voice_id, live_engine.model_id, vs)
+                cache_key = compute_cache_key(sc.narration_text, live_engine.voice_id, live_engine.model_id, vs)
                 (root / "build" / "cache" / "audio" / f"{cache_key}.mp3").write_bytes(mp3_bytes)
 
             with patch.dict(os.environ, {"SUTRADHAR_ROOT": str(root)}), patch.object(
@@ -695,10 +654,10 @@ class TestPhase3AudioPipeline(unittest.TestCase):
 
             man = json.loads((root / "build" / "audio" / "audio_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(len(man["audio_ledger_ids"]), 5)
-            for sc, exp_txt in zip(man["scenes"], expected_legacy_texts):
+            for sc, exp_txt in zip(man["scenes"], lines):
                 self.assertEqual(sc["tts_text_applied"], exp_txt)
                 self.assertEqual(sc["billed_chars"], len(exp_txt))
-                self.assertNotIn("[pause]", sc["tts_text_applied"])
+                self.assertNotIn("[pause]", sc["narration_text"])
 
             # Verify temp episodes.db audio_ledger recorded all 5 cache hits cleanly
             conn = sqlite3.connect(str(root / "episodes.db"))
@@ -706,7 +665,7 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             conn.close()
             self.assertEqual(len(rows), 5)
             self.assertTrue(all(r[2] == 1 for r in rows))
-            self.assertEqual([r[1] for r in rows], [len(t) for t in expected_legacy_texts])
+            self.assertEqual([r[1] for r in rows], [len(t) for t in lines])
 
             # And verify live REPO_ROOT DB is protected under pytest
             with patch.dict(os.environ, {"PYTEST_CURRENT_TEST": "tests/test_audio_pipeline_v2.py::test_09"}):

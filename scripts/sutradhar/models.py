@@ -7,12 +7,13 @@ import sqlite3
 import sys
 from datetime import datetime
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal, Optional, Union
+from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    StringConstraints,
     ValidationInfo,
     field_validator,
     model_validator,
@@ -28,6 +29,7 @@ AUDIO_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.(mp3|wav|ogg|flac)
 YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,128}$")
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 EPISODE_BADGE_RE = re.compile(r"\bep(?:isode)?[\s.\-:#]*\d+\b", re.IGNORECASE)
+AUDIO_MANIFEST_VERSION = "5.1"
 
 BESPOKE_ASSET_DIRS = (
     "assets/props",
@@ -98,19 +100,9 @@ def devanagari_token_ratio(text: str) -> float:
     return hi_tokens / len(tokens)
 
 
-def count_billed_chars(scenes: list[Any], default_tag: str = "[slowly, solemn, deep]") -> int:
-    """Compute exact pre-TTS ElevenLabs billed characters across all narration segments (including [tags])."""
-    total = 0
-    for sc in scenes:
-        text = (getattr(sc, "narration_text", None) or "").strip()
-        vocal_tag = getattr(sc, "vocal_tag", None)
-        if text.startswith("["):
-            total += len(text)
-        elif vocal_tag:
-            total += len(f"{vocal_tag.strip()} {text}")
-        else:
-            total += len(f"{default_tag} {text}")
-    return total
+def count_billed_chars(scenes: list[Any]) -> int:
+    """Count characters in the authored prompts, including any inline tags."""
+    return sum(len(scene.narration_text) for scene in scenes)
 
 
 def _blank_to_none(v: Any) -> Any:
@@ -673,13 +665,13 @@ class NarrationSegment(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     scene_index: int = Field(..., ge=1)
-    narration_text: str = Field(..., min_length=5)
+    narration_text: Annotated[str, StringConstraints(min_length=5, strip_whitespace=False)]
     speaker_role: Literal["narrator", "character_dialogue"] = "narrator"
     primary_character: Optional[str] = None
     emotion: Literal[
         "calm", "wrath", "rage", "fear", "joy", "shock", "smirk", "meditating"
     ] = "calm"
-    vocal_tag: Optional[str] = None
+    vocal_tag: Optional[str] = None  # Archived plans may still carry a separate direction.
     voice_override: Optional[str] = None
     speed: Optional[float] = Field(default=None, ge=0.5, le=2.0)
     pause_after_ms: Optional[int] = Field(default=None, ge=50, le=1200)

@@ -25,7 +25,6 @@ languages:
     voice_provisional: false
     narrator_voice: Viraj
     narrator_voice_id: uuyFQegRan8rpIQCGu9K
-    pronunciations_file: pronunciations_hi.yaml
 playlists:
   auto_create: true
   require_bespoke_asset_per_video: true
@@ -51,14 +50,6 @@ tts:
     similarity_boost: 0.80
     style: 0.10
     use_speaker_boost: true
-  tag_templates:
-    narrator: "[slowly, solemn, deep]"
-    divine: "[calm, serene, deep, slowly]"
-    antagonist: "[arrogant, booming, furious, shouts]"
-    grief: "[softly, sorrowful, trembling, sighs]"
-    devotional: "[calm, gentle, devotional]"
-    climax: "[building energy, intense]"
-    outro: "[gentle, calm, peaceful]"
 video:
   width: 1080
   height: 1920
@@ -149,4 +140,3 @@ paths:
   build_dir: build
   assets_dir: assets
   docs_dir: docs
-  auditions_dir: build/auditions

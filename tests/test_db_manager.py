@@ -410,6 +410,14 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(chk["video_status"], "UPLOADED")
         self.assertEqual(chk["audio_ledger_linked"], 2)
 
+        # Simulate an upload checkpoint with an earlier prompt count.
+        conn = mod.connect_db(self.root / "episodes.db")
+        try:
+            with mod.immediate_transaction(conn) as cur:
+                cur.execute("UPDATE videos SET tts_billed_chars = 1234 WHERE video_id = 1")
+        finally:
+            conn.close()
+
         # Promote via --record-published -> idempotent update of SAME video_id row + no duplicate videos
         self.write_build_json("episode_plan.json", ep_dict)
         self.write_build_json(
@@ -437,6 +445,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         try:
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM videos").fetchone()[0], 1)
             self.assertEqual(conn.execute("SELECT status FROM videos WHERE video_id = 1").fetchone()[0], "PUBLISHED")
+            self.assertEqual(conn.execute("SELECT tts_billed_chars FROM videos WHERE video_id = 1").fetchone()[0], 1234)
             # History has VIDEO_UPLOADED + single PUBLISHED (not duplicated on second call)
             acts = [r[0] for r in conn.execute("SELECT action FROM publishing_history ORDER BY history_id").fetchall()]
             self.assertEqual(acts, ["VIDEO_UPLOADED", "PUBLISHED"])

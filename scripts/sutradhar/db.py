@@ -1139,7 +1139,7 @@ def checkpoint_uploaded_video(
                         scheduled_publish_at = ?, duration_sec = ?, audio_language = ?,
                         metadata_language = ?, thumbnail_asset_path = ?, video_asset_path = ?,
                         file_bytes = ?, kinocut_score = ?, static_fraction = ?,
-                        tts_billed_chars = ?, visual_direction_version = ?,
+                        tts_billed_chars = COALESCE(tts_billed_chars, ?), visual_direction_version = ?,
                         status = 'UPLOADED', updated_at = CURRENT_TIMESTAMP
                     WHERE video_id = ?
                     """,
@@ -1404,7 +1404,7 @@ def record_published_video(
                         file_bytes = COALESCE(?, file_bytes),
                         kinocut_score = COALESCE(?, kinocut_score),
                         static_fraction = COALESCE(?, static_fraction),
-                        tts_billed_chars = ?, visual_direction_version = ?,
+                        tts_billed_chars = COALESCE(tts_billed_chars, ?), visual_direction_version = ?,
                         status = ?, updated_at = CURRENT_TIMESTAMP
                     WHERE video_id = ?
                     """,

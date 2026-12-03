@@ -17,7 +17,7 @@ Unlike a stateless web chat that relies on external connectors and conversationa
 - **ElevenLabs Strictly Voice-Only:** Use `eleven_v4` (`Viraj`, `uuyFQegRan8rpIQCGu9K`) strictly for narrator and character speech—never substitute the preferred narrator voice without explicit approval, and never use ElevenLabs for BGM, SFX, or other tasks.
 - **Tier 1 — Locked User Overrides (Highest Priority):**
   - Treat user-supplied **Topic**, **Script**, **Playlist**, or **Special Instructions** (such as *stop before publishing*, *Pitch Mode*, *Offline Smoke Test*, or pre-authorized retry budgets) as locked requirements.
-  - Preserve user script phrasing and dramatic beats while adding ElevenLabs `[vocal tags]` and multi-shot `StoryboardIR` staging.
+  - Preserve user script phrasing and dramatic beats while authoring the ElevenLabs prompt and multi-shot `StoryboardIR` staging.
 - **Tier 2 — Autonomous Daily Defaults:**
   - When optional fields are left blank (standard autonomous production prompt via `PROMPT_PLAYBOOK.md`), select the next story via `db_manager.py --context` and populate remaining fields strictly per `config.yaml`.
 - **Linguistic Register & Conflict Rule:**
@@ -80,11 +80,13 @@ Inspect:
 1. Confirm `ELEVENLABS_API_KEY` is configured in `.env.local` (never print or log secrets) and check live quota read-only via `.\.venv\Scripts\python.exe scripts/elevenlabs_engine.py --check-subscription`.
 2. Verify local rendering readiness (`ffmpeg`/`ffprobe`, HyperFrames/Chromium) and author `build/episode_plan.json` as a Stage-1 **`AudioScriptPlan`** (`storyboard_ir` omitted or `null` until speech timestamps are measured) so Pydantic validates schema, Devanagari ratio, playlist selection, and `thumbnail_spec` **before** any API call.
 3. Account for exact pre-TTS billed characters (`count_billed_chars`, including `[vocal tags]`) across planned segments and verify against remaining quota.
-4. **Pre-Spend Proofread:** Before running `build_audio.py`, proofread every `narration_text` for natural Hindi cadence, `>= 70%` Devanagari tokens, `pronunciations_hi.yaml` overrides, `[vocal tag]` placement, valid `playlist`, and pure-English `thumbnail_spec`.
+4. **Pre-Spend Proofread:** Before running `build_audio.py`, proofread every `narration_text` for natural Hindi cadence, `>= 70%` Devanagari tokens, a valid `playlist`, and pure-English `thumbnail_spec`.
 
 ### 3.2 Authoring `NarrationSegment`s & English Cover Copy
 - **Voice Roles:** Use `speaker_role: "narrator"` for third-person narration and `speaker_role: "character_dialogue"` (with `primary_character`) only for direct spoken character lines.
-- **Vocal Direction & Keyword Highlights:** Add inline ElevenLabs `eleven_v4` tags (`[slowly, solemn, deep]`, `[pause]`, `[sighs]`, `[building energy, intense]`) aligned with `config.yaml` `tts.tag_templates` (`narrator`, `divine`, `antagonist`, `grief`, `devotional`, `climax`, `outro`); `pronunciations_hi.yaml` preserves `[...]` tags while Whisper alignment and captions strip them cleanly. Set `emphasis_word` per segment to highlight key Devanagari terms in `#captions`.
+- Write each `narration_text` as the complete ElevenLabs prompt for **one segment**. Start with natural spoken Hindi suited to the story, with clear phrasing, punctuation, and a coherent dramatic beat. Preserve the wording the user supplied. When writing an original script, spell out a number, abbreviation, or unfamiliar name in the way it should be spoken if the written form is ambiguous.
+- Choose optional **inline audio tags** for the intended delivery. Put a short bracketed direction just before the phrase it affects (`[curious]`, `[whispers]`), or put a vocal reaction where it happens (`[sighs]`). Use punctuation and sentence breaks to shape cadence, and a tag such as `[short pause]` where a pause serves the beat. Keep tags sparse and specific to the moment. Read the full segment as speech before synthesis and check that any change in tone or pace fits the story. [ElevenLabs v4 prompting guide](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices#prompting-eleven-v4)
+- `build_audio.py` sends `narration_text` as authored. Whisper alignment and captions work from the spoken text with bracketed directions removed. Use `emphasis_word` for visual emphasis in `#captions`.
 - **English Cover Copy (`thumbnail_spec`):** Pure English `pill`, `headline_line1`, `headline_line2`, optional `sub_pill` (`Inter` `500/700/800`, zero Devanagari, zero `"EP NN"`).
 
 ### 3.3 Single-Take Synthesis, Caching & Regeneration Guardrail
@@ -95,7 +97,7 @@ Run Stage 2 synthesis and alignment:
 ```
 
 - **Single-Take & SHA-256 Cache:** `build_audio.py` (strict zero-arg CLI) synthesizes **one take per segment** (`SHA-256` cached in `build/cache/audio/` + SQLite `audio_ledger`), enforces `>= 70%` Devanagari tokens, aligns every spoken word via local **`faster-whisper small`** (with automatic `base` fallback logged in `whisper_model_loaded`) + RMS burst snapping, checks `30–180s` hard bounds and trailing silence `< -65.0 dBFS`, and writes `build/audio/audio_manifest.json`.
-- **Post-TTS Review & Credit Guardrail:** Inspect `total_duration_sec`, `avg_alignment_match_ratio`, `whisper_model_loaded`, `trailing_silence_rms_dbfs`, and `duration_warning` for pronunciation/timing issues before choreographing visuals. Never generate speculative alternative takes. Visual, caption, and storyboard edits hit the `SHA-256` cache at `$0` extra API cost. If a post-synthesis defect requires editing `narration_text` or `[vocal tags]` and incurring new billed characters, explain the reason, estimate the additional character cost, and **STOP** for explicit user approval (unless the user pre-authorized autonomous retries). Never silently rewrite the approved script or regenerate audio just to force visual timings.
+- **Post-TTS Review & Credit Guardrail:** Inspect `total_duration_sec`, `avg_alignment_match_ratio`, `whisper_model_loaded`, `trailing_silence_rms_dbfs`, and `duration_warning` for pronunciation/timing issues before choreographing visuals. Never generate speculative alternative takes. Visual, caption, and storyboard edits hit the `SHA-256` cache at `$0` extra API cost. If a post-synthesis defect requires editing the authored `narration_text` and incurring new billed characters, explain the reason, estimate the additional character cost, and **STOP** for explicit user approval (unless the user pre-authorized autonomous retries). Never silently rewrite the approved script or regenerate audio just to force visual timings.
 
 ---
 
@@ -124,7 +126,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
   "scenes": [
     {
       "scene_index": 1,
-      "narration_text": "[slowly, solemn, deep] क्या आपने कभी सोचा है कि प्राचीन भारत ने पृथ्वी की आयु कैसे मापी?",
+      "narration_text": "[curious] क्या आपने कभी सोचा है कि प्राचीन भारत ने पृथ्वी की आयु कैसे मापी?",
       "speaker_role": "narrator",
       "emotion": "calm",
       "emphasis_word": "पृथ्वी"

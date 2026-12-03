@@ -12,13 +12,7 @@ from typing import Any, Optional
 import yaml
 
 from sutradhar.audio.caption_builder import build_caption_cues, write_captions_data_js
-from sutradhar.audio.elevenlabs_tts import (
-    DEFAULT_TAG_TEMPLATES,
-    apply_pronunciations_preserving_tags,
-    load_pronunciations,
-    prepare_scene_tts_text,
-    strip_audio_tags,
-)
+from sutradhar.audio.elevenlabs_tts import strip_audio_tags
 from sutradhar.audio.sound_mixer import (
     DEFAULT_CUT_CREST_OFFSET_SEC,
     mix_episode_audio,
@@ -26,11 +20,11 @@ from sutradhar.audio.sound_mixer import (
 from sutradhar.audio.whisper_aligner import norm_indic_token, write_text_atomic
 from sutradhar.config import load_config
 from sutradhar.models import (
+    AUDIO_MANIFEST_VERSION,
     EpisodePlan,
     EpisodePlanV2,
     StoryboardIR,
     WordCueRef,
-    count_billed_chars,
 )
 
 # Grounding & safety geometry constants (1080x1920 vertical Shorts canvas)
@@ -581,9 +575,6 @@ def _find_active_segment_for_shot(
 def verify_plan_audio_parity(
     plan: EpisodePlanV2,
     audio_manifest: dict[str, Any],
-    *,
-    root: Path | None = None,
-    cfg: dict[str, Any] | None = None,
 ) -> tuple[StoryboardIR, float]:
     """Fail closed on any mismatch between EpisodePlan segments, StoryboardIR, and audio manifest."""
     if plan.storyboard_ir is None:
@@ -609,17 +600,8 @@ def verify_plan_audio_parity(
             f"audio_manifest={len(audio_scenes)}"
         )
 
-    text_reps: dict[str, str] = {}
-    tag_templates = DEFAULT_TAG_TEMPLATES
-    if root is not None:
-        resolved_cfg = cfg if cfg is not None else load_config(Path(root))
-        lang = getattr(plan, "audio_language", None) or getattr(plan, "language", "hi") or "hi"
-        text_reps = load_pronunciations(Path(root), resolved_cfg, lang=lang)
-        tag_templates = (resolved_cfg.get("tts") or {}).get("tag_templates") or DEFAULT_TAG_TEMPLATES
-    climax_idx = getattr(getattr(plan, "story_arc", None), "climax_scene_index", None)
-
+    exact_prompt = audio_manifest.get("schema_version") == AUDIO_MANIFEST_VERSION
     sum_dur = 0.0
-    total_scenes = len(plan_scenes)
     for idx, (psc, asc) in enumerate(zip(plan_scenes, audio_scenes)):
         a_idx = asc.get("scene_index")
         if a_idx is not None and int(a_idx) != int(psc.scene_index):
@@ -644,24 +626,21 @@ def verify_plan_audio_parity(
                     f"Segment {idx} applied_speed {a_speed} outside valid [0.5, 1.5] bounds"
                 )
 
+        plan_clean = strip_audio_tags(psc.narration_text)
         if asc.get("narration_text") is not None:
-            plan_clean = strip_audio_tags(psc.narration_text).strip()
-            aud_clean = strip_audio_tags(str(asc["narration_text"])).strip()
+            aud_clean = strip_audio_tags(str(asc["narration_text"]))
             if plan_clean and aud_clean != plan_clean:
                 raise CompositionError(
                     f"Segment {idx} narration text mismatch between plan and audio_manifest"
                 )
 
-        if asc.get("billed_chars") is not None:
-            raw_chars = count_billed_chars([psc])
-            clean_text, prepared_tts = prepare_scene_tts_text(
-                psc,
-                idx,
-                total_scenes,
-                text_reps,
-                tag_templates,
-                is_climax_scene=(climax_idx == psc.scene_index),
-            )
+        if exact_prompt:
+            if asc.get("tts_text_applied") != psc.narration_text:
+                raise CompositionError(f"Segment {idx} authored TTS prompt mismatch between plan and audio_manifest")
+            if asc.get("billed_chars") != len(psc.narration_text):
+                raise CompositionError(f"Segment {idx} narration char count mismatch between plan and audio_manifest")
+        elif asc.get("billed_chars") is not None:
+            # Older recordings can contain different wording from their stored caption text.
             actual_chars = int(asc["billed_chars"])
             tts_text = asc.get("tts_text_applied") or asc.get("synth_text")
             if tts_text is not None:
@@ -671,20 +650,19 @@ def verify_plan_audio_parity(
                         f"Segment {idx} narration char count mismatch: "
                         f"prepared_text={len(tts_str)}, audio={actual_chars}"
                     )
-                stripped_tts = strip_audio_tags(tts_str).strip()
-                expected_phonetic = apply_pronunciations_preserving_tags(clean_text, text_reps).strip()
-                if stripped_tts not in (clean_text, expected_phonetic):
-                    clean_toks = set(clean_text.split())
+                stripped_tts = strip_audio_tags(tts_str)
+                if stripped_tts != plan_clean:
+                    clean_toks = set(plan_clean.split())
                     tts_toks = set(stripped_tts.split())
                     overlap = len(clean_toks & tts_toks) / max(1, len(clean_toks))
                     if overlap < 0.70:
                         raise CompositionError(
                             f"Segment {idx} tts_text_applied diverges from plan narration (overlap={overlap:.2f})"
                         )
-            elif actual_chars not in (raw_chars, len(prepared_tts)):
+            elif actual_chars != len(psc.narration_text.strip()):
                 raise CompositionError(
-                    f"Segment {idx} narration char count mismatch: plan={raw_chars}, "
-                    f"prepared={len(prepared_tts)}, audio={actual_chars}"
+                    f"Segment {idx} narration char count mismatch: plan={len(psc.narration_text.strip())}, "
+                    f"audio={actual_chars}"
                 )
 
     total_duration = float(
@@ -1424,7 +1402,7 @@ def compose_storyboard(
     registry = load_asset_registry(root)
     plan = _coerce_episode_plan(episode_plan)
     a_manifest = _load_audio_manifest(audio_manifest)
-    ir, total_duration = verify_plan_audio_parity(plan, a_manifest, root=root, cfg=resolved_cfg or cfg)
+    ir, total_duration = verify_plan_audio_parity(plan, a_manifest)
 
     ir_shots = ir.resolved_shots
     audio_scenes = a_manifest["scenes"]

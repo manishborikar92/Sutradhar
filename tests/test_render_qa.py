@@ -32,6 +32,7 @@ from sutradhar.models import (  # noqa: E402
     StoryResearch,
     StoryboardIR,
     ThumbnailSpec,
+    AUDIO_MANIFEST_VERSION,
     count_billed_chars,
 )
 from sutradhar.qa.hyperframes_runner import (  # noqa: E402
@@ -377,7 +378,7 @@ def test_composer_enforces_parity_and_rejects_unknown_presets(tmp_path: Path) ->
 
     # Scene count mismatch fails closed
     bad_audio = dict(audio_manifest, scenes=audio_manifest["scenes"][:1])
-    with pytest.raises(CompositionError, match="scene count mismatch"):
+    with pytest.raises(CompositionError, match="narration segment mismatch"):
         compose_storyboard(REPO_ROOT, plan, audio_manifest=bad_audio, output_dir=tmp_path / "c2", mix_audio=False)
 
     # Unknown environment preset fails closed
@@ -522,7 +523,6 @@ def test_fail_closed_fake_snapshot_in_quality_gate(tmp_path: Path) -> None:
 def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> None:
     """Consolidated real E2E CLI test: preview_frames.main() -> render_and_qa.main() on a 4.35s Shorts episode."""
     from scripts import preview_frames, render_and_qa
-    from sutradhar.audio.elevenlabs_tts import DEFAULT_TAG_TEMPLATES, load_pronunciations, prepare_scene_tts_text
 
     cfg = load_config(REPO_ROOT)
     # Scene 0 = 2.45s so contextual pill stays >= 2.0s on screen (0 craft warnings); scenes 1-4 = 0.3s each + 0.7s tail = 4.35s
@@ -532,19 +532,18 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
         short_durations=(2.45, 0.30, 0.30, 0.30, 0.30),
         trailing_silence_sec=0.7,
     )
-    reps = load_pronunciations(REPO_ROOT, cfg, lang="hi")
     plan_p3 = plan.model_copy(update={"scenes": [sc.model_copy(update={"speed": None}) for sc in plan.scenes]})
 
     phase3_manifest = {
+        "schema_version": AUDIO_MANIFEST_VERSION,
         "audio": {"narration_full_path": audio_manifest["audio"]["narration_wav_path"]},
         "scenes": [],
     }
     for idx, (psc, asc) in enumerate(zip(plan_p3.scenes, audio_manifest["scenes"])):
-        _, tagged = prepare_scene_tts_text(psc, idx, len(plan_p3.scenes), reps, DEFAULT_TAG_TEMPLATES, idx == 2)
         sc_copy = dict(asc)
         sc_copy["applied_speed"] = sc_copy.pop("speed")
-        sc_copy["tts_text_applied"] = tagged
-        sc_copy["billed_chars"] = len(tagged)
+        sc_copy["tts_text_applied"] = psc.narration_text
+        sc_copy["billed_chars"] = len(psc.narration_text)
         sc_copy["alignment_match_ratio"] = round(0.81 + 0.03 * idx, 4)
         phase3_manifest["scenes"].append(sc_copy)
 
@@ -657,26 +656,22 @@ def test_captions_mounted_as_sub_composition_in_index_html(tmp_path: Path) -> No
     assert "data-include=" not in html_text
 
 
-def test_phase3_audio_manifest_narration_full_path_and_parity(tmp_path: Path) -> None:
-    """Finding 2 fix: Verify compose_storyboard handles build_audio manifest shape & rejects tampered billed_chars."""
-    from sutradhar.audio.elevenlabs_tts import DEFAULT_TAG_TEMPLATES, load_pronunciations, prepare_scene_tts_text
-
+def test_audio_manifest_prompt_parity_and_legacy_replay(tmp_path: Path) -> None:
     cfg = load_config(REPO_ROOT)
     plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path)
-    reps = load_pronunciations(REPO_ROOT, cfg, lang="hi")
     updated_scenes = [sc.model_copy(update={"speed": None}) for sc in plan.scenes]
     plan_p3 = plan.model_copy(update={"scenes": updated_scenes})
 
     phase3_manifest = {
+        "schema_version": AUDIO_MANIFEST_VERSION,
         "audio": {"narration_full_path": audio_manifest["audio"]["narration_wav_path"]},
         "scenes": [],
     }
-    for idx, (psc, asc) in enumerate(zip(plan_p3.scenes, audio_manifest["scenes"])):
-        _, tagged = prepare_scene_tts_text(psc, idx, len(plan_p3.scenes), reps, DEFAULT_TAG_TEMPLATES, idx == 2)
+    for psc, asc in zip(plan_p3.scenes, audio_manifest["scenes"]):
         sc_copy = dict(asc)
         sc_copy["applied_speed"] = sc_copy.pop("speed")
-        sc_copy["tts_text_applied"] = tagged
-        sc_copy["billed_chars"] = len(tagged)
+        sc_copy["tts_text_applied"] = psc.narration_text
+        sc_copy["billed_chars"] = len(psc.narration_text)
         phase3_manifest["scenes"].append(sc_copy)
 
     comp = compose_storyboard(
@@ -691,9 +686,7 @@ def test_phase3_audio_manifest_narration_full_path_and_parity(tmp_path: Path) ->
     assert comp.duration_sec > 0
     assert comp.scene_count == len(plan_p3.scenes)
 
-    # Tampered billed_chars (without matching tts_text_applied) must fail closed
     bad_manifest = json.loads(json.dumps(phase3_manifest))
-    bad_manifest["scenes"][0].pop("tts_text_applied")
     bad_manifest["scenes"][0]["billed_chars"] = 999
     with pytest.raises(CompositionError, match="char count mismatch"):
         compose_storyboard(
@@ -704,6 +697,21 @@ def test_phase3_audio_manifest_narration_full_path_and_parity(tmp_path: Path) ->
             mix_audio=False,
             cfg=cfg,
         )
+
+    from sutradhar.visual.storyboard_composer import verify_plan_audio_parity
+
+    bad_prompt_manifest = json.loads(json.dumps(phase3_manifest))
+    recorded_scene = bad_prompt_manifest["scenes"][0]
+    recorded_scene["tts_text_applied"] = "[whisper] " + recorded_scene["tts_text_applied"]
+    recorded_scene["billed_chars"] = len(recorded_scene["tts_text_applied"])
+    with pytest.raises(CompositionError, match="authored TTS prompt mismatch"):
+        verify_plan_audio_parity(plan_p3, bad_prompt_manifest)
+
+    bad_prompt_manifest["schema_version"] = "5.0"
+    legacy_scenes = [plan_p3.scenes[0].model_copy(update={"vocal_tag": "[whisper]"}), *plan_p3.scenes[1:]]
+    legacy_plan = plan_p3.model_copy(update={"scenes": legacy_scenes})
+    _, legacy_duration = verify_plan_audio_parity(legacy_plan, bad_prompt_manifest)
+    assert legacy_duration == pytest.approx(comp.duration_sec)
 
 
 def test_observatory_cosmos_ground_floor_and_schema_compat(tmp_path: Path) -> None:

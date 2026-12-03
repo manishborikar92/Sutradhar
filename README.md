@@ -69,15 +69,13 @@ Sutradhar/
 │   ├── render_and_qa.py             # Mix-hash cached audio, <=55 MiB MP4, KinoCut & thumbnail QA
 │   ├── publish_youtube.py           # --publish, --sync-playlists, --update-thumbnail, --verify-only
 │   ├── generate_bgm_library.py      # Deterministic pure-instrumental BGM stem generator
-│   ├── thumbnail_utils.py           # Re-export facade for sutradhar.publishing.thumbnail_verifier
-│   └── audition_voices.py           # Standalone voice audition utility (build/auditions/)
+│   └── thumbnail_utils.py           # Re-export facade for sutradhar.publishing.thumbnail_verifier
 ├── docs/                            # ASSET_AUTHORING.md, SETUP_AND_OPERATIONS.md, ARCHITECTURE.md, schema.sql
 ├── tests/                           # Pytest unit, contract & Chromium/pipeline verification suites
 ├── build/                           # Ephemeral build artifacts (git-ignored)
 ├── AGENTS.md                        # AI-Agent Operating Manual (workflow, choreography, QA & safety)
 ├── PROMPT_PLAYBOOK.md               # Ready-to-use prompts for triggering AI coding agents
 ├── config.yaml                      # Single source of truth for pacing, captions, audio, qa & publishing
-├── pronunciations_hi.yaml           # Authentic Devanagari phonetic overrides
 ├── package.json                     # HyperFrames ^0.9.70 & GSAP ^3.15.1
 └── requirements.txt                 # Python 3.12+ dependencies
 ```

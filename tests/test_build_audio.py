@@ -22,7 +22,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILD_AUDIO_SCRIPT = REPO_ROOT / "scripts" / "build_audio.py"
 DB_MANAGER_SCRIPT = REPO_ROOT / "scripts" / "db_manager.py"
 REAL_CONFIG = REPO_ROOT / "config.yaml"
-REAL_PRONUNCIATIONS_HI = REPO_ROOT / "pronunciations_hi.yaml"
 
 
 def load_module(path: Path, name: str) -> Any:
@@ -177,8 +176,6 @@ class TestBuildAudio(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         shutil.copy2(REAL_CONFIG, self.root / "config.yaml")
-        if REAL_PRONUNCIATIONS_HI.is_file():
-            shutil.copy2(REAL_PRONUNCIATIONS_HI, self.root / "pronunciations_hi.yaml")
         (self.root / "build/audio").mkdir(parents=True, exist_ok=True)
         (self.root / "build/cache/audio").mkdir(parents=True, exist_ok=True)
 
@@ -189,122 +186,6 @@ class TestBuildAudio(unittest.TestCase):
         (self.root / "build/episode_plan.json").write_text(
             json.dumps(payload, indent=2), encoding="utf-8"
         )
-
-    # 1. Pronunciation override logic (whole-word, case-insensitive, longest-first)
-    def test_01_pronunciation_substitution_preserves_canonical_boundaries(self) -> None:
-        replacements = {
-            "Purana": "Poo-raa-nuh",
-            "Puranas": "Poo-raa-nuhs",
-            "Sutradhar": "Soo-truh-dhaar",
-            "Mohenjo-daro": "Mo-hen-jo daa-ro",
-            "Ravana": "Raa-vuh-nuh",
-        }
-        src = "SUTRADHAR reads the Puranas about Ravana and Mohenjo-daro, not Puranasaurus."
-        out = self.mod.apply_pronunciations(src, replacements)
-        self.assertIn("Soo-truh-dhaar", out)
-        self.assertIn("Poo-raa-nuhs", out)
-        self.assertIn("Raa-vuh-nuh", out)
-        self.assertIn("Mo-hen-jo daa-ro", out)
-        self.assertIn("Puranasaurus", out)  # Whole-word boundary preserved
-
-    # 2. Voice validation, vocal steering tag resolution & tag stripping
-    def test_02_vocal_tag_resolution_and_steering(self) -> None:
-        # ElevenLabs Vocal Steering Tag Resolution & Voice Defaults
-        templates = self.mod.DEFAULT_TAG_TEMPLATES
-        self.assertEqual(self.mod.DEFAULT_VOICE_ID, "uuyFQegRan8rpIQCGu9K")
-        self.assertEqual(self.mod.DEFAULT_SAMPLE_RATE, 44100)
-        self.assertIn("narrator", templates)
-
-        class DummyScene:
-            def __init__(self, **kwargs: Any) -> None:
-                for k, v in kwargs.items():
-                    setattr(self, k, v)
-
-        # Narrator default
-        tag_narr = self.mod.resolve_scene_tag(
-            DummyScene(narration_text="Intro", speaker_role="narrator"), 0, 7, templates, False
-        )
-        self.assertEqual(tag_narr, "[slowly, solemn, deep]")
-
-        # Climax
-        tag_climax = self.mod.resolve_scene_tag(
-            DummyScene(narration_text="Peak", speaker_role="narrator"), 3, 7, templates, True
-        )
-        self.assertEqual(tag_climax, "[building energy, intense]")
-
-        # Outro
-        tag_outro = self.mod.resolve_scene_tag(
-            DummyScene(narration_text="Conclusion", speaker_role="narrator", shot_type="outro"),
-            6,
-            7,
-            templates,
-            False,
-        )
-        self.assertEqual(tag_outro, "[gentle, calm, peaceful]")
-
-        # Antagonist (Ravana, wrath)
-        tag_antag = self.mod.resolve_scene_tag(
-            DummyScene(
-                narration_text="Lanka",
-                speaker_role="character_dialogue",
-                primary_character="Ravana",
-                emotion="wrath",
-            ),
-            1,
-            7,
-            templates,
-            False,
-        )
-        self.assertEqual(tag_antag, "[arrogant, booming, furious, shouts]")
-
-        # Grief (Mandodari, sorrow)
-        tag_grief = self.mod.resolve_scene_tag(
-            DummyScene(
-                narration_text="Cry",
-                speaker_role="character_dialogue",
-                emotion="grief",
-            ),
-            2,
-            7,
-            templates,
-            False,
-        )
-        self.assertEqual(tag_grief, "[softly, sorrowful, trembling, sighs]")
-
-        # Divine (Mahadev, serene)
-        tag_divine = self.mod.resolve_scene_tag(
-            DummyScene(
-                narration_text="Kailash",
-                speaker_role="character_dialogue",
-                primary_character="Mahadev",
-                emotion="calm",
-            ),
-            4,
-            7,
-            templates,
-            False,
-        )
-        self.assertEqual(tag_divine, "[calm, serene, deep, slowly]")
-
-        # Devotional (Narada)
-        tag_dev = self.mod.resolve_scene_tag(
-            DummyScene(
-                narration_text="Narayana",
-                speaker_role="character_dialogue",
-                primary_character="Narad",
-                emotion="devotional",
-            ),
-            5,
-            7,
-            templates,
-            False,
-        )
-        self.assertEqual(tag_dev, "[calm, gentle, devotional]")
-
-        # Tag stripping verification
-        raw_text = "[arrogant, booming] रावण का अट्टहास गूंज उठा।"
-        clean = self.mod.strip_audio_tags(raw_text)
-        self.assertEqual(clean, "रावण का अट्टहास गूंज उठा।")
 
     # 3. Deterministic alignment handles dropped words & preserves monotonicity
     def test_03_alignment_gap_fill_and_monotonicity(self) -> None:
@@ -332,7 +213,8 @@ class TestBuildAudio(unittest.TestCase):
 
     # 4. Full end-to-end build produces WAVs, ffprobe durations & valid manifest.js
     def test_04_end_to_end_audio_build_and_manifest_contract(self) -> None:
-        self.write_plan(make_episode_plan(scene_count=7))
+        plan = make_episode_plan(scene_count=7)
+        self.write_plan(plan)
         fake_eleven = FakeElevenLabs(sec_per_scene=6.0, sample_rate=44100)  # 7 * ~6.12s = ~43s (inside 40-60s target)
         fake_whisper = FakeWhisper(drop_word_idx=2)
 
@@ -347,9 +229,7 @@ class TestBuildAudio(unittest.TestCase):
         self.assertIsNone(result["duration_warning"])
         self.assertTrue(40.0 <= result["total_duration_sec"] <= 60.0)
 
-        # Verify pronunciation was applied to TTS input while narration remained canonical
-        self.assertIn("अहङ्कार", fake_eleven.calls[0]["text"])
-        self.assertIn("[slowly, solemn, deep]", fake_eleven.calls[0]["text"])
+        self.assertEqual(fake_eleven.calls[0]["text"], plan["scenes"][0]["narration_text"])
 
         # Verify files on disk
         for idx in range(1, 8):
@@ -367,9 +247,8 @@ class TestBuildAudio(unittest.TestCase):
         self.assertEqual(len(manifest["scenes"]), 7)
         self.assertEqual(manifest["audio"]["sample_rate"], 44100)
         self.assertEqual(manifest["audio"]["narration_full_path"], "build/audio/narration_full.wav")
-        self.assertIn("अहंकार", manifest["scenes"][0]["narration_text"])
-        self.assertIn("अहङ्कार", manifest["scenes"][0]["tts_text_applied"])
-        self.assertIn("[slowly, solemn, deep]", manifest["scenes"][0]["tts_text_applied"])
+        self.assertEqual(manifest["scenes"][0]["narration_text"], plan["scenes"][0]["narration_text"])
+        self.assertEqual(manifest["scenes"][0]["tts_text_applied"], fake_eleven.calls[0]["text"])
         self.assertNotIn("[", manifest["scenes"][0]["narration_text"])
         self.assertEqual(
             [w["word"] for w in manifest["scenes"][0]["words"]],
@@ -763,8 +642,7 @@ class TestBuildAudio(unittest.TestCase):
                 self.assertNotIn("[", word_obj["word"])
                 self.assertNotIn("]", word_obj["word"])
             # tts_text_applied must preserve vocal tags
-            self.assertIn("[", scene["tts_text_applied"])
-            self.assertIn("]", scene["tts_text_applied"])
+            self.assertEqual(scene["tts_text_applied"], plan["scenes"][scene["scene_index"] - 1]["narration_text"])
 
         # Verify audio_manifest.json
         audio_manifest = json.loads(
@@ -774,34 +652,16 @@ class TestBuildAudio(unittest.TestCase):
             self.assertNotIn("[", scene["narration_text"])
             self.assertNotIn("]", scene["narration_text"])
 
-    # 16. Hindi Devanagari pronunciations integration
-    def test_16_hindi_devanagari_pronunciations_integration(self) -> None:
-        # Create a custom Devanagari pronunciation dictionary
-        hi_dict = {
-            "text_replacements": {
-                "यज्ञ": "यग्य",
-                "ऋषि": "रिषि",
-                "सूत": "सूत",
-            }
-        }
-        (self.root / "pronunciations_hi.yaml").write_text(
-            yaml.safe_dump(hi_dict, allow_unicode=True), encoding="utf-8"
-        )
+    def test_16_separate_legacy_direction_requires_authored_text_for_new_audio(self) -> None:
         plan = make_episode_plan(scene_count=5)
-        plan["language"] = "hi"
-        plan["scenes"][0]["narration_text"] = "ऋषि ने महायज्ञ आरम्भ किया।"
+        plan["scenes"][0]["vocal_tag"] = "[in a whisper]"
         self.write_plan(plan)
 
-        fake_eleven = FakeElevenLabs(sec_per_scene=9.0)
-        res = self.mod.build_episode_audio(
-            root=self.root,
-            tts_factory=lambda c, r: fake_eleven,
-            whisper_factory=lambda c: FakeWhisper(),
-        )
-        self.assertEqual(res["status"], "ok")
-        # Check call to ElevenLabs had pronunciation applied
-        sent_to_tts = fake_eleven.calls[0]["text"]
-        self.assertIn("रिषि", sent_to_tts)
+        with self.assertRaisesRegex(self.mod.AudioBuildError, "vocal_tag is an archived field"):
+            self.mod.build_episode_audio(
+                root=self.root,
+                tts_factory=lambda c, r: self.fail("TTS engine must not be initialized"),
+            )
 
     # 18. Fully cached scenes bypass live subscription check (0 HTTP calls)
     def test_18_cached_scenes_bypass_subscription_check(self) -> None:
@@ -834,13 +694,10 @@ class TestBuildAudio(unittest.TestCase):
         )
         from sutradhar.models import AudioScriptPlan
         ep = AudioScriptPlan.model_validate(plan, context={"config": cfg})
-        reps = self.mod._load_pronunciations_map(self.root, cfg, lang="hi")
-        tag_templates = {**self.mod.DEFAULT_TAG_TEMPLATES, **cfg["tts"].get("tag_templates", {})}
         vs_base = {**self.mod.DEFAULT_VOICE_SETTINGS, **cfg["tts"].get("voice_settings", {})}
-        for idx, sc in enumerate(ep.scenes):
-            _, tagged = self.mod.prepare_scene_tts_text(sc, idx, len(ep.scenes), reps, tag_templates, False)
+        for sc in ep.scenes:
             spd = self.mod._compute_scene_speed(sc, cfg, "hi", False, False)
-            cpath = probe_engine.get_cache_path(tagged, voice_settings={**vs_base, "speed": spd})
+            cpath = probe_engine.get_cache_path(sc.narration_text, voice_settings={**vs_base, "speed": spd})
             cpath.parent.mkdir(parents=True, exist_ok=True)
             cpath.write_bytes(mp3_bytes)
 

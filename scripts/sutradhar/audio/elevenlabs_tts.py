@@ -1,4 +1,4 @@
-"""ElevenLabs v4 TTS client, tag-preserving pronunciations, pre-TTS budget gate, and audio_ledger."""
+"""ElevenLabs v4 TTS client, pre-TTS budget gate, and audio_ledger."""
 
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ from typing import Any, Mapping, Optional
 import numpy as np
 import requests
 import soundfile as sf
-import yaml
 
 from sutradhar.config import get_project_root
 from sutradhar.db import connect_db, immediate_transaction
@@ -64,18 +63,7 @@ DEFAULT_VOICE_SETTINGS: dict[str, Any] = {
     "use_speaker_boost": True,
 }
 
-DEFAULT_TAG_TEMPLATES: dict[str, str] = {
-    "narrator": "[slowly, solemn, deep]",
-    "divine": "[calm, serene, deep, slowly]",
-    "antagonist": "[arrogant, booming, furious, shouts]",
-    "grief": "[softly, sorrowful, trembling, sighs]",
-    "devotional": "[calm, gentle, devotional]",
-    "climax": "[building energy, intense]",
-    "outro": "[gentle, calm, peaceful]",
-}
-
 AUDIO_TAG_PATTERN = re.compile(r"\[.*?\]")
-TAG_SPLIT_RE = re.compile(r"(\[.*?\])")
 
 
 # ---------------------------------------------------------------------------
@@ -171,7 +159,7 @@ class PreTTSBudgetReport:
 
 
 # ---------------------------------------------------------------------------
-# Text Normalization, Pronunciations & Vocal Tag Steering
+# Caption Text and Pre-TTS Validation
 # ---------------------------------------------------------------------------
 
 def mask_api_key(api_key: Optional[str]) -> str:
@@ -190,145 +178,6 @@ def strip_audio_tags(text: str) -> str:
     return re.sub(r"[ \t]+", " ", cleaned).strip()
 
 
-def load_pronunciations(
-    root: Path,
-    cfg: dict[str, Any],
-    lang: str = "hi",
-) -> dict[str, str]:
-    """Load phonetic pronunciation text replacements from pronunciations_hi.yaml."""
-    lang_prof = cfg.get("languages", {}).get(lang, {})
-    pron_file = lang_prof.get("pronunciations_file", "pronunciations_hi.yaml")
-    pron_path = (root / pron_file).resolve()
-    if not pron_path.is_file():
-        return {}
-
-    try:
-        with pron_path.open("r", encoding="utf-8") as fh:
-            raw = yaml.safe_load(fh)
-    except yaml.YAMLError as exc:
-        raise ElevenLabsError(f"Malformed YAML in {pron_path}: {exc}") from exc
-
-    if not isinstance(raw, dict):
-        return {}
-
-    reps_dict = raw.get("text_replacements")
-    if not isinstance(reps_dict, dict):
-        reps_dict = raw.get("replacements")
-    if not isinstance(reps_dict, dict):
-        return {}
-
-    return {
-        str(k).strip(): str(v).strip()
-        for k, v in reps_dict.items()
-        if str(k).strip() and str(v).strip() and str(k).strip() != str(v).strip()
-    }
-
-
-def apply_pronunciations(text: str, replacements: dict[str, str]) -> str:
-    """Apply whole-word case-insensitive phonetic overrides (longest match first)."""
-    if not replacements:
-        return text
-    ordered_keys = sorted(replacements.keys(), key=len, reverse=True)
-    lower_map = {k.lower(): v for k, v in replacements.items()}
-    pattern = re.compile(
-        r"(?<![A-Za-z0-9\u0900-\u097F])("
-        + "|".join(re.escape(k) for k in ordered_keys)
-        + r")(?![A-Za-z0-9\u0900-\u097F])",
-        re.IGNORECASE,
-    )
-    return pattern.sub(
-        lambda m: lower_map.get(m.group(0).lower(), lower_map.get(m.group(0), m.group(0))),
-        text,
-    )
-
-
-def apply_pronunciations_preserving_tags(text: str, replacements: dict[str, str]) -> str:
-    """Apply phonetic overrides ONLY outside `[...]` tags so `[pause]` and steering tags survive."""
-    parts = TAG_SPLIT_RE.split(text)
-    out: list[str] = []
-    for part in parts:
-        if not part:
-            continue
-        if part.startswith("[") and part.endswith("]"):
-            out.append(part)
-        else:
-            out.append(apply_pronunciations(part, replacements))
-    return re.sub(r"[ \t]{2,}", " ", "".join(out)).strip()
-
-
-def resolve_scene_tag(
-    scene: Any,
-    scene_idx: int,
-    total_scenes: int,
-    tag_templates: dict[str, str],
-    is_climax_scene: bool,
-) -> str:
-    """Resolve inline vocal steering tag for scene persona and emotional context."""
-    text = str(getattr(scene, "narration_text", "") or "").strip()
-    if text.startswith("["):
-        match = re.match(r"^(\[.*?\])", text)
-        if match:
-            return match.group(1)
-
-    explicit_tag = str(getattr(scene, "vocal_tag", "") or "").strip()
-    if explicit_tag.startswith("[") and explicit_tag.endswith("]"):
-        return explicit_tag
-
-    speaker_role = getattr(scene, "speaker_role", "narrator") or "narrator"
-    emotion = str(getattr(scene, "emotion", "") or "").lower()
-    shot_type = str(getattr(scene, "shot_type", "") or "").lower()
-    char_name = str(getattr(scene, "primary_character", "") or "").lower()
-
-    if speaker_role == "character_dialogue":
-        if emotion in ("wrath", "rage", "arrogant", "angry") or any(
-            ant in char_name for ant in ("ravana", "asura", "danava", "demon")
-        ):
-            return tag_templates.get("antagonist", "[arrogant, booming, furious, shouts]")
-        if emotion in ("sad", "sorrow", "grief", "crying", "trembling", "fear"):
-            return tag_templates.get("grief", "[softly, sorrowful, trembling, sighs]")
-        if emotion in ("calm", "serene", "meditating", "divine") or any(
-            div in char_name for div in ("shiva", "mahadev", "vishnu", "brahma", "devi", "shani")
-        ):
-            return tag_templates.get("divine", "[calm, serene, deep, slowly]")
-        if emotion in ("devotional", "reverent", "gentle") or any(
-            sag in char_name for sag in ("narad", "rishi", "sage", "sutradhar")
-        ):
-            return tag_templates.get("devotional", "[calm, gentle, devotional]")
-        return tag_templates.get("narrator", "[slowly, solemn, deep]")
-
-    if is_climax_scene or shot_type in ("dramatic_climax", "climax", "revelation"):
-        return tag_templates.get("climax", "[building energy, intense]")
-    if scene_idx == total_scenes - 1 or shot_type in ("philosophical_outro", "outro"):
-        return tag_templates.get("outro", "[gentle, calm, peaceful]")
-    return tag_templates.get("narrator", "[slowly, solemn, deep]")
-
-
-def prepare_scene_tts_text(
-    scene: Any,
-    scene_idx: int,
-    total_scenes: int,
-    replacements: dict[str, str],
-    tag_templates: dict[str, str],
-    is_climax_scene: bool,
-) -> tuple[str, str]:
-    """Return `(clean_caption_text, tagged_phonetic_tts_text)` while keeping inline `[pause]` tags."""
-    raw_text = str(getattr(scene, "narration_text", "") or "").strip()
-    clean_text = strip_audio_tags(raw_text)
-    phonetic_tagged = apply_pronunciations_preserving_tags(raw_text, replacements)
-    if phonetic_tagged.lstrip().startswith("["):
-        tagged_text = phonetic_tagged
-    else:
-        tag = resolve_scene_tag(
-            scene=scene,
-            scene_idx=scene_idx,
-            total_scenes=total_scenes,
-            tag_templates=tag_templates,
-            is_climax_scene=is_climax_scene,
-        )
-        tagged_text = f"{tag} {phonetic_tagged}".strip()
-    return clean_text, tagged_text
-
-
 def validate_pre_tts_budget(
     tagged_texts: list[str],
     clean_texts: list[str],
@@ -338,7 +187,7 @@ def validate_pre_tts_budget(
     enforce_devanagari: bool = True,
 ) -> PreTTSBudgetReport:
     """Validate pre-TTS Devanagari ratio BEFORE any API call."""
-    scene_chars = [len(t.strip()) for t in tagged_texts]
+    scene_chars = [len(text) for text in tagged_texts]
     total_chars = sum(scene_chars)
     combined_clean = " ".join(t.strip() for t in clean_texts if t and t.strip())
     hi_ratio = devanagari_token_ratio(combined_clean)
@@ -478,7 +327,6 @@ class ElevenLabsEngine:
         output_format: Optional[str] = None,
         sample_rate: Optional[int] = None,
         voice_settings: Optional[dict[str, Any]] = None,
-        tag_templates: Optional[dict[str, str]] = None,
         timeout_sec: float = DEFAULT_TIMEOUT_SEC,
         max_retries: int = DEFAULT_MAX_RETRIES,
         cache_algo: str = "sha256",
@@ -503,9 +351,6 @@ class ElevenLabsEngine:
 
         settings_override = voice_settings or tts_cfg.get("voice_settings") or {}
         self.voice_settings = {**DEFAULT_VOICE_SETTINGS, **settings_override}
-
-        templates_override = tag_templates or tts_cfg.get("tag_templates") or {}
-        self.tag_templates = {**DEFAULT_TAG_TEMPLATES, **templates_override}
 
         configured_cache = cache_dir or tts_cfg.get("cache_dir") or DEFAULT_CACHE_DIR
         self.cache_dir = (

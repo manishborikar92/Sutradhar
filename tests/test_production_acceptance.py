@@ -39,14 +39,12 @@ if str(SCRIPT_DIR) not in sys.path:
 import build_audio  # noqa: E402
 import elevenlabs_engine  # noqa: E402
 from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
-    DEFAULT_TAG_TEMPLATES,
     DEFAULT_VOICE_SETTINGS,
     ElevenLabsEngine,
     FakeElevenLabs,
     TTSBudgetError,
     compute_cache_key,
-    load_pronunciations,
-    prepare_scene_tts_text,
+    strip_audio_tags,
     validate_pre_tts_budget,
 )
 from sutradhar.audio.sound_mixer import mix_episode_audio  # noqa: E402
@@ -182,7 +180,6 @@ class TestPhase5ProductionGates(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(prefix="sutradhar_accept_")
         self.root = Path(self.tmp.name)
         shutil.copy2(REPO_ROOT / "config.yaml", self.root / "config.yaml")
-        shutil.copy2(REPO_ROOT / "pronunciations_hi.yaml", self.root / "pronunciations_hi.yaml")
         (self.root / "build" / "audio").mkdir(parents=True, exist_ok=True)
         (self.root / "build" / "cache" / "audio").mkdir(parents=True, exist_ok=True)
         (self.root / "assets").mkdir(parents=True, exist_ok=True)
@@ -216,24 +213,18 @@ class TestPhase5ProductionGates(unittest.TestCase):
         self.assertEqual(manifest["tts_engine"], "elevenlabs")
         self.assertEqual(manifest["language"], "hi")
 
-    def test_gate_2_pre_tts_budget_and_vocal_tag_steering(self) -> None:
+    def test_gate_2_pre_tts_budget_matches_authored_prompts(self) -> None:
         """Gate 2: EpisodePlanV2 enforces >= 70% Devanagari and preserves vocal tags."""
         plan_dict = _make_v2_plan_dict()
         plan = EpisodePlanV2.model_validate(plan_dict, context={"config": self.cfg})
 
-        reps = load_pronunciations(self.root, self.cfg, lang="hi")
-        tagged_texts: list[str] = []
-        clean_texts: list[str] = []
-        for idx, sc in enumerate(plan.scenes):
-            c_txt, t_txt = prepare_scene_tts_text(sc, idx, len(plan.scenes), reps, DEFAULT_TAG_TEMPLATES, idx == 3)
-            clean_texts.append(c_txt)
-            tagged_texts.append(t_txt)
+        tagged_texts = [scene.narration_text for scene in plan.scenes]
+        clean_texts = [strip_audio_tags(text) for text in tagged_texts]
 
         report = validate_pre_tts_budget(tagged_texts, clean_texts, language="hi", enforce_devanagari=True)
-        self.assertGreater(report.total_billed_chars, 0)
+        self.assertEqual(report.total_billed_chars, sum(map(len, tagged_texts)))
+        self.assertEqual(report.total_billed_chars, plan.total_billed_chars())
         self.assertGreaterEqual(report.devanagari_ratio, 0.70)
-        self.assertIn("[arrogant, booming, furious, shouts]", tagged_texts[1])
-        self.assertIn("[softly, sorrowful, trembling, sighs]", tagged_texts[2])
 
         # Non-Devanagari (<70%) must abort before any TTS call
         with self.assertRaises(TTSBudgetError):
@@ -284,7 +275,6 @@ class TestPhase5ProductionGates(unittest.TestCase):
             json.dumps(plan_dict, ensure_ascii=False), encoding="utf-8"
         )
         plan = EpisodePlanV2.model_validate(plan_dict, context={"config": self.cfg})
-        reps = load_pronunciations(self.root, self.cfg, lang="hi")
         mp3_bytes = _make_mp3_bytes(8.5, 44100)
 
         mock_session = MagicMock()
@@ -299,10 +289,9 @@ class TestPhase5ProductionGates(unittest.TestCase):
 
         # Seed isolated cache for every scene
         vs_base = {**DEFAULT_VOICE_SETTINGS, **self.cfg["tts"].get("voice_settings", {})}
-        for idx, sc in enumerate(plan.scenes):
-            _, tagged = prepare_scene_tts_text(sc, idx, len(plan.scenes), reps, DEFAULT_TAG_TEMPLATES, False)
+        for sc in plan.scenes:
             spd = build_audio._compute_scene_speed(sc, self.cfg, "hi", sc.speaker_role == "character_dialogue", False)
-            key = compute_cache_key(tagged, engine.voice_id, engine.model_id, {**vs_base, "speed": spd})
+            key = compute_cache_key(sc.narration_text, engine.voice_id, engine.model_id, {**vs_base, "speed": spd})
             (self.root / "build" / "cache" / "audio" / f"{key}.mp3").write_bytes(mp3_bytes)
 
         # First cached run populates loudnorm WAV cache (0 HTTP calls)

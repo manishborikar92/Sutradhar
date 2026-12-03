@@ -118,11 +118,6 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
                 raise StateError(
                     f"config.yaml languages.{lcode} missing required voice key: 'narrator_voice'."
                 )
-            if "pronunciations_file" not in lprof:
-                raise StateError(
-                    f"config.yaml languages.{lcode} missing required key: 'pronunciations_file'."
-                )
-
     pillars = channel.get("pillars")
     if not isinstance(pillars, list) or not pillars or not all(isinstance(p, str) and p.strip() for p in pillars):
         raise StateError("config.yaml channel.pillars must be a non-empty list of strings.")
@@ -234,13 +229,12 @@ def load_config(root: Path) -> dict[str, Any]:
 
 
 def resolve_paths(root: Path, cfg: dict[str, Any]) -> dict[str, Path]:
-    """Resolve configured project data, build, assets, and auditions directories."""
+    """Resolve configured project data, build, and asset directories."""
     paths_cfg = cfg["paths"]
     return {
         "db_file": (root / paths_cfg["db_file"]).resolve(),
         "build_dir": (root / paths_cfg["build_dir"]).resolve(),
         "assets_dir": (root / paths_cfg["assets_dir"]).resolve(),
-        "auditions_dir": (root / paths_cfg.get("auditions_dir", "build/auditions")).resolve(),
     }
 
 

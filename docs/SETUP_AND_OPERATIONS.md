@@ -96,7 +96,8 @@ flowchart LR
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
 - Validates `EpisodePlan` + `PlaylistSelection` against `episodes.db` (failing early on normalized duplicate playlist titles or missing/inactive `playlist_id`), enforces `>= 70%` Devanagari ratio.
-- Applies `pronunciations_hi.yaml` via `apply_pronunciations_preserving_tags` (keeping `[pause]`/`[sighs]` intact), caches per-scene WAVs in `build/cache/audio/`, records `audio_ledger` (`audio_ledger_ids` saved in `build/audio/audio_manifest.json`), resamples to `16 kHz` PCM, runs locally cached **`faster-whisper small`** (`local_files_only=True`) + RMS speech-burst snapping, and generates em-dash-safe `captions_data.js` + `build/audio/audio_manifest.json`.
+- Sends each authored `narration_text` directly to ElevenLabs and caches the resulting scene audio. Word alignment and captions use a copy with bracketed directions removed. The build records `audio_ledger`, resamples to `16 kHz` PCM for local Whisper and RMS speech-burst snapping, and writes word timings, caption cues, and the exact submitted prompts to `build/audio/audio_manifest.json`.
+- To revise visuals for an existing episode, start from its saved plan and audio manifest. For newly authorized synthesis of an archived plan with a separate `vocal_tag`, put any desired direction in `narration_text` and remove the archived field. Cache reuse requires the same prompt text, voice, model, and settings.
 
 ### Step 3: Preview Storyboard & Safe Zones
 ```powershell

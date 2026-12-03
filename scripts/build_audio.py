@@ -39,22 +39,17 @@ from db_manager import (  # noqa: E402
 from sutradhar.audio.caption_builder import build_caption_cues  # noqa: E402
 from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
     DEFAULT_SAMPLE_RATE,
-    DEFAULT_TAG_TEMPLATES,
     DEFAULT_VOICE_ID,
     DEFAULT_VOICE_SETTINGS,
     ElevenLabsEngine,
     FakeElevenLabs,
     TTSBudgetError,
-    apply_pronunciations,
-    apply_pronunciations_preserving_tags,
     compute_scene_sha256,
-    load_pronunciations as _load_pronunciations_map,
-    prepare_scene_tts_text,
     record_audio_ledger,
-    resolve_scene_tag,
     strip_audio_tags,
     validate_pre_tts_budget,
 )
+from sutradhar.models import AUDIO_MANIFEST_VERSION  # noqa: E402
 from sutradhar.audio.whisper_aligner import (  # noqa: E402
     DURATION_TOLERANCE_SEC,
     FINAL_SCENE_PAD_SEC,
@@ -80,15 +75,6 @@ from sutradhar.audio.whisper_aligner import (  # noqa: E402
 )
 
 _LazyWhisperProxy = LazyWhisperProxy
-
-
-def load_pronunciations(
-    root: Path,
-    cfg: dict[str, Any],
-    lang: str = "hi",
-) -> tuple[dict[str, str], list[tuple[str, str]]]:
-    """Load pronunciation overrides as `(text_replacements, [])` for facade callers."""
-    return _load_pronunciations_map(root, cfg, lang=lang), []
 
 
 def default_elevenlabs_factory(cfg: dict[str, Any], root: Path) -> ElevenLabsEngine:
@@ -247,33 +233,33 @@ def build_episode_audio(
     emit_pacing_warnings(ep_plan, cfg)
 
     active_lang = getattr(ep_plan, "language", cfg["channel"].get("primary_language", "hi"))
-    text_reps = _load_pronunciations_map(root, cfg, lang=active_lang)
 
     tts_cfg = cfg.get("tts", {})
     expected_sr = int(tts_cfg.get("sample_rate", DEFAULT_SAMPLE_RATE))
-    tag_templates = {**DEFAULT_TAG_TEMPLATES, **tts_cfg.get("tag_templates", {})}
     voice_settings = {**DEFAULT_VOICE_SETTINGS, **tts_cfg.get("voice_settings", {})}
 
-    # Prepare clean + tag-preserving phonetic text and speeds BEFORE instantiating/calling TTS
+    # Caption and alignment text omit tags. The provider receives the authored prompt.
     total_scenes = len(ep_plan.scenes)
     prepared: list[dict[str, Any]] = []
     for idx, scene in enumerate(ep_plan.scenes):
+        if scene.vocal_tag:
+            raise AudioBuildError(
+                f"Segment {scene.scene_index}: vocal_tag is an archived field. "
+                "Put any desired directions in narration_text before building new audio."
+            )
         is_climax = (
             getattr(ep_plan, "story_arc", None) is not None
             and getattr(ep_plan.story_arc, "climax_scene_index", None) == scene.scene_index
         )
         is_dialogue = getattr(scene, "speaker_role", "narrator") == "character_dialogue"
-        clean_text, tagged_text = prepare_scene_tts_text(
-            scene, idx, total_scenes, text_reps, tag_templates, is_climax
-        )
         speed = _compute_scene_speed(scene, cfg, active_lang, is_dialogue, is_climax)
         scene_vs = {**voice_settings, "speed": speed}
         prepared.append(
             {
                 "idx": idx,
                 "scene": scene,
-                "clean_text": clean_text,
-                "tagged_text": tagged_text,
+                "clean_text": strip_audio_tags(scene.narration_text),
+                "synth_text": scene.narration_text,
                 "speed": speed,
                 "voice_settings": scene_vs,
                 "is_climax": is_climax,
@@ -284,34 +270,13 @@ def build_episode_audio(
     raw_factory = tts_factory or kwargs.get("elevenlabs_factory") or default_elevenlabs_factory
     tts_engine = _instantiate_tts_engine(raw_factory, cfg, root)
 
-    # Check if an already-synthesized legacy episode ([pause]-stripped cache)
-    # is 100% cached on disk so Gate 4 rebuilds execute with 0 API calls in < 2s.
     is_live_engine = isinstance(tts_engine, ElevenLabsEngine) and not isinstance(
         tts_engine, FakeElevenLabs
     )
-    if is_live_engine:
-        for item in prepared:
-            if tts_engine.is_scene_cached(item["tagged_text"], voice_settings=item["voice_settings"]):
-                item["synth_text"] = item["tagged_text"]
-                item["is_cached"] = True
-            else:
-                legacy_phonetic = apply_pronunciations(item["clean_text"], text_reps)
-                legacy_tag = resolve_scene_tag(
-                    item["scene"], item["idx"], total_scenes, tag_templates, item["is_climax"]
-                )
-                legacy_tagged = f"{legacy_tag} {legacy_phonetic}".strip()
-                if strict_budget is not True and tts_engine.is_scene_cached(
-                    legacy_tagged, voice_settings=item["voice_settings"]
-                ):
-                    item["synth_text"] = legacy_tagged
-                    item["is_cached"] = True
-                else:
-                    item["synth_text"] = item["tagged_text"]
-                    item["is_cached"] = False
-    else:
-        for item in prepared:
-            item["synth_text"] = item["tagged_text"]
-            item["is_cached"] = False
+    for item in prepared:
+        item["is_cached"] = is_live_engine and tts_engine.is_scene_cached(
+            item["synth_text"], voice_settings=item["voice_settings"]
+        )
 
     has_cache_miss = is_live_engine and any(not item["is_cached"] for item in prepared)
     has_v2_policy_fields = bool(
@@ -355,7 +320,6 @@ def build_episode_audio(
         idx = item["idx"]
         scene = item["scene"]
         clean_text = item["clean_text"]
-        tagged_text = item["tagged_text"]
         synth_text = item["synth_text"]
         speed = item["speed"]
         scene_vs = item["voice_settings"]
@@ -423,7 +387,7 @@ def build_episode_audio(
         end_sec = round(cursor_sec + scene_dur, 4)
         midpoint_sec = round(start_sec + scene_dur / 2.0, 4)
 
-        scene_entry = scene.model_dump()
+        scene_entry = scene.model_dump(exclude={"vocal_tag"})
         scene_entry.update(
             {
                 "speaker_role": "character_dialogue" if is_dialogue else "narrator",
@@ -522,7 +486,7 @@ def build_episode_audio(
 
     playlist_payload = ep_plan.playlist.model_dump(exclude_none=True)
     manifest_payload = {
-        "schema_version": "5.0",
+        "schema_version": AUDIO_MANIFEST_VERSION,
         "language": active_lang,
         "playlist": playlist_payload,
         "pillar": ep_plan.pillar,
@@ -605,7 +569,7 @@ def _resolve_cli_ledger_db(root: Path) -> Optional[Path]:
     if db_path == repo_live_db and os.environ.get("PYTEST_CURRENT_TEST"):
         return None
     try:
-        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
         try:
             has_ledger = bool(
                 conn.execute(
