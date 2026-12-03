@@ -174,15 +174,11 @@ def _adjust_narration_tempo(samples: np.ndarray, sample_rate: int, tempo: float)
     return np.frombuffer(proc.stdout, dtype="<f4").copy()
 
 
-def _resolve_duration_bounds(cfg: dict[str, Any]) -> tuple[float, float, Optional[float], Optional[float]]:
+def _resolve_duration_bounds(cfg: dict[str, Any]) -> tuple[float, float]:
     default_pacing = cfg.get("episode_pacing", {})
     hard_min = max(15.0, float(default_pacing.get("hard_duration_min_sec", 15.0)))
     hard_max = min(180.0, float(default_pacing.get("hard_duration_max_sec", 180.0)))
-    raw_t_min = default_pacing.get("target_duration_min_sec")
-    raw_t_max = default_pacing.get("target_duration_max_sec")
-    target_min = float(raw_t_min) if raw_t_min is not None else None
-    target_max = float(raw_t_max) if raw_t_max is not None else None
-    return hard_min, hard_max, target_min, target_max
+    return hard_min, hard_max
 
 
 def build_episode_audio(
@@ -192,12 +188,11 @@ def build_episode_audio(
     strict_budget: Optional[bool] = None,
     ledger_dsn: Optional[str] = None,
     video_id: Optional[int] = None,
-    episode_id: Optional[int] = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Execute pre-TTS budget validation, speech synthesis, word alignment, and mastering."""
     require_executable("ffprobe")
-    resolved_video_id = video_id if video_id is not None else episode_id
+    resolved_video_id = video_id
 
     cfg = load_config(root)
     build_paths = resolve_build_paths(root, cfg)
@@ -421,7 +416,7 @@ def build_episode_audio(
             f"sum(scenes)={sum_duration}s (tolerance={DURATION_TOLERANCE_SEC}s)."
         )
 
-    hard_min, hard_max, target_min, target_max = _resolve_duration_bounds(cfg)
+    hard_min, hard_max = _resolve_duration_bounds(cfg)
     if full_duration < hard_min or full_duration > hard_max:
         raise AudioBuildError(
             f"Total narration duration {full_duration:.2f}s violates hard bounds "
@@ -468,18 +463,6 @@ def build_episode_audio(
         raise AudioBuildError(
             f"Hiss detected in trailing silence: {trailing_rms:.1f} dBFS (must be < -65 dBFS)"
         )
-
-    duration_warning: Optional[str] = None
-    if (target_min is not None and full_duration < target_min) or (
-        target_max is not None and full_duration > target_max
-    ):
-        lo_str = f"{target_min:.0f}s" if target_min is not None else "-"
-        hi_str = f"{target_max:.0f}s" if target_max is not None else "-"
-        duration_warning = (
-            f"Total narration duration {full_duration:.2f}s is outside configured target range "
-            f"[{lo_str}, {hi_str}] (within hard bounds)."
-        )
-        print(f"[WARN] {duration_warning}", file=sys.stderr)
 
     caption_cues = build_caption_cues(manifest_scenes, full_duration)
     whisper_model_preferred = str((cfg.get("alignment") or {}).get("model_size", DEFAULT_WHISPER_MODEL))
@@ -543,7 +526,6 @@ def build_episode_audio(
         "avg_alignment_match_ratio": round(
             sum(s["alignment_match_ratio"] for s in manifest_scenes) / len(manifest_scenes), 4
         ),
-        "duration_warning": duration_warning,
     }
 
 

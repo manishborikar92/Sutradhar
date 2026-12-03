@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import dataclasses
-from datetime import datetime, timezone
 import hashlib
 import io
 import json
@@ -275,10 +274,9 @@ def record_audio_ledger(
     voice_id: str = DEFAULT_VOICE_ID,
     cache_hit: bool = False,
     video_id: Optional[int] = None,
-    episode_id: Optional[int] = None,
 ) -> int:
     """Insert a per-scene synthesis or cache-hit event into Schema v5 `audio_ledger`."""
-    resolved_video_id = video_id if video_id is not None else episode_id
+    resolved_video_id = video_id
     with connect_db(dsn) as conn:
         row = conn.execute(
             """

@@ -227,7 +227,7 @@ class TestBuildAudio(unittest.TestCase):
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["scene_count"], 7)
         self.assertEqual(result["sample_rate"], 44100)
-        self.assertIsNone(result["duration_warning"])
+        self.assertNotIn("duration_warning", result)
         self.assertTrue(40.0 <= result["total_duration_sec"] <= 60.0)
 
         self.assertEqual(fake_eleven.calls[0]["text"], plan["scenes"][0]["narration_text"])
@@ -251,7 +251,7 @@ class TestBuildAudio(unittest.TestCase):
             manifest["scenes"][0]["narration_text"].split(),
         )
 
-    # 5. Duration bounds enforcement (hard <15s / >180s fail; natural 22s & 34s succeed with zero duration_warning)
+    # 5. Duration bounds enforcement (hard <15s / >180s fail; natural 22s & 34s succeed cleanly)
     def test_05_duration_hard_and_target_bounds(self) -> None:
         self.write_plan(make_episode_plan(scene_count=7))
 
@@ -279,7 +279,7 @@ class TestBuildAudio(unittest.TestCase):
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=4.6),
             whisper_factory=lambda c: FakeWhisper(),
         )
-        self.assertIsNone(res_ok["duration_warning"])
+        self.assertNotIn("duration_warning", res_ok)
 
     # 6. Clean-Canvas contract enforcement (reject empty narration and validate pauses)
     def test_06_rejects_narration_caption_mismatch(self) -> None:

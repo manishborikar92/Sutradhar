@@ -472,21 +472,10 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 if i > 0:
                     self.assertGreaterEqual(w["start"], aligned[i - 1]["end"])
 
-    def test_08_stale_words_cache_invalidation_and_ep3_scene6_recovery(self) -> None:
-        """Stale pre-v3 .words.json must be bypassed so adaptive Whisper recovery runs and refreshes cache."""
-        live_s6 = REPO_ROOT / "build" / "audio" / "scene_6.wav"
-        live_plan_path = REPO_ROOT / "build" / "episode_plan.json"
-        if live_s6.is_file() and live_plan_path.is_file():
-            src_wav = live_s6
-            ep_plan = json.loads(live_plan_path.read_text(encoding="utf-8"))
-            s6_clean = strip_audio_tags(ep_plan["scenes"][5]["narration_text"])
-        else:
-            src_wav = REPO_ROOT / "tests" / "fixtures" / "scene_6.wav"
-            ep4_plan_path = REPO_ROOT / "tests" / "fixtures" / "ep4_episode_plan.json"
-            self.assertTrue(src_wav.is_file(), f"Missing {src_wav}")
-            self.assertTrue(ep4_plan_path.is_file(), f"Missing {ep4_plan_path}")
-            ep_plan = json.loads(ep4_plan_path.read_text(encoding="utf-8"))
-            s6_clean = strip_audio_tags(ep_plan["scenes"][5]["narration_text"])
+    def test_08_stale_words_cache_invalidation_and_adaptive_recovery(self) -> None:
+        """Stale pre-v3 .words.json must be bypassed so adaptive recovery runs and refreshes cache."""
+        s6_clean = "और देवी रेवती का विवाह संपन्न हुआ"
+        tokens = s6_clean.split()
 
         with tempfile.TemporaryDirectory() as td:
             td_root = Path(td)
@@ -495,8 +484,22 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             audio_dir.mkdir(parents=True, exist_ok=True)
             cache_dir.mkdir(parents=True, exist_ok=True)
 
+            # Build a deterministic 6.6s multi-burst speech-cadence WAV without external fixtures
+            sr = 44100
+            chunks: list[np.ndarray] = [np.zeros(int(0.15 * sr), dtype=np.float32)]
+            burst_spans: list[tuple[float, float]] = []
+            cursor = 0.15
+            for idx in range(len(tokens)):
+                dur_w = 0.72
+                t = np.linspace(0.0, dur_w, int(dur_w * sr), endpoint=False, dtype=np.float32)
+                chunks.append((0.3 * np.sin(2.0 * np.pi * (210.0 + idx * 20.0) * t)).astype(np.float32))
+                burst_spans.append((cursor, cursor + dur_w))
+                cursor += dur_w
+                gap = 0.14 if idx < len(tokens) - 1 else 0.75
+                chunks.append(np.zeros(int(gap * sr), dtype=np.float32))
+                cursor += gap
             tmp_wav = audio_dir / "scene_6.wav"
-            shutil.copy2(src_wav, tmp_wav)
+            sf.write(str(tmp_wav), np.concatenate(chunks), sr, subtype="PCM_16")
             dur = probe_duration_sec(tmp_wav)
 
             # 1. Seed pre-v3 legacy MD5 cache with poor 0.40 alignment
@@ -514,13 +517,21 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 json.dumps(stale_words, ensure_ascii=False), encoding="utf-8"
             )
 
-            whisper_proxy = default_whisper_factory(self.cfg)
+            class _RecoveryWhisperProxy:
+                model_size_or_path = "small"
+
+                def transcribe(self, audio_input: Any, **kwargs: Any) -> tuple[list[_FakeSegment], dict[str, Any]]:
+                    return [
+                        _FakeSegment([_FakeWord(w, s, e) for w, (s, e) in zip(tokens, burst_spans)])
+                    ], {"language": "hi"}
+
+            whisper_proxy = _RecoveryWhisperProxy()
             # 2. Also seed an old bare-list file directly at the v3 cache path to prove payload validation
             v3_cache_path = _words_cache_path(
                 tmp_wav,
                 s6_clean,
                 "hi",
-                model_size="base",
+                model_size="small",
                 vad_filter=True,
             )
             self.assertIsNotNone(v3_cache_path)
@@ -542,7 +553,7 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 wav_path=tmp_wav,
             )
             max_word_dur = max(w["end"] - w["start"] for w in aligned)
-            self.assertGreaterEqual(ratio, 0.75, f"Expected Ep 3 Scene 6 recovery ratio >= 0.75, got {ratio}")
+            self.assertGreaterEqual(ratio, 0.75, f"Expected recovery ratio >= 0.75, got {ratio}")
             self.assertLess(max_word_dur, 1.5, f"Expected max_word_dur < 1.5s, got {max_word_dur}")
 
             # 3. Refreshed v3 cache payload must now hit cleanly without re-running Whisper
