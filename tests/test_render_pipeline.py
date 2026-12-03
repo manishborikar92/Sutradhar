@@ -217,8 +217,8 @@ class TestRenderPipelineCore(unittest.TestCase):
     def test_07_core_assets_and_compose_storyboard_mount(self) -> None:
         """Verify load_core_assets + compose_storyboard mount starter and custom episode compositions."""
         reg = load_core_assets(REPO_ROOT)
-        self.assertEqual(len(reg["props"]), 22)
-        self.assertEqual(sum(p.endswith(".svg") for p in reg["props"]), 18)
+        self.assertEqual(len(reg["props"]), 13)
+        self.assertEqual(sum(p.endswith(".svg") for p in reg["props"]), 9)
         self.assertEqual(sum(p.endswith(".js") for p in reg["props"]), 4)
 
         wav_path = self.root / "narr.wav"

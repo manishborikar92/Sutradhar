@@ -77,7 +77,7 @@ def _make_v2_episode_plan(*, create_new: bool = False, playlist_id: int | None =
         ),
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "heroic_history.mp3",
-        "bespoke_asset_path": "canvas_prop:meru_route_scroll",
+        "bespoke_asset_path": "assets/props/palm_leaf_manuscript.svg",
         "youtube_title": "How Ancient Indian Astronomers Mapped the Sky #Shorts",
         "youtube_description": (
             "Discover how ancient Indian observatories and astronomical manuals computed cosmic cycles "
@@ -560,7 +560,7 @@ class TestPhase5Publishing(unittest.TestCase):
                         playlist_id, tts_voice, bgm_track,
                         youtube_title, summary, bespoke_asset_path, script_json, youtube_video_id,
                         thumbnail_asset_path, visual_direction_version, status
-                    ) VALUES (1, 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', %s, %s, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/output/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
+                    ) VALUES (1, 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', %s, %s, 'assets/props/palm_leaf_manuscript.svg', '{}', 'ep3_live_id', 'build/output/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
                     RETURNING video_id
                     """,
                     (ep_plan["youtube_title"], ep_plan["summary"]),

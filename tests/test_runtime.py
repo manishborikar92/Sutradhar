@@ -243,7 +243,7 @@ class TestSutradharCoreRuntime(unittest.TestCase):
         props_dir = REPO_ROOT / "assets" / "props"
         svgs = sorted(props_dir.glob("*.svg"))
         js_mods = sorted(props_dir.glob("*.js"))
-        self.assertEqual(len(svgs), 18)
+        self.assertEqual(len(svgs), 9)
         self.assertEqual(len(js_mods), 4)
         self.assertEqual(list(props_dir.glob("*.json")), [])
 

@@ -19,7 +19,7 @@ function drawGlow(ctx, x, y, r0, r1, color) {
 export function draw(ctx, opts = {}, t = 0) {
   const erupt = Number(opts.erupt ?? 0);
   const churnOsc = Number(opts.churnOsc ?? Math.sin(t * 3.8) * 18);
-  const layer = opts.layer ?? "front";
+  const layer = opts.layer ?? "both";
   const x = opts.x ?? null;
   const y = opts.y ?? null;
   const scale = Number(opts.scale ?? 1.0);

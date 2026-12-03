@@ -682,7 +682,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         r_ctx = subprocess.run([sys.executable, str(DB_MANAGER), "--context"], capture_output=True, text=True, env=env, check=False)
         self.assertEqual(r_ctx.returncode, 0, r_ctx.stderr)
         ctx = json.loads(r_ctx.stdout)
-        self.assertEqual(len(ctx["available_rigs"]["props"]), 22)
+        self.assertEqual(len(ctx["available_rigs"]["props"]), 13)
 
 
 if __name__ == "__main__":
