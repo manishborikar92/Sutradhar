@@ -73,7 +73,7 @@ templates/
 
 ### 2.4 KinoCut Dual-Profile & Full-Res Motion Telemetry
 - `quality_gate.py` enforces **both** KinoCut profiles: `ui-capture-dark >= 88.0` (`all_passed: true`) and `default >= 55.0`, with `color_balance PASS`.
-- Temporal motion uses full-resolution `extractplanes=y` frame diffs (avoiding downscaled-luma false positives) to enforce `static_fraction <= 0.15` and zero holds `> 3.2s`.
+- Temporal motion uses full-resolution `extractplanes=y` frame diffs (avoiding downscaled-luma false positives) to enforce `static_fraction <= 0.15`, zero static shots `> 5.0s` without internal keyframe motion (`max_static_shot_sec`), and zero frozen scenes (`>= 1.2s`).
 
 ### 2.5 Audio Mastering (`-14.0 LUFS`, `-2.2 dBTP` WAV Headroom, `+33ms` SFX, `6.5:1` Ducking)
 - Voiceover (`44.1 kHz` ElevenLabs synthesis) is EQ-shaped, mixed with up to `3` distinct non-duplicate BGM stems (`0` duplicate MD5s, `allow_synth_fallback: false`), and ducked via `6.5:1` sidechain compression (`ratio: 6.5`, `threshold: 0.03`, `attack_ms: 20`, `release_ms: 500`).
