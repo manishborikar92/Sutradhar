@@ -161,6 +161,18 @@ THEME_COVER_CONFIGS: dict[str, dict[str, Any]] = {
             {"x": 580, "y": 1445, "scale": 1.30, "role": "ancient_scholar", "pose": "gesture", "expr": "determined"}
         ],
     },
+    "baudhayana_sulba": {
+        "backdrop": "cosmic_dawn",
+        "horizon_y": 1445,
+        "kailash": False,
+        "sky": {"top": "#070D24", "mid": "#16254C", "bot": "#422B24"},
+        "floor_color": "#2C1B18",
+        "floor_trim": "#F6C453",
+        "props": [{"id": "baudhayana_sulba_altar", "x": 730, "y": 930, "scale": 0.90, "stage": 2}],
+        "characters": [
+            {"x": 290, "y": 1445, "scale": 1.16, "turn": 0.22, "role": "ancient_scholar", "pose": "gesture", "expr": "determined"}
+        ],
+    },
 }
 
 

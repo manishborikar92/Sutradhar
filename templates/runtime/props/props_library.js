@@ -1727,7 +1727,326 @@ function drawGangaDescent(ctx, prop, t) {
   ctx.restore();
 }
 
+export function drawBaudhayanaSulbaAltar(ctx, prop = {}, t = 0) {
+  const stage = Number(prop.stage ?? 2);
+  const progress = easeOutCubic(clamp(prop._revealProgress ?? 1.0, 0, 1));
+  const scale = Number(prop.scale ?? 1.0);
+  const px = Number(prop.x ?? 540);
+  const py = Number(prop.y ?? prop.floorY ?? 640);
+  const ink = "#2E1512";
+
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(scale, scale);
+
+  const drawRopeSegment = (x0, y0, x1, y1, frac = 1.0, glowCol = "rgba(255, 214, 102, 0.72)") => {
+    const k = clamp(frac, 0, 1);
+    if (k <= 0.005) return;
+    const tx = lerp(x0, x1, k);
+    const ty = lerp(y0, y1, k);
+    ctx.save();
+    ctx.strokeStyle = glowCol;
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#F4C24D";
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    // Braided cord ticks
+    const dist = Math.hypot(tx - x0, ty - y0);
+    const steps = Math.max(2, Math.floor(dist / 14));
+    ctx.strokeStyle = "#8C4E14";
+    ctx.lineWidth = 1.6;
+    for (let i = 1; i < steps; i++) {
+      const u = i / steps;
+      const bx = lerp(x0, tx, u);
+      const by = lerp(y0, ty, u);
+      ctx.beginPath();
+      ctx.moveTo(bx - 2.5, by - 2.5);
+      ctx.lineTo(bx + 2.5, by + 2.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const drawShankuPeg = (x, y) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(12, 8, 18, 0.36)";
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#8C5230";
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-5, -26, 10, 28, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#F6C453";
+    ctx.beginPath();
+    ctx.arc(0, -24, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  if (stage === 1) {
+    // Grounded isometric terracotta brick Vedi + wooden Shanku stakes + taut Sulba cord
+    ctx.fillStyle = "rgba(8, 5, 14, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 220, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const brickG = ctx.createLinearGradient(-190, -110, 190, 0);
+    brickG.addColorStop(0, "#D67A48");
+    brickG.addColorStop(0.55, "#B85C32");
+    brickG.addColorStop(1, "#7D371B");
+    ctx.fillStyle = brickG;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-188, -14);
+    ctx.lineTo(0, -82);
+    ctx.lineTo(188, -14);
+    ctx.lineTo(0, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Terracotta masonry depth skirt
+    ctx.fillStyle = "#692B15";
+    ctx.beginPath();
+    ctx.moveTo(-188, -14);
+    ctx.lineTo(0, 12);
+    ctx.lineTo(188, -14);
+    ctx.lineTo(188, 4);
+    ctx.lineTo(0, 30);
+    ctx.lineTo(-188, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Brick grid lines
+    ctx.strokeStyle = "rgba(46, 21, 18, 0.45)";
+    ctx.lineWidth = 1.8;
+    for (let i = 1; i <= 3; i++) {
+      const f = i / 4;
+      ctx.beginPath();
+      ctx.moveTo(lerp(-188, 0, f), lerp(-14, -82, f));
+      ctx.lineTo(lerp(0, 188, f), lerp(12, -14, f));
+      ctx.stroke();
+    }
+
+    // Stretched Sulba cord across perimeter + diagonal
+    drawRopeSegment(-150, -20, 0, -68, clamp(progress * 1.4, 0, 1));
+    drawRopeSegment(0, -68, 150, -20, clamp((progress - 0.15) * 1.4, 0, 1));
+    drawRopeSegment(-150, -20, 150, -20, clamp((progress - 0.35) * 1.6, 0, 1), "rgba(100, 223, 223, 0.72)");
+    for (const [sx, sy] of [[-150, -20], [0, -68], [150, -20], [0, -2]]) {
+      drawShankuPeg(sx, sy);
+    }
+
+    // Central Vedic fire glow
+    const pulse = 0.88 + 0.12 * Math.sin(t * 7.2);
+    drawGlow(ctx, 0, -48, 10, 88 * pulse, "rgba(255, 166, 62, 0.56)");
+    ctx.fillStyle = "#FF9E2C";
+    ctx.beginPath();
+    ctx.moveTo(-18, -32);
+    ctx.quadraticCurveTo(0, -86 * pulse, 18, -32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#FFF0A8";
+    ctx.beginPath();
+    ctx.moveTo(-8, -32);
+    ctx.quadraticCurveTo(0, -64 * pulse, 8, -32);
+    ctx.closePath();
+    ctx.fill();
+  } else if (stage === 2) {
+    // Sutra 1.48: Diagonal Theorem (a^2 + b^2 = c^2) luminous 2.5D geometric plaque
+    drawGlow(ctx, 0, 0, 28, 250, "rgba(255, 198, 92, 0.22)");
+    ctx.fillStyle = "rgba(8, 14, 34, 0.84)";
+    ctx.strokeStyle = "rgba(246, 196, 83, 0.78)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-220, -186, 440, 354, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner right-triangle (3-4-5 proportion shifted down cleanly below header)
+    const ax = -62;
+    const ay = 64;
+    const bx = 34;
+    const by = 64;
+    const cx = -62;
+    const cy = -8;
+
+    // Square on side a (left, 72x72, cyan)
+    const sqA = clamp(progress * 1.6, 0, 1);
+    ctx.fillStyle = `rgba(92, 210, 255, ${(0.28 * sqA).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(116, 228, 255, ${(0.9 * sqA).toFixed(3)})`;
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(cx - 72 * sqA, cy, 72 * sqA, 72);
+    ctx.strokeRect(cx - 72 * sqA, cy, 72 * sqA, 72);
+
+    // Square on side b (bottom, 96x72, amber)
+    const sqB = clamp((progress - 0.15) * 1.6, 0, 1);
+    ctx.fillStyle = `rgba(255, 166, 62, ${(0.28 * sqB).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(255, 186, 88, ${(0.9 * sqB).toFixed(3)})`;
+    ctx.fillRect(ax, ay, 96, 76 * sqB);
+    ctx.strokeRect(ax, ay, 96, 76 * sqB);
+
+    // Square on diagonal c (tilted 3-4-5 square, glowing gold)
+    const sqC = clamp((progress - 0.30) * 1.6, 0, 1);
+    const pulseC = 0.86 + 0.14 * Math.sin(t * 2.6);
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 214, 96, ${(0.32 * sqC * pulseC).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(255, 232, 138, ${(0.95 * sqC).toFixed(3)})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(bx, by);
+    ctx.lineTo(bx + 72 * sqC, by - 96 * sqC);
+    ctx.lineTo(cx + 72 * sqC, cy - 96 * sqC);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Right-triangle core & stretched Sulba diagonal rope
+    ctx.fillStyle = "rgba(255, 245, 210, 0.16)";
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.lineTo(cx, cy);
+    ctx.closePath();
+    ctx.fill();
+
+    drawRopeSegment(cx, cy, bx, by, progress);
+    drawShankuPeg(cx, cy);
+    drawShankuPeg(bx, by);
+    drawShankuPeg(ax, ay);
+
+    ctx.fillStyle = "#FFE594";
+    ctx.font = "800 20px Cinzel, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SULBA SUTRA 1.48 · a² + b² = c²", 0, -144);
+  } else if (stage === 3) {
+    // Sutra 1.61: Root-2 (Dvi-karani) fractional precision breakdown
+    drawGlow(ctx, 0, 0, 24, 240, "rgba(100, 223, 223, 0.22)");
+    ctx.fillStyle = "rgba(8, 14, 34, 0.86)";
+    ctx.strokeStyle = "rgba(100, 223, 223, 0.78)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-220, -150, 440, 300, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    // Unit square + glowing diagonal
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-186, -68, 92, 92);
+    drawRopeSegment(-186, 24, -94, -68, progress, "rgba(100, 223, 223, 0.82)");
+
+    // Fractional construction bars: 1 + 1/3 + 1/12 - 1/408 (fits inside x <= +196)
+    const bars = [
+      ["1", 150, "#F6C453"],
+      ["+1/3", 50, "#64DFDF"],
+      ["+1/12", 18, "#9BF6FF"],
+      ["-1/408", 8, "#FF8A65"],
+    ];
+    let bx = -58;
+    const by = -36;
+    bars.forEach(([, bw, col], idx) => {
+      const k = clamp((progress - idx * 0.14) * 2.2, 0, 1);
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.88 * k;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw * k, 26, 5);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      bx += bw + 6;
+    });
+
+    ctx.fillStyle = "#E8FBFF";
+    ctx.font = "800 25px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("√2 ≈ 1.4142157 (577/408)", 0, 88);
+    ctx.fillStyle = "#FFD77A";
+    ctx.font = "800 19px Cinzel, serif";
+    ctx.fillText("BAUDHAYANA SUTRA 1.61 · DVI-KARANI", 0, -110);
+  } else {
+    // Stage 4: Soaring Syena-Chiti (Falcon Fire Altar) in 2.5D + sacred Agni
+    drawGlow(ctx, 0, -16, 20, 240, "rgba(255, 168, 68, 0.34)");
+    ctx.save();
+    ctx.scale(1.0, 0.68); // 2.5D isometric foreshortening
+    const wingG = ctx.createLinearGradient(-220, -120, 220, 140);
+    wingG.addColorStop(0, "#E07F46");
+    wingG.addColorStop(0.5, "#C2592B");
+    wingG.addColorStop(1, "#7B2F16");
+    ctx.fillStyle = wingG;
+    ctx.strokeStyle = "#FFE08A";
+    ctx.lineWidth = 3.2;
+
+    // Falcon silhouette (head, spread wings, body, flared tail)
+    ctx.beginPath();
+    ctx.moveTo(0, -185);
+    ctx.lineTo(36, -128);
+    ctx.lineTo(205, -72);
+    ctx.lineTo(186, 18);
+    ctx.lineTo(54, 14);
+    ctx.lineTo(44, 118);
+    ctx.lineTo(94, 168);
+    ctx.lineTo(-94, 168);
+    ctx.lineTo(-44, 118);
+    ctx.lineTo(-54, 14);
+    ctx.lineTo(-186, 18);
+    ctx.lineTo(-205, -72);
+    ctx.lineTo(-36, -128);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Brick masonry & golden sulba construction axis lines
+    ctx.strokeStyle = "rgba(255, 224, 138, 0.52)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -178);
+    ctx.lineTo(0, 162);
+    ctx.moveTo(-190, -26);
+    ctx.lineTo(190, -26);
+    ctx.stroke();
+    ctx.restore();
+
+    // Central sacred Agni fire on the Syena-Chiti altar
+    const pulse = 0.88 + 0.14 * Math.sin(t * 7.8);
+    drawGlow(ctx, 0, -24, 12, 95 * pulse, "rgba(255, 186, 72, 0.65)");
+    ctx.fillStyle = "#FF8E26";
+    ctx.beginPath();
+    ctx.moveTo(-24, 8);
+    ctx.quadraticCurveTo(0, -78 * pulse, 24, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#FFF2B2";
+    ctx.beginPath();
+    ctx.moveTo(-11, 8);
+    ctx.quadraticCurveTo(0, -52 * pulse, 11, 8);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
 export const PROP_DRAWERS = {
+  baudhayana_sulba_altar: drawBaudhayanaSulbaAltar,
   ganga_descent: drawGangaDescent,
   trishul: (c, p) => {
     const sc = Number(p.scale ?? 1.0);

@@ -654,6 +654,12 @@ props:
     renderer: drawAmritaKalash
     default_mount: pedestal
     file: assets/props/amrita_kalash.json
+  baudhayana_sulba_altar:
+    name: Baudhayana Sulba Sutra Geometry & Syena-Chiti Altar
+    category: explainer_prop
+    renderer: drawBaudhayanaSulbaAltar
+    default_mount: sky
+    file: assets/props/baudhayana_sulba_altar.json
   brahmaloka_time_chakra:
     name: Brahmaloka Kalachakra Relativistic Time Wheel
     category: cosmic_mandala

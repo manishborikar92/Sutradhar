@@ -347,7 +347,7 @@ class TestSutradharPhase2Runtime(unittest.TestCase):
         # Parametric JSON registries match manifest v2
         self.assertEqual(len(manifest["characters"]), 17)
         self.assertEqual(len(manifest["environments"]), 11)
-        self.assertEqual(len(manifest["props"]), 22)
+        self.assertEqual(len(manifest["props"]), 23)
         for section in ("characters", "environments", "props"):
             for item_id, entry in manifest[section].items():
                 p = REPO_ROOT / entry["file"]
@@ -866,7 +866,7 @@ const puppeteer = require(path.join(process.env.REPO_ROOT, "node_modules", "pupp
 
                 mt = telemetry["moduleTelemetry"]
                 # Registered props render visibly
-                self.assertEqual(len(mt["propPixels"]), 22)
+                self.assertEqual(len(mt["propPixels"]), 23)
                 for prop_id, px in mt["propPixels"].items():
                     self.assertGreater(px, 500, f"Prop '{prop_id}' rendered insufficient pixels: {px}")
 
