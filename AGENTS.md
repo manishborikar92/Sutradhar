@@ -54,7 +54,7 @@ Enforced identically by `config.yaml`, `AudioScriptPlan`, `EpisodePlanV2`, and `
 ### 1.4 Sequential 7-Stage Approval Workflow
 Every video-creation run executes the stages below strictly in order (respecting Tier 1 overrides in `§1.1`). Technical rules for each stage live in `§2–§6`:
 
-1. **Stage 1 — Topic Research & Selection (`§2.1–§2.2`):** Run `db_manager.py --context` (and `publish_youtube.py --verify-only` if needed), filter semantic/narrative duplicates and `previous_bespoke_assets`, and shortlist `3–5` grounded topic options (each with hook/angle, primary source tradition, target English playlist, natural estimated duration, and `bespoke_asset_path` candidate). Present selectable options with the `(Recommended)` pick justified and an option to choose another or supply a custom topic. **STOP and wait for topic selection.** *(In Topic Pitch / Ideation Only mode, stop after selection until the user directs Stage 2.)*
+1. **Stage 1 — Topic Research & Selection (`§2.1–§2.2`):** Run `db_manager.py --context` (and `publish_youtube.py --verify-only` if needed), filter semantic/narrative and `topic_key` duplicates against `covered_topics`, and shortlist `3–5` grounded topic options (each with hook/angle, primary source tradition, target English playlist, natural estimated duration, and `topic_key` candidate). Present selectable options with the `(Recommended)` pick justified and an option to choose another or supply a custom topic. **STOP and wait for topic selection.** *(In Topic Pitch / Ideation Only mode, stop after selection until the user directs Stage 2.)*
 2. **Stage 2 — Story Research & Script Development (`§1.1–§1.2`, `§2.2`):** Research authoritative primary sources (`story_research`), choose the narrative arc and appropriate Hindi linguistic register, and draft the **complete, clean Hindi script** (segment-by-segment text focused on narrative flow, hook, stakes, climax, and resolution, without premature ElevenLabs technical markup), listing verified sources and the target English playlist. Present for review with selectable options (`Approve script & proceed to Voice/Dialogue Plan (Recommended)`, `Request script/tone edits`, or `Provide custom script`). **STOP and wait for script approval.**
 3. **Stage 3 — Detailed Voice & Dialogue Planning (`§3.2`, `§4.1`):** Convert the approved script into a structured segment-by-segment **Speaking & Delivery Plan** that explicitly distinguishes `[NARRATOR]` (`speaker_role: "narrator"`, character mouth closed) from `[CHARACTER: <name>]` (`speaker_role: "character_dialogue"`, `primary_character` lip-sync), specifying exact spoken lines, character/narrator delivery tone, `emotion`, pacing/pauses, `emphasis_word`, and planned BGM/SFX beats. Present selectable options (`Approve speaking plan & generate ElevenLabs audio (Recommended)`, `Adjust character/narrator split`, `Adjust delivery/tone/pacing`, or `Custom changes`). **STOP and wait for confirmation** before authoring final ElevenLabs prompts and spending TTS credits.
 4. **Stage 4 — ElevenLabs Audio Preparation & Generation (`§3.1–§3.3`):** After Stage 3 approval, verify live quota (`elevenlabs_engine.py --check-subscription`), author `build/episode_plan.json` (translating the approved speaking plan into `NarrationSegment` ElevenLabs prompts with sparse inline audio tags, `Viraj` / `eleven_v4`, `PlaylistSelection`, `bgm_cues`/`sfx_events`, and pure-English `thumbnail_spec`), validate schema/`>= 70%` Devanagari/`count_billed_chars`, and run `build_audio.py` (single take + `SHA-256` cache + Whisper alignment). Inspect `build/audio/audio_manifest.json`; **STOP** per `§3.3` only if an audio defect requires editing `narration_text` and spending extra credits—otherwise proceed immediately to Stage 5 using the verified audio manifest.
@@ -67,7 +67,7 @@ Every video-creation run executes the stages below strictly in order (respecting
 ## 2. Story Research, Scriptwriting & Playlist Selection
 
 ### 2.1 Inspect Repository & Live Channel Context First
-Run the Schema `v5` context query before researching or drafting:
+Run the Schema `v6` context query before researching or drafting:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
@@ -77,14 +77,14 @@ Inspect:
 1. **`playlists`:** Active pure-English playlists (`playlist_id`, `title`, `description`, `video_count`, `recent_titles`).
    - **Match existing playlist:** `{ "create_new": false, "playlist_id": 3, "title": "Vedic Cosmos & Mysteries of Time" }`.
    - **Create new playlist (only if no existing theme fits):** `{ "create_new": true, "title": "...", "description": "..." }` (`title` `3..150` chars, `description` `15..5000` chars, pure English; normalized collision checks prevent duplicates).
-2. **`covered_topics` & `previous_bespoke_assets` (Thorough Duplicate Prevention):** Check semantic similarity, alternative titles, and narrative overlap across `covered_topics` and `playlists[].recent_titles`—never rely on exact title matching alone—and never repeat any `previous_bespoke_assets` entry. Run `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only` first if live channel state (published, private/unlisted, or scheduled videos) may differ from PostgreSQL state.
+2. **`covered_topics` (Thorough Duplicate Prevention):** Check semantic similarity, alternative titles, `topic_key` slugs, and narrative overlap across `covered_topics` and `playlists[].recent_titles`—never rely on exact title matching alone. Run `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only` first if live channel state (published, private/unlisted, or scheduled videos) may differ from PostgreSQL state.
 3. **`available_rigs`:** Inspect standalone `props` (`assets/props/*.{svg,js}`), pure-instrumental `bgm_tracks`, and categorized `sfx`.
 
 ### 2.2 Factual Grounding & Scriptwriting Craft
 - **Primary Source Verification:** Ground historical, epigraphic, astronomical, and Puranic stories in authoritative sources (*Srimad Bhagavatam*, *Valmiki Ramayana*, *Mahabharata*, Puranas, *Surya Siddhanta*, *Aryabhatiya*, Gupta/Nalanda records). Populate `story_research` (`source_tradition`, `canonical_story_summary`, `key_verified_facts`, `source_references`, optional `cross_checked_variants`), which appends automatically to `youtube_description`. Clearly distinguish verified textual/historical facts from regional folklore, interpretations, or dramatized staging—never fabricate citations or use misleading clickbait.
 - **Self-Contained Complete Arc (`<= 2.5s` Hook):** Open immediately with a compelling dramatic question, paradox, or visual intrigue in the first `1–2.5s`, sustain retention through escalating stakes, climax cleanly, and resolve completely in one video (`five_phase_compact_arc`, `in_medias_res`, or `eight_phase_complete_arc`). Zero cliffhangers (`"part 2"`, `"अगले भाग में"`, `"जारी रहेगा"`) and zero `"EP NN"` badges.
 - **Duration & Segment Pacing:** Let the story dictate its natural runtime without rushing, cutting vital narrative beats, or padding to hit an artificial duration target (`15–180s` technical YouTube Shorts bounds only; e.g., `3–30` cohesive `NarrationSegment`s, `4–45` words/segment), accounting for speech cadence, `[pause]` beats, and visual-only reaction moments.
-- **Stage 1 Ideation & Topic Pitching:** Evaluate `3–5` grounded candidates for originality, retention, cultural accuracy, playlist fit, and production feasibility (`bespoke_asset_path` candidates, primary source citations, natural estimated durations), mark the recommended pick with a clear justification, and **STOP** for user selection per `§1.4` Stage 1. In **Topic Pitch / Ideation Only** mode, stop after topic selection until the user directs Stage 2.
+- **Stage 1 Ideation & Topic Pitching:** Evaluate `3–5` grounded candidates for originality, retention, cultural accuracy, playlist fit, and production feasibility (`topic_key` candidates, primary source citations, natural estimated durations), mark the recommended pick with a clear justification, and **STOP** for user selection per `§1.4` Stage 1. In **Topic Pitch / Ideation Only** mode, stop after topic selection until the user directs Stage 2.
 
 ---
 
@@ -110,7 +110,7 @@ Run Stage 2 synthesis and alignment:
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
 
-- **Single-Take & SHA-256 Cache:** `build_audio.py` (strict zero-arg CLI) synthesizes **one take per segment** (`SHA-256` cached in `build/cache/audio/` + PostgreSQL `audio_ledger`), enforces `>= 70%` Devanagari tokens, aligns every spoken word via local **`faster-whisper small`** (with automatic `base` fallback logged in `whisper_model_loaded`) + RMS burst snapping, checks `15–180s` technical YouTube Shorts bounds and trailing silence `< -65.0 dBFS`, and writes `build/audio/audio_manifest.json`.
+- **Single-Take & SHA-256 Cache:** `build_audio.py` (strict zero-arg CLI) synthesizes **one take per segment** (`SHA-256` cached in `build/cache/audio/`), enforces `>= 70%` Devanagari tokens, aligns every spoken word via local **`faster-whisper small`** (with automatic `base` fallback logged in `whisper_model_loaded`) + RMS burst snapping, checks `15–180s` technical YouTube Shorts bounds and trailing silence `< -65.0 dBFS`, and writes `build/audio/audio_manifest.json`.
 - **Post-TTS Review & Credit Guardrail:** Inspect `total_duration_sec`, `avg_alignment_match_ratio`, `whisper_model_loaded`, and `trailing_silence_rms_dbfs` for pronunciation/timing issues before choreographing visuals. Never generate speculative alternative takes. Visual, caption, and storyboard edits hit the `SHA-256` cache at `$0` extra API cost. If a post-synthesis defect requires editing the authored `narration_text` and incurring new billed characters, explain the reason, estimate the additional character cost, and **STOP** for explicit user approval (unless the user pre-authorized autonomous retries). Never silently rewrite the approved script or regenerate audio just to force visual timings.
 
 ---
@@ -139,7 +139,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
   "sfx_events": [
     { "sfx": "cosmic_chime.wav", "cue_word": "पृथ्वी", "segment_index": 1, "occurrence": 1 }
   ],
-  "bespoke_asset_path": "assets/props/surya_siddhanta_kalpa_wheel.svg",
+  "topic_key": "surya-siddhanta-kalpa-wheel",
   "thumbnail_spec": {
     "pill": "VEDIC COSMOS",
     "headline_line1": "4.32 BILLION",
@@ -165,7 +165,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 ### 5.1 Daily Production Runbook
 
 ```powershell
-# Stage 1: Inspect Schema v5 playlists, covered topics & available props/audio (before Stage 1 selection)
+# Stage 1: Inspect Schema v6 playlists, covered topics & available props/audio (before Stage 1 selection)
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 
 # Stage 4: Synthesize Hindi AudioScriptPlan after Stage 3 Voice & Dialogue Plan approval (Viraj eleven_v4 SHA-256 cache + Whisper alignment)
@@ -177,7 +177,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 # Stage 6: Render <= 55 MiB MP4 (mix-hash cached audio), cover + 2:3 crop & fail-closed Quality Gate after Stage 5 frame approval
 .\.venv\Scripts\python.exe scripts/render_and_qa.py
 
-# Stage 7: Upload, checkpoint UPLOADED, create/assign English playlist, verify sardefault.jpg CDN & commit v5 DB (only after explicit Stage 6 approval)
+# Stage 7: Upload, checkpoint UPLOADED, create/assign English playlist, verify sardefault.jpg CDN & commit v6 DB (only after explicit Stage 6 approval)
 .\.venv\Scripts\python.exe scripts/publish_youtube.py --publish
 ```
 
@@ -198,7 +198,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 ### 6.1 Deliverable Readiness, Handoff & YouTube Publishing
 - **Local Deliverables Verification:** Before publishing or delivering locally (confirming the MP4 is YouTube Shorts-verified and Instagram Reels-compatible), verify that `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, `build/output/qa_report.json`, and editable production sources (`build/episode_plan.json`, `build/audio/audio_manifest.json`, `build/composition/`, `assets/`) exist and pass validation. Keep reviewed historical deliverables in `archives/`. Publishing requires a passing QA report bound to the exact plan, video, and cover.
 - **Handoff Summary:** Present clickable file links, verified media/QA specs (duration, dimensions, FPS, MiB, KinoCut scores, LUFS/dBTP, Whisper telemetry), English YouTube metadata (`youtube_title`, `youtube_description`, `youtube_tags`, playlist choice), primary source citations, and exact QA/limitation disclosures.
-- **YouTube Publishing (`publish_youtube.py`):** Stop before publishing until the user explicitly approves the final Stage 6 output (automated publishing targets YouTube Shorts only). Confirm no duplicate was published concurrently, honor `config.yaml` `publishing.upload_mode` (`public`, `private_review`, `scheduled`) and `--publish-at` without silently changing visibility, then run `publish_youtube.py --publish`. It uploads `build/output/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`), checkpoints `videos.status = 'UPLOADED'`, resolves/creates and attaches the English playlist unconditionally, waits for `processingStatus == "succeeded"`, uploads `build/output/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), and atomically commits `videos` + `publishing_history` + `audio_ledger.video_id`. Report the YouTube video ID, URL, playlist assignment, privacy/schedule status, `sardefault.jpg` parity, and DB commit summary. Use `--verify-only`, `--sync-playlists`, `--update-thumbnail`, or `db_manager.py --record-published` / `--repair` for audits and crash recovery.
+- **YouTube Publishing (`publish_youtube.py`):** Stop before publishing until the user explicitly approves the final Stage 6 output (automated publishing targets YouTube Shorts only). Confirm no duplicate was published concurrently, honor `config.yaml` `publishing.upload_mode` (`public`, `private_review`, `scheduled`) and `--publish-at` without silently changing visibility, then run `publish_youtube.py --publish`. It uploads `build/output/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`), checkpoints `videos.status = 'UPLOADED'`, resolves/creates and attaches the English playlist unconditionally, waits for `processingStatus == "succeeded"`, uploads `build/output/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), and atomically commits `videos` + `publishing_history`. Report the YouTube video ID, URL, playlist assignment, privacy/schedule status, `sardefault.jpg` parity, and DB commit summary. Use `--verify-only`, `--sync-playlists`, `--update-thumbnail`, or `db_manager.py --record-published` / `--repair` for audits and crash recovery.
 
 ### 6.2 Mandatory Operational, Licensing & Safety Rules
 - **Open-Source, Licensing & Policy Safety:** Use free, open-source, or project-owned tools/assets for animation, Canvas2D, BGM, SFX, and VFX (`assets/manifest.yaml`, `CREDITS.md`, `generate_bgm_library.py`); maintain copyright/provenance compliance and YouTube Shorts/monetization policy compliance (original storytelling, zero misleading clickbait or repetitive/low-effort reuse). Never incur unapproved paid API costs.

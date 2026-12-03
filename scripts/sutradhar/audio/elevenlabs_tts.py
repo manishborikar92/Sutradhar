@@ -1,4 +1,4 @@
-"""ElevenLabs v4 TTS client, pre-TTS budget gate, and audio_ledger."""
+"""ElevenLabs v4 TTS client and pre-TTS budget gate."""
 
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ import requests
 import soundfile as sf
 
 from sutradhar.config import get_project_root
-from sutradhar.db import connect_db
 from sutradhar.models import devanagari_token_ratio
 
 try:
@@ -230,7 +229,7 @@ def compute_scene_sha256(
     model_id: str,
     voice_settings: Mapping[str, Any],
 ) -> str:
-    """Compute canonical SHA-256 scene cache & audio_ledger key (64-char hex)."""
+    """Compute canonical SHA-256 scene cache key (64-char hex)."""
     raw_key = f"{text}:{voice_id}:{model_id}:{_serialized_voice_settings(voice_settings)}"
     return hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
 
@@ -258,46 +257,6 @@ def decode_audio_bytes(
             target_sample_rate,
         )
     return data, int(sr)
-
-
-# ---------------------------------------------------------------------------
-# Audio ledger
-# ---------------------------------------------------------------------------
-
-def record_audio_ledger(
-    dsn: str,
-    *,
-    scene_index: int,
-    sha256_key: str,
-    billed_chars: int,
-    model_id: str = DEFAULT_MODEL_ID,
-    voice_id: str = DEFAULT_VOICE_ID,
-    cache_hit: bool = False,
-    video_id: Optional[int] = None,
-) -> int:
-    """Insert a per-scene synthesis or cache-hit event into Schema v5 `audio_ledger`."""
-    resolved_video_id = video_id
-    with connect_db(dsn) as conn:
-        row = conn.execute(
-            """
-            INSERT INTO audio_ledger (
-                video_id, scene_index, sha256_key, billed_chars,
-                model_id, voice_id, cache_hit
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s)
-            RETURNING ledger_id
-            """,
-            (
-                resolved_video_id,
-                int(scene_index),
-                sha256_key,
-                int(billed_chars),
-                model_id,
-                voice_id,
-                int(cache_hit),
-            ),
-        ).fetchone()
-        return int(row["ledger_id"])
-
 
 
 # ---------------------------------------------------------------------------

@@ -72,7 +72,7 @@ def _make_v2_plan(long_pad: str = "") -> dict[str, Any]:
         },
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
-        "bespoke_asset_path": "assets/props/surya_siddhanta_kalpa_wheel.svg",
+        "topic_key": "surya-siddhanta-kalpa-wheel",
         "youtube_title": "Why Lord Shiva Held Poison in His Throat #Shorts",
         "youtube_description": "Pure English description explaining the Neelakantha Shiva episode. #Shorts",
         "youtube_tags": ["Shiva", "IndianMythology", "Shorts"],
@@ -179,16 +179,22 @@ class TestSutradharSchemaV5Foundation(unittest.TestCase):
         self.assertGreaterEqual(devanagari_token_ratio(" ".join(s.narration_text for s in plan.scenes)), 0.70)
         self.assertEqual(plan.thumbnail_spec.font_weight, 800)
 
-        for ok_asset in (
-            "assets/props/surya_siddhanta_kalpa_wheel.svg",
-            "assets/props/mount_mandara.js",
-            "episode_svg:custom_relic",
-            "episode_canvas:cosmic_orrery",
-            "prop:amrita_kalash",
+        for ok_topic in (
+            "surya-siddhanta-kalpa-wheel",
+            "mount-mandara",
+            "custom-relic-2026",
+            "cosmic-orrery",
+            "amrita-kalash",
         ):
             cand = _make_v2_plan()
-            cand["bespoke_asset_path"] = ok_asset
-            self.assertEqual(EpisodePlanV2.model_validate(cand, context={"config": self.cfg}).bespoke_asset_path, ok_asset)
+            cand["topic_key"] = ok_topic
+            self.assertEqual(EpisodePlanV2.model_validate(cand, context={"config": self.cfg}).topic_key, ok_topic)
+
+        for bad_topic in ("assets/props/bad.svg", "canvas_prop:bad", "bad_underscore", "x"):
+            cand = _make_v2_plan()
+            cand["topic_key"] = bad_topic
+            with self.assertRaises(ValueError):
+                EpisodePlanV2.model_validate(cand, context={"config": self.cfg})
 
         # Reject Devanagari inside YouTube title, description, tags, or thumbnail
         bad_title = _make_v2_plan()
@@ -236,10 +242,8 @@ class TestSutradharSchemaV5Foundation(unittest.TestCase):
                 conn.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, youtube_title, summary, bespoke_asset_path,
-                        bgm_track, script_json, status
-                    ) VALUES (1, 'An Ancient Story', 'A complete story.',
-                              'canvas_prop:story', 'dramatic_mythology.mp3', '{}', 'PUBLISHED')
+                        playlist_id, topic_key, youtube_title, summary, status
+                    ) VALUES (1, 'an-ancient-story', 'An Ancient Story', 'A complete story.', 'PUBLISHED')
                     """
                 )
                 check_database_integrity(conn)
@@ -248,7 +252,9 @@ class TestSutradharSchemaV5Foundation(unittest.TestCase):
             self.assertNotIn("next_pillar", context)
             self.assertNotIn("pillars", context)
             self.assertNotIn("last_completed_pillar", context)
+            self.assertNotIn("previous_bespoke_assets", context)
             self.assertEqual(len(context["covered_topics"]), 1)
+            self.assertEqual(context["covered_topics"][0]["topic_key"], "an-ancient-story")
             self.assertEqual(context["playlists"][0]["video_count"], 1)
 
 

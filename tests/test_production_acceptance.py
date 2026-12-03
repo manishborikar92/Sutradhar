@@ -110,7 +110,7 @@ def _make_v2_plan_dict() -> dict[str, Any]:
         },
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
-        "bespoke_asset_path": "canvas_prop:samudra_manthan_halahala",
+        "topic_key": "samudra-manthan-halahala",
         "youtube_title": "Why Shiva Became Neelakantha #Shorts",
         "youtube_description": "The Samudra Manthan episode from Shiva Purana. #Shorts",
         "youtube_tags": [

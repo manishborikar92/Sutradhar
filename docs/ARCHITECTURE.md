@@ -78,12 +78,12 @@ templates/
 - `whisper_aligner.py` resamples scene WAVs to `16 kHz` mono PCM via `ffmpeg` and runs locally cached `WhisperModel("small", compute_type="int8", vad_filter=True, local_files_only=True)` paired with RMS speech-burst onset snapping.
 - `caption_builder.py` splits tokens on internal punctuation (`—`, `-`, `/`) before stripping non-word characters so compound Devanagari phrases like `"कहलाए—नीलकंठ!"` preserve titular keyword highlighting (`kw: true`) inside `4`-word sliding windows (`rect.bottom <= 1395px`).
 
-### 2.7 Database Schema v5 (`docs/schema.sql` & `sutradhar/db.py`)
-- Formalizes four playlist-first tables in PostgreSQL (`playlists`, `videos`, `publishing_history`, `audio_ledger`): `playlists` (pure-English `title`, `description`, `youtube_playlist_id`, per-playlist `privacy_status`, `status`), `videos` (`playlist_id NOT NULL`, `bgm_track`, `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `visual_direction_version`, `legacy_asset_path`, `published_at`, `video_url`, plus `'UPLOADED'` checkpoint state), `publishing_history` (`video_id` FK audit log), and `audio_ledger` (`video_id` linked on publish via `audio_manifest.json` `audio_ledger_ids`).
+### 2.7 Database Schema v6 (`docs/schema.sql` & `sutradhar/db.py`)
+- Formalizes three filesystem-independent domain tables in PostgreSQL (`playlists`, `videos`, `publishing_history`): `playlists` (pure-English `title`, `description`, `youtube_playlist_id`, per-playlist `privacy_status`, `status`), `videos` (`playlist_id NOT NULL`, unique active `topic_key`, `youtube_title`, `summary`, `research_sources_json`, `youtube_video_id`, `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `published_at`, `video_url`, `cdn_thumbnail_exempt`, plus `'UPLOADED'` checkpoint state), and `publishing_history` (`video_id` FK audit log with `youtube_playlist_id`, CDN telemetry, and upload checkpoint `artifact_sha256` hashes).
 
 ### 2.8 YouTube Publishing & OAuth Hardening
-- `youtube_client.py` executes a 4-step crash-safe upload sequence: (1) resolve/insert local `playlists` row, (2) `videos.insert` followed immediately by `videos.status = 'UPLOADED'` checkpoint + `VIDEO_UPLOADED` history, (3) `resolve_or_create_playlist` (with `normalize_playlist_title` collision/adoption guard) + unconditional `playlistItems.insert` for 100% of Shorts, and (4) wait until `uploadStatus == "processed"` AND `processingDetails.processingStatus == "succeeded"` before `thumbnails.set`, `sardefault.jpg` CDN parity, and atomic `PUBLISHED` / `PRIVATE_REVIEW` commit + `audio_ledger.video_id` backfill.
-- Live `sardefault.jpg` CDN parity (`HTTP 200`, `1080x1920`, `MAE <= 12.0`, `dhash <= 16`) is mandatory for all `v2_storycraft` videos; `v1_legacy_svg` baselines (`Ep 1–2`) remain exempt.
+- `youtube_client.py` executes a 4-step crash-safe upload sequence: (1) resolve/insert local `playlists` row, (2) `videos.insert` followed immediately by `videos.status = 'UPLOADED'` checkpoint + `VIDEO_UPLOADED` history, (3) `resolve_or_create_playlist` (with `normalize_playlist_title` collision/adoption guard) + unconditional `playlistItems.insert` for 100% of Shorts, and (4) wait until `uploadStatus == "processed"` AND `processingDetails.processingStatus == "succeeded"` before `thumbnails.set`, `sardefault.jpg` CDN parity, and atomic `PUBLISHED` / `PRIVATE_REVIEW` commit + `publishing_history`.
+- Live `sardefault.jpg` CDN parity (`HTTP 200`, `1080x1920`, `MAE <= 12.0`, `dhash <= 16`) is mandatory for all standard videos; `cdn_thumbnail_exempt = TRUE` baselines (`Ep 1–2`) remain exempt, and optional local comparison images resolve by convention from `archives/releases/<youtube_video_id>/`.
 - `sync_playlists` honors stored per-playlist `privacy_status` (never downgrading live `public` playlists to `private` under `private_review`) and imports untracked English YouTube Studio playlists into PostgreSQL.
 - `oauth_refresh.py` implements local loopback + PKCE token refresh; `verify_live_channel_state(..., readonly=True)` uses `scopes=None` so read-only verification works with any valid token scope set.
 
@@ -92,7 +92,7 @@ templates/
 ## 3. ElevenLabs Scene Caching & Telemetry
 
 - **Voice & Model:** `eleven_v4`, Viraj (`uuyFQegRan8rpIQCGu9K`), with read-only live subscription diagnostics via `scripts/elevenlabs_engine.py --check-subscription` (`GET /v1/user/subscription`).
-- **SHA-256 Scene Caching:** Per-scene source audio is cached as MP3 under `build/cache/audio/` using the authored prompt, voice ID, model ID, and voice settings. The PostgreSQL `audio_ledger` records the cache hit and character count. Visual, caption, and thumbnail revisions can reuse the saved audio manifest and narration.
+- **SHA-256 Scene Caching:** Per-scene source audio is cached as MP3 under `build/cache/audio/` using the authored prompt, voice ID, model ID, and voice settings, and scene prompt telemetry is saved in `build/audio/audio_manifest.json`. Visual, caption, and thumbnail revisions reuse the saved audio manifest and narration offline.
 
 ---
 
@@ -112,17 +112,17 @@ templates/
 
 ### 5.1 Maintainer CLI Summary
 Full flag usage and examples live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md). Core maintainer entry points:
-- `scripts/db_manager.py`: `--init`, `--context` (Schema v5 JSON), `--create-playlist`, `--repair` (metadata and state reference checks), `--record-published`.
+- `scripts/db_manager.py`: `--init`, `--context` (Schema v6 JSON), `--create-playlist`, `--repair` (metadata and state reference checks), `--record-published`.
 - `scripts/publish_youtube.py`: `--publish` (default), `--verify-only` (read-only audit), `--sync-playlists`, `--update-thumbnail --video-id <ID>`.
 - `scripts/elevenlabs_engine.py`: `--check-subscription`, `--voice-info`, `--clear-cache`.
 
 ### 5.2 Domain Test Suite (`tests/`)
 All tests run in isolated temporary directories with zero live ElevenLabs or YouTube write calls:
-- `test_db_models.py`: PostgreSQL schema initialization, `PlaylistSelection`, `EpisodePlanV2` / standalone asset validation, `audio_ledger`.
+- `test_db_models.py`: PostgreSQL Schema v6 initialization, `PlaylistSelection`, `EpisodePlanV2` / `topic_key` validation.
 - `test_runtime.py`: Core assets, `templates/core/` ES primitives, all standalone SVG/JS props in Chromium, deterministic `hf-seek`, English `cover_shell`.
 - `test_audio_pipeline_v2.py`: Exact authored prompts, `>= 70%` Devanagari validation, `faster-whisper small` + cold-start fallback + RMS alignment, em-dash tokenization, `sound_mixer`.
 - `test_render_qa.py`: Runtime mounting, `<= 55 MiB` `render_optimizer`, fail-closed `quality_gate` & end-to-end Chromium/KinoCut checks.
-- `test_publishing_v2.py`: Metadata policy, `sardefault.jpg` CDN parity (`v1_legacy_svg` exemption), normalized playlist collision/adoption, `'UPLOADED'` crash recovery + `audio_ledger.video_id` linkage, privacy-preserving `--sync-playlists`, read-only verify, cross-document consistency.
+- `test_publishing_v2.py`: Metadata policy, `sardefault.jpg` CDN parity (`cdn_thumbnail_exempt` baseline exemption), normalized playlist collision/adoption, `'UPLOADED'` crash recovery + `artifact_sha256` tamper rejection, privacy-preserving `--sync-playlists`, read-only verify, cross-document consistency.
 - Supporting unit/contract suites: `test_config_standardization.py`, `test_db_manager.py`, `test_build_audio.py`, `test_elevenlabs_engine.py`, `test_audio_speed_pacing.py`, `test_render_pipeline.py`, `test_publish_youtube.py`, `test_thumbnail_verifier.py`, `test_sutradhar_oauth_refresh.py`, `test_production_acceptance.py`.
 ---
 

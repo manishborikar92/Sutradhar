@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
@@ -16,7 +17,6 @@ from pydantic import ValidationError
 
 from sutradhar.config import (
     StateError,
-    display_relpath,
     get_language_policy,
     load_json_file,
     resolve_build_paths,
@@ -33,24 +33,26 @@ from sutradhar.models import (
     validate_playlist_selection_against_rows,
 )
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 SCHEMA_SQL = (Path(__file__).resolve().parents[2] / "docs" / "schema.sql").read_text(encoding="utf-8")
 
-RETIRED_BGM_MAP: dict[str, str] = {
-    "epic_history.mp3": "heroic_history.mp3",
-    "wrath_confrontation.mp3": "tense_confrontation.mp3",
-    "serene_blessing.mp3": "serene_devotional.mp3",
-    "veena_devotional_serene.mp3": "serene_devotional.mp3",
-    "veena_viriboni_royal.mp3": "heroic_history.mp3",
-    "raga_kiravani_meditative.mp3": "meditative_ashram.mp3",
-    "cosmic_synth_pad.mp3": "wonder_discovery.mp3",
-    "orchestral_sarabande_strings.mp3": "dramatic_mythology.mp3",
-}
-
-STATE_TABLES = (
-    "playlists", "videos", "publishing_history", "audio_ledger",
-    "youtube_observed_state", "youtube_sync_history", "budget", "attempts",
+STATE_TABLES = ("playlists", "videos", "publishing_history")
+LEGACY_TABLES = (
+    "audio_ledger",
+    "youtube_observed_state",
+    "youtube_sync_history",
+    "budget",
+    "attempts",
+)
+_LEGACY_ASSET_PREFIXES = (
+    "canvas_prop:",
+    "prop:",
+    "environment:",
+    "character:",
+    "external:",
+    "episode_svg:",
+    "episode_canvas:",
 )
 ADVISORY_NAMESPACE = 0x53555452
 STATE_WRITE_LOCK = 1
@@ -90,6 +92,18 @@ def write_transaction(conn: Connection) -> Iterator[Cursor]:
         yield cur
 
 
+def _table_columns(conn_or_cur: Any, table_name: str) -> set[str]:
+    rows = conn_or_cur.execute(
+        """
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = current_schema() AND table_name = %s
+        """,
+        (table_name,),
+    ).fetchall()
+    return {str(row["column_name"]) for row in rows}
+
+
 def ensure_db_initialized(conn: Connection) -> None:
     tables = {
         row["tablename"] for row in conn.execute(
@@ -100,6 +114,12 @@ def ensure_db_initialized(conn: Connection) -> None:
         raise StateError(
             f"Missing PostgreSQL state tables ({', '.join(sorted(missing))}). "
             "Run scripts/db_manager.py --init first for a fresh database."
+        )
+    vid_cols = _table_columns(conn, "videos")
+    if "topic_key" not in vid_cols or "bespoke_asset_path" in vid_cols:
+        raise StateError(
+            "PostgreSQL schema is outdated (expected Schema v6 with topic_key). "
+            "Run scripts/db_manager.py --init to migrate."
         )
 
 
@@ -114,14 +134,101 @@ def check_database_integrity(conn: Connection) -> None:
             UNION ALL
             SELECT 1 FROM publishing_history AS h LEFT JOIN videos AS v USING (video_id)
             WHERE v.video_id IS NULL
-            UNION ALL
-            SELECT 1 FROM audio_ledger AS a LEFT JOIN videos AS v USING (video_id)
-            WHERE a.video_id IS NOT NULL AND v.video_id IS NULL
         ) AS invalid
         """
     ).fetchone()
     if invalid["invalid"]:
         raise StateError("PostgreSQL state contains records with missing references.")
+
+
+def _derive_topic_key(raw: Optional[str], video_id: int, used_active: set[str], is_active: bool) -> str:
+    cleaned = str(raw or "").strip().lower()
+    for prefix in _LEGACY_ASSET_PREFIXES:
+        if cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix) :]
+            break
+    slug = re.sub(r"[^a-z0-9]+", "-", cleaned).strip("-")
+    if len(slug) < 3:
+        slug = f"video-{video_id}"
+    slug = slug[:120].strip("-") or f"video-{video_id}"
+    if is_active:
+        candidate = slug
+        if candidate in used_active:
+            suffix = f"-{video_id}"
+            candidate = f"{slug[: max(1, 120 - len(suffix))].strip('-')}{suffix}"
+        used_active.add(candidate)
+        return candidate
+    return slug
+
+
+def migrate_v5_to_v6(cur: Cursor) -> bool:
+    """Idempotently migrate an existing Schema v5 database to Schema v6."""
+    tables = {
+        row["tablename"] for row in cur.execute(
+            "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = current_schema()"
+        ).fetchall()
+    }
+    if "videos" not in tables:
+        return False
+
+    vid_cols = _table_columns(cur, "videos")
+    hist_cols = _table_columns(cur, "publishing_history") if "publishing_history" in tables else set()
+    needs_videos = "topic_key" not in vid_cols or "bespoke_asset_path" in vid_cols
+    needs_hist = "checks_json" in hist_cols or "playlist_id" in hist_cols
+    needs_legacy_drop = bool(tables & set(LEGACY_TABLES))
+    if not (needs_videos or needs_hist or needs_legacy_drop):
+        return False
+
+    if "videos" in tables and needs_videos:
+        if "topic_key" not in vid_cols:
+            cur.execute("ALTER TABLE videos ADD COLUMN topic_key TEXT")
+        if "cdn_thumbnail_exempt" not in vid_cols:
+            cur.execute("ALTER TABLE videos ADD COLUMN cdn_thumbnail_exempt BOOLEAN NOT NULL DEFAULT FALSE")
+
+        rows = cur.execute(
+            "SELECT video_id, status, "
+            + ("bespoke_asset_path" if "bespoke_asset_path" in vid_cols else "topic_key")
+            + " AS source_key, "
+            + ("visual_direction_version" if "visual_direction_version" in vid_cols else "NULL::text")
+            + " AS vis_ver FROM videos ORDER BY video_id ASC"
+        ).fetchall()
+        used_active: set[str] = set()
+        for row in rows:
+            vid = int(row["video_id"])
+            is_active = row["status"] not in ("FAILED", "SUPERSEDED")
+            tkey = _derive_topic_key(row["source_key"], vid, used_active, is_active)
+            exempt = row["vis_ver"] == "v1_legacy_svg"
+            cur.execute(
+                "UPDATE videos SET topic_key = %s, cdn_thumbnail_exempt = %s WHERE video_id = %s",
+                (tkey, exempt, vid),
+            )
+        cur.execute("ALTER TABLE videos ALTER COLUMN topic_key SET NOT NULL")
+        for col in (
+            "bespoke_asset_path",
+            "legacy_asset_path",
+            "thumbnail_asset_path",
+            "video_asset_path",
+            "bgm_track",
+            "tts_voice",
+            "visual_direction_version",
+            "script_json",
+        ):
+            cur.execute(f"ALTER TABLE videos DROP COLUMN IF EXISTS {col}")
+
+    if "publishing_history" in tables and needs_hist:
+        if "checks_json" in hist_cols:
+            cur.execute(
+                "UPDATE publishing_history SET details_json = checks_json "
+                "WHERE details_json IS NULL AND checks_json IS NOT NULL"
+            )
+            cur.execute("ALTER TABLE publishing_history DROP COLUMN IF EXISTS checks_json")
+        if "playlist_id" in hist_cols and "youtube_playlist_id" not in hist_cols:
+            cur.execute("ALTER TABLE publishing_history RENAME COLUMN playlist_id TO youtube_playlist_id")
+
+    for tbl in LEGACY_TABLES:
+        cur.execute(f"DROP TABLE IF EXISTS {tbl} CASCADE")
+
+    return True
 
 
 def read_playlists(dsn: str) -> list[dict[str, Any]]:
@@ -133,81 +240,42 @@ def read_playlists(dsn: str) -> list[dict[str, Any]]:
         ).fetchall()
 
 
-def _resolve_bgm_track(raw_bgm: Optional[str]) -> str:
-    cleaned = str(raw_bgm or "").strip()
-    mapped = RETIRED_BGM_MAP.get(cleaned, cleaned)
-    return mapped or "dramatic_mythology.mp3"
-
-
 def repair_metadata(conn: Connection) -> dict[str, Any]:
-    """Repair retired BGM tracks, preserve legacy SVG metadata, and backfill missing history playlist IDs."""
-    bgm_repaired = 0
-    assets_migrated = 0
+    """Backfill missing video_url and publishing_history YouTube playlist IDs."""
+    urls_backfilled = 0
     history_backfilled = 0
 
     with write_transaction(conn) as cur:
-        for vrow in cur.execute("SELECT * FROM videos ORDER BY video_id ASC").fetchall():
-            vid = int(vrow["video_id"])
-            raw_bgm = str(vrow["bgm_track"] or "").strip()
-            new_bgm = RETIRED_BGM_MAP.get(raw_bgm, raw_bgm)
-            sj_raw = vrow["script_json"] or "{}"
-            sj_changed = False
-            try:
-                sj_obj = json.loads(sj_raw)
-                if isinstance(sj_obj, dict):
-                    sj_bgm = str(sj_obj.get("bgm_track") or "").strip()
-                    if sj_bgm in RETIRED_BGM_MAP:
-                        sj_obj["bgm_track"] = RETIRED_BGM_MAP[sj_bgm]
-                        sj_raw = json.dumps(sj_obj, ensure_ascii=False)
-                        sj_changed = True
-            except json.JSONDecodeError:
-                pass
-
-            if new_bgm != raw_bgm or sj_changed:
-                cur.execute(
-                    "UPDATE videos SET bgm_track = %s, script_json = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE video_id = %s",
-                    (new_bgm or _resolve_bgm_track(None), sj_raw, vid),
-                )
-                bgm_repaired += 1
-
-            cur_asset = vrow["bespoke_asset_path"]
-            legacy_asset = vrow["legacy_asset_path"]
-            if cur_asset and cur_asset.startswith("assets/svg/") and not legacy_asset:
-                stem = Path(cur_asset).stem
-                cur.execute(
-                    "UPDATE videos SET bespoke_asset_path = %s, legacy_asset_path = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE video_id = %s",
-                    (f"canvas_prop:{stem}", cur_asset, vid),
-                )
-                assets_migrated += 1
-
+        for vrow in cur.execute(
+            "SELECT video_id, youtube_video_id, video_url FROM videos ORDER BY video_id ASC"
+        ).fetchall():
             yt_vid = vrow["youtube_video_id"]
             if yt_vid and not vrow["video_url"]:
                 cur.execute(
                     "UPDATE videos SET video_url = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE video_id = %s",
-                    (f"https://youtu.be/{yt_vid}", vid),
+                    (f"https://youtu.be/{yt_vid}", int(vrow["video_id"])),
                 )
+                urls_backfilled += 1
 
-        # Backfill missing playlist_id in publishing_history from videos -> playlists
         missing_hist = cur.execute(
             """
             SELECT h.history_id, p.youtube_playlist_id
             FROM publishing_history h
             JOIN videos v ON h.video_id = v.video_id
             JOIN playlists p ON v.playlist_id = p.playlist_id
-            WHERE (h.playlist_id IS NULL OR TRIM(h.playlist_id) = '')
+            WHERE (h.youtube_playlist_id IS NULL OR TRIM(h.youtube_playlist_id) = '')
               AND p.youtube_playlist_id IS NOT NULL
             """
         ).fetchall()
         for hrow in missing_hist:
             cur.execute(
-                "UPDATE publishing_history SET playlist_id = %s WHERE history_id = %s",
+                "UPDATE publishing_history SET youtube_playlist_id = %s WHERE history_id = %s",
                 (hrow["youtube_playlist_id"], hrow["history_id"]),
             )
             history_backfilled += 1
 
     return {
-        "bgm_repaired": bgm_repaired,
-        "assets_migrated": assets_migrated,
+        "urls_backfilled": urls_backfilled,
         "history_backfilled": history_backfilled,
     }
 
@@ -286,25 +354,6 @@ def _load_categorized_rigs(assets_dir: Path) -> dict[str, Any]:
     }
 
 
-def _load_audio_ledger_ids(audio_manifest_path: Path) -> list[int]:
-    if not audio_manifest_path.is_file():
-        return []
-    try:
-        data = json.loads(audio_manifest_path.read_text(encoding="utf-8"))
-    except Exception:
-        return []
-    raw_ids = data.get("audio_ledger_ids") or data.get("ledger_ids") or []
-    result: list[int] = []
-    for item in raw_ids:
-        if isinstance(item, bool):
-            continue
-        if isinstance(item, int):
-            result.append(item)
-        elif isinstance(item, str) and item.isdigit():
-            result.append(int(item))
-    return result
-
-
 # ---------------------------------------------------------------------------
 # Playlist Local Resolution & Video Recording / Checkpointing
 # ---------------------------------------------------------------------------
@@ -355,29 +404,18 @@ def resolve_or_insert_local_playlist(
 
 def _extract_history_telemetry(
     verification_audit: Optional[dict[str, Any]],
-) -> tuple[Optional[str], Optional[float], Optional[int], Optional[str], Optional[str], Optional[str]]:
+) -> tuple[Optional[str], Optional[float], Optional[int], Optional[str], Optional[str]]:
     if not isinstance(verification_audit, dict):
-        return None, None, None, None, None, None
+        return None, None, None, None, None
     checks = verification_audit.get("checks") or {}
     thumb_chk = checks.get("thumbnail") if isinstance(checks, dict) else None
     sim = thumb_chk.get("similarity") if isinstance(thumb_chk, dict) else None
     cdn_url = thumb_chk.get("cdn_url") if isinstance(thumb_chk, dict) else None
     cdn_mae = sim.get("mae") if isinstance(sim, dict) else None
     cdn_dhash = sim.get("dhash_distance") if isinstance(sim, dict) else None
-    checks_json = json.dumps(checks, ensure_ascii=False) if checks else None
     details_json = json.dumps(verification_audit, ensure_ascii=False)
     published_at = verification_audit.get("timestamp")
-    return cdn_url, cdn_mae, cdn_dhash, checks_json, details_json, published_at
-
-
-def _link_audio_ledger(cur: Cursor, video_id: int, audio_ledger_ids: list[int]) -> int:
-    if not audio_ledger_ids:
-        return 0
-    cur.execute(
-        "UPDATE audio_ledger SET video_id = %s WHERE ledger_id = ANY(%s) AND (video_id IS NULL OR video_id = %s)",
-        (video_id, audio_ledger_ids, video_id),
-    )
-    return cur.rowcount
+    return cdn_url, cdn_mae, cdn_dhash, details_json, published_at
 
 
 def checkpoint_uploaded_video(
@@ -389,26 +427,19 @@ def checkpoint_uploaded_video(
     local_playlist_id: int,
     scheduled_publish_at: Optional[str] = None,
     quality_metrics: Optional[dict[str, Any]] = None,
-    audio_ledger_ids: Optional[list[int]] = None,
 ) -> dict[str, Any]:
     """Immediately checkpoint a newly uploaded YouTube video with status='UPLOADED' and VIDEO_UPLOADED history."""
-    build_paths = resolve_build_paths(root, cfg)
-
     metrics = quality_metrics or {}
     billed_chars = count_billed_chars(ep_plan.scenes)
     meta_lang = ep_plan.metadata_language or ("en" if not has_devanagari(ep_plan.youtube_title) else "hi")
     aud_lang = ep_plan.audio_language or ep_plan.language or "hi"
     duration_sec = metrics.get("duration_sec") or ep_plan.target_duration_sec
-    vis_ver = metrics.get("visual_direction_version") or (
-        getattr(ep_plan, "visual_direction_version", None) or "freeform_v3"
-    )
-    script_json_str = json.dumps(ep_plan.model_dump(), ensure_ascii=False)
+    cdn_exempt = bool(metrics.get("cdn_thumbnail_exempt", False))
     research_json_str = (
         json.dumps(ep_plan.story_research.model_dump(exclude_none=True), ensure_ascii=False)
         if ep_plan.story_research
         else None
     )
-    ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(build_paths.audio_manifest)
 
     conn = connect_db(database_url(root))
     try:
@@ -430,37 +461,32 @@ def checkpoint_uploaded_video(
                 cur.execute(
                     """
                     UPDATE videos
-                    SET playlist_id = %s, youtube_title = %s, summary = %s,
-                        bespoke_asset_path = %s, tts_voice = %s, bgm_track = %s,
-                        script_json = %s, research_sources_json = %s, video_url = %s,
-                        scheduled_publish_at = %s, duration_sec = %s, audio_language = %s,
-                        metadata_language = %s, thumbnail_asset_path = %s, video_asset_path = %s,
+                    SET playlist_id = %s, topic_key = %s, youtube_title = %s, summary = %s,
+                        research_sources_json = %s, video_url = %s,
+                        scheduled_publish_at = %s, duration_sec = %s,
                         file_bytes = %s, kinocut_score = %s, static_fraction = %s,
-                        tts_billed_chars = COALESCE(tts_billed_chars, %s), visual_direction_version = %s,
+                        tts_billed_chars = COALESCE(tts_billed_chars, %s),
+                        audio_language = %s, metadata_language = %s,
+                        cdn_thumbnail_exempt = %s,
                         status = 'UPLOADED', updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
                     WHERE video_id = %s
                     """,
                     (
                         local_playlist_id,
+                        ep_plan.topic_key,
                         ep_plan.youtube_title,
                         ep_plan.summary,
-                        ep_plan.bespoke_asset_path,
-                        ep_plan.tts_voice,
-                        ep_plan.bgm_track,
-                        script_json_str,
                         research_json_str,
                         f"https://youtu.be/{youtube_video_id}",
                         scheduled_publish_at,
                         duration_sec,
-                        aud_lang,
-                        meta_lang,
-                        metrics.get("thumbnail_asset_path"),
-                        metrics.get("video_asset_path"),
                         metrics.get("file_bytes"),
                         metrics.get("kinocut_score"),
                         metrics.get("static_fraction"),
                         billed_chars,
-                        vis_ver,
+                        aud_lang,
+                        meta_lang,
+                        cdn_exempt,
                         video_id,
                     ),
                 )
@@ -468,37 +494,31 @@ def checkpoint_uploaded_video(
                 cur.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, youtube_title, summary, bespoke_asset_path,
-                        tts_voice, bgm_track, script_json, research_sources_json,
-                        youtube_video_id, video_url, scheduled_publish_at, duration_sec,
-                        audio_language, metadata_language, thumbnail_asset_path, video_asset_path,
-                        file_bytes, kinocut_score, static_fraction, tts_billed_chars,
-                        visual_direction_version, status
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'UPLOADED')
+                        playlist_id, topic_key, youtube_title, summary,
+                        research_sources_json, youtube_video_id, video_url,
+                        scheduled_publish_at, duration_sec, file_bytes,
+                        kinocut_score, static_fraction, tts_billed_chars,
+                        audio_language, metadata_language, cdn_thumbnail_exempt, status
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'UPLOADED')
                     RETURNING video_id
                     """,
                     (
                         local_playlist_id,
+                        ep_plan.topic_key,
                         ep_plan.youtube_title,
                         ep_plan.summary,
-                        ep_plan.bespoke_asset_path,
-                        ep_plan.tts_voice,
-                        ep_plan.bgm_track,
-                        script_json_str,
                         research_json_str,
                         youtube_video_id,
                         f"https://youtu.be/{youtube_video_id}",
                         scheduled_publish_at,
                         duration_sec,
-                        aud_lang,
-                        meta_lang,
-                        metrics.get("thumbnail_asset_path"),
-                        metrics.get("video_asset_path"),
                         metrics.get("file_bytes"),
                         metrics.get("kinocut_score"),
                         metrics.get("static_fraction"),
                         billed_chars,
-                        vis_ver,
+                        aud_lang,
+                        meta_lang,
+                        cdn_exempt,
                     ),
                 )
                 video_id = int(cur.fetchone()["video_id"])
@@ -511,15 +531,17 @@ def checkpoint_uploaded_video(
                 cur.execute(
                     """
                     INSERT INTO publishing_history (
-                        video_id, action, youtube_video_id, playlist_id, status, notes, details_json
+                        video_id, action, youtube_video_id, youtube_playlist_id, status, notes, details_json
                     ) VALUES (%s, 'VIDEO_UPLOADED', %s, %s, 'UPLOADED', %s, %s)
                     """,
                     (
-                        video_id, youtube_video_id, pl_row["youtube_playlist_id"], ep_plan.youtube_title,
+                        video_id,
+                        youtube_video_id,
+                        pl_row["youtube_playlist_id"],
+                        ep_plan.youtube_title,
                         json.dumps(metrics["upload_checkpoint"]) if metrics.get("upload_checkpoint") else None,
                     ),
                 )
-            linked = _link_audio_ledger(cur, video_id, ledger_ids)
     except psycopg.IntegrityError as exc:
         raise StateError(f"PostgreSQL integrity error while checkpointing upload: {exc}") from exc
     finally:
@@ -532,7 +554,6 @@ def checkpoint_uploaded_video(
         "playlist_id": local_playlist_id,
         "youtube_video_id": youtube_video_id,
         "video_status": "UPLOADED",
-        "audio_ledger_linked": linked,
     }
 
 
@@ -545,9 +566,8 @@ def record_published_video(
     verification_audit: Optional[dict[str, Any]] = None,
     quality_metrics: Optional[dict[str, Any]] = None,
     local_playlist_id: Optional[int] = None,
-    audio_ledger_ids: Optional[list[int]] = None,
 ) -> dict[str, Any]:
-    """Idempotently record/promote a video (keyed on youtube_video_id), history, and audio_ledger linkage."""
+    """Idempotently record or promote a video (keyed on youtube_video_id) and publishing_history."""
     build_paths = resolve_build_paths(root, cfg)
 
     if ep_plan is None:
@@ -586,25 +606,15 @@ def record_published_video(
             "duration_sec": mp4_gate.get("duration_sec") or render_data.get("duration_sec") or ep_plan.target_duration_sec,
             "kinocut_score": kc.get("dark_score") if kc.get("dark_score") is not None else render_data.get("kinocut_dark_score"),
             "static_fraction": kc.get("static_fraction"),
-            "thumbnail_asset_path": display_relpath(build_paths.thumbnail_jpg, root) if build_paths.thumbnail_jpg.is_file() else None,
-            "video_asset_path": display_relpath(final_mp4, root) if final_mp4.is_file() else None,
-            "visual_direction_version": (
-                getattr(ep_plan, "visual_direction_version", None)
-                or render_data.get("runtime_version")
-                or "freeform_v3"
-            ),
         }
 
     emit_pacing_warnings(ep_plan, cfg)
     billed_chars = count_billed_chars(ep_plan.scenes)
     meta_lang = ep_plan.metadata_language or ("en" if not has_devanagari(ep_plan.youtube_title) else "hi")
     aud_lang = ep_plan.audio_language or ep_plan.language or "hi"
-    cdn_url, cdn_mae, cdn_dhash, checks_json, details_json, published_at = _extract_history_telemetry(verification_audit)
+    cdn_url, cdn_mae, cdn_dhash, details_json, published_at = _extract_history_telemetry(verification_audit)
     duration_sec = metrics.get("duration_sec") or ep_plan.target_duration_sec
-    vis_ver = metrics.get("visual_direction_version") or (
-        getattr(ep_plan, "visual_direction_version", None) or "freeform_v3"
-    )
-    ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(build_paths.audio_manifest)
+    cdn_exempt_opt = metrics.get("cdn_thumbnail_exempt")
 
     conn = connect_db(database_url(root))
     try:
@@ -662,23 +672,22 @@ def record_published_video(
                         f"stored='{stored_yt_pl_id}', publish_result='{pub_res.playlist_id}'."
                     )
 
-            # Enforce bespoke_asset_path uniqueness against other non-failed/non-superseded videos
-            dup_bespoke = cur.execute(
+            # Enforce topic_key uniqueness against other non-failed/non-superseded videos
+            dup_topic = cur.execute(
                 """
                 SELECT video_id FROM videos
-                WHERE bespoke_asset_path = %s
+                WHERE topic_key = %s
                   AND status NOT IN ('FAILED', 'SUPERSEDED')
                   AND (%s::text IS NULL OR youtube_video_id IS DISTINCT FROM %s)
                 """,
-                (ep_plan.bespoke_asset_path, pub_res.video_id, pub_res.video_id),
+                (ep_plan.topic_key, pub_res.video_id, pub_res.video_id),
             ).fetchone()
-            if dup_bespoke is not None:
+            if dup_topic is not None:
                 raise StateError(
-                    f"bespoke_asset_path '{ep_plan.bespoke_asset_path}' was already used "
-                    f"by video_id={dup_bespoke['video_id']}."
+                    f"topic_key '{ep_plan.topic_key}' was already used "
+                    f"by video_id={dup_topic['video_id']}."
                 )
 
-            script_json_str = json.dumps(ep_plan.model_dump(), ensure_ascii=False)
             research_json_str = (
                 json.dumps(ep_plan.story_research.model_dump(exclude_none=True), ensure_ascii=False)
                 if ep_plan.story_research
@@ -688,48 +697,39 @@ def record_published_video(
 
             if existing_video is not None:
                 video_id = int(existing_video["video_id"])
-                if quality_metrics is None:
-                    for key in ("thumbnail_asset_path", "video_asset_path"):
-                        metrics[key] = existing_video[key] or metrics.get(key)
                 cur.execute(
                     """
                     UPDATE videos
-                    SET playlist_id = %s, youtube_title = %s, summary = %s,
-                        bespoke_asset_path = %s, tts_voice = %s, bgm_track = %s,
-                        script_json = %s, research_sources_json = %s, video_url = %s,
+                    SET playlist_id = %s, topic_key = %s, youtube_title = %s, summary = %s,
+                        research_sources_json = %s, video_url = %s,
                         scheduled_publish_at = %s, published_at = COALESCE(%s, published_at),
-                        duration_sec = %s, audio_language = %s, metadata_language = %s,
-                        thumbnail_asset_path = COALESCE(%s, thumbnail_asset_path),
-                        video_asset_path = COALESCE(%s, video_asset_path),
+                        duration_sec = %s,
                         file_bytes = COALESCE(%s, file_bytes),
                         kinocut_score = COALESCE(%s, kinocut_score),
                         static_fraction = COALESCE(%s, static_fraction),
-                        tts_billed_chars = COALESCE(tts_billed_chars, %s), visual_direction_version = %s,
+                        tts_billed_chars = COALESCE(tts_billed_chars, %s),
+                        audio_language = %s, metadata_language = %s,
+                        cdn_thumbnail_exempt = COALESCE(%s, cdn_thumbnail_exempt),
                         status = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
                     WHERE video_id = %s
                     """,
                     (
                         resolved_local_pl_id,
+                        ep_plan.topic_key,
                         ep_plan.youtube_title,
                         ep_plan.summary,
-                        ep_plan.bespoke_asset_path,
-                        ep_plan.tts_voice,
-                        ep_plan.bgm_track,
-                        script_json_str,
                         research_json_str,
                         video_url,
                         pub_res.scheduled_publish_at,
                         published_at,
                         duration_sec,
-                        aud_lang,
-                        meta_lang,
-                        metrics.get("thumbnail_asset_path"),
-                        metrics.get("video_asset_path"),
                         metrics.get("file_bytes"),
                         metrics.get("kinocut_score"),
                         metrics.get("static_fraction"),
                         billed_chars,
-                        vis_ver,
+                        aud_lang,
+                        meta_lang,
+                        bool(cdn_exempt_opt) if cdn_exempt_opt is not None else None,
                         pub_res.upload_status,
                         video_id,
                     ),
@@ -743,39 +743,32 @@ def record_published_video(
                 cur.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, youtube_title, summary, bespoke_asset_path,
-                        tts_voice, bgm_track, script_json, research_sources_json,
-                        youtube_video_id, video_url, scheduled_publish_at, published_at,
-                        duration_sec, audio_language, metadata_language,
-                        thumbnail_asset_path, video_asset_path, file_bytes,
+                        playlist_id, topic_key, youtube_title, summary,
+                        research_sources_json, youtube_video_id, video_url,
+                        scheduled_publish_at, published_at, duration_sec, file_bytes,
                         kinocut_score, static_fraction, tts_billed_chars,
-                        visual_direction_version, status
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        audio_language, metadata_language, cdn_thumbnail_exempt, status
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING video_id
                     """,
                     (
                         resolved_local_pl_id,
+                        ep_plan.topic_key,
                         ep_plan.youtube_title,
                         ep_plan.summary,
-                        ep_plan.bespoke_asset_path,
-                        ep_plan.tts_voice,
-                        ep_plan.bgm_track,
-                        script_json_str,
                         research_json_str,
                         pub_res.video_id,
                         video_url,
                         pub_res.scheduled_publish_at,
                         published_at,
                         duration_sec,
-                        aud_lang,
-                        meta_lang,
-                        metrics.get("thumbnail_asset_path"),
-                        metrics.get("video_asset_path"),
                         metrics.get("file_bytes"),
                         metrics.get("kinocut_score"),
                         metrics.get("static_fraction"),
                         billed_chars,
-                        vis_ver,
+                        aud_lang,
+                        meta_lang,
+                        bool(cdn_exempt_opt) if cdn_exempt_opt is not None else False,
                         pub_res.upload_status,
                     ),
                 )
@@ -790,9 +783,9 @@ def record_published_video(
                     cur.execute(
                         """
                         INSERT INTO publishing_history (
-                            video_id, action, youtube_video_id, playlist_id, status, notes,
-                            cdn_thumbnail_url, cdn_mae, cdn_dhash_distance, checks_json, details_json
-                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                            video_id, action, youtube_video_id, youtube_playlist_id, status, notes,
+                            cdn_thumbnail_url, cdn_mae, cdn_dhash_distance, details_json
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                         """,
                         (
                             video_id,
@@ -804,12 +797,9 @@ def record_published_video(
                             cdn_url,
                             cdn_mae,
                             cdn_dhash,
-                            checks_json,
                             details_json,
                         ),
                     )
-
-            linked_ledger = _link_audio_ledger(cur, video_id, ledger_ids)
     except psycopg.IntegrityError as exc:
         raise StateError(f"PostgreSQL integrity error while recording video: {exc}") from exc
     finally:
@@ -824,7 +814,6 @@ def record_published_video(
         "video_status": pub_res.upload_status,
         "youtube_video_id": pub_res.video_id,
         "youtube_playlist_id": final_yt_pl_id,
-        "audio_ledger_linked": linked_ledger,
     }
 
 
@@ -836,6 +825,7 @@ def cmd_init(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     resolve_paths(root, cfg)["build_dir"].mkdir(parents=True, exist_ok=True)
     with connect_db(database_url(root)) as conn:
         with write_transaction(conn) as cur:
+            migrated = migrate_v5_to_v6(cur)
             cur.execute(SCHEMA_SQL)
             check_database_integrity(conn)
 
@@ -843,6 +833,7 @@ def cmd_init(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         "status": "ok",
         "action": "init",
         "schema_version": SCHEMA_VERSION,
+        "migrated_from_v5": migrated,
         "tables": list(STATE_TABLES),
     }
 
@@ -897,7 +888,7 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
 
         topic_rows = conn.execute(
             """
-            SELECT video_id, playlist_id, youtube_title, summary, youtube_video_id
+            SELECT video_id, playlist_id, topic_key, youtube_title, summary, youtube_video_id
             FROM videos
             WHERE status NOT IN ('FAILED', 'SUPERSEDED')
             ORDER BY video_id DESC
@@ -909,17 +900,13 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             {
                 "video_id": int(r["video_id"]),
                 "playlist_id": int(r["playlist_id"]),
+                "topic_key": r["topic_key"],
                 "youtube_title": r["youtube_title"],
                 "brief_summary": _truncate_summary(r["summary"], 140),
                 "youtube_video_id": r["youtube_video_id"],
             }
             for r in topic_rows
         ]
-
-        bespoke_rows = conn.execute(
-            "SELECT bespoke_asset_path FROM videos WHERE status NOT IN ('FAILED', 'SUPERSEDED') ORDER BY video_id ASC"
-        ).fetchall()
-        previous_bespoke_assets = [r["bespoke_asset_path"] for r in bespoke_rows]
     finally:
         conn.close()
 
@@ -928,7 +915,6 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         "language_policy": policy.model_dump(),
         "playlists": playlists_out,
         "covered_topics": covered_topics,
-        "previous_bespoke_assets": previous_bespoke_assets,
         "available_rigs": _load_categorized_rigs(assets_dir),
     }
 
@@ -987,57 +973,6 @@ def cmd_record_published(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     with connect_db(database_url(root), readonly=True) as conn:
         ensure_db_initialized(conn)
     return record_published_video(root, cfg)
-
-
-def cmd_relocate_artifacts(root: Path, cfg: dict[str, Any], manifest_path: Path) -> dict[str, Any]:
-    """Apply verified local archive paths to published records in one transaction."""
-    root = root.resolve()
-    archive = (root / "archives").resolve()
-    manifest = load_json_file(manifest_path, "artifact relocations")
-    if not isinstance(manifest, dict) or not manifest:
-        raise StateError("Artifact relocations must be a non-empty object keyed by YouTube video ID.")
-    conn = connect_db(database_url(root))
-    changed = 0
-    try:
-        ensure_db_initialized(conn)
-        with write_transaction(conn) as cur:
-            for youtube_id, entry in manifest.items():
-                row = cur.execute(
-                    "SELECT * FROM videos WHERE youtube_video_id = %s AND status IN ('PUBLISHED', 'PRIVATE_REVIEW')",
-                    (youtube_id,),
-                ).fetchone()
-                if row is None or not isinstance(entry, dict):
-                    raise StateError(f"No published record or valid relocation for {youtube_id!r}.")
-                old, new = entry.get("previous"), entry.get("paths")
-                if not isinstance(old, dict) or not isinstance(new, dict) or not new or old.keys() != new.keys():
-                    raise StateError(f"Relocation for {youtube_id!r} needs matching previous and new path fields.")
-                video, thumb = row["video_asset_path"], row["thumbnail_asset_path"]
-                for field, value in new.items():
-                    if field not in ("video_asset_path", "thumbnail_asset_path") or row[field] not in (old[field], value):
-                        raise StateError(f"Unexpected current {field!r} for {youtube_id!r}.")
-                    if value is not None:
-                        if not isinstance(value, str) or Path(value).is_absolute():
-                            raise StateError(f"Use a repository-relative archive path for {youtube_id!r}.")
-                        path = (root / value).resolve()
-                        valid_suffixes = {".mp4"} if field == "video_asset_path" else {".jpg", ".jpeg"}
-                        if not path.is_relative_to(archive) or not path.is_file() or path.suffix.lower() not in valid_suffixes:
-                            raise StateError(f"Archive artifact is missing or invalid at {value!r}.")
-                        if field == "video_asset_path" and row["file_bytes"] and path.stat().st_size != row["file_bytes"]:
-                            raise StateError(f"Archive video size does not match the published record for {youtube_id!r}.")
-                        value = path.relative_to(root).as_posix()
-                    if field == "video_asset_path":
-                        video = value
-                    else:
-                        thumb = value
-                if (video, thumb) != (row["video_asset_path"], row["thumbnail_asset_path"]):
-                    cur.execute(
-                        "UPDATE videos SET video_asset_path = %s, thumbnail_asset_path = %s WHERE video_id = %s",
-                        (video, thumb, row["video_id"]),
-                    )
-                    changed += 1
-    finally:
-        conn.close()
-    return {"status": "ok", "action": "relocate_artifacts", "records_checked": len(manifest), "records_changed": changed}
 
 
 def cmd_repair(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:

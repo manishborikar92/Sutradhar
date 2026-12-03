@@ -194,7 +194,7 @@ def _make_sample_v2_plan_and_audio(
         target_duration_sec=50,
         tts_voice="uuyFQegRan8rpIQCGu9K",
         bgm_track="dramatic_mythology.mp3",
-        bespoke_asset_path="assets/props/trishul.svg",
+        topic_key="kailash-relativity",
         youtube_title="Why Time Slows Near Kailash | Sanatan Science",
         youtube_description="Explore Vedic relativity between Kailash and Brahmaloka. #SanatanScience #Shorts",
         youtube_tags=["sanatan", "kailash", "brahmaloka"],

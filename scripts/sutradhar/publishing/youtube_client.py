@@ -17,7 +17,6 @@ from sutradhar.config import BuildPaths, display_relpath, load_config, prepare_b
 from sutradhar.db import (
     ADVISORY_NAMESPACE,
     PUBLISH_LOCK,
-    _load_audio_ledger_ids,
     checkpoint_uploaded_video,
     check_database_integrity,
     connect_db,
@@ -163,13 +162,6 @@ def _extract_quality_metrics(
         "duration_sec": mp4_gate.get("duration_sec") or render_report.get("duration_sec") or plan_data.get("target_duration_sec"),
         "kinocut_score": kc.get("dark_score") if kc.get("dark_score") is not None else render_report.get("kinocut_dark_score"),
         "static_fraction": kc.get("static_fraction"),
-        "thumbnail_asset_path": display_relpath(thumbnail_path, root) if thumbnail_path.is_file() else None,
-        "video_asset_path": display_relpath(final_video_path, root) if final_video_path.is_file() else None,
-        "visual_direction_version": (
-            plan_data.get("visual_direction_version")
-            or render_report.get("runtime_version")
-            or "freeform_v3"
-        ),
     }
 
 
@@ -325,7 +317,6 @@ def _publish_episode(
     should_commit_db = dsn is not None
     if resume_upload and (is_offline_dry_run or not should_commit_db):
         raise PublishPipelineError("Resuming an upload requires live credentials and the production database.")
-    audio_ledger_ids = _load_audio_ledger_ids(build_paths.audio_manifest)
 
     title = metadata["title"]
     description = metadata["description"]
@@ -415,7 +406,7 @@ def _publish_episode(
                     crop_path=crop_path if crop_path.is_file() else None,
                 )
 
-            # Step 1: Resolve/insert local playlist row & guard bespoke_asset_path before consuming quota
+            # Step 1: Resolve/insert local playlist row & guard topic_key before consuming quota
             default_pl_privacy = "private" if (upload_mode == "private_review" and not allow_pub) else "public"
             playlist_title = ep_model.playlist.title or "Sutradhar Shorts"
             playlist_desc = ep_model.playlist.description or f"Self-contained Hindi Shorts exploring {playlist_title}."
@@ -427,15 +418,16 @@ def _publish_episode(
                 try:
                     with write_transaction(conn) as cur:
                         existing = cur.execute(
-                            "SELECT * FROM videos WHERE bespoke_asset_path = %s AND status NOT IN ('FAILED', 'SUPERSEDED')",
-                            (ep_model.bespoke_asset_path,),
+                            "SELECT * FROM videos WHERE topic_key = %s AND status NOT IN ('FAILED', 'SUPERSEDED')",
+                            (ep_model.topic_key,),
                         ).fetchone()
                         if resume_upload:
                             if existing is None or existing["status"] != "UPLOADED" or not existing["youtube_video_id"]:
                                 raise PublishPipelineError("No upload checkpoint matches the current episode.")
-                            checkpoint_plan = EpisodePlanV2.model_validate_json(existing["script_json"], context={"config": cfg})
-                            if checkpoint_plan != ep_model or (
-                                existing["file_bytes"] != quality_metrics["file_bytes"]
+                            if (
+                                existing["youtube_title"] != ep_model.youtube_title
+                                or existing["topic_key"] != ep_model.topic_key
+                                or existing["file_bytes"] != quality_metrics["file_bytes"]
                             ):
                                 raise PublishPipelineError("The reviewed episode does not match the upload checkpoint.")
                             history = cur.execute(
@@ -443,15 +435,16 @@ def _publish_episode(
                                 (existing["video_id"],),
                             ).fetchone()
                             pending = json.loads(history["details_json"] or "{}") if history else {}
-                            if pending:
-                                if pending["artifact_sha256"] != quality_metrics["artifact_sha256"]:
-                                    raise PublishPipelineError("The artifact hashes differ from the checkpoint.")
-                                upload_mode = pending["upload_mode"]
-                                if upload_mode in ("public", "scheduled") and not allow_pub:
-                                    raise PublishPipelineError("The checkpoint requires public or scheduled publishing permission.")
-                                cfg = {**cfg, "publishing": {**pub_cfg, "upload_mode": upload_mode}}
-                                target_privacy = "public" if upload_mode == "public" else "private"
-                                target_publish_status = "PRIVATE_REVIEW" if upload_mode == "private_review" else "PUBLISHED"
+                            if not pending or "artifact_sha256" not in pending:
+                                raise PublishPipelineError("The upload checkpoint is missing artifact SHA-256 verification data.")
+                            if pending["artifact_sha256"] != quality_metrics["artifact_sha256"]:
+                                raise PublishPipelineError("The artifact hashes differ from the checkpoint.")
+                            upload_mode = pending["upload_mode"]
+                            if upload_mode in ("public", "scheduled") and not allow_pub:
+                                raise PublishPipelineError("The checkpoint requires public or scheduled publishing permission.")
+                            cfg = {**cfg, "publishing": {**pub_cfg, "upload_mode": upload_mode}}
+                            target_privacy = "public" if upload_mode == "public" else "private"
+                            target_publish_status = "PRIVATE_REVIEW" if upload_mode == "private_review" else "PUBLISHED"
                             scheduled_publish_at = existing["scheduled_publish_at"]
                             if bool(scheduled_publish_at) != (upload_mode == "scheduled"):
                                 raise PublishPipelineError("The configured upload mode differs from the checkpoint schedule.")
@@ -463,7 +456,7 @@ def _publish_episode(
                             if existing is not None:
                                 detail = " Use --resume-upload for a reviewed pending upload." if existing["status"] == "UPLOADED" else ""
                                 raise PublishPipelineError(
-                                    f"bespoke_asset_path '{ep_model.bespoke_asset_path}' was already used by video_id={existing['video_id']}.{detail}"
+                                    f"topic_key '{ep_model.topic_key}' was already used by video_id={existing['video_id']}.{detail}"
                                 )
                             pl_row = resolve_or_insert_local_playlist(
                                 cur,
@@ -531,7 +524,6 @@ def _publish_episode(
                     local_playlist_id=local_playlist_id,
                     scheduled_publish_at=scheduled_publish_at,
                     quality_metrics=quality_metrics,
-                    audio_ledger_ids=audio_ledger_ids,
                 )
 
             checkpoint_payload = PublishResult.model_validate(
@@ -554,8 +546,6 @@ def _publish_episode(
                     raise PublishPipelineError("Invalid YouTube video ID for a local release archive.")
                 release_dir = root / "archives" / "releases" / uploaded_video_id
                 archive_release(snapshot, release_dir, quality_metrics["artifact_sha256"])
-                quality_metrics["video_asset_path"] = (release_dir / "final_short.mp4").relative_to(root).as_posix()
-                quality_metrics["thumbnail_asset_path"] = (release_dir / "thumbnail.jpg").relative_to(root).as_posix()
 
             # Step 3: Unconditionally resolve/create YouTube playlist & attach video
             auto_create = bool(playlists_cfg.get("auto_create", True))
@@ -744,7 +734,6 @@ def _publish_episode(
             verification_audit=verification_audit,
             quality_metrics=quality_metrics,
             local_playlist_id=local_playlist_id,
-            audio_ledger_ids=audio_ledger_ids,
         )
         verification_audit["db_sync"] = db_sync_result
 
@@ -996,14 +985,10 @@ def update_thumbnail_only(
                         cover_path.parent.mkdir(parents=True, exist_ok=True)
                         if not cover_path.is_file():
                             shutil.copy2(resolved_thumb, cover_path)
-                        cur.execute(
-                            "UPDATE videos SET thumbnail_asset_path = %s WHERE video_id = %s",
-                            (cover_path.relative_to(root).as_posix(), vid_row["video_id"]),
-                        )
                     cur.execute(
                         """
                         INSERT INTO publishing_history (
-                            video_id, action, youtube_video_id, playlist_id, status, notes,
+                            video_id, action, youtube_video_id, youtube_playlist_id, status, notes,
                             cdn_thumbnail_url, cdn_mae, cdn_dhash_distance, details_json
                         ) VALUES (%s, 'THUMBNAIL_UPDATED', %s, %s, 'PUBLISHED', %s, %s, %s, %s, %s)
                         """,
@@ -1113,7 +1098,7 @@ def verify_live_channel_state(
             }
         )
 
-    # 2. Verify Published Videos + CDN sardefault.jpg parity (enforced for all non-v1_legacy_svg videos)
+    # 2. Verify Published Videos + CDN sardefault.jpg parity (enforced for all non-exempt videos)
     video_ids = [v["youtube_video_id"] for v in video_rows]
     live_videos: dict[str, dict[str, Any]] = {}
     for start in range(0, len(video_ids), 50):
@@ -1130,13 +1115,25 @@ def verify_live_channel_state(
             if item.get("id"):
                 live_videos[item["id"]] = item
 
+    def _resolve_archive_thumbnail(youtube_video_id: str) -> Optional[Path]:
+        if not YOUTUBE_ID_RE.fullmatch(youtube_video_id):
+            return None
+        release_dir = root / "archives" / "releases" / youtube_video_id
+        covers_dir = release_dir / "covers"
+        if covers_dir.is_dir():
+            covers = [p for p in covers_dir.iterdir() if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg")]
+            if covers:
+                return max(covers, key=lambda p: p.stat().st_mtime)
+        thumb = release_dir / "thumbnail.jpg"
+        return thumb if thumb.is_file() else None
+
     playlists_by_id = {p["playlist_id"]: p for p in playlist_rows}
     video_results: list[dict[str, Any]] = []
 
     for vrow in video_rows:
         vid = vrow["youtube_video_id"]
         db_vid_id = int(vrow["video_id"])
-        vis_ver = vrow.get("visual_direction_version") or "v2_storycraft"
+        exempt_legacy = bool(vrow.get("cdn_thumbnail_exempt"))
         vid_failures: list[str] = []
         v_item = live_videos.get(vid)
 
@@ -1158,7 +1155,7 @@ def verify_live_channel_state(
                     f"Video {db_vid_id} ({vid}) processingStatus={pd.get('processingStatus')!r} != 'succeeded'"
                 )
 
-            if vis_ver != "v1_legacy_svg":
+            if not exempt_legacy:
                 live_title = sn.get("title") or ""
                 live_desc = sn.get("description") or ""
                 live_tags = sn.get("tags") or []
@@ -1174,11 +1171,11 @@ def verify_live_channel_state(
                 if not pl_id or vid not in playlist_video_cache.get(pl_id, set()):
                     vid_failures.append(f"Video {db_vid_id} ({vid}) missing from playlist '{pl_id}'.")
 
-            local_thumb = (root / vrow["thumbnail_asset_path"]).resolve() if vrow.get("thumbnail_asset_path") else None
+            local_thumb = _resolve_archive_thumbnail(vid)
             thumb_audit = verify_live_sardefault_parity(
                 v_item,
-                local_thumb if (local_thumb is not None and local_thumb.is_file()) else None,
-                visual_direction_version=vis_ver,
+                local_thumb,
+                exempt_legacy_baseline=exempt_legacy,
                 is_short=True,
                 fetch_url_fn=fetch_url_fn,
             )
@@ -1191,7 +1188,7 @@ def verify_live_channel_state(
                 "video_id": db_vid_id,
                 "playlist_id": vrow["playlist_id"],
                 "youtube_video_id": vid,
-                "visual_direction_version": vis_ver,
+                "cdn_thumbnail_exempt": exempt_legacy,
                 "history_rows": history_counts.get(db_vid_id, 0),
                 "thumbnail_cdn": thumb_audit,
                 "passed": len(vid_failures) == 0,

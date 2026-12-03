@@ -122,7 +122,7 @@ def run_preview_pipeline(root: Path) -> dict[str, Any]:
         "status": "ok",
         "action": "preview_frames",
         "stage": "pre_render_preview",
-        "runtime_version": plan_data.get("visual_direction_version") or "freeform_v3",
+        "runtime_version": "freeform_v3",
         "scene_count": comp.scene_count,
         "duration_sec": comp.duration_sec,
         "qa_grid_jpg": display_relpath(qa_grid_jpg, root),

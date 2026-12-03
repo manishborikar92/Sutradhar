@@ -255,7 +255,7 @@ class TestRenderPipelineCore(unittest.TestCase):
             playlist={"create_new": False, "playlist_id": 1, "title": "Shiva Legends"},
             tts_voice="uuyFQegRan8rpIQCGu9K",
             bgm_track="dramatic_mythology.mp3",
-            bespoke_asset_path="assets/props/trishul.svg",
+            topic_key="neelakantha-trishul",
             youtube_title="Why Shiva Is Called Neelakantha #Shorts",
             youtube_description="Authentic Shiva Purana story. #Shorts",
             youtube_tags=[f"tag{i}" for i in range(10)],

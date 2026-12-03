@@ -118,7 +118,7 @@ def _sample_audio_script_plan() -> dict:
         },
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "cosmic_mystery.mp3",
-        "bespoke_asset_path": "assets/props/surya_siddhanta_kalpa_wheel.svg",
+        "topic_key": "surya-siddhanta-kalpa-wheel",
         "youtube_title": "How Ancient India Measured 4.32 Billion Years #Shorts",
         "youtube_description": "Pure English description explaining the Surya Siddhanta Kalpa cycle. #Shorts",
         "youtube_tags": ["Shorts", "Sutradhar", "VedicCosmos", "SuryaSiddhanta"],
@@ -147,7 +147,7 @@ class TestPhase4And5ChoreographyAndQA(unittest.TestCase):
         stage1 = AudioScriptPlan.model_validate(raw, context={"config": self.cfg})
         self.assertEqual(len(stage1.scenes), 5)
         ep = EpisodePlan.model_validate(raw, context={"config": self.cfg})
-        self.assertEqual(ep.visual_direction_version, "freeform_v3")
+        self.assertEqual(ep.topic_key, "surya-siddhanta-kalpa-wheel")
 
         # Retired v1 ScenePlan fields are strictly forbidden
         bad_v1 = _sample_audio_script_plan()

@@ -62,7 +62,7 @@ def _make_v2_plan(
         "playlist": playlist_obj,
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "cosmic_mystery.mp3",
-        "bespoke_asset_path": "canvas_prop:brahmaloka_time_chakra",
+        "topic_key": "brahmaloka-time-chakra",
         "youtube_title": "What Lies Beyond The Event Horizon? #Shorts",
         "youtube_description": "Explore Vedic cosmic time cycles and modern gravitational relativity.",
         "youtube_tags": [

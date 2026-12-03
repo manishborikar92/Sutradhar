@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive specification-compliance test suite for scripts/db_manager.py (Schema v5)."""
+"""Comprehensive specification-compliance test suite for scripts/db_manager.py (Schema v6)."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def load_db_manager_module() -> Any:
     return mod
 
 
-def make_valid_scenes(bespoke_stem: str, count: int = 7) -> list[dict[str, Any]]:
+def make_valid_scenes(topic_key: str, count: int = 7) -> list[dict[str, Any]]:
     scenes: list[dict[str, Any]] = []
     for idx in range(1, count + 1):
         if idx == 1:
@@ -87,7 +87,7 @@ def make_valid_video_plan(
     playlist_title: str = "Secrets of the Event Horizon",
     playlist_description: str | None = None,
     bgm_track: str = "cosmic_mystery.mp3",
-    bespoke_stem: str = "s1_ep1_diagram",
+    topic_key: str = "s1-ep1-diagram",
     title: str = "Time Stops at the Event Horizon #Shorts",
 ) -> dict[str, Any]:
     playlist_obj: dict[str, Any] = {
@@ -106,16 +106,16 @@ def make_valid_video_plan(
         "playlist": playlist_obj,
         "tts_voice": "Viraj",
         "bgm_track": bgm_track,
-        "bespoke_asset_path": f"canvas_prop:{bespoke_stem}",
+        "topic_key": topic_key,
         "youtube_title": title,
         "youtube_description": "Self-contained story exploring cosmic time dilation. #Space #Shorts",
         "summary": "Explores extreme gravitational time dilation near an event horizon.",
-        "scenes": make_valid_scenes(bespoke_stem),
+        "scenes": make_valid_scenes(topic_key),
     }
 
 
 @pytest.mark.usefixtures("postgres_state")
-class TestDbManagerComplianceV5(unittest.TestCase):
+class TestDbManagerComplianceV6(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -188,16 +188,15 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             self.assertEqual(res.stdout.strip(), "")
             self.assertIn("--init", res.stderr)
 
-        # --init succeeds with Schema v5 JSON on stdout and empty stderr
+        # --init succeeds with Schema v6 JSON on stdout and empty stderr
         res = self.run_cli("--init")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertEqual(res.stderr.strip(), "")
         init_out = json.loads(res.stdout)
         self.assertEqual(init_out["status"], "ok")
-        self.assertEqual(init_out["schema_version"], 5)
+        self.assertEqual(init_out["schema_version"], 6)
         self.assertCountEqual(init_out["tables"], [
-            "playlists", "videos", "publishing_history", "audio_ledger",
-            "youtube_observed_state", "youtube_sync_history", "budget", "attempts",
+            "playlists", "videos", "publishing_history",
         ])
 
         # Missing new_playlist.json when --create-playlist invoked without args
@@ -342,7 +341,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.update_config(
             lambda c: c["publishing"].update({"upload_mode": "scheduled", "allow_public_or_scheduled": True})
         )
-        ep2 = make_valid_video_plan(bespoke_stem="s1_ep2_diagram")
+        ep2 = make_valid_video_plan(topic_key="s1-ep2-diagram")
         self.write_build_json("episode_plan.json", ep2)
         self.write_build_json(
             "publish/publish_result.json",
@@ -359,23 +358,11 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertEqual(json.loads(res.stdout)["video_status"], "PUBLISHED")
 
-    # 6. UPLOADED checkpoint, idempotent --record-published & audio_ledger.video_id linkage
-    def test_06_uploaded_checkpoint_idempotent_recovery_and_ledger_linkage(self) -> None:
+    # 6. UPLOADED checkpoint and idempotent --record-published
+    def test_06_uploaded_checkpoint_and_idempotent_recovery(self) -> None:
         self.init_and_create_default_playlist()
         mod = load_db_manager_module()
         cfg = mod.load_config(self.root)
-
-        # Seed audio_ledger rows with video_id=NULL and write audio_manifest.json audio_ledger_ids
-        conn = mod.connect_db(mod.database_url(self.root))
-        try:
-            with mod.write_transaction(conn) as cur:
-                cur.execute(
-                    "INSERT INTO audio_ledger (video_id, scene_index, sha256_key, billed_chars, cache_hit) VALUES (NULL, 1, 'k1', 120, 0), (NULL, 2, 'k2', 110, 0)"
-                )
-            ledger_ids = [r["ledger_id"] for r in conn.execute("SELECT ledger_id FROM audio_ledger ORDER BY ledger_id").fetchall()]
-        finally:
-            conn.close()
-        self.write_build_json("audio/audio_manifest.json", {"audio_ledger_ids": ledger_ids})
 
         ep_dict = make_valid_video_plan()
         ep_model = mod.EpisodePlan.model_validate(ep_dict, context={"config": cfg})
@@ -389,7 +376,6 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             local_playlist_id=1,
         )
         self.assertEqual(chk["video_status"], "UPLOADED")
-        self.assertEqual(chk["audio_ledger_linked"], 2)
 
         # Simulate an upload checkpoint with an earlier prompt count.
         conn = mod.connect_db(mod.database_url(self.root))
@@ -430,9 +416,6 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             # History has VIDEO_UPLOADED + single PUBLISHED (not duplicated on second call)
             acts = [r["action"] for r in conn.execute("SELECT action FROM publishing_history ORDER BY history_id").fetchall()]
             self.assertEqual(acts, ["VIDEO_UPLOADED", "PUBLISHED"])
-            # All audio_ledger rows linked to video_id=1
-            linked_vids = [r["video_id"] for r in conn.execute("SELECT video_id FROM audio_ledger ORDER BY ledger_id").fetchall()]
-            self.assertEqual(linked_vids, [1, 1])
         finally:
             conn.close()
 
@@ -462,7 +445,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         assert_ep_rejected(lambda e: e["scenes"][0].__setitem__("primary_character", "bad_rig.svg"), "lowercase slug")
         assert_ep_rejected(lambda e: e.__setitem__("youtube_title", "A" * 101), "100")
         assert_ep_rejected(lambda e: e.__setitem__("youtube_title", "Black <Hole> Mystery #Shorts"), "'<' or '>'")
-        assert_ep_rejected(lambda e: e.__setitem__("bespoke_asset_path", "environment:s1_ep1_diagram"), "canonical ID")
+        assert_ep_rejected(lambda e: e.__setitem__("topic_key", "assets/props/bad.svg"), "lowercase kebab-case slug")
         assert_ep_rejected(lambda e: e.__setitem__("bgm_cues", [{"track": "cosmic_mystery.mp3", "start_sec": float(i)} for i in range(4)]), "exceeds maximum of 3 acts")
 
         # Naive ISO-8601 timestamp rejected
@@ -476,11 +459,11 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(res.returncode, 1)
         self.assertIn("explicit timezone", res.stderr)
 
-    # 8. Transaction rollback on playlist mismatch & bespoke asset protection
-    def test_08_transaction_rollback_and_bespoke_asset_protection(self) -> None:
+    # 8. Transaction rollback on playlist mismatch & topic_key uniqueness protection
+    def test_08_transaction_rollback_and_topic_key_protection(self) -> None:
         self.init_and_create_default_playlist()
 
-        ep1 = make_valid_video_plan(bespoke_stem="s1_ep1_diagram")
+        ep1 = make_valid_video_plan(topic_key="s1-ep1-diagram")
         self.write_build_json("episode_plan.json", ep1)
         self.write_build_json(
             "publish/publish_result.json",
@@ -489,7 +472,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(self.run_cli("--record-published").returncode, 0)
 
         # Playlist mismatch on second video targeting playlist_id=1 must fail and leave 1 video
-        ep2 = make_valid_video_plan(bespoke_stem="s1_ep2_diagram")
+        ep2 = make_valid_video_plan(topic_key="s1-ep2-diagram")
         self.write_build_json("episode_plan.json", ep2)
         self.write_build_json(
             "publish/publish_result.json",
@@ -499,8 +482,8 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(res.returncode, 1)
         self.assertIn("Playlist mismatch", res.stderr)
 
-        # Reusing Part 1's bespoke_asset_path on a different youtube_video_id must be rejected
-        ep_dup = make_valid_video_plan(bespoke_stem="s1_ep1_diagram")
+        # Reusing Part 1's topic_key on a different youtube_video_id must be rejected
+        ep_dup = make_valid_video_plan(topic_key="s1-ep1-diagram")
         self.write_build_json("episode_plan.json", ep_dup)
         self.write_build_json(
             "publish/publish_result.json",
@@ -522,9 +505,8 @@ class TestDbManagerComplianceV5(unittest.TestCase):
                 conn.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, youtube_title, summary, bespoke_asset_path,
-                        bgm_track, script_json, youtube_video_id, status
-                    ) VALUES (999, 'T', 'S', 'canvas_prop:x', 'heroic_history.mp3', '{}', 'v999', 'PUBLISHED')
+                        playlist_id, topic_key, youtube_title, summary, youtube_video_id, status
+                    ) VALUES (999, 'x-topic', 'T', 'S', 'v999', 'PUBLISHED')
                     """
                 )
 
@@ -541,13 +523,22 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             conn.execute(
                 """
                 INSERT INTO videos (
-                    playlist_id, youtube_title, summary, bespoke_asset_path,
-                    bgm_track, script_json, youtube_video_id, status
-                ) VALUES (1, 'T1', 'S1', 'canvas_prop:a', 'cosmic_mystery.mp3', '{}', 'v1', 'PUBLISHED')
+                    playlist_id, topic_key, youtube_title, summary, youtube_video_id, status
+                ) VALUES (1, 'a-topic', 'T1', 'S1', 'v1', 'PUBLISHED')
                 """
             )
             with self.assertRaises(psycopg.IntegrityError):
                 conn.execute("DELETE FROM playlists WHERE playlist_id = 1")
+
+            # Partial unique index prevents duplicate active topic_key at SQL level
+            with self.assertRaises(psycopg.IntegrityError):
+                conn.execute(
+                    """
+                    INSERT INTO videos (
+                        playlist_id, topic_key, youtube_title, summary, youtube_video_id, status
+                    ) VALUES (1, 'a-topic', 'T2', 'S2', 'v2', 'PUBLISHED')
+                    """
+                )
         finally:
             conn.close()
 
@@ -561,7 +552,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             playlist_title="Cosmic Legends",
             playlist_description="Self-contained Hindi Shorts exploring cosmic legends and astronomy.",
             bgm_track="cosmic_mystery.mp3",
-            bespoke_stem="v1_diagram",
+            topic_key="v1-diagram",
             title="Video One #Shorts",
         )
         self.write_build_json("episode_plan.json", v1)
@@ -579,7 +570,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             playlist_id=1,
             playlist_title="Cosmic Legends",
             bgm_track="cosmic_mystery.mp3",
-            bespoke_stem="v2_diagram",
+            topic_key="v2-diagram",
             title="Video Two #Shorts",
         )
         self.write_build_json("episode_plan.json", v2)
@@ -595,15 +586,16 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertLessEqual(len(ctx_res.stdout.encode("utf-8")), 10240)
         ctx = json.loads(ctx_res.stdout)
 
-        self.assertEqual(ctx["schema_version"], 5)
+        self.assertEqual(ctx["schema_version"], 6)
         self.assertNotIn("last_completed_pillar", ctx)
         self.assertNotIn("next_pillar", ctx)
         self.assertNotIn("pillars", ctx)
+        self.assertNotIn("previous_bespoke_assets", ctx)
         self.assertEqual(len(ctx["playlists"]), 1)
         self.assertEqual(ctx["playlists"][0]["video_count"], 2)
         self.assertEqual(len(ctx["covered_topics"]), 2)
         self.assertEqual(ctx["covered_topics"][0]["youtube_title"], "Video Two #Shorts")
-        self.assertEqual(ctx["previous_bespoke_assets"], ["canvas_prop:v1_diagram", "canvas_prop:v2_diagram"])
+        self.assertEqual(ctx["covered_topics"][0]["topic_key"], "v2-diagram")
         self.assertIn("props", ctx["available_rigs"])
         self.assertIn("bgm_tracks", ctx["available_rigs"])
         self.assertIn("sfx", ctx["available_rigs"])
@@ -617,7 +609,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         plan = make_valid_video_plan(
             create_new=True,
             playlist_title="Mythic Chronicles",
-            bespoke_stem="story_arc_diag",
+            topic_key="story-arc-diag",
         )
         plan["scenes"] = make_valid_scenes("story_arc_diag", count=8)
         plan["story_arc"] = {
@@ -683,6 +675,126 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(r_ctx.returncode, 0, r_ctx.stderr)
         ctx = json.loads(r_ctx.stdout)
         self.assertEqual(len(ctx["available_rigs"]["props"]), 13)
+
+    # 13. Live Schema v5 -> v6 idempotent upgrade migration test
+    def test_13_migrates_legacy_v5_schema_to_v6_idempotently(self) -> None:
+        mod = load_db_manager_module()
+        conn = mod.connect_db(mod.database_url(self.root))
+        try:
+            with mod.write_transaction(conn) as cur:
+                cur.execute(
+                    """
+                    CREATE TABLE playlists (
+                        playlist_id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        youtube_playlist_id TEXT UNIQUE,
+                        privacy_status TEXT NOT NULL DEFAULT 'public',
+                        status TEXT NOT NULL DEFAULT 'ACTIVE',
+                        created_at TEXT,
+                        updated_at TEXT
+                    );
+                    CREATE TABLE videos (
+                        video_id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                        playlist_id BIGINT NOT NULL REFERENCES playlists(playlist_id),
+                        youtube_title TEXT NOT NULL,
+                        summary TEXT NOT NULL,
+                        bespoke_asset_path TEXT NOT NULL,
+                        legacy_asset_path TEXT,
+                        tts_voice TEXT NOT NULL DEFAULT 'uuyFQegRan8rpIQCGu9K',
+                        bgm_track TEXT NOT NULL,
+                        script_json TEXT NOT NULL,
+                        research_sources_json TEXT,
+                        youtube_video_id TEXT UNIQUE,
+                        video_url TEXT,
+                        scheduled_publish_at TEXT,
+                        published_at TEXT,
+                        duration_sec DOUBLE PRECISION,
+                        audio_language TEXT NOT NULL DEFAULT 'hi',
+                        metadata_language TEXT NOT NULL DEFAULT 'en',
+                        thumbnail_asset_path TEXT,
+                        video_asset_path TEXT,
+                        file_bytes BIGINT,
+                        kinocut_score DOUBLE PRECISION,
+                        static_fraction DOUBLE PRECISION,
+                        tts_billed_chars BIGINT,
+                        visual_direction_version TEXT DEFAULT 'v2_storycraft',
+                        status TEXT NOT NULL,
+                        created_at TEXT,
+                        updated_at TEXT
+                    );
+                    CREATE TABLE publishing_history (
+                        history_id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                        video_id BIGINT NOT NULL REFERENCES videos(video_id),
+                        action TEXT NOT NULL,
+                        youtube_video_id TEXT NOT NULL,
+                        previous_video_id TEXT,
+                        playlist_id TEXT,
+                        status TEXT NOT NULL,
+                        notes TEXT,
+                        cdn_thumbnail_url TEXT,
+                        cdn_mae DOUBLE PRECISION,
+                        cdn_dhash_distance BIGINT,
+                        checks_json TEXT,
+                        details_json TEXT,
+                        created_at TEXT
+                    );
+                    CREATE TABLE audio_ledger (ledger_id BIGINT PRIMARY KEY);
+                    CREATE TABLE youtube_observed_state (channel_id TEXT PRIMARY KEY);
+                    CREATE TABLE youtube_sync_history (scan_id TEXT PRIMARY KEY);
+                    CREATE TABLE budget (production_id TEXT PRIMARY KEY);
+                    CREATE TABLE attempts (attempt_id BIGINT PRIMARY KEY);
+                    INSERT INTO playlists (title, description, youtube_playlist_id)
+                    VALUES ('Ancient Myths', 'Self-contained English description.', 'PL_OLD_1');
+                    INSERT INTO videos (
+                        playlist_id, youtube_title, summary, bespoke_asset_path,
+                        legacy_asset_path, bgm_track, script_json, youtube_video_id,
+                        thumbnail_asset_path, video_asset_path, visual_direction_version, status
+                    ) VALUES
+                        (1, 'Legacy Ep1', 'Summary 1', 'canvas_prop:shani_drishti_mandala',
+                         'assets/svg/shani.svg', 'heroic_history.mp3', '{}', 'yt_ep1',
+                         NULL, NULL, 'v1_legacy_svg', 'PUBLISHED'),
+                        (1, 'Modern Ep3', 'Summary 3', 'external:barbarik-khatu-shyam',
+                         NULL, 'cosmic_mystery.mp3', '{}', 'yt_ep3',
+                         'archives/releases/yt_ep3/thumbnail.jpg', 'archives/releases/yt_ep3/final_short.mp4',
+                         'v2_storycraft', 'PUBLISHED');
+                    INSERT INTO publishing_history (video_id, action, youtube_video_id, playlist_id, status, checks_json)
+                    VALUES (1, 'PUBLISHED', 'yt_ep1', 'PL_OLD_1', 'PUBLISHED', '{"migrated": true}');
+                    """
+                )
+        finally:
+            conn.close()
+
+        # Running --init migrates v5 -> v6 and drops obsolete tables/columns
+        init_res = self.run_cli("--init")
+        self.assertEqual(init_res.returncode, 0, init_res.stderr)
+        init_payload = json.loads(init_res.stdout)
+        self.assertTrue(init_payload["migrated_from_v5"])
+        self.assertEqual(init_payload["schema_version"], 6)
+
+        conn = mod.connect_db(mod.database_url(self.root))
+        try:
+            tables = {
+                r["tablename"] for r in conn.execute(
+                    "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = current_schema()"
+                ).fetchall()
+            }
+            self.assertEqual(tables, {"playlists", "videos", "publishing_history"})
+            v1 = conn.execute("SELECT topic_key, cdn_thumbnail_exempt FROM videos WHERE youtube_video_id = 'yt_ep1'").fetchone()
+            v3 = conn.execute("SELECT topic_key, cdn_thumbnail_exempt FROM videos WHERE youtube_video_id = 'yt_ep3'").fetchone()
+            self.assertEqual(v1["topic_key"], "shani-drishti-mandala")
+            self.assertTrue(v1["cdn_thumbnail_exempt"])
+            self.assertEqual(v3["topic_key"], "barbarik-khatu-shyam")
+            self.assertFalse(v3["cdn_thumbnail_exempt"])
+            hist = conn.execute("SELECT youtube_playlist_id, details_json FROM publishing_history WHERE video_id = 1").fetchone()
+            self.assertEqual(hist["youtube_playlist_id"], "PL_OLD_1")
+            self.assertEqual(json.loads(hist["details_json"])["migrated"], True)
+        finally:
+            conn.close()
+
+        # Re-running --init is completely idempotent
+        init_again = json.loads(self.run_cli("--init").stdout)
+        self.assertFalse(init_again["migrated_from_v5"])
 
 
 if __name__ == "__main__":

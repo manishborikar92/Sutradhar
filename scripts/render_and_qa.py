@@ -135,7 +135,7 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
     report = {
         "status": "ok",
         "action": "render_and_qa",
-        "runtime_version": plan_data.get("visual_direction_version") or "freeform_v3",
+        "runtime_version": "freeform_v3",
         "final_short": display_relpath(final_short, root),
         "final_qa_grid_jpg": display_relpath(final_qa_grid, root),
         "final_qa_grid_safezones_jpg": display_relpath(final_qa_grid_safezones, root),

@@ -114,7 +114,7 @@ class TestAudioPacingSpeedInjection(unittest.TestCase):
             "youtube_title": "Audio Speed Test",
             "youtube_description": "Test description",
             "summary": "Speed injection test",
-            "bespoke_asset_path": "canvas_prop:ravana",
+            "topic_key": "ravana-speed-test",
             "tts_voice": "uuyFQegRan8rpIQCGu9K",
             "bgm_track": "dramatic_mythology.mp3",
             "narrative_structure": "five_phase_compact_arc",

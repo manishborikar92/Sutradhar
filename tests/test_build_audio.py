@@ -163,7 +163,7 @@ def make_episode_plan(
         },
         "tts_voice": voice,
         "bgm_track": "dramatic_mythology.mp3",
-        "bespoke_asset_path": "canvas_prop:kailash_axis_diagram",
+        "topic_key": "kailash-axis-diagram",
         "youtube_title": "The Hidden Geometry of Kailash (Part 1/3) #Shorts",
         "youtube_description": "Part 1 of 3 on Sutradhar. #History #Shorts",
         "summary": "Explores mythic and astronomical accounts surrounding Mount Kailash.",
@@ -366,7 +366,7 @@ class TestBuildAudio(unittest.TestCase):
     # 11. Extended Duration & Playlist/Audio Ledger Manifest Verification
     @pytest.mark.usefixtures("postgres_state")
     def test_11_standalone_and_extended_duration_manifest(self) -> None:
-        """Verify audio build handles non-colliding new playlist, extended duration (140s), and audio_ledger_ids."""
+        """Verify audio build handles non-colliding new playlist and extended duration (140s)."""
         # 1. Initialize DB and create a separate ACTIVE playlist in db
         cfg = self.mod.load_config(self.root)
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod_for_audio")
@@ -405,14 +405,14 @@ class TestBuildAudio(unittest.TestCase):
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=14.0),
             whisper_factory=lambda c: FakeWhisper(),
-            ledger_dsn=db_mod.database_url(self.root),
+            dsn=db_mod.database_url(self.root),
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(res["scene_count"], 10)
         self.assertGreaterEqual(res["total_duration_sec"], 120.0)
         self.assertLessEqual(res["total_duration_sec"], 180.0)
 
-        # 4. Parse audio_manifest.json to verify Schema v5 fields & ledger IDs
+        # 4. Parse audio_manifest.json to verify fields
         manifest_path = self.root / "build/audio/audio_manifest.json"
         self.assertTrue(manifest_path.is_file())
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -421,7 +421,6 @@ class TestBuildAudio(unittest.TestCase):
         self.assertEqual(manifest["narrative_structure"], "eight_phase_complete_arc")
         self.assertIsNotNone(manifest["story_arc"])
         self.assertEqual(len(manifest["scenes"]), 10)
-        self.assertEqual(len(manifest["audio_ledger_ids"]), 10)
 
     @pytest.mark.usefixtures("postgres_state")
     def test_12_dynamic_pacing_and_pause_calculation(self) -> None:
@@ -551,7 +550,7 @@ class TestBuildAudio(unittest.TestCase):
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=14.5),
             whisper_factory=lambda c: FakeWhisper(),
-            ledger_dsn=db_mod.database_url(self.root),
+            dsn=db_mod.database_url(self.root),
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(res["scene_count"], 8)
@@ -564,7 +563,6 @@ class TestBuildAudio(unittest.TestCase):
         self.assertEqual(manifest["playlist"]["title"], "Echoes of Kailash")
         self.assertEqual(manifest["narrative_structure"], "eight_phase_complete_arc")
         self.assertEqual(len(manifest["scenes"]), 8)
-        self.assertEqual(len(manifest["audio_ledger_ids"]), 8)
         self.assertAlmostEqual(manifest["scenes"][5]["applied_pause_sec"], 0.40, places=2)
 
     # 14. Native 44.1 kHz scene and master audio validation

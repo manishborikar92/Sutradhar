@@ -619,7 +619,7 @@ def compose_storyboard(
     ]
 
     episode_runtime = {
-        "visual_direction_version": plan.visual_direction_version,
+        "visual_direction_version": "freeform_v3",
         "duration_sec": round(total_duration, 4),
         "enable_contextual_pills": False,
         "scenes": runtime_scenes,
@@ -650,7 +650,7 @@ def compose_storyboard(
 
     compiled_meta = {
         "schema_version": "3.0.0",
-        "runtime_version": plan.visual_direction_version,
+        "runtime_version": "freeform_v3",
         "episode_title": plan.youtube_title,
         "playlist_id": plan.playlist.playlist_id,
         "duration_sec": round(total_duration, 4),

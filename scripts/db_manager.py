@@ -44,7 +44,6 @@ from sutradhar.db import (  # noqa: E402
     cmd_create_playlist,
     cmd_init,
     cmd_record_published,
-    cmd_relocate_artifacts,
     cmd_repair,
     connect_db,
     database_url,
@@ -54,8 +53,6 @@ from sutradhar.db import (  # noqa: E402
     resolve_or_insert_local_playlist,
 )
 from sutradhar.models import (  # noqa: E402
-    BESPOKE_ASSET_DIRS,
-    CANONICAL_ASSET_PREFIXES,
     NARRATIVE_TEMPLATES,
     AudioScriptPlan,
     BgmCue,
@@ -72,9 +69,9 @@ from sutradhar.models import (  # noqa: E402
     ThumbnailSpec,
     WordCueRef,
     _validate_audio_filename,
-    _validate_bespoke_asset_path,
     _validate_configured_bgm,
     _validate_rig_slug,
+    _validate_topic_key,
     _validate_tts_voice,
     count_billed_chars,
     devanagari_token_ratio,
@@ -88,15 +85,14 @@ from sutradhar.models import (  # noqa: E402
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="db_manager.py",
-        description="Sutradhar PostgreSQL playlist & video state manager (Schema v5).",
+        description="Sutradhar PostgreSQL playlist & video state manager (Schema v6).",
     )
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--init", action="store_true", help="Initialize the configured PostgreSQL database")
-    group.add_argument("--context", action="store_true", help="Print compact Schema v5 playlists, topics & rig context JSON")
+    group.add_argument("--init", action="store_true", help="Initialize or migrate the configured PostgreSQL database to Schema v6")
+    group.add_argument("--context", action="store_true", help="Print compact Schema v6 playlists, topics & rig context JSON")
     group.add_argument("--create-playlist", action="store_true", help="Optional: insert ACTIVE playlist from --title/--description or build/new_playlist.json")
     group.add_argument("--record-published", action="store_true", help="Idempotently record video from build/episode_plan.json & build/publish/publish_result.json")
     group.add_argument("--repair", action="store_true", help="Repair episode metadata and verify state references")
-    group.add_argument("--relocate-artifacts", type=Path, metavar="JSON", help="Apply verified archive paths to published videos")
 
     parser.add_argument("--title", default=None, help="Pure-English playlist title (with --create-playlist)")
     parser.add_argument("--description", default=None, help="Pure-English playlist description (with --create-playlist)")
@@ -127,8 +123,6 @@ def main(argv: Optional[list[str]] = None) -> int:
             )
         elif args.record_published:
             result = cmd_record_published(root, cfg)
-        elif args.relocate_artifacts is not None:
-            result = cmd_relocate_artifacts(root, cfg, args.relocate_artifacts)
         elif args.repair:
             result = cmd_repair(root, cfg)
         else:
@@ -148,8 +142,6 @@ def main(argv: Optional[list[str]] = None) -> int:
 
 
 __all__ = [
-    "BESPOKE_ASSET_DIRS",
-    "CANONICAL_ASSET_PREFIXES",
     "NARRATIVE_TEMPLATES",
     "SCHEMA_SQL",
     "SCHEMA_VERSION",
@@ -171,9 +163,9 @@ __all__ = [
     "WordCueRef",
     "ValidationError",
     "_validate_audio_filename",
-    "_validate_bespoke_asset_path",
     "_validate_configured_bgm",
     "_validate_rig_slug",
+    "_validate_topic_key",
     "_validate_tts_voice",
     "build_parser",
     "BuildPaths",

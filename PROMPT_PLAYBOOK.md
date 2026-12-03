@@ -24,7 +24,7 @@ Validate any locked `Topic`, `Script`, or `Playlist` per `AGENTS.md §1.1`, star
 ## Topic Ideation & Pitch Prompt (Pre-Production Shortlist Only)
 
 ```
-"Follow `AGENTS.md` (`§1.4` Stage 1 and `§2`) to inspect context, playlist fit, and semantic/narrative duplicates, then pitch 3–5 verified Hindi Short ideas with primary source citations, natural estimated durations, `bespoke_asset_path` candidates, and your recommended pick with justification as selectable options. Stop after topic selection—do not proceed to Stage 2, synthesize audio, or consume ElevenLabs credits until I instruct you to move forward."
+"Follow `AGENTS.md` (`§1.4` Stage 1 and `§2`) to inspect context, playlist fit, and semantic/narrative duplicates, then pitch 3–5 verified Hindi Short ideas with primary source citations, natural estimated durations, `topic_key` candidates, and your recommended pick with justification as selectable options. Stop after topic selection—do not proceed to Stage 2, synthesize audio, or consume ElevenLabs credits until I instruct you to move forward."
 ```
 
 ## Daily Production & YouTube Publish Prompt (Public / Scheduled / Private Review)

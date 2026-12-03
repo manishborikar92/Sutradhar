@@ -65,7 +65,7 @@ Sutradhar uses **ElevenLabs v4 (`eleven_v4`)** with **Viraj** (`uuyFQegRan8rpIQC
 
 > [!NOTE]
 > **Scene-Level Audio Caching:**  
-> Scene-level SHA-256 source MP3 caching in `build/cache/audio/` + PostgreSQL `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene. `audio_ledger` rows are linked to `videos.video_id` automatically on publish via `audio_ledger_ids` in `build/audio/audio_manifest.json`.
+> Scene-level SHA-256 source MP3 caching in `build/cache/audio/` and `build/audio/audio_manifest.json` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene offline without requiring database writes.
 
 ### 2.2 Google Cloud & YouTube Data API v3 OAuth Setup
 1. Open [Google Cloud Console](https://console.cloud.google.com/), create a project, and enable **YouTube Data API v3**.
@@ -103,7 +103,7 @@ flowchart LR
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 ```
-- Returns compact Schema `v5` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics`, `previous_bespoke_assets`, and categorized `available_rigs` (`props` `.svg`/`.js`, `bgm_tracks`, categorized `sfx`).
+- Returns compact Schema `v6` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics` (with `topic_key`, titles, summaries), and categorized `available_rigs` (`props` `.svg`/`.js`, `bgm_tracks`, categorized `sfx`).
 - Choose an existing `playlist_id` (`create_new: false`) or specify a pure-English new playlist (`create_new: true`, `title`, `description`) inside `episode_plan.json["playlist"]`.
 
 ### Step 2: Synthesize Hindi Audio & Build Captions
@@ -111,7 +111,7 @@ flowchart LR
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
 - Validates `EpisodePlan` + `PlaylistSelection` against the configured production state (failing early on normalized duplicate playlist titles or missing/inactive `playlist_id`), enforces `>= 70%` Devanagari ratio.
-- Sends each authored `narration_text` directly to ElevenLabs and caches the resulting scene audio. Word alignment and captions use a copy with bracketed directions removed. The build records `audio_ledger`, resamples to `16 kHz` PCM for local Whisper and RMS speech-burst snapping, and writes word timings, caption cues, and the exact submitted prompts to `build/audio/audio_manifest.json`.
+- Sends each authored `narration_text` directly to ElevenLabs and caches the resulting scene audio. Word alignment and captions use a copy with bracketed directions removed. The build resamples to `16 kHz` PCM for local Whisper and RMS speech-burst snapping, and writes word timings, caption cues, and the exact submitted prompts to `build/audio/audio_manifest.json`.
 - To revise visuals for an existing episode, start from its saved plan and audio manifest. For newly authorized synthesis of an archived plan with a separate `vocal_tag`, put any desired direction in `narration_text` and remove the archived field. Cache reuse requires the same prompt text, voice, model, and settings.
 
 ### Step 3: Preview Composition & Safe Zones
@@ -137,7 +137,7 @@ flowchart LR
 - **Step 1 — Validate & Resolve Local Playlist:** Requires a passing `build/output/qa_report.json` with matching SHA-256 fingerprints for the plan, MP4, and cover. Validates `EpisodePlanV2`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in PostgreSQL `playlists`.
 - **Step 2 — Upload & Immediate Checkpoint:** Uploads `build/output/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`) and immediately checkpoints `videos.status = 'UPLOADED'` + `youtube_video_id` + `VIDEO_UPLOADED` history + `build/publish/publish_result.json`.
 - **Step 3 — Playlist Create/Adopt & Attach:** Calls `resolve_or_create_playlist` (normalized collision check + Studio adoption) and ensures the Short belongs to that playlist.
-- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/output/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish/publish_result.json` & `build/publish/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in PostgreSQL.
+- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/output/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish/publish_result.json` & `build/publish/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history`** in PostgreSQL.
 
 #### Additional `publish_youtube.py` & `db_manager.py` Maintenance Commands
 ```powershell
@@ -170,8 +170,8 @@ flowchart LR
 .\.venv\Scripts\python.exe scripts/elevenlabs_engine.py --check-subscription
 ```
 
-### 4.2 Database Health & Schema v5
-Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, `publishing_history`, `audio_ledger`). The schema also preserves stored reconciliation and synthesis budget records. Use pg_dump to back up the project database to archives/database. To repair episode metadata and check state references, run the following command.
+### 4.2 Database Health & Schema v6
+Schema v6 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, `publishing_history`) and stores domain/publishing state without filesystem paths or runtime asset details. To repair episode metadata and check state references, run:
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --repair
 ```
@@ -179,9 +179,9 @@ Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, 
 ### 4.3 Local Archives
 
 - `build/` contains the active episode and reusable caches. Keep `build/cache/audio/` because it contains paid narration. Older exact-prompt cache entries can still be read by their original keys.
-- `archives/releases/<YouTube video ID>/` stores the reviewed video, cover, plan, and available production evidence. The publisher writes stable archive paths to PostgreSQL. Verified cover replacements are stored alongside the reviewed original.
+- `archives/releases/<YouTube video ID>/` stores the reviewed video, cover, plan, and available production evidence on the filesystem. Verified cover replacements are stored under `covers/` alongside the reviewed original and resolved automatically by convention during `--verify-only`.
 - `archives/review/` contains retained review cuts and experiments. The cleanup inventory in `archives/inventory.json` maps historical paths to verified copies. Before replaying an older package, check the audio paths in its manifest and point them to the archived narration in an isolated build.
-- `archives/database/` contains recovery snapshots. To repair verified historical release pointers, use `scripts/db_manager.py --relocate-artifacts <manifest.json>`. The manifest is keyed by YouTube video ID and supplies matching `previous` and `paths` objects. Use a null destination only for an artifact known to be unavailable.
+- `archives/database/` contains recovery snapshots.
 
 ### 4.4 Automated Verification Suites
 

@@ -85,8 +85,6 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
     playlists_cfg = cfg["playlists"]
     if not isinstance(playlists_cfg.get("auto_create"), bool):
         raise StateError("config.yaml playlists.auto_create must be a boolean.")
-    if not isinstance(playlists_cfg.get("require_bespoke_asset_per_video"), bool):
-        raise StateError("config.yaml playlists.require_bespoke_asset_per_video must be a boolean.")
     history_window = playlists_cfg.get("history_window")
     if not isinstance(history_window, int) or isinstance(history_window, bool) or history_window < 1:
         raise StateError("config.yaml playlists.history_window must be a positive integer.")

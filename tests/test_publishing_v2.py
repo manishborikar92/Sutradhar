@@ -77,7 +77,7 @@ def _make_v2_episode_plan(*, create_new: bool = False, playlist_id: int | None =
         ),
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "heroic_history.mp3",
-        "bespoke_asset_path": "assets/props/palm_leaf_manuscript.svg",
+        "topic_key": "palm-leaf-manuscript",
         "youtube_title": "How Ancient Indian Astronomers Mapped the Sky #Shorts",
         "youtube_description": (
             "Discover how ancient Indian observatories and astronomical manuals computed cosmic cycles "
@@ -168,16 +168,16 @@ class TestPhase5Publishing(unittest.TestCase):
         with self.assertRaises(ThumbnailValidationError):
             validate_2x3_crop_bounds(thumb_path, crop_path=wrong_crop)
 
-        # v1_legacy_svg historical baselines are exempt from sardefault.jpg enforcement
+        # Exempt historical baselines skip sardefault.jpg enforcement
         ep2_item = {"id": "hcKmhzjQkz4", "snippet": {"thumbnails": {}}, "contentDetails": {"hasCustomThumbnail": False}}
-        res_ep2 = verify_live_sardefault_parity(ep2_item, thumb_path, visual_direction_version="v1_legacy_svg")
+        res_ep2 = verify_live_sardefault_parity(ep2_item, thumb_path, exempt_legacy_baseline=True)
         self.assertFalse(res_ep2["enforced"])
         self.assertTrue(res_ep2["legacy_baseline"])
         self.assertTrue(res_ep2["passed"])
 
-        # v2_storycraft requires live 1080x1920 sardefault.jpg matching MAE <= 12 & dhash <= 16
+        # Standard Shorts require live 1080x1920 sardefault.jpg matching MAE <= 12 & dhash <= 16
         ep3_missing = {"id": "ep3_vid", "snippet": {"thumbnails": {"maxres": {"url": "https://x/m.jpg"}}}, "contentDetails": {"hasCustomThumbnail": True}}
-        res_missing = verify_live_sardefault_parity(ep3_missing, thumb_path, visual_direction_version="v2_storycraft")
+        res_missing = verify_live_sardefault_parity(ep3_missing, thumb_path, exempt_legacy_baseline=False)
         self.assertTrue(res_missing["enforced"])
         self.assertFalse(res_missing["passed"])
 
@@ -189,7 +189,7 @@ class TestPhase5Publishing(unittest.TestCase):
         res_ok = verify_live_sardefault_parity(
             ep3_ok,
             thumb_path,
-            visual_direction_version="v2_storycraft",
+            exempt_legacy_baseline=False,
             fetch_url_fn=lambda _u: (200, hero_bytes),
         )
         self.assertTrue(res_ok["passed"])
@@ -200,7 +200,7 @@ class TestPhase5Publishing(unittest.TestCase):
         res_bad = verify_live_sardefault_parity(
             ep3_ok,
             thumb_path,
-            visual_direction_version="v2_storycraft",
+            exempt_legacy_baseline=False,
             fetch_url_fn=lambda _u: (200, alt_bytes),
         )
         self.assertFalse(res_bad["passed"])
@@ -282,24 +282,12 @@ class TestPhase5Publishing(unittest.TestCase):
                         "Self-contained Hindi Shorts exploring overlooked turning points in ancient Indian history.",
                     ),
                 )
-                cur.execute(
-                    """
-                    INSERT INTO audio_ledger (
-                        video_id, scene_index, sha256_key, billed_chars, model_id, voice_id, cache_hit
-                    ) VALUES (NULL, 1, 'hash_seed_1', 88, 'eleven_v4', 'uuyFQegRan8rpIQCGu9K', 0)
-                    RETURNING ledger_id
-                    """
-                )
-                self._seeded_ledger_id = int(cur.fetchone()["ledger_id"])
         finally:
             conn.close()
 
         audio_dir = self.build_dir / "audio"
         audio_dir.mkdir(parents=True, exist_ok=True)
-        (audio_dir / "audio_manifest.json").write_text(
-            json.dumps({"audio_ledger_ids": [self._seeded_ledger_id]}, indent=2),
-            encoding="utf-8",
-        )
+        (audio_dir / "audio_manifest.json").write_text("{}", encoding="utf-8")
 
         ep_plan = plan or _make_v2_episode_plan()
         (self.build_dir / "episode_plan.json").write_text(json.dumps(ep_plan, ensure_ascii=False), encoding="utf-8")
@@ -325,7 +313,7 @@ class TestPhase5Publishing(unittest.TestCase):
         return ep_plan, hero_bytes
 
     @pytest.mark.usefixtures("postgres_state")
-    def test_03_atomic_publish_commits_videos_playlists_and_audio_ledger(self) -> None:
+    def test_03_atomic_publish_commits_videos_and_playlists(self) -> None:
         ep_plan, hero_bytes = self._seed_v2_build_and_db()
         desc_expected = publish_youtube.format_description_with_citations(
             ep_plan["youtube_description"], ep_plan["story_research"]
@@ -412,16 +400,13 @@ class TestPhase5Publishing(unittest.TestCase):
 
             hist_row = conn.execute("SELECT * FROM publishing_history WHERE youtube_video_id = 'vid_p5_ok' AND action = 'PUBLISHED'").fetchone()
             self.assertIsNotNone(hist_row)
-            self.assertEqual(hist_row["playlist_id"], "PL_P5_NEW")
+            self.assertEqual(hist_row["youtube_playlist_id"], "PL_P5_NEW")
             self.assertEqual(hist_row["cdn_thumbnail_url"], "https://i.ytimg.com/vi/vid_p5_ok/sardefault.jpg")
             self.assertLessEqual(float(hist_row["cdn_mae"]), 12.0)
 
             pl_row = conn.execute("SELECT youtube_playlist_id, privacy_status FROM playlists WHERE playlist_id = 1").fetchone()
             self.assertEqual(pl_row["youtube_playlist_id"], "PL_P5_NEW")
             self.assertEqual(pl_row["privacy_status"], "public")
-
-            ledger_row = conn.execute("SELECT video_id FROM audio_ledger WHERE ledger_id = %s", (self._seeded_ledger_id,)).fetchone()
-            self.assertEqual(ledger_row["video_id"], vid_row["video_id"])
         finally:
             conn.close()
 
@@ -495,6 +480,22 @@ class TestPhase5Publishing(unittest.TestCase):
         finally:
             conn.close()
 
+        # Tampering with episode_plan.json before --resume-upload must fail via artifact_sha256 parity
+        orig_plan_text = (self.build_dir / "episode_plan.json").read_text(encoding="utf-8")
+        tampered_plan = json.loads(orig_plan_text)
+        tampered_plan["summary"] = "Tampered summary after upload checkpoint."
+        (self.build_dir / "episode_plan.json").write_text(json.dumps(tampered_plan, ensure_ascii=False), encoding="utf-8")
+        (self.output_dir / "qa_report.json").write_text(
+            json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}), encoding="utf-8"
+        )
+        res_tamper = publish_episode(self.tmp_dir, youtube_client=mock_yt, resume_upload=True)
+        self.assertEqual(res_tamper["upload_status"], "FAILED")
+        self.assertIn("artifact hashes differ", res_tamper["error_message"])
+        (self.build_dir / "episode_plan.json").write_text(orig_plan_text, encoding="utf-8")
+        (self.output_dir / "qa_report.json").write_text(
+            json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}), encoding="utf-8"
+        )
+
         mock_yt.playlistItems().list().execute.return_value = {
             "items": [{"snippet": {"resourceId": {"videoId": "vid_cdn_fail"}}}]
         }
@@ -512,17 +513,15 @@ class TestPhase5Publishing(unittest.TestCase):
         try:
             row = conn.execute("SELECT * FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()
             self.assertEqual(row["status"], "PUBLISHED")
-            self.assertEqual(row["thumbnail_asset_path"], "archives/releases/vid_cdn_fail/thumbnail.jpg")
-            self.assertEqual((self.tmp_dir / row["thumbnail_asset_path"]).read_bytes(), hero)
-            self.assertEqual(conn.execute(
-                "SELECT video_id FROM audio_ledger WHERE ledger_id = %s", (self._seeded_ledger_id,)
-            ).fetchone()["video_id"], row["video_id"])
+            archived_thumb = self.tmp_dir / "archives" / "releases" / "vid_cdn_fail" / "thumbnail.jpg"
+            self.assertTrue(archived_thumb.is_file())
+            self.assertEqual(archived_thumb.read_bytes(), hero)
         finally:
             conn.close()
 
         # 3. Playlist assignment failure must fail closed while keeping UPLOADED checkpoint
         plan_pl_fail = json.loads((self.build_dir / "episode_plan.json").read_text(encoding="utf-8"))
-        plan_pl_fail["bespoke_asset_path"] = "canvas_prop:vedic_astrolabe_ring"
+        plan_pl_fail["topic_key"] = "vedic-astrolabe-ring"
         (self.build_dir / "episode_plan.json").write_text(json.dumps(plan_pl_fail, ensure_ascii=False), encoding="utf-8")
         report_path.write_text(
             json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}), encoding="utf-8"
@@ -557,17 +556,15 @@ class TestPhase5Publishing(unittest.TestCase):
                 cur.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, tts_voice, bgm_track,
-                        youtube_title, summary, bespoke_asset_path, script_json, youtube_video_id,
-                        thumbnail_asset_path, visual_direction_version, status
-                    ) VALUES (1, 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', %s, %s, 'assets/props/palm_leaf_manuscript.svg', '{}', 'ep3_live_id', 'build/output/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
+                        playlist_id, topic_key, youtube_title, summary, youtube_video_id, status
+                    ) VALUES (1, 'palm-leaf-manuscript', %s, %s, 'ep3_live_id', 'PUBLISHED')
                     RETURNING video_id
                     """,
                     (ep_plan["youtube_title"], ep_plan["summary"]),
                 )
                 vid_id = int(cur.fetchone()["video_id"])
                 cur.execute(
-                    "INSERT INTO publishing_history (video_id, action, youtube_video_id, playlist_id, status) VALUES (%s, 'PUBLISHED', 'ep3_live_id', 'PL_EXIST_1', 'PUBLISHED')",
+                    "INSERT INTO publishing_history (video_id, action, youtube_video_id, youtube_playlist_id, status) VALUES (%s, 'PUBLISHED', 'ep3_live_id', 'PL_EXIST_1', 'PUBLISHED')",
                     (vid_id,),
                 )
         finally:
@@ -745,7 +742,7 @@ class TestPhase5Publishing(unittest.TestCase):
         # db_manager --context aligns cleanly with config.yaml language & budget locks
         db_manager.cmd_init(self.tmp_dir, self.cfg)
         ctx = db_manager.cmd_context(self.tmp_dir, self.cfg)
-        self.assertEqual(ctx["schema_version"], 5)
+        self.assertEqual(ctx["schema_version"], 6)
         self.assertLessEqual(len(json.dumps(ctx, separators=(",", ":"), ensure_ascii=False).encode("utf-8")), 10240)
         self.assertEqual(ctx["language_policy"]["audio_language"], "hi")
         self.assertEqual(ctx["language_policy"]["metadata_language"], "en")

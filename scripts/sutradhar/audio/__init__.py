@@ -37,7 +37,6 @@ from sutradhar.audio.elevenlabs_tts import (
     compute_scene_sha256,
     decode_audio_bytes,
     mask_api_key,
-    record_audio_ledger,
     strip_audio_tags,
     validate_pre_tts_budget,
 )
@@ -153,7 +152,6 @@ __all__ = [
     "parse_bgm_schedule",
     "probe_audio_stream",
     "probe_duration_sec",
-    "record_audio_ledger",
     "require_executable",
     "resample_to_16k_mono",
     "resolve_bgm_path",

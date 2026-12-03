@@ -40,8 +40,6 @@ from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
     ElevenLabsEngine,
     FakeElevenLabs,
     TTSBudgetError,
-    compute_scene_sha256,
-    record_audio_ledger,
     strip_audio_tags,
     validate_pre_tts_budget,
 )
@@ -186,13 +184,11 @@ def build_episode_audio(
     tts_factory: Optional[Callable[..., Any]] = None,
     whisper_factory: Optional[Callable[[dict[str, Any]], Any]] = None,
     strict_budget: Optional[bool] = None,
-    ledger_dsn: Optional[str] = None,
-    video_id: Optional[int] = None,
+    dsn: Optional[str] = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
     """Execute pre-TTS budget validation, speech synthesis, word alignment, and mastering."""
     require_executable("ffprobe")
-    resolved_video_id = video_id
 
     cfg = load_config(root)
     build_paths = resolve_build_paths(root, cfg)
@@ -200,10 +196,10 @@ def build_episode_audio(
 
     ep_path = build_paths.plan_json
     raw_ep = load_json_file(ep_path, "episode_plan.json")
-    dsn = ledger_dsn or database_url(root, required=False)
+    resolved_dsn = dsn or database_url(root, required=False)
     context = {"config": cfg}
-    if dsn:
-        context["existing_playlists"] = read_playlists(dsn)
+    if resolved_dsn:
+        context["existing_playlists"] = read_playlists(resolved_dsn)
     try:
         ep_plan = AudioScriptPlan.model_validate(raw_ep, context=context)
     except ValidationError as exc:
@@ -305,7 +301,6 @@ def build_episode_audio(
 
     concat_chunks: list[np.ndarray] = []
     manifest_scenes: list[dict[str, Any]] = []
-    audio_ledger_ids: list[int] = []
     cursor_sec = 0.0
 
     for item in prepared:
@@ -318,7 +313,6 @@ def build_episode_audio(
         is_climax = item["is_climax"]
         is_dialogue = item["is_dialogue"]
 
-        was_cached = bool(item["is_cached"])
         try:
             if hasattr(tts_engine, "synthesize_scene"):
                 samples, sr = tts_engine.synthesize_scene(synth_text, voice_settings=scene_vs)
@@ -332,21 +326,6 @@ def build_episode_audio(
             raise AudioBuildError(
                 f"Speech synthesis failed on scene {scene.scene_index}: {exc}"
             ) from exc
-
-        if ledger_dsn is not None:
-            vid = getattr(tts_engine, "voice_id", DEFAULT_VOICE_ID)
-            mid = getattr(tts_engine, "model_id", "eleven_v4")
-            ledger_id = record_audio_ledger(
-                ledger_dsn,
-                scene_index=scene.scene_index,
-                sha256_key=compute_scene_sha256(synth_text, vid, mid, scene_vs),
-                billed_chars=len(synth_text),
-                model_id=mid,
-                voice_id=vid,
-                cache_hit=was_cached,
-                video_id=resolved_video_id,
-            )
-            audio_ledger_ids.append(ledger_id)
 
         sr = int(sr)
         if expected_sr != sr:
@@ -480,8 +459,7 @@ def build_episode_audio(
         "tts_engine": cfg["tts"]["engine"],
         "tts_voice": ep_plan.tts_voice,
         "bgm_track": ep_plan.bgm_track,
-        "bespoke_asset_path": ep_plan.bespoke_asset_path,
-        "audio_ledger_ids": audio_ledger_ids,
+        "topic_key": ep_plan.topic_key,
         "whisper_model_preferred": whisper_model_preferred,
         "whisper_model_loaded": whisper_model_loaded,
         "video": {
@@ -522,7 +500,6 @@ def build_episode_audio(
         "trailing_silence_rms_dbfs": trailing_rms,
         "narration_full_wav": _posix_rel(full_wav, root),
         "audio_manifest": _posix_rel(audio_manifest_path, root),
-        "audio_ledger_ids": audio_ledger_ids,
         "avg_alignment_match_ratio": round(
             sum(s["alignment_match_ratio"] for s in manifest_scenes) / len(manifest_scenes), 4
         ),
@@ -539,7 +516,7 @@ def main() -> int:
         return 1
     try:
         root = get_project_root()
-        result = build_episode_audio(root, ledger_dsn=database_url(root))
+        result = build_episode_audio(root)
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     except KeyboardInterrupt:

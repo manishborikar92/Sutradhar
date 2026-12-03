@@ -8,7 +8,6 @@ channel:
   category_id: '27'
 playlists:
   auto_create: true
-  require_bespoke_asset_per_video: true
   history_window: 40
 episode_pacing:
   hard_duration_min_sec: 15

@@ -68,7 +68,6 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
             self.cfg.get("playlists"),
             {
                 "auto_create": True,
-                "require_bespoke_asset_per_video": True,
                 "history_window": 40,
             },
         )

@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 import sys
 from datetime import datetime
-from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import (
@@ -25,16 +24,13 @@ from sutradhar.config import get_language_policy
 # ---------------------------------------------------------------------------
 
 RIG_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+TOPIC_KEY_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SNAKE_CASE_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 AUDIO_FILENAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.(mp3|wav|ogg|flac)$")
 YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,128}$")
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 EPISODE_BADGE_RE = re.compile(r"\bep(?:isode)?[\s.\-:#]*\d+\b", re.IGNORECASE)
 AUDIO_MANIFEST_VERSION = "5.1"
-
-BESPOKE_ASSET_DIRS = ("assets/props",)
-CANONICAL_ASSET_PREFIXES = ("canvas_prop:", "prop:", "episode_svg:", "episode_canvas:")
-BESPOKE_PROP_SUFFIXES = (".svg", ".js")
 
 ENGLISH_CLIFFHANGER_TRIGGERS = (
     "to be continued",
@@ -191,39 +187,15 @@ def _validate_rig_slug(value: str, field_name: str) -> str:
     return cleaned
 
 
-def _validate_bespoke_asset_path(value: str) -> str:
-    cleaned = value.strip().replace("\\", "/")
-    while cleaned.startswith("./"):
-        cleaned = cleaned[2:]
-
-    for prefix in CANONICAL_ASSET_PREFIXES:
-        if cleaned.startswith(prefix):
-            slug = cleaned[len(prefix) :]
-            if not RIG_SLUG_RE.match(slug):
-                raise ValueError(
-                    f"bespoke asset slug '{slug}' in '{cleaned}' must be lowercase alphanumeric/underscore/hyphen"
-                )
-            return cleaned
-
-    posix = PurePosixPath(cleaned)
-    if ".." in posix.parts or posix.is_absolute():
-        raise ValueError(f"bespoke asset path '{value}' must be a relative path without '..'")
-
-    parent_dir = posix.parent.as_posix()
-    if parent_dir not in BESPOKE_ASSET_DIRS:
+def _validate_topic_key(value: str) -> str:
+    cleaned = value.strip().lower()
+    if len(cleaned) < 3 or len(cleaned) > 120:
+        raise ValueError("topic_key must be between 3 and 120 characters")
+    if not TOPIC_KEY_RE.match(cleaned):
         raise ValueError(
-            f"bespoke asset path '{cleaned}' must be a canonical ID ({CANONICAL_ASSET_PREFIXES}) "
-            f"or sit inside one of {BESPOKE_ASSET_DIRS} (got '{parent_dir}')"
+            f"topic_key '{value}' must be a lowercase kebab-case slug (e.g. 'surya-siddhanta-kalpa-wheel')"
         )
-    if posix.suffix.lower() not in BESPOKE_PROP_SUFFIXES:
-        raise ValueError(
-            f"bespoke asset path '{cleaned}' must end with one of {BESPOKE_PROP_SUFFIXES}"
-        )
-    if not RIG_SLUG_RE.match(posix.stem):
-        raise ValueError(
-            f"bespoke asset filename stem '{posix.stem}' must be lowercase alphanumeric/underscore/hyphen"
-        )
-    return posix.as_posix()
+    return cleaned
 
 
 # ---------------------------------------------------------------------------
@@ -608,8 +580,7 @@ class AudioScriptPlan(BaseModel):
     bgm_track: str = Field(..., min_length=5, max_length=120)
     bgm_cues: list[BgmCue] = Field(default_factory=list)
     sfx_events: list[SfxEvent] = Field(default_factory=list)
-    bespoke_asset_path: str = Field(..., min_length=6, max_length=255)
-    visual_direction_version: str = Field(default="freeform_v3", min_length=2, max_length=40)
+    topic_key: str = Field(..., min_length=3, max_length=120)
     youtube_title: str = Field(..., min_length=5, max_length=100)
     youtube_description: str = Field(..., min_length=10, max_length=5000)
     youtube_tags: Optional[list[str]] = None
@@ -654,10 +625,10 @@ class AudioScriptPlan(BaseModel):
         cfg = (info.context or {}).get("config")
         return _validate_configured_bgm(v, cfg)
 
-    @field_validator("bespoke_asset_path")
+    @field_validator("topic_key")
     @classmethod
-    def check_bespoke_asset_path(cls, v: str) -> str:
-        return _validate_bespoke_asset_path(v)
+    def check_topic_key(cls, v: str) -> str:
+        return _validate_topic_key(v)
 
     @field_validator("youtube_title")
     @classmethod

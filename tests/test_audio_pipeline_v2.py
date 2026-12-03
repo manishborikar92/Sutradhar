@@ -39,7 +39,6 @@ from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
     TTSBudgetError,
     compute_cache_key,
     compute_scene_sha256,
-    record_audio_ledger,
     strip_audio_tags,
     validate_pre_tts_budget,
 )
@@ -117,7 +116,7 @@ def _make_hindi_plan(scene_texts: list[str]) -> dict[str, Any]:
         },
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
-        "bespoke_asset_path": "canvas_prop:samudra_manthan_halahala",
+        "topic_key": "samudra-manthan-halahala",
         "youtube_title": "Why Shiva Held Cosmic Poison #Shorts",
         "youtube_description": "Pure English description for Samudra Manthan episode. #Shorts",
         "summary": "Standalone English summary without cliffhangers.",
@@ -209,37 +208,21 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                 self.assertEqual(sc["billed_chars"], len(prompt))
 
     @pytest.mark.usefixtures("postgres_state")
-    def test_03_temp_db_audio_ledger_and_cache_hit_accounting(self) -> None:
+    def test_03_temp_db_context_and_sha256_cache_key(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             shutil.copy2(REPO_ROOT / "config.yaml", root / "config.yaml")
             (root / "assets").mkdir()
             cmd_init(root, self.cfg)
-            dsn = database_url(root)
 
             k1 = compute_scene_sha256("[slowly] दृश्य एक", "uuyFQegRan8rpIQCGu9K", "eleven_v4", {"speed": 0.9})
             k2 = compute_scene_sha256("[calm] दृश्य दो", "uuyFQegRan8rpIQCGu9K", "eleven_v4", {"speed": 0.9})
             self.assertEqual(len(k1), 64)
-
-            record_audio_ledger(dsn, scene_index=1, sha256_key=k1, billed_chars=120, cache_hit=False)
-            record_audio_ledger(dsn, scene_index=2, sha256_key=k2, billed_chars=110, cache_hit=False)
-            # Re-run / single-scene revision: scene 1 hits cache (0 credits spent), scene 2 regenerated
-            record_audio_ledger(dsn, scene_index=1, sha256_key=k1, billed_chars=120, cache_hit=True)
-            record_audio_ledger(dsn, scene_index=2, sha256_key=k2 + "_rev", billed_chars=105, cache_hit=False)
-
-            conn = connect_db(dsn)
-            try:
-                row = conn.execute(
-                    "SELECT COALESCE(SUM(CASE WHEN cache_hit = 0 THEN billed_chars ELSE 0 END), 0) AS spent, "
-                    "COALESCE(SUM(CASE WHEN cache_hit = 1 THEN 1 ELSE 0 END), 0) AS hits FROM audio_ledger"
-                ).fetchone()
-            finally:
-                conn.close()
-            self.assertEqual(row["spent"], 335)  # 120 + 110 + 105 (cache_hit=True excluded!)
-            self.assertEqual(row["hits"], 1)
+            self.assertNotEqual(k1, k2)
 
             ctx = cmd_context(root, self.cfg)
             self.assertNotIn("monthly_tts_budget", ctx)
+            self.assertNotIn("previous_bespoke_assets", ctx)
 
     def test_04_em_dash_tokenization_dynamic_keywords_and_non_overlap(self) -> None:
         self.assertEqual(extract_subtokens("बची—कैलाश"), ["बची", "कैलाश"])
@@ -605,7 +588,7 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             self.assertIn("Devanagari", str(ctx.exception))
             self.assertEqual(mock_session.request.call_count, 0)
 
-        # 2. Exact prompt cache hits report the authored prompt and its length, AND main() records temp audio_ledger
+        # 2. Exact prompt cache hits report the authored prompt and its length without making API calls
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             shutil.copy2(REPO_ROOT / "config.yaml", root / "config.yaml")
@@ -665,18 +648,11 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             self.assertEqual(mock_session.request.call_count, 0)
 
             man = json.loads((root / "build" / "audio" / "audio_manifest.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(man["audio_ledger_ids"]), 5)
+            self.assertEqual(man["topic_key"], "samudra-manthan-halahala")
             for sc, exp_txt in zip(man["scenes"], lines):
                 self.assertEqual(sc["tts_text_applied"], exp_txt)
                 self.assertEqual(sc["billed_chars"], len(exp_txt))
                 self.assertNotIn("[pause]", sc["narration_text"])
-
-            conn = connect_db(database_url(root))
-            rows = conn.execute("SELECT scene_index, billed_chars, cache_hit FROM audio_ledger ORDER BY scene_index").fetchall()
-            conn.close()
-            self.assertEqual(len(rows), 5)
-            self.assertTrue(all(r["cache_hit"] == 1 for r in rows))
-            self.assertEqual([r["billed_chars"] for r in rows], [len(t) for t in lines])
 
     def test_10_phase1_sfx_cue_non_drop_bgm_act_cap_tail_fade_and_provenance(self) -> None:
         """Verify Phase 1 mixer fixes (sfx_cue non-drop, <=3 BGM acts, outro fade) & zero-speech BGM."""
