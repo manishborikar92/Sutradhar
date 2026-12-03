@@ -681,7 +681,7 @@ class TestPhase5Publishing(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_06_documentation_manifests_and_context_consistency(self) -> None:
-        instructions = (REPO_ROOT / "docs" / "AGENTS.md").read_text(encoding="utf-8")
+        instructions = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         setup_ops = (REPO_ROOT / "docs" / "SETUP_AND_OPERATIONS.md").read_text(encoding="utf-8")
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         pkg = json.loads((REPO_ROOT / "package.json").read_text(encoding="utf-8"))

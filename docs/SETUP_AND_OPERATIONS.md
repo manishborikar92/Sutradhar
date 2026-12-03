@@ -1,7 +1,7 @@
 # Sutradhar — Setup, Configuration & Operations Guide
 
 > **Authoritative Operations Manual:** Complete guide to installing dependencies, configuring ElevenLabs & YouTube OAuth credentials, running the **5-command daily CLI pipeline**, and verifying system health.  
-> **Source-of-Truth Companions:** AI-agent production rules live in [AGENTS.md](./AGENTS.md); user prompt templates live in [PROMPT_PLAYBOOK.md](../PROMPT_PLAYBOOK.md); system internals live in [ARCHITECTURE.md](./ARCHITECTURE.md); asset creation lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md).
+> **Source-of-Truth Companions:** AI-agent production rules live in [AGENTS.md](../AGENTS.md); user prompt templates live in [PROMPT_PLAYBOOK.md](../PROMPT_PLAYBOOK.md); system internals live in [ARCHITECTURE.md](./ARCHITECTURE.md); asset creation lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md).
 
 ---
 

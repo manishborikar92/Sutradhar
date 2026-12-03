@@ -1,7 +1,7 @@
 # Sutradhar — System Architecture & Maintainer Reference
 
 > **Scope:** Developer, maintainer, and historical engineering reference for the **Sutradhar** autonomous YouTube Shorts production system (*Sutradhar Kinetic Storycraft v2*).  
-> **Source-of-Truth Companions:** AI-agent production rules live in [AGENTS.md](./AGENTS.md); creating new rigs, environments, props, or BGM/SFX lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md); operator setup and CLI recovery live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).
+> **Source-of-Truth Companions:** AI-agent production rules live in [AGENTS.md](../AGENTS.md); creating new rigs, environments, props, or BGM/SFX lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md); operator setup and CLI recovery live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).
 
 ---
 

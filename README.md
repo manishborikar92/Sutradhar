@@ -71,9 +71,11 @@ Sutradhar/
 │   ├── generate_bgm_library.py      # Deterministic pure-instrumental BGM stem generator
 │   ├── thumbnail_utils.py           # Re-export facade for sutradhar.publishing.thumbnail_verifier
 │   └── audition_voices.py           # Standalone voice audition utility (build/auditions/)
-├── docs/                            # AGENTS.md, ASSET_AUTHORING.md, SETUP_AND_OPERATIONS.md, ARCHITECTURE.md, schema.sql
+├── docs/                            # ASSET_AUTHORING.md, SETUP_AND_OPERATIONS.md, ARCHITECTURE.md, schema.sql
 ├── tests/                           # Pytest unit, contract & Chromium/pipeline verification suites
 ├── build/                           # Ephemeral build artifacts (git-ignored)
+├── AGENTS.md                        # AI-Agent Operating Manual (workflow, choreography, QA & safety)
+├── PROMPT_PLAYBOOK.md               # Ready-to-use prompts for triggering AI coding agents
 ├── config.yaml                      # Single source of truth for pacing, captions, audio, qa & publishing
 ├── pronunciations_hi.yaml           # Authentic Devanagari phonetic overrides
 ├── package.json                     # HyperFrames ^0.9.70 & GSAP ^3.15.1
@@ -135,7 +137,7 @@ npm run hf:check
 
 ## 7. Documentation Index
 
-- [AGENTS.md](./docs/AGENTS.md) — AI-Agent 2.5D Animation & Production Playbook (mandatory reading for Short production runs).
+- [AGENTS.md](./AGENTS.md) — AI-Agent 2.5D Animation & Production Playbook (mandatory reading for Short production runs).
 - [PROMPT_PLAYBOOK.md](./PROMPT_PLAYBOOK.md) — Ready-to-use prompts for autonomous render/review, topic pitching, scheduled publishing, and offline smoke tests.
 - [ASSET_AUTHORING.md](./docs/ASSET_AUTHORING.md) — Contributor guide for authoring characters, environments, Canvas2D props, and project-owned BGM/SFX.
 - [SETUP_AND_OPERATIONS.md](./docs/SETUP_AND_OPERATIONS.md) — Prerequisites, OAuth & local Whisper cache setup, and daily 5-command operations runbook.
@@ -147,4 +149,4 @@ npm run hf:check
 
 ## 8. Running an AI Agent
 
-Use the ready-to-paste prompt templates in [PROMPT_PLAYBOOK.md](./PROMPT_PLAYBOOK.md) (autonomous render for review, optional topic/script overrides, interactive topic pitching, scheduled publishing, or offline smoke tests). All agent execution rules live in [docs/AGENTS.md](./docs/AGENTS.md).
+Use the ready-to-paste prompt templates in [PROMPT_PLAYBOOK.md](./PROMPT_PLAYBOOK.md) (autonomous render for review, optional topic/script overrides, interactive topic pitching, scheduled publishing, or offline smoke tests). All agent execution rules live in [AGENTS.md](./AGENTS.md).
