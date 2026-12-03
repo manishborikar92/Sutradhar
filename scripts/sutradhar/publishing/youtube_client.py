@@ -166,9 +166,9 @@ def _extract_quality_metrics(
         "thumbnail_asset_path": display_relpath(thumbnail_path, root) if thumbnail_path.is_file() else None,
         "video_asset_path": display_relpath(final_video_path, root) if final_video_path.is_file() else None,
         "visual_direction_version": (
-            (plan_data.get("storyboard_ir") or {}).get("visual_direction_version")
+            plan_data.get("visual_direction_version")
             or render_report.get("runtime_version")
-            or "v2_storycraft"
+            or "freeform_v3"
         ),
     }
 

@@ -356,16 +356,12 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                     "scene_index": 1,
                     "start_sec": 0.0,
                     "end_sec": 5.0,
-                    "visual_spec": {
-                        "transition_sfx": None,
-                        "props": [{"id": "kalash", "kind": "kalash"}],  # no sfx -> zero orphan pops
-                    },
                 },
                 {
                     "scene_index": 2,
                     "start_sec": 5.0,
                     "end_sec": 12.0,
-                    "visual_spec": {"transition_sfx": "whoosh-cinematic.mp3", "props": []},
+                    "transition_sfx": "whoosh-cinematic.mp3",
                     "sfx_events": [],
                 },
             ],
@@ -402,12 +398,12 @@ class TestPhase3AudioPipeline(unittest.TestCase):
                     {"track": "serene_devotional.mp3", "start_sec": 3.0, "end_sec": 6.0},
                 ],
                 "scenes": [
-                    {"scene_index": 1, "start_sec": 0.0, "end_sec": 3.0, "visual_spec": {"props": []}},
+                    {"scene_index": 1, "start_sec": 0.0, "end_sec": 3.0},
                     {
                         "scene_index": 2,
                         "start_sec": 3.0,
                         "end_sec": 6.0,
-                        "visual_spec": {"transition_sfx": "whoosh.mp3", "props": []},
+                        "transition_sfx": "whoosh.mp3",
                     },
                 ],
             }
@@ -810,6 +806,25 @@ class TestPhase3AudioPipeline(unittest.TestCase):
         m_mean = _re.search(r"mean_volume:\s*(-?\d+(?:\.\d+)?)\s*dB", fc_proc.stderr)
         self.assertIsNotNone(m_mean)
         self.assertGreaterEqual(float(m_mean.group(1)), -26.0)
+
+    def test_09_whisper_cold_start_auto_download_fallback(self) -> None:
+        """Verify LazyWhisperProxy enables local_files_only=False when neither preferred nor fallback is cached."""
+        from unittest import mock
+        from sutradhar.audio.whisper_aligner import LazyWhisperProxy
+        proxy = LazyWhisperProxy(self.cfg)
+        captured: list[dict] = []
+
+        class _FakeWhisperModel:
+            def __init__(self, model_size: str, **kwargs) -> None:
+                captured.append({"model_size": model_size, **kwargs})
+
+        with mock.patch("sutradhar.audio.whisper_aligner.is_whisper_model_cached", return_value=False), \
+             mock.patch("faster_whisper.WhisperModel", _FakeWhisperModel):
+            inst = proxy._ensure_loaded()
+        self.assertIsNotNone(inst)
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(captured[0]["model_size"], "small")
+        self.assertFalse(captured[0]["local_files_only"])
 
 
 if __name__ == "__main__":

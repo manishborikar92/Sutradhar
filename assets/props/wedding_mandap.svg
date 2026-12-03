@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="960" viewBox="0 0 1080 960" fill="none">
+  <defs>
+    <radialGradient id="mandap-agni-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(255,200,96,0.65)"/>
+      <stop offset="100%" stop-color="rgba(255,200,96,0)"/>
+    </radialGradient>
+  </defs>
+  <g id="pillars">
+    <ellipse cx="175" cy="924" rx="48" ry="12" fill="rgba(8,6,14,0.38)"/>
+    <rect x="157" y="65" width="36" height="830" fill="#D49B35" stroke="#482210" stroke-width="2.6"/>
+    <rect x="141" y="895" width="68" height="28" fill="#D49B35" stroke="#482210" stroke-width="2.6"/>
+    <ellipse cx="905" cy="924" rx="48" ry="12" fill="rgba(8,6,14,0.38)"/>
+    <rect x="887" y="65" width="36" height="830" fill="#D49B35" stroke="#482210" stroke-width="2.6"/>
+    <rect x="871" y="895" width="68" height="28" fill="#D49B35" stroke="#482210" stroke-width="2.6"/>
+  </g>
+  <rect id="torana-beam" x="145" y="35" width="790" height="42" rx="12" fill="#B87A1E" stroke="#FFE088" stroke-width="3"/>
+  <g id="marigold-swags">
+    <circle cx="175.0" cy="85.0" r="18" fill="#FF9F1C"/>
+    <circle cx="223.7" cy="115.1" r="18" fill="#FFE066"/>
+    <circle cx="272.3" cy="144.0" r="18" fill="#FF9F1C"/>
+    <circle cx="321.0" cy="170.2" r="18" fill="#FFE066"/>
+    <circle cx="369.7" cy="192.8" r="18" fill="#FF9F1C"/>
+    <circle cx="418.3" cy="210.6" r="18" fill="#FFE066"/>
+    <circle cx="467.0" cy="222.9" r="18" fill="#FF9F1C"/>
+    <circle cx="515.7" cy="229.2" r="18" fill="#FFE066"/>
+    <circle cx="564.3" cy="229.2" r="18" fill="#FF9F1C"/>
+    <circle cx="613.0" cy="222.9" r="18" fill="#FFE066"/>
+    <circle cx="661.7" cy="210.6" r="18" fill="#FF9F1C"/>
+    <circle cx="710.3" cy="192.8" r="18" fill="#FFE066"/>
+    <circle cx="759.0" cy="170.2" r="18" fill="#FF9F1C"/>
+    <circle cx="807.7" cy="144.0" r="18" fill="#FFE066"/>
+    <circle cx="856.3" cy="115.1" r="18" fill="#FF9F1C"/>
+    <circle cx="905.0" cy="85.0" r="18" fill="#FFE066"/>
+  </g>
+  <g id="agni-urn" transform="translate(540 926)">
+    <ellipse cx="0" cy="2" rx="34" ry="8" fill="rgba(8,6,14,0.42)"/>
+    <circle cx="0" cy="-34" r="38" fill="url(#mandap-agni-glow)"/>
+    <ellipse cx="0" cy="-14" rx="22" ry="14" fill="#D48828" stroke="#3B1E12" stroke-width="2.4"/>
+    <ellipse cx="0" cy="-34" rx="7" ry="13" fill="#FFDF70"/>
+  </g>
+</svg>

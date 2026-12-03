@@ -110,26 +110,6 @@ def make_valid_video_plan(
         "youtube_title": title,
         "youtube_description": "Self-contained story exploring cosmic time dilation. #Space #Shorts",
         "summary": "Explores extreme gravitational time dilation near an event horizon.",
-        "storyboard_ir": {
-            "visual_direction_version": "v2_storycraft",
-            "shots": [
-                {
-                    "atmosphere_mode": "cosmic_explainer",
-                    "environment_preset": "observatory_cosmos",
-                    "horizon_y": 1142,
-                    "camera_move": "slow_push_in",
-                    "transition_in": "fade" if idx == 0 else "cut",
-                    "bgm_mood": "cosmic",
-                    "props": (
-                        [{"id": bespoke_stem, "kind": bespoke_stem, "mount": "sky", "x": 540.0, "y": 540.0}]
-                        if idx == 0
-                        else []
-                    ),
-                    "characters": [],
-                }
-                for idx in range(5)
-            ],
-        },
         "scenes": make_valid_scenes(bespoke_stem),
     }
 
@@ -482,8 +462,8 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         assert_ep_rejected(lambda e: e["scenes"][0].__setitem__("primary_character", "bad_rig.svg"), "lowercase slug")
         assert_ep_rejected(lambda e: e.__setitem__("youtube_title", "A" * 101), "100")
         assert_ep_rejected(lambda e: e.__setitem__("youtube_title", "Black <Hole> Mystery #Shorts"), "'<' or '>'")
-        assert_ep_rejected(lambda e: e.__setitem__("bespoke_asset_path", "environment:s1_ep1_diagram"), "environment_preset")
-        assert_ep_rejected(lambda e: e["storyboard_ir"].__setitem__("shots", []), "non-empty storyboard_ir.shots")
+        assert_ep_rejected(lambda e: e.__setitem__("bespoke_asset_path", "environment:s1_ep1_diagram"), "canonical ID")
+        assert_ep_rejected(lambda e: e.__setitem__("bgm_cues", [{"track": "cosmic_mystery.mp3", "start_sec": float(i)} for i in range(4)]), "exceeds maximum of 3 acts")
 
         # Naive ISO-8601 timestamp rejected
         self.update_config(lambda c: c["publishing"].update({"upload_mode": "scheduled", "allow_public_or_scheduled": True}))
@@ -624,10 +604,9 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(len(ctx["covered_topics"]), 2)
         self.assertEqual(ctx["covered_topics"][0]["youtube_title"], "Video Two #Shorts")
         self.assertEqual(ctx["previous_bespoke_assets"], ["canvas_prop:v1_diagram", "canvas_prop:v2_diagram"])
-        self.assertIn("story_characters", ctx["available_rigs"])
-        self.assertIn("optional_host", ctx["available_rigs"])
-        self.assertNotIn("sutradhar_narrator", ctx["available_rigs"]["story_characters"])
-        self.assertIn("sutradhar_narrator", ctx["available_rigs"]["optional_host"])
+        self.assertIn("props", ctx["available_rigs"])
+        self.assertIn("bgm_tracks", ctx["available_rigs"])
+        self.assertIn("sfx", ctx["available_rigs"])
 
     # 11. Flexible scene count (5..15), StoryArc, StoryResearch & universal anti-cliffhanger
     def test_11_scene_counts_story_arc_research_and_universal_anti_cliffhanger(self) -> None:
@@ -687,6 +666,23 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             self.assertEqual(saved["source_tradition"], "Skanda Purana, Kashi Khanda 32")
         finally:
             conn.close()
+
+    # 12. Fresh-clone resilience when git-ignored dirs (build/, archives/, .secrets/) do not exist
+    def test_12_fresh_clone_without_ignored_dirs_initializes_cleanly(self) -> None:
+        fresh_root = Path(tempfile.mkdtemp(prefix="sutradhar_fresh_clone_"))
+        self.addCleanup(lambda: shutil.rmtree(fresh_root, ignore_errors=True))
+        shutil.copy2(REAL_CONFIG, fresh_root / "config.yaml")
+        shutil.copytree(REPO_ROOT / "assets", fresh_root / "assets")
+        # Deliberately keep build/, archives/, and .secrets/ absent
+        self.assertFalse((fresh_root / "build").exists())
+        self.assertFalse((fresh_root / "archives").exists())
+        env = {**os.environ, "SUTRADHAR_ROOT": str(fresh_root)}
+        r_init = subprocess.run([sys.executable, str(DB_MANAGER), "--init"], capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(r_init.returncode, 0, r_init.stderr)
+        r_ctx = subprocess.run([sys.executable, str(DB_MANAGER), "--context"], capture_output=True, text=True, env=env, check=False)
+        self.assertEqual(r_ctx.returncode, 0, r_ctx.stderr)
+        ctx = json.loads(r_ctx.stdout)
+        self.assertEqual(len(ctx["available_rigs"]["props"]), 22)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" fill="none">
+  <g id="dial">
+    <circle cx="200" cy="200" r="170" fill="#D49B35"/>
+    <circle cx="200" cy="200" r="149.6" fill="#FFF7E2"/>
+  </g>
+  <g id="ticks">
+    <line x1="322.4" y1="200.0" x2="341.1" y2="200.0" stroke="#3B2610" stroke-width="5"/>
+    <line x1="306.0" y1="261.2" x2="322.2" y2="270.5" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="261.2" y1="306.0" x2="270.6" y2="322.2" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="200.0" y1="322.4" x2="200.0" y2="341.1" stroke="#3B2610" stroke-width="5"/>
+    <line x1="138.8" y1="306.0" x2="129.5" y2="322.2" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="94.0" y1="261.2" x2="77.8" y2="270.5" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="77.6" y1="200.0" x2="58.9" y2="200.0" stroke="#3B2610" stroke-width="5"/>
+    <line x1="94.0" y1="138.8" x2="77.8" y2="129.4" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="138.8" y1="94.0" x2="129.4" y2="77.8" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="200.0" y1="77.6" x2="200.0" y2="58.9" stroke="#3B2610" stroke-width="5"/>
+    <line x1="261.2" y1="94.0" x2="270.6" y2="77.8" stroke="#3B2610" stroke-width="2.5"/>
+    <line x1="306.0" y1="138.8" x2="322.2" y2="129.4" stroke="#3B2610" stroke-width="2.5"/>
+  </g>
+  <g id="hand-hour">
+    <line x1="200" y1="200" x2="200" y2="118.4" stroke="#2A180D" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g id="hand-minute" transform="rotate(68 200 200)">
+    <line x1="200" y1="200" x2="200" y2="70.8" stroke="#C83728" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <circle id="center-cap" cx="200" cy="200" r="11" fill="#B87A1E"/>
+</svg>

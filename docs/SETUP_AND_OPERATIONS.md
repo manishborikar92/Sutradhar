@@ -89,7 +89,7 @@ Verify your channel under **YouTube Studio -> Settings -> Channel -> Feature Eli
 
 ## 3. Daily 5-Command Operations Runbook
 
-Production runs follow a **two-stage audio-first build**: author `build/episode_plan.json` as a Stage-1 `AudioScriptPlan` (with `PlaylistSelection`, `ThumbnailSpec`, and `scenes`—`storyboard_ir` omitted/`null`), synthesize audio in Step 2, then add Stage-2 `StoryboardIR` anchored to measured word timestamps before Step 3:
+Production runs follow a **two-stage audio-first build**: author `build/episode_plan.json` (with `PlaylistSelection`, pure-English `ThumbnailSpec`, `scenes`, and optional `bgm_cues`/`sfx_events`), synthesize audio in Step 2, then author custom episode visuals in `build/composition/episode.js` (using measured word timings in `audio_manifest.json`) before Step 3:
 
 ```mermaid
 flowchart LR
@@ -103,7 +103,7 @@ flowchart LR
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 ```
-- Returns compact Schema `v5` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics`, `previous_bespoke_assets`, and categorized `available_rigs` (`story_characters`, `optional_host`, `environments`, `props`, `bgm_tracks`, categorized `sfx`).
+- Returns compact Schema `v5` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics`, `previous_bespoke_assets`, and categorized `available_rigs` (`props` `.svg`/`.js`, `bgm_tracks`, categorized `sfx`).
 - Choose an existing `playlist_id` (`create_new: false`) or specify a pure-English new playlist (`create_new: true`, `title`, `description`) inside `episode_plan.json["playlist"]`.
 
 ### Step 2: Synthesize Hindi Audio & Build Captions
@@ -114,11 +114,11 @@ flowchart LR
 - Sends each authored `narration_text` directly to ElevenLabs and caches the resulting scene audio. Word alignment and captions use a copy with bracketed directions removed. The build records `audio_ledger`, resamples to `16 kHz` PCM for local Whisper and RMS speech-burst snapping, and writes word timings, caption cues, and the exact submitted prompts to `build/audio/audio_manifest.json`.
 - To revise visuals for an existing episode, start from its saved plan and audio manifest. For newly authorized synthesis of an archived plan with a separate `vocal_tag`, put any desired direction in `narration_text` and remove the archived field. Cache reuse requires the same prompt text, voice, model, and settings.
 
-### Step 3: Preview Storyboard & Safe Zones
+### Step 3: Preview Composition & Safe Zones
 ```powershell
 .\.venv\Scripts\python.exe scripts/preview_frames.py
 ```
-- Compiles `StoryboardIR` into `build/composition/`, runs `hyperframes lint` + **`hyperframes check --strict --safe-zone shorts --json`** (`0` errors, `0` warnings), probes live Chromium DOM (`hf-seek`, caption `rect.bottom <= 1395px`, contextual pill bounds), and writes 15-frame `build/preview/qa_grid.jpg`, `build/preview/qa_grid_safezones.jpg`, and `build/preview/preview_qa_report.json`.
+- Mounts `templates/core/`, standalone `assets/props/`, captions, and mixed audio into `build/composition/` (preserving agent-authored `episode.js`, custom `index.html`, and custom `props/`), runs `hyperframes lint` + **`hyperframes check --strict --safe-zone shorts --json`** (`0` errors, `0` warnings), probes live Chromium DOM (`hf-seek`, caption `rect.bottom <= 1395px`), and writes 15-frame `build/preview/qa_grid.jpg`, `build/preview/qa_grid_safezones.jpg`, and `build/preview/preview_qa_report.json`.
 - Visually inspect `build/preview/qa_grid.jpg` before full video rendering.
 
 ### Step 4: Render Video, Master Audio & Build Thumbnail
@@ -198,7 +198,7 @@ npm run hf:check
 ```
 
 ### Local `faster-whisper small` Cache Provisioning
-`whisper_aligner.py` runs offline (`local_files_only=True`) and checks `~/.cache/huggingface/hub/models--Systran--faster-whisper-small/snapshots/*/model.bin`. If `small` is incomplete or missing, it falls back cleanly to locally cached `base` and records the active model transparently in `build/audio/audio_manifest.json` (`whisper_model_loaded`) and `build/output/qa_report.json`. To provision `small` locally:
+`whisper_aligner.py` checks `~/.cache/huggingface/hub/models--Systran--faster-whisper-small/snapshots/*/model.bin` (with local fallback to cached `base`), and automatically downloads `small` (`local_files_only=False`) on cold start when neither model exists in cache. To pre-warm `small` explicitly:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"

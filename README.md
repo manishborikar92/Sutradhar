@@ -9,7 +9,7 @@ An AI coding agent researches the story, writes the narration, and directs each 
 ## Key features
 
 - **Audio-first direction.** ElevenLabs synthesizes the authored Hindi narration with Viraj. Local faster-whisper alignment supplies word timings for captions, camera cuts, prop reveals, and sound cues. Per-segment caching supports revisions using saved narration.
-- **Deterministic 2.5D animation.** Reusable character, environment, and prop presets drive a Canvas2D and DOM runtime animated with GSAP. HyperFrames renders the composition through headless Chromium.
+- **Deterministic Canvas2D + DOM animation.** Lightweight core primitives (`templates/core/`) and standalone SVG/JS props (`assets/props/`) support bespoke per-episode compositions (`build/composition/episode.js`) rendered cleanly through HyperFrames and headless Chromium.
 - **Reviewable release quality.** Preview grids make composition and Shorts safe zones visible before rendering. The final quality gate checks motion, captions, audio, video encoding, and the cover crop. The passing report records fingerprints for the exact plan, video, and cover.
 - **Recoverable publishing.** PostgreSQL tracks playlists, covered topics, audio usage, and publishing history. An `UPLOADED` checkpoint lets an authorized retry finish the existing upload. The publisher archives release files and records thumbnail verification.
 
@@ -31,9 +31,9 @@ flowchart TD
 | Location | Responsibility |
 | --- | --- |
 | [`scripts/`](scripts/) | CLI entry points for context, synthesis, preview, render, and publishing |
-| [`scripts/sutradhar/models.py`](scripts/sutradhar/models.py) | Pydantic contracts for `AudioScriptPlan`, `EpisodePlanV2`, `StoryboardIR`, and `ThumbnailSpec` |
-| [`scripts/sutradhar/audio/`](scripts/sutradhar/audio/) and [`scripts/sutradhar/visual/`](scripts/sutradhar/visual/) | Speech synthesis, alignment, captions, sound mix, storyboard compilation, and cover generation |
-| [`templates/`](templates/) and [`assets/manifest.yaml`](assets/manifest.yaml) | Render templates, runtime modules, and the catalog of reusable artwork, fonts, music, and effects |
+| [`scripts/sutradhar/models.py`](scripts/sutradhar/models.py) | Pydantic contracts for `AudioScriptPlan`, `EpisodePlanV2`, `BgmCue`, `SfxEvent`, and `ThumbnailSpec` |
+| [`scripts/sutradhar/audio/`](scripts/sutradhar/audio/) and [`scripts/sutradhar/visual/`](scripts/sutradhar/visual/) | Speech synthesis, alignment, captions, sound mix, core runtime mount, and cover generation |
+| [`templates/core/`](templates/core/) and [`assets/`](assets/) | Lean ES runtime primitives and reusable standalone SVG/JS props, fonts, music, and effects |
 | [`scripts/sutradhar/qa/`](scripts/sutradhar/qa/) | HyperFrames and Chromium checks, FFmpeg encoding, and KinoCut quality evaluation |
 | [`scripts/sutradhar/publishing/`](scripts/sutradhar/publishing/) and [`docs/schema.sql`](docs/schema.sql) | YouTube integration, playlist handling, thumbnail verification, and PostgreSQL state |
 
@@ -82,9 +82,9 @@ Use `.\.venv\Scripts\python.exe` to invoke each script from the repository root.
 
 | Stage | Command | Input and result |
 | --- | --- | --- |
-| 1. Inspect context | `scripts/db_manager.py --context` | Check covered topics, available assets, and playlist fit before drafting. |
-| 2. Build audio | `scripts/build_audio.py` | Author `build/episode_plan.json` as an `AudioScriptPlan` with `storyboard_ir` omitted or null. The build writes synthesis, alignment, and caption data to `build/audio/`. |
-| 3. Preview | `scripts/preview_frames.py` | Add `storyboard_ir.shots` to the same plan using the measured word timings in `audio_manifest.json`. Preview compiles the composition into `build/composition/` and writes contact sheets and a QA report under `build/preview/`. |
+| 1. Inspect context | `scripts/db_manager.py --context` | Check covered topics, available props/audio, and playlist fit before drafting. |
+| 2. Build audio | `scripts/build_audio.py` | Author `build/episode_plan.json` (`PlaylistSelection`, `scenes`, optional `bgm_cues`/`sfx_events`, `ThumbnailSpec`). The build writes synthesis, alignment, and caption data to `build/audio/`. |
+| 3. Preview | `scripts/preview_frames.py` | Author bespoke animation in `build/composition/episode.js` using measured word timings in `audio_manifest.json`. Preview mounts `templates/core/` + props into `build/composition/` and writes contact sheets and a QA report under `build/preview/`. |
 | 4. Render | `scripts/render_and_qa.py` | After preview review, render the final MP4 and the cover with its 2:3 crop into `build/output/`. Check `build/output/final_qa_grid.jpg` and `build/output/qa_report.json` before handoff. |
 | 5. Publish with approval | `scripts/publish_youtube.py --publish` | Verify the reviewed artifact fingerprints, upload to YouTube, assign the English playlist, record the release under `build/publish/`, and update PostgreSQL. |
 

@@ -5,14 +5,14 @@ Whitelisted zero-argument CLI invocation:
     python scripts/preview_frames.py
 
 Reads:
-    - build/episode_plan.json (EpisodePlanV2 + StoryboardIR)
+    - build/episode_plan.json (EpisodePlanV2)
     - build/audio/audio_manifest.json
 
 Executes:
     - sutradhar.visual.storyboard_composer.compose_storyboard()
     - npx hyperframes lint + npx hyperframes check --strict --safe-zone shorts --json
     - Chromium deterministic runtime probe (__timelines, hf-seek, fonts, safe zones)
-    - 15-frame storyboard preview contact sheet
+    - 15-frame preview contact sheet
 
 Writes (atomically):
     - build/preview/qa_grid.jpg
@@ -122,7 +122,7 @@ def run_preview_pipeline(root: Path) -> dict[str, Any]:
         "status": "ok",
         "action": "preview_frames",
         "stage": "pre_render_preview",
-        "runtime_version": "v2_storycraft",
+        "runtime_version": plan_data.get("visual_direction_version") or "freeform_v3",
         "scene_count": comp.scene_count,
         "duration_sec": comp.duration_sec,
         "qa_grid_jpg": display_relpath(qa_grid_jpg, root),

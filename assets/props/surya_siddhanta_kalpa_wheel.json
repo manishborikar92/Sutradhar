@@ -1,8 +1,0 @@
-{
-  "id": "surya_siddhanta_kalpa_wheel",
-  "name": "Surya Siddhanta 4.32B-Year Kalpa Wheel",
-  "category": "cosmic_mandala",
-  "renderer": "drawSuryaSiddhantaKalpaWheel",
-  "default_mount": "sky",
-  "description": "Astronomical Surya Siddhanta Kalpa wheel with 14 Manvantara spokes, 4:3:2:1 Chatur-Yuga proportional arcs, and radiant Surya core."
-}

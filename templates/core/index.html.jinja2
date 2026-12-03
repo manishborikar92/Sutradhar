@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="{{ lang | default('hi') }}">
+<head>
+  <meta charset="UTF-8">
+  {% if generated_shell | default(false) %}<meta name="sutradhar-shell" content="generated">{% endif %}
+  <title>{{ title | default('Sutradhar Episode') }}</title>
+  <link rel="stylesheet" href="{{ fonts_css | default('fonts/fonts.css') }}">
+  <link rel="stylesheet" href="{{ styles_css | default('styles.css') }}">
+</head>
+<body>
+  <div id="stage"
+       data-composition-id="{{ composition_id | default('main') }}"
+       data-start="0"
+       data-duration="{{ duration_sec | default(60.0) }}"
+       data-width="1080"
+       data-height="1920">
+    {% if audio_src %}
+    <audio id="master-audio" class="clip" src="{{ audio_src }}" data-start="0" data-duration="{{ duration_sec | default(60.0) }}"></audio>
+    {% endif %}
+
+    <canvas id="world-canvas" width="1080" height="1920" data-layout-ignore="true"></canvas>
+
+    {% if include_captions | default(true) %}
+    <div id="captions"
+         data-composition-id="captions"
+         data-composition-src="{{ captions_src | default('captions/captions.html') }}"
+         data-track-kind="captions"
+         data-track-index="1"
+         data-start="0"
+         data-duration="{{ duration_sec | default(60.0) }}"
+         data-width="1080"
+         data-height="1920"
+         style="position:absolute;inset:0;z-index:35;"></div>
+    {% endif %}
+  </div>
+
+  <script src="{{ gsap_src | default('lib/gsap.min.js') }}"></script>
+  {% if captions_data_js %}
+  <script src="{{ captions_data_js }}"></script>
+  {% endif %}
+  <script>window.__timelines = window.__timelines || {};</script>
+  <script type="module" src="{{ episode_script | default('./episode.js') }}"></script>
+</body>
+</html>

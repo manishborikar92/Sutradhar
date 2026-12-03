@@ -216,10 +216,11 @@ def repair_metadata(conn: Connection) -> dict[str, Any]:
 # Context & Rig Discovery Helpers
 # ---------------------------------------------------------------------------
 
-def _list_json_stems(directory: Path) -> list[str]:
+def _list_prop_assets(directory: Path) -> list[str]:
     if not directory.is_dir():
         return []
-    return sorted(p.stem for p in directory.iterdir() if p.is_file() and p.suffix.lower() == ".json")
+    valid_ext = {".svg", ".js"}
+    return sorted(p.name for p in directory.iterdir() if p.is_file() and p.suffix.lower() in valid_ext)
 
 
 def _list_audio_files(directory: Path) -> list[str]:
@@ -246,21 +247,6 @@ def _load_categorized_rigs(assets_dir: Path) -> dict[str, Any]:
                 manifest = loaded
         except Exception:
             manifest = {}
-
-    char_stems = _list_json_stems(assets_dir / "characters")
-    char_cat = manifest.get("characters") or {}
-    story_characters: list[str] = []
-    optional_host: list[str] = []
-    for stem in char_stems:
-        meta = char_cat.get(stem) if isinstance(char_cat, dict) else {}
-        is_host = (
-            stem == "sutradhar_narrator"
-            or (isinstance(meta, dict) and (meta.get("category") == "narrator" or meta.get("opt_in_host") is True))
-        )
-        if is_host:
-            optional_host.append(stem)
-        else:
-            story_characters.append(stem)
 
     sfx_groups: dict[str, list[str]] = {
         "mythology_action": [],
@@ -294,10 +280,7 @@ def _load_categorized_rigs(assets_dir: Path) -> dict[str, Any]:
             del sfx_groups[key]
 
     return {
-        "story_characters": story_characters,
-        "optional_host": optional_host,
-        "environments": _list_json_stems(assets_dir / "environments"),
-        "props": _list_json_stems(assets_dir / "props"),
+        "props": _list_prop_assets(assets_dir / "props"),
         "bgm_tracks": _list_audio_files(assets_dir / "audio" / "bgm"),
         "sfx": sfx_groups,
     }
@@ -417,7 +400,7 @@ def checkpoint_uploaded_video(
     aud_lang = ep_plan.audio_language or ep_plan.language or "hi"
     duration_sec = metrics.get("duration_sec") or ep_plan.target_duration_sec
     vis_ver = metrics.get("visual_direction_version") or (
-        ep_plan.storyboard_ir.visual_direction_version if ep_plan.storyboard_ir is not None else "v2_storycraft"
+        getattr(ep_plan, "visual_direction_version", None) or "freeform_v3"
     )
     script_json_str = json.dumps(ep_plan.model_dump(), ensure_ascii=False)
     research_json_str = (
@@ -606,9 +589,9 @@ def record_published_video(
             "thumbnail_asset_path": display_relpath(build_paths.thumbnail_jpg, root) if build_paths.thumbnail_jpg.is_file() else None,
             "video_asset_path": display_relpath(final_mp4, root) if final_mp4.is_file() else None,
             "visual_direction_version": (
-                ep_plan.storyboard_ir.visual_direction_version
-                if ep_plan.storyboard_ir is not None
-                else render_data.get("runtime_version") or "v2_storycraft"
+                getattr(ep_plan, "visual_direction_version", None)
+                or render_data.get("runtime_version")
+                or "freeform_v3"
             ),
         }
 
@@ -619,7 +602,7 @@ def record_published_video(
     cdn_url, cdn_mae, cdn_dhash, checks_json, details_json, published_at = _extract_history_telemetry(verification_audit)
     duration_sec = metrics.get("duration_sec") or ep_plan.target_duration_sec
     vis_ver = metrics.get("visual_direction_version") or (
-        ep_plan.storyboard_ir.visual_direction_version if ep_plan.storyboard_ir is not None else "v2_storycraft"
+        getattr(ep_plan, "visual_direction_version", None) or "freeform_v3"
     )
     ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(build_paths.audio_manifest)
 

@@ -1,8 +1,0 @@
-{
-  "id": "baudhayana_sulba_altar",
-  "name": "Baudhayana Sulba Sutra Geometry & Syena-Chiti Altar",
-  "category": "explainer_prop",
-  "renderer": "drawBaudhayanaSulbaAltar",
-  "default_mount": "sky",
-  "description": "4-stage deterministic Canvas2D prop illustrating Baudhayana's stretched sulba cord & brick vedi, the Sutra 1.48 diagonal area theorem, the Sutra 1.61 root-2 fractional construction, and the falcon-shaped Syena-chiti fire altar."
-}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="650" viewBox="0 0 240 650" fill="none">
+  <defs>
+    <linearGradient id="iron-shaft-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#242834"/>
+      <stop offset="45%" stop-color="#5A6274"/>
+      <stop offset="100%" stop-color="#181C26"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="627" rx="92" ry="16" fill="rgba(8,6,14,0.48)"/>
+  <rect x="46" y="589" width="148" height="36" rx="6" fill="#7D5438" stroke="#2A160E" stroke-width="2.6"/>
+  <rect x="62" y="563" width="116" height="26" rx="6" fill="#7D5438" stroke="#2A160E" stroke-width="2.6"/>
+  <polygon points="92,563 101,65 139,65 148,563" fill="url(#iron-shaft-grad)" stroke="#0E1018" stroke-width="2.6"/>
+  <rect x="90" y="31" width="60" height="34" rx="8" fill="#D49B35" stroke="#0E1018" stroke-width="2.4"/>
+  <ellipse cx="120" cy="19" rx="22" ry="12" fill="#D49B35" stroke="#0E1018" stroke-width="2.4"/>
+</svg>

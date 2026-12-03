@@ -1,8 +1,0 @@
-{
-  "id": "samudra_manthan_halahala",
-  "name": "Samudra Manthan & Halahala Eruption Ensemble",
-  "category": "mythic_ensemble",
-  "renderer": "drawHalahalaOrb + drawVasukiSerpent + drawKurmaAvatar + drawMountMandara",
-  "default_mount": "terrain",
-  "description": "Animated emerald Halahala eruption plumes, Vasuki coiled around Mandara over Kurma, and lotus-palm Halahala orb."
-}

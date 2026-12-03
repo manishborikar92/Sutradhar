@@ -1,14 +1,23 @@
-"""Visual storyboard compiler and thumbnail builder package for Sutradhar v2."""
+"""Visual composition runtime mounter and thumbnail builder for Sutradhar."""
 
 from sutradhar.visual.storyboard_composer import (
+    CANVAS_HEIGHT,
+    CANVAS_WIDTH,
+    CAPTION_CENTER_TOLERANCE_PX,
     CAPTION_SAFE_BOTTOM_MAX,
+    CAPTION_SAFE_RIGHT_MAX,
+    GROUND_TOLERANCE_PX,
+    SHORTS_PILL_MAX_X,
+    SHORTS_PILL_MAX_Y,
+    SHORTS_PILL_MIN_X,
+    SHORTS_PILL_MIN_Y,
     CompiledComposition,
     CompositionError,
-    GROUND_TOLERANCE_PX,
     compose_storyboard,
-    load_asset_registry,
+    load_core_assets,
+    mount_composition_runtime,
+    resolve_v2_episode_inputs,
     resolve_word_cue_time,
-    validate_storyboard_grounding,
     verify_plan_audio_parity,
 )
 from sutradhar.visual.thumbnail_builder import (
@@ -20,18 +29,27 @@ from sutradhar.visual.thumbnail_builder import (
 )
 
 __all__ = [
+    "CANVAS_HEIGHT",
+    "CANVAS_WIDTH",
+    "CAPTION_CENTER_TOLERANCE_PX",
     "CAPTION_SAFE_BOTTOM_MAX",
+    "CAPTION_SAFE_RIGHT_MAX",
     "CompiledComposition",
     "CompositionError",
     "GROUND_TOLERANCE_PX",
     "SHORTS_2X3_CROP_BOX",
+    "SHORTS_PILL_MAX_X",
+    "SHORTS_PILL_MAX_Y",
+    "SHORTS_PILL_MIN_X",
+    "SHORTS_PILL_MIN_Y",
     "ThumbnailBuildError",
     "ThumbnailBuildResult",
     "build_thumbnail",
     "compose_storyboard",
-    "load_asset_registry",
+    "load_core_assets",
+    "mount_composition_runtime",
+    "resolve_v2_episode_inputs",
     "resolve_word_cue_time",
     "save_shorts_2x3_crop",
-    "validate_storyboard_grounding",
     "verify_plan_audio_parity",
 ]

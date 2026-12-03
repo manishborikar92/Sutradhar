@@ -41,7 +41,6 @@ from sutradhar.visual.storyboard_composer import (
     SHORTS_PILL_MAX_Y,
     SHORTS_PILL_MIN_X,
     SHORTS_PILL_MIN_Y,
-    validate_storyboard_grounding,
 )
 from sutradhar.publishing.thumbnail_verifier import validate_local_thumbnail
 from sutradhar.visual.thumbnail_builder import SHORTS_2X3_CROP_BOX
@@ -132,12 +131,14 @@ def validate_shot_pacing(
     *,
     max_static_shot_sec: float = 5.0,
 ) -> list[str]:
-    """Fail closed if any VisualShot exceeds max_static_shot_sec without internal keyframe motion."""
+    """Fail closed if any declared VisualShot exceeds max_static_shot_sec without internal keyframe motion."""
     ep_rt = compiled_meta.get("episode_runtime") or {}
     shots = ep_rt.get("scenes") or []
     errors: list[str] = []
     for idx, sc in enumerate(shots):
         if not isinstance(sc, dict):
+            continue
+        if "characters" not in sc and "props" not in sc:
             continue
         s0 = float(sc.get("s0", 0.0))
         s1 = float(sc.get("s1", s0))
@@ -792,11 +793,7 @@ def run_v2_quality_gate(
     )
     manifest_data, _ = loaded_audio_manifest
 
-    # 1. Geometry, grounding, narrator lip-sync, live Chromium DOM & HyperFrames Shorts Check Gate
-    grounding_errors = validate_storyboard_grounding(compiled_meta.get("grounding_report") or [])
-    if grounding_errors:
-        failures.extend(f"grounding: {e}" for e in grounding_errors)
-
+    # 1. Geometry, narrator lip-sync, live Chromium DOM & HyperFrames Shorts Check Gate
     lip_sync_errors = validate_narrator_lip_sync(compiled_meta, manifest_data)
     if lip_sync_errors:
         failures.extend(lip_sync_errors)
@@ -846,8 +843,6 @@ def run_v2_quality_gate(
     )
 
     geometry_gate = {
-        "grounding_entities": len(compiled_meta.get("grounding_report") or []),
-        "grounding_tolerance_px": GROUND_TOLERANCE_PX,
         "narrator_lip_sync_passed": len(lip_sync_errors) == 0,
         "narrator_lip_sync_errors": lip_sync_errors,
         "shot_pacing_passed": len(shot_pacing_errors) == 0,

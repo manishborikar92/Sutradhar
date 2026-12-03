@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="285" viewBox="0 0 280 285" fill="none">
+  <defs>
+    <radialGradient id="amrita-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(255,226,120,0.78)"/>
+      <stop offset="100%" stop-color="rgba(255,226,120,0)"/>
+    </radialGradient>
+    <linearGradient id="amrita-pot-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6B8"/>
+      <stop offset="50%" stop-color="#F6C453"/>
+      <stop offset="100%" stop-color="#9E5E12"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="140" cy="262" rx="68" ry="12" fill="rgba(8,5,16,0.42)"/>
+  <rect x="90" y="204" width="100" height="56" rx="8" fill="#483452" stroke="#F6C453" stroke-width="2.8"/>
+  <rect x="82" y="192" width="116" height="14" rx="5" fill="#483452" stroke="#F6C453" stroke-width="2.8"/>
+  <circle cx="140" cy="142" r="115" fill="url(#amrita-glow)"/>
+  <ellipse cx="140" cy="156" rx="38" ry="32" fill="url(#amrita-pot-grad)" stroke="#482210" stroke-width="2.8"/>
+  <rect x="118" y="112" width="44" height="20" rx="6" fill="url(#amrita-pot-grad)" stroke="#482210" stroke-width="2.8"/>
+  <g fill="#2E8B57">
+    <ellipse cx="122" cy="104" rx="13" ry="5.5" transform="rotate(-31 122 104)"/>
+    <ellipse cx="140" cy="104" rx="13" ry="5.5"/>
+    <ellipse cx="158" cy="104" rx="13" ry="5.5" transform="rotate(31 158 104)"/>
+  </g>
+  <circle cx="140" cy="100" r="11" fill="#FFF0A8" stroke="#482210" stroke-width="1.8"/>
+</svg>

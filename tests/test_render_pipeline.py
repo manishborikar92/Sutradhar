@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract & integration tests for Sutradhar v2 rendering, runtime ES modules, thumbnails & QA gates."""
+"""Contract & integration tests for Sutradhar core templates, standalone props, thumbnails & QA gates."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
 
 import yaml
 from PIL import Image
@@ -23,13 +22,8 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from sutradhar.config import load_config  # noqa: E402
 from sutradhar.models import (  # noqa: E402
-    CharacterPlacement,
-    ContextualPill,
     EpisodePlanV2,
-    PropPlacement,
     ScenePlan,
-    VisualShot,
-    StoryboardIR,
     ThumbnailSpec,
 )
 from sutradhar.qa.hyperframes_runner import stitch_contact_sheet  # noqa: E402
@@ -45,23 +39,20 @@ from sutradhar.qa.render_optimizer import (  # noqa: E402
     validate_mp4_contract,
 )
 from sutradhar.visual.storyboard_composer import (  # noqa: E402
-    CompositionError,
     compose_storyboard,
-    load_asset_registry,
-    validate_storyboard_grounding,
+    load_core_assets,
 )
 from sutradhar.visual.thumbnail_builder import (  # noqa: E402
     SHORTS_2X3_CROP_BOX,
-    THEME_COVER_CONFIGS,
     ThumbnailBuildError,
     build_thumbnail,
     save_shorts_2x3_crop,
 )
 
 
-class TestRenderPipelineV2(unittest.TestCase):
+class TestRenderPipelineCore(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = tempfile.mkdtemp(prefix="sutradhar_render_v2_")
+        self.tmp = tempfile.mkdtemp(prefix="sutradhar_render_core_")
         self.root = Path(self.tmp)
         self.addCleanup(lambda: shutil.rmtree(self.tmp, ignore_errors=True))
 
@@ -140,24 +131,21 @@ class TestRenderPipelineV2(unittest.TestCase):
         with self.assertRaises(RenderOptimizeError):
             validate_mp4_contract(dummy_mp4, max_file_bytes=1024)
 
-    def test_05_runtime_es_modules_and_determinism_contract(self) -> None:
-        """Verify canonical Canvas2D + DOM ES runtime modules exist and uphold seek determinism."""
-        expected_modules = [
-            "core/seek_runtime.js",
-            "core/scene_director.js",
-            "backdrops/atmosphere_v1.js",
-            "backdrops/architectural_stage.js",
-            "rigs/character_engine.js",
-            "props/props_library.js",
-            "fx/transitions.js",
-            "captions/captions.html.jinja2",
+    def test_05_core_runtime_es_modules_and_determinism_contract(self) -> None:
+        """Verify lean templates/core/* ES modules exist, uphold seek determinism, and drop presets."""
+        expected_files = [
+            "seek_runtime.js",
+            "canvas_primitives.js",
+            "character_primitives.js",
+            "captions.html.jinja2",
             "index.html.jinja2",
+            "cover_shell.html.jinja2",
             "styles.css",
         ]
-        rt_dir = REPO_ROOT / "templates" / "runtime"
-        for rel in expected_modules:
-            p = rt_dir / rel
-            self.assertTrue(p.is_file(), f"Missing canonical runtime module: {p}")
+        core_dir = REPO_ROOT / "templates" / "core"
+        for rel in expected_files:
+            p = core_dir / rel
+            self.assertTrue(p.is_file(), f"Missing core runtime file: {p}")
             content = p.read_text(encoding="utf-8")
             code_only = "\n".join(
                 ln for ln in content.splitlines()
@@ -167,12 +155,17 @@ class TestRenderPipelineV2(unittest.TestCase):
             self.assertNotIn("delayedCall(", code_only, f"gsap.delayedCall forbidden in {rel}")
             self.assertNotIn("repeat: -1", code_only, f"Infinite repeat forbidden in {rel}")
 
-        seek_js = (rt_dir / "core" / "seek_runtime.js").read_text(encoding="utf-8")
+        seek_js = (core_dir / "seek_runtime.js").read_text(encoding="utf-8")
         self.assertIn("mulberry32", seek_js)
         self.assertIn("hf-seek", seek_js)
-        self.assertIn("ease: \"none\"", seek_js)
+        self.assertIn("loadAssetImage", seek_js)
+        self.assertIn('ease: "none"', seek_js)
 
-        captions_tpl = (rt_dir / "captions" / "captions.html.jinja2").read_text(encoding="utf-8")
+        char_js = (core_dir / "character_primitives.js").read_text(encoding="utf-8")
+        self.assertNotIn("CHARACTER_PRESETS", char_js)
+        self.assertIn("DEFAULT_CHARACTER_STYLE", char_js)
+
+        captions_tpl = (core_dir / "captions.html.jinja2").read_text(encoding="utf-8")
         self.assertIn("Noto Sans Devanagari", captions_tpl)
         self.assertIn("hf-seek", captions_tpl)
         self.assertIn("max-height: 148px", captions_tpl)
@@ -181,14 +174,15 @@ class TestRenderPipelineV2(unittest.TestCase):
         self.assertIn("max_window_words | default(4)", captions_tpl)
         self.assertIn("z-index: 35;", captions_tpl)
 
-        styles_txt = (rt_dir / "styles.css").read_text(encoding="utf-8")
-        index_txt = (rt_dir / "index.html.jinja2").read_text(encoding="utf-8")
+        styles_txt = (core_dir / "styles.css").read_text(encoding="utf-8")
+        index_txt = (core_dir / "index.html.jinja2").read_text(encoding="utf-8")
         self.assertIn("z-index: 35;", styles_txt)
         self.assertIn("z-index:35;", index_txt)
+        self.assertIn("./episode.js", index_txt)
 
     def test_06_thumbnail_template_and_2x3_crop_contract(self) -> None:
-        """Verify cover_template.html.jinja2 font weights <= 800, THEME_COVER_CONFIGS, and 2:3 crop."""
-        tpl_path = REPO_ROOT / "templates" / "thumbnail" / "cover_template.html.jinja2"
+        """Verify core/cover_shell.html.jinja2 font weights <= 800, EP guard, and 2:3 crop."""
+        tpl_path = REPO_ROOT / "templates" / "core" / "cover_shell.html.jinja2"
         self.assertTrue(tpl_path.is_file())
         tpl_txt = tpl_path.read_text(encoding="utf-8")
         self.assertNotIn("font-weight: 900", tpl_txt)
@@ -201,18 +195,9 @@ class TestRenderPipelineV2(unittest.TestCase):
             headline_line2="DRANK POISON",
             sub_pill="ORIGIN OF NEELAKANTHA",
             font_weight=800,
-            theme="kailash_horizon",
+            prop_svg="props/trishul.svg",
         )
         self.assertEqual(spec.font_weight, 800)
-        self.assertIn("kailash_horizon", THEME_COVER_CONFIGS)
-        self.assertIn("cosmic_ocean_manthan", THEME_COVER_CONFIGS)
-        for theme_name, theme_cfg in THEME_COVER_CONFIGS.items():
-            for ch in theme_cfg.get("characters", []):
-                self.assertNotEqual(
-                    ch.get("role"),
-                    "sutradhar_narrator",
-                    f"THEME_COVER_CONFIGS[{theme_name!r}] must not default to sutradhar_narrator",
-                )
         with self.assertRaises(ThumbnailBuildError):
             build_thumbnail(
                 REPO_ROOT,
@@ -229,12 +214,12 @@ class TestRenderPipelineV2(unittest.TestCase):
         with Image.open(crop_jpg) as cropped:
             self.assertEqual(cropped.size, (1080, 1620))
 
-    def test_07_storyboard_composer_grounding_and_registry(self) -> None:
-        """Verify load_asset_registry + compose_storyboard compile isolated bundle cleanly."""
-        reg = load_asset_registry(REPO_ROOT)
-        self.assertGreaterEqual(len(reg["characters"]), 10)
-        self.assertGreaterEqual(len(reg["environments"]), 8)
-        self.assertGreaterEqual(len(reg["props"]), 15)
+    def test_07_core_assets_and_compose_storyboard_mount(self) -> None:
+        """Verify load_core_assets + compose_storyboard mount starter and custom episode compositions."""
+        reg = load_core_assets(REPO_ROOT)
+        self.assertEqual(len(reg["props"]), 22)
+        self.assertEqual(sum(p.endswith(".svg") for p in reg["props"]), 18)
+        self.assertEqual(sum(p.endswith(".js") for p in reg["props"]), 4)
 
         wav_path = self.root / "narr.wav"
         subprocess.run(
@@ -249,54 +234,33 @@ class TestRenderPipelineV2(unittest.TestCase):
             "[solemn] शिव ने करुणा से वह विष कंठ में धारण किया।",
             "[gentle] इसी त्याग से महादेव नीलकंठ कहलाए।",
         ]
-        scenes = []
-        ir_scenes = []
-        audio_scenes = []
-        for idx, txt in enumerate(lines, start=1):
-            vis = VisualShot(
-                atmosphere_mode="dawn_epic",
-                environment_preset="kailash_horizon",
-                horizon_y=1142,
-                camera_move="slow_push_in",
-                transition_in="fade",
-                bgm_mood="dramatic",
-                props=[PropPlacement(id="trishul", kind="trishul", mount="floor", x=220.0)] if idx == 1 else [],
-                characters=[CharacterPlacement(id="shiva", role="shiva", x=540.0, surface_type="floor", pose="palm_cup", expr="determined")],
-                contextual_pill=ContextualPill(enabled=False),
-            )
-            ir_scenes.append(vis)
-            scenes.append(
-                ScenePlan(
-                    scene_index=idx,
-                    narration_text=txt,
-                    primary_character="shiva",
-                    speaker_role="narrator",
-                )
-            )
-            s0 = float(idx - 1)
-            audio_scenes.append(
-                {
-                    "scene_index": idx,
-                    "start_sec": s0,
-                    "end_sec": s0 + 1.0,
-                    "duration_sec": 1.0,
-                    "speed": 0.92,
-                    "narration_text": txt,
-                    "words": [{"word": txt.split()[1], "start": 0.1, "end": 0.6, "global_start": s0 + 0.1, "global_end": s0 + 0.6}],
-                }
-            )
+        scenes = [
+            ScenePlan(scene_index=idx, narration_text=txt, primary_character="shiva", speaker_role="narrator")
+            for idx, txt in enumerate(lines, start=1)
+        ]
+        audio_scenes = [
+            {
+                "scene_index": idx,
+                "start_sec": float(idx - 1),
+                "end_sec": float(idx),
+                "duration_sec": 1.0,
+                "speed": 0.92,
+                "narration_text": txt,
+                "words": [{"word": txt.split()[1], "start": 0.1, "end": 0.6, "global_start": float(idx - 1) + 0.1, "global_end": float(idx - 1) + 0.6}],
+            }
+            for idx, txt in enumerate(lines, start=1)
+        ]
 
         plan = EpisodePlanV2(
             playlist={"create_new": False, "playlist_id": 1, "title": "Shiva Legends"},
             tts_voice="uuyFQegRan8rpIQCGu9K",
             bgm_track="dramatic_mythology.mp3",
-            bespoke_asset_path="canvas_prop:trishul",
+            bespoke_asset_path="assets/props/trishul.svg",
             youtube_title="Why Shiva Is Called Neelakantha #Shorts",
             youtube_description="Authentic Shiva Purana story. #Shorts",
             youtube_tags=[f"tag{i}" for i in range(10)],
             summary="Shiva saves the universe by holding poison in his throat.",
             thumbnail_spec=ThumbnailSpec(pill="SHIVA LORE", headline_line1="THE BLUE", headline_line2="THROAT", font_weight=800),
-            storyboard_ir=StoryboardIR(scenes=ir_scenes),
             scenes=scenes,
         )
         audio_manifest = {"total_duration_sec": 5.0, "audio": {"narration_full_path": str(wav_path)}, "scenes": audio_scenes}
@@ -309,15 +273,15 @@ class TestRenderPipelineV2(unittest.TestCase):
             mix_audio=False,
         )
         self.assertTrue(comp.index_html.is_file())
+        self.assertTrue((comp.output_dir / "episode.js").is_file())
         self.assertTrue((comp.output_dir / "lib" / "gsap.min.js").is_file())
-        self.assertEqual(validate_storyboard_grounding(comp.grounding_report), [])
+        self.assertTrue((comp.output_dir / "props" / "trishul.svg").is_file())
+        self.assertTrue((comp.output_dir / "runtime" / "seek_runtime.js").is_file())
         compiled_meta = json.loads(comp.compiled_metadata_json.read_text(encoding="utf-8"))
         self.assertEqual(compiled_meta["playlist_id"], 1)
         self.assertNotIn("series_id", compiled_meta)
         for rt_sc in compiled_meta["episode_runtime"]["scenes"]:
             self.assertEqual(rt_sc["speaker_role"], "narrator")
-            for ch in rt_sc["characters"]:
-                self.assertFalse(ch["speaking"])
         rendered_caps = comp.captions_html.read_text(encoding="utf-8")
         self.assertIn("const MAX_WINDOW_WORDS = 4;", rendered_caps)
         self.assertIn("left: 192px;", rendered_caps)

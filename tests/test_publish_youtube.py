@@ -51,23 +51,6 @@ def _make_v2_plan(
     playlist_title: str = "Secrets of the Cosmos",
     playlist_description: str | None = "Self-contained Hindi Shorts exploring cosmic time and Vedic relativity.",
 ) -> dict:
-    ir_scenes = [
-        {
-            "atmosphere_mode": "cosmic_explainer",
-            "environment_preset": "observatory_cosmos",
-            "horizon_y": 1142,
-            "camera_move": "slow_push_in",
-            "transition_in": "fade",
-            "bgm_mood": "cosmic",
-            "props": [
-                {"id": "brahmaloka_time_chakra", "kind": "brahmaloka_time_chakra", "mount": "sky", "x": 540.0, "y": 520.0}
-            ],
-            "characters": [
-                {"id": "sutradhar_narrator", "role": "sutradhar_narrator", "x": 540.0, "surface_type": "floor", "pose": "gesture", "expr": "serene"}
-            ],
-        }
-        for _ in range(5)
-    ]
     playlist_obj: dict[str, object] = {
         "create_new": create_new,
         "playlist_id": None if create_new else playlist_id,
@@ -104,15 +87,6 @@ def _make_v2_plan(
             "headline_line2": "EVENT HORIZON",
             "sub_pill": "VEDIC RELATIVITY",
             "font_weight": 800,
-            "theme": "observatory_cosmos",
-        },
-        "storyboard_ir": {
-            "visual_direction_version": "v2_storycraft",
-            "width": 1080,
-            "height": 1920,
-            "fps": 30,
-            "horizon_y": 1142,
-            "scenes": ir_scenes,
         },
         "scenes": [
             {

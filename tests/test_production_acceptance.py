@@ -90,27 +90,7 @@ def _make_v2_plan_dict() -> dict[str, Any]:
         ("[gentle, calm, peaceful] इसी त्याग से महादेव नीलकंठ कहलाए।", "narrator", "calm", "kailash_horizon", "dawn_epic", "shiva", "bless"),
     ]
     scenes = []
-    ir_scenes = []
-    for idx, (text, role, emo, env_id, mode, char_id, pose) in enumerate(lines, start=1):
-        vis_spec = {
-            "atmosphere_mode": mode,
-            "environment_preset": env_id,
-            "horizon_y": 1142,
-            "camera_move": "slow_push_in",
-            "transition_in": "fade",
-            "transition_sfx": "whoosh_soft.wav" if idx > 1 else None,
-            "bgm_mood": "dramatic" if idx < 4 else "serene",
-            "props": [
-                {"id": "samudra_manthan_halahala", "kind": "samudra_manthan_halahala", "mount": "terrain", "x": 540.0, "scale": 1.0}
-            ]
-            if idx == 1
-            else [],
-            "characters": [
-                {"id": char_id, "role": char_id, "x": 540.0, "surface_type": "floor", "pose": pose, "expr": "serene"}
-            ],
-            "contextual_pill": {"enabled": False},
-        }
-        ir_scenes.append(vis_spec)
+    for idx, (text, role, emo, _env_id, _mode, char_id, _pose) in enumerate(lines, start=1):
         scenes.append(
             {
                 "scene_index": idx,
@@ -149,15 +129,6 @@ def _make_v2_plan_dict() -> dict[str, Any]:
             "headline_line2": "DRANK POISON",
             "sub_pill": "ORIGIN OF NEELAKANTHA",
             "font_weight": 800,
-            "theme": "kailash_horizon",
-        },
-        "storyboard_ir": {
-            "visual_direction_version": "v2_storycraft",
-            "width": 1080,
-            "height": 1920,
-            "fps": 30,
-            "horizon_y": 1142,
-            "scenes": ir_scenes,
         },
         "scenes": scenes,
     }

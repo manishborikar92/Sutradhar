@@ -843,6 +843,7 @@ def run_chromium_runtime_probe(
   await page.goto(payload.indexUrl, { waitUntil: "networkidle0" });
   await page.evaluate(async () => {
     if (window.__sutradharFontsReady) await window.__sutradharFontsReady;
+    if (window.__sutradharAssetsReady) await window.__sutradharAssetsReady;
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
   });
 
@@ -900,6 +901,7 @@ def run_chromium_runtime_probe(
   await page.reload({ waitUntil: "networkidle0" });
   await page.evaluate(async () => {
     if (window.__sutradharFontsReady) await window.__sutradharFontsReady;
+    if (window.__sutradharAssetsReady) await window.__sutradharAssetsReady;
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
   });
   const directDataUrl = await page.evaluate(async (t) => {

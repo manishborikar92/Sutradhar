@@ -115,27 +115,6 @@ def _make_v2_episode_plan(*, create_new: bool = False, playlist_id: int | None =
             "headline_line2": "OBSERVATORY",
             "sub_pill": "VEDIC ASTRONOMY",
             "font_weight": 800,
-            "theme": "nalanda_archival",
-        },
-        "storyboard_ir": {
-            "visual_direction_version": "v2_storycraft",
-            "width": 1080,
-            "height": 1920,
-            "fps": 30,
-            "horizon_y": 1142,
-            "scenes": [
-                {
-                    "atmosphere_mode": "archival",
-                    "environment_preset": "nalanda_archival",
-                    "horizon_y": 1142,
-                    "camera_move": "slow_push_in",
-                    "transition_in": "fade",
-                    "bgm_mood": "epic",
-                    "props": [{"id": "meru_route_scroll", "kind": "meru_route_scroll", "mount": "table", "x": 540}],
-                    "characters": [{"id": "ancient_scholar", "role": "scholar", "x": 420, "surface_type": "floor", "pose": "gesture", "expr": "determined"}],
-                }
-                for _ in range(5)
-            ],
         },
         "scenes": [
             {
@@ -544,9 +523,6 @@ class TestPhase5Publishing(unittest.TestCase):
         # 3. Playlist assignment failure must fail closed while keeping UPLOADED checkpoint
         plan_pl_fail = json.loads((self.build_dir / "episode_plan.json").read_text(encoding="utf-8"))
         plan_pl_fail["bespoke_asset_path"] = "canvas_prop:vedic_astrolabe_ring"
-        storyboard = plan_pl_fail["storyboard_ir"]
-        shots = storyboard.get("shots") or storyboard["scenes"]
-        shots[0]["props"] = [{"id": "vedic_astrolabe_ring", "kind": "vedic_astrolabe_ring", "mount": "table", "x": 540}]
         (self.build_dir / "episode_plan.json").write_text(json.dumps(plan_pl_fail, ensure_ascii=False), encoding="utf-8")
         report_path.write_text(
             json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}), encoding="utf-8"

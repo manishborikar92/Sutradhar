@@ -31,7 +31,6 @@ from sutradhar.models import (
     EpisodePlan,
     EpisodePlanV2,
     PlaylistSelection,
-    StoryboardIR,
     ThumbnailSpec,
     devanagari_token_ratio,
     has_devanagari,
@@ -63,47 +62,6 @@ def _make_hindi_scenes(count: int = 5, long_pad: str = "") -> list[dict[str, Any
     return scenes
 
 
-def _make_shots(count: int = 5) -> list[dict[str, Any]]:
-    shots: list[dict[str, Any]] = []
-    for idx in range(1, count + 1):
-        shots.append(
-            {
-                "atmosphere_mode": "dawn_epic",
-                "environment_preset": "kailash_horizon",
-                "horizon_y": 1142,
-                "camera_move": "slow_push_in",
-                "transition_in": "fade" if idx == 1 else "cut",
-                "bgm_mood": "dramatic",
-                "props": [
-                    {
-                        "id": "samudra_manthan_halahala" if idx == 1 else f"prop_{idx}",
-                        "kind": "halahala_chalice" if idx == 1 else "flame",
-                        "mount": "pedestal",
-                        "x": 540.0,
-                        "scale": 1.0,
-                    }
-                ],
-                "characters": [
-                    {
-                        "id": "shiva",
-                        "role": "shiva",
-                        "x": 540.0,
-                        "surface_type": "rock",
-                        "pose": "calm_standing",
-                        "expr": "serene",
-                        "turn": 0.0,
-                    }
-                ],
-                "contextual_pill": {
-                    "enabled": idx == 1,
-                    "text": "Halahala" if idx == 1 else None,
-                    "y_px": 320,
-                },
-            }
-        )
-    return shots
-
-
 def _make_v2_plan(long_pad: str = "") -> dict[str, Any]:
     scenes = _make_hindi_scenes(5, long_pad=long_pad)
     return {
@@ -114,7 +72,7 @@ def _make_v2_plan(long_pad: str = "") -> dict[str, Any]:
         },
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
-        "bespoke_asset_path": "canvas_prop:samudra_manthan_halahala",
+        "bespoke_asset_path": "assets/props/surya_siddhanta_kalpa_wheel.svg",
         "youtube_title": "Why Lord Shiva Held Poison in His Throat #Shorts",
         "youtube_description": "Pure English description explaining the Neelakantha Shiva episode. #Shorts",
         "youtube_tags": ["Shiva", "IndianMythology", "Shorts"],
@@ -130,9 +88,7 @@ def _make_v2_plan(long_pad: str = "") -> dict[str, Any]:
             "headline_line2": "COSMIC POISON",
             "sub_pill": "HINDI AUDIO • ENGLISH CAPTIONS",
             "font_weight": 800,
-            "theme": "dawn_epic",
         },
-        "storyboard_ir": StoryboardIR(shots=_make_shots(len(scenes))).model_dump(),
         "scenes": scenes,
     }
 
@@ -222,6 +178,17 @@ class TestSutradharSchemaV5Foundation(unittest.TestCase):
         plan = EpisodePlanV2.model_validate(valid, context={"config": self.cfg})
         self.assertGreaterEqual(devanagari_token_ratio(" ".join(s.narration_text for s in plan.scenes)), 0.70)
         self.assertEqual(plan.thumbnail_spec.font_weight, 800)
+
+        for ok_asset in (
+            "assets/props/surya_siddhanta_kalpa_wheel.svg",
+            "assets/props/mount_mandara.js",
+            "episode_svg:custom_relic",
+            "episode_canvas:cosmic_orrery",
+            "prop:amrita_kalash",
+        ):
+            cand = _make_v2_plan()
+            cand["bespoke_asset_path"] = ok_asset
+            self.assertEqual(EpisodePlanV2.model_validate(cand, context={"config": self.cfg}).bespoke_asset_path, ok_asset)
 
         # Reject Devanagari inside YouTube title, description, tags, or thumbnail
         bad_title = _make_v2_plan()

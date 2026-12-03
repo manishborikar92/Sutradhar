@@ -4,20 +4,16 @@ dist/
 runtime_cache/
 *.mp4
 *.wav
-!assets/**
+!assets/**/*.mp4
+!assets/**/*.wav
 
-# Playground benchmarks, experiments & snapshots
-playground/
-
-# Local backups & archives
-.backups/
+# Local archives
 archives/
 
 # Secrets & credentials (keep example files tracked)
 .secrets/
 .env
 .env.*
-!.env.example
 !.env.local.example
 client_secret*.json
 token.json

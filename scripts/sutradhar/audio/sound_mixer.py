@@ -295,12 +295,10 @@ def parse_bgm_schedule(
                 raw_cues.append((key, st, et, gain_off))
     else:
         scenes = manifest.get("scenes", [])
-        ir_scenes = (manifest.get("storyboard_ir") or {}).get("scenes") or []
         prev_key: Optional[str] = None
-        for idx, sc in enumerate(scenes):
+        for sc in scenes:
             st = float(sc.get("start_sec", 0.0))
-            vs = sc.get("visual_spec") or (ir_scenes[idx] if idx < len(ir_scenes) else {}) or {}
-            key = sc.get("bgm_track") or vs.get("bgm_mood") or sc.get("bgm_mood")
+            key = sc.get("bgm_track") or sc.get("bgm_mood")
             if key and str(key) != prev_key:
                 raw_cues.append((str(key), st, None, 0.0))
                 prev_key = str(key)
@@ -358,10 +356,9 @@ def collect_sfx_schedule(
     cut_crest_offset_sec: float = DEFAULT_CUT_CREST_OFFSET_SEC,
     allow_missing_sfx: bool = False,
 ) -> list[dict[str, Any]]:
-    """Schedule SFX strictly from verified Storyboard IR props, scene transitions, and scene cues."""
+    """Schedule SFX from explicit top-level sfx_events or scene transitions/cues."""
     cat = catalog if catalog is not None else load_audio_catalog(root)
     scenes = manifest.get("scenes", [])
-    ir_scenes = (manifest.get("storyboard_ir") or {}).get("scenes") or []
     total_dur = float((manifest.get("audio") or {}).get("total_duration_sec", 0.0))
 
     raw_events: list[tuple[str, float, float, str]] = []  # (sfx_name, target_time, gain_db, kind)
@@ -379,15 +376,12 @@ def collect_sfx_schedule(
         for idx, sc in enumerate(scenes):
             st = float(sc.get("start_sec", 0.0))
             dur = float(sc.get("end_sec", st)) - st
-            vs = sc.get("visual_spec") or (ir_scenes[idx] if idx < len(ir_scenes) else None)
 
-            # 1. Scene transition SFX from verified visual_spec or scene.transition_sfx
-            trans_sfx = (vs.get("transition_sfx") if isinstance(vs, dict) else None) or sc.get("transition_sfx")
+            trans_sfx = sc.get("transition_sfx")
             if trans_sfx:
                 target_t = st + (cut_crest_offset_sec if idx > 0 else 0.05)
                 raw_events.append((str(trans_sfx), target_t, -2.0, "transition"))
 
-            # 1b. Scene-level sfx_cue (never silently dropped when transition_sfx is also present)
             sfx_cue = sc.get("sfx_cue")
             if sfx_cue:
                 cue_word = sc.get("sfx_cue_word") or sc.get("cue_word")
@@ -399,20 +393,6 @@ def collect_sfx_schedule(
                     target_t = cue_t if cue_t is not None else (st + min(0.45, max(0.20, dur * 0.25)))
                     raw_events.append((str(sfx_cue), target_t, -2.0, "scene_cue"))
 
-            # 2. Verified Storyboard IR prop cues (only props explicitly present in visual_spec!)
-            if isinstance(vs, dict):
-                for prop in vs.get("props") or []:
-                    if not isinstance(prop, dict):
-                        continue
-                    prop_sfx = prop.get("sfx") or prop.get("transition_sfx")
-                    if not prop_sfx:
-                        continue
-                    cue_t = _match_cue_word_time(sc, prop.get("cue_word"))
-                    if cue_t is None:
-                        cue_t = st + min(0.35, max(0.05, dur * 0.20))
-                    raw_events.append((str(prop_sfx), cue_t, -2.5, f"prop:{prop.get('id', 'prop')}"))
-
-            # 3. Explicit scene sfx_events (verified against disk)
             for evt in sc.get("sfx_events") or []:
                 if not isinstance(evt, dict) or not evt.get("sfx"):
                     continue

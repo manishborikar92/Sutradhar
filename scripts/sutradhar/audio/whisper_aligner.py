@@ -288,7 +288,16 @@ class LazyWhisperProxy:
             align_cfg = self.cfg.get("alignment", {})
             preferred = str(align_cfg.get("model_size", DEFAULT_WHISPER_MODEL))
             local_only = bool(align_cfg.get("local_files_only", True))
-            selected = resolve_local_whisper_model(preferred, FALLBACK_WHISPER_MODEL) if local_only else preferred
+            if local_only and not is_whisper_model_cached(preferred) and not is_whisper_model_cached(FALLBACK_WHISPER_MODEL):
+                print(
+                    f"[INFO] faster-whisper '{preferred}' and fallback '{FALLBACK_WHISPER_MODEL}' "
+                    "were not found in local HF cache; enabling cold-start download.",
+                    file=sys.stderr,
+                )
+                selected = preferred
+                local_only = False
+            else:
+                selected = resolve_local_whisper_model(preferred, FALLBACK_WHISPER_MODEL) if local_only else preferred
             self.loaded_model_size = selected
             self._instance = WhisperModel(
                 selected,

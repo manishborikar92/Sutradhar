@@ -5,7 +5,7 @@ Whitelisted zero-argument CLI invocation:
     python scripts/render_and_qa.py
 
 Reads:
-    - build/episode_plan.json (EpisodePlanV2 + StoryboardIR + ThumbnailSpec)
+    - build/episode_plan.json (EpisodePlanV2 + ThumbnailSpec)
     - build/audio/audio_manifest.json
 
 Executes:
@@ -135,7 +135,7 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
     report = {
         "status": "ok",
         "action": "render_and_qa",
-        "runtime_version": "v2_storycraft",
+        "runtime_version": plan_data.get("visual_direction_version") or "freeform_v3",
         "final_short": display_relpath(final_short, root),
         "final_qa_grid_jpg": display_relpath(final_qa_grid, root),
         "final_qa_grid_safezones_jpg": display_relpath(final_qa_grid_safezones, root),

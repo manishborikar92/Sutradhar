@@ -21,16 +21,11 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from sutradhar.config import load_config  # noqa: E402
 from sutradhar.models import (  # noqa: E402
-    CharacterPlacement,
-    ContextualPill,
     EpisodePlanV2,
-    PropPlacement,
     ScenePlan,
-    VisualShot,
     StoryArc,
     StoryPhase,
     StoryResearch,
-    StoryboardIR,
     ThumbnailSpec,
     AUDIO_MANIFEST_VERSION,
     count_billed_chars,
@@ -108,16 +103,15 @@ def _concat_wavs(wavs: list[Path], out_wav: Path, *, trailing_silence_sec: float
 def _make_sample_v2_plan_and_audio(
     tmp_path: Path,
     *,
-    include_pill: bool = True,
     short_durations: tuple[float, ...] | None = None,
     trailing_silence_sec: float = 0.8,
 ) -> tuple[EpisodePlanV2, dict]:
     scene_specs = [
-        ("कैलाश पर्वत पर महादेव शांत ध्यान में स्थित हैं।", 2.8, 210.0, "कैलाश", "kailash_horizon", "dawn_epic", "shiva", "floor", "palm_cup", "determined", [PropPlacement(id="trishul", kind="trishul", mount="floor", x=210.0, scale=1.0)], include_pill),
-        ("ब्रह्मलोक में समय का चक्र ब्रह्मांड से तेज चलता है।", 1.4, 235.0, "ब्रह्मलोक", "brahmaloka_sabha", "palace_court", "brahma", "dais", "bless", "serene", [PropPlacement(id="brass_clock", kind="brass_clock", mount="pedestal", x=540.0, y=540.0, scale=1.0)], False),
-        ("अंतरिक्ष में कालचक्र की गति गुरुत्वाकर्षण से बदलती है।", 1.4, 225.0, "कालचक्र", "observatory_cosmos", "cosmic_explainer", "sutradhar_narrator", "floor", "gesture", "serene", [PropPlacement(id="brahmaloka_time_chakra", kind="brahmaloka_time_chakra", mount="sky", x=540.0, y=520.0, scale=1.0)], False),
-        ("हिमालय के आश्रम में ऋषियों ने यह सत्य जाना।", 1.4, 240.0, "हिमालय", "ashram_twilight", "dawn_epic", "ancient_scholar", "floor", "namaskar", "determined", [], False),
-        ("द्वारका और कैलाश के बीच यही सनातन समय का नियम है।", 1.4, 220.0, "सनातन", "dwaraka_durbar", "palace_court", "vishnu", "dais", "bless", "serene", [], False),
+        ("कैलाश पर्वत पर महादेव शांत ध्यान में स्थित हैं।", 2.8, 210.0, "कैलाश", "shiva"),
+        ("ब्रह्मलोक में समय का चक्र ब्रह्मांड से तेज चलता है।", 1.4, 235.0, "ब्रह्मलोक", "brahma"),
+        ("अंतरिक्ष में कालचक्र की गति गुरुत्वाकर्षण से बदलती है।", 1.4, 225.0, "कालचक्र", "ancient_scholar"),
+        ("हिमालय के आश्रम में ऋषियों ने यह सत्य जाना।", 1.4, 240.0, "हिमालय", "ancient_scholar"),
+        ("द्वारका और कैलाश के बीच यही सनातन समय का नियम है।", 1.4, 220.0, "सनातन", "vishnu"),
     ]
     if short_durations is not None:
         assert len(short_durations) == len(scene_specs)
@@ -135,10 +129,9 @@ def _make_sample_v2_plan_and_audio(
     _concat_wavs(wavs, narr_wav, trailing_silence_sec=trailing_silence_sec)
 
     plan_scenes = []
-    ir_scenes = []
     audio_scenes = []
     cursor = 0.0
-    for idx, (text, dur, _, kw, env_id, mode, role, surf, pose, expr, props, pill_on) in enumerate(scene_specs, start=1):
+    for idx, (text, dur, _, kw, role) in enumerate(scene_specs, start=1):
         sc_dur = dur + (trailing_silence_sec if idx == len(scene_specs) else 0.0)
         plan_scenes.append(
             ScenePlan(
@@ -149,33 +142,6 @@ def _make_sample_v2_plan_and_audio(
                 emphasis_word=kw,
                 speed=0.9,
                 pause_after_ms=300 if idx < len(scene_specs) else int(trailing_silence_sec * 1000),
-            )
-        )
-        ir_scenes.append(
-            VisualShot(
-                atmosphere_mode=mode,
-                environment_preset=env_id,
-                horizon_y=1142,
-                camera_move="slow_push_in" if idx % 2 else "drift",
-                transition_in="fade" if idx == 1 else "iris",
-                bgm_mood="epic",
-                props=props,
-                characters=[
-                    CharacterPlacement(
-                        id=f"hero_{role}_{idx}",
-                        role=role,
-                        x=540.0,
-                        surface_type=surf,
-                        pose=pose,
-                        expr=expr,
-                    )
-                ],
-                contextual_pill=ContextualPill(
-                    enabled=pill_on,
-                    text="KAILASH HORIZON" if pill_on else None,
-                    subtext="MOUNT KAILASH" if pill_on else None,
-                    y_px=310,
-                ),
             )
         )
         toks = [t for t in text.replace("।", "").split() if t][:3]
@@ -199,15 +165,6 @@ def _make_sample_v2_plan_and_audio(
         cursor += sc_dur
 
     total_dur = round(cursor, 4)
-    ir = StoryboardIR(
-        visual_direction_version="v2_storycraft",
-        width=1080,
-        height=1920,
-        fps=30,
-        horizon_y=1142,
-        scenes=ir_scenes,
-    )
-
     n_sc = len(plan_scenes)
     plan = EpisodePlanV2(
         playlist={"create_new": False, "playlist_id": 1, "title": "Sanatan Cosmos"},
@@ -237,7 +194,7 @@ def _make_sample_v2_plan_and_audio(
         target_duration_sec=50,
         tts_voice="uuyFQegRan8rpIQCGu9K",
         bgm_track="dramatic_mythology.mp3",
-        bespoke_asset_path="assets/characters/shiva.json",
+        bespoke_asset_path="assets/props/trishul.svg",
         youtube_title="Why Time Slows Near Kailash | Sanatan Science",
         youtube_description="Explore Vedic relativity between Kailash and Brahmaloka. #SanatanScience #Shorts",
         youtube_tags=["sanatan", "kailash", "brahmaloka"],
@@ -248,9 +205,8 @@ def _make_sample_v2_plan_and_audio(
             headline_line2="IN BRAHMALOKA",
             sub_pill="KAILASH TO COSMOS",
             font_weight=800,
-            theme="kailash_horizon",
+            prop_svg="props/trishul.svg",
         ),
-        storyboard_ir=ir,
         scenes=plan_scenes,
     )
 
@@ -356,82 +312,40 @@ def _make_dummy_thumb_and_crop(tmp_path: Path, stem: str = "t") -> tuple[Path, P
     return thumb_jpg, crop_jpg
 
 
-def test_composer_enforces_parity_and_rejects_unknown_presets(tmp_path: Path) -> None:
+def test_composer_enforces_parity_and_mounts_core_runtime(tmp_path: Path) -> None:
     plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path, short_durations=(0.5, 0.4, 0.4, 0.4, 0.4))
-
-    # Missing storyboard_ir fails closed
-    bad_plan = plan.model_copy(update={"storyboard_ir": None})
-    with pytest.raises(CompositionError, match="storyboard_ir"):
-        compose_storyboard(REPO_ROOT, bad_plan, audio_manifest=audio_manifest, output_dir=tmp_path / "c1", mix_audio=False)
 
     # Scene count mismatch fails closed
     bad_audio = dict(audio_manifest, scenes=audio_manifest["scenes"][:1])
-    with pytest.raises(CompositionError, match="narration segment mismatch"):
+    with pytest.raises(CompositionError, match="NarrationSegment count mismatch"):
         compose_storyboard(REPO_ROOT, plan, audio_manifest=bad_audio, output_dir=tmp_path / "c2", mix_audio=False)
 
-    # Unknown environment preset fails closed
-    bad_ir = plan.storyboard_ir.model_copy(deep=True)
-    bad_ir.shots[0].environment_preset = "atlantis_underwater_invalid"
-    with pytest.raises(CompositionError, match="unknown environment_preset"):
-        compose_storyboard(
-            REPO_ROOT,
-            plan.model_copy(update={"storyboard_ir": bad_ir}),
-            audio_manifest=audio_manifest,
-            output_dir=tmp_path / "c3",
-            mix_audio=False,
-        )
-
-    # Unknown prop fails closed
-    bad_ir2 = plan.storyboard_ir.model_copy(deep=True)
-    bad_ir2.shots[0].props = [PropPlacement(id="laser_gun_invalid", kind="weapon", mount="floor", x=300.0)]
-    with pytest.raises(CompositionError, match="unknown prop"):
-        compose_storyboard(
-            REPO_ROOT,
-            plan.model_copy(update={"storyboard_ir": bad_ir2}),
-            audio_manifest=audio_manifest,
-            output_dir=tmp_path / "c4",
-            mix_audio=False,
-        )
-
-    # Explicit ungrounded floor prop (> 6px off horizon) fails closed
-    bad_ir3 = plan.storyboard_ir.model_copy(deep=True)
-    bad_ir3.shots[0].props = [PropPlacement(id="trishul", kind="trishul", mount="floor", x=220.0, y=900.0)]
-    with pytest.raises(CompositionError, match="from support"):
-        compose_storyboard(
-            REPO_ROOT,
-            plan.model_copy(update={"storyboard_ir": bad_ir3}),
-            audio_manifest=audio_manifest,
-            output_dir=tmp_path / "c5",
-            mix_audio=False,
-        )
+    # Non-positive duration fails closed
+    bad_dur_audio = json.loads(json.dumps(audio_manifest))
+    bad_dur_audio["scenes"][0]["duration_sec"] = 0.0
+    bad_dur_audio["scenes"][0]["end_sec"] = bad_dur_audio["scenes"][0]["start_sec"]
+    with pytest.raises(CompositionError, match="non-positive duration"):
+        compose_storyboard(REPO_ROOT, plan, audio_manifest=bad_dur_audio, output_dir=tmp_path / "c3", mix_audio=False)
 
 
-def test_composer_mounts_single_fonts_no_threejs_and_auto_grounds_dais(tmp_path: Path) -> None:
-    plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path, include_pill=True)
+def test_composer_mounts_single_fonts_no_threejs_and_standalone_props(tmp_path: Path) -> None:
+    plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path)
     comp = compose_storyboard(
         REPO_ROOT,
         plan,
         audio_manifest=audio_manifest,
         output_dir=tmp_path / "comp",
         mix_audio=False,
-        enable_contextual_pills=True,
     )
     assert comp.index_html.is_file()
     assert comp.captions_html.is_file()
     assert comp.captions_data_js.is_file()
+    assert (comp.output_dir / "episode.js").is_file()
+    assert (comp.output_dir / "props" / "trishul.svg").is_file()
+    assert (comp.output_dir / "props" / "mount_mandara.js").is_file()
     assert not list(comp.output_dir.rglob("three.module.min.js"))
     # Fonts mounted exactly once under fonts/
     assert len(list(comp.output_dir.rglob("fonts.css"))) == 1
-
-    # Scene 1 brahma sits on surface_type="dais" -> composer auto-emits dais stage & sets footY = horizon_y - 98
-    sc1 = comp.episode_runtime["scenes"][1]
-    assert any(st["type"] == "dais" for st in sc1["stage_elements"])
-    assert sc1["characters"][0]["y"] == 1142 - 98
-    assert all(item["grounded"] and item["delta_px"] <= 6.0 for item in comp.grounding_report)
-
-    # Pill emitted for scene 0 DOM overlay, disabled for scene 1
-    assert comp.episode_runtime["scenes"][0]["pill_title"] == "KAILASH HORIZON"
-    assert "pill_title" not in comp.episode_runtime["scenes"][1]
     html_txt = comp.index_html.read_text(encoding="utf-8")
     assert '<canvas id="world-canvas" width="1080" height="1920" data-layout-ignore="true"></canvas>' in html_txt
 
@@ -440,28 +354,26 @@ def test_reject_synthetic_dom_snapshots_and_oversized_mp4(tmp_path: Path) -> Non
     with pytest.raises(QualityGateError, match="dom_snapshots"):
         reject_synthetic_dom_snapshots({"dom_snapshots": [{"scene_index": 0, "ok": True}]})
 
-    # Verify validate_mp4_contract fails closed when file exceeds max_file_bytes
     tiny_mp4 = tmp_path / "tiny.mp4"
     _encode_fast_mp4(tiny_mp4, duration_sec=1.0, video_filter="color=c=navy:s=1080x1920:r=30")
     assert tiny_mp4.stat().st_size > 5000
     with pytest.raises(RenderOptimizeError, match="guardrail"):
         validate_mp4_contract(tiny_mp4, max_file_bytes=4096)
 
-    # Also test optimize_mp4_bitrate works cleanly when tightening an existing MP4
     opt_mp4 = tmp_path / "opt.mp4"
     metrics = optimize_mp4_bitrate(tiny_mp4, opt_mp4, max_file_bytes=DEFAULT_MAX_FILE_BYTES)
     assert metrics["file_bytes"] <= DEFAULT_MAX_FILE_BYTES
     assert (metrics["width"], metrics["height"]) == (1080, 1920)
 
 
-def test_thumbnail_builder_and_kailash_bounds(tmp_path: Path) -> None:
+def test_thumbnail_builder_core_shell_and_custom_thumb(tmp_path: Path) -> None:
     spec = ThumbnailSpec(
         pill="VEDIC RELATIVITY",
         headline_line1="TIME SLOWS",
         headline_line2="NEAR KAILASH",
         sub_pill="COSMIC PHYSICS",
         font_weight=800,
-        theme="kailash_horizon",
+        prop_svg="props/trishul.svg",
     )
     thumb_jpg = tmp_path / "thumbnail.jpg"
     crop_jpg = tmp_path / "thumbnail_2x3_crop.jpg"
@@ -470,18 +382,28 @@ def test_thumbnail_builder_and_kailash_bounds(tmp_path: Path) -> None:
     assert res.file_bytes <= 2_097_152
     assert res.mean_stddev >= 4.0
     assert res.within_2x3_crop is True
-    assert res.kailash_bounds_ok is True
     with Image.open(crop_jpg) as im:
         assert im.size == (1080, 1620)
 
-    # Out-of-bounds Kailash x fails closed
-    with pytest.raises(ThumbnailBuildError, match="Kailash geometry"):
-        build_thumbnail(
-            REPO_ROOT,
-            spec,
-            tmp_path / "bad_thumb.jpg",
-            cover_config={"kailash": {"x": 50, "base_y": 1445, "scale": 1.15}},
-        )
+    # Custom authored cover HTML in build/composition/thumb/index.html works seamlessly
+    custom_dir = tmp_path / "custom_thumb"
+    custom_dir.mkdir(parents=True, exist_ok=True)
+    (custom_dir / "index.html").write_text(
+        """<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>html,body{margin:0;width:1080px;height:1920px;background:linear-gradient(#09102c,#203b6b);font-family:'Inter',sans-serif;}
+.h1{position:absolute;top:240px;left:100px;right:100px;text-align:center;font-size:88px;font-weight:800;color:#fff;}
+</style></head><body><div class="h1">CUSTOM COVER TEST</div></body></html>""",
+        encoding="utf-8",
+    )
+    custom_res = build_thumbnail(
+        REPO_ROOT,
+        spec,
+        tmp_path / "custom_thumbnail.jpg",
+        custom_thumb_dir=custom_dir,
+    )
+    assert (custom_res.width, custom_res.height) == (1080, 1920)
+    assert custom_res.within_2x3_crop is True
 
 
 def test_fail_closed_fake_snapshot_in_quality_gate(tmp_path: Path) -> None:
@@ -493,7 +415,6 @@ def test_fail_closed_fake_snapshot_in_quality_gate(tmp_path: Path) -> None:
         audio_manifest=audio_manifest,
         output_dir=tmp_path / "comp",
         mix_audio=False,
-        enable_contextual_pills=True,
     )
 
     meta = json.loads(comp.compiled_metadata_json.read_text(encoding="utf-8"))
@@ -516,7 +437,6 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
     # Scene 0 = 2.45s so contextual pill stays >= 2.0s on screen (0 craft warnings); scenes 1-4 = 0.3s each + 0.7s tail = 4.35s
     plan, audio_manifest = _make_sample_v2_plan_and_audio(
         tmp_path,
-        include_pill=True,
         short_durations=(2.45, 0.30, 0.30, 0.30, 0.30),
         trailing_silence_sec=0.7,
     )
@@ -618,11 +538,6 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
         for b in p_probe["caption_checks"]
     )
     assert gate["geometry_gate"]["narrator_lip_sync_passed"] is True
-    assert p_probe["pill_boxes"] and all(
-        SHORTS_PILL_MIN_X <= p["left"] and p["right"] <= SHORTS_PILL_MAX_X
-        and SHORTS_PILL_MIN_Y <= p["top"] and p["bottom"] <= SHORTS_PILL_MAX_Y
-        for p in p_probe["pill_boxes"]
-    )
     assert (gate["thumbnail_gate"]["width"], gate["thumbnail_gate"]["height"]) == (1080, 1920)
     assert gate["thumbnail_gate"]["crop_2x3_size"] == [1080, 1620]
 
@@ -702,51 +617,32 @@ def test_audio_manifest_prompt_parity_and_legacy_replay(tmp_path: Path) -> None:
     assert legacy_duration == pytest.approx(comp.duration_sec)
 
 
-def test_observatory_cosmos_ground_floor_and_schema_compat(tmp_path: Path) -> None:
-    """Finding 3 & 4 fix: observatory_cosmos ground floor, calm_standing/id fallback, pill_y_px, pedestal clock, stale staging."""
-    from sutradhar.visual.storyboard_composer import POSE_ALIASES
-
-    assert POSE_ALIASES["calm_standing"] == "neutral"
-
-    plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path, include_pill=True)
-    ir = plan.storyboard_ir.model_copy(deep=True)
-    ir.shots[0].characters[0] = CharacterPlacement(
-        id="shiva", role="protagonist", x=540.0, surface_type="floor", pose="calm_standing", expr="serene"
-    )
-    ir.shots[1].props = [PropPlacement(id="brass_clock", kind="brass_clock", mount="pedestal", x=540.0, y=None, scale=1.0)]
-    plan_mod = plan.model_copy(update={"storyboard_ir": ir})
+def test_stale_runtime_cleanup_and_custom_index_preservation(tmp_path: Path) -> None:
+    """Verify compose_storyboard removes stale core dirs/files while preserving agent-authored index.html & episode.js."""
+    plan, audio_manifest = _make_sample_v2_plan_and_audio(tmp_path)
 
     comp_dir = tmp_path / "comp_compat"
     comp_dir.mkdir(parents=True, exist_ok=True)
     (comp_dir / "engine.js").write_text("stale", encoding="utf-8")
     (comp_dir / "runtime").mkdir(parents=True, exist_ok=True)
     (comp_dir / "runtime" / "obsolete_stale.js").write_text("stale", encoding="utf-8")
+    custom_index = "<!DOCTYPE html><html><head><title>Custom</title></head><body><canvas id='world-canvas'></canvas></body></html>"
+    (comp_dir / "index.html").write_text(custom_index, encoding="utf-8")
+    custom_ep = "// custom ep\nwindow.__customEp = 42;\n"
+    (comp_dir / "episode.js").write_text(custom_ep, encoding="utf-8")
 
-    # Omit enable_contextual_pills -> auto-enabled from scene 0 pill
     comp = compose_storyboard(
         REPO_ROOT,
-        plan_mod,
+        plan,
         audio_manifest=audio_manifest,
         output_dir=comp_dir,
         mix_audio=False,
     )
     assert not (comp_dir / "engine.js").exists()
     assert not (comp_dir / "runtime" / "obsolete_stale.js").exists()
-
-    assert comp.episode_runtime["enable_contextual_pills"] is True
-    assert comp.episode_runtime["scenes"][0]["pill_title"] == "KAILASH HORIZON"
-    assert comp.episode_runtime["scenes"][0]["pill_y_px"] == 310
-    assert comp.episode_runtime["scenes"][0]["characters"][0]["id"] == "shiva"
-    assert comp.episode_runtime["scenes"][0]["characters"][0]["pose"] == "neutral"
-
-    # brass_clock(mount="pedestal", y=None) placed in elevated niche (y=540, not 1142)
-    sc1_props = comp.episode_runtime["scenes"][1]["props"]
-    assert sc1_props[0]["y"] == 540.0
-    assert any(st.get("type") == "clock_niche" for st in comp.episode_runtime["scenes"][1]["stage_elements"])
-
-    # observatory_cosmos floor propagated to runtime JSON
-    sc2_env = comp.episode_runtime["scenes"][2]["environment"]
-    assert sc2_env.get("ground_top") and sc2_env.get("ground_bot")
+    assert comp.index_html.read_text(encoding="utf-8") == custom_index
+    assert (comp_dir / "episode.js").read_text(encoding="utf-8") == custom_ep
+    assert (comp_dir / "runtime" / "canvas_primitives.js").is_file()
 
 def test_fail_closed_quality_gate_real_kinocut_and_ebur128(tmp_path: Path) -> None:
     """Finding 4.5 fix: Direct unmocked run_v2_quality_gate raises QualityGateError on real KinoCut + ebur128 failures."""
@@ -1145,47 +1041,24 @@ def test_evaluate_kinocut_checks_reads_qa_config_thresholds(tmp_path: Path) -> N
 
 
 def test_narrator_lip_sync_fix_and_quality_gate_enforcement(tmp_path: Path) -> None:
-    """Verify speaking=False during speaker_role=='narrator', speaking=True only on dialogue primary, and QA gate enforcement."""
+    """Verify speaking=True declared during speaker_role=='narrator' fails QA gate fail-closed."""
     plan, audio_manifest = _make_sample_v2_plan_and_audio(
         tmp_path,
         short_durations=(0.30, 0.25, 0.25, 0.25, 0.25),
         trailing_silence_sec=0.5,
     )
-    # Scene 3 (idx=3) uses speaker_role='character_dialogue' with primary_character='ancient_scholar' and secondary 'brahma'
-    mod_scenes = list(plan.scenes)
-    mod_scenes[3] = mod_scenes[3].model_copy(
-        update={"speaker_role": "character_dialogue", "primary_character": "ancient_scholar", "secondary_character": "brahma"}
-    )
-    ir = plan.storyboard_ir.model_copy(deep=True)
-    ir.shots[3].characters.append(
-        CharacterPlacement(id="brahma_listener", role="brahma", x=760.0, surface_type="dais", pose="bless", expr="serene")
-    )
-    plan_mod = plan.model_copy(update={"scenes": mod_scenes, "storyboard_ir": ir})
-
     cfg = load_config(REPO_ROOT)
     comp = compose_storyboard(
-        REPO_ROOT, plan_mod, audio_manifest=audio_manifest,
+        REPO_ROOT, plan, audio_manifest=audio_manifest,
         output_dir=tmp_path / "comp_lipsync", mix_audio=False, cfg=cfg,
     )
 
     compiled_meta = json.loads(comp.compiled_metadata_json.read_text(encoding="utf-8"))
-    rt_scenes = compiled_meta["episode_runtime"]["scenes"]
-
-    # Scenes 0,1,2,4 have speaker_role='narrator' (including scene 2 sutradhar_narrator) -> ALL characters speaking=False
-    for idx in (0, 1, 2, 4):
-        assert rt_scenes[idx]["speaker_role"] == "narrator"
-        assert rt_scenes[idx]["characters"]
-        assert all(ch["speaking"] is False for ch in rt_scenes[idx]["characters"])
-
-    # Scene 3 has speaker_role='character_dialogue' -> ONLY primary_character ('ancient_scholar') speaking=True
-    assert rt_scenes[3]["speaker_role"] == "character_dialogue"
-    chars_s3 = {ch["role"]: ch["speaking"] for ch in rt_scenes[3]["characters"]}
-    assert chars_s3 == {"ancient_scholar": True, "brahma": False}
     assert validate_narrator_lip_sync(compiled_meta, audio_manifest) == []
 
     # Mutate scene 0 character speaking=True during narrator interval -> run_v2_quality_gate fails closed
     tampered = json.loads(json.dumps(compiled_meta))
-    tampered["episode_runtime"]["scenes"][0]["characters"][0]["speaking"] = True
+    tampered["episode_runtime"]["scenes"][0]["characters"] = [{"id": "shiva", "role": "shiva", "speaking": True}]
     comp.compiled_metadata_json.write_text(json.dumps(tampered), encoding="utf-8")
     assert len(validate_narrator_lip_sync(tampered, audio_manifest)) == 1
 

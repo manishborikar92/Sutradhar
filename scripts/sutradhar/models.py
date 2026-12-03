@@ -32,12 +32,9 @@ DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 EPISODE_BADGE_RE = re.compile(r"\bep(?:isode)?[\s.\-:#]*\d+\b", re.IGNORECASE)
 AUDIO_MANIFEST_VERSION = "5.1"
 
-BESPOKE_ASSET_DIRS = (
-    "assets/props",
-    "assets/characters",
-    "assets/environments",
-)
-CANONICAL_ASSET_PREFIXES = ("canvas_prop:", "character:", "environment:")
+BESPOKE_ASSET_DIRS = ("assets/props",)
+CANONICAL_ASSET_PREFIXES = ("canvas_prop:", "prop:", "episode_svg:", "episode_canvas:")
+BESPOKE_PROP_SUFFIXES = (".svg", ".js")
 
 ENGLISH_CLIFFHANGER_TRIGGERS = (
     "to be continued",
@@ -218,8 +215,10 @@ def _validate_bespoke_asset_path(value: str) -> str:
             f"bespoke asset path '{cleaned}' must be a canonical ID ({CANONICAL_ASSET_PREFIXES}) "
             f"or sit inside one of {BESPOKE_ASSET_DIRS} (got '{parent_dir}')"
         )
-    if posix.suffix.lower() != ".json":
-        raise ValueError(f"bespoke asset path '{cleaned}' must end with '.json'")
+    if posix.suffix.lower() not in BESPOKE_PROP_SUFFIXES:
+        raise ValueError(
+            f"bespoke asset path '{cleaned}' must end with one of {BESPOKE_PROP_SUFFIXES}"
+        )
     if not RIG_SLUG_RE.match(posix.stem):
         raise ValueError(
             f"bespoke asset filename stem '{posix.stem}' must be lowercase alphanumeric/underscore/hyphen"
@@ -381,77 +380,6 @@ class WordCueRef(BaseModel):
     offset_sec: float = Field(default=0.0, ge=-2.0, le=2.0)
 
 
-class PropPlacement(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    id: str = Field(..., min_length=2, max_length=80)
-    kind: str = Field(..., min_length=2, max_length=80)
-    mount: Literal["floor", "dais", "table", "pedestal", "terrain", "sky"] = "floor"
-    x: float = Field(default=540.0, ge=-200.0, le=1280.0)
-    y: Optional[float] = Field(default=None, ge=-200.0, le=2000.0)
-    scale: float = Field(default=1.0, gt=0.1, le=4.0)
-    cue_word: Optional[str] = Field(default=None, max_length=80)
-    cue_occurrence: int = Field(default=1, ge=1)
-    cue_segment_index: Optional[int] = Field(default=None, ge=1)
-    sfx: Optional[str] = Field(default=None, max_length=80)
-    reveal_mode: Literal["instant", "fade", "scale_pop", "progressive"] = "instant"
-    stage: Optional[int] = Field(default=None, ge=1, le=4)
-    params: dict[str, Any] = Field(default_factory=dict)
-
-    @field_validator("cue_word", "sfx", mode="before")
-    @classmethod
-    def clean_optional_prop_strings(cls, v: Any) -> Any:
-        return _blank_to_none(v)
-
-    @field_validator("sfx")
-    @classmethod
-    def check_prop_sfx(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
-        if v is None:
-            return None
-        cfg = (info.context or {}).get("config")
-        return _validate_configured_sfx(v, "prop.sfx", cfg)
-
-
-class CharacterPlacement(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    id: str = Field(..., min_length=2, max_length=80)
-    role: str = Field(..., min_length=2, max_length=80)
-    x: float = Field(default=540.0, ge=0.0, le=1080.0)
-    end_x: Optional[float] = Field(default=None, ge=0.0, le=1080.0)
-    surface_type: Literal["floor", "dais", "lotus", "terrain", "rock"] = "floor"
-    pose: str = Field(default="standing_hero", min_length=2, max_length=60)
-    end_pose: Optional[str] = Field(default=None, min_length=2, max_length=60)
-    expr: str = Field(default="calm", min_length=2, max_length=60)
-    end_expr: Optional[str] = Field(default=None, min_length=2, max_length=60)
-    action_at_cue: Optional[Union[str, WordCueRef, float]] = Field(default=None)
-    action_occurrence: int = Field(default=1, ge=1)
-    turn: float = Field(default=0.0, ge=-0.45, le=0.45)
-    gaze_target: Optional[str] = Field(default=None, max_length=80)
-    seated: Optional[bool] = Field(default=None)
-    acting: bool = True
-
-    @field_validator("gaze_target", "end_pose", "end_expr", "action_at_cue", mode="before")
-    @classmethod
-    def clean_optional_char_strings(cls, v: Any) -> Any:
-        return _blank_to_none(v)
-
-
-class ContextualPill(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    enabled: bool = False
-    text: Optional[str] = Field(default=None, max_length=48)
-    subtext: Optional[str] = Field(default=None, max_length=80)
-    y_px: int = Field(default=320, ge=295, le=1220)
-
-    @model_validator(mode="after")
-    def validate_enabled_text(self) -> "ContextualPill":
-        if self.enabled and (not self.text or len(self.text.strip()) < 2):
-            raise ValueError("contextual_pill requires non-empty text when enabled=True")
-        return self
-
-
 class SfxEvent(BaseModel):
     """Explicit sound effect event anchored to a spoken word cue or timestamp."""
 
@@ -511,91 +439,6 @@ class BgmCue(BaseModel):
         return self
 
 
-class VisualShot(BaseModel):
-    """Declarative Canvas2D + DOM Storyboard IR descriptor for a single visual shot."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    shot_id: Optional[str] = Field(default=None, max_length=60)
-    start_sec: Optional[float] = Field(default=None, ge=0.0)
-    end_sec: Optional[float] = Field(default=None, gt=0.0)
-    start_cue: Optional[WordCueRef] = None
-    atmosphere_mode: Literal["palace_court", "dawn_epic", "archival", "cosmic_explainer"]
-    environment_preset: str = Field(..., min_length=2, max_length=100)
-    horizon_y: int = Field(default=1142, ge=700, le=1500)
-    framing: Literal["wide", "medium", "close_up", "extreme_close_up"] = "wide"
-    focus_target: Optional[Union[dict[str, float], Literal["center", "left", "right", "upper", "lower"]]] = None
-    focus_rack: float = Field(default=0.0, ge=0.0, le=0.75)
-    camera_move: str = Field(..., min_length=2, max_length=60)
-    transition_in: str = Field(default="fade", min_length=2, max_length=60)
-    transition_sfx: Optional[str] = Field(default=None, max_length=80)
-    bgm_mood: BgmMoodLiteral = "dramatic"
-    props: list[PropPlacement] = Field(default_factory=list)
-    characters: list[CharacterPlacement] = Field(default_factory=list)
-    sfx_events: list[SfxEvent] = Field(default_factory=list)
-    contextual_pill: ContextualPill = Field(default_factory=ContextualPill)
-    environment_overrides: dict[str, Any] = Field(default_factory=dict)
-
-    @field_validator("shot_id", "transition_sfx", mode="before")
-    @classmethod
-    def clean_optional_shot_strings(cls, v: Any) -> Any:
-        return _blank_to_none(v)
-
-    @field_validator("transition_sfx")
-    @classmethod
-    def check_shot_transition_sfx(cls, v: Optional[str], info: ValidationInfo) -> Optional[str]:
-        if v is None:
-            return None
-        cfg = (info.context or {}).get("config")
-        return _validate_configured_sfx(v, "shot.transition_sfx", cfg)
-
-    @model_validator(mode="after")
-    def validate_shot_timing(self) -> "VisualShot":
-        if self.start_sec is not None and self.end_sec is not None and self.end_sec <= self.start_sec:
-            raise ValueError(
-                f"VisualShot end_sec ({self.end_sec}) must be > start_sec ({self.start_sec})"
-            )
-        if isinstance(self.focus_target, dict):
-            for k in ("x", "y"):
-                if k in self.focus_target and not isinstance(self.focus_target[k], (int, float)):
-                    raise ValueError(f"focus_target.{k} must be numeric")
-        return self
-
-
-class StoryboardIR(BaseModel):
-    """Episode-level deterministic visual runtime & multi-shot sound choreography contract."""
-
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-    visual_direction_version: str = Field(default="v2_storycraft", min_length=2, max_length=40)
-    width: int = Field(default=1080, ge=480, le=2160)
-    height: int = Field(default=1920, ge=854, le=3840)
-    fps: int = Field(default=30, ge=24, le=60)
-    horizon_y: int = Field(default=1142, ge=700, le=1500)
-    shots: list[VisualShot] = Field(default_factory=list)
-    bgm_cues: list[BgmCue] = Field(default_factory=list)
-    sfx_events: list[SfxEvent] = Field(default_factory=list)
-
-    @model_validator(mode="before")
-    @classmethod
-    def load_archived_shots(cls, data: Any) -> Any:
-        if not isinstance(data, dict) or "scenes" not in data:
-            return data
-        data = dict(data)
-        archived = data.pop("scenes")
-        if archived and data.get("shots"):
-            raise ValueError("StoryboardIR cannot specify both shots and archived scenes.")
-        if archived:
-            data["shots"] = archived
-        return data
-
-    @model_validator(mode="after")
-    def validate_storyboard_contract(self) -> "StoryboardIR":
-        if len(self.bgm_cues) > 3:
-            raise ValueError(f"StoryboardIR bgm_cues count ({len(self.bgm_cues)}) exceeds maximum of 3 acts.")
-        return self
-
-
 class ThumbnailSpec(BaseModel):
     """1080x1920 English Shorts thumbnail copy contract (strictly zero Devanagari)."""
 
@@ -606,7 +449,14 @@ class ThumbnailSpec(BaseModel):
     headline_line2: str = Field(..., min_length=2, max_length=32)
     sub_pill: Optional[str] = Field(default=None, max_length=48)
     font_weight: Literal[500, 700, 800] = 800
-    theme: str = Field(default="dawn_epic", min_length=2, max_length=60)
+    theme: Optional[str] = Field(default=None, max_length=60)
+    prop_svg: Optional[str] = Field(default=None, max_length=255)
+    cover_config: Optional[dict[str, Any]] = None
+
+    @field_validator("theme", "prop_svg", mode="before")
+    @classmethod
+    def clean_optional_thumb_strings(cls, v: Any) -> Any:
+        return _blank_to_none(v)
 
     @field_validator("pill", "headline_line1", "headline_line2", "sub_pill")
     @classmethod
@@ -742,38 +592,8 @@ class StoryArc(BaseModel):
         return _blank_to_none(v)
 
 
-def _check_bespoke_asset_in_shots(bespoke_asset_path: str, shots: list[VisualShot]) -> None:
-    asset = bespoke_asset_path
-    if asset.startswith("canvas_prop:") or asset.startswith("assets/props/"):
-        slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
-        featured = any(
-            any(p.id == slug or p.kind == slug for p in shot.props)
-            for shot in shots
-        )
-        expected_field = "storyboard_ir.shots[].props"
-    elif asset.startswith("environment:") or asset.startswith("assets/environments/"):
-        slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
-        featured = any(shot.environment_preset == slug for shot in shots)
-        expected_field = "storyboard_ir.shots[].environment_preset"
-    elif asset.startswith("character:") or asset.startswith("assets/characters/"):
-        slug = asset.split(":", 1)[-1] if ":" in asset else PurePosixPath(asset).stem
-        featured = any(
-            any(c.id == slug or c.role == slug for c in shot.characters)
-            for shot in shots
-        )
-        expected_field = "storyboard_ir.shots[].characters"
-    else:
-        featured = False
-        expected_field = "canonical_asset"
-
-    if not featured:
-        raise ValueError(
-            f"bespoke_asset_path '{bespoke_asset_path}' must be actively featured in at least one shot's {expected_field}"
-        )
-
-
 class AudioScriptPlan(BaseModel):
-    """Stage-1 pre-TTS contract validated by build_audio.py (storyboard_ir optional)."""
+    """Stage-1 pre-TTS contract validated by build_audio.py."""
 
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -786,7 +606,10 @@ class AudioScriptPlan(BaseModel):
 
     tts_voice: str = Field(..., min_length=4, max_length=120)
     bgm_track: str = Field(..., min_length=5, max_length=120)
+    bgm_cues: list[BgmCue] = Field(default_factory=list)
+    sfx_events: list[SfxEvent] = Field(default_factory=list)
     bespoke_asset_path: str = Field(..., min_length=6, max_length=255)
+    visual_direction_version: str = Field(default="freeform_v3", min_length=2, max_length=40)
     youtube_title: str = Field(..., min_length=5, max_length=100)
     youtube_description: str = Field(..., min_length=10, max_length=5000)
     youtube_tags: Optional[list[str]] = None
@@ -797,7 +620,6 @@ class AudioScriptPlan(BaseModel):
     metadata_language: Optional[Literal["en"]] = None
     thumbnail_language: Optional[Literal["en"]] = None
     thumbnail_spec: Optional[ThumbnailSpec] = None
-    storyboard_ir: Optional[StoryboardIR] = None
     scenes: list[NarrationSegment]
 
     @model_validator(mode="before")
@@ -854,11 +676,9 @@ class AudioScriptPlan(BaseModel):
             default_pacing = cfg.get("episode_pacing", {})
             min_scenes = default_pacing.get("min_scenes", 3)
             max_scenes = default_pacing.get("max_scenes", 30)
-            require_bespoke = (cfg.get("playlists") or {}).get("require_bespoke_asset_per_video", True)
         else:
             min_scenes = 3
             max_scenes = 30
-            require_bespoke = True
 
         if not (min_scenes <= len(self.scenes) <= max_scenes):
             raise ValueError(f"scenes count must be between {min_scenes} and {max_scenes} (got {len(self.scenes)})")
@@ -868,8 +688,8 @@ class AudioScriptPlan(BaseModel):
         if actual_indices != expected_indices:
             raise ValueError(f"scene_index values must be strictly sequential {expected_indices} (got {actual_indices})")
 
-        if require_bespoke and self.storyboard_ir is not None and self.storyboard_ir.shots:
-            _check_bespoke_asset_in_shots(self.bespoke_asset_path, self.storyboard_ir.shots)
+        if len(self.bgm_cues) > 3:
+            raise ValueError(f"bgm_cues count ({len(self.bgm_cues)}) exceeds maximum of 3 acts.")
         return self
 
     @model_validator(mode="after")
@@ -924,28 +744,11 @@ class AudioScriptPlan(BaseModel):
 
 
 class EpisodePlan(AudioScriptPlan):
-    """Stage-2 full episode plan requiring StoryboardIR visual shots before preview/render/publish."""
-
-    storyboard_ir: StoryboardIR
-
-    @model_validator(mode="after")
-    def validate_storyboard_shots_present(self, info: ValidationInfo) -> "EpisodePlan":
-        shots = self.storyboard_ir.shots
-        if not shots:
-            raise ValueError("EpisodePlan requires non-empty storyboard_ir.shots.")
-        cfg = (info.context or {}).get("config")
-        require_bespoke = (
-            (cfg.get("playlists") or {}).get("require_bespoke_asset_per_video", True)
-            if cfg
-            else True
-        )
-        if require_bespoke:
-            _check_bespoke_asset_in_shots(self.bespoke_asset_path, shots)
-        return self
+    """Stage-2 full episode plan for freeform HyperFrames composition & publishing."""
 
 
 class EpisodePlanV2(EpisodePlan):
-    """Strict pre-render & pre-publish EpisodePlan v2 enforcing bilingual policy + StoryboardIR."""
+    """Strict pre-render & pre-publish EpisodePlan v2 enforcing bilingual policy."""
 
     language: Literal["hi"] = "hi"
     audio_language: Literal["hi"] = "hi"
@@ -1088,13 +891,8 @@ PlaylistSelection.model_rebuild()
 StoryPhase.model_rebuild()
 StoryArc.model_rebuild()
 WordCueRef.model_rebuild()
-PropPlacement.model_rebuild()
-CharacterPlacement.model_rebuild()
-ContextualPill.model_rebuild()
 SfxEvent.model_rebuild()
 BgmCue.model_rebuild()
-VisualShot.model_rebuild()
-StoryboardIR.model_rebuild()
 ThumbnailSpec.model_rebuild()
 NarrationSegment.model_rebuild()
 AudioScriptPlan.model_rebuild()

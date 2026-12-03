@@ -4,7 +4,7 @@ All workflow steps, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credi
 
 ## Daily Production Prompt (Autonomous Render & Package for Review)
 
-> "Follow `AGENTS.md` to research, script, synthesize Hindi narration, choreograph `StoryboardIR`, preview, render, and QA-verify today's 2.5D Hindi YouTube Short. Stop before publishing (do not run `scripts/publish_youtube.py` yet) and present `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, English YouTube metadata, primary source citations, and the `build/output/qa_report.json` summary."
+> "Follow `AGENTS.md` to research, script, synthesize Hindi narration, author a bespoke Canvas2D/HTML composition under `build/composition/`, preview, render, and QA-verify today's 2.5D Hindi YouTube Short. Stop before publishing (do not run `scripts/publish_youtube.py` yet) and present `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, English YouTube metadata, primary source citations, and the `build/output/qa_report.json` summary."
 
 ## Daily Production Prompt with Optional Overrides
 
