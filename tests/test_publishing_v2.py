@@ -75,7 +75,6 @@ def _make_v2_episode_plan(*, create_new: bool = False, playlist_id: int | None =
                 "title": "Hidden History of Ancient India",
             }
         ),
-        "pillar": "Hidden History",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "heroic_history.mp3",
         "bespoke_asset_path": "canvas_prop:meru_route_scroll",
@@ -157,7 +156,10 @@ class TestPhase5Publishing(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="sutradhar_p5_test_"))
         self.build_dir = self.tmp_dir / "build"
-        self.build_dir.mkdir(parents=True, exist_ok=True)
+        self.output_dir = self.build_dir / "output"
+        self.publish_dir = self.build_dir / "publish"
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.publish_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO_ROOT / "config.yaml", self.tmp_dir / "config.yaml")
         self.cfg = db_manager.load_config(self.tmp_dir)
 
@@ -293,13 +295,12 @@ class TestPhase5Publishing(unittest.TestCase):
                 cur.execute(
                     """
                     INSERT INTO playlists (
-                        title, description, default_pillar, privacy_status, status
-                    ) VALUES (%s, %s, %s, 'public', 'ACTIVE')
+                        title, description, privacy_status, status
+                    ) VALUES (%s, %s, 'public', 'ACTIVE')
                     """,
                     (
                         "Hidden History of Ancient India",
                         "Self-contained Hindi Shorts exploring overlooked turning points in ancient Indian history.",
-                        "Hidden History",
                     ),
                 )
                 cur.execute(
@@ -323,15 +324,15 @@ class TestPhase5Publishing(unittest.TestCase):
 
         ep_plan = plan or _make_v2_episode_plan()
         (self.build_dir / "episode_plan.json").write_text(json.dumps(ep_plan, ensure_ascii=False), encoding="utf-8")
-        (self.build_dir / "final_short.mp4").write_bytes(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 4096)
+        (self.output_dir / "final_short.mp4").write_bytes(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 4096)
 
         hero_bytes = _make_jpeg_bytes((1080, 1920), variant="hero")
-        thumb_path = self.build_dir / "thumbnail.jpg"
+        thumb_path = self.output_dir / "thumbnail.jpg"
         thumb_path.write_bytes(hero_bytes)
         with Image.open(thumb_path) as im:
-            im.crop((0, 150, 1080, 1770)).save(self.build_dir / "thumbnail_2x3_crop.jpg", format="JPEG", quality=92)
+            im.crop((0, 150, 1080, 1770)).save(self.output_dir / "thumbnail_2x3_crop.jpg", format="JPEG", quality=92)
 
-        (self.build_dir / "qa_report.json").write_text(
+        (self.output_dir / "qa_report.json").write_text(
             json.dumps(
                 {
                     "passed": True,
@@ -451,16 +452,16 @@ class TestPhase5Publishing(unittest.TestCase):
         wrong_bytes = _make_jpeg_bytes((1080, 1920), variant="alt")
 
         # 1. Failed QA report blocks publish before any YouTube call (zero DB rows)
-        (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": False, "failures": ["dark_score < 88"]}), encoding="utf-8")
+        (self.output_dir / "qa_report.json").write_text(json.dumps({"passed": False, "failures": ["dark_score < 88"]}), encoding="utf-8")
         with self.assertRaises(publish_youtube.PublishPipelineError):
             publish_episode(self.tmp_dir, youtube_client=MagicMock(), commit_db=False)
-        report_path = self.build_dir / "qa_report.json"
+        report_path = self.output_dir / "qa_report.json"
         report_path.unlink()
         with self.assertRaisesRegex(publish_youtube.PublishPipelineError, "passing qa_report"):
             publish_episode(self.tmp_dir, youtube_client=MagicMock(), commit_db=False)
         approved = release_fingerprints(self.build_dir)
         report_path.write_text(json.dumps({"passed": True, "artifact_sha256": approved}), encoding="utf-8")
-        video_path = self.build_dir / "final_short.mp4"
+        video_path = self.output_dir / "final_short.mp4"
         saved_media = video_path.read_bytes()
         video_path.write_bytes(saved_media + b"changed")
         with self.assertRaisesRegex(publish_youtube.PublishPipelineError, "does not match"):
@@ -518,7 +519,7 @@ class TestPhase5Publishing(unittest.TestCase):
         mock_yt.playlistItems().list().execute.return_value = {
             "items": [{"snippet": {"resourceId": {"videoId": "vid_cdn_fail"}}}]
         }
-        hero = (self.build_dir / "thumbnail.jpg").read_bytes()
+        hero = (self.output_dir / "thumbnail.jpg").read_bytes()
         mock_yt.videos().insert.reset_mock()
         mock_yt.playlistItems().insert.reset_mock()
         with patch("googleapiclient.http.MediaFileUpload"), patch(
@@ -580,10 +581,10 @@ class TestPhase5Publishing(unittest.TestCase):
                 cur.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, pillar, tts_voice, bgm_track,
+                        playlist_id, tts_voice, bgm_track,
                         youtube_title, summary, bespoke_asset_path, script_json, youtube_video_id,
                         thumbnail_asset_path, visual_direction_version, status
-                    ) VALUES (1, 'Hidden History', 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', %s, %s, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
+                    ) VALUES (1, 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', %s, %s, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/output/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
                     RETURNING video_id
                     """,
                     (ep_plan["youtube_title"], ep_plan["summary"]),

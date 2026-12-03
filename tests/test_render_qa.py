@@ -235,7 +235,6 @@ def _make_sample_v2_plan_and_audio(
             source_references=["Shiva Purana, Rudra Samhita"],
         ),
         target_duration_sec=50,
-        pillar="mythology_science",
         tts_voice="uuyFQegRan8rpIQCGu9K",
         bgm_track="dramatic_mythology.mp3",
         bespoke_asset_path="assets/characters/shiva.json",
@@ -554,11 +553,11 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
         assert preview_frames.main() == 0
 
     assert (build_dir / "composition" / "audio" / "master_mix.wav").is_file()
-    assert (build_dir / "qa_grid.jpg").is_file()
-    assert (build_dir / "qa_grid_safezones.jpg").is_file()
-    assert (build_dir / "preview_qa_report.json").is_file()
+    assert (build_dir / "preview" / "qa_grid.jpg").is_file()
+    assert (build_dir / "preview" / "qa_grid_safezones.jpg").is_file()
+    assert (build_dir / "preview" / "preview_qa_report.json").is_file()
 
-    preview_rep = json.loads((build_dir / "preview_qa_report.json").read_text(encoding="utf-8"))
+    preview_rep = json.loads((build_dir / "preview" / "preview_qa_report.json").read_text(encoding="utf-8"))
     assert preview_rep["lint_clean"] is True
     assert preview_rep["preview_sheet"]["frame_count"] == 15
 
@@ -570,16 +569,16 @@ def test_end_to_end_v2_cli_preview_render_and_fail_closed_qa(tmp_path: Path) -> 
          mock.patch("sutradhar.qa.quality_gate.kinocut.quality_check", side_effect=_kc_passing_stub()):
         assert render_and_qa.main() == 0
 
-    final_mp4 = build_dir / "final_short.mp4"
+    final_mp4 = build_dir / "output" / "final_short.mp4"
     assert final_mp4.is_file() and final_mp4.stat().st_size <= DEFAULT_MAX_FILE_BYTES
-    assert (build_dir / "final_qa_grid.jpg").is_file()
-    assert (build_dir / "final_qa_grid_safezones.jpg").is_file()
-    assert (build_dir / "thumbnail.jpg").is_file()
-    assert (build_dir / "thumbnail_2x3_crop.jpg").is_file()
-    assert (build_dir / "qa_report.json").is_file()
-    assert (build_dir / "render_report.json").is_file()
+    assert (build_dir / "output" / "final_qa_grid.jpg").is_file()
+    assert (build_dir / "output" / "final_qa_grid_safezones.jpg").is_file()
+    assert (build_dir / "output" / "thumbnail.jpg").is_file()
+    assert (build_dir / "output" / "thumbnail_2x3_crop.jpg").is_file()
+    assert (build_dir / "output" / "qa_report.json").is_file()
+    assert (build_dir / "output" / "render_report.json").is_file()
 
-    render_rep = json.loads((build_dir / "render_report.json").read_text(encoding="utf-8"))
+    render_rep = json.loads((build_dir / "output" / "render_report.json").read_text(encoding="utf-8"))
     assert (render_rep["width"], render_rep["height"]) == (1080, 1920)
     gate = render_rep["v2_quality_gate"]
     assert gate["passed"] is True

@@ -22,7 +22,6 @@ from sutradhar.config import StateError, get_language_policy, load_config, valid
 from sutradhar.db import (
     SCHEMA_VERSION,
     cmd_context,
-    compute_pillar_rotation,
     connect_db,
     check_database_integrity,
     cmd_init,
@@ -113,7 +112,6 @@ def _make_v2_plan(long_pad: str = "") -> dict[str, Any]:
             "playlist_id": 1,
             "title": "Shani Katha — Cosmic Justice",
         },
-        "pillar": "Ancient Epics & Lore",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
         "bespoke_asset_path": "canvas_prop:samudra_manthan_halahala",
@@ -257,33 +255,32 @@ class TestSutradharSchemaV5Foundation(unittest.TestCase):
         self.assertIn("completeness violation", str(ctx_hi.exception).lower())
 
     @pytest.mark.usefixtures("postgres_state")
-    def test_schema_initialization_is_idempotent_and_context_rotates(self) -> None:
+    def test_schema_initialization_is_idempotent_and_context_loads(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assertEqual(cmd_init(root, self.cfg)["schema_version"], SCHEMA_VERSION)
             with connect_db(database_url(root)) as conn:
                 conn.execute(
                     """
-                    INSERT INTO playlists (title, description, default_pillar)
-                    VALUES ('Ancient Myths', 'Self-contained stories from ancient myth.', 'Ancient Epics & Lore')
+                    INSERT INTO playlists (title, description)
+                    VALUES ('Ancient Myths', 'Self-contained stories from ancient myth.')
                     """
                 )
                 conn.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, pillar, youtube_title, summary, bespoke_asset_path,
+                        playlist_id, youtube_title, summary, bespoke_asset_path,
                         bgm_track, script_json, status
-                    ) VALUES (1, 'Ancient Epics & Lore', 'An Ancient Story', 'A complete story.',
+                    ) VALUES (1, 'An Ancient Story', 'A complete story.',
                               'canvas_prop:story', 'dramatic_mythology.mp3', '{}', 'PUBLISHED')
                     """
                 )
                 check_database_integrity(conn)
-                self.assertEqual(
-                    compute_pillar_rotation(conn, self.cfg["channel"]["pillars"]),
-                    ("Ancient Epics & Lore", "Hidden History"),
-                )
             cmd_init(root, self.cfg)
             context = cmd_context(root, self.cfg)
+            self.assertNotIn("next_pillar", context)
+            self.assertNotIn("pillars", context)
+            self.assertNotIn("last_completed_pillar", context)
             self.assertEqual(len(context["covered_topics"]), 1)
             self.assertEqual(context["playlists"][0]["video_count"], 1)
 

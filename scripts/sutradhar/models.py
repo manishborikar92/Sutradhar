@@ -159,8 +159,6 @@ def _validate_configured_bgm(value: str, cfg: Optional[dict[str, Any]]) -> str:
     cleaned = _validate_audio_filename(value, "bgm_track")
     if cfg and "assets" in cfg:
         allowed_bgms = set(cfg["assets"].get("bgm_tracks", []))
-        if "bgm_by_pillar" in cfg["assets"]:
-            allowed_bgms.update(cfg["assets"]["bgm_by_pillar"].values())
         if "bgm_by_mood" in cfg["assets"]:
             allowed_bgms.update(cfg["assets"]["bgm_by_mood"].values())
         allowed_bgms_list = sorted(allowed_bgms)
@@ -215,13 +213,6 @@ def _validate_bespoke_asset_path(value: str) -> str:
         raise ValueError(f"bespoke asset path '{value}' must be a relative path without '..'")
 
     parent_dir = posix.parent.as_posix()
-    if parent_dir.startswith("assets/episodes/") and len(posix.parts) == 4:
-        if not RIG_SLUG_RE.match(posix.stem):
-            raise ValueError(
-                f"bespoke asset filename stem '{posix.stem}' must be lowercase alphanumeric/underscore/hyphen"
-            )
-        return posix.as_posix()
-
     if parent_dir not in BESPOKE_ASSET_DIRS:
         raise ValueError(
             f"bespoke asset path '{cleaned}' must be a canonical ID ({CANONICAL_ASSET_PREFIXES}) "
@@ -771,9 +762,6 @@ def _check_bespoke_asset_in_shots(bespoke_asset_path: str, shots: list[VisualSho
             for shot in shots
         )
         expected_field = "storyboard_ir.shots[].characters"
-    elif asset.startswith("assets/episodes/"):
-        featured = True
-        expected_field = "episode_bespoke_asset"
     else:
         featured = False
         expected_field = "canonical_asset"
@@ -792,11 +780,10 @@ class AudioScriptPlan(BaseModel):
     playlist: PlaylistSelection
     story_arc: Optional[StoryArc] = None
     story_research: Optional[StoryResearch] = None
-    target_duration_sec: Optional[float] = Field(default=None, ge=30.0, le=180.0)
+    target_duration_sec: Optional[float] = Field(default=None, ge=15.0, le=180.0)
     narration_tempo: float = Field(default=1.0, ge=0.8, le=1.25)
     narrative_structure: Optional[str] = None
 
-    pillar: str = Field(..., min_length=2, max_length=100)
     tts_voice: str = Field(..., min_length=4, max_length=120)
     bgm_track: str = Field(..., min_length=5, max_length=120)
     bespoke_asset_path: str = Field(..., min_length=6, max_length=255)
@@ -834,16 +821,6 @@ class AudioScriptPlan(BaseModel):
                 )
         return v
 
-    @field_validator("pillar")
-    @classmethod
-    def check_pillar(cls, v: str, info: ValidationInfo) -> str:
-        cfg = (info.context or {}).get("config")
-        if cfg:
-            allowed = cfg["channel"]["pillars"]
-            if v not in allowed:
-                raise ValueError(f"pillar '{v}' is not in configured pillars: {allowed}")
-        return v
-
     @field_validator("tts_voice")
     @classmethod
     def check_tts_voice(cls, v: str) -> str:
@@ -875,12 +852,12 @@ class AudioScriptPlan(BaseModel):
         cfg = (info.context or {}).get("config")
         if cfg:
             default_pacing = cfg.get("episode_pacing", {})
-            min_scenes = default_pacing.get("min_scenes", 5)
-            max_scenes = default_pacing.get("max_scenes", 15)
+            min_scenes = default_pacing.get("min_scenes", 3)
+            max_scenes = default_pacing.get("max_scenes", 30)
             require_bespoke = (cfg.get("playlists") or {}).get("require_bespoke_asset_per_video", True)
         else:
-            min_scenes = 5
-            max_scenes = 15
+            min_scenes = 3
+            max_scenes = 30
             require_bespoke = True
 
         if not (min_scenes <= len(self.scenes) <= max_scenes):
@@ -1129,8 +1106,8 @@ PublishResult.model_rebuild()
 def emit_pacing_warnings(plan: AudioScriptPlan, cfg: dict[str, Any]) -> None:
     """Log non-fatal narration prosody word-count warnings to stderr."""
     default_pacing = cfg.get("episode_pacing", {})
-    min_words = default_pacing.get("min_words_per_scene", 8)
-    max_words = default_pacing.get("max_words_per_scene", 35)
+    min_words = default_pacing.get("min_words_per_scene", 4)
+    max_words = default_pacing.get("max_words_per_scene", 45)
     for scene in plan.scenes:
         wc = len(scene.narration_text.split())
         if wc < min_words or wc > max_words:

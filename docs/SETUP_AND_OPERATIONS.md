@@ -103,7 +103,7 @@ flowchart LR
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 ```
-- Returns compact Schema `v5` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `next_pillar`, `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics`, `previous_bespoke_assets`, and categorized `available_rigs` (`story_characters`, `optional_host`, `environments`, `props`, `bgm_tracks`, categorized `sfx`).
+- Returns compact Schema `v5` context (`<= 10 KiB`): `language_policy` (`hi` audio/captions, `en` metadata/thumbnails), `playlists` (existing IDs, English descriptions, video counts, recent titles), `covered_topics`, `previous_bespoke_assets`, and categorized `available_rigs` (`story_characters`, `optional_host`, `environments`, `props`, `bgm_tracks`, categorized `sfx`).
 - Choose an existing `playlist_id` (`create_new: false`) or specify a pure-English new playlist (`create_new: true`, `title`, `description`) inside `episode_plan.json["playlist"]`.
 
 ### Step 2: Synthesize Hindi Audio & Build Captions
@@ -118,26 +118,26 @@ flowchart LR
 ```powershell
 .\.venv\Scripts\python.exe scripts/preview_frames.py
 ```
-- Compiles `StoryboardIR` into `build/composition/`, runs `hyperframes lint` + **`hyperframes check --strict --safe-zone shorts --json`** (`0` errors, `0` warnings), probes live Chromium DOM (`hf-seek`, caption `rect.bottom <= 1395px`, contextual pill bounds), and writes 15-frame `build/qa_grid.jpg` + `build/qa_grid_safezones.jpg`.
-- Visually inspect `build/qa_grid.jpg` before full video rendering.
+- Compiles `StoryboardIR` into `build/composition/`, runs `hyperframes lint` + **`hyperframes check --strict --safe-zone shorts --json`** (`0` errors, `0` warnings), probes live Chromium DOM (`hf-seek`, caption `rect.bottom <= 1395px`, contextual pill bounds), and writes 15-frame `build/preview/qa_grid.jpg`, `build/preview/qa_grid_safezones.jpg`, and `build/preview/preview_qa_report.json`.
+- Visually inspect `build/preview/qa_grid.jpg` before full video rendering.
 
 ### Step 4: Render Video, Master Audio & Build Thumbnail
 ```powershell
 .\.venv\Scripts\python.exe scripts/render_and_qa.py
 ```
-- Renders `1080x1920 @ 30fps` H.264 MP4 (`<= 55 MiB` / `57,671,680 B` guardrail) via `render_optimizer.py`.
+- Renders `1080x1920 @ 30fps` H.264 MP4 (`build/output/final_short.mp4`, `<= 55 MiB` / `57,671,680 B` guardrail) via `render_optimizer.py`.
 - Mixes multi-act BGM (`ratio=6.5` sidechain ducking) + `+33ms` peak-aligned SFX + single 2-pass `loudnorm` (`-14.0 ± 0.5 LUFS`, `-2.2 dBTP` WAV headroom -> `<= -1.5 dBTP` MP4, `48 kHz` stereo).
-- Renders English `1080x1920` JPEG `build/thumbnail.jpg` (`<= 2.0 MiB`) + `build/thumbnail_2x3_crop.jpg` (`y=150..1770`).
-- Runs fail-closed `quality_gate.py` (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`, `ebur128`, Whisper alignment telemetry, `build/final_qa_grid.jpg`).
+- Renders English `1080x1920` JPEG `build/output/thumbnail.jpg` (`<= 2.0 MiB`) + `build/output/thumbnail_2x3_crop.jpg` (`y=150..1770`).
+- Runs fail-closed `quality_gate.py` (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`, `ebur128`, Whisper alignment telemetry, `build/output/final_qa_grid.jpg`, `build/output/qa_report.json`).
 
 ### Step 5: Crash-Safe YouTube Publish, Playlist Sync & PostgreSQL Commit
 ```powershell
 .\.venv\Scripts\python.exe scripts/publish_youtube.py
 ```
-- **Step 1 — Validate & Resolve Local Playlist:** Requires a passing `qa_report.json` with matching SHA-256 fingerprints for the plan, MP4, and cover. Validates `EpisodePlanV2`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in PostgreSQL `playlists`.
-- **Step 2 — Upload & Immediate Checkpoint:** Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`) and immediately checkpoints `videos.status = 'UPLOADED'` + `youtube_video_id` + `VIDEO_UPLOADED` history + `build/publish_result.json`.
+- **Step 1 — Validate & Resolve Local Playlist:** Requires a passing `build/output/qa_report.json` with matching SHA-256 fingerprints for the plan, MP4, and cover. Validates `EpisodePlanV2`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in PostgreSQL `playlists`.
+- **Step 2 — Upload & Immediate Checkpoint:** Uploads `build/output/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`) and immediately checkpoints `videos.status = 'UPLOADED'` + `youtube_video_id` + `VIDEO_UPLOADED` history + `build/publish/publish_result.json`.
 - **Step 3 — Playlist Create/Adopt & Attach:** Calls `resolve_or_create_playlist` (normalized collision check + Studio adoption) and ensures the Short belongs to that playlist.
-- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish_result.json` & `build/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in PostgreSQL.
+- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/output/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish/publish_result.json` & `build/publish/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in PostgreSQL.
 
 #### Additional `publish_youtube.py` & `db_manager.py` Maintenance Commands
 ```powershell
@@ -198,7 +198,7 @@ npm run hf:check
 ```
 
 ### Local `faster-whisper small` Cache Provisioning
-`whisper_aligner.py` runs offline (`local_files_only=True`) and checks `~/.cache/huggingface/hub/models--Systran--faster-whisper-small/snapshots/*/model.bin`. If `small` is incomplete or missing, it falls back cleanly to locally cached `base` and records the active model transparently in `build/audio/audio_manifest.json` (`whisper_model_loaded`) and `build/qa_report.json`. To provision `small` locally:
+`whisper_aligner.py` runs offline (`local_files_only=True`) and checks `~/.cache/huggingface/hub/models--Systran--faster-whisper-small/snapshots/*/model.bin`. If `small` is incomplete or missing, it falls back cleanly to locally cached `base` and records the active model transparently in `build/audio/audio_manifest.json` (`whisper_model_loaded`) and `build/output/qa_report.json`. To provision `small` locally:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"

@@ -288,7 +288,6 @@ class TestRenderPipelineV2(unittest.TestCase):
 
         plan = EpisodePlanV2(
             playlist={"create_new": False, "playlist_id": 1, "title": "Shiva Legends"},
-            pillar="Ancient Epics & Lore",
             tts_voice="uuyFQegRan8rpIQCGu9K",
             bgm_track="dramatic_mythology.mp3",
             bespoke_asset_path="canvas_prop:trishul",

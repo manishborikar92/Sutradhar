@@ -111,7 +111,6 @@ class TestAudioPacingSpeedInjection(unittest.TestCase):
                 "description": "Self-contained Hindi Shorts testing dynamic audio pacing.",
             },
             "target_duration_sec": 45.0,
-            "pillar": "Ancient Epics & Lore",
             "youtube_title": "Audio Speed Test",
             "youtube_description": "Test description",
             "summary": "Speed injection test",

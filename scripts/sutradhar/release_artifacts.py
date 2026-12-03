@@ -8,10 +8,25 @@ import tempfile
 from pathlib import Path
 
 
+def _resolve_release_file(base_dir: Path, name: str) -> Path:
+    if name == "episode_plan.json":
+        return base_dir / name
+    if name in ("qa_grid.jpg", "qa_grid_safezones.jpg", "preview_qa_report.json"):
+        preview_cand = base_dir / "preview" / name
+        if preview_cand.is_file():
+            return preview_cand
+        return base_dir / name
+    output_cand = base_dir / "output" / name
+    if output_cand.is_file() or (base_dir / "output").is_dir():
+        return output_cand
+    return base_dir / name
+
+
 def release_fingerprints(build_dir: Path) -> dict[str, str]:
     fingerprints = {}
     for name in ("episode_plan.json", "final_short.mp4", "thumbnail.jpg"):
-        with (build_dir / name).open("rb") as artifact:
+        artifact_path = _resolve_release_file(build_dir, name)
+        with artifact_path.open("rb") as artifact:
             fingerprints[name] = hashlib.file_digest(artifact, "sha256").hexdigest()
     return fingerprints
 
@@ -31,7 +46,7 @@ def archive_release(build_dir: Path, destination: Path, approved: dict[str, str]
             "thumbnail_2x3_crop.jpg", "qa_grid.jpg", "qa_grid_safezones.jpg",
             "final_qa_grid.jpg", "final_qa_grid_safezones.jpg",
         ):
-            source = build_dir / name
+            source = _resolve_release_file(build_dir, name)
             if source.is_file():
                 shutil.copy2(source, package / name)
         for directory in ("audio", "composition"):

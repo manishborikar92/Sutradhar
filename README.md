@@ -52,7 +52,7 @@ npm run hf:browser
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 ```
 
-`--init` initializes the schema in the configured PostgreSQL database. `--context` prints the language policy, pillar rotation, playlists, previous topics and assets, and the available rigs and audio. These steps work without ElevenLabs or YouTube credentials.
+`--init` initializes the schema in the configured PostgreSQL database. `--context` prints the language policy, playlists, previous topics and assets, and the available rigs and audio. These steps work without ElevenLabs or YouTube credentials.
 
 Before building new narration, provision the local Whisper model once. The production aligner uses cached weights.
 
@@ -82,13 +82,13 @@ Use `.\.venv\Scripts\python.exe` to invoke each script from the repository root.
 
 | Stage | Command | Input and result |
 | --- | --- | --- |
-| 1. Inspect context | `scripts/db_manager.py --context` | Check the next pillar, topic overlap, available assets, and playlist fit before drafting. |
+| 1. Inspect context | `scripts/db_manager.py --context` | Check covered topics, available assets, and playlist fit before drafting. |
 | 2. Build audio | `scripts/build_audio.py` | Author `build/episode_plan.json` as an `AudioScriptPlan` with `storyboard_ir` omitted or null. The build writes synthesis, alignment, and caption data to `build/audio/`. |
-| 3. Preview | `scripts/preview_frames.py` | Add `storyboard_ir.shots` to the same plan using the measured word timings in `audio_manifest.json`. Preview compiles the composition and writes contact sheets and a QA report. |
-| 4. Render | `scripts/render_and_qa.py` | After preview review, render the final MP4 and the cover with its 2:3 crop. Check `final_qa_grid.jpg` and `qa_report.json` before handoff. |
-| 5. Publish with approval | `scripts/publish_youtube.py --publish` | Verify the reviewed artifact fingerprints, upload to YouTube, assign the English playlist, and record the release. |
+| 3. Preview | `scripts/preview_frames.py` | Add `storyboard_ir.shots` to the same plan using the measured word timings in `audio_manifest.json`. Preview compiles the composition into `build/composition/` and writes contact sheets and a QA report under `build/preview/`. |
+| 4. Render | `scripts/render_and_qa.py` | After preview review, render the final MP4 and the cover with its 2:3 crop into `build/output/`. Check `build/output/final_qa_grid.jpg` and `build/output/qa_report.json` before handoff. |
+| 5. Publish with approval | `scripts/publish_youtube.py --publish` | Verify the reviewed artifact fingerprints, upload to YouTube, assign the English playlist, record the release under `build/publish/`, and update PostgreSQL. |
 
-The main local review files are `build/final_short.mp4`, `build/thumbnail.jpg`, `build/thumbnail_2x3_crop.jpg`, `build/final_qa_grid.jpg`, and `build/qa_report.json`. Stop after render and QA when the requested outcome is a local review.
+The main local review files are `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, and `build/output/qa_report.json`. Stop after render and QA when the requested outcome is a local review.
 
 ### Using an AI coding agent
 
@@ -104,11 +104,11 @@ Use **Pitch Mode** to review story options before synthesis. For offline work, u
 
 | Settings | Control |
 | --- | --- |
-| `channel`, `playlists`, `episode_pacing` | Language policy, content pillars, playlist rules, and pacing limits |
+| `channel`, `playlists`, `episode_pacing` | Language policy, playlist rules, and technical pacing bounds |
 | `tts` | Voice and model settings, output format, and audio cache location |
 | `video`, `captions` | Output geometry, Shorts safe zones, caption layout, and file size limit |
 | `audio_mastering`, `qa` | Loudness, peak levels, music ducking, and render acceptance thresholds |
-| `assets`, `paths` | Music defaults by mood or pillar, plus build and asset locations |
+| `assets`, `paths` | Music mood defaults plus build and asset locations |
 | `publishing` | Release mode, permission for public and scheduled releases, and default scheduling time |
 
 The publishing modes are `public`, `private_review`, and `scheduled`. Check the configured mode before an authorized publish. To schedule a particular release, use `--publish-at` with an ISO 8601 timestamp that includes a timezone offset. The `--verify-only` command performs a live YouTube audit.

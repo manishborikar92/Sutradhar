@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from sutradhar.config import load_config, resolve_paths
+from sutradhar.config import BuildPaths, display_relpath, load_config, prepare_build_stage, resolve_build_paths
 from sutradhar.db import (
     ADVISORY_NAMESPACE,
     PUBLISH_LOCK,
@@ -143,13 +143,14 @@ def _load_optional_json(path: Path) -> Optional[dict[str, Any]]:
 
 
 def _extract_quality_metrics(
-    build_dir: Path,
+    root: Path,
+    build_paths: BuildPaths,
     final_video_path: Path,
     thumbnail_path: Path,
     plan_data: dict[str, Any],
 ) -> dict[str, Any]:
-    qa_report = _load_optional_json(build_dir / "qa_report.json") or {}
-    render_report = _load_optional_json(build_dir / "render_report.json") or {}
+    qa_report = _load_optional_json(build_paths.qa_report_json) or {}
+    render_report = _load_optional_json(build_paths.render_report_json) or {}
     if not qa_report and isinstance(render_report.get("v2_quality_gate"), dict):
         qa_report = render_report["v2_quality_gate"]
 
@@ -162,8 +163,8 @@ def _extract_quality_metrics(
         "duration_sec": mp4_gate.get("duration_sec") or render_report.get("duration_sec") or plan_data.get("target_duration_sec"),
         "kinocut_score": kc.get("dark_score") if kc.get("dark_score") is not None else render_report.get("kinocut_dark_score"),
         "static_fraction": kc.get("static_fraction"),
-        "thumbnail_asset_path": "build/thumbnail.jpg" if thumbnail_path.is_file() else None,
-        "video_asset_path": "build/final_short.mp4" if final_video_path.is_file() else None,
+        "thumbnail_asset_path": display_relpath(thumbnail_path, root) if thumbnail_path.is_file() else None,
+        "video_asset_path": display_relpath(final_video_path, root) if final_video_path.is_file() else None,
         "visual_direction_version": (
             (plan_data.get("storyboard_ir") or {}).get("visual_direction_version")
             or render_report.get("runtime_version")
@@ -173,8 +174,9 @@ def _extract_quality_metrics(
 
 
 def _validate_pre_publish_artifacts(
+    root: Path,
     cfg: dict[str, Any],
-    build_dir: Path,
+    build_paths: BuildPaths,
     final_video_path: Path,
     episode_plan_path: Path,
     thumbnail_path: Path,
@@ -204,15 +206,15 @@ def _validate_pre_publish_artifacts(
 
     if not thumbnail_path.is_file():
         raise PublishPipelineError("Missing required v2 English cover thumbnail at 'thumbnail.jpg'.")
-    qa_report = _load_optional_json(build_dir / "qa_report.json")
+    qa_report = _load_optional_json(build_paths.qa_report_json)
     if not qa_report or qa_report.get("passed") is not True:
         raise PublishPipelineError("A passing qa_report.json is required. Run render_and_qa.py first.")
-    approved = release_fingerprints(build_dir)
+    approved = release_fingerprints(build_paths.build_dir)
     if qa_report.get("artifact_sha256") != approved or hashlib.sha256(plan_bytes).hexdigest() != approved["episode_plan.json"]:
         raise PublishPipelineError("QA report does not match the plan, video and thumbnail. Run render_and_qa.py again.")
 
     metadata = build_video_metadata(plan_data, cfg, strict_v2=True)
-    quality_metrics = _extract_quality_metrics(build_dir, final_video_path, thumbnail_path, plan_data)
+    quality_metrics = _extract_quality_metrics(root, build_paths, final_video_path, thumbnail_path, plan_data)
     quality_metrics["artifact_sha256"] = approved
     return plan_data, ep_model, metadata, quality_metrics
 
@@ -300,19 +302,19 @@ def _publish_episode(
         target_privacy = "private"
         target_publish_status = "PRIVATE_REVIEW"
 
-    paths = resolve_paths(root, cfg)
-    build_dir = paths["build_dir"]
-    build_dir.mkdir(parents=True, exist_ok=True)
-    final_video_path = build_dir / "final_short.mp4"
-    episode_plan_path = build_dir / "episode_plan.json"
-    thumbnail_path = build_dir / "thumbnail.jpg"
-    crop_path = build_dir / "thumbnail_2x3_crop.jpg"
-    out_path = build_dir / "publish_result.json"
-    verif_path = build_dir / "publish_verification.json"
+    build_paths = resolve_build_paths(root, cfg)
+    build_dir = build_paths.build_dir
+    prepare_build_stage(build_paths, "publish")
+    final_video_path = build_paths.final_short_mp4
+    episode_plan_path = build_paths.plan_json
+    thumbnail_path = build_paths.thumbnail_jpg
+    crop_path = build_paths.thumbnail_2x3_crop_jpg
+    out_path = build_paths.publish_result_json
+    verif_path = build_paths.publish_verification_json
 
     try:
         plan_data, ep_model, metadata, quality_metrics = _validate_pre_publish_artifacts(
-            cfg, build_dir, final_video_path, episode_plan_path, thumbnail_path
+            root, cfg, build_paths, final_video_path, episode_plan_path, thumbnail_path
         )
     except MetadataPolicyError as exc:
         raise PublishPipelineError(str(exc)) from exc
@@ -323,7 +325,7 @@ def _publish_episode(
     should_commit_db = dsn is not None
     if resume_upload and (is_offline_dry_run or not should_commit_db):
         raise PublishPipelineError("Resuming an upload requires live credentials and the production database.")
-    audio_ledger_ids = _load_audio_ledger_ids(build_dir)
+    audio_ledger_ids = _load_audio_ledger_ids(build_paths.audio_manifest)
 
     title = metadata["title"]
     description = metadata["description"]
@@ -467,7 +469,6 @@ def _publish_episode(
                                 cur,
                                 cfg,
                                 ep_model.playlist,
-                                ep_model.pillar,
                                 allow_existing_pending_on_create=True,
                             )
                         local_playlist_id = int(pl_row["playlist_id"])
@@ -478,7 +479,7 @@ def _publish_episode(
                 finally:
                     conn.close()
 
-            staging = tempfile.TemporaryDirectory(prefix=".upload-", dir=build_dir, ignore_cleanup_errors=True)
+            staging = tempfile.TemporaryDirectory(prefix=".upload-", dir=build_paths.tmp_dir, ignore_cleanup_errors=True)
             snapshot = Path(staging.name) / "release"
             archive_release(build_dir, snapshot, quality_metrics["artifact_sha256"])
 
@@ -766,7 +767,6 @@ def sync_playlists(
     youtube = youtube_client if youtube_client is not None else build_youtube_client(root, readonly=False)
     playlists_cfg = cfg.get("playlists", {})
     auto_create = bool(playlists_cfg.get("auto_create", True))
-    pillars = cfg["channel"]["pillars"]
 
     conn = connect_db(dsn)
     synced_rows: list[dict[str, Any]] = []
@@ -896,11 +896,11 @@ def sync_playlists(
                     cur.execute(
                         """
                         INSERT INTO playlists (
-                            title, description, default_pillar, youtube_playlist_id, privacy_status, status
-                        ) VALUES (%s, %s, %s, %s, %s, 'ACTIVE')
+                            title, description, youtube_playlist_id, privacy_status, status
+                        ) VALUES (%s, %s, %s, %s, 'ACTIVE')
                         RETURNING playlist_id
                         """,
-                        (yt_title[:150], yt_desc, pillars[0], yt_id, yt_privacy),
+                        (yt_title[:150], yt_desc, yt_id, yt_privacy),
                     )
                     new_local_id = int(cur.fetchone()["playlist_id"])
                     known_yt_ids.add(yt_id)
@@ -934,15 +934,14 @@ def update_thumbnail_only(
     """Upload & CDN-verify a custom 1080x1920 JPEG thumbnail for an existing Short without touching video."""
     root = Path(root).resolve()
     cfg = load_config(root)
-    paths = resolve_paths(root, cfg)
-    build_dir = paths["build_dir"]
+    build_paths = resolve_build_paths(root, cfg)
 
-    resolved_thumb = Path(thumbnail_path).resolve() if thumbnail_path else (build_dir / "thumbnail.jpg")
+    resolved_thumb = Path(thumbnail_path).resolve() if thumbnail_path else build_paths.thumbnail_jpg
     validate_local_thumbnail(resolved_thumb, expected_size=(1080, 1920), allowed_formats=("JPEG",), validate_2x3=True)
 
     resolved_vid = video_id
     if not resolved_vid:
-        pub_res = _load_optional_json(build_dir / "publish_result.json")
+        pub_res = _load_optional_json(build_paths.publish_result_json)
         if pub_res and pub_res.get("video_id"):
             resolved_vid = pub_res["video_id"]
     dsn = database_url(root, required=False)

@@ -84,8 +84,8 @@ class TestPhase2ConfigStandardization(unittest.TestCase):
             self.assertTrue((bgm_dir / track).is_file(), f"Missing configured BGM track: {track}")
         for track in self.cfg["assets"]["bgm_by_mood"].values():
             self.assertTrue((bgm_dir / track).is_file(), f"Missing bgm_by_mood track: {track}")
-        for track in self.cfg["assets"]["bgm_by_pillar"].values():
-            self.assertTrue((bgm_dir / track).is_file(), f"Missing bgm_by_pillar track: {track}")
+        self.assertNotIn("pillars", self.cfg.get("channel", {}))
+        self.assertNotIn("bgm_by_pillar", self.cfg.get("assets", {}))
         self.assertGreaterEqual(len(loaded_cfg["assets"]["sfx_tracks"]), 34)
         for sfx_name in loaded_cfg["assets"]["sfx_tracks"]:
             self.assertTrue((REPO_ROOT / "assets" / "audio" / "sfx" / sfx_name).is_file())

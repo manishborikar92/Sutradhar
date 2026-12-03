@@ -13,7 +13,7 @@ Sutradhar is structured around deep, cohesive Python modules in `scripts/sutradh
 scripts/
 ├── sutradhar/
 │   ├── config.py                    # Pydantic-validated config.yaml & strict LanguagePolicy
-│   ├── db.py                        # PostgreSQL state, pillar rotation, --context & --repair
+│   ├── db.py                        # PostgreSQL state, playlists, covered topics, --context & --repair
 │   ├── models.py                    # PlaylistSelection, EpisodePlanV2, VisualShot, ThumbnailSpec, PublishResult
 │   ├── audio/
 │   │   ├── elevenlabs_tts.py        # Authored prompt transport, pre-TTS quota gate, SHA-256 scene cache
@@ -83,9 +83,8 @@ templates/
 - `caption_builder.py` splits tokens on internal punctuation (`—`, `-`, `/`) before stripping non-word characters so compound Devanagari phrases like `"कहलाए—नीलकंठ!"` preserve titular keyword highlighting (`kw: true`) inside `4`-word sliding windows (`rect.bottom <= 1395px`).
 
 ### 2.7 Database Schema v5 (`docs/schema.sql` & `sutradhar/db.py`)
-- Formalizes four playlist-first tables: `playlists` (pure-English `title`, `description`, `default_pillar`, `youtube_playlist_id`, per-playlist `privacy_status`, `status`), `videos` (`playlist_id NOT NULL`, `pillar`, `bgm_track`, `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `visual_direction_version`, `legacy_asset_path`, `published_at`, `video_url`, plus `'UPLOADED'` checkpoint state), `publishing_history` (`video_id` FK audit log), and `audio_ledger` (`video_id` linked on publish via `audio_manifest.json` `audio_ledger_ids`).
+- Formalizes four playlist-first tables: `playlists` (pure-English `title`, `description`, `youtube_playlist_id`, per-playlist `privacy_status`, `status`), `videos` (`playlist_id NOT NULL`, `bgm_track`, `duration_sec`, `file_bytes`, `kinocut_score`, `static_fraction`, `tts_billed_chars`, `visual_direction_version`, `legacy_asset_path`, `published_at`, `video_url`, plus `'UPLOADED'` checkpoint state), `publishing_history` (`video_id` FK audit log), and `audio_ledger` (`video_id` linked on publish via `audio_manifest.json` `audio_ledger_ids`).
 - Lossless `v4 -> v5` migration automatically snapshots `episodes.v4.backup.db`, maps `series -> playlists` with pure-English descriptions, maps `episodes -> videos`, renames `episode_id -> video_id` across `publishing_history` and `audio_ledger`, and backfills missing `publishing_history.playlist_id` values.
-- `compute_pillar_rotation` queries the latest `PUBLISHED` / `PRIVATE_REVIEW` video in `videos` to cycle cleanly across `Ancient Epics & Lore -> Hidden History -> Cosmic & Scientific Paradoxes`.
 
 ### 2.8 YouTube Publishing & OAuth Hardening
 - `youtube_client.py` executes a 4-step crash-safe upload sequence: (1) resolve/insert local `playlists` row, (2) `videos.insert` followed immediately by `videos.status = 'UPLOADED'` checkpoint + `VIDEO_UPLOADED` history, (3) `resolve_or_create_playlist` (with `normalize_playlist_title` collision/adoption guard) + unconditional `playlistItems.insert` for 100% of Shorts, and (4) wait until `uploadStatus == "processed"` AND `processingDetails.processingStatus == "succeeded"` before `thumbnails.set`, `sardefault.jpg` CDN parity, and atomic `PUBLISHED` / `PRIVATE_REVIEW` commit + `audio_ledger.video_id` backfill.
@@ -124,7 +123,7 @@ Full flag usage and examples live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERA
 
 ### 5.2 Domain Test Suite (`tests/`)
 All tests run in isolated temporary directories with zero live ElevenLabs or YouTube write calls:
-- `test_db_models.py`: PostgreSQL schema initialization, `PlaylistSelection`, `EpisodePlanV2` / `StoryboardIR` validation, pillar rotation, `audio_ledger`.
+- `test_db_models.py`: PostgreSQL schema initialization, `PlaylistSelection`, `EpisodePlanV2` / `StoryboardIR` validation, `audio_ledger`.
 - `test_runtime.py`: Canonical assets, `templates/runtime/` ES modules, deterministic `hf-seek`, peak-clamped Kailash geometry.
 - `test_audio_pipeline_v2.py`: Exact authored prompts, `>= 70%` Devanagari validation, `faster-whisper small` + RMS alignment, em-dash tokenization, `sound_mixer`.
 - `test_render_qa.py`: Storyboard compilation, `<= 55 MiB` `render_optimizer`, fail-closed `quality_gate` & end-to-end Chromium/KinoCut checks.
@@ -135,7 +134,7 @@ All tests run in isolated temporary directories with zero live ElevenLabs or You
 ## 6. Low-Level Rendering, Multi-Shot Choreography, DSP & QA Reference
 
 ### 6.1 Audio-First Two-Stage Validation & Multi-Shot Compilation
-- **Stage 1 (`AudioScriptPlan`):** Validated by `scripts/build_audio.py` before TTS with `storyboard_ir` optional (`None`), decoupling `5–8` spoken `NarrationSegment`s from visual shot count.
+- **Stage 1 (`AudioScriptPlan`):** Validated by `scripts/build_audio.py` before TTS with `storyboard_ir` optional (`None`), decoupling spoken `NarrationSegment`s (`3–30`) from visual shot count.
 - **Stage 2 (`EpisodePlan` / `EpisodePlanV2`):** Requires `storyboard_ir.shots` (`VisualShot`s) covering `[0.0..total_duration_sec]` continuously, anchored via `start_cue` (`segment_index`, `word`, `occurrence`, `offset_sec`) or `start_sec`.
 - **Voice-Only Narration Separation:** `storyboard_composer.py` sets `speaking = False` for all characters during `"narrator"` segments while `scene_director.js` animates silent `acting` gestures (`autoHeadTilt`, `autoArmLift`, `autoTurn`), smooth `x -> end_x` translation, and timed `action_at_cue` (`action_local_t`) pose/expression switches.
 - **Transitions & Framing:** `transition_in: "cut"` compiles to `transition_duration_sec = 0.0` (never falling through to alpha crossfade). `seek_runtime.js` `applyCameraTransform` scales around shot `focus_x` / `focus_y` using framing multipliers (`wide: 1.0`, `medium: 1.12`, `close_up: 1.28`, `extreme_close_up: 1.45`).
@@ -152,4 +151,4 @@ All tests run in isolated temporary directories with zero live ElevenLabs or You
   2. Zero narrator lip-sync (`validate_narrator_lip_sync`).
   3. Shot pacing ceiling (`validate_shot_pacing`: no shot `> max_static_shot_sec` without internal keyframe motion).
   4. Audio mix contract (`validate_audio_mix_contract`: `1 <= bgm_acts <= 3`, `dropped_sfx == 0`).
-  5. Shot-aligned 15-frame preview/QA grids (`select_storyboard_timestamps`) and separate `build/preview_qa_report.json` vs `build/qa_report.json`.
+  5. Shot-aligned 15-frame preview/QA grids (`select_storyboard_timestamps`) and separate `build/preview/preview_qa_report.json` vs `build/output/qa_report.json`.

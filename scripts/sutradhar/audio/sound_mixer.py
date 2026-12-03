@@ -306,11 +306,7 @@ def parse_bgm_schedule(
                 prev_key = str(key)
 
     if not raw_cues:
-        default_key = (
-            manifest.get("bgm_track")
-            or ((cfg.get("assets") or {}).get("bgm_by_pillar") or {}).get(manifest.get("pillar", ""))
-            or "dramatic_mythology.mp3"
-        )
+        default_key = manifest.get("bgm_track") or "dramatic_mythology.mp3"
         raw_cues.append((str(default_key), 0.0, total_dur or None, 0.0))
 
     raw_cues.sort(key=lambda c: c[1])

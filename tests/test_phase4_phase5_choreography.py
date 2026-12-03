@@ -122,7 +122,6 @@ def _sample_audio_script_plan() -> dict:
             "playlist_id": 3,
             "title": "Vedic Cosmos & Mysteries of Time",
         },
-        "pillar": "Cosmic & Scientific Paradoxes",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "cosmic_mystery.mp3",
         "bespoke_asset_path": "canvas_prop:surya_siddhanta_kalpa_wheel",

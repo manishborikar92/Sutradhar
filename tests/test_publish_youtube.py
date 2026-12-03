@@ -77,7 +77,6 @@ def _make_v2_plan(
         playlist_obj["description"] = playlist_description or f"Self-contained Hindi Shorts exploring {playlist_title}."
     return {
         "playlist": playlist_obj,
-        "pillar": "Cosmic & Scientific Paradoxes",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "cosmic_mystery.mp3",
         "bespoke_asset_path": "canvas_prop:brahmaloka_time_chakra",
@@ -135,7 +134,10 @@ class TestPublishYouTube(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp_dir = Path(tempfile.mkdtemp(prefix="sutradhar_pub_test_"))
         self.build_dir = self.tmp_dir / "build"
-        self.build_dir.mkdir(parents=True, exist_ok=True)
+        self.output_dir = self.build_dir / "output"
+        self.publish_dir = self.build_dir / "publish"
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.publish_dir.mkdir(parents=True, exist_ok=True)
 
         shutil.copy2(REPO_ROOT / "config.yaml", self.tmp_dir / "config.yaml")
         self.cfg = db_manager.load_config(self.tmp_dir)
@@ -144,17 +146,17 @@ class TestPublishYouTube(unittest.TestCase):
         (self.build_dir / "episode_plan.json").write_text(
             json.dumps(self.sample_plan, ensure_ascii=False), encoding="utf-8"
         )
-        (self.build_dir / "final_short.mp4").write_bytes(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 1024)
+        (self.output_dir / "final_short.mp4").write_bytes(b"\x00\x00\x00\x20ftypisom" + b"\x00" * 1024)
 
         thumb_bytes = _make_test_jpeg_bytes((1080, 1920), "hero")
-        thumb_path = self.build_dir / "thumbnail.jpg"
+        thumb_path = self.output_dir / "thumbnail.jpg"
         thumb_path.write_bytes(thumb_bytes)
         with Image.open(thumb_path) as im:
-            im.crop((0, 150, 1080, 1770)).save(self.build_dir / "thumbnail_2x3_crop.jpg", format="JPEG", quality=92)
+            im.crop((0, 150, 1080, 1770)).save(self.output_dir / "thumbnail_2x3_crop.jpg", format="JPEG", quality=92)
         self._approve_release()
 
     def _approve_release(self) -> None:
-        (self.build_dir / "qa_report.json").write_text(
+        (self.output_dir / "qa_report.json").write_text(
             json.dumps({"passed": True, "artifact_sha256": release_fingerprints(self.build_dir)}),
             encoding="utf-8",
         )
@@ -192,7 +194,7 @@ class TestPublishYouTube(unittest.TestCase):
         self.assertIn("upload_mode", str(ctx2.exception))
 
     def test_03_missing_inputs(self) -> None:
-        (self.build_dir / "final_short.mp4").unlink()
+        (self.output_dir / "final_short.mp4").unlink()
         with self.assertRaises(publish_youtube.PublishPipelineError) as ctx:
             publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
         self.assertIn("Missing master video file", str(ctx.exception))
@@ -213,7 +215,7 @@ class TestPublishYouTube(unittest.TestCase):
             self.assertIsNotNone(res["video_url"])
             self.assertIsNone(res["error_message"])
 
-            out_file = self.build_dir / "publish_result.json"
+            out_file = self.publish_dir / "publish_result.json"
             self.assertTrue(out_file.is_file())
             pub_model = db_manager.PublishResult.model_validate(res, context={"config": pub_cfg})
             self.assertEqual(pub_model.upload_status, "PUBLISHED")
@@ -307,7 +309,7 @@ class TestPublishYouTube(unittest.TestCase):
         }
         mock_youtube.playlistItems.return_value = mock_pl_items
 
-        thumb_bytes = (self.build_dir / "thumbnail.jpg").read_bytes()
+        thumb_bytes = (self.output_dir / "thumbnail.jpg").read_bytes()
         with patch.dict(
             os.environ,
             {
@@ -336,7 +338,7 @@ class TestPublishYouTube(unittest.TestCase):
                 self.assertEqual(body["snippet"]["defaultLanguage"], "en")
                 self.assertEqual(body["snippet"]["defaultAudioLanguage"], "hi")
 
-                verif = json.loads((self.build_dir / "publish_verification.json").read_text(encoding="utf-8"))
+                verif = json.loads((self.publish_dir / "publish_verification.json").read_text(encoding="utf-8"))
                 self.assertEqual(verif["verification_verdict"], "PASSED")
                 self.assertEqual(verif["thumbnail_upload_status"], "uploaded")
                 self.assertTrue(verif["checks"]["thumbnail"]["match"])
@@ -384,11 +386,11 @@ class TestPublishYouTube(unittest.TestCase):
                 res = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res["upload_status"], "PUBLISHED")
                 self.assertEqual(res["video_id"], "mock_vid_403")
-                verif = json.loads((self.build_dir / "publish_verification.json").read_text(encoding="utf-8"))
+                verif = json.loads((self.publish_dir / "publish_verification.json").read_text(encoding="utf-8"))
                 self.assertEqual(verif["thumbnail_upload_status"], "403_forbidden_custom_thumbnails_pending")
 
     def test_07_thumbnail_validation_and_cdn_mismatch_fails(self) -> None:
-        (self.build_dir / "thumbnail.jpg").write_bytes(_make_test_jpeg_bytes((1280, 720), "hero"))
+        (self.output_dir / "thumbnail.jpg").write_bytes(_make_test_jpeg_bytes((1280, 720), "hero"))
         self._approve_release()
         mock_youtube = MagicMock()
         with patch.dict(
@@ -409,7 +411,7 @@ class TestPublishYouTube(unittest.TestCase):
 
         local_bytes = _make_test_jpeg_bytes((1080, 1920), "hero")
         wrong_cdn_bytes = _make_test_jpeg_bytes((1080, 1920), "autoframe")
-        (self.build_dir / "thumbnail.jpg").write_bytes(local_bytes)
+        (self.output_dir / "thumbnail.jpg").write_bytes(local_bytes)
         self._approve_release()
 
         mock_yt2 = MagicMock()
@@ -457,7 +459,7 @@ class TestPublishYouTube(unittest.TestCase):
                 res_mm = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res_mm["upload_status"], "FAILED")
                 self.assertIn("does not match local", res_mm["error_message"])
-                verif = json.loads((self.build_dir / "publish_verification.json").read_text(encoding="utf-8"))
+                verif = json.loads((self.publish_dir / "publish_verification.json").read_text(encoding="utf-8"))
                 self.assertTrue(verif["verification_verdict"].startswith("FAILED:"))
 
     @pytest.mark.usefixtures("postgres_state")
@@ -469,13 +471,12 @@ class TestPublishYouTube(unittest.TestCase):
             with db_manager.write_transaction(conn) as cur:
                 cur.execute(
                     """
-                    INSERT INTO playlists (title, description, default_pillar, privacy_status, status)
-                    VALUES (%s, %s, %s, 'public', 'ACTIVE')
+                    INSERT INTO playlists (title, description, privacy_status, status)
+                    VALUES (%s, %s, 'public', 'ACTIVE')
                     """,
                     (
                         "Secrets of the Cosmos",
                         "Self-contained Hindi Shorts exploring cosmic time and Vedic relativity.",
-                        "Cosmic & Scientific Paradoxes",
                     ),
                 )
         finally:
@@ -552,7 +553,7 @@ class TestPublishYouTube(unittest.TestCase):
             "items": [{"snippet": {"resourceId": {"videoId": "mock_vid_shani"}}}]
         }
 
-        thumb_bytes = (self.build_dir / "thumbnail.jpg").read_bytes()
+        thumb_bytes = (self.output_dir / "thumbnail.jpg").read_bytes()
         plan_shani = _make_v2_plan(
             create_new=False,
             playlist_id=1,

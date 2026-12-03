@@ -15,9 +15,9 @@ Executes:
     - 15-frame storyboard preview contact sheet
 
 Writes (atomically):
-    - build/qa_grid.jpg
-    - build/qa_grid_safezones.jpg
-    - build/preview_qa_report.json
+    - build/preview/qa_grid.jpg
+    - build/preview/qa_grid_safezones.jpg
+    - build/preview/preview_qa_report.json
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from sutradhar.config import get_project_root, load_config  # noqa: E402
+from sutradhar.config import display_relpath, get_project_root, load_config, prepare_build_stage, resolve_build_paths  # noqa: E402
 from sutradhar.qa.hyperframes_runner import (  # noqa: E402
     generate_storyboard_preview_sheet,
     run_chromium_runtime_probe,
@@ -63,14 +63,15 @@ class PreviewPipelineError(RuntimeError):
 def run_preview_pipeline(root: Path) -> dict[str, Any]:
     """Compile v2 StoryboardIR bundle, verify runtime & safe zones, and stitch 15-frame QA grids."""
     cfg = load_config(root)
-    build_dir = (root / cfg["paths"]["build_dir"]).resolve()
+    build_paths = resolve_build_paths(root, cfg)
     try:
         plan_data, audio_manifest = resolve_v2_episode_inputs(root, cfg)
+        prepare_build_stage(build_paths, "preview")
         comp = compose_storyboard(
             root,
             plan_data,
             audio_manifest=audio_manifest,
-            output_dir=build_dir / "composition",
+            output_dir=build_paths.composition_dir,
             mix_audio=True,
             cfg=cfg,
         )
@@ -105,8 +106,8 @@ def run_preview_pipeline(root: Path) -> dict[str, Any]:
         raise PreviewPipelineError("Preview QA checks failed:\n- " + "\n- ".join(validation_errors))
 
     scene_ranges = [(float(sc["s0"]), float(sc["s1"])) for sc in comp.episode_runtime["scenes"]]
-    qa_grid_jpg = build_dir / "qa_grid.jpg"
-    qa_grid_safezones_jpg = build_dir / "qa_grid_safezones.jpg"
+    qa_grid_jpg = build_paths.preview_qa_grid
+    qa_grid_safezones_jpg = build_paths.preview_qa_grid_safezones
     sheet_info = generate_storyboard_preview_sheet(
         root,
         comp.output_dir,
@@ -124,16 +125,16 @@ def run_preview_pipeline(root: Path) -> dict[str, Any]:
         "runtime_version": "v2_storycraft",
         "scene_count": comp.scene_count,
         "duration_sec": comp.duration_sec,
-        "qa_grid_jpg": "build/qa_grid.jpg",
-        "qa_grid_safezones_jpg": "build/qa_grid_safezones.jpg",
-        "preview_qa_report_json": "build/preview_qa_report.json",
+        "qa_grid_jpg": display_relpath(qa_grid_jpg, root),
+        "qa_grid_safezones_jpg": display_relpath(qa_grid_safezones_jpg, root),
+        "preview_qa_report_json": display_relpath(build_paths.preview_qa_report, root),
         "audio_mix_cache_hit": bool((comp.audio_mix_report or {}).get("cache_hit", False)),
         "lint_clean": lint_res.get("ok", lint_res.get("exit_code") == 0),
         "hyperframes_check": check_res,
         "chromium_probe": probe_res,
         "preview_sheet": sheet_info,
     }
-    (build_dir / "preview_qa_report.json").write_text(json.dumps(qa_report, indent=2), encoding="utf-8")
+    build_paths.preview_qa_report.write_text(json.dumps(qa_report, indent=2), encoding="utf-8")
     return qa_report
 
 

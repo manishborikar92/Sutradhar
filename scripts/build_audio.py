@@ -24,7 +24,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from sutradhar.config import StateError, get_project_root, load_config, load_json_file, resolve_paths  # noqa: E402
+from sutradhar.config import StateError, get_project_root, load_config, load_json_file, prepare_build_stage, resolve_build_paths  # noqa: E402
 from sutradhar.db import database_url, read_playlists  # noqa: E402
 from sutradhar.models import (  # noqa: E402
     AUDIO_MANIFEST_VERSION,
@@ -174,12 +174,14 @@ def _adjust_narration_tempo(samples: np.ndarray, sample_rate: int, tempo: float)
     return np.frombuffer(proc.stdout, dtype="<f4").copy()
 
 
-def _resolve_duration_bounds(cfg: dict[str, Any]) -> tuple[float, float, float, float]:
+def _resolve_duration_bounds(cfg: dict[str, Any]) -> tuple[float, float, Optional[float], Optional[float]]:
     default_pacing = cfg.get("episode_pacing", {})
-    hard_min = max(30.0, float(default_pacing.get("hard_duration_min_sec", 30.0)))
+    hard_min = max(15.0, float(default_pacing.get("hard_duration_min_sec", 15.0)))
     hard_max = min(180.0, float(default_pacing.get("hard_duration_max_sec", 180.0)))
-    target_min = float(default_pacing.get("target_duration_min_sec", 40.0))
-    target_max = float(default_pacing.get("target_duration_max_sec", 120.0))
+    raw_t_min = default_pacing.get("target_duration_min_sec")
+    raw_t_max = default_pacing.get("target_duration_max_sec")
+    target_min = float(raw_t_min) if raw_t_min is not None else None
+    target_max = float(raw_t_max) if raw_t_max is not None else None
     return hard_min, hard_max, target_min, target_max
 
 
@@ -198,12 +200,10 @@ def build_episode_audio(
     resolved_video_id = video_id if video_id is not None else episode_id
 
     cfg = load_config(root)
-    paths = resolve_paths(root, cfg)
-    build_dir = paths["build_dir"]
-    audio_dir = build_dir / "audio"
-    audio_dir.mkdir(parents=True, exist_ok=True)
+    build_paths = resolve_build_paths(root, cfg)
+    audio_dir = build_paths.audio_dir
 
-    ep_path = build_dir / "episode_plan.json"
+    ep_path = build_paths.plan_json
     raw_ep = load_json_file(ep_path, "episode_plan.json")
     dsn = ledger_dsn or database_url(root, required=False)
     context = {"config": cfg}
@@ -301,6 +301,7 @@ def build_episode_audio(
     width = int(cfg["video"]["width"])
     height = int(cfg["video"]["height"])
 
+    prepare_build_stage(build_paths, "audio")
     for stale in audio_dir.glob("scene_*.wav"):
         try:
             stale.unlink()
@@ -428,7 +429,7 @@ def build_episode_audio(
         )
 
     norm_wav = audio_dir / "narration_norm.wav"
-    cache_dir = audio_dir.parent / "cache" / "audio"
+    cache_dir = build_paths.cache_audio_dir
     try:
         raw_bytes = full_wav.read_bytes()
         loudnorm_key = hashlib.md5(
@@ -469,10 +470,14 @@ def build_episode_audio(
         )
 
     duration_warning: Optional[str] = None
-    if full_duration < target_min or full_duration > target_max:
+    if (target_min is not None and full_duration < target_min) or (
+        target_max is not None and full_duration > target_max
+    ):
+        lo_str = f"{target_min:.0f}s" if target_min is not None else "-"
+        hi_str = f"{target_max:.0f}s" if target_max is not None else "-"
         duration_warning = (
-            f"Total narration duration {full_duration:.2f}s is outside target retention "
-            f"sweet spot [{target_min:.0f}s, {target_max:.0f}s] (within hard bounds)."
+            f"Total narration duration {full_duration:.2f}s is outside configured target range "
+            f"[{lo_str}, {hi_str}] (within hard bounds)."
         )
         print(f"[WARN] {duration_warning}", file=sys.stderr)
 
@@ -485,7 +490,6 @@ def build_episode_audio(
         "schema_version": AUDIO_MANIFEST_VERSION,
         "language": active_lang,
         "playlist": playlist_payload,
-        "pillar": ep_plan.pillar,
         "youtube_title": ep_plan.youtube_title,
         "duration_target_seconds": getattr(ep_plan, "target_duration_sec", None),
         "story_arc": ep_plan.story_arc.model_dump() if getattr(ep_plan, "story_arc", None) else None,
@@ -495,8 +499,6 @@ def build_episode_audio(
         "bgm_track": ep_plan.bgm_track,
         "bespoke_asset_path": ep_plan.bespoke_asset_path,
         "audio_ledger_ids": audio_ledger_ids,
-        "whisper_model_preferred": whisper_model_preferred,
-        "whisper_model_loaded": whisper_model_loaded,
         "whisper_model_preferred": whisper_model_preferred,
         "whisper_model_loaded": whisper_model_loaded,
         "video": {

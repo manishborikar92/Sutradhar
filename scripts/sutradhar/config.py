@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -27,18 +29,16 @@ class LanguagePolicy(BaseModel):
 
 
 class PacingSpec(BaseModel):
-    """Canonical duration, scene, and narration pacing constraints."""
+    """Technical duration limits and advisory narration segment sizing."""
 
     model_config = ConfigDict(extra="allow")
 
-    target_duration_min_sec: float = Field(default=40.0, gt=0)
-    target_duration_max_sec: float = Field(default=120.0, gt=0)
-    hard_duration_min_sec: float = Field(default=30.0, gt=0)
-    hard_duration_max_sec: float = Field(default=180.0, gt=0)
-    min_scenes: int = Field(default=5, ge=1)
-    max_scenes: int = Field(default=15, ge=1)
-    min_words_per_scene: int = Field(default=8, ge=1)
-    max_words_per_scene: int = Field(default=35, ge=1)
+    hard_duration_min_sec: float = Field(default=15.0, gt=0)
+    hard_duration_max_sec: float = Field(default=180.0, gt=0, le=180.0)
+    min_scenes: int = Field(default=3, ge=1)
+    max_scenes: int = Field(default=30, ge=1)
+    min_words_per_scene: int = Field(default=4, ge=1)
+    max_words_per_scene: int = Field(default=45, ge=1)
 
 
 def get_project_root() -> Path:
@@ -80,11 +80,7 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
     if missing:
         raise StateError(f"config.yaml missing or invalid sections: {', '.join(missing)}")
 
-    channel = cfg["channel"]
     get_language_policy(cfg)
-    pillars = channel.get("pillars")
-    if not isinstance(pillars, list) or not pillars or not all(isinstance(p, str) and p.strip() for p in pillars):
-        raise StateError("config.yaml channel.pillars must be a non-empty list of strings.")
 
     playlists_cfg = cfg["playlists"]
     if not isinstance(playlists_cfg.get("auto_create"), bool):
@@ -104,9 +100,11 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
     if pacing["min_words_per_scene"] > pacing["max_words_per_scene"]:
         raise StateError("config.yaml episode_pacing.min_words_per_scene cannot exceed max_words_per_scene.")
     try:
-        PacingSpec.model_validate(pacing)
+        validated_pacing = PacingSpec.model_validate(pacing)
     except ValidationError as exc:
         raise StateError(f"config.yaml episode_pacing invalid: {exc}") from exc
+    if validated_pacing.hard_duration_min_sec >= validated_pacing.hard_duration_max_sec:
+        raise StateError("config.yaml episode_pacing.hard_duration_min_sec must be less than hard_duration_max_sec.")
 
     tts = cfg["tts"]
     if not isinstance(tts.get("engine"), str):
@@ -116,9 +114,9 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
         raise StateError("config.yaml tts.voice_id must be a non-empty string.")
 
     assets = cfg["assets"]
-    bgm_map = assets.get("bgm_by_pillar")
-    if not isinstance(bgm_map, dict) or not bgm_map:
-        raise StateError("config.yaml assets.bgm_by_pillar must be a non-empty mapping.")
+    mood_map = assets.get("bgm_by_mood")
+    if not isinstance(mood_map, dict) or not mood_map:
+        raise StateError("config.yaml assets.bgm_by_mood must be a non-empty mapping.")
     from sutradhar.audio.sound_mixer import discover_sfx_tracks, load_audio_catalog
 
     catalog = load_audio_catalog(config_path.parent) or load_audio_catalog(Path(__file__).resolve().parents[2])
@@ -186,6 +184,38 @@ def load_config(root: Path) -> dict[str, Any]:
     return validate_config(cfg, config_path)
 
 
+@dataclass(frozen=True)
+class BuildPaths:
+    """Canonical subdirectory layout under `build/` separating inputs, caches, intermediates, outputs & publish state."""
+
+    build_dir: Path
+    plan_json: Path
+    new_playlist_json: Path
+    audio_dir: Path
+    audio_manifest: Path
+    narration_full_wav: Path
+    cache_dir: Path
+    cache_audio_dir: Path
+    preview_dir: Path
+    preview_qa_grid: Path
+    preview_qa_grid_safezones: Path
+    preview_qa_report: Path
+    composition_dir: Path
+    compiled_storyboard_json: Path
+    output_dir: Path
+    final_short_mp4: Path
+    thumbnail_jpg: Path
+    thumbnail_2x3_crop_jpg: Path
+    final_qa_grid: Path
+    final_qa_grid_safezones: Path
+    qa_report_json: Path
+    render_report_json: Path
+    publish_dir: Path
+    publish_result_json: Path
+    publish_verification_json: Path
+    tmp_dir: Path
+
+
 def resolve_paths(root: Path, cfg: dict[str, Any]) -> dict[str, Path]:
     """Resolve configured project data, build, and asset directories."""
     paths_cfg = cfg["paths"]
@@ -193,6 +223,94 @@ def resolve_paths(root: Path, cfg: dict[str, Any]) -> dict[str, Path]:
         "build_dir": (root / paths_cfg["build_dir"]).resolve(),
         "assets_dir": (root / paths_cfg["assets_dir"]).resolve(),
     }
+
+
+def resolve_build_paths(root: Path, cfg: Optional[dict[str, Any]] = None) -> BuildPaths:
+    """Resolve the structured `build/` directory layout for a project root."""
+    if cfg is not None and isinstance(cfg.get("paths"), dict) and cfg["paths"].get("build_dir"):
+        build_dir = (Path(root) / cfg["paths"]["build_dir"]).resolve()
+    else:
+        build_dir = (Path(root) / "build").resolve()
+    audio_dir = build_dir / "audio"
+    cache_dir = build_dir / "cache"
+    preview_dir = build_dir / "preview"
+    composition_dir = build_dir / "composition"
+    output_dir = build_dir / "output"
+    publish_dir = build_dir / "publish"
+    tmp_dir = build_dir / "tmp"
+    return BuildPaths(
+        build_dir=build_dir,
+        plan_json=build_dir / "episode_plan.json",
+        new_playlist_json=build_dir / "new_playlist.json",
+        audio_dir=audio_dir,
+        audio_manifest=audio_dir / "audio_manifest.json",
+        narration_full_wav=audio_dir / "narration_full.wav",
+        cache_dir=cache_dir,
+        cache_audio_dir=cache_dir / "audio",
+        preview_dir=preview_dir,
+        preview_qa_grid=preview_dir / "qa_grid.jpg",
+        preview_qa_grid_safezones=preview_dir / "qa_grid_safezones.jpg",
+        preview_qa_report=preview_dir / "preview_qa_report.json",
+        composition_dir=composition_dir,
+        compiled_storyboard_json=composition_dir / "storyboard_compiled.json",
+        output_dir=output_dir,
+        final_short_mp4=output_dir / "final_short.mp4",
+        thumbnail_jpg=output_dir / "thumbnail.jpg",
+        thumbnail_2x3_crop_jpg=output_dir / "thumbnail_2x3_crop.jpg",
+        final_qa_grid=output_dir / "final_qa_grid.jpg",
+        final_qa_grid_safezones=output_dir / "final_qa_grid_safezones.jpg",
+        qa_report_json=output_dir / "qa_report.json",
+        render_report_json=output_dir / "render_report.json",
+        publish_dir=publish_dir,
+        publish_result_json=publish_dir / "publish_result.json",
+        publish_verification_json=publish_dir / "publish_verification.json",
+        tmp_dir=tmp_dir,
+    )
+
+
+def _clear_dir(target: Path) -> None:
+    if target.is_dir():
+        shutil.rmtree(target, ignore_errors=True)
+
+
+def prepare_build_stage(
+    paths: BuildPaths,
+    stage: Literal["audio", "preview", "render", "publish"],
+) -> None:
+    """Create stage directories and remove stale downstream artifacts without touching `build/cache/`."""
+    paths.build_dir.mkdir(parents=True, exist_ok=True)
+    paths.cache_audio_dir.mkdir(parents=True, exist_ok=True)
+
+    if stage == "audio":
+        paths.audio_dir.mkdir(parents=True, exist_ok=True)
+        for stale in (paths.preview_dir, paths.composition_dir, paths.output_dir, paths.publish_dir, paths.tmp_dir):
+            _clear_dir(stale)
+    elif stage == "preview":
+        for stale in (paths.output_dir, paths.publish_dir, paths.tmp_dir):
+            _clear_dir(stale)
+        paths.preview_dir.mkdir(parents=True, exist_ok=True)
+        paths.composition_dir.mkdir(parents=True, exist_ok=True)
+    elif stage == "render":
+        _clear_dir(paths.publish_dir)
+        _clear_dir(paths.tmp_dir)
+        paths.composition_dir.mkdir(parents=True, exist_ok=True)
+        paths.output_dir.mkdir(parents=True, exist_ok=True)
+        paths.tmp_dir.mkdir(parents=True, exist_ok=True)
+        paths.qa_report_json.unlink(missing_ok=True)
+        paths.render_report_json.unlink(missing_ok=True)
+    elif stage == "publish":
+        paths.output_dir.mkdir(parents=True, exist_ok=True)
+        paths.publish_dir.mkdir(parents=True, exist_ok=True)
+        paths.tmp_dir.mkdir(parents=True, exist_ok=True)
+
+
+def display_relpath(path: Path, root: Path) -> str:
+    """Return POSIX path relative to `root` when inside it, otherwise an absolute POSIX path."""
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        return resolved.as_posix()
 
 
 def load_json_file(path: Path, label: str) -> Any:

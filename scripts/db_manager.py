@@ -4,7 +4,7 @@
 CLI commands:
     python scripts/db_manager.py --init
     python scripts/db_manager.py --context
-    python scripts/db_manager.py --create-playlist [--title "..." --description "..." [--pillar "..."]]
+    python scripts/db_manager.py --create-playlist [--title "..." --description "..."]
     python scripts/db_manager.py --record-published
     python scripts/db_manager.py --repair
 """
@@ -24,12 +24,15 @@ if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from sutradhar.config import (  # noqa: E402
+    BuildPaths,
     LanguagePolicy,
     StateError,
     get_language_policy,
     get_project_root,
     load_config,
     load_json_file,
+    prepare_build_stage,
+    resolve_build_paths,
     resolve_paths,
     validate_config,
 )
@@ -43,7 +46,6 @@ from sutradhar.db import (  # noqa: E402
     cmd_record_published,
     cmd_relocate_artifacts,
     cmd_repair,
-    compute_pillar_rotation,
     connect_db,
     database_url,
     ensure_db_initialized,
@@ -97,13 +99,12 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument("--init", action="store_true", help="Initialize the configured PostgreSQL database")
     group.add_argument("--context", action="store_true", help="Print compact Schema v5 playlists, topics & rig context JSON")
     group.add_argument("--create-playlist", action="store_true", help="Optional: insert ACTIVE playlist from --title/--description or build/new_playlist.json")
-    group.add_argument("--record-published", action="store_true", help="Idempotently record video from build/episode_plan.json & build/publish_result.json")
+    group.add_argument("--record-published", action="store_true", help="Idempotently record video from build/episode_plan.json & build/publish/publish_result.json")
     group.add_argument("--repair", action="store_true", help="Repair episode metadata and verify state references")
     group.add_argument("--relocate-artifacts", type=Path, metavar="JSON", help="Apply verified archive paths to published videos")
 
     parser.add_argument("--title", default=None, help="Pure-English playlist title (with --create-playlist)")
     parser.add_argument("--description", default=None, help="Pure-English playlist description (with --create-playlist)")
-    parser.add_argument("--pillar", default=None, help="Optional default pillar (with --create-playlist)")
     return parser
 
 
@@ -112,8 +113,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        if not args.create_playlist and any(v is not None for v in (args.title, args.description, args.pillar)):
-            raise StateError("--title, --description, and --pillar may only be used with --create-playlist.")
+        if not args.create_playlist and any(v is not None for v in (args.title, args.description)):
+            raise StateError("--title and --description may only be used with --create-playlist.")
 
         root = get_project_root()
         cfg = load_config(root)
@@ -128,7 +129,6 @@ def main(argv: Optional[list[str]] = None) -> int:
                 cfg,
                 title=args.title,
                 description=args.description,
-                default_pillar=args.pillar,
             )
         elif args.record_published:
             result = cmd_record_published(root, cfg)
@@ -186,13 +186,13 @@ __all__ = [
     "_validate_rig_slug",
     "_validate_tts_voice",
     "build_parser",
+    "BuildPaths",
     "checkpoint_uploaded_video",
     "cmd_context",
     "cmd_create_playlist",
     "cmd_init",
     "cmd_record_published",
     "cmd_repair",
-    "compute_pillar_rotation",
     "connect_db",
     "database_url",
     "count_billed_chars",
@@ -202,12 +202,14 @@ __all__ = [
     "get_language_policy",
     "get_project_root",
     "has_devanagari",
+    "prepare_build_stage",
     "write_transaction",
     "load_config",
     "load_json_file",
     "main",
     "normalize_playlist_title",
     "record_published_video",
+    "resolve_build_paths",
     "resolve_or_insert_local_playlist",
     "resolve_paths",
     "validate_config",

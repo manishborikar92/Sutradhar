@@ -1,4 +1,4 @@
-"""PostgreSQL production state, pillar rotation, and publishing records."""
+"""PostgreSQL production state, playlist tracking, and publishing records."""
 
 from __future__ import annotations
 
@@ -16,8 +16,10 @@ from pydantic import ValidationError
 
 from sutradhar.config import (
     StateError,
+    display_relpath,
     get_language_policy,
     load_json_file,
+    resolve_build_paths,
     resolve_paths,
 )
 from sutradhar.models import (
@@ -44,12 +46,6 @@ RETIRED_BGM_MAP: dict[str, str] = {
     "raga_kiravani_meditative.mp3": "meditative_ashram.mp3",
     "cosmic_synth_pad.mp3": "wonder_discovery.mp3",
     "orchestral_sarabande_strings.mp3": "dramatic_mythology.mp3",
-}
-
-PILLAR_DEFAULT_BGM: dict[str, str] = {
-    "Ancient Epics & Lore": "dramatic_mythology.mp3",
-    "Hidden History": "heroic_history.mp3",
-    "Cosmic & Scientific Paradoxes": "cosmic_mystery.mp3",
 }
 
 STATE_TABLES = (
@@ -137,12 +133,10 @@ def read_playlists(dsn: str) -> list[dict[str, Any]]:
         ).fetchall()
 
 
-def _resolve_bgm_track(raw_bgm: Optional[str], pillar: str) -> str:
+def _resolve_bgm_track(raw_bgm: Optional[str]) -> str:
     cleaned = str(raw_bgm or "").strip()
     mapped = RETIRED_BGM_MAP.get(cleaned, cleaned)
-    if mapped:
-        return mapped
-    return PILLAR_DEFAULT_BGM.get(pillar, "dramatic_mythology.mp3")
+    return mapped or "dramatic_mythology.mp3"
 
 
 def repair_metadata(conn: Connection) -> dict[str, Any]:
@@ -154,7 +148,6 @@ def repair_metadata(conn: Connection) -> dict[str, Any]:
     with write_transaction(conn) as cur:
         for vrow in cur.execute("SELECT * FROM videos ORDER BY video_id ASC").fetchall():
             vid = int(vrow["video_id"])
-            pillar = str(vrow["pillar"] or "Ancient Epics & Lore")
             raw_bgm = str(vrow["bgm_track"] or "").strip()
             new_bgm = RETIRED_BGM_MAP.get(raw_bgm, raw_bgm)
             sj_raw = vrow["script_json"] or "{}"
@@ -173,7 +166,7 @@ def repair_metadata(conn: Connection) -> dict[str, Any]:
             if new_bgm != raw_bgm or sj_changed:
                 cur.execute(
                     "UPDATE videos SET bgm_track = %s, script_json = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE video_id = %s",
-                    (new_bgm or _resolve_bgm_track(None, pillar), sj_raw, vid),
+                    (new_bgm or _resolve_bgm_track(None), sj_raw, vid),
                 )
                 bgm_repaired += 1
 
@@ -217,26 +210,6 @@ def repair_metadata(conn: Connection) -> dict[str, Any]:
         "assets_migrated": assets_migrated,
         "history_backfilled": history_backfilled,
     }
-
-
-def compute_pillar_rotation(conn: Connection, pillars: list[str]) -> tuple[Optional[str], Optional[str]]:
-    """Compute (last_completed_pillar, next_pillar) across published/private_review videos."""
-    latest_vid = conn.execute(
-        """
-        SELECT pillar
-        FROM videos
-        WHERE status IN ('PUBLISHED', 'PRIVATE_REVIEW')
-        ORDER BY video_id DESC
-        LIMIT 1
-        """
-    ).fetchone()
-    last_pillar = str(latest_vid["pillar"]) if latest_vid is not None and latest_vid["pillar"] else None
-    if not pillars:
-        return last_pillar, None
-    if last_pillar in pillars:
-        idx = pillars.index(last_pillar)
-        return last_pillar, pillars[(idx + 1) % len(pillars)]
-    return last_pillar, pillars[0]
 
 
 # ---------------------------------------------------------------------------
@@ -330,12 +303,11 @@ def _load_categorized_rigs(assets_dir: Path) -> dict[str, Any]:
     }
 
 
-def _load_audio_ledger_ids(build_dir: Path) -> list[int]:
-    manifest_path = build_dir / "audio" / "audio_manifest.json"
-    if not manifest_path.is_file():
+def _load_audio_ledger_ids(audio_manifest_path: Path) -> list[int]:
+    if not audio_manifest_path.is_file():
         return []
     try:
-        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        data = json.loads(audio_manifest_path.read_text(encoding="utf-8"))
     except Exception:
         return []
     raw_ids = data.get("audio_ledger_ids") or data.get("ledger_ids") or []
@@ -358,7 +330,6 @@ def resolve_or_insert_local_playlist(
     cur: Cursor,
     cfg: dict[str, Any],
     selection: PlaylistSelection,
-    default_pillar: str,
     *,
     allow_existing_pending_on_create: bool = False,
 ) -> dict[str, Any]:
@@ -366,7 +337,7 @@ def resolve_or_insert_local_playlist(
     rows = [
         dict(r)
         for r in cur.execute(
-            "SELECT playlist_id, title, description, default_pillar, youtube_playlist_id, privacy_status, status FROM playlists"
+            "SELECT playlist_id, title, description, youtube_playlist_id, privacy_status, status FROM playlists"
         ).fetchall()
     ]
 
@@ -391,11 +362,11 @@ def resolve_or_insert_local_playlist(
     return cur.execute(
         """
         INSERT INTO playlists (
-            title, description, default_pillar, youtube_playlist_id, privacy_status, status
-        ) VALUES (%s, %s, %s, NULL, %s, 'ACTIVE')
-        RETURNING playlist_id, title, description, default_pillar, youtube_playlist_id, privacy_status, status
+            title, description, youtube_playlist_id, privacy_status, status
+        ) VALUES (%s, %s, NULL, %s, 'ACTIVE')
+        RETURNING playlist_id, title, description, youtube_playlist_id, privacy_status, status
         """,
-        (selection.title, selection.description, default_pillar, privacy),
+        (selection.title, selection.description, privacy),
     ).fetchone()
 
 
@@ -438,7 +409,7 @@ def checkpoint_uploaded_video(
     audio_ledger_ids: Optional[list[int]] = None,
 ) -> dict[str, Any]:
     """Immediately checkpoint a newly uploaded YouTube video with status='UPLOADED' and VIDEO_UPLOADED history."""
-    paths = resolve_paths(root, cfg)
+    build_paths = resolve_build_paths(root, cfg)
 
     metrics = quality_metrics or {}
     billed_chars = count_billed_chars(ep_plan.scenes)
@@ -454,7 +425,7 @@ def checkpoint_uploaded_video(
         if ep_plan.story_research
         else None
     )
-    ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(paths["build_dir"])
+    ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(build_paths.audio_manifest)
 
     conn = connect_db(database_url(root))
     try:
@@ -476,7 +447,7 @@ def checkpoint_uploaded_video(
                 cur.execute(
                     """
                     UPDATE videos
-                    SET playlist_id = %s, pillar = %s, youtube_title = %s, summary = %s,
+                    SET playlist_id = %s, youtube_title = %s, summary = %s,
                         bespoke_asset_path = %s, tts_voice = %s, bgm_track = %s,
                         script_json = %s, research_sources_json = %s, video_url = %s,
                         scheduled_publish_at = %s, duration_sec = %s, audio_language = %s,
@@ -488,7 +459,6 @@ def checkpoint_uploaded_video(
                     """,
                     (
                         local_playlist_id,
-                        ep_plan.pillar,
                         ep_plan.youtube_title,
                         ep_plan.summary,
                         ep_plan.bespoke_asset_path,
@@ -515,18 +485,17 @@ def checkpoint_uploaded_video(
                 cur.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, pillar, youtube_title, summary, bespoke_asset_path,
+                        playlist_id, youtube_title, summary, bespoke_asset_path,
                         tts_voice, bgm_track, script_json, research_sources_json,
                         youtube_video_id, video_url, scheduled_publish_at, duration_sec,
                         audio_language, metadata_language, thumbnail_asset_path, video_asset_path,
                         file_bytes, kinocut_score, static_fraction, tts_billed_chars,
                         visual_direction_version, status
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'UPLOADED')
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'UPLOADED')
                     RETURNING video_id
                     """,
                     (
                         local_playlist_id,
-                        ep_plan.pillar,
                         ep_plan.youtube_title,
                         ep_plan.summary,
                         ep_plan.bespoke_asset_path,
@@ -596,24 +565,24 @@ def record_published_video(
     audio_ledger_ids: Optional[list[int]] = None,
 ) -> dict[str, Any]:
     """Idempotently record/promote a video (keyed on youtube_video_id), history, and audio_ledger linkage."""
-    paths = resolve_paths(root, cfg)
+    build_paths = resolve_build_paths(root, cfg)
 
     if ep_plan is None:
-        raw_ep = load_json_file(paths["build_dir"] / "episode_plan.json", "episode_plan.json")
+        raw_ep = load_json_file(build_paths.plan_json, "episode_plan.json")
         try:
             ep_plan = EpisodePlan.model_validate(raw_ep, context={"config": cfg})
         except ValidationError as exc:
             raise StateError(f"episode_plan.json validation failed:\n{exc}") from exc
 
     if pub_res is None:
-        raw_pub = load_json_file(paths["build_dir"] / "publish_result.json", "publish_result.json")
+        raw_pub = load_json_file(build_paths.publish_result_json, "publish_result.json")
         try:
             pub_res = PublishResult.model_validate(raw_pub, context={"config": cfg})
         except ValidationError as exc:
             raise StateError(f"publish_result.json validation failed:\n{exc}") from exc
 
     if verification_audit is None:
-        ver_path = paths["build_dir"] / "publish_verification.json"
+        ver_path = build_paths.publish_verification_json
         if ver_path.is_file():
             try:
                 verification_audit = json.loads(ver_path.read_text(encoding="utf-8"))
@@ -622,20 +591,20 @@ def record_published_video(
 
     metrics = quality_metrics or {}
     if not metrics:
-        qa_path = paths["build_dir"] / "qa_report.json"
-        render_path = paths["build_dir"] / "render_report.json"
+        qa_path = build_paths.qa_report_json
+        render_path = build_paths.render_report_json
         qa_data = json.loads(qa_path.read_text(encoding="utf-8")) if qa_path.is_file() else {}
         render_data = json.loads(render_path.read_text(encoding="utf-8")) if render_path.is_file() else {}
         kc = (qa_data.get("motion_and_look_gate") or {}).get("kinocut") or {}
         mp4_gate = qa_data.get("mp4_gate") or {}
-        final_mp4 = paths["build_dir"] / "final_short.mp4"
+        final_mp4 = build_paths.final_short_mp4
         metrics = {
             "file_bytes": final_mp4.stat().st_size if final_mp4.is_file() else render_data.get("file_bytes"),
             "duration_sec": mp4_gate.get("duration_sec") or render_data.get("duration_sec") or ep_plan.target_duration_sec,
             "kinocut_score": kc.get("dark_score") if kc.get("dark_score") is not None else render_data.get("kinocut_dark_score"),
             "static_fraction": kc.get("static_fraction"),
-            "thumbnail_asset_path": "build/thumbnail.jpg" if (paths["build_dir"] / "thumbnail.jpg").is_file() else None,
-            "video_asset_path": "build/final_short.mp4" if final_mp4.is_file() else None,
+            "thumbnail_asset_path": display_relpath(build_paths.thumbnail_jpg, root) if build_paths.thumbnail_jpg.is_file() else None,
+            "video_asset_path": display_relpath(final_mp4, root) if final_mp4.is_file() else None,
             "visual_direction_version": (
                 ep_plan.storyboard_ir.visual_direction_version
                 if ep_plan.storyboard_ir is not None
@@ -652,7 +621,7 @@ def record_published_video(
     vis_ver = metrics.get("visual_direction_version") or (
         ep_plan.storyboard_ir.visual_direction_version if ep_plan.storyboard_ir is not None else "v2_storycraft"
     )
-    ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(paths["build_dir"])
+    ledger_ids = audio_ledger_ids if audio_ledger_ids is not None else _load_audio_ledger_ids(build_paths.audio_manifest)
 
     conn = connect_db(database_url(root))
     try:
@@ -682,7 +651,6 @@ def record_published_video(
                     cur,
                     cfg,
                     ep_plan.playlist,
-                    ep_plan.pillar,
                     allow_existing_pending_on_create=True,
                 )
 
@@ -743,7 +711,7 @@ def record_published_video(
                 cur.execute(
                     """
                     UPDATE videos
-                    SET playlist_id = %s, pillar = %s, youtube_title = %s, summary = %s,
+                    SET playlist_id = %s, youtube_title = %s, summary = %s,
                         bespoke_asset_path = %s, tts_voice = %s, bgm_track = %s,
                         script_json = %s, research_sources_json = %s, video_url = %s,
                         scheduled_publish_at = %s, published_at = COALESCE(%s, published_at),
@@ -759,7 +727,6 @@ def record_published_video(
                     """,
                     (
                         resolved_local_pl_id,
-                        ep_plan.pillar,
                         ep_plan.youtube_title,
                         ep_plan.summary,
                         ep_plan.bespoke_asset_path,
@@ -793,19 +760,18 @@ def record_published_video(
                 cur.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, pillar, youtube_title, summary, bespoke_asset_path,
+                        playlist_id, youtube_title, summary, bespoke_asset_path,
                         tts_voice, bgm_track, script_json, research_sources_json,
                         youtube_video_id, video_url, scheduled_publish_at, published_at,
                         duration_sec, audio_language, metadata_language,
                         thumbnail_asset_path, video_asset_path, file_bytes,
                         kinocut_score, static_fraction, tts_billed_chars,
                         visual_direction_version, status
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                     RETURNING video_id
                     """,
                     (
                         resolved_local_pl_id,
-                        ep_plan.pillar,
                         ep_plan.youtube_title,
                         ep_plan.summary,
                         ep_plan.bespoke_asset_path,
@@ -902,13 +868,11 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     paths = resolve_paths(root, cfg)
     history_limit = min(int((cfg.get("playlists") or {}).get("history_window", 40)), 40)
     assets_dir = paths["assets_dir"]
-    pillars = cfg["channel"]["pillars"]
     policy = get_language_policy(cfg)
 
     conn = connect_db(database_url(root), readonly=True)
     try:
         ensure_db_initialized(conn)
-        last_completed_pillar, next_pillar = compute_pillar_rotation(conn, pillars)
 
         pl_rows = conn.execute(
             """
@@ -950,7 +914,7 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
 
         topic_rows = conn.execute(
             """
-            SELECT video_id, playlist_id, pillar, youtube_title, summary, youtube_video_id
+            SELECT video_id, playlist_id, youtube_title, summary, youtube_video_id
             FROM videos
             WHERE status NOT IN ('FAILED', 'SUPERSEDED')
             ORDER BY video_id DESC
@@ -962,7 +926,6 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             {
                 "video_id": int(r["video_id"]),
                 "playlist_id": int(r["playlist_id"]),
-                "pillar": r["pillar"],
                 "youtube_title": r["youtube_title"],
                 "brief_summary": _truncate_summary(r["summary"], 140),
                 "youtube_video_id": r["youtube_video_id"],
@@ -980,9 +943,6 @@ def cmd_context(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "language_policy": policy.model_dump(),
-        "pillars": pillars,
-        "last_completed_pillar": last_completed_pillar,
-        "next_pillar": next_pillar,
         "playlists": playlists_out,
         "covered_topics": covered_topics,
         "previous_bespoke_assets": previous_bespoke_assets,
@@ -996,25 +956,19 @@ def cmd_create_playlist(
     *,
     title: Optional[str] = None,
     description: Optional[str] = None,
-    default_pillar: Optional[str] = None,
 ) -> dict[str, Any]:
     """Insert a pure-English active playlist."""
     with connect_db(database_url(root)) as conn:
         ensure_db_initialized(conn)
-        paths = resolve_paths(root, cfg)
+        build_paths = resolve_build_paths(root, cfg)
 
         if title is None and description is None:
-            pl_path = paths["build_dir"] / "new_playlist.json"
+            pl_path = build_paths.new_playlist_json
             raw = load_json_file(pl_path, "new_playlist.json")
             if not isinstance(raw, dict):
                 raise StateError("new_playlist.json must be a JSON object.")
             title = raw.get("title")
             description = raw.get("description")
-            default_pillar = default_pillar or raw.get("default_pillar")
-
-        pillars = cfg["channel"]["pillars"]
-        if default_pillar is not None and default_pillar not in pillars:
-            raise StateError(f"default_pillar '{default_pillar}' is not in configured pillars: {pillars}")
 
         try:
             selection = PlaylistSelection.model_validate(
@@ -1026,21 +980,14 @@ def cmd_create_playlist(
 
         try:
             with write_transaction(conn) as cur:
-                if default_pillar is None:
-                    _, next_p = compute_pillar_rotation(conn, pillars)
-                    chosen_pillar = next_p or pillars[0]
-                else:
-                    chosen_pillar = default_pillar
                 pl_row = resolve_or_insert_local_playlist(
                     cur,
                     cfg,
                     selection,
-                    chosen_pillar,
                     allow_existing_pending_on_create=False,
                 )
         except psycopg.IntegrityError as exc:
             raise StateError(f"PostgreSQL integrity error while creating playlist: {exc}") from exc
-
 
     return {
         "status": "ok",
@@ -1048,7 +995,6 @@ def cmd_create_playlist(
         "playlist_id": pl_row["playlist_id"],
         "title": pl_row["title"],
         "description": pl_row["description"],
-        "default_pillar": pl_row["default_pillar"],
         "privacy_status": pl_row["privacy_status"],
         "playlist_status": pl_row["status"],
     }

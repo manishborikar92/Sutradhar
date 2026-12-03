@@ -161,7 +161,6 @@ def make_episode_plan(
             "title": "Echoes of Kailash",
             "description": "Self-contained Hindi Shorts exploring the sacred legends of Mount Kailash.",
         },
-        "pillar": "Ancient Epics & Lore",
         "tts_voice": voice,
         "bgm_track": "dramatic_mythology.mp3",
         "bespoke_asset_path": "canvas_prop:kailash_axis_diagram",
@@ -252,15 +251,15 @@ class TestBuildAudio(unittest.TestCase):
             manifest["scenes"][0]["narration_text"].split(),
         )
 
-    # 5. Duration bounds enforcement (hard <30s / >180s fail; 34s warns cleanly against 40s target)
+    # 5. Duration bounds enforcement (hard <15s / >180s fail; natural 22s & 34s succeed with zero duration_warning)
     def test_05_duration_hard_and_target_bounds(self) -> None:
         self.write_plan(make_episode_plan(scene_count=7))
 
-        # Too short (~18s < 30s) -> hard error
+        # Too short (~11s < 15s) -> hard error
         with self.assertRaises(self.mod.AudioBuildError) as ctx_short:
             self.mod.build_episode_audio(
                 root=self.root,
-                tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=2.5),
+                tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=1.5),
                 whisper_factory=lambda c: FakeWhisper(),
             )
         self.assertIn("violates hard bounds", str(ctx_short.exception))
@@ -274,13 +273,13 @@ class TestBuildAudio(unittest.TestCase):
             )
         self.assertIn("violates hard bounds", str(ctx_long.exception))
 
-        # Between hard & target (~34s, where hard_min=30s and target_min=40s) -> succeeds with duration_warning
-        res_warn = self.mod.build_episode_audio(
+        # Natural story-driven ~34s succeeds cleanly without any forced 42-58s or 40-120s warning
+        res_ok = self.mod.build_episode_audio(
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=4.6),
             whisper_factory=lambda c: FakeWhisper(),
         )
-        self.assertIsNotNone(res_warn["duration_warning"])
+        self.assertIsNone(res_ok["duration_warning"])
 
     # 6. Clean-Canvas contract enforcement (reject empty narration and validate pauses)
     def test_06_rejects_narration_caption_mismatch(self) -> None:
@@ -376,8 +375,8 @@ class TestBuildAudio(unittest.TestCase):
         try:
             conn.execute(
                 """
-                INSERT INTO playlists (playlist_id, title, description, default_pillar, privacy_status, status, created_at)
-                VALUES (99, 'Conflicting Series', 'Self-contained Hindi Shorts exploring conflicting historical stories.', 'Hidden History', 'public', 'ACTIVE', '2026-01-01T00:00:00Z')
+                INSERT INTO playlists (playlist_id, title, description, privacy_status, status, created_at)
+                VALUES (99, 'Conflicting Series', 'Self-contained Hindi Shorts exploring conflicting historical stories.', 'public', 'ACTIVE', '2026-01-01T00:00:00Z')
                 """
             )
             conn.commit()
@@ -696,8 +695,8 @@ class TestBuildAudio(unittest.TestCase):
         try:
             conn.execute(
                 """
-                INSERT INTO playlists (playlist_id, title, description, default_pillar, privacy_status, status)
-                VALUES (1, 'Legends - Ancient India', 'Self-contained Hindi Shorts exploring legends of ancient India.', 'Ancient Epics & Lore', 'public', 'ACTIVE')
+                INSERT INTO playlists (playlist_id, title, description, privacy_status, status)
+                VALUES (1, 'Legends - Ancient India', 'Self-contained Hindi Shorts exploring legends of ancient India.', 'public', 'ACTIVE')
                 """
             )
             conn.commit()

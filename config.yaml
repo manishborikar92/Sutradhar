@@ -6,23 +6,17 @@ channel:
   metadata_language: en
   thumbnail_language: en
   category_id: '27'
-  pillars:
-  - Ancient Epics & Lore
-  - Hidden History
-  - Cosmic & Scientific Paradoxes
 playlists:
   auto_create: true
   require_bespoke_asset_per_video: true
   history_window: 40
 episode_pacing:
-  target_duration_min_sec: 40
-  target_duration_max_sec: 120
-  hard_duration_min_sec: 30
+  hard_duration_min_sec: 15
   hard_duration_max_sec: 180
-  min_scenes: 5
-  max_scenes: 15
-  min_words_per_scene: 8
-  max_words_per_scene: 35
+  min_scenes: 3
+  max_scenes: 30
+  min_words_per_scene: 4
+  max_words_per_scene: 45
 tts:
   engine: elevenlabs
   model_id: eleven_v4
@@ -79,10 +73,6 @@ assets:
     serene: serene_devotional.mp3
     wonder: wonder_discovery.mp3
     meditative: meditative_ashram.mp3
-  bgm_by_pillar:
-    Ancient Epics & Lore: dramatic_mythology.mp3
-    Hidden History: heroic_history.mp3
-    Cosmic & Scientific Paradoxes: cosmic_mystery.mp3
 publishing:
   upload_mode: public
   allow_public_or_scheduled: true

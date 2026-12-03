@@ -18,7 +18,7 @@ from sutradhar.audio.sound_mixer import (
     mix_episode_audio,
 )
 from sutradhar.audio.whisper_aligner import norm_indic_token, write_text_atomic
-from sutradhar.config import load_config
+from sutradhar.config import load_config, resolve_build_paths
 from sutradhar.models import (
     AUDIO_MANIFEST_VERSION,
     EpisodePlan,
@@ -169,14 +169,14 @@ class CompiledComposition:
 
 
 def resolve_v2_episode_inputs(root: Path, cfg: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Load EpisodePlanV2 dict and build/audio/audio_manifest.json from build_dir."""
-    build_dir = (Path(root) / cfg["paths"]["build_dir"]).resolve()
-    plan_path = build_dir / "episode_plan.json"
+    """Load EpisodePlanV2 dict and build/audio/audio_manifest.json via BuildPaths."""
+    build_paths = resolve_build_paths(root, cfg)
+    plan_path = build_paths.plan_json
     if not plan_path.is_file():
         raise CompositionError(f"Missing v2 episode_plan.json at '{plan_path}'.")
     plan_data = json.loads(plan_path.read_text(encoding="utf-8"))
 
-    audio_manifest_path = build_dir / "audio" / "audio_manifest.json"
+    audio_manifest_path = build_paths.audio_manifest
     if not audio_manifest_path.is_file():
         raise CompositionError(
             f"Missing audio_manifest.json at '{audio_manifest_path}'. Run scripts/build_audio.py first."
@@ -1375,7 +1375,8 @@ def compose_storyboard(
                 enable_contextual_pills = True
                 break
 
-    target_dir = (output_dir or (root / "build" / "composition")).resolve()
+    build_paths = resolve_build_paths(root, resolved_cfg)
+    target_dir = (output_dir or build_paths.composition_dir).resolve()
     target_dir.mkdir(parents=True, exist_ok=True)
 
     runtime_scenes: list[dict[str, Any]] = []
@@ -1444,7 +1445,6 @@ def compose_storyboard(
                 f"Cannot mix episode audio: narration WAV not found ({narration_ref!r})"
             )
         mixer_manifest = {
-            "pillar": plan.pillar,
             "bgm_track": plan.bgm_track,
             "audio": {
                 "total_duration_sec": total_duration,

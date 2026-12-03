@@ -86,7 +86,6 @@ def make_valid_video_plan(
     create_new: bool = False,
     playlist_title: str = "Secrets of the Event Horizon",
     playlist_description: str | None = None,
-    pillar: str = "Cosmic & Scientific Paradoxes",
     bgm_track: str = "cosmic_mystery.mp3",
     bespoke_stem: str = "s1_ep1_diagram",
     title: str = "Time Stops at the Event Horizon #Shorts",
@@ -105,7 +104,6 @@ def make_valid_video_plan(
 
     return {
         "playlist": playlist_obj,
-        "pillar": pillar,
         "tts_voice": "Viraj",
         "bgm_track": bgm_track,
         "bespoke_asset_path": f"canvas_prop:{bespoke_stem}",
@@ -192,8 +190,6 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             "Secrets of the Event Horizon",
             "--description",
             "Self-contained Hindi Shorts exploring cosmic time dilation and horizons.",
-            "--pillar",
-            "Cosmic & Scientific Paradoxes",
         )
         self.assertEqual(res.returncode, 0, res.stderr)
 
@@ -291,7 +287,6 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             {
                 "title": "Hidden History of Ancient India",
                 "description": "Self-contained Hindi Shorts uncovering ancient Indian archaeology and metallurgy.",
-                "default_pillar": "Hidden History",
             },
         )
         ok_res = self.run_cli("--create-playlist")
@@ -306,7 +301,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ep["scenes"][0]["caption_text"] = "Forbidden redundant caption."
         self.write_build_json("episode_plan.json", ep)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_cap_01", "playlist_id": "PL_CAP", "upload_status": "PUBLISHED"},
         )
         res = self.run_cli("--record-published")
@@ -342,14 +337,14 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ]
 
         for idx, payload in enumerate(forbidden_payloads):
-            self.write_build_json("publish_result.json", payload)
+            self.write_build_json("publish/publish_result.json", payload)
             res = self.run_cli("--record-published")
             self.assertEqual(res.returncode, 1, f"Payload #{idx} bypassed safety lock: {payload}")
             self.assertIn("publish_result.json validation failed", res.stderr)
 
         # Valid PRIVATE_REVIEW succeeds
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {
                 "video_id": "vid_priv_01",
                 "playlist_id": "PL_LOCK",
@@ -370,7 +365,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ep2 = make_valid_video_plan(bespoke_stem="s1_ep2_diagram")
         self.write_build_json("episode_plan.json", ep2)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {
                 "video_id": "vid_sched_02",
                 "playlist_id": "PL_LOCK",
@@ -427,7 +422,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         # Promote via --record-published -> idempotent update of SAME video_id row + no duplicate videos
         self.write_build_json("episode_plan.json", ep_dict)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {
                 "video_id": "yt_vid_chk_01",
                 "playlist_id": "PL_CHK_01",
@@ -465,7 +460,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
     def test_07_field_and_visual_mode_validators(self) -> None:
         self.init_and_create_default_playlist()
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_val", "playlist_id": "PL_VAL", "upload_status": "PUBLISHED"},
         )
 
@@ -480,7 +475,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         assert_ep_rejected(lambda e: e.__setitem__("tts_voice", "am_fenrir:0.25+bm_george:0.25"), "Invalid voice ID")
         assert_ep_rejected(lambda e: e.__setitem__("bgm_track", "unlisted_track.mp3"), "not in configured BGM tracks")
         assert_ep_rejected(lambda e: e["scenes"][0].__setitem__("transition_sfx", "laser.wav"), "sfx_tracks")
-        assert_ep_rejected(lambda e: e.__setitem__("scenes", e["scenes"][:4]), "scenes count")
+        assert_ep_rejected(lambda e: e.__setitem__("scenes", e["scenes"][:2]), "scenes count")
         assert_ep_rejected(lambda e: e["scenes"][2].__setitem__("scene_index", 9), "strictly sequential")
         assert_ep_rejected(lambda e: e["scenes"][1].__setitem__("speaker_role", "character_dialogue"), "primary_character")
         assert_ep_rejected(lambda e: e["scenes"][1].__setitem__("visual_mode", "character_drama"), "Extra inputs are not permitted")
@@ -494,7 +489,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.update_config(lambda c: c["publishing"].update({"upload_mode": "scheduled", "allow_public_or_scheduled": True}))
         self.write_build_json("episode_plan.json", make_valid_video_plan())
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_ts", "playlist_id": "PL_VAL", "upload_status": "PUBLISHED", "scheduled_publish_at": "2026-11-25T13:00:00"},
         )
         res = self.run_cli("--record-published")
@@ -508,7 +503,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ep1 = make_valid_video_plan(bespoke_stem="s1_ep1_diagram")
         self.write_build_json("episode_plan.json", ep1)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_unique_001", "playlist_id": "PL_REAL", "upload_status": "PUBLISHED"},
         )
         self.assertEqual(self.run_cli("--record-published").returncode, 0)
@@ -517,7 +512,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ep2 = make_valid_video_plan(bespoke_stem="s1_ep2_diagram")
         self.write_build_json("episode_plan.json", ep2)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_unique_002", "playlist_id": "PL_WRONG", "upload_status": "PUBLISHED"},
         )
         res = self.run_cli("--record-published")
@@ -528,7 +523,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ep_dup = make_valid_video_plan(bespoke_stem="s1_ep1_diagram")
         self.write_build_json("episode_plan.json", ep_dup)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_unique_003", "playlist_id": "PL_REAL", "upload_status": "PUBLISHED"},
         )
         res_dup = self.run_cli("--record-published")
@@ -547,9 +542,9 @@ class TestDbManagerComplianceV5(unittest.TestCase):
                 conn.execute(
                     """
                     INSERT INTO videos (
-                        playlist_id, pillar, youtube_title, summary, bespoke_asset_path,
+                        playlist_id, youtube_title, summary, bespoke_asset_path,
                         bgm_track, script_json, youtube_video_id, status
-                    ) VALUES (999, 'Hidden History', 'T', 'S', 'canvas_prop:x', 'heroic_history.mp3', '{}', 'v999', 'PUBLISHED')
+                    ) VALUES (999, 'T', 'S', 'canvas_prop:x', 'heroic_history.mp3', '{}', 'v999', 'PUBLISHED')
                     """
                 )
 
@@ -557,8 +552,8 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             with self.assertRaises(psycopg.IntegrityError):
                 conn.execute(
                     """
-                    INSERT INTO playlists (title, description, default_pillar)
-                    VALUES ('SECRETS OF THE EVENT HORIZON', 'English description long enough.', 'Hidden History')
+                    INSERT INTO playlists (title, description)
+                    VALUES ('SECRETS OF THE EVENT HORIZON', 'English description long enough.')
                     """
                 )
 
@@ -566,9 +561,9 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             conn.execute(
                 """
                 INSERT INTO videos (
-                    playlist_id, pillar, youtube_title, summary, bespoke_asset_path,
+                    playlist_id, youtube_title, summary, bespoke_asset_path,
                     bgm_track, script_json, youtube_video_id, status
-                ) VALUES (1, 'Cosmic & Scientific Paradoxes', 'T1', 'S1', 'canvas_prop:a', 'cosmic_mystery.mp3', '{}', 'v1', 'PUBLISHED')
+                ) VALUES (1, 'T1', 'S1', 'canvas_prop:a', 'cosmic_mystery.mp3', '{}', 'v1', 'PUBLISHED')
                 """
             )
             with self.assertRaises(psycopg.IntegrityError):
@@ -576,8 +571,8 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         finally:
             conn.close()
 
-    # 10. Automatic inline playlist creation + pillar rotation + compact <= 10 KiB --context
-    def test_10_inline_new_playlist_pillar_rotation_and_compact_context(self) -> None:
+    # 10. Automatic inline playlist creation + compact <= 10 KiB --context
+    def test_10_inline_new_playlist_and_compact_context(self) -> None:
         self.assertEqual(self.run_cli("--init").returncode, 0)
 
         # Video 1 creates Playlist 1 inline via create_new=True
@@ -585,33 +580,31 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             create_new=True,
             playlist_title="Cosmic Legends",
             playlist_description="Self-contained Hindi Shorts exploring cosmic legends and astronomy.",
-            pillar="Ancient Epics & Lore",
             bgm_track="cosmic_mystery.mp3",
             bespoke_stem="v1_diagram",
             title="Video One #Shorts",
         )
         self.write_build_json("episode_plan.json", v1)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "yt_v1", "playlist_id": "PL_AUTO_1", "upload_status": "PUBLISHED"},
         )
         res1 = self.run_cli("--record-published")
         self.assertEqual(res1.returncode, 0, res1.stderr)
         self.assertEqual(json.loads(res1.stdout)["playlist_id"], 1)
 
-        # Video 2 joins Playlist 1 with a DIFFERENT pillar cleanly (no pillar lock!)
+        # Video 2 joins Playlist 1 cleanly
         v2 = make_valid_video_plan(
             create_new=False,
             playlist_id=1,
             playlist_title="Cosmic Legends",
-            pillar="Hidden History",
             bgm_track="cosmic_mystery.mp3",
             bespoke_stem="v2_diagram",
             title="Video Two #Shorts",
         )
         self.write_build_json("episode_plan.json", v2)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "yt_v2", "playlist_id": "PL_AUTO_1", "upload_status": "PUBLISHED"},
         )
         res2 = self.run_cli("--record-published")
@@ -623,8 +616,9 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         ctx = json.loads(ctx_res.stdout)
 
         self.assertEqual(ctx["schema_version"], 5)
-        self.assertEqual(ctx["last_completed_pillar"], "Hidden History")
-        self.assertEqual(ctx["next_pillar"], "Cosmic & Scientific Paradoxes")
+        self.assertNotIn("last_completed_pillar", ctx)
+        self.assertNotIn("next_pillar", ctx)
+        self.assertNotIn("pillars", ctx)
         self.assertEqual(len(ctx["playlists"]), 1)
         self.assertEqual(ctx["playlists"][0]["video_count"], 2)
         self.assertEqual(len(ctx["covered_topics"]), 2)
@@ -682,7 +676,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         # Record with StoryResearch and read back from videos table
         self.write_build_json("episode_plan.json", plan)
         self.write_build_json(
-            "publish_result.json",
+            "publish/publish_result.json",
             {"video_id": "vid_res_1", "playlist_id": "PL_MYTH", "upload_status": "PUBLISHED"},
         )
         self.assertEqual(self.run_cli("--record-published").returncode, 0)

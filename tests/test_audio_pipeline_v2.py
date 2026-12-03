@@ -115,7 +115,6 @@ def _make_hindi_plan(scene_texts: list[str]) -> dict[str, Any]:
             "title": "Sacred Legends",
             "description": "Self-contained Hindi Shorts exploring Puranic stories and wisdom.",
         },
-        "pillar": "Ancient Epics & Lore",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
         "bespoke_asset_path": "canvas_prop:samudra_manthan_halahala",
@@ -607,8 +606,8 @@ class TestPhase3AudioPipeline(unittest.TestCase):
             (root / "build" / "cache" / "audio").mkdir(parents=True, exist_ok=True)
             with connect_db(database_url(root)) as conn:
                 conn.execute(
-                    "INSERT INTO playlists (title, description, default_pillar) "
-                    "VALUES ('Seed Playlist', 'Self-contained Hindi Shorts from Indian lore.', 'Ancient Epics & Lore')"
+                    "INSERT INTO playlists (title, description) "
+                    "VALUES ('Seed Playlist', 'Self-contained Hindi Shorts from Indian lore.')"
                 )
 
             lines = [

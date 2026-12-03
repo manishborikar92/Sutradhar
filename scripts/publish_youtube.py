@@ -56,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Sutradhar YouTube publishing, playlist sync, thumbnail verification & read-only audit.",
     )
     mode = parser.add_mutually_exclusive_group(required=False)
-    mode.add_argument("--publish", action="store_true", help="Publish build/final_short.mp4 and commit DB atomically")
+    mode.add_argument("--publish", action="store_true", help="Publish build/output/final_short.mp4 and commit DB atomically")
     mode.add_argument("--resume-upload", action="store_true", help="Finish a reviewed UPLOADED checkpoint without uploading again")
     mode.add_argument("--sync-playlists", action="store_true", help="Synchronize English playlists & import untracked Studio playlists")
     mode.add_argument("--update-thumbnail", action="store_true", help="Upload & CDN-verify custom thumbnail only")

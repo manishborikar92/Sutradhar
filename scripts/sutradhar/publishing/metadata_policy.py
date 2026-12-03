@@ -96,7 +96,6 @@ def _normalize_tags(
     raw_tags: Optional[list[str]],
     *,
     playlist_title: Optional[str],
-    pillar: Optional[str],
     strict_tag_count: bool,
 ) -> list[str]:
     if raw_tags is None:
@@ -105,8 +104,6 @@ def _normalize_tags(
         candidates = list(DEFAULT_SHORTS_TAGS)
         if playlist_title and playlist_title not in candidates:
             candidates.insert(3, playlist_title)
-        if pillar and pillar not in candidates:
-            candidates.append(pillar)
         tags = candidates[:12]
     else:
         seen: set[str] = set()
@@ -141,7 +138,6 @@ def validate_english_metadata(
     tags: Optional[list[str]],
     *,
     playlist_title: Optional[str] = None,
-    pillar: Optional[str] = None,
     require_shorts_hashtag: bool = True,
     strict_tag_count: bool = True,
     require_scriptural_refs: bool = False,
@@ -181,7 +177,6 @@ def validate_english_metadata(
     clean_tags = _normalize_tags(
         tags,
         playlist_title=playlist_title,
-        pillar=pillar,
         strict_tag_count=strict_tag_count,
     )
     if playlist_title:
@@ -219,7 +214,6 @@ def build_video_metadata(
         description,
         plan_data.get("youtube_tags"),
         playlist_title=playlist_title,
-        pillar=plan_data.get("pillar"),
         require_shorts_hashtag=True,
         strict_tag_count=is_v2,
         require_scriptural_refs=bool(is_v2 and research is not None),

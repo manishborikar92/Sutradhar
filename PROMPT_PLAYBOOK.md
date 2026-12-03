@@ -4,7 +4,7 @@ All workflow steps, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credi
 
 ## Daily Production Prompt (Autonomous Render & Package for Review)
 
-> "Follow `AGENTS.md` to research, script, synthesize Hindi narration, choreograph `StoryboardIR`, preview, render, and QA-verify today's 2.5D Hindi YouTube Short. Stop before publishing (do not run `scripts/publish_youtube.py` yet) and present `build/final_short.mp4`, `build/thumbnail.jpg`, `build/thumbnail_2x3_crop.jpg`, `build/final_qa_grid.jpg`, English YouTube metadata, primary source citations, and the `build/qa_report.json` summary."
+> "Follow `AGENTS.md` to research, script, synthesize Hindi narration, choreograph `StoryboardIR`, preview, render, and QA-verify today's 2.5D Hindi YouTube Short. Stop before publishing (do not run `scripts/publish_youtube.py` yet) and present `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, English YouTube metadata, primary source citations, and the `build/output/qa_report.json` summary."
 
 ## Daily Production Prompt with Optional Overrides
 
@@ -17,7 +17,7 @@ All workflow steps, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credi
 
 ## Interactive Topic Pitch Prompt (Approve Story Before Spending Credits)
 
-> "Follow `AGENTS.md` Section 2 to inspect context, playlist fit, and semantic/narrative duplicates, then pitch 3–5 verified Hindi Short ideas with primary source citations, estimated durations (`42–58s`), `bespoke_asset_path` candidates, and your recommended pick. Wait for my selection before synthesizing audio or consuming ElevenLabs credits."
+> "Follow `AGENTS.md` Section 2 to inspect context, playlist fit, and semantic/narrative duplicates, then pitch 3–5 verified Hindi Short ideas with primary source citations, natural estimated durations, `bespoke_asset_path` candidates, and your recommended pick. Wait for my selection before synthesizing audio or consuming ElevenLabs credits."
 
 ## Daily Autonomous Publish Prompt (Public / Scheduled / Private Review)
 

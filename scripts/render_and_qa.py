@@ -15,13 +15,13 @@ Executes:
     - sutradhar.qa.quality_gate.run_v2_quality_gate() (Chromium, KinoCut, ebur128, Whisper, thumbnail)
 
 Writes:
-    - build/final_short.mp4
-    - build/final_qa_grid.jpg
-    - build/final_qa_grid_safezones.jpg
-    - build/thumbnail.jpg
-    - build/thumbnail_2x3_crop.jpg
-    - build/qa_report.json
-    - build/render_report.json
+    - build/output/final_short.mp4
+    - build/output/final_qa_grid.jpg
+    - build/output/final_qa_grid_safezones.jpg
+    - build/output/thumbnail.jpg
+    - build/output/thumbnail_2x3_crop.jpg
+    - build/output/qa_report.json
+    - build/output/render_report.json
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from sutradhar.config import get_project_root, load_config  # noqa: E402
+from sutradhar.config import display_relpath, get_project_root, load_config, prepare_build_stage, resolve_build_paths  # noqa: E402
 from sutradhar.audio.whisper_aligner import write_text_atomic  # noqa: E402
 from sutradhar.qa.quality_gate import QualityGateError, run_v2_quality_gate  # noqa: E402
 from sutradhar.qa.render_optimizer import (  # noqa: E402
@@ -62,29 +62,30 @@ class RenderPipelineError(RuntimeError):
 def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
     """Execute the full v2 storyboard composition, thumbnail build, MP4 encode, and QA gate."""
     cfg = load_config(root)
-    build_dir = (root / cfg["paths"]["build_dir"]).resolve()
-    qa_report_path = build_dir / "qa_report.json"
-    qa_report_path.unlink(missing_ok=True)
+    build_paths = resolve_build_paths(root, cfg)
+    build_dir = build_paths.build_dir
+    qa_report_path = build_paths.qa_report_json
     try:
         plan_data, audio_manifest = resolve_v2_episode_inputs(root, cfg)
         thumb_spec = plan_data.get("thumbnail_spec")
         if not thumb_spec:
             raise RenderPipelineError("v2 episode_plan.json is missing required 'thumbnail_spec'.")
 
+        prepare_build_stage(build_paths, "render")
         comp = compose_storyboard(
             root,
             plan_data,
             audio_manifest=audio_manifest,
-            output_dir=build_dir / "composition",
+            output_dir=build_paths.composition_dir,
             mix_audio=True,
             cfg=cfg,
         )
 
-        final_short = build_dir / "final_short.mp4"
-        final_qa_grid = build_dir / "final_qa_grid.jpg"
-        final_qa_grid_safezones = build_dir / "final_qa_grid_safezones.jpg"
-        thumbnail_path = build_dir / "thumbnail.jpg"
-        crop_path = build_dir / "thumbnail_2x3_crop.jpg"
+        final_short = build_paths.final_short_mp4
+        final_qa_grid = build_paths.final_qa_grid
+        final_qa_grid_safezones = build_paths.final_qa_grid_safezones
+        thumbnail_path = build_paths.thumbnail_jpg
+        crop_path = build_paths.thumbnail_2x3_crop_jpg
 
         thumb_res = build_thumbnail(
             root,
@@ -108,7 +109,7 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
         )
 
         approved = release_fingerprints(build_dir)
-        if json.loads((build_dir / "episode_plan.json").read_text(encoding="utf-8")) != plan_data:
+        if json.loads(build_paths.plan_json.read_text(encoding="utf-8")) != plan_data:
             raise RenderPipelineError("Episode plan changed during rendering. Run render_and_qa.py again.")
         qa_report = run_v2_quality_gate(
             root,
@@ -135,11 +136,11 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
         "status": "ok",
         "action": "render_and_qa",
         "runtime_version": "v2_storycraft",
-        "final_short": "build/final_short.mp4",
-        "final_qa_grid_jpg": "build/final_qa_grid.jpg",
-        "final_qa_grid_safezones_jpg": "build/final_qa_grid_safezones.jpg",
-        "thumbnail_jpg": "build/thumbnail.jpg",
-        "thumbnail_2x3_crop_jpg": "build/thumbnail_2x3_crop.jpg",
+        "final_short": display_relpath(final_short, root),
+        "final_qa_grid_jpg": display_relpath(final_qa_grid, root),
+        "final_qa_grid_safezones_jpg": display_relpath(final_qa_grid_safezones, root),
+        "thumbnail_jpg": display_relpath(thumbnail_path, root),
+        "thumbnail_2x3_crop_jpg": display_relpath(crop_path, root),
         "file_bytes": render_metrics["file_bytes"],
         "file_mib": render_metrics["file_mib"],
         "width": render_metrics["width"],
@@ -150,7 +151,7 @@ def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
         "thumbnail_bytes": thumb_res.file_bytes,
         "v2_quality_gate": qa_evidence,
     }
-    (build_dir / "render_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    build_paths.render_report_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
 

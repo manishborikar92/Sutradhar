@@ -128,7 +128,6 @@ def _make_v2_plan_dict() -> dict[str, Any]:
             "title": "Shiva Sacred Legends",
             "description": "Self-contained Hindi Shorts exploring Shiva Purana stories.",
         },
-        "pillar": "Ancient Epics & Lore",
         "tts_voice": "uuyFQegRan8rpIQCGu9K",
         "bgm_track": "dramatic_mythology.mp3",
         "bespoke_asset_path": "canvas_prop:samudra_manthan_halahala",
