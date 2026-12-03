@@ -149,7 +149,7 @@ class TestPhase4And5ChoreographyAndQA(unittest.TestCase):
         ep = EpisodePlan.model_validate(raw, context={"config": self.cfg})
         self.assertEqual(ep.topic_key, "surya-siddhanta-kalpa-wheel")
 
-        # Retired v1 ScenePlan fields are strictly forbidden
+        # Retired v1 narration segment fields are strictly forbidden
         bad_v1 = _sample_audio_script_plan()
         bad_v1["scenes"][0]["visual_mode"] = "character_drama"
         with self.assertRaises(ValidationError):

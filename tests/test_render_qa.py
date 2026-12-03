@@ -22,7 +22,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 from sutradhar.config import load_config  # noqa: E402
 from sutradhar.models import (  # noqa: E402
     EpisodePlanV2,
-    ScenePlan,
+    NarrationSegment,
     StoryArc,
     StoryPhase,
     StoryResearch,
@@ -134,7 +134,7 @@ def _make_sample_v2_plan_and_audio(
     for idx, (text, dur, _, kw, role) in enumerate(scene_specs, start=1):
         sc_dur = dur + (trailing_silence_sec if idx == len(scene_specs) else 0.0)
         plan_scenes.append(
-            ScenePlan(
+            NarrationSegment(
                 scene_index=idx,
                 narration_text=text,
                 primary_character=role,

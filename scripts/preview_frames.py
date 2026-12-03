@@ -57,11 +57,11 @@ from sutradhar.visual.storyboard_composer import (  # noqa: E402
 
 
 class PreviewPipelineError(RuntimeError):
-    """Raised when StoryboardIR compilation, linting, or visual QA fails."""
+    """Raised when composition mounting, linting, or visual QA fails."""
 
 
 def run_preview_pipeline(root: Path) -> dict[str, Any]:
-    """Compile v2 StoryboardIR bundle, verify runtime & safe zones, and stitch 15-frame QA grids."""
+    """Mount freeform composition bundle, verify runtime & safe zones, and stitch 15-frame QA grids."""
     cfg = load_config(root)
     build_paths = resolve_build_paths(root, cfg)
     try:

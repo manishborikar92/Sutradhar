@@ -1,4 +1,4 @@
-"""Multi-act loudness-aware BGM, +33ms peak-aligned Storyboard IR SFX & single 2-pass loudnorm."""
+"""Multi-act loudness-aware BGM, +33ms peak-aligned episode SFX & single 2-pass loudnorm."""
 
 from __future__ import annotations
 

@@ -23,7 +23,7 @@ if str(SCRIPT_DIR) not in sys.path:
 from sutradhar.config import load_config  # noqa: E402
 from sutradhar.models import (  # noqa: E402
     EpisodePlanV2,
-    ScenePlan,
+    NarrationSegment,
     ThumbnailSpec,
 )
 from sutradhar.qa.hyperframes_runner import stitch_contact_sheet  # noqa: E402
@@ -235,7 +235,7 @@ class TestRenderPipelineCore(unittest.TestCase):
             "[gentle] इसी त्याग से महादेव नीलकंठ कहलाए।",
         ]
         scenes = [
-            ScenePlan(scene_index=idx, narration_text=txt, primary_character="shiva", speaker_role="narrator")
+            NarrationSegment(scene_index=idx, narration_text=txt, primary_character="shiva", speaker_role="narrator")
             for idx, txt in enumerate(lines, start=1)
         ]
         audio_scenes = [

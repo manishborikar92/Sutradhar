@@ -60,7 +60,7 @@ class RenderPipelineError(RuntimeError):
 
 
 def run_render_and_qa_pipeline(root: Path) -> dict[str, Any]:
-    """Execute the full v2 storyboard composition, thumbnail build, MP4 encode, and QA gate."""
+    """Execute the full composition mount, thumbnail build, MP4 encode, and QA gate."""
     cfg = load_config(root)
     build_paths = resolve_build_paths(root, cfg)
     build_dir = build_paths.build_dir

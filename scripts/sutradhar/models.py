@@ -1,11 +1,11 @@
-"""Pydantic production contracts for Playlist Selections, AudioScriptPlan, EpisodePlan, Storyboard IR & Publishing."""
+"""Pydantic production contracts for Playlist Selections, AudioScriptPlan, EpisodePlan, and Publishing."""
 
 from __future__ import annotations
 
 import re
 import sys
 from datetime import datetime
-from typing import Annotated, Any, Literal, Optional, Union
+from typing import Annotated, Any, Literal, Optional
 
 from pydantic import (
     BaseModel,
@@ -517,10 +517,6 @@ class NarrationSegment(BaseModel):
         return self
 
 
-# Clean alias so existing imports of ScenePlan use the decoupled NarrationSegment contract
-ScenePlan = NarrationSegment
-
-
 class StoryPhase(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -592,15 +588,6 @@ class AudioScriptPlan(BaseModel):
     thumbnail_language: Optional[Literal["en"]] = None
     thumbnail_spec: Optional[ThumbnailSpec] = None
     scenes: list[NarrationSegment]
-
-    @model_validator(mode="before")
-    @classmethod
-    def accept_narration_segments_alias(cls, data: Any) -> Any:
-        if isinstance(data, dict) and "scenes" not in data and "narration_segments" in data:
-            copied = dict(data)
-            copied["scenes"] = copied.pop("narration_segments")
-            return copied
-        return data
 
     @field_validator("language")
     @classmethod

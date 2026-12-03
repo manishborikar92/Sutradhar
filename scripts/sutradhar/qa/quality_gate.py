@@ -36,7 +36,6 @@ from sutradhar.visual.storyboard_composer import (
     CAPTION_CENTER_TOLERANCE_PX,
     CAPTION_SAFE_BOTTOM_MAX,
     CAPTION_SAFE_RIGHT_MAX,
-    GROUND_TOLERANCE_PX,
     SHORTS_PILL_MAX_X,
     SHORTS_PILL_MAX_Y,
     SHORTS_PILL_MIN_X,
@@ -82,7 +81,7 @@ def reject_synthetic_dom_snapshots(payload: dict[str, Any]) -> None:
     if "dom_snapshots" in payload:
         raise QualityGateError(
             "Synthetic 'dom_snapshots' are strictly forbidden in v2 fail-closed QA; "
-            "run real Chromium DOM + StoryboardIR geometry verification instead."
+            "run real Chromium DOM composition geometry verification instead."
         )
 
 

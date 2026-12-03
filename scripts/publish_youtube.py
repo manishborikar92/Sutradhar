@@ -38,13 +38,6 @@ from sutradhar.publishing.youtube_client import (  # noqa: E402
 )
 
 
-def run_publish_pipeline(
-    root: Path, *, commit_db: Optional[bool] = None, publish_at: Optional[str] = None, resume_upload: bool = False
-) -> dict[str, Any]:
-    """Compatibility entry point delegating to ``sutradhar.publishing.youtube_client.publish_episode``."""
-    return publish_episode(root, commit_db=commit_db, publish_at=publish_at, resume_upload=resume_upload)
-
-
 class _StrictParser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         raise ValueError(message)
@@ -98,7 +91,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
 
-        res = run_publish_pipeline(root, publish_at=args.publish_at, resume_upload=args.resume_upload)
+        res = publish_episode(root, publish_at=args.publish_at, resume_upload=args.resume_upload)
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("upload_status") in ("PUBLISHED", "PRIVATE_REVIEW") else 1
     except (PublishPipelineError, MetadataPolicyError, PlaylistResolutionError, StateError) as exc:
@@ -118,7 +111,7 @@ __all__ = [
     "format_description_with_citations",
     "load_env_file",
     "main",
-    "run_publish_pipeline",
+    "publish_episode",
     "sync_playlists",
 ]
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit and integration tests for Sutradhar Schema v5 modular foundation."""
+"""Unit and integration tests for Sutradhar Schema v6 modular foundation."""
 
 from __future__ import annotations
 
@@ -93,7 +93,7 @@ def _make_v2_plan(long_pad: str = "") -> dict[str, Any]:
     }
 
 
-class TestSutradharSchemaV5Foundation(unittest.TestCase):
+class TestSutradharSchemaV6Foundation(unittest.TestCase):
     def setUp(self) -> None:
         self.cfg = load_config(REPO_ROOT)
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import json
 import os
-import re
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
@@ -38,22 +37,6 @@ SCHEMA_VERSION = 6
 SCHEMA_SQL = (Path(__file__).resolve().parents[2] / "docs" / "schema.sql").read_text(encoding="utf-8")
 
 STATE_TABLES = ("playlists", "videos", "publishing_history")
-LEGACY_TABLES = (
-    "audio_ledger",
-    "youtube_observed_state",
-    "youtube_sync_history",
-    "budget",
-    "attempts",
-)
-_LEGACY_ASSET_PREFIXES = (
-    "canvas_prop:",
-    "prop:",
-    "environment:",
-    "character:",
-    "external:",
-    "episode_svg:",
-    "episode_canvas:",
-)
 ADVISORY_NAMESPACE = 0x53555452
 STATE_WRITE_LOCK = 1
 PUBLISH_LOCK = 2
@@ -116,10 +99,10 @@ def ensure_db_initialized(conn: Connection) -> None:
             "Run scripts/db_manager.py --init first for a fresh database."
         )
     vid_cols = _table_columns(conn, "videos")
-    if "topic_key" not in vid_cols or "bespoke_asset_path" in vid_cols:
+    if "topic_key" not in vid_cols:
         raise StateError(
             "PostgreSQL schema is outdated (expected Schema v6 with topic_key). "
-            "Run scripts/db_manager.py --init to migrate."
+            "Verify Schema v6 in docs/schema.sql."
         )
 
 
@@ -139,96 +122,6 @@ def check_database_integrity(conn: Connection) -> None:
     ).fetchone()
     if invalid["invalid"]:
         raise StateError("PostgreSQL state contains records with missing references.")
-
-
-def _derive_topic_key(raw: Optional[str], video_id: int, used_active: set[str], is_active: bool) -> str:
-    cleaned = str(raw or "").strip().lower()
-    for prefix in _LEGACY_ASSET_PREFIXES:
-        if cleaned.startswith(prefix):
-            cleaned = cleaned[len(prefix) :]
-            break
-    slug = re.sub(r"[^a-z0-9]+", "-", cleaned).strip("-")
-    if len(slug) < 3:
-        slug = f"video-{video_id}"
-    slug = slug[:120].strip("-") or f"video-{video_id}"
-    if is_active:
-        candidate = slug
-        if candidate in used_active:
-            suffix = f"-{video_id}"
-            candidate = f"{slug[: max(1, 120 - len(suffix))].strip('-')}{suffix}"
-        used_active.add(candidate)
-        return candidate
-    return slug
-
-
-def migrate_v5_to_v6(cur: Cursor) -> bool:
-    """Idempotently migrate an existing Schema v5 database to Schema v6."""
-    tables = {
-        row["tablename"] for row in cur.execute(
-            "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = current_schema()"
-        ).fetchall()
-    }
-    if "videos" not in tables:
-        return False
-
-    vid_cols = _table_columns(cur, "videos")
-    hist_cols = _table_columns(cur, "publishing_history") if "publishing_history" in tables else set()
-    needs_videos = "topic_key" not in vid_cols or "bespoke_asset_path" in vid_cols
-    needs_hist = "checks_json" in hist_cols or "playlist_id" in hist_cols
-    needs_legacy_drop = bool(tables & set(LEGACY_TABLES))
-    if not (needs_videos or needs_hist or needs_legacy_drop):
-        return False
-
-    if "videos" in tables and needs_videos:
-        if "topic_key" not in vid_cols:
-            cur.execute("ALTER TABLE videos ADD COLUMN topic_key TEXT")
-        if "cdn_thumbnail_exempt" not in vid_cols:
-            cur.execute("ALTER TABLE videos ADD COLUMN cdn_thumbnail_exempt BOOLEAN NOT NULL DEFAULT FALSE")
-
-        rows = cur.execute(
-            "SELECT video_id, status, "
-            + ("bespoke_asset_path" if "bespoke_asset_path" in vid_cols else "topic_key")
-            + " AS source_key, "
-            + ("visual_direction_version" if "visual_direction_version" in vid_cols else "NULL::text")
-            + " AS vis_ver FROM videos ORDER BY video_id ASC"
-        ).fetchall()
-        used_active: set[str] = set()
-        for row in rows:
-            vid = int(row["video_id"])
-            is_active = row["status"] not in ("FAILED", "SUPERSEDED")
-            tkey = _derive_topic_key(row["source_key"], vid, used_active, is_active)
-            exempt = row["vis_ver"] == "v1_legacy_svg"
-            cur.execute(
-                "UPDATE videos SET topic_key = %s, cdn_thumbnail_exempt = %s WHERE video_id = %s",
-                (tkey, exempt, vid),
-            )
-        cur.execute("ALTER TABLE videos ALTER COLUMN topic_key SET NOT NULL")
-        for col in (
-            "bespoke_asset_path",
-            "legacy_asset_path",
-            "thumbnail_asset_path",
-            "video_asset_path",
-            "bgm_track",
-            "tts_voice",
-            "visual_direction_version",
-            "script_json",
-        ):
-            cur.execute(f"ALTER TABLE videos DROP COLUMN IF EXISTS {col}")
-
-    if "publishing_history" in tables and needs_hist:
-        if "checks_json" in hist_cols:
-            cur.execute(
-                "UPDATE publishing_history SET details_json = checks_json "
-                "WHERE details_json IS NULL AND checks_json IS NOT NULL"
-            )
-            cur.execute("ALTER TABLE publishing_history DROP COLUMN IF EXISTS checks_json")
-        if "playlist_id" in hist_cols and "youtube_playlist_id" not in hist_cols:
-            cur.execute("ALTER TABLE publishing_history RENAME COLUMN playlist_id TO youtube_playlist_id")
-
-    for tbl in LEGACY_TABLES:
-        cur.execute(f"DROP TABLE IF EXISTS {tbl} CASCADE")
-
-    return True
 
 
 def read_playlists(dsn: str) -> list[dict[str, Any]]:
@@ -825,7 +718,6 @@ def cmd_init(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     resolve_paths(root, cfg)["build_dir"].mkdir(parents=True, exist_ok=True)
     with connect_db(database_url(root)) as conn:
         with write_transaction(conn) as cur:
-            migrated = migrate_v5_to_v6(cur)
             cur.execute(SCHEMA_SQL)
             check_database_integrity(conn)
 
@@ -833,7 +725,6 @@ def cmd_init(root: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         "status": "ok",
         "action": "init",
         "schema_version": SCHEMA_VERSION,
-        "migrated_from_v5": migrated,
         "tables": list(STATE_TABLES),
     }
 

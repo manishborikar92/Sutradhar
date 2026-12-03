@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from sutradhar.config import BuildPaths, display_relpath, load_config, prepare_build_stage, resolve_build_paths
+from sutradhar.config import BuildPaths, load_config, prepare_build_stage, resolve_build_paths
 from sutradhar.db import (
     ADVISORY_NAMESPACE,
     PUBLISH_LOCK,
@@ -49,8 +49,6 @@ from sutradhar.publishing.oauth_refresh import (
     parse_env_content,
 )
 from sutradhar.publishing.thumbnail_verifier import (
-    ThumbnailValidationError,
-    ThumbnailVerificationError,
     upload_thumbnail_and_verify,
     validate_local_thumbnail,
     verify_live_sardefault_parity,

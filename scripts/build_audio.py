@@ -35,11 +35,9 @@ from sutradhar.models import (  # noqa: E402
 from sutradhar.audio.caption_builder import build_caption_cues  # noqa: E402
 from sutradhar.audio.elevenlabs_tts import (  # noqa: E402
     DEFAULT_SAMPLE_RATE,
-    DEFAULT_VOICE_ID,
     DEFAULT_VOICE_SETTINGS,
     ElevenLabsEngine,
     FakeElevenLabs,
-    TTSBudgetError,
     strip_audio_tags,
     validate_pre_tts_budget,
 )
@@ -47,9 +45,6 @@ from sutradhar.audio.whisper_aligner import (  # noqa: E402
     DURATION_TOLERANCE_SEC,
     FINAL_SCENE_PAD_SEC,
     INTER_SCENE_PAD_SEC,
-    MIN_PEAK_AMPLITUDE,
-    SILENCE_THRESHOLD,
-    TRIM_MARGIN_SEC,
     AudioBuildError,
     LazyWhisperProxy,
     align_narration_words,
@@ -60,7 +55,6 @@ from sutradhar.audio.whisper_aligner import (  # noqa: E402
     probe_duration_sec,
     require_executable,
     transcribe_scene_adaptive,
-    transcribe_scene_words,
     trim_and_pad_audio,
     two_pass_loudnorm,
     write_text_atomic,
