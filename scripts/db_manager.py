@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sutradhar SQLite state machine and Pydantic schema validator CLI facade.
+"""Sutradhar PostgreSQL state machine and Pydantic schema validator CLI facade.
 
 CLI commands:
     python scripts/db_manager.py --init
@@ -45,10 +45,9 @@ from sutradhar.db import (  # noqa: E402
     cmd_repair,
     compute_pillar_rotation,
     connect_db,
+    database_url,
     ensure_db_initialized,
-    heal_and_backfill_v5_db,
-    immediate_transaction,
-    migrate_database_schema,
+    write_transaction,
     record_published_video,
     resolve_or_insert_local_playlist,
 )
@@ -85,7 +84,6 @@ from sutradhar.models import (  # noqa: E402
     emit_pacing_warnings,
     has_devanagari,
     normalize_playlist_title,
-    validate_playlist_selection_against_db,
     validate_playlist_selection_against_rows,
 )
 
@@ -93,14 +91,14 @@ from sutradhar.models import (  # noqa: E402
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="db_manager.py",
-        description="Sutradhar SQLite playlist & video state manager (Schema v5).",
+        description="Sutradhar PostgreSQL playlist & video state manager (Schema v5).",
     )
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--init", action="store_true", help="Initialize or migrate episodes.db to Schema v5")
+    group.add_argument("--init", action="store_true", help="Initialize the configured PostgreSQL database")
     group.add_argument("--context", action="store_true", help="Print compact Schema v5 playlists, topics & rig context JSON")
     group.add_argument("--create-playlist", action="store_true", help="Optional: insert ACTIVE playlist from --title/--description or build/new_playlist.json")
     group.add_argument("--record-published", action="store_true", help="Idempotently record video from build/episode_plan.json & build/publish_result.json")
-    group.add_argument("--repair", action="store_true", help="Repair Schema v5 consistency, backfill history & verify integrity")
+    group.add_argument("--repair", action="store_true", help="Repair episode metadata and verify state references")
     group.add_argument("--relocate-artifacts", type=Path, metavar="JSON", help="Apply verified archive paths to published videos")
 
     parser.add_argument("--title", default=None, help="Pure-English playlist title (with --create-playlist)")
@@ -196,6 +194,7 @@ __all__ = [
     "cmd_repair",
     "compute_pillar_rotation",
     "connect_db",
+    "database_url",
     "count_billed_chars",
     "devanagari_token_ratio",
     "emit_pacing_warnings",
@@ -203,18 +202,15 @@ __all__ = [
     "get_language_policy",
     "get_project_root",
     "has_devanagari",
-    "heal_and_backfill_v5_db",
-    "immediate_transaction",
+    "write_transaction",
     "load_config",
     "load_json_file",
     "main",
-    "migrate_database_schema",
     "normalize_playlist_title",
     "record_published_video",
     "resolve_or_insert_local_playlist",
     "resolve_paths",
     "validate_config",
-    "validate_playlist_selection_against_db",
     "validate_playlist_selection_against_rows",
 ]
 

@@ -16,10 +16,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 import numpy as np
-import yaml
 
 import scripts.build_audio as build_audio
-from scripts.db_manager import cmd_init, connect_db
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -97,8 +95,6 @@ class TestAudioPacingSpeedInjection(unittest.TestCase):
         (self.root / "config.yaml").write_text(cfg_source, encoding="utf-8")
         shutil.copytree(REPO_ROOT / "assets", self.root / "assets")
 
-        cfg = yaml.safe_load(cfg_source)
-        cmd_init(self.root, cfg)
 
     def tearDown(self) -> None:
         self.temp_dir.cleanup()

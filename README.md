@@ -11,13 +11,13 @@ An AI coding agent researches the story, writes the narration, and directs each 
 - **Audio-first direction.** ElevenLabs synthesizes the authored Hindi narration with Viraj. Local faster-whisper alignment supplies word timings for captions, camera cuts, prop reveals, and sound cues. Per-segment caching supports revisions using saved narration.
 - **Deterministic 2.5D animation.** Reusable character, environment, and prop presets drive a Canvas2D and DOM runtime animated with GSAP. HyperFrames renders the composition through headless Chromium.
 - **Reviewable release quality.** Preview grids make composition and Shorts safe zones visible before rendering. The final quality gate checks motion, captions, audio, video encoding, and the cover crop. The passing report records fingerprints for the exact plan, video, and cover.
-- **Recoverable publishing.** SQLite tracks playlists, covered topics, audio usage, and publishing history. An `UPLOADED` checkpoint lets an authorized retry finish the existing upload. The publisher archives release files and records thumbnail verification.
+- **Recoverable publishing.** PostgreSQL tracks playlists, covered topics, audio usage, and publishing history. An `UPLOADED` checkpoint lets an authorized retry finish the existing upload. The publisher archives release files and records thumbnail verification.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    Context["SQLite channel context"] --> Plan["Episode plan"]
+    Context["PostgreSQL channel context"] --> Plan["Episode plan"]
     Plan --> Audio["Speech and word alignment"]
     Plan --> Storyboard["Shot choreography"]
     Audio --> Storyboard
@@ -35,13 +35,13 @@ flowchart TD
 | [`scripts/sutradhar/audio/`](scripts/sutradhar/audio/) and [`scripts/sutradhar/visual/`](scripts/sutradhar/visual/) | Speech synthesis, alignment, captions, sound mix, storyboard compilation, and cover generation |
 | [`templates/`](templates/) and [`assets/manifest.yaml`](assets/manifest.yaml) | Render templates, runtime modules, and the catalog of reusable artwork, fonts, music, and effects |
 | [`scripts/sutradhar/qa/`](scripts/sutradhar/qa/) | HyperFrames and Chromium checks, FFmpeg encoding, and KinoCut quality evaluation |
-| [`scripts/sutradhar/publishing/`](scripts/sutradhar/publishing/) and [`docs/schema.sql`](docs/schema.sql) | YouTube integration, playlist handling, thumbnail verification, and SQLite state |
+| [`scripts/sutradhar/publishing/`](scripts/sutradhar/publishing/) and [`docs/schema.sql`](docs/schema.sql) | YouTube integration, playlist handling, thumbnail verification, and PostgreSQL state |
 
 See [Architecture](docs/ARCHITECTURE.md) for data flow, rendering internals, and publishing state transitions.
 
 ## Quickstart
 
-The commands below use PowerShell from the repository root. Install **Python 3.12+**, **Node.js 22+** with npm, and **FFmpeg** with `ffprobe` on your PATH.
+The commands below use PowerShell from the repository root. Install **Python 3.12+**, **Node.js 22+** with npm, and **FFmpeg** with `ffprobe` on your PATH. Start the local PostgreSQL server, create the dedicated `sutradhar` database, and set `DATABASE_URL` in `.env.local` before running `--init`. See [local database setup](docs/SETUP_AND_OPERATIONS.md#13-local-postgresql).
 
 ```powershell
 python -m venv .venv
@@ -52,7 +52,7 @@ npm run hf:browser
 .\.venv\Scripts\python.exe scripts/db_manager.py --context
 ```
 
-`--init` creates or migrates the local database. `--context` prints the language policy, pillar rotation, playlists, previous topics and assets, and the available rigs and audio. These steps work without ElevenLabs or YouTube credentials.
+`--init` initializes the schema in the configured PostgreSQL database. `--context` prints the language policy, pillar rotation, playlists, previous topics and assets, and the available rigs and audio. These steps work without ElevenLabs or YouTube credentials.
 
 Before building new narration, provision the local Whisper model once. The production aligner uses cached weights.
 
@@ -70,6 +70,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.local.example .env.local }
 
 | Variable | Used for |
 | --- | --- |
+| `DATABASE_URL` | PostgreSQL connection for production state |
 | `ELEVENLABS_API_KEY` | Live speech synthesis and subscription checks |
 | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` | YouTube API operations, including live audits and authorized publishing |
 
@@ -107,7 +108,7 @@ Use **Pitch Mode** to review story options before synthesis. For offline work, u
 | `tts` | Voice and model settings, output format, and audio cache location |
 | `video`, `captions` | Output geometry, Shorts safe zones, caption layout, and file size limit |
 | `audio_mastering`, `qa` | Loudness, peak levels, music ducking, and render acceptance thresholds |
-| `assets`, `paths` | Music defaults by mood or pillar, plus database, build, and asset locations |
+| `assets`, `paths` | Music defaults by mood or pillar, plus build and asset locations |
 | `publishing` | Release mode, permission for public and scheduled releases, and default scheduling time |
 
 The publishing modes are `public`, `private_review`, and `scheduled`. Check the configured mode before an authorized publish. To schedule a particular release, use `--publish-at` with an ISO 8601 timestamp that includes a timezone offset. The `--verify-only` command performs a live YouTube audit.
@@ -123,6 +124,6 @@ The publishing modes are `public`, `private_review`, and `scheduled`. Check the 
 
 **Keep assets reproducible.** Register new reusable assets in the catalog and follow [Asset Authoring](docs/ASSET_AUTHORING.md) for deterministic animation, audio provenance, and browser-safe composition.
 
-**Preserve recovery data.** `build/` holds the active work, including paid speech in `build/cache/audio/`. `episodes.db` holds channel state. Published release packages are kept under `archives/releases/<YouTube video ID>/`. These local paths are excluded from version control. Keep the archive and database together when backing up or moving a workspace.
+**Preserve recovery data.** `build/` holds the active work, including paid speech in `build/cache/audio/`. PostgreSQL holds channel state. Keep a database dump alongside the local archives for recovery. Published release packages are kept under `archives/releases/<YouTube video ID>/`. These local paths are excluded from version control. Keep the archive and database together when backing up or moving a workspace.
 
 **Resume a pending upload.** With authorization, use `scripts/publish_youtube.py --resume-upload` with the original reviewed files and matching QA report. See [Setup and Operations](docs/SETUP_AND_OPERATIONS.md) for playlist sync, thumbnail updates, database repair, and archive relocation.

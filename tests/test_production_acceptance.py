@@ -2,7 +2,7 @@
 """Sutradhar — Isolated v2 Production Acceptance Gates & Contract Verification.
 
 Runs 100% isolated inside `tempfile.TemporaryDirectory()` with zero reads/writes
-to live `REPO_ROOT/build/` or `episodes.db` and $0 paid API calls.
+to live `REPO_ROOT/build/` or `production records` and $0 paid API calls.
 
 Audits:
   1. Gate 1 (Single Voice Standard): Viraj (uuyFQegRan8rpIQCGu9K) on eleven_v4
@@ -174,7 +174,7 @@ def _make_mp3_bytes(duration_sec: float = 8.0, sr: int = 44100) -> bytes:
 
 
 class TestPhase5ProductionGates(unittest.TestCase):
-    """Isolated production acceptance suite (zero mutations to live build/ or episodes.db)."""
+    """Isolated production acceptance suite (zero mutations to live build/ or production records)."""
 
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory(prefix="sutradhar_accept_")

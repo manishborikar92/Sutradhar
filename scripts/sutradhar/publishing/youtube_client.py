@@ -2,24 +2,28 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
 import shutil
-import sqlite3
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from sutradhar.config import StateError, load_config, resolve_paths
+from sutradhar.config import load_config, resolve_paths
 from sutradhar.db import (
+    ADVISORY_NAMESPACE,
+    PUBLISH_LOCK,
     _load_audio_ledger_ids,
     checkpoint_uploaded_video,
+    check_database_integrity,
     connect_db,
+    database_url,
     ensure_db_initialized,
-    immediate_transaction,
+    write_transaction,
     record_published_video,
     resolve_or_insert_local_playlist,
 )
@@ -224,26 +228,41 @@ def publish_episode(
     """Serialize publish attempts for a workspace, then upload or resume its reviewed cut."""
     root = Path(root).resolve()
     cfg = load_config(root)
-    build_dir = resolve_paths(root, cfg)["build_dir"]
-    build_dir.mkdir(parents=True, exist_ok=True)
-    lock = sqlite3.connect(build_dir / ".publish-lock.sqlite3", timeout=0)
-    try:
-        try:
-            lock.execute("BEGIN IMMEDIATE")
-        except sqlite3.OperationalError as exc:
-            raise PublishPipelineError("Could not acquire the publishing lock.") from exc
-        return _publish_episode(root, cfg, youtube_client, commit_db, publish_at, resume_upload)
-    finally:
-        lock.close()
+    client_id, client_secret, refresh_token = _resolve_oauth_credentials(root)
+    offline = os.environ.get("SUTRADHAR_OFFLINE_STUB") == "1" or not (
+        youtube_client is not None or (client_id and client_secret and refresh_token)
+    )
+    should_commit_db = commit_db if commit_db is not None else not offline
+    dsn = database_url(root) if should_commit_db and not offline else None
+    with _publish_lock(dsn):
+        return _publish_episode(root, cfg, youtube_client, dsn, publish_at, resume_upload, offline)
+
+
+@contextlib.contextmanager
+def _publish_lock(dsn: str | None):
+    if dsn is None:
+        yield
+        return
+    with connect_db(dsn) as lock:
+        ensure_db_initialized(lock)
+        result = lock.execute(
+            "SELECT pg_try_advisory_lock(%s, %s) AS acquired",
+            (ADVISORY_NAMESPACE, PUBLISH_LOCK),
+        ).fetchone()
+        if not result["acquired"]:
+            raise PublishPipelineError("Another Sutradhar publish is in progress.")
+        yield
+
 
 
 def _publish_episode(
     root: Path,
     cfg: dict[str, Any],
     youtube_client: Any,
-    commit_db: Optional[bool],
+    dsn: str | None,
     publish_at: Optional[str],
     resume_upload: bool,
+    is_offline_dry_run: bool,
 ) -> dict[str, Any]:
     pub_cfg = cfg.get("publishing", {})
     if resume_upload and publish_at is not None:
@@ -298,18 +317,10 @@ def _publish_episode(
     except MetadataPolicyError as exc:
         raise PublishPipelineError(str(exc)) from exc
 
-    client_id, client_secret, refresh_token = _resolve_oauth_credentials(root)
-    offline_force = os.environ.get("SUTRADHAR_OFFLINE_STUB") == "1"
-    has_valid_creds = bool(client_id and client_secret and refresh_token) or (youtube_client is not None)
-    is_offline_dry_run = offline_force or not has_valid_creds
     if publish_at is not None and is_offline_dry_run:
         raise PublishPipelineError("An explicit YouTube schedule requires a live API connection.")
 
-    should_commit_db = (
-        commit_db
-        if commit_db is not None
-        else (not is_offline_dry_run and paths["db_file"].is_file())
-    )
+    should_commit_db = dsn is not None
     if resume_upload and (is_offline_dry_run or not should_commit_db):
         raise PublishPipelineError("Resuming an upload requires live credentials and the production database.")
     audio_ledger_ids = _load_audio_ledger_ids(build_dir)
@@ -410,12 +421,11 @@ def _publish_episode(
 
             pending = None
             if should_commit_db:
-                ensure_db_initialized(paths["db_file"])
-                conn = connect_db(paths["db_file"])
+                conn = connect_db(dsn)
                 try:
-                    with immediate_transaction(conn) as cur:
+                    with write_transaction(conn) as cur:
                         existing = cur.execute(
-                            "SELECT * FROM videos WHERE bespoke_asset_path = ? AND status NOT IN ('FAILED', 'SUPERSEDED')",
+                            "SELECT * FROM videos WHERE bespoke_asset_path = %s AND status NOT IN ('FAILED', 'SUPERSEDED')",
                             (ep_model.bespoke_asset_path,),
                         ).fetchone()
                         if resume_upload:
@@ -427,7 +437,7 @@ def _publish_episode(
                             ):
                                 raise PublishPipelineError("The reviewed episode does not match the upload checkpoint.")
                             history = cur.execute(
-                                "SELECT details_json FROM publishing_history WHERE video_id = ? AND action = 'VIDEO_UPLOADED'",
+                                "SELECT details_json FROM publishing_history WHERE video_id = %s AND action = 'VIDEO_UPLOADED'",
                                 (existing["video_id"],),
                             ).fetchone()
                             pending = json.loads(history["details_json"] or "{}") if history else {}
@@ -445,7 +455,7 @@ def _publish_episode(
                                 raise PublishPipelineError("The configured upload mode differs from the checkpoint schedule.")
                             uploaded_video_id = existing["youtube_video_id"]
                             pl_row = dict(cur.execute(
-                                "SELECT * FROM playlists WHERE playlist_id = ?", (existing["playlist_id"],)
+                                "SELECT * FROM playlists WHERE playlist_id = %s", (existing["playlist_id"],)
                             ).fetchone())
                         else:
                             if existing is not None:
@@ -559,16 +569,16 @@ def _publish_episode(
             resolved_yt_playlist_id = pl_resolved["playlist_id"]
 
             if should_commit_db and local_playlist_id is not None and resolved_yt_playlist_id:
-                conn = connect_db(paths["db_file"])
+                conn = connect_db(dsn)
                 try:
-                    with immediate_transaction(conn) as cur:
+                    with write_transaction(conn) as cur:
                         cur.execute(
                             """
                             UPDATE playlists
-                            SET youtube_playlist_id = COALESCE(youtube_playlist_id, ?),
-                                privacy_status = ?,
-                                updated_at = CURRENT_TIMESTAMP
-                            WHERE playlist_id = ?
+                            SET youtube_playlist_id = COALESCE(youtube_playlist_id, %s),
+                                privacy_status = %s,
+                                updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+                            WHERE playlist_id = %s
                             """,
                             (
                                 resolved_yt_playlist_id,
@@ -751,23 +761,22 @@ def sync_playlists(
     """Sync English playlist titles, descriptions & per-playlist privacy (never downgrading public playlists)."""
     root = Path(root).resolve()
     cfg = load_config(root)
-    paths = resolve_paths(root, cfg)
-    db_path = paths["db_file"]
-    ensure_db_initialized(db_path)
+    dsn = database_url(root)
 
     youtube = youtube_client if youtube_client is not None else build_youtube_client(root, readonly=False)
     playlists_cfg = cfg.get("playlists", {})
     auto_create = bool(playlists_cfg.get("auto_create", True))
     pillars = cfg["channel"]["pillars"]
 
-    conn = connect_db(db_path)
+    conn = connect_db(dsn)
     synced_rows: list[dict[str, Any]] = []
     adopted_rows: list[dict[str, Any]] = []
     try:
+        ensure_db_initialized(conn)
         query = "SELECT * FROM playlists WHERE status = 'ACTIVE'"
         params: tuple[Any, ...] = ()
         if playlist_id is not None:
-            query += " AND playlist_id = ?"
+            query += " AND playlist_id = %s"
             params = (playlist_id,)
         query += " ORDER BY playlist_id ASC"
         db_rows = conn.execute(query, params).fetchall()
@@ -777,7 +786,7 @@ def sync_playlists(
         known_yt_ids: set[str] = set()
         known_norm_titles: set[str] = set()
 
-        with immediate_transaction(conn) as cur:
+        with write_transaction(conn) as cur:
             for row in db_rows:
                 en_title = validate_english_playlist_title(row["title"])
                 en_desc = validate_english_playlist_description(row["description"], fallback_title=en_title)
@@ -801,7 +810,7 @@ def sync_playlists(
                     )
                     if target_privacy != stored_privacy:
                         cur.execute(
-                            "UPDATE playlists SET privacy_status = ?, updated_at = CURRENT_TIMESTAMP WHERE playlist_id = ?",
+                            "UPDATE playlists SET privacy_status = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE playlist_id = %s",
                             (target_privacy, row["playlist_id"]),
                         )
 
@@ -838,8 +847,8 @@ def sync_playlists(
                     cur.execute(
                         """
                         UPDATE playlists
-                        SET youtube_playlist_id = ?, privacy_status = ?, updated_at = CURRENT_TIMESTAMP
-                        WHERE playlist_id = ?
+                        SET youtube_playlist_id = %s, privacy_status = %s, updated_at = to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+                        WHERE playlist_id = %s
                         """,
                         (pl_id, resolved_privacy, row["playlist_id"]),
                     )
@@ -856,7 +865,7 @@ def sync_playlists(
                     }
                 )
 
-            # Import untracked pure-English playlists from YouTube Studio into SQLite when syncing all
+            # Import untracked pure-English playlists from YouTube Studio when syncing all playlists
             if playlist_id is None:
                 all_db_pl = cur.execute("SELECT youtube_playlist_id, title FROM playlists").fetchall()
                 for dbp in all_db_pl:
@@ -888,11 +897,12 @@ def sync_playlists(
                         """
                         INSERT INTO playlists (
                             title, description, default_pillar, youtube_playlist_id, privacy_status, status
-                        ) VALUES (?, ?, ?, ?, ?, 'ACTIVE')
+                        ) VALUES (%s, %s, %s, %s, %s, 'ACTIVE')
+                        RETURNING playlist_id
                         """,
                         (yt_title[:150], yt_desc, pillars[0], yt_id, yt_privacy),
                     )
-                    new_local_id = int(cur.lastrowid)
+                    new_local_id = int(cur.fetchone()["playlist_id"])
                     known_yt_ids.add(yt_id)
                     known_norm_titles.add(norm_t)
                     adopted_rows.append(
@@ -935,9 +945,12 @@ def update_thumbnail_only(
         pub_res = _load_optional_json(build_dir / "publish_result.json")
         if pub_res and pub_res.get("video_id"):
             resolved_vid = pub_res["video_id"]
-    if not resolved_vid and paths["db_file"].is_file():
-        ensure_db_initialized(paths["db_file"])
-        conn = connect_db(paths["db_file"])
+    dsn = database_url(root, required=False)
+    if dsn:
+        with connect_db(dsn, readonly=True) as conn:
+            ensure_db_initialized(conn)
+    if not resolved_vid and dsn:
+        conn = connect_db(dsn, readonly=True)
         try:
             row = conn.execute(
                 "SELECT youtube_video_id FROM videos WHERE youtube_video_id IS NOT NULL ORDER BY video_id DESC LIMIT 1"
@@ -962,22 +975,21 @@ def update_thumbnail_only(
         media_upload_cls=MediaFileUpload,
     )
 
-    if paths["db_file"].is_file():
-        ensure_db_initialized(paths["db_file"])
-        conn = connect_db(paths["db_file"])
+    if dsn:
+        conn = connect_db(dsn)
         try:
             vid_row = conn.execute(
-                "SELECT video_id, playlist_id FROM videos WHERE youtube_video_id = ?",
+                "SELECT video_id, playlist_id FROM videos WHERE youtube_video_id = %s",
                 (resolved_vid,),
             ).fetchone()
             if vid_row is not None:
                 pl_row = conn.execute(
-                    "SELECT youtube_playlist_id FROM playlists WHERE playlist_id = ?",
+                    "SELECT youtube_playlist_id FROM playlists WHERE playlist_id = %s",
                     (vid_row["playlist_id"],),
                 ).fetchone()
                 pl_id = pl_row["youtube_playlist_id"] if pl_row else None
                 sim = thumb_verif.get("similarity") or {}
-                with immediate_transaction(conn) as cur:
+                with write_transaction(conn) as cur:
                     if thumb_verif.get("upload_status") == "uploaded" and thumb_verif.get("match"):
                         with resolved_thumb.open("rb") as cover:
                             cover_sha = hashlib.file_digest(cover, "sha256").hexdigest()
@@ -986,7 +998,7 @@ def update_thumbnail_only(
                         if not cover_path.is_file():
                             shutil.copy2(resolved_thumb, cover_path)
                         cur.execute(
-                            "UPDATE videos SET thumbnail_asset_path = ? WHERE video_id = ?",
+                            "UPDATE videos SET thumbnail_asset_path = %s WHERE video_id = %s",
                             (cover_path.relative_to(root).as_posix(), vid_row["video_id"]),
                         )
                     cur.execute(
@@ -994,7 +1006,7 @@ def update_thumbnail_only(
                         INSERT INTO publishing_history (
                             video_id, action, youtube_video_id, playlist_id, status, notes,
                             cdn_thumbnail_url, cdn_mae, cdn_dhash_distance, details_json
-                        ) VALUES (?, 'THUMBNAIL_UPDATED', ?, ?, 'PUBLISHED', ?, ?, ?, ?, ?)
+                        ) VALUES (%s, 'THUMBNAIL_UPDATED', %s, %s, 'PUBLISHED', %s, %s, %s, %s, %s)
                         """,
                         (
                             vid_row["video_id"],
@@ -1026,17 +1038,14 @@ def verify_live_channel_state(
 ) -> dict[str, Any]:
     """Strictly read-only live audit of DB integrity, English playlists, published videos & CDN parity."""
     root = Path(root).resolve()
-    cfg = load_config(root)
-    paths = resolve_paths(root, cfg)
-    db_path = paths["db_file"]
-    if not db_path.is_file():
-        raise StateError(f"Database file not found at {db_path}.")
+    dsn = database_url(root)
 
     youtube = youtube_client if youtube_client is not None else build_youtube_client(root, readonly=True)
 
-    conn = connect_db(db_path, readonly=True)
+    conn = connect_db(dsn, readonly=True)
     try:
-        integrity = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        check_database_integrity(conn)
+        integrity = "ok"
         playlist_rows = [dict(r) for r in conn.execute("SELECT * FROM playlists ORDER BY playlist_id ASC").fetchall()]
         video_rows = [
             dict(r)
@@ -1054,8 +1063,6 @@ def verify_live_channel_state(
         conn.close()
 
     failures: list[str] = []
-    if integrity != "ok":
-        failures.append(f"SQLite PRAGMA integrity_check returned {integrity!r}")
 
     # 1. Verify Playlists (Paginated read-only)
     try:
@@ -1135,7 +1142,7 @@ def verify_live_channel_state(
         v_item = live_videos.get(vid)
 
         if history_counts.get(db_vid_id, 0) < 1:
-            vid_failures.append(f"Video {db_vid_id} ({vid}) missing publishing_history audit row in episodes.db.")
+            vid_failures.append(f"Video {db_vid_id} ({vid}) missing publishing_history audit row in PostgreSQL.")
 
         if v_item is None:
             vid_failures.append(f"Video {db_vid_id} ({vid}) not returned by YouTube videos.list.")

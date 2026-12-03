@@ -12,7 +12,6 @@ import inspect
 import json
 import os
 import shutil
-import sqlite3
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -26,6 +25,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from sutradhar.config import StateError, get_project_root, load_config, load_json_file, resolve_paths  # noqa: E402
+from sutradhar.db import database_url, read_playlists  # noqa: E402
 from sutradhar.models import (  # noqa: E402
     AUDIO_MANIFEST_VERSION,
     AudioScriptPlan,
@@ -188,7 +188,7 @@ def build_episode_audio(
     tts_factory: Optional[Callable[..., Any]] = None,
     whisper_factory: Optional[Callable[[dict[str, Any]], Any]] = None,
     strict_budget: Optional[bool] = None,
-    ledger_db_path: Optional[Path] = None,
+    ledger_dsn: Optional[str] = None,
     video_id: Optional[int] = None,
     episode_id: Optional[int] = None,
     **kwargs: Any,
@@ -205,11 +205,12 @@ def build_episode_audio(
 
     ep_path = build_dir / "episode_plan.json"
     raw_ep = load_json_file(ep_path, "episode_plan.json")
+    dsn = ledger_dsn or database_url(root, required=False)
+    context = {"config": cfg}
+    if dsn:
+        context["existing_playlists"] = read_playlists(dsn)
     try:
-        ep_plan = AudioScriptPlan.model_validate(
-            raw_ep,
-            context={"config": cfg, "db_path": paths["db_file"]},
-        )
+        ep_plan = AudioScriptPlan.model_validate(raw_ep, context=context)
     except ValidationError as exc:
         raise AudioBuildError(f"episode_plan.json validation failed:\n{exc}") from exc
 
@@ -336,11 +337,11 @@ def build_episode_audio(
                 f"Speech synthesis failed on scene {scene.scene_index}: {exc}"
             ) from exc
 
-        if ledger_db_path is not None:
+        if ledger_dsn is not None:
             vid = getattr(tts_engine, "voice_id", DEFAULT_VOICE_ID)
             mid = getattr(tts_engine, "model_id", "eleven_v4")
             ledger_id = record_audio_ledger(
-                ledger_db_path,
+                ledger_dsn,
                 scene_index=scene.scene_index,
                 sha256_key=compute_scene_sha256(synth_text, vid, mid, scene_vs),
                 billed_chars=len(synth_text),
@@ -544,33 +545,6 @@ def build_episode_audio(
     }
 
 
-def _resolve_cli_ledger_db(root: Path) -> Optional[Path]:
-    """Resolve `audio_ledger` DB path for CLI builds without mutating live DB under pytest."""
-    try:
-        cfg = load_config(root)
-        db_path = resolve_paths(root, cfg)["db_file"].resolve()
-    except Exception:
-        return None
-    if not db_path.is_file():
-        return None
-    repo_live_db = (SCRIPT_DIR.parent / "episodes.db").resolve()
-    if db_path == repo_live_db and os.environ.get("PYTEST_CURRENT_TEST"):
-        return None
-    try:
-        conn = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True)
-        try:
-            has_ledger = bool(
-                conn.execute(
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='audio_ledger'"
-                ).fetchone()
-            )
-        finally:
-            conn.close()
-    except sqlite3.Error:
-        return None
-    return db_path if has_ledger else None
-
-
 def main() -> int:
     if len(sys.argv) > 1:
         print(
@@ -581,7 +555,7 @@ def main() -> int:
         return 1
     try:
         root = get_project_root()
-        result = build_episode_audio(root, ledger_db_path=_resolve_cli_ledger_db(root))
+        result = build_episode_audio(root, ledger_dsn=database_url(root))
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     except KeyboardInterrupt:

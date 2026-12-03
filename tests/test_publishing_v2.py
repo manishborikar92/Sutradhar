@@ -11,6 +11,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -285,14 +287,14 @@ class TestPhase5Publishing(unittest.TestCase):
 
     def _seed_v2_build_and_db(self, *, plan: dict | None = None) -> tuple[dict, bytes]:
         db_manager.cmd_init(self.tmp_dir, self.cfg)
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
-            with db_manager.immediate_transaction(conn) as cur:
+            with db_manager.write_transaction(conn) as cur:
                 cur.execute(
                     """
                     INSERT INTO playlists (
                         title, description, default_pillar, privacy_status, status
-                    ) VALUES (?, ?, ?, 'public', 'ACTIVE')
+                    ) VALUES (%s, %s, %s, 'public', 'ACTIVE')
                     """,
                     (
                         "Hidden History of Ancient India",
@@ -305,9 +307,10 @@ class TestPhase5Publishing(unittest.TestCase):
                     INSERT INTO audio_ledger (
                         video_id, scene_index, sha256_key, billed_chars, model_id, voice_id, cache_hit
                     ) VALUES (NULL, 1, 'hash_seed_1', 88, 'eleven_v4', 'uuyFQegRan8rpIQCGu9K', 0)
+                    RETURNING ledger_id
                     """
                 )
-                self._seeded_ledger_id = int(cur.lastrowid)
+                self._seeded_ledger_id = int(cur.fetchone()["ledger_id"])
         finally:
             conn.close()
 
@@ -341,6 +344,7 @@ class TestPhase5Publishing(unittest.TestCase):
         )
         return ep_plan, hero_bytes
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_03_atomic_publish_commits_videos_playlists_and_audio_ledger(self) -> None:
         ep_plan, hero_bytes = self._seed_v2_build_and_db()
         desc_expected = publish_youtube.format_description_with_citations(
@@ -415,7 +419,7 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertEqual(res["video_id"], "vid_p5_ok")
         self.assertEqual(res["playlist_id"], "PL_P5_NEW")
 
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
             vid_row = conn.execute("SELECT * FROM videos WHERE youtube_video_id = 'vid_p5_ok'").fetchone()
             self.assertIsNotNone(vid_row)
@@ -436,11 +440,12 @@ class TestPhase5Publishing(unittest.TestCase):
             self.assertEqual(pl_row["youtube_playlist_id"], "PL_P5_NEW")
             self.assertEqual(pl_row["privacy_status"], "public")
 
-            ledger_row = conn.execute("SELECT video_id FROM audio_ledger WHERE ledger_id = ?", (self._seeded_ledger_id,)).fetchone()
+            ledger_row = conn.execute("SELECT video_id FROM audio_ledger WHERE ledger_id = %s", (self._seeded_ledger_id,)).fetchone()
             self.assertEqual(ledger_row["video_id"], vid_row["video_id"])
         finally:
             conn.close()
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_04_cdn_failure_checkpoints_uploaded_and_recovers_idempotently(self) -> None:
         _, _ = self._seed_v2_build_and_db()
         wrong_bytes = _make_jpeg_bytes((1080, 1920), variant="alt")
@@ -448,18 +453,18 @@ class TestPhase5Publishing(unittest.TestCase):
         # 1. Failed QA report blocks publish before any YouTube call (zero DB rows)
         (self.build_dir / "qa_report.json").write_text(json.dumps({"passed": False, "failures": ["dark_score < 88"]}), encoding="utf-8")
         with self.assertRaises(publish_youtube.PublishPipelineError):
-            publish_episode(self.tmp_dir, youtube_client=MagicMock())
+            publish_episode(self.tmp_dir, youtube_client=MagicMock(), commit_db=False)
         report_path = self.build_dir / "qa_report.json"
         report_path.unlink()
         with self.assertRaisesRegex(publish_youtube.PublishPipelineError, "passing qa_report"):
-            publish_episode(self.tmp_dir, youtube_client=MagicMock())
+            publish_episode(self.tmp_dir, youtube_client=MagicMock(), commit_db=False)
         approved = release_fingerprints(self.build_dir)
         report_path.write_text(json.dumps({"passed": True, "artifact_sha256": approved}), encoding="utf-8")
         video_path = self.build_dir / "final_short.mp4"
         saved_media = video_path.read_bytes()
         video_path.write_bytes(saved_media + b"changed")
         with self.assertRaisesRegex(publish_youtube.PublishPipelineError, "does not match"):
-            publish_episode(self.tmp_dir, youtube_client=MagicMock())
+            publish_episode(self.tmp_dir, youtube_client=MagicMock(), commit_db=False)
         video_path.write_bytes(saved_media)
 
         # 2. CDN parity mismatch must return FAILED AND retain UPLOADED checkpoint for crash recovery
@@ -500,7 +505,7 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertEqual(res["upload_status"], "FAILED")
         self.assertEqual(res["video_id"], "vid_cdn_fail")
         self.assertIn("does not match local", res["error_message"])
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
             vid_chk = conn.execute("SELECT video_id, status, youtube_video_id FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()
             self.assertIsNotNone(vid_chk)
@@ -523,15 +528,15 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertEqual(rec["upload_status"], "PUBLISHED")
         mock_yt.videos().insert.assert_not_called()
         mock_yt.playlistItems().insert.assert_not_called()
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
             row = conn.execute("SELECT * FROM videos WHERE youtube_video_id = 'vid_cdn_fail'").fetchone()
             self.assertEqual(row["status"], "PUBLISHED")
             self.assertEqual(row["thumbnail_asset_path"], "archives/releases/vid_cdn_fail/thumbnail.jpg")
             self.assertEqual((self.tmp_dir / row["thumbnail_asset_path"]).read_bytes(), hero)
             self.assertEqual(conn.execute(
-                "SELECT video_id FROM audio_ledger WHERE ledger_id = ?", (self._seeded_ledger_id,)
-            ).fetchone()[0], row["video_id"])
+                "SELECT video_id FROM audio_ledger WHERE ledger_id = %s", (self._seeded_ledger_id,)
+            ).fetchone()["video_id"], row["video_id"])
         finally:
             conn.close()
 
@@ -565,11 +570,12 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertEqual(res_pl["upload_status"], "FAILED")
         self.assertIn("Failed assigning video", res_pl["error_message"])
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_05_sync_playlists_update_thumbnail_and_verify_only(self) -> None:
         ep_plan, hero_bytes = self._seed_v2_build_and_db()
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
-            with db_manager.immediate_transaction(conn) as cur:
+            with db_manager.write_transaction(conn) as cur:
                 cur.execute("UPDATE playlists SET youtube_playlist_id = 'PL_EXIST_1', privacy_status = 'public' WHERE playlist_id = 1")
                 cur.execute(
                     """
@@ -577,13 +583,14 @@ class TestPhase5Publishing(unittest.TestCase):
                         playlist_id, pillar, tts_voice, bgm_track,
                         youtube_title, summary, bespoke_asset_path, script_json, youtube_video_id,
                         thumbnail_asset_path, visual_direction_version, status
-                    ) VALUES (1, 'Hidden History', 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', ?, ?, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
+                    ) VALUES (1, 'Hidden History', 'uuyFQegRan8rpIQCGu9K', 'heroic_history.mp3', %s, %s, 'canvas_prop:meru_route_scroll', '{}', 'ep3_live_id', 'build/thumbnail.jpg', 'v2_storycraft', 'PUBLISHED')
+                    RETURNING video_id
                     """,
                     (ep_plan["youtube_title"], ep_plan["summary"]),
                 )
-                vid_id = int(cur.lastrowid)
+                vid_id = int(cur.fetchone()["video_id"])
                 cur.execute(
-                    "INSERT INTO publishing_history (video_id, action, youtube_video_id, playlist_id, status) VALUES (?, 'PUBLISHED', 'ep3_live_id', 'PL_EXIST_1', 'PUBLISHED')",
+                    "INSERT INTO publishing_history (video_id, action, youtube_video_id, playlist_id, status) VALUES (%s, 'PUBLISHED', 'ep3_live_id', 'PL_EXIST_1', 'PUBLISHED')",
                     (vid_id,),
                 )
         finally:
@@ -638,9 +645,9 @@ class TestPhase5Publishing(unittest.TestCase):
         self.assertEqual(th_res["status"], "ok")
         yt_th.videos().insert.assert_not_called()
 
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
-            cnt = conn.execute("SELECT COUNT(*) FROM publishing_history WHERE action = 'THUMBNAIL_UPDATED'").fetchone()[0]
+            cnt = conn.execute("SELECT COUNT(*) AS count FROM publishing_history WHERE action = 'THUMBNAIL_UPDATED'").fetchone()["count"]
             self.assertEqual(cnt, 1)
             adopted_row = conn.execute("SELECT title, privacy_status FROM playlists WHERE youtube_playlist_id = 'PL_STUDIO_NEW'").fetchone()
             self.assertIsNotNone(adopted_row)
@@ -698,6 +705,7 @@ class TestPhase5Publishing(unittest.TestCase):
     # 4. Cross-Document, Manifest & Context Consistency Gate
     # ------------------------------------------------------------------
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_06_documentation_manifests_and_context_consistency(self) -> None:
         instructions = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         setup_ops = (REPO_ROOT / "docs" / "SETUP_AND_OPERATIONS.md").read_text(encoding="utf-8")

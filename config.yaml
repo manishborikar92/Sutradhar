@@ -88,6 +88,5 @@ publishing:
   allow_public_or_scheduled: true
   scheduled_publish_time_utc: '13:00'
 paths:
-  db_file: episodes.db
   build_dir: build
   assets_dir: assets

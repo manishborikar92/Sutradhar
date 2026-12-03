@@ -28,11 +28,26 @@ pip install -r requirements.txt
 npm install
 npx hyperframes browser ensure
 
-# 4. Initialize or migrate episodes.db to Schema v5
+# 4. Initialize the schema after configuring DATABASE_URL
 .\.venv\Scripts\python.exe scripts/db_manager.py --init
 ```
 
 ---
+
+### 1.3 Local PostgreSQL
+
+Use the shared Docker PostgreSQL instance on Windows. Its host setup is documented in
+`~/.local-postgres/README.md`. For a fresh installation, start the shared service and create the
+dedicated database once from PowerShell.
+
+```powershell
+docker exec -i local-postgres psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE sutradhar;"
+```
+
+Copy the repository's `.env.local.example` if needed. Set `DATABASE_URL` in `.env.local` to the PostgreSQL
+connection URL for the dedicated database. Percent-encode special characters in the URL credentials.
+Run the schema initialization command in section 1.2, then run `scripts/db_manager.py --context`
+to verify that the application can read the channel state.
 
 ## 2. API Credentials & Configuration
 
@@ -50,7 +65,7 @@ Sutradhar uses **ElevenLabs v4 (`eleven_v4`)** with **Viraj** (`uuyFQegRan8rpIQC
 
 > [!NOTE]
 > **Scene-Level Audio Caching:**  
-> Scene-level SHA-256 source MP3 caching in `build/cache/audio/` + SQLite `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene. `audio_ledger` rows are linked to `videos.video_id` automatically on publish via `audio_ledger_ids` in `build/audio/audio_manifest.json`.
+> Scene-level SHA-256 source MP3 caching in `build/cache/audio/` + PostgreSQL `audio_ledger` ensures visual edits make zero TTS API calls and single-scene rewrites re-synthesize only that scene. `audio_ledger` rows are linked to `videos.video_id` automatically on publish via `audio_ledger_ids` in `build/audio/audio_manifest.json`.
 
 ### 2.2 Google Cloud & YouTube Data API v3 OAuth Setup
 1. Open [Google Cloud Console](https://console.cloud.google.com/), create a project, and enable **YouTube Data API v3**.
@@ -95,7 +110,7 @@ flowchart LR
 ```powershell
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
-- Validates `EpisodePlan` + `PlaylistSelection` against `episodes.db` (failing early on normalized duplicate playlist titles or missing/inactive `playlist_id`), enforces `>= 70%` Devanagari ratio.
+- Validates `EpisodePlan` + `PlaylistSelection` against the configured production state (failing early on normalized duplicate playlist titles or missing/inactive `playlist_id`), enforces `>= 70%` Devanagari ratio.
 - Sends each authored `narration_text` directly to ElevenLabs and caches the resulting scene audio. Word alignment and captions use a copy with bracketed directions removed. The build records `audio_ledger`, resamples to `16 kHz` PCM for local Whisper and RMS speech-burst snapping, and writes word timings, caption cues, and the exact submitted prompts to `build/audio/audio_manifest.json`.
 - To revise visuals for an existing episode, start from its saved plan and audio manifest. For newly authorized synthesis of an archived plan with a separate `vocal_tag`, put any desired direction in `narration_text` and remove the archived field. Cache reuse requires the same prompt text, voice, model, and settings.
 
@@ -115,14 +130,14 @@ flowchart LR
 - Renders English `1080x1920` JPEG `build/thumbnail.jpg` (`<= 2.0 MiB`) + `build/thumbnail_2x3_crop.jpg` (`y=150..1770`).
 - Runs fail-closed `quality_gate.py` (`ui-capture-dark >= 88.0`, `default >= 55.0`, `color_balance PASS`, `static_fraction <= 0.15`, `ebur128`, Whisper alignment telemetry, `build/final_qa_grid.jpg`).
 
-### Step 5: Crash-Safe YouTube Publish, Playlist Sync & SQLite Commit
+### Step 5: Crash-Safe YouTube Publish, Playlist Sync & PostgreSQL Commit
 ```powershell
 .\.venv\Scripts\python.exe scripts/publish_youtube.py
 ```
-- **Step 1 — Validate & Resolve Local Playlist:** Requires a passing `qa_report.json` with matching SHA-256 fingerprints for the plan, MP4, and cover. Validates `EpisodePlanV2`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in SQLite `playlists`.
+- **Step 1 — Validate & Resolve Local Playlist:** Requires a passing `qa_report.json` with matching SHA-256 fingerprints for the plan, MP4, and cover. Validates `EpisodePlanV2`, English metadata (`#Shorts`, 10–15 tags, citations), `1080x1920` JPEG + `2:3` crop, and resolves/inserts the target row in PostgreSQL `playlists`.
 - **Step 2 — Upload & Immediate Checkpoint:** Uploads `build/final_short.mp4` (`containsSyntheticMedia=True`, `defaultLanguage="en"`, `defaultAudioLanguage="hi"`) and immediately checkpoints `videos.status = 'UPLOADED'` + `youtube_video_id` + `VIDEO_UPLOADED` history + `build/publish_result.json`.
 - **Step 3 — Playlist Create/Adopt & Attach:** Calls `resolve_or_create_playlist` (normalized collision check + Studio adoption) and ensures the Short belongs to that playlist.
-- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish_result.json` & `build/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in `episodes.db`.
+- **Step 4 — Processing Poll, CDN Parity & Atomic Commit:** Waits for **`uploadStatus == "processed"` & `processingStatus == "succeeded"`**, uploads `build/thumbnail.jpg`, verifies live `sardefault.jpg` CDN parity (`MAE <= 12.0`, `dhash <= 16`), writes `build/publish_result.json` & `build/publish_verification.json`, and **atomically promotes `videos` (`PUBLISHED` / `PRIVATE_REVIEW`) + writes `publishing_history` + links `audio_ledger.video_id`** in PostgreSQL.
 
 #### Additional `publish_youtube.py` & `db_manager.py` Maintenance Commands
 ```powershell
@@ -156,7 +171,7 @@ flowchart LR
 ```
 
 ### 4.2 Database Health & Schema v5
-Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, `publishing_history`, `audio_ledger`). When migrating from Schema `v4`, `db_manager.py` automatically snapshots `episodes.v4.backup.db` in the same directory prior to modifying tables. Verify or repair integrity via:
+Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, `publishing_history`, `audio_ledger`). The schema also preserves stored reconciliation and synthesis budget records. Use pg_dump to back up the project database to archives/database. To repair episode metadata and check state references, run the following command.
 ```powershell
 .\.venv\Scripts\python.exe scripts/db_manager.py --repair
 ```
@@ -164,13 +179,15 @@ Schema v5 is defined in [docs/schema.sql](./schema.sql) (`playlists`, `videos`, 
 ### 4.3 Local Archives
 
 - `build/` contains the active episode and reusable caches. Keep `build/cache/audio/` because it contains paid narration. Older exact-prompt cache entries can still be read by their original keys.
-- `archives/releases/<YouTube video ID>/` stores the reviewed video, cover, plan, and available production evidence. The publisher writes stable archive paths to SQLite. Verified cover replacements are stored alongside the reviewed original.
+- `archives/releases/<YouTube video ID>/` stores the reviewed video, cover, plan, and available production evidence. The publisher writes stable archive paths to PostgreSQL. Verified cover replacements are stored alongside the reviewed original.
 - `archives/review/` contains retained review cuts and experiments. The cleanup inventory in `archives/inventory.json` maps historical paths to verified copies. Before replaying an older package, check the audio paths in its manifest and point them to the archived narration in an isolated build.
 - `archives/database/` contains recovery snapshots. To repair verified historical release pointers, use `scripts/db_manager.py --relocate-artifacts <manifest.json>`. The manifest is keyed by YouTube video ID and supplies matching `previous` and `paths` objects. Use a null destination only for an artifact known to be unavailable.
 
 ### 4.4 Automated Verification Suites
+
+Set SUTRADHAR_TEST_DATABASE_URL to a PostgreSQL connection with schema creation privileges to run the database integration tests. Each test uses a randomly named schema. The suite uses local fixtures and simulated provider responses.
 ```powershell
-# Full Python test suite (isolated temp dirs; zero live ElevenLabs/YouTube mutations)
+# Full Python suite with integration tests when SUTRADHAR_TEST_DATABASE_URL is set
 .\.venv\Scripts\python.exe -m pytest -q
 
 # Fast non-render unit & contract suite

@@ -10,7 +10,7 @@
 
 ## 1. Execution Model, Inputs, Bilingual Contract & Approval Gates
 
-Unlike a stateless web chat that relies on external connectors and conversational back-and-forth, you are a **coding agent** operating directly inside `Sutradhar` with `.venv`, SQLite Schema `v5` (`episodes.db`), `assets/manifest.yaml`, the modular Canvas2D + GSAP + HyperFrames runtime (`templates/runtime/`), local `faster-whisper small`, `ffmpeg`/`ffprobe`, headless Chromium, and direct visual inspection of rendered QA grids. Independently make routine creative, staging, and technical decisions using repository conventions, `config.yaml`, and industry best practices.
+Unlike a stateless web chat that relies on external connectors and conversational back-and-forth, you are a **coding agent** operating directly inside `Sutradhar` with `.venv`, PostgreSQL production state, `assets/manifest.yaml`, the modular Canvas2D + GSAP + HyperFrames runtime (`templates/runtime/`), local `faster-whisper small`, `ffmpeg`/`ffprobe`, headless Chromium, and direct visual inspection of rendered QA grids. Independently make routine creative, staging, and technical decisions using repository conventions, `config.yaml`, and industry best practices.
 
 ### 1.1 Non-Negotiable Production Invariants & Input Priority
 - **Zero AI Image/Video Generation & Zero 3D:** Never invoke `image-generator` or external image/video generation tools or APIs, Blender, or Three.js (`three.module.min.js` is banned). Render all characters, environments, props, lighting, and VFX deterministically via `templates/runtime/` Canvas2D + DOM.
@@ -37,7 +37,7 @@ Enforced identically by `config.yaml`, `AudioScriptPlan`, `EpisodePlanV2`, and `
 
 ### 1.3 Pre-Flight Gate & When to STOP
 - **Pre-Flight Check (Before Any API Spend):**
-  1. Confirm the active `.venv`, `ffmpeg`/`ffprobe` on `PATH`, Node `22+` / HyperFrames + cached Chromium (`npm run hf:doctor` if unverified), and an initialized Schema `v5` `episodes.db` (`scripts/db_manager.py --init` if missing).
+  1. Confirm the active `.venv`, `ffmpeg`/`ffprobe` on `PATH`, Node `22+` / HyperFrames + cached Chromium (`npm run hf:doctor` if unverified), and a reachable PostgreSQL database configured with `DATABASE_URL`. Run `scripts/db_manager.py --context` to verify readiness.
   2. Verify `.env.local` readiness (`ELEVENLABS_API_KEY` for live synthesis; YouTube OAuth2 vars only when auditing or publishing—see `docs/SETUP_AND_OPERATIONS.md`).
   3. Confirm execution mode (Autonomous Render for review, Autonomous Publish, Interactive Pitch Mode, or Offline Read-Only/Test). Disclose any missing prerequisite before starting paid calls.
 - **When to STOP and Ask the User:**
@@ -63,7 +63,7 @@ Inspect:
 2. **`playlists`:** Active pure-English playlists (`playlist_id`, `title`, `description`, `video_count`, `recent_titles`).
    - **Match existing playlist:** `{ "create_new": false, "playlist_id": 3, "title": "Vedic Cosmos & Mysteries of Time" }`.
    - **Create new playlist (only if no existing theme fits):** `{ "create_new": true, "title": "...", "description": "..." }` (`title` `3..150` chars, `description` `15..5000` chars, pure English; normalized collision checks prevent duplicates).
-3. **`covered_topics` & `previous_bespoke_assets` (Thorough Duplicate Prevention):** Check semantic similarity, alternative titles, and narrative overlap across `covered_topics` and `playlists[].recent_titles`—never rely on exact title matching alone—and never repeat any `previous_bespoke_assets` entry. Run `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only` first if live channel state (published, private/unlisted, or scheduled videos) may differ from local SQLite.
+3. **`covered_topics` & `previous_bespoke_assets` (Thorough Duplicate Prevention):** Check semantic similarity, alternative titles, and narrative overlap across `covered_topics` and `playlists[].recent_titles`—never rely on exact title matching alone—and never repeat any `previous_bespoke_assets` entry. Run `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only` first if live channel state (published, private/unlisted, or scheduled videos) may differ from PostgreSQL state.
 4. **`available_rigs`:** Inspect `story_characters`, `optional_host` (`sutradhar_narrator` is strictly opt-in), `environments`, `props`, `bgm_tracks`, and categorized `sfx`.
 
 ### 2.2 Factual Grounding & Scriptwriting Craft
@@ -96,7 +96,7 @@ Run Stage 2 synthesis and alignment:
 .\.venv\Scripts\python.exe scripts/build_audio.py
 ```
 
-- **Single-Take & SHA-256 Cache:** `build_audio.py` (strict zero-arg CLI) synthesizes **one take per segment** (`SHA-256` cached in `build/cache/audio/` + SQLite `audio_ledger`), enforces `>= 70%` Devanagari tokens, aligns every spoken word via local **`faster-whisper small`** (with automatic `base` fallback logged in `whisper_model_loaded`) + RMS burst snapping, checks `30–180s` hard bounds and trailing silence `< -65.0 dBFS`, and writes `build/audio/audio_manifest.json`.
+- **Single-Take & SHA-256 Cache:** `build_audio.py` (strict zero-arg CLI) synthesizes **one take per segment** (`SHA-256` cached in `build/cache/audio/` + PostgreSQL `audio_ledger`), enforces `>= 70%` Devanagari tokens, aligns every spoken word via local **`faster-whisper small`** (with automatic `base` fallback logged in `whisper_model_loaded`) + RMS burst snapping, checks `30–180s` hard bounds and trailing silence `< -65.0 dBFS`, and writes `build/audio/audio_manifest.json`.
 - **Post-TTS Review & Credit Guardrail:** Inspect `total_duration_sec`, `avg_alignment_match_ratio`, `whisper_model_loaded`, `trailing_silence_rms_dbfs`, and `duration_warning` for pronunciation/timing issues before choreographing visuals. Never generate speculative alternative takes. Visual, caption, and storyboard edits hit the `SHA-256` cache at `$0` extra API cost. If a post-synthesis defect requires editing the authored `narration_text` and incurring new billed characters, explain the reason, estimate the additional character cost, and **STOP** for explicit user approval (unless the user pre-authorized autonomous retries). Never silently rewrite the approved script or regenerate audio just to force visual timings.
 
 ---
@@ -206,7 +206,7 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 3. **Code/Asset Regression Tests & Honest Inspection Disclosure:** Whenever any `scripts/`, `templates/`, or `assets/` file is modified, run the relevant `pytest` suites after the final edit. Never claim a render, QA check, or test passed unless you ran it after the final edit and observed the output. Explicitly disclose any check your environment cannot perform directly (e.g., direct human listening to raw audio waveforms, which is verified programmatically via `ebur128`, silence detection, tail RMS, and Whisper alignment telemetry).
 
 ### 5.3 Resumability, Reworking Rejected Cuts & Max-2-Repair Rule
-- **Resume from Last Verified Stage:** On interruption or repair, inspect existing `build/` artifacts (`audio/audio_manifest.json`, `qa_report.json`, `publish_result.json`) and `episodes.db` (`UPLOADED` checkpoint) and resume from the last verified stage. Keep `build/cache/audio/`. For an authorized `UPLOADED` checkpoint, use `publish_youtube.py --resume-upload` with the reviewed artifacts and their matching QA report.
+- **Resume from Last Verified Stage:** On interruption or repair, inspect existing `build/` artifacts (`audio/audio_manifest.json`, `qa_report.json`, `publish_result.json`) and the PostgreSQL `UPLOADED` checkpoint and resume from the last verified stage. Keep `build/cache/audio/`. For an authorized `UPLOADED` checkpoint, use `publish_youtube.py --resume-upload` with the reviewed artifacts and their matching QA report.
 - **Reworking Rejected Cuts & Experiment Discipline:** Keep previous cuts, QA grids, or comparison metrics available; record which earlier choices the user preferred and preserve them alongside cached audio cues. For any experimental animation or style change, document what each shot must communicate, key poses, and `HORIZON_Y` grounding, and obtain explicit user approval before promoting experimental treatments to a repo-wide standard.
 - **Max 2 Repair Loops:** If `preview_frames.py` or `render_and_qa.py` fails, diagnose and repair `build/episode_plan.json` (or runtime/assets) at most **2 times**, reusing cached TTS and mix-hash audio at `$0` extra API cost. If defects persist after 2 repairs, abort without publishing and report unresolved issues.
 
@@ -221,4 +221,4 @@ Read exact word `global_start` / `global_end` timestamps from `build/audio/audio
 
 ### 6.2 Mandatory Operational, Licensing & Safety Rules
 - **Open-Source, Licensing & Policy Safety:** Use free, open-source, or project-owned tools/assets for animation, Canvas2D, BGM, SFX, and VFX (`assets/manifest.yaml`, `CREDITS.md`, `generate_bgm_library.py`); maintain copyright/provenance compliance and YouTube Shorts/monetization policy compliance (original storytelling, zero misleading clickbait or repetitive/low-effort reuse). Never incur unapproved paid API costs.
-- **Git, Secrets & Database Safety:** Never run `git add`, `git commit`, `git push`, `git reset`, or `git rm` without explicit user authorization in the current turn. Never commit `build/`, `episodes.db`, `.env.local`, or `.secrets/`, never print or log secrets, and never edit `episodes.db` directly outside `scripts/db_manager.py` / `scripts/publish_youtube.py`.
+- **Git, Secrets & Database Safety:** Never run `git add`, `git commit`, `git push`, `git reset`, or `git rm` without explicit user authorization in the current turn. Keep database exports under `archives/database/`. Never commit `build/`, `.env.local`, or `.secrets/`. Never print or log secrets. Use the project CLI for state changes.

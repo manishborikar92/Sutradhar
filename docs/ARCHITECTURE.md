@@ -13,7 +13,7 @@ Sutradhar is structured around deep, cohesive Python modules in `scripts/sutradh
 scripts/
 ├── sutradhar/
 │   ├── config.py                    # Pydantic-validated config.yaml & strict LanguagePolicy
-│   ├── db.py                        # SQLite Schema v5, v4->v5 migration, pillar rotation, --context & --repair
+│   ├── db.py                        # PostgreSQL state, pillar rotation, --context & --repair
 │   ├── models.py                    # PlaylistSelection, EpisodePlanV2, VisualShot, ThumbnailSpec, PublishResult
 │   ├── audio/
 │   │   ├── elevenlabs_tts.py        # Authored prompt transport, pre-TTS quota gate, SHA-256 scene cache
@@ -90,7 +90,7 @@ templates/
 ### 2.8 YouTube Publishing & OAuth Hardening
 - `youtube_client.py` executes a 4-step crash-safe upload sequence: (1) resolve/insert local `playlists` row, (2) `videos.insert` followed immediately by `videos.status = 'UPLOADED'` checkpoint + `VIDEO_UPLOADED` history, (3) `resolve_or_create_playlist` (with `normalize_playlist_title` collision/adoption guard) + unconditional `playlistItems.insert` for 100% of Shorts, and (4) wait until `uploadStatus == "processed"` AND `processingDetails.processingStatus == "succeeded"` before `thumbnails.set`, `sardefault.jpg` CDN parity, and atomic `PUBLISHED` / `PRIVATE_REVIEW` commit + `audio_ledger.video_id` backfill.
 - Live `sardefault.jpg` CDN parity (`HTTP 200`, `1080x1920`, `MAE <= 12.0`, `dhash <= 16`) is mandatory for all `v2_storycraft` videos; `v1_legacy_svg` baselines (`Ep 1–2`) remain exempt.
-- `sync_playlists` honors stored per-playlist `privacy_status` (never downgrading live `public` playlists to `private` under `private_review`) and imports untracked English YouTube Studio playlists cleanly into SQLite.
+- `sync_playlists` honors stored per-playlist `privacy_status` (never downgrading live `public` playlists to `private` under `private_review`) and imports untracked English YouTube Studio playlists into PostgreSQL.
 - `oauth_refresh.py` implements local loopback + PKCE token refresh; `verify_live_channel_state(..., readonly=True)` uses `scopes=None` so read-only verification works with any valid token scope set.
 
 ---
@@ -98,7 +98,7 @@ templates/
 ## 3. ElevenLabs Scene Caching & Telemetry
 
 - **Voice & Model:** `eleven_v4`, Viraj (`uuyFQegRan8rpIQCGu9K`), with read-only live subscription diagnostics via `scripts/elevenlabs_engine.py --check-subscription` (`GET /v1/user/subscription`).
-- **SHA-256 Scene Caching:** Per-scene source audio is cached as MP3 under `build/cache/audio/` using the authored prompt, voice ID, model ID, and voice settings. The SQLite `audio_ledger` records the cache hit and character count. Visual, caption, and thumbnail revisions can reuse the saved audio manifest and narration.
+- **SHA-256 Scene Caching:** Per-scene source audio is cached as MP3 under `build/cache/audio/` using the authored prompt, voice ID, model ID, and voice settings. The PostgreSQL `audio_ledger` records the cache hit and character count. Visual, caption, and thumbnail revisions can reuse the saved audio manifest and narration.
 
 ---
 
@@ -118,13 +118,13 @@ templates/
 
 ### 5.1 Maintainer CLI Summary
 Full flag usage and examples live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md). Core maintainer entry points:
-- `scripts/db_manager.py`: `--init`, `--context` (Schema v5 JSON), `--create-playlist`, `--repair` (`v4 -> v5` + `PRAGMA integrity_check`), `--record-published`.
+- `scripts/db_manager.py`: `--init`, `--context` (Schema v5 JSON), `--create-playlist`, `--repair` (metadata and state reference checks), `--record-published`.
 - `scripts/publish_youtube.py`: `--publish` (default), `--verify-only` (read-only audit), `--sync-playlists`, `--update-thumbnail --video-id <ID>`.
 - `scripts/elevenlabs_engine.py`: `--check-subscription`, `--voice-info`, `--clear-cache`.
 
 ### 5.2 Domain Test Suite (`tests/`)
 All tests run in isolated temporary directories with zero live ElevenLabs or YouTube write calls:
-- `test_db_models.py`: Schema v5 migrations (`v4 -> v5` lossless migration + backup), `PlaylistSelection`, `EpisodePlanV2` / `StoryboardIR` validation, pillar rotation, `audio_ledger`.
+- `test_db_models.py`: PostgreSQL schema initialization, `PlaylistSelection`, `EpisodePlanV2` / `StoryboardIR` validation, pillar rotation, `audio_ledger`.
 - `test_runtime.py`: Canonical assets, `templates/runtime/` ES modules, deterministic `hf-seek`, peak-clamped Kailash geometry.
 - `test_audio_pipeline_v2.py`: Exact authored prompts, `>= 70%` Devanagari validation, `faster-whisper small` + RMS alignment, em-dash tokenization, `sound_mixer`.
 - `test_render_qa.py`: Storyboard compilation, `<= 55 MiB` `render_optimizer`, fail-closed `quality_gate` & end-to-end Chromium/KinoCut checks.

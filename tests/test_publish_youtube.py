@@ -10,6 +10,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -171,27 +173,27 @@ class TestPublishYouTube(unittest.TestCase):
         bad_cfg["publishing"] = {"upload_mode": "public", "allow_public_or_scheduled": False}
         (self.tmp_dir / "config.yaml").write_text(yaml.safe_dump(bad_cfg), encoding="utf-8")
         with self.assertRaises(publish_youtube.PublishPipelineError) as ctx:
-            publish_youtube.run_publish_pipeline(self.tmp_dir)
+            publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
         self.assertIn("Safety Violation", str(ctx.exception))
 
         bad_cfg_sched = dict(self.cfg)
         bad_cfg_sched["publishing"] = {"upload_mode": "scheduled", "allow_public_or_scheduled": False}
         (self.tmp_dir / "config.yaml").write_text(yaml.safe_dump(bad_cfg_sched), encoding="utf-8")
         with self.assertRaises(publish_youtube.PublishPipelineError) as ctx:
-            publish_youtube.run_publish_pipeline(self.tmp_dir)
+            publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
         self.assertIn("Safety Violation", str(ctx.exception))
 
         bad_cfg2 = dict(self.cfg)
         bad_cfg2["publishing"] = {"upload_mode": "unsupported_mode", "allow_public_or_scheduled": True}
         (self.tmp_dir / "config.yaml").write_text(yaml.safe_dump(bad_cfg2), encoding="utf-8")
         with self.assertRaises((publish_youtube.PublishPipelineError, db_manager.StateError)) as ctx2:
-            publish_youtube.run_publish_pipeline(self.tmp_dir)
+            publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
         self.assertIn("upload_mode", str(ctx2.exception))
 
     def test_03_missing_inputs(self) -> None:
         (self.build_dir / "final_short.mp4").unlink()
         with self.assertRaises(publish_youtube.PublishPipelineError) as ctx:
-            publish_youtube.run_publish_pipeline(self.tmp_dir)
+            publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
         self.assertIn("Missing master video file", str(ctx.exception))
 
     def test_04_offline_stub_mode_public_and_private(self) -> None:
@@ -202,7 +204,7 @@ class TestPublishYouTube(unittest.TestCase):
         (self.tmp_dir / "config.yaml").write_text(yaml.safe_dump(pub_cfg), encoding="utf-8")
 
         with patch.dict(os.environ, {"SUTRADHAR_OFFLINE_STUB": "1"}, clear=False):
-            res = publish_youtube.run_publish_pipeline(self.tmp_dir)
+            res = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
             self.assertEqual(res["upload_status"], "PUBLISHED")
             self.assertEqual(res["upload_mode"], "public")
             self.assertEqual(res["privacy_status"], "public")
@@ -220,7 +222,7 @@ class TestPublishYouTube(unittest.TestCase):
         (self.tmp_dir / "config.yaml").write_text(yaml.safe_dump(priv_cfg), encoding="utf-8")
 
         with patch.dict(os.environ, {"SUTRADHAR_OFFLINE_STUB": "1"}, clear=False):
-            res_priv = publish_youtube.run_publish_pipeline(self.tmp_dir)
+            res_priv = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
             self.assertEqual(res_priv["upload_status"], "PRIVATE_REVIEW")
             self.assertEqual(res_priv["privacy_status"], "private")
 
@@ -320,7 +322,7 @@ class TestPublishYouTube(unittest.TestCase):
                  patch("sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, thumb_bytes)), \
                  patch("time.sleep"):
 
-                res = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                res = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res["video_id"], "mock_yt_vid_public")
                 self.assertEqual(res["playlist_id"], "mock_pl_888")
                 self.assertEqual(res["upload_status"], "PUBLISHED")
@@ -378,7 +380,7 @@ class TestPublishYouTube(unittest.TestCase):
                  patch("googleapiclient.discovery.build", return_value=mock_youtube), \
                  patch("googleapiclient.http.MediaFileUpload"), \
                  patch("time.sleep"):
-                res = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                res = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res["upload_status"], "PUBLISHED")
                 self.assertEqual(res["video_id"], "mock_vid_403")
                 verif = json.loads((self.build_dir / "publish_verification.json").read_text(encoding="utf-8"))
@@ -399,7 +401,7 @@ class TestPublishYouTube(unittest.TestCase):
         ):
             with patch("google.oauth2.credentials.Credentials"), \
                  patch("googleapiclient.discovery.build", return_value=mock_youtube):
-                res_bad = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                res_bad = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res_bad["upload_status"], "FAILED")
                 self.assertIn("Invalid thumbnail dimensions", res_bad["error_message"])
                 mock_youtube.videos.return_value.insert.assert_not_called()
@@ -451,22 +453,23 @@ class TestPublishYouTube(unittest.TestCase):
                  patch("googleapiclient.http.MediaFileUpload"), \
                  patch("sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, wrong_cdn_bytes)), \
                  patch("time.sleep"):
-                res_mm = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                res_mm = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res_mm["upload_status"], "FAILED")
                 self.assertIn("does not match local", res_mm["error_message"])
                 verif = json.loads((self.build_dir / "publish_verification.json").read_text(encoding="utf-8"))
                 self.assertTrue(verif["verification_verdict"].startswith("FAILED:"))
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_08_e2e_db_manager_integration(self) -> None:
         loaded_cfg = db_manager.load_config(self.tmp_dir)
         db_manager.cmd_init(self.tmp_dir, loaded_cfg)
-        conn = db_manager.connect_db(self.tmp_dir / "episodes.db")
+        conn = db_manager.connect_db(db_manager.database_url(self.tmp_dir))
         try:
-            with db_manager.immediate_transaction(conn) as cur:
+            with db_manager.write_transaction(conn) as cur:
                 cur.execute(
                     """
                     INSERT INTO playlists (title, description, default_pillar, privacy_status, status)
-                    VALUES (?, ?, ?, 'public', 'ACTIVE')
+                    VALUES (%s, %s, %s, 'public', 'ACTIVE')
                     """,
                     (
                         "Secrets of the Cosmos",
@@ -478,7 +481,7 @@ class TestPublishYouTube(unittest.TestCase):
             conn.close()
 
         with patch.dict(os.environ, {"SUTRADHAR_OFFLINE_STUB": "1", "SUTRADHAR_ROOT": str(self.tmp_dir)}):
-            res_pub = publish_youtube.run_publish_pipeline(self.tmp_dir)
+            res_pub = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
             self.assertEqual(res_pub["upload_status"], "PUBLISHED")
             self.assertEqual(res_pub["privacy_status"], "public")
             self.assertIsNotNone(res_pub["playlist_id"])
@@ -573,7 +576,7 @@ class TestPublishYouTube(unittest.TestCase):
                  patch("sutradhar.publishing.thumbnail_verifier.fetch_cdn_image", return_value=(200, thumb_bytes)), \
                  patch("time.sleep"):
 
-                res = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                res = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res["playlist_id"], "PL_EXISTING_SHANI")
 
                 plan_new_playlist = _make_v2_plan(
@@ -585,7 +588,7 @@ class TestPublishYouTube(unittest.TestCase):
                     json.dumps(plan_new_playlist, ensure_ascii=False), encoding="utf-8"
                 )
                 self._approve_release()
-                res_new = publish_youtube.run_publish_pipeline(self.tmp_dir)
+                res_new = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res_new["playlist_id"], "mock_pl_rivers")
 
 

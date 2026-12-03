@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import sqlite3
 import sys
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -296,25 +295,6 @@ class StoryResearch(BaseModel):
         return _blank_to_none(v)
 
 
-def _read_playlists_for_validation(db_path: Path) -> Optional[list[dict[str, Any]]]:
-    if not db_path.is_file():
-        return None
-    conn = sqlite3.connect(str(db_path))
-    conn.row_factory = sqlite3.Row
-    try:
-        has_table = conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='playlists'"
-        ).fetchone()
-        if not has_table:
-            return None
-        rows = conn.execute(
-            "SELECT playlist_id, title, description, youtube_playlist_id, status FROM playlists"
-        ).fetchall()
-        return [dict(r) for r in rows]
-    finally:
-        conn.close()
-
-
 def validate_playlist_selection_against_rows(
     selection: "PlaylistSelection",
     rows: list[dict[str, Any]],
@@ -346,16 +326,6 @@ def validate_playlist_selection_against_rows(
                 f"playlist.title '{selection.title}' does not match existing playlist "
                 f"#{selection.playlist_id} ('{match.get('title')}')."
             )
-
-
-def validate_playlist_selection_against_db(
-    selection: "PlaylistSelection",
-    db_path: Path,
-) -> None:
-    """Validate PlaylistSelection against SQLite playlists table when present."""
-    rows = _read_playlists_for_validation(db_path)
-    if rows is not None:
-        validate_playlist_selection_against_rows(selection, rows)
 
 
 class PlaylistSelection(BaseModel):
@@ -400,8 +370,6 @@ class PlaylistSelection(BaseModel):
                 raise ValueError("playlists.auto_create is false in config.yaml; cannot create a new playlist.")
 
         existing_rows = ctx.get("existing_playlists")
-        if existing_rows is None and ctx.get("db_path"):
-            existing_rows = _read_playlists_for_validation(Path(ctx["db_path"]))
         if existing_rows is not None:
             validate_playlist_selection_against_rows(self, existing_rows)
         return self

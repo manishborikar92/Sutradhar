@@ -11,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 from typing import Any
 
@@ -363,13 +365,14 @@ class TestBuildAudio(unittest.TestCase):
         self.assertIn("empty audio payload", str(ctx.exception))
 
     # 11. Extended Duration & Playlist/Audio Ledger Manifest Verification
+    @pytest.mark.usefixtures("postgres_state")
     def test_11_standalone_and_extended_duration_manifest(self) -> None:
         """Verify audio build handles non-colliding new playlist, extended duration (140s), and audio_ledger_ids."""
         # 1. Initialize DB and create a separate ACTIVE playlist in db
         cfg = self.mod.load_config(self.root)
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod_for_audio")
         db_mod.cmd_init(self.root, cfg)
-        conn = db_mod.connect_db(self.root / "episodes.db")
+        conn = db_mod.connect_db(db_mod.database_url(self.root))
         try:
             conn.execute(
                 """
@@ -403,7 +406,7 @@ class TestBuildAudio(unittest.TestCase):
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=14.0),
             whisper_factory=lambda c: FakeWhisper(),
-            ledger_db_path=self.root / "episodes.db",
+            ledger_dsn=db_mod.database_url(self.root),
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(res["scene_count"], 10)
@@ -421,6 +424,7 @@ class TestBuildAudio(unittest.TestCase):
         self.assertEqual(len(manifest["scenes"]), 10)
         self.assertEqual(len(manifest["audio_ledger_ids"]), 10)
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_12_dynamic_pacing_and_pause_calculation(self) -> None:
         """Verify build_episode_audio dynamically computes emotion-aware speed and narrative pauses."""
         # Setup clean DB & plan
@@ -505,6 +509,7 @@ class TestBuildAudio(unittest.TestCase):
         # Scene 5: final scene gets FINAL_SCENE_PAD_SEC (0.85s)
         self.assertAlmostEqual(scenes[4]["applied_pause_sec"], self.mod.FINAL_SCENE_PAD_SEC, places=2)
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_13_acceptance_two_minute_eight_phase_audio(self) -> None:
         """Verify acceptance criterion: 2-minute video with 8-phase narrative arc audio build."""
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod")
@@ -547,7 +552,7 @@ class TestBuildAudio(unittest.TestCase):
             root=self.root,
             tts_factory=lambda c, r: FakeElevenLabs(sec_per_scene=14.5),
             whisper_factory=lambda c: FakeWhisper(),
-            ledger_db_path=self.root / "episodes.db",
+            ledger_dsn=db_mod.database_url(self.root),
         )
         self.assertEqual(res["status"], "ok")
         self.assertEqual(res["scene_count"], 8)
@@ -682,11 +687,12 @@ class TestBuildAudio(unittest.TestCase):
         self.assertEqual(res["status"], "ok")
         self.assertEqual(mock_session.request.call_count, 0)
 
+    @pytest.mark.usefixtures("postgres_state")
     def test_19_normalized_playlist_collision_blocks_before_tts(self) -> None:
         cfg = self.mod.load_config(self.root)
         db_mod = load_module(DB_MANAGER_SCRIPT, "db_manager_mod_collision")
         db_mod.cmd_init(self.root, cfg)
-        conn = db_mod.connect_db(self.root / "episodes.db")
+        conn = db_mod.connect_db(db_mod.database_url(self.root))
         try:
             conn.execute(
                 """

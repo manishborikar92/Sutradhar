@@ -9,16 +9,9 @@ runtime_cache/
 # Playground benchmarks, experiments & snapshots
 playground/
 
-# Local database state & journals
-episodes.db
-episodes.db-journal
-episodes.db-shm
-episodes.db-wal
-
 # Local backups & archives
 .backups/
 archives/
-*.v4.backup.db
 
 # Secrets & credentials (keep example files tracked)
 .secrets/

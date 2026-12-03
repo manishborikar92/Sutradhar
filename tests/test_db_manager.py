@@ -7,11 +7,13 @@ import importlib.util
 import json
 import os
 import shutil
-import sqlite3
+import psycopg
 import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 from typing import Any
 
@@ -134,6 +136,7 @@ def make_valid_video_plan(
     }
 
 
+@pytest.mark.usefixtures("postgres_state")
 class TestDbManagerComplianceV5(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -216,7 +219,10 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         init_out = json.loads(res.stdout)
         self.assertEqual(init_out["status"], "ok")
         self.assertEqual(init_out["schema_version"], 5)
-        self.assertEqual(init_out["tables"], ["playlists", "videos", "publishing_history", "audio_ledger"])
+        self.assertCountEqual(init_out["tables"], [
+            "playlists", "videos", "publishing_history", "audio_ledger",
+            "youtube_observed_state", "youtube_sync_history", "budget", "attempts",
+        ])
 
         # Missing new_playlist.json when --create-playlist invoked without args
         res = self.run_cli("--create-playlist")
@@ -385,13 +391,13 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         cfg = mod.load_config(self.root)
 
         # Seed audio_ledger rows with video_id=NULL and write audio_manifest.json audio_ledger_ids
-        conn = mod.connect_db(self.root / "episodes.db")
+        conn = mod.connect_db(mod.database_url(self.root))
         try:
-            with mod.immediate_transaction(conn) as cur:
+            with mod.write_transaction(conn) as cur:
                 cur.execute(
                     "INSERT INTO audio_ledger (video_id, scene_index, sha256_key, billed_chars, cache_hit) VALUES (NULL, 1, 'k1', 120, 0), (NULL, 2, 'k2', 110, 0)"
                 )
-            ledger_ids = [r[0] for r in conn.execute("SELECT ledger_id FROM audio_ledger ORDER BY ledger_id").fetchall()]
+            ledger_ids = [r["ledger_id"] for r in conn.execute("SELECT ledger_id FROM audio_ledger ORDER BY ledger_id").fetchall()]
         finally:
             conn.close()
         self.write_build_json("audio/audio_manifest.json", {"audio_ledger_ids": ledger_ids})
@@ -411,9 +417,9 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(chk["audio_ledger_linked"], 2)
 
         # Simulate an upload checkpoint with an earlier prompt count.
-        conn = mod.connect_db(self.root / "episodes.db")
+        conn = mod.connect_db(mod.database_url(self.root))
         try:
-            with mod.immediate_transaction(conn) as cur:
+            with mod.write_transaction(conn) as cur:
                 cur.execute("UPDATE videos SET tts_billed_chars = 1234 WHERE video_id = 1")
         finally:
             conn.close()
@@ -441,16 +447,16 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         out2 = json.loads(res2.stdout)
         self.assertEqual(out2["video_id"], 1)
 
-        conn = mod.connect_db(self.root / "episodes.db")
+        conn = mod.connect_db(mod.database_url(self.root))
         try:
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM videos").fetchone()[0], 1)
-            self.assertEqual(conn.execute("SELECT status FROM videos WHERE video_id = 1").fetchone()[0], "PUBLISHED")
-            self.assertEqual(conn.execute("SELECT tts_billed_chars FROM videos WHERE video_id = 1").fetchone()[0], 1234)
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS count FROM videos").fetchone()["count"], 1)
+            self.assertEqual(conn.execute("SELECT status FROM videos WHERE video_id = 1").fetchone()["status"], "PUBLISHED")
+            self.assertEqual(conn.execute("SELECT tts_billed_chars FROM videos WHERE video_id = 1").fetchone()["tts_billed_chars"], 1234)
             # History has VIDEO_UPLOADED + single PUBLISHED (not duplicated on second call)
-            acts = [r[0] for r in conn.execute("SELECT action FROM publishing_history ORDER BY history_id").fetchall()]
+            acts = [r["action"] for r in conn.execute("SELECT action FROM publishing_history ORDER BY history_id").fetchall()]
             self.assertEqual(acts, ["VIDEO_UPLOADED", "PUBLISHED"])
             # All audio_ledger rows linked to video_id=1
-            linked_vids = [r[0] for r in conn.execute("SELECT video_id FROM audio_ledger ORDER BY ledger_id").fetchall()]
+            linked_vids = [r["video_id"] for r in conn.execute("SELECT video_id FROM audio_ledger ORDER BY ledger_id").fetchall()]
             self.assertEqual(linked_vids, [1, 1])
         finally:
             conn.close()
@@ -529,16 +535,15 @@ class TestDbManagerComplianceV5(unittest.TestCase):
         self.assertEqual(res_dup.returncode, 1)
         self.assertIn("was already used", res_dup.stderr)
 
-    # 9. Direct SQLite v5 constraints & foreign keys
+    # 9. PostgreSQL state constraints & foreign keys
     def test_09_database_constraints_and_foreign_keys(self) -> None:
         self.init_and_create_default_playlist()
         mod = load_db_manager_module()
-        conn = mod.connect_db(self.root / "episodes.db")
+        conn = mod.connect_db(mod.database_url(self.root))
         try:
-            self.assertEqual(conn.execute("PRAGMA foreign_keys;").fetchone()[0], 1)
 
             # Foreign key violation: video referencing non-existent playlist_id=999
-            with self.assertRaises(sqlite3.IntegrityError):
+            with self.assertRaises(psycopg.IntegrityError):
                 conn.execute(
                     """
                     INSERT INTO videos (
@@ -549,7 +554,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
                 )
 
             # Case-insensitive unique playlist title
-            with self.assertRaises(sqlite3.IntegrityError):
+            with self.assertRaises(psycopg.IntegrityError):
                 conn.execute(
                     """
                     INSERT INTO playlists (title, description, default_pillar)
@@ -566,7 +571,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
                 ) VALUES (1, 'Cosmic & Scientific Paradoxes', 'T1', 'S1', 'canvas_prop:a', 'cosmic_mystery.mp3', '{}', 'v1', 'PUBLISHED')
                 """
             )
-            with self.assertRaises(sqlite3.IntegrityError):
+            with self.assertRaises(psycopg.IntegrityError):
                 conn.execute("DELETE FROM playlists WHERE playlist_id = 1")
         finally:
             conn.close()
@@ -681,7 +686,7 @@ class TestDbManagerComplianceV5(unittest.TestCase):
             {"video_id": "vid_res_1", "playlist_id": "PL_MYTH", "upload_status": "PUBLISHED"},
         )
         self.assertEqual(self.run_cli("--record-published").returncode, 0)
-        conn = mod.connect_db(self.root / "episodes.db")
+        conn = mod.connect_db(mod.database_url(self.root))
         try:
             row = conn.execute("SELECT research_sources_json FROM videos WHERE video_id = 1").fetchone()
             saved = json.loads(row["research_sources_json"])

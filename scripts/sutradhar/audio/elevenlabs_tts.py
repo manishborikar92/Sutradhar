@@ -11,7 +11,6 @@ import logging
 import os
 import random
 import re
-import sqlite3
 import sys
 import tempfile
 import time
@@ -23,7 +22,7 @@ import requests
 import soundfile as sf
 
 from sutradhar.config import get_project_root
-from sutradhar.db import connect_db, immediate_transaction
+from sutradhar.db import connect_db
 from sutradhar.models import devanagari_token_ratio
 
 try:
@@ -263,11 +262,11 @@ def decode_audio_bytes(
 
 
 # ---------------------------------------------------------------------------
-# SQLite audio_ledger Helpers
+# Audio ledger
 # ---------------------------------------------------------------------------
 
 def record_audio_ledger(
-    db_or_conn: Path | sqlite3.Connection,
+    dsn: str,
     *,
     scene_index: int,
     sha256_key: str,
@@ -280,31 +279,27 @@ def record_audio_ledger(
 ) -> int:
     """Insert a per-scene synthesis or cache-hit event into Schema v5 `audio_ledger`."""
     resolved_video_id = video_id if video_id is not None else episode_id
-    owns_conn = not isinstance(db_or_conn, sqlite3.Connection)
-    conn = connect_db(Path(db_or_conn)) if owns_conn else db_or_conn
-    try:
-        with immediate_transaction(conn) as cur:
-            cur.execute(
-                """
-                INSERT INTO audio_ledger (
-                    video_id, scene_index, sha256_key, billed_chars,
-                    model_id, voice_id, cache_hit
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    resolved_video_id,
-                    int(scene_index),
-                    sha256_key,
-                    int(billed_chars),
-                    model_id,
-                    voice_id,
-                    1 if cache_hit else 0,
-                ),
-            )
-            return int(cur.lastrowid)
-    finally:
-        if owns_conn:
-            conn.close()
+    with connect_db(dsn) as conn:
+        row = conn.execute(
+            """
+            INSERT INTO audio_ledger (
+                video_id, scene_index, sha256_key, billed_chars,
+                model_id, voice_id, cache_hit
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING ledger_id
+            """,
+            (
+                resolved_video_id,
+                int(scene_index),
+                sha256_key,
+                int(billed_chars),
+                model_id,
+                voice_id,
+                int(cache_hit),
+            ),
+        ).fetchone()
+        return int(row["ledger_id"])
+
 
 
 # ---------------------------------------------------------------------------

@@ -145,7 +145,7 @@ def validate_config(cfg: Any, config_path: Path) -> dict[str, Any]:
         raise StateError("config.yaml publishing.allow_public_or_scheduled must be a boolean.")
 
     paths = cfg["paths"]
-    for key in ("db_file", "build_dir", "assets_dir"):
+    for key in ("build_dir", "assets_dir"):
         if not isinstance(paths.get(key), str) or not paths[key].strip():
             raise StateError(f"config.yaml paths.{key} must be a non-empty string.")
 
@@ -190,7 +190,6 @@ def resolve_paths(root: Path, cfg: dict[str, Any]) -> dict[str, Path]:
     """Resolve configured project data, build, and asset directories."""
     paths_cfg = cfg["paths"]
     return {
-        "db_file": (root / paths_cfg["db_file"]).resolve(),
         "build_dir": (root / paths_cfg["build_dir"]).resolve(),
         "assets_dir": (root / paths_cfg["assets_dir"]).resolve(),
     }

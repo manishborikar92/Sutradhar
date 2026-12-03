@@ -21,7 +21,7 @@ All workflow steps, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credi
 
 ## Daily Autonomous Publish Prompt (Public / Scheduled / Private Review)
 
-> "Follow `AGENTS.md` end-to-end to produce today's 2.5D Hindi Short, pass all preview and render QA gates, and publish via `scripts/publish_youtube.py` (using `config.yaml` `publishing.upload_mode`, or `--publish-at "YYYY-MM-DDTHH:MM:SS+05:30"` for scheduled release). Report the YouTube video ID, English playlist assignment, `sardefault.jpg` CDN parity result, and SQLite Schema `v5` commit summary."
+> "Follow `AGENTS.md` end-to-end to produce today's 2.5D Hindi Short, pass all preview and render QA gates, and publish via `scripts/publish_youtube.py` (using `config.yaml` `publishing.upload_mode`, or `--publish-at "YYYY-MM-DDTHH:MM:SS+05:30"` for scheduled release). Report the YouTube video ID, English playlist assignment, `sardefault.jpg` CDN parity result, and PostgreSQL commit summary."
 
 ## Offline QA & Smoke Test Prompt
 
