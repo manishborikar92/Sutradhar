@@ -1,7 +1,7 @@
 # Sutradhar — AI-Agent Production Playbook
 
-> **Primary AI Directive:** Read and follow `docs/INSTRUCTIONS.md` to produce self-contained `9:16` (`1080x1920 @ 30fps`) 2.5D animated Shorts in the `Sutradhar` repository.  
-> **Source-of-Truth Companions:** Machine-enforced thresholds live in `config.yaml`; low-level Canvas2D determinism, DSP math, and Schema `v5` internals live in `docs/ARCHITECTURE.md`; creating permanent rigs, environments, props, or BGM/SFX lives in `docs/ASSET_AUTHORING.md`; environment setup and CLI recovery live in `docs/SETUP_AND_OPERATIONS.md`.
+> **Scope:** Authoritative AI-agent production playbook for creating self-contained `9:16` (`1080x1920 @ 30fps`) 2.5D animated Hindi Shorts in the `Sutradhar` repository.  
+> **Source-of-Truth Companions:** Machine-enforced thresholds live in `config.yaml`; user prompt templates live in `PROMPT_PLAYBOOK.md`; low-level Canvas2D determinism, DSP math, and Schema `v5` internals live in `docs/ARCHITECTURE.md`; creating permanent rigs, environments, props, or BGM/SFX lives in `docs/ASSET_AUTHORING.md`; environment setup and CLI maintenance/recovery live in `docs/SETUP_AND_OPERATIONS.md`.
 
 ---
 

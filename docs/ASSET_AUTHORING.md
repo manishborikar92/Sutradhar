@@ -1,6 +1,6 @@
 # Sutradhar — Asset Authoring & Audio Library Contributor Guide
 
-> **Scope:** Contributor reference for authoring new parametric characters, environments, Canvas2D props, and project-owned pure-instrumental BGM/SFX assets. For daily Short production, read `docs/INSTRUCTIONS.md`.
+> **Scope:** Contributor reference for authoring new parametric characters, environments, Canvas2D props, and project-owned pure-instrumental BGM/SFX assets. For daily Short production, read `docs/AGENTS.md`.
 
 ---
 

@@ -1,6 +1,7 @@
 # Sutradhar — Setup, Configuration & Operations Guide
 
-> **Authoritative Operations Manual:** Complete guide to installing dependencies, configuring ElevenLabs & YouTube OAuth credentials, running the **5-command daily CLI pipeline**, and verifying system health.
+> **Authoritative Operations Manual:** Complete guide to installing dependencies, configuring ElevenLabs & YouTube OAuth credentials, running the **5-command daily CLI pipeline**, and verifying system health.  
+> **Source-of-Truth Companions:** AI-agent production rules live in [AGENTS.md](./AGENTS.md); user prompt templates live in [PROMPT_PLAYBOOK.md](../PROMPT_PLAYBOOK.md); system internals live in [ARCHITECTURE.md](./ARCHITECTURE.md); asset creation lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md).
 
 ---
 
@@ -73,7 +74,7 @@ Verify your channel under **YouTube Studio -> Settings -> Channel -> Feature Eli
 
 ## 3. Daily 5-Command Operations Runbook
 
-Once `build/episode_plan.json` (`EpisodePlanV2` with `PlaylistSelection` + `StoryboardIR` + `ThumbnailSpec`) is authored and validated **before** TTS synthesis, execute the **5 linear CLI steps**:
+Production runs follow a **two-stage audio-first build**: author `build/episode_plan.json` as a Stage-1 `AudioScriptPlan` (with `PlaylistSelection`, `ThumbnailSpec`, and `scenes`—`storyboard_ir` omitted/`null`), synthesize audio in Step 2, then add Stage-2 `StoryboardIR` anchored to measured word timestamps before Step 3:
 
 ```mermaid
 flowchart LR
@@ -147,7 +148,7 @@ flowchart LR
 
 ### 4.1 ElevenLabs Quota Check
 ```powershell
-curl -X GET "https://api.elevenlabs.io/v1/user/subscription" -H "xi-api-key: $env:ELEVENLABS_API_KEY"
+.\.venv\Scripts\python.exe scripts/elevenlabs_engine.py --check-subscription
 ```
 
 ### 4.2 Database Health & Schema v5

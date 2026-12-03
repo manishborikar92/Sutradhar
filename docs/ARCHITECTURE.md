@@ -1,7 +1,7 @@
 # Sutradhar — System Architecture & Maintainer Reference
 
 > **Scope:** Developer, maintainer, and historical engineering reference for the **Sutradhar** autonomous YouTube Shorts production system (*Sutradhar Kinetic Storycraft v2*).  
-> **Source-of-Truth Companions:** AI-agent production rules live in [INSTRUCTIONS.md](./INSTRUCTIONS.md); creating new rigs, environments, props, or BGM/SFX lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md); operator setup and CLI recovery live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).
+> **Source-of-Truth Companions:** AI-agent production rules live in [AGENTS.md](./AGENTS.md); creating new rigs, environments, props, or BGM/SFX lives in [ASSET_AUTHORING.md](./ASSET_AUTHORING.md); operator setup and CLI recovery live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md).
 
 ---
 
@@ -118,15 +118,11 @@ templates/
 
 ## 5. Maintainer Tooling, Test Architecture & Repo Layout
 
-### 5.1 Maintainer CLI Flags
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --init`: Initialize or migrate `episodes.db` to Schema v5.
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --context`: Emit compact Schema v5 JSON (`<= 10 KiB`) with playlists, covered topics, pillar rotation & categorized rigs.
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --create-playlist --title "..." --description "..."`: Optional standalone playlist creation helper (normally created automatically during `publish_youtube.py`).
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --repair`: Run `v4 -> v5` migration if needed, `PRAGMA integrity_check`, and Schema v5 consistency repair.
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --record-published`: Idempotent DB recovery (keyed on `youtube_video_id`) if a publish was interrupted after upload.
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only`: Strictly read-only live audit of `playlists`, published `videos`, `sardefault.jpg` CDN parity, and DB state.
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --sync-playlists`: Sync English playlist titles/descriptions/privacy (without downgrading `public` playlists) and adopt untracked YouTube playlists into SQLite.
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --update-thumbnail --video-id <ID>`: Upload and CDN-verify custom thumbnail only.
+### 5.1 Maintainer CLI Summary
+Full flag usage and examples live in [SETUP_AND_OPERATIONS.md](./SETUP_AND_OPERATIONS.md). Core maintainer entry points:
+- `scripts/db_manager.py`: `--init`, `--context` (Schema v5 JSON), `--create-playlist`, `--repair` (`v4 -> v5` + `PRAGMA integrity_check`), `--record-published`.
+- `scripts/publish_youtube.py`: `--publish` (default), `--verify-only` (read-only audit), `--sync-playlists`, `--update-thumbnail --video-id <ID>`.
+- `scripts/elevenlabs_engine.py`: `--check-subscription`, `--voice-info`, `--clear-cache`.
 
 ### 5.2 Domain Test Suite (`tests/`)
 All tests run in isolated temporary directories with zero live ElevenLabs or YouTube write calls:
@@ -139,8 +135,6 @@ All tests run in isolated temporary directories with zero live ElevenLabs or You
 ---
 
 ## 6. Low-Level Rendering, Multi-Shot Choreography, DSP & QA Reference
-
-*(Relocated from `docs/INSTRUCTIONS.md` so daily creator prompts stay concise.)*
 
 ### 6.1 Audio-First Two-Stage Validation & Multi-Shot Compilation
 - **Stage 1 (`AudioScriptPlan`):** Validated by `scripts/build_audio.py` before TTS with `storyboard_ir` optional (`None`), decoupling `5–8` spoken `NarrationSegment`s from visual shot count.

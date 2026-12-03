@@ -38,9 +38,9 @@ Sutradhar/
 ├── assets/
 │   ├── manifest.yaml                # Schema v2.0.0 catalog (fonts, audio, characters, environments, props)
 │   ├── fonts/                       # Canonical 31 SIL OFL .woff2 files + fonts.css
-│   ├── characters/                  # Parametric JSON hero/deity/sage rig configs (12 presets; narrator opt-in)
-│   ├── environments/                # Parametric palace, dawn, archival & cosmos presets (8 presets)
-│   ├── props/                       # Declarative story prop & diagram descriptors (21 presets)
+│   ├── characters/                  # Parametric JSON hero/deity/sage rig configs (17 presets; narrator opt-in)
+│   ├── environments/                # Parametric palace, dawn, archival & cosmos presets (11 presets)
+│   ├── props/                       # Declarative story prop & diagram descriptors (22 presets)
 │   └── audio/
 │       ├── bgm/                     # 8 project-created pure-instrumental BGM stems + CREDITS.md (0 dup MD5s)
 │       └── sfx/                     # Calibrated repo WAV + verified Pixabay SFX cues + CREDITS.md
@@ -71,7 +71,7 @@ Sutradhar/
 │   ├── generate_bgm_library.py      # Deterministic pure-instrumental BGM stem generator
 │   ├── thumbnail_utils.py           # Re-export facade for sutradhar.publishing.thumbnail_verifier
 │   └── audition_voices.py           # Standalone voice audition utility (build/auditions/)
-├── docs/                            # INSTRUCTIONS.md, ASSET_AUTHORING.md, SETUP_AND_OPERATIONS.md, ARCHITECTURE.md, schema.sql
+├── docs/                            # AGENTS.md, ASSET_AUTHORING.md, SETUP_AND_OPERATIONS.md, ARCHITECTURE.md, schema.sql
 ├── tests/                           # Pytest unit, contract & Chromium/pipeline verification suites
 ├── build/                           # Ephemeral build artifacts (git-ignored)
 ├── config.yaml                      # Single source of truth for pacing, captions, audio, qa & publishing
@@ -114,10 +114,7 @@ npx hyperframes browser ensure
 | **4. Render & QA** | `.\.venv\Scripts\python.exe scripts/render_and_qa.py` | Reuse mix-hash cached `48 kHz` audio, render `<= 55 MiB` `1080x1920@30fps` MP4, build `1080x1920` cover + `2:3` crop & run fail-closed Quality Gate (`build/qa_report.json`). |
 | **5. Publish** | `.\.venv\Scripts\python.exe scripts/publish_youtube.py` | Upload MP4, checkpoint `UPLOADED`, auto-create/assign English playlist, poll processing, `thumbnails.set`, verify live `sardefault.jpg` CDN parity & commit SQLite `v5` atomically. |
 
-Read-only verification, playlist sync & recovery:
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --verify-only` (read-only live audit of published videos, playlists, CDN & DB parity)
-- `.\.venv\Scripts\python.exe scripts/publish_youtube.py --sync-playlists` (privacy-safe English playlist title/description sync & Studio adoption)
-- `.\.venv\Scripts\python.exe scripts/db_manager.py --record-published` / `--repair` (idempotent crash recovery & Schema `v5` integrity repair)
+For credential setup, offline Whisper cache provisioning, maintenance flags (`--verify-only`, `--sync-playlists`, `--update-thumbnail`), and SQLite crash recovery (`--record-published`, `--repair`), see [docs/SETUP_AND_OPERATIONS.md](./docs/SETUP_AND_OPERATIONS.md).
 
 ---
 
@@ -138,7 +135,8 @@ npm run hf:check
 
 ## 7. Documentation Index
 
-- [INSTRUCTIONS.md](./docs/INSTRUCTIONS.md) — AI-Agent 2.5D Animation & Production Playbook (mandatory reading for Short production runs).
+- [AGENTS.md](./docs/AGENTS.md) — AI-Agent 2.5D Animation & Production Playbook (mandatory reading for Short production runs).
+- [PROMPT_PLAYBOOK.md](./PROMPT_PLAYBOOK.md) — Ready-to-use prompts for autonomous render/review, topic pitching, scheduled publishing, and offline smoke tests.
 - [ASSET_AUTHORING.md](./docs/ASSET_AUTHORING.md) — Contributor guide for authoring characters, environments, Canvas2D props, and project-owned BGM/SFX.
 - [SETUP_AND_OPERATIONS.md](./docs/SETUP_AND_OPERATIONS.md) — Prerequisites, OAuth & local Whisper cache setup, and daily 5-command operations runbook.
 - [ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System architecture, Schema `v5` design, Canvas2D determinism, DSP/KinoCut math, and mix-hash caching.
@@ -147,14 +145,6 @@ npm run hf:check
 
 ---
 
-## 8. Standard Daily Video-Creation Prompt
+## 8. Running an AI Agent
 
-```text
-Read and follow docs/INSTRUCTIONS.md to produce today's video.
-
-[Optional Overrides — leave blank for autonomous operation]:
-- Topic:
-- Script:
-- Playlist:
-- Special Instructions:
-```
+Use the ready-to-paste prompt templates in [PROMPT_PLAYBOOK.md](./PROMPT_PLAYBOOK.md) (autonomous render for review, optional topic/script overrides, interactive topic pitching, scheduled publishing, or offline smoke tests). All agent execution rules live in [docs/AGENTS.md](./docs/AGENTS.md).
