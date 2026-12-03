@@ -12,6 +12,7 @@ import tempfile
 import unittest
 
 import pytest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -590,6 +591,37 @@ class TestPublishYouTube(unittest.TestCase):
                 self._approve_release()
                 res_new = publish_youtube.run_publish_pipeline(self.tmp_dir, commit_db=False)
                 self.assertEqual(res_new["playlist_id"], "mock_pl_rivers")
+
+    def test_11_compute_scheduled_publish_time_defaults_to_6pm_ist(self) -> None:
+        ist = timezone(timedelta(hours=5, minutes=30))
+
+        class _FrozenDateTime(datetime):
+            frozen_now = datetime(2026, 12, 3, 10, 0, tzinfo=timezone.utc)
+
+            @classmethod
+            def now(cls, tz=None):
+                return cls.frozen_now if tz is None else cls.frozen_now.astimezone(tz)
+
+        with patch("sutradhar.publishing.youtube_client.datetime", _FrozenDateTime):
+            # 10:00 UTC -> same day at 12:30 UTC (18:00 IST)
+            ts_cfg = publish_youtube.compute_scheduled_publish_time(self.cfg["publishing"])
+            self.assertEqual(ts_cfg, "2026-12-03T12:30:00Z")
+            dt_ist = datetime.fromisoformat(ts_cfg.replace("Z", "+00:00")).astimezone(ist)
+            self.assertEqual((dt_ist.hour, dt_ist.minute), (18, 0))
+
+            # Fallback default and malformed value also resolve to 12:30 UTC (18:00 IST)
+            self.assertEqual(publish_youtube.compute_scheduled_publish_time({}), "2026-12-03T12:30:00Z")
+            self.assertEqual(
+                publish_youtube.compute_scheduled_publish_time({"scheduled_publish_time_utc": "bad"}),
+                "2026-12-03T12:30:00Z",
+            )
+
+            # Within 15 min of 12:30 UTC -> rolls forward to next day 12:30 UTC (18:00 IST)
+            _FrozenDateTime.frozen_now = datetime(2026, 12, 3, 12, 20, tzinfo=timezone.utc)
+            self.assertEqual(
+                publish_youtube.compute_scheduled_publish_time(self.cfg["publishing"]),
+                "2026-12-04T12:30:00Z",
+            )
 
 
 if __name__ == "__main__":

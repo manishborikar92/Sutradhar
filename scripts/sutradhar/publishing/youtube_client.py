@@ -108,11 +108,11 @@ def build_youtube_client(root: Path, *, readonly: bool = False) -> Any:
 def compute_scheduled_publish_time(pub_cfg: dict[str, Any]) -> str:
     """Calculate next upcoming scheduled publication timestamp in UTC (ISO-8601 RFC 3339)."""
     now_utc = datetime.now(timezone.utc)
-    sched_time_str = pub_cfg.get("scheduled_publish_time_utc", "13:00")
+    sched_time_str = str(pub_cfg.get("scheduled_publish_time_utc") or "12:30")
     try:
         hh, mm = map(int, sched_time_str.split(":"))
     except ValueError:
-        hh, mm = 13, 0
+        hh, mm = 12, 30
 
     target_dt = now_utc.replace(hour=hh, minute=mm, second=0, microsecond=0)
     if target_dt <= now_utc + timedelta(minutes=15):

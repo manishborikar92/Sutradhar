@@ -86,7 +86,7 @@ assets:
 publishing:
   upload_mode: public
   allow_public_or_scheduled: true
-  scheduled_publish_time_utc: '13:00'
+  scheduled_publish_time_utc: '12:30'  # 18:00 IST (Asia/Kolkata)
 paths:
   build_dir: build
   assets_dir: assets
