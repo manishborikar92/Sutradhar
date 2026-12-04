@@ -5,36 +5,36 @@ All workflow rules, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credi
 ## Daily Video Creation Prompt (Step-by-Step Render & Local Review)
 
 ```
-"Follow `AGENTS.md` (`§1.4` sequential approval workflow) to create today's 2.5D Hindi YouTube Short for local review. Start at Stage 1 (`db_manager.py --context`) and stop at each required approval gate (Topic, Story & Script, Voice & Dialogue Plan, Representative Preview Frames, and Final Rendered Video). Stop before publishing (do not run `scripts/publish_youtube.py --publish` unless explicitly approved at Stage 7) and deliver `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, English YouTube metadata, primary source citations, and the `build/output/qa_report.json` summary."
+Follow `AGENTS.md` (`§1.4` sequential approval workflow) to create today's 2.5D Hindi YouTube Short for local review. Start at Stage 1 (`db_manager.py --context`) and stop at each required approval gate (Topic, Story & Script, Voice & Dialogue Plan, Representative Preview Frames, and Final Rendered Video). Stop before publishing (do not run `scripts/publish_youtube.py --publish` unless explicitly approved at Stage 7) and deliver `build/output/final_short.mp4`, `build/output/thumbnail.jpg`, `build/output/thumbnail_2x3_crop.jpg`, `build/output/final_qa_grid.jpg`, English YouTube metadata, primary source citations, and the `build/output/qa_report.json` summary.
 ```
 
 ## Daily Video Creation Prompt with Optional Overrides
 
 ```
-"Follow `AGENTS.md` (`§1.4` sequential approval workflow) to produce today's 2.5D Hindi Short using the locked overrides below (stop before publishing unless directed otherwise):
+Follow `AGENTS.md` (`§1.4` sequential approval workflow) to produce today's 2.5D Hindi Short using the locked overrides below (stop before publishing unless directed otherwise):
 
 - Topic: [optional]
 - Script: [optional]
 - Playlist: [optional]
 - Special Instructions: [optional]
 
-Validate any locked `Topic`, `Script`, or `Playlist` per `AGENTS.md §1.1`, start at the earliest unapproved stage, and stop for my confirmation at every remaining approval gate."
+Validate any locked `Topic`, `Script`, or `Playlist` per `AGENTS.md §1.1`, start at the earliest unapproved stage, and stop for my confirmation at every remaining approval gate.
 ```
 
 ## Topic Ideation & Pitch Prompt (Pre-Production Shortlist Only)
 
 ```
-"Follow `AGENTS.md` (`§1.4` Stage 1 and `§2`) to inspect context, playlist fit, and semantic/narrative duplicates, then pitch 3–5 verified Hindi Short ideas with primary source citations, natural estimated durations, `topic_key` candidates, and your recommended pick with justification as selectable options. Stop after topic selection—do not proceed to Stage 2, synthesize audio, or consume ElevenLabs credits until I instruct you to move forward."
+Follow `AGENTS.md` (`§1.4` Stage 1 and `§2`) to inspect context, playlist fit, and semantic/narrative duplicates, then pitch 3–5 verified Hindi Short ideas with primary source citations, natural estimated durations, `topic_key` candidates, and your recommended pick with justification as selectable options. Stop after topic selection—do not proceed to Stage 2, synthesize audio, or consume ElevenLabs credits until I instruct you to move forward.
 ```
 
 ## Daily Production & YouTube Publish Prompt (Public / Scheduled / Private Review)
 
 ```
-"Follow `AGENTS.md` (`§1.4` sequential approval workflow) end-to-end to create and publish today's 2.5D Hindi Short. Stop at every required approval gate (Topic, Story & Script, Voice & Dialogue Plan, Representative Preview Frames, and Final Rendered Video). **Do not publish automatically**—run `scripts/publish_youtube.py --publish` (using `config.yaml` `publishing.upload_mode`, or `--publish-at "YYYY-MM-DDTHH:MM:SS+05:30"` for scheduled release) only after I explicitly approve the final Stage 6 video, cover, and metadata. After publishing, report the YouTube video ID, English playlist assignment, `sardefault.jpg` CDN parity result, and PostgreSQL commit summary."
+Follow `AGENTS.md` (`§1.4` sequential approval workflow) end-to-end to create and publish today's 2.5D Hindi Short. Stop at every required approval gate (Topic, Story & Script, Voice & Dialogue Plan, Representative Preview Frames, and Final Rendered Video). **Do not publish automatically**—run `scripts/publish_youtube.py --publish` (using `config.yaml` `publishing.upload_mode`, or `--publish-at "YYYY-MM-DDTHH:MM:SS+05:30"` for scheduled release) only after I explicitly approve the final Stage 6 video, cover, and metadata. After publishing, report the YouTube video ID, English playlist assignment, `sardefault.jpg` CDN parity result, and PostgreSQL commit summary.
 ```
 
 ## Offline QA & Smoke Test Prompt
 
 ```
-"Follow `AGENTS.md` in **Offline QA & Smoke Test** mode using local `scripts/db_manager.py --context` and isolated `pytest` checks. Use fixtures or saved audio for previews, keep outputs inside the isolated workspace, and avoid live YouTube and ElevenLabs calls."
+Follow `AGENTS.md` in **Offline QA & Smoke Test** mode using local `scripts/db_manager.py --context` and isolated `pytest` checks. Use fixtures or saved audio for previews, keep outputs inside the isolated workspace, and avoid live YouTube and ElevenLabs calls.
 ```
