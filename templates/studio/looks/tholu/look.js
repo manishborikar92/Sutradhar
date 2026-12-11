@@ -109,11 +109,17 @@ function layerCanvas(i) {
   return POOL[i];
 }
 let depthLevel = 0;
+const DYE_RICH = "saturate(1.22) contrast(1.06)";
+// silhouettes kept this frame (o.keepAs), so a figure passing upstage of another can be hidden
+// behind it (o.behind) sharp, instead of being lifted soft toward the lamp; cleared every finish
+const KEPT = new Map(), KEEP_POOL = new Map();
 
 /**
  * Draw leather. fn(L) draws with the caller's current transform already applied.
  * o.depth: 0 pressed on the cloth .. 1 lifted to the lamp. o.lamp: the flame point the
- * lifted shadow grows away from. o.alpha: overall strength.
+ * lifted shadow grows away from. o.alpha: overall strength. o.keepAs: keep this figure's
+ * silhouette for the frame under a name; o.behind: name(s) of kept figures this one passes
+ * behind (it is cut away where they cover it, and stays sharp).
  */
 export function leather(c, fn, o = {}) {
   const depth = clamp01(o.depth ?? 0), cv = layerCanvas(depthLevel++);
@@ -125,11 +131,31 @@ export function leather(c, fn, o = {}) {
     fn(L);
     const [lx, ly] = o.lamp ?? [540, 820];
     const s = 1 + depth * (o.grow ?? 0.55);
+    // passing behind: cut away whatever the kept figures cover (their holes still show through)
+    for (const id of [].concat(o.behind ?? [])) {
+      const m = KEPT.get(id);
+      if (!m) continue;
+      L.save();
+      L.setTransform(1 / s, 0, 0, 1 / s, -lx * (1 - s) / s, -ly * (1 - s) / s);
+      L.globalCompositeOperation = "destination-out"; L.filter = "none"; L.globalAlpha = 1;
+      L.drawImage(m, 0, 0);
+      L.restore();
+    }
+    if (o.keepAs) {
+      if (!KEEP_POOL.has(o.keepAs)) KEEP_POOL.set(o.keepAs, mkCanvas(W, H));
+      const k = KEEP_POOL.get(o.keepAs), K = k.getContext("2d");
+      K.setTransform(1, 0, 0, 1, 0, 0); K.clearRect(0, 0, W, H);
+      K.setTransform(s, 0, 0, s, lx * (1 - s), ly * (1 - s));
+      K.drawImage(cv, 0, 0);
+      KEPT.set(o.keepAs, k);
+    }
     c.save();
     c.setTransform(s, 0, 0, s, lx * (1 - s), ly * (1 - s));
     c.globalCompositeOperation = "multiply";
     c.globalAlpha = (o.alpha ?? 1) * (1 - depth * 0.55);
-    c.filter = depth > 0.01 ? `blur(${(depth * 26).toFixed(1)}px)` : (o.soft ? `blur(${o.soft}px)` : "none");
+    // dyed leather lit from behind glows like stained glass: the dyes are drawn a little richer
+    // than flat paint so the figures read as solid colour on the cloth, not a pale tint
+    c.filter = depth > 0.01 ? `blur(${(depth * 26).toFixed(1)}px)` : (o.soft ? `blur(${o.soft}px) ${DYE_RICH}` : DYE_RICH);
     c.drawImage(cv, 0, 0);
     c.restore();
   } finally { depthLevel--; }
@@ -286,8 +312,10 @@ export const look = {
   grade: { hi: [255, 200, 130], lo: [70, 24, 8], bloom: 0.3, hiA: 0.22, loA: 0.42 },
   transitions: { lamp: lampCut, cloth: clothCut },
   finish(ctx, t, info) {
+    KEPT.clear();
     info.gradePass(info.grade);
     info.bloom(info.grade.bloom);
+    info.tone({ contrast: 1.16, saturate: 1.04 }); // a full range: deep cut edges, bright lit cloth
     info.vignette(0.62, [36, 12, 2]);
     info.grain(0.026);
   },

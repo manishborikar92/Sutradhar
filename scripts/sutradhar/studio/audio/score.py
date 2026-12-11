@@ -24,7 +24,7 @@ import numpy as np
 
 from . import instruments as I
 from . import sfx as X
-from .dsp import SR, convolve_stereo, curve, db, hall_ir, hp, samples, seed, to_stereo, tt
+from .dsp import SR, convolve_stereo, curve, db, hall_ir, hp, lp, samples, seed, to_stereo, tt
 from .theory import SCALES, chord, hz, scale_note
 
 BUSES = ("music", "sfx", "ambience")
@@ -43,6 +43,13 @@ class Score:
         self.levels = {"music": 0.0, "sfx": -1.0, "ambience": -3.0, "reverb": -6.0}
         self.fade_in = 0.3
         self.fade_out = 1.8
+        # the film is never digital silence: a quiet room tone (the hiss of the hall and the
+        # lamp) sits under everything, this many dB below the loud parts. None turns it off.
+        self.room_tone_db: float | None = -48.0
+        # how a silence is shaped (seconds): music and beds breathe out before it and back in
+        # after; effects and reverb ring out into it and come back crisp for the next sound
+        self.hush_music_out, self.hush_music_in = 0.6, 0.45
+        self.hush_fx_out, self.hush_fx_in = 0.45, 0.03
         self.events: list[dict] = []
         self.silences: list[tuple[float, float]] = []
         self.bridges: list[dict] = []
@@ -232,8 +239,12 @@ class Score:
 
     # -------------------------------------------------------------- Studio v2: shape
     def silence(self, t0: float, t1: float) -> None:
-        """A deliberate hole: every bus and the reverb go quiet from t0 to t1 (with short
-        ramps). Silences make the next sound land; the sound gate checks they are real."""
+        """A deliberate hush from t0 to t1. Silences make the next sound land; the sound gate
+        checks they are real. It is never a hole of digital zero cut with a switch: the music
+        and beds breathe out over `hush_music_out` s ending at t0 and back in over
+        `hush_music_in` s from t1, effects and reverb already ringing are left untouched up to t0 and die
+        away over the first `hush_fx_out` s of the hush, and the room tone stays under it, the way a quiet hall still sounds.
+        Keep the music playing up to the hush; the hush itself is what stops it."""
         self.silences.append((float(t0), float(t1)))
 
     def bridge(self, t_cut: float, kind: str, x: np.ndarray, length: float = 1.0, g: float = 1.0, bus: str = "sfx", label: str = "") -> None:
@@ -275,11 +286,16 @@ class Score:
             "reverb": wet * db(L["reverb"]),
         }
         if self.silences:
-            hole = np.ones(self.n)
+            bed, fx = np.ones(self.n), np.ones(self.n)
             for t0, t1 in self.silences:
-                hole *= 1 - curve(self.ts, [(t0 - 0.04, 0), (t0, 1), (t1, 1), (t1 + 0.04, 0)])
-            for k in parts:
-                parts[k] = parts[k] * hole[:, None]
+                bed *= _hush(self.ts, t0, t1, self.hush_music_out, self.hush_music_in)
+                fx *= _hush(self.ts, t0 + self.hush_fx_out, t1, self.hush_fx_out, self.hush_fx_in)
+            for k in ("music", "ambience"):
+                parts[k] = parts[k] * bed[:, None]
+            for k in ("sfx", "reverb"):
+                parts[k] = parts[k] * fx[:, None]
+        if self.room_tone_db is not None:
+            parts["ambience"] = parts["ambience"] + room_tone(self.n, sum(parts.values()), self.room_tone_db)
         mix = hp(sum(parts.values()), 28, 2)
         fade = curve(self.ts, [(0, 0), (self.fade_in, 1), (self.duration - self.fade_out, 1), (self.duration, 0)])
         mix *= fade[:, None]
@@ -291,6 +307,36 @@ class Score:
             for name, x in parts.items():
                 _write_wav(stems_dir / f"{name}.wav", x * fade[:, None] * norm)
         return {"raw_peak": round(peak, 4), "duration_sec": self.duration, "events": self.events, "ducks": len(self.ducks), "silences": self.silences, "bridges": self.bridges}
+
+
+def _hush(ts: np.ndarray, t0: float, t1: float, out: float, back: float) -> np.ndarray:
+    """Gain for a hush over [t0, t1]: it decays by 60 dB over `out` s ending at t0, at an even
+    rate in dB the way a sound dies in a room (a fade that is linear in amplitude plunges at
+    its end and is heard as a switch), stays shut, then rises over `back` s after t1 on a
+    raised cosine."""
+    g = np.ones_like(ts)
+    g[(ts >= t0) & (ts <= t1)] = 0.0
+    a = (ts > t0 - out) & (ts < t0)
+    g[a] = 10.0 ** (-3.0 * (ts[a] - (t0 - out)) / out)
+    b = (ts > t1) & (ts < t1 + back)
+    g[b] = 0.5 - 0.5 * np.cos(np.pi * (ts[b] - t1) / back)
+    return g
+
+
+def room_tone(n: int, mix: np.ndarray, rel_db: float = -48.0) -> np.ndarray:
+    """Seeded, gently filtered air (80 Hz to 3.5 kHz, slowly breathing), `rel_db` below the
+    95th-percentile level of the mix in 50 ms windows. It keeps a film from ever dropping to
+    digital silence, which a viewer hears as a fault, not as quiet."""
+    rng = np.random.default_rng(4242)
+    x = lp(hp(rng.standard_normal((n, 2)), 80, 2), 3500, 2)
+    x[:, 1] = 0.6 * x[:, 1] + 0.4 * x[:, 0]  # a wide but coherent hall
+    x *= (1 + 0.15 * np.sin(2 * np.pi * 0.07 * np.arange(n) / SR))[:, None]
+    mono = mix.mean(axis=1)
+    win = int(SR * 0.05)
+    k = max(1, len(mono) // win)
+    rms = np.sqrt((mono[: k * win].reshape(k, win) ** 2).mean(axis=1) + 1e-12)
+    ref = float(np.percentile(rms, 95)) or 1e-3
+    return x / (float(np.sqrt((x ** 2).mean())) + 1e-12) * ref * db(rel_db)
 
 
 def _write_wav(path: Path, x: np.ndarray) -> None:

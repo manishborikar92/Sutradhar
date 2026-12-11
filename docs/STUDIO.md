@@ -118,8 +118,8 @@ python scripts/studio.py make <slug>       # gates -> score -> sound gate -> mas
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
 | `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute, every take 3 s or longer, a `cut_reason` for every cut, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
 | `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
-| sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the silences measure at -38 dB or quieter, the low end is not heavier than the rest |
-| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **sky moves naturally** (a sun or moon rises, sets or leaves the frame: it never fades, pops in or out of open sky, or jumps); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); characters the framing leaves out on purpose are not judged |
+| sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the held part of each hush measures -38 dB or quieter, no dead air (the mix never drops to digital silence), no abrupt cuts (no 30 dB fall within 0.1 s), the music bed never drops out for more than 1.5 s outside a hush, the low end is not heavier than the rest |
+| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **sky moves naturally** (a sun or moon rises, sets or leaves the frame: it never fades, pops in or out of open sky, or jumps); **key figures stay sharp** (a key figure is lifted soft or see-through only as it enters or leaves, never in the middle of a take); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); characters the framing leaves out on purpose are not judged |
 | QA (after render) | Editor | the v1 checks: format, loudness, motion, size |
 
 **One clock for picture and sound.** `05_timeline.yaml` is the only place a time is
@@ -173,9 +173,20 @@ outside (the picture gate fails it). A new look that dresses its figures registe
 cloth's outline (`cloth`) and its uncovered count (`bare`) with `registerSubject` the same
 way. Keep heads out of other characters' clothes: when one character rests their head in
 another's lap, put the head on top of the thigh (not inside the skirt), have the one who
-kneels shuffle in under the head as they lift it and back out before they lay it down, and
-when a figure has to pass another lying on the ground, lift it upstage toward the lamp
-(`depth`) as it passes, so the two never stack on the cloth.
+kneels shuffle in under the head as they lift it and back out before they lay it down. When
+a figure has to pass another lying on the ground, draw it passing behind: give the one in
+front `keepAs: "<id>"` and the one passing `behind: "<id>"` (the `tholu` look cuts the passing
+figure away wherever the other covers it, both stay sharp, and nobody steps over a head).
+Switch `behind` on before the two overlap and leave it on while they touch, or parts pop in
+and out. Do not lift a key figure toward the lamp to pass behind.
+
+**Sharpness.** A key figure stays pressed sharp on the cloth while it acts. Lifting it toward
+the lamp (`depth`) or making it see-through (`alpha` under 1) blurs, swells and fades it, which
+in the middle of an action reads as a rendering fault, not as staging; use it only as a figure
+enters (`pressOn`) or leaves (`liftOff`), or for figures marked `key: false` (shadows, ghosts,
+visions). The look registers each subject's `depth` and `alpha`, and the picture gate
+(`key_figures_sharp`) fails a key figure that goes soft (depth over 0.12 or alpha under 0.85)
+with sharp frames of it on both sides inside one take.
 
 **Contact.** A tool that must hit something is aimed, not posed by eye: `reach(pose, spec,
 { x, y }, target, tool)` returns the pose whose tool point lands on a world target, and the
@@ -224,12 +235,34 @@ not a joint that keyed poses jerk around. `shotCamera` remains for v1 episodes.
 
 **Sound v2:** veena (Karplus-Strong with gamakas), nadaswaram, mridangam strokes, talam,
 shruti box; puppet-theatre foley (plank stamp, leather clack, axe chop, step, rope, lamp
-flutter); `s.silence(t0, t1)` holes in the whole mix; `s.bridge(t, "J"|"L", sound)`.
+flutter); `s.silence(t0, t1)` a hush; `s.bridge(t, "J"|"L", sound)`.
+
+**Silence is a hush, never a hole.** `s.silence(t0, t1)` does not switch the mix off. The music
+and ambience beds breathe out over 0.6 s ending at t0 (at an even rate in dB, the way a sound
+dies in a room) and back in over 0.45 s from t1; effects and reverb that are already ringing are
+left alone up to t0 and die away over the first 0.45 s of the hush, and new effects after t1
+land crisp. Under the whole film a quiet room tone (seeded, filtered air, 48 dB under the loud
+parts; `s.room_tone_db`, `None` turns it off) keeps the mix from ever reaching digital silence,
+which a viewer hears as a dropout. Keep the music playing up to the hush: the hush is what takes
+it away, so do not end a drone or bed seconds before it. The sound gate checks this on every
+build: the held part of each hush (after its ring-out) measures -38 dB or quieter, **no dead
+air** (no 50 ms window between the fades below -62 dB against the loud parts), **no abrupt
+cuts** (the level never falls more than 30 dB in 0.1 s; a struck sound or reverb tail decays
+slower than that, a mute does not) and **the music bed is continuous** (the music stem never
+drops 30 dB under its usual level for more than 1.5 s outside a declared hush).
+
+**Finish.** A look's finish runs bloom, then a tone pass, then vignette and grain. Bloom keys
+only the highlights (`post.bloomFrom`, default 0.72 of full brightness) so it adds glow to the
+lamp and lit cloth without laying a haze over the whole frame, which lifts the blacks and washes
+the picture out. `info.tone({ contrast, saturate })` is the final contrast and colour curve
+(`post.tone`, default contrast 1.1, saturate 1.08); `tholu` uses contrast 1.16 and makes its
+dyes richer at the hide (`saturate(1.22) contrast(1.06)`), the way lamp light through stained
+leather looks. Grade with the finish on, from the encoded MP4, not from a single frame.
 
 **Review pack and sign-off.** `make` writes `build/studio/<slug>/review/`: a frame from every
 take and every 2 s, a 0.2 s strip through each key action, every gate's report and
 `REVIEW.md`, a checklist for the visual inspection the gates cannot do (proportions, contact,
-feet, clipping, acting, costume, camera, sync, text), and `faces.jpg`, the faces close up in every beat. Watch the MP4 and the strips, tick every line, then run
+feet, clipping, acting, costume, sharpness, sky, motion, camera, sound, picture, sync, text), and `faces.jpg`, the faces close up in every beat. Watch the MP4 and the strips, tick every line, then run
 `python scripts/studio.py approve <slug>`: it refuses while a line is unticked, a gate failed
 or the video changed after the review, and writes `review/approved.json`. Do not commit or
 deliver an episode that is not approved.

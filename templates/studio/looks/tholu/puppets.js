@@ -349,12 +349,13 @@ export function drawPuppet(c, pose, spec, o = {}) {
     hand(L, j.armF.end, j.armF.a2, spec.skin, pose.gripF ?? 0);
     if (spec.prop) spec.prop(L, j, info);
     if (o.prop) o.prop(L, j, info);
-  }, { depth: o.depth ?? 0, lamp, alpha: o.alpha, grow: o.grow });
+  }, { depth: o.depth ?? 0, lamp, alpha: o.alpha, grow: o.grow, keepAs: o.keepAs, behind: o.behind });
   if (o.id) {
     const soft = (o.depth ?? 0) > 0.35 || (o.alpha ?? 1) < 0.5;
     c.save(); at(c);
     registerSubject(c, o.id, j, { key: o.key ?? true, soft, air: o.air ?? soft, crown: spec.crown === "kirita" ? 240 : 120, face,
-      blink: bl ? +bl.since.toFixed(2) : null, bare: g ? bareCount(g) : 0, cloth: g ? g.poly : null });
+      blink: bl ? +bl.since.toFixed(2) : null, bare: g ? bareCount(g) : 0, cloth: g ? g.poly : null,
+      depth: +(o.depth ?? 0).toFixed(3), alpha: +Math.min(1, o.alpha ?? 1).toFixed(3), behind: [].concat(o.behind ?? []) });
     c.restore();
     if (!o.sheetScale) {
       // the real-size check: ground to head top of the standing figure is spec.height metres

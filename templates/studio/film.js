@@ -21,7 +21,7 @@ import { W, H, clamp01, smooth, ramp, prng, shakeN, mkCanvas } from "./core.js";
 import { mountDeterministicRuntime } from "../core/seek_runtime.js";
 
 export const DEFAULT_GRADE = { hi: [255, 214, 160], lo: [20, 30, 80], bloom: 0.4, hiA: 0.38, loA: 0.5 };
-export const DEFAULT_POST = { grain: 0.03, grainFps: 6, vignette: 0.55, fadeIn: 0.6, fadeOut: 1.5 };
+export const DEFAULT_POST = { grain: 0.03, grainFps: 6, vignette: 0.55, fadeIn: 0.6, fadeOut: 1.5, bloomFrom: 0.72, tone: { contrast: 1.1, saturate: 1.08 } };
 
 /** Grade presets: pick one per shot to keep a consistent, filmic look. */
 export const GRADES = {
@@ -91,11 +91,16 @@ export function createFilm(opts) {
     sh.draw(c, Math.max(0, t - sh.start), t);
     c.restore();
   }
-  function bloomPass(strength) {
+  // Bloom glows only from highlights: a brightness/contrast key maps luminance `th` to 0 and
+  // 1 to 1 (brightness(b) then contrast(k), with k = th / (1 - th) and b = 0.5 / th), so the
+  // mid-tones and shadows stay clean. Keying lower spreads a milky haze over the whole frame
+  // and lifts the blacks, which reads as a faint, washed-out picture.
+  function bloomPass(strength, th = post.bloomFrom) {
     if (strength <= 0.01) return;
     const a = BLOOM_A.getContext("2d");
     a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = "source-over"; a.globalAlpha = 1;
-    a.filter = "brightness(0.92) contrast(2.6) saturate(1.25)";
+    a.clearRect(0, 0, 270, 480);
+    a.filter = `brightness(${(0.5 / th).toFixed(3)}) contrast(${(th / (1 - th)).toFixed(3)}) saturate(1.2)`;
     a.drawImage(canvas, 0, 0, 270, 480);
     a.filter = "none";
     const b = BLOOM_B.getContext("2d");
@@ -141,6 +146,20 @@ export function createFilm(opts) {
     s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "copy"; s.drawImage(canvas, 0, 0); s.globalCompositeOperation = "source-over";
     ctx.save();
     for (let i = 1; i <= 6; i++) { ctx.globalAlpha = 0.2 * amount; ctx.drawImage(SNAP, dx * amount * i * 14, 0); }
+    ctx.restore();
+  }
+  // Final tone: an S-curve around mid-grey (contrast) and a little more colour, applied to the
+  // finished frame, so shadows sit near black and highlights near white (a full range).
+  function tonePass(o = post.tone) {
+    if (!o) return;
+    const c = o.contrast ?? 1, sat = o.saturate ?? 1;
+    if (Math.abs(c - 1) < 0.005 && Math.abs(sat - 1) < 0.005) return;
+    const s = SNAP.getContext("2d");
+    s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "copy"; s.drawImage(canvas, 0, 0); s.globalCompositeOperation = "source-over";
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "copy";
+    ctx.filter = `contrast(${c}) saturate(${sat})`;
+    ctx.drawImage(SNAP, 0, 0);
     ctx.restore();
   }
   function vignettePass(a, col = [4, 4, 12]) {
@@ -220,11 +239,12 @@ export function createFilm(opts) {
     // shots may ask for an extra zoom-blur pulse (impacts): shot.blur(lt) -> 0..1
     if (shots[idx].blur) zoomBlur(clamp01(shots[idx].blur(lt)), ...(shots[idx].blurCenter || [540, 960]));
     const G = { ...DEFAULT_GRADE, ...(look.grade || {}), ...(shots[idx].grade || {}) };
-    const info = { shot: shots[idx], idx, lt, canvas, grade: G, bloom: bloomPass, gradePass, vignette: vignettePass, grain: (a) => grainPass(t, a) };
+    const info = { shot: shots[idx], idx, lt, canvas, grade: G, bloom: bloomPass, gradePass, tone: tonePass, vignette: vignettePass, grain: (a) => grainPass(t, a) };
     if (look.finish) look.finish(ctx, t, info);
     else {
       gradePass(G);
       bloomPass(G.bloom);
+      tonePass();
       vignettePass(post.vignette);
       grainPass(t, post.grain);
     }

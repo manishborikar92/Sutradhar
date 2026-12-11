@@ -310,6 +310,9 @@ export function registerSubject(ctx, id, j, extra = {}) {
     box: [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad],
     low, headC: hc, headR: B.headR * k, face: extra.face ?? 1,
     expr: Object.fromEntries(FACE.map((f) => [f, +(j.pose[f] ?? 0)])), blink: extra.blink ?? null,
+    // how far the figure is lifted off the cloth (0 = pressed sharp on it) and how solid it is:
+    // the sharpness gate fails a key figure that goes soft in the middle of its own action
+    depth: extra.depth ?? 0, alpha: extra.alpha ?? 1, behind: extra.behind ?? [],
     bare: extra.bare ?? 0, cloth: extra.cloth ? extra.cloth.map((q) => S(q).map((v) => +v.toFixed(1))) : null,
   });
   const tag = (name, p) => { window.__probeFrame.joints[`${id}.${name}`] = S(p); };

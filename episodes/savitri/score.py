@@ -31,7 +31,9 @@ def compose(s, cues):
     s.foley(tl["events"])
 
     # ---- drone under almost everything, Sa-Pa-Sa
-    s.shruti(0.0, sec["collapse"] + 0.1, (0, 7, 12), g=0.55)
+    # (the drone holds through the collapse, as the timeline's instruments say; the hush after
+    # his fall is what takes it away, so the music never just stops two seconds early)
+    s.shruti(0.0, tl["silences"][0][0] + 0.3, (0, 7, 12), g=0.55)
     s.shruti(sec["vigil"] - 0.3, sec["boons"] + 0.2, (0, 7, 12), g=0.6)
     s.shruti(sec["realisation"], end, (0, 7, 12), g=0.5)
 
@@ -50,7 +52,7 @@ def compose(s, cues):
     s.veena(mem, g=0.6)
     s.talam([b(14), b(16), b(18)], g=0.4, damp_every=0)
 
-    # ---- collapse (15-18.75): no music, only the falls; then the hard silence (timeline)
+    # ---- collapse (15-18.75): the drone alone under the falls; then the hush (timeline)
     s.music(I.mridangam("gumki", h(0)), cues["collapse"] - 0.75, 0.5)
     for a, z in tl["silences"]:
         s.silence(a, z)

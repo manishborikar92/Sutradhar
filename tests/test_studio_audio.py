@@ -85,3 +85,28 @@ def test_voice_premix_keeps_length(tmp_path):
     premix_voice(pre, voice, out)
     with wave.open(str(out)) as w:
         assert abs(w.getnframes() / w.getframerate() - 6.0) < 0.05
+
+
+def test_a_silence_is_a_hush_not_a_hole(tmp_path):
+    """Music breathes out, the hit rings out, room tone stays: no digital zero, no switch."""
+    from sutradhar.studio import gates as G
+    s = _short_score()
+    s.silence(3.4, 4.3)
+    out = tmp_path / "mix.wav"
+    s.render(out, tmp_path / "stems")
+    x = _read(out).reshape(-1, 2) / 32767
+    assert not G.dead_air(x, 48000)
+    assert not G.abrupt_cuts(x, 48000)
+    res = G.measure_silences(x, 48000, [(3.4, 4.3)])
+    assert res[0]["ok"], res
+    held = x[int(3.9 * 48000): int(4.2 * 48000)]
+    assert 0 < np.abs(held).max() < 0.05  # quiet, but never digital silence
+
+
+def test_room_tone_can_be_turned_off(tmp_path):
+    s = _short_score()
+    s.room_tone_db = None
+    s.silence(3.4, 4.3)
+    s.render(tmp_path / "mix.wav")
+    x = _read(tmp_path / "mix.wav").reshape(-1, 2)
+    assert np.abs(x[int(3.9 * 48000): int(4.2 * 48000)]).max() <= 1

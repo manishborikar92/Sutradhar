@@ -470,3 +470,47 @@ def test_no_head_inside_another_characters_clothes():
     assert not G.cloth_overlaps({"1.0000": frame(subjects=[wearer, resting])}), "a head resting on the lap is fine"
     lifted = dict(inside, soft=True)
     assert not G.cloth_overlaps({"1.0000": frame(subjects=[wearer, lifted])}), "lifted toward the lamp, the two do not stack"
+
+
+def _figure(t, depth=0.0, alpha=1.0, key=True):
+    return {"id": "hero", "key": key, "box": [300, 600, 700, 1500], "depth": depth, "alpha": alpha}
+
+
+def test_key_figure_may_soften_only_entering_or_leaving():
+    seq = lambda ds: {f"{i * 0.2:.1f}": {"subjects": [_figure(0, d)]} for i, d in enumerate(ds)}
+    # pressing on and lifting off at the ends of a take is staging
+    assert not G.sharpness_problems(seq([0.5, 0.3, 0.0, 0.0, 0.0, 0.4, 0.9]))
+    # a lift in the middle of the action, sharp on both sides, is a blur fault
+    assert G.sharpness_problems(seq([0.0, 0.0, 0.45, 0.45, 0.0])) == ["hero soft 0.4-0.6s"]
+    # half see-through mid-take counts as soft too
+    mid_fade = {"0.0": {"subjects": [_figure(0)]}, "0.2": {"subjects": [_figure(0, alpha=0.6)]}, "0.4": {"subjects": [_figure(0)]}}
+    assert G.sharpness_problems(mid_fade) == ["hero soft 0.2-0.2s"]
+
+
+def test_sharpness_ignores_shadows_and_takes_apart():
+    shadow = {f"{i * 0.2:.1f}": {"subjects": [_figure(0, d, key=False)]} for i, d in enumerate([0, 0.6, 0])}
+    assert not G.sharpness_problems(shadow)
+    # soft at the end of one take and sharp in the next is not "both sides"
+    two = {"0.0": {"subjects": [_figure(0)]}, "0.2": {"subjects": [_figure(0, 0.5)]}, "0.4": {"subjects": [_figure(0)]}}
+    assert not G.sharpness_problems(two, cuts=[0.3])
+
+
+def test_sound_continuity_checks():
+    sr = 8000
+    t = np.arange(sr * 8) / sr
+    tone = 0.4 * np.sin(2 * np.pi * 220 * t)
+    hole = tone.copy()
+    hole[int(sr * 4.0): int(sr * 4.6)] = 0.0  # switched off and on: dead air and a hard cut
+    assert G.dead_air(hole, sr) and G.dead_air(hole, sr)[0].startswith("4.00-4.60s")
+    assert G.abrupt_cuts(hole, sr) and G.abrupt_cuts(hole, sr)[0].startswith("3.9")
+    fade = np.where(t < 3.4, 1.0, np.where(t < 4.6, 10 ** (-3 * np.clip((t - 3.4) / 0.6, 0, 1)), np.clip((t - 4.6) / 0.4, 0, 1)))
+    hush = tone * fade + 1e-4 * np.sin(2 * np.pi * 900 * t)  # dies at an even dB rate, room tone stays
+    assert not G.dead_air(hush, sr) and not G.abrupt_cuts(hush, sr)
+    # the music bed may go away inside a declared hush, not for seconds before it
+    music = tone.copy()
+    music[int(sr * 1.5): int(sr * 4.6)] = 0.0
+    gaps = G.music_gaps(music, sr, [(4.0, 4.6)])
+    assert len(gaps) == 1 and gaps[0].startswith("1.50-")
+    music = tone.copy()
+    music[int(sr * 3.6): int(sr * 4.6)] = 0.0
+    assert not G.music_gaps(music, sr, [(4.0, 4.6)])

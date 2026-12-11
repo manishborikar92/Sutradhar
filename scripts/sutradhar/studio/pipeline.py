@@ -285,7 +285,8 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     sr = build_score(root, spec)
     tl = load_doc(edir, "timeline")
     pre_wav, _ = sf.read(str(build_dir(root, slug) / "audio" / "score_pre.wav"))
-    sound = G.gate_sound(tl, sr, pre_wav, SR)
+    music_wav, _ = sf.read(str(build_dir(root, slug) / "audio" / "stems" / "music.wav"))
+    sound = G.gate_sound(tl, sr, pre_wav, SR, music=music_wav)
     log(f"      {len(sr['events'])} labelled events; sound gate {'PASS' if sound.passed else 'FAIL'}")
     if not sound.passed:
         raise StudioError("sound gate failed:\n" + stages.report_text([sound]))

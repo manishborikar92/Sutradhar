@@ -181,11 +181,10 @@ function whenAt(walk, x, a = walk.start, b = walk.end) {
   for (let i = 0; i < 40; i++) { const mid = (a + b) / 2; if ((walk(mid).x - x) * dir < 0) a = mid; else b = mid; }
   return (a + b) / 2;
 }
-// running home she passes upstage of his body: lifted toward the lamp, the way a puppeteer
-// passes one figure behind another, then pressed back onto the cloth beyond his head
-const HEAD_X = headAt({ ...LIE, rot: ROT_GROUND })[0];
-const PASS0 = whenAt(vw3, R_LIE[0] + m(0.55)), PASS1 = whenAt(vw3, HEAD_X - m(0.45));
-const passBehind = (t) => 0.45 * smoother(ramp(t, PASS0 - 0.3, PASS0)) * (1 - smoother(ramp(t, PASS1, PASS1 + 0.3)));
+// running home she passes upstage of his body: from the turn on she is drawn behind him
+// (cut away where he covers her), so she never steps over his head and both stay sharp.
+// (Lifting her toward the lamp to pass behind blurred and swelled the heroine for 1.5 s in
+// the middle of her run; a key figure stays pressed on the cloth while it acts.)
 const WAKE0 = cue.wake, WAKE1 = cue.wake + 1.4;
 const YAMA_FLIP = [29.6, 30.1];                                  // he turns to walk south, the soul in his noose
 const BOON_CLACKS = ev("clack").filter((x) => x > 40 && x < 43.1);
@@ -323,7 +322,7 @@ function savitri(t) {
     p.head = lerp(0.3, -0.1, smoother(ramp(t, WAKE0, WAKE1)));
   }
   const [dx, dy] = tremor(t, 3, 0.5); p.x += dx; p.y += dy;
-  return { pose: p, x: w.x + slideIn(t), depth: passBehind(t) };
+  return { pose: p, x: w.x + slideIn(t), behind: "satyavan" };
 }
 
 /** Yama's state at t, acting what he feels (FEEL), or null while he is not on the cloth. */
@@ -539,14 +538,14 @@ function drawWorld(c, t, cam) {
     drawPuppet(c, yam.pose, YAMA, { t, x: yam.x, y: GROUND, lamp: LAMP, depth: yam.depth ?? 0, grow: yam.grow, alpha: yam.alpha, id: yam.id, key: yam.key, prop });
   }
   if (t > 4.4) {
-    drawPuppet(c, sat.pose, SAT, { t, x: sat.x, y: sat.y, lamp: LAMP, id: "satyavan", key: sat.key, air: sat.air, depth: sat.depth ?? 0, alpha: ramp(t, 4.4, 4.7), prop: ax.held });
+    drawPuppet(c, sat.pose, SAT, { t, x: sat.x, y: sat.y, lamp: LAMP, id: "satyavan", keepAs: "satyavan", key: sat.key, air: sat.air, depth: sat.depth ?? 0, alpha: ramp(t, 4.4, 4.7), prop: ax.held });
     chopsAt.forEach((a, k) => { // the axe edge and the bark it should bite: checked by the picture gate
       if (Math.abs(t - a) > 0.2 || sat.grip == null) return;
       const j = solve(sat.pose, SAT.bones), P = place(SAT, sat.pose, { x: sat.x, y: sat.y });
       registerContact(c, "satyavan.trunk", axeEdge(j, P, upmOf(SAT), j.armF.a2 + sat.grip), chopTarget(k));
     });
   }
-  if (t > 5.0) drawPuppet(c, sav.pose, SAV, { t, x: sav.x, y: GROUND, lamp: LAMP, id: "savitri", depth: sav.depth ?? 0, alpha: ramp(t, 5.0, 5.3) });
+  if (t > 5.0) drawPuppet(c, sav.pose, SAV, { t, x: sav.x, y: GROUND, lamp: LAMP, id: "savitri", behind: sav.behind, depth: sav.depth ?? 0, alpha: ramp(t, 5.0, 5.3) });
   // her giant soft shadow at dawn: the answer to Yama's in the opening
   if (t > 53.8) drawPuppet(c, { ...resolve("bless"), turn: 1, mouth: 0.6, lid: 0.3 }, SAV, { t, x: KX - m(0.5), y: GROUND, lamp: LAMP, depth: 0.6, grow: 1.7, alpha: 2.0 * ramp(t, 54.0, 55.4), id: "savitri_shadow", key: false });
   c.restore();
