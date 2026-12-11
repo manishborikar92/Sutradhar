@@ -356,6 +356,18 @@ export function subtitle(c, text, y, a, size = 50, opts = {}) {
   c.font = `400 ${size}px "${opts.font ?? "Tiro Devanagari Hindi"}"`;
   c.textAlign = "center";
   c.textBaseline = "middle";
+  if (opts.plate) {
+    // soft dark band so the line reads on bright skies
+    const pw = c.measureText(text).width / 2 + 90, ph = size * 0.95;
+    const g = c.createLinearGradient(540 - pw, 0, 540 + pw, 0);
+    const k = Math.min(1, opts.plate) * 0.6;
+    g.addColorStop(0, "rgba(12,10,24,0)");
+    g.addColorStop(0.18, `rgba(12,10,24,${k})`);
+    g.addColorStop(0.82, `rgba(12,10,24,${k})`);
+    g.addColorStop(1, "rgba(12,10,24,0)");
+    c.fillStyle = g;
+    c.fillRect(540 - pw, y - ph / 2, pw * 2, ph);
+  }
   c.shadowColor = "rgba(0,0,0,0.75)";
   c.shadowBlur = 14;
   c.fillStyle = opts.color ?? "#F7EBD3";

@@ -216,8 +216,23 @@ export function drawShiva(ctx, o) {
   tigerWrap(ctx);
   neck(ctx, SH);
   // blue throat (neelakantha)
-  ctx.fillStyle = "rgba(40,70,160,0.45)";
-  ctx.beginPath(); ctx.ellipse(0, -556, 15, 9, 0, 0, Math.PI * 2); ctx.fill();
+  // o.throat: 0 = no blue, default 0.45 = the usual tint, 1 = the full Neelkantha glow
+  const thr = o.throat ?? 0.45;
+  if (thr > 0.01) {
+    const e = Math.max(0, (thr - 0.45) / 0.55);   // 0 at the default tint, so older episodes look the same
+    ctx.fillStyle = `rgba(40,70,160,${(thr <= 0.45 ? thr : 0.45 + 0.55 * e).toFixed(3)})`;
+    ctx.beginPath(); ctx.ellipse(0, -556, 15 + 9 * e, 9 + 5 * e, 0, 0, Math.PI * 2); ctx.fill();
+    if (thr > 0.5) {
+      const k = (thr - 0.5) * 2;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(0, -556, 2, 0, -556, 70 + 40 * k);
+      g.addColorStop(0, `rgba(110,170,255,${(0.75 * k).toFixed(3)})`);
+      g.addColorStop(0.4, `rgba(60,110,255,${(0.35 * k).toFixed(3)})`);
+      g.addColorStop(1, "rgba(30,60,200,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -556, 110, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
   mala(ctx, t, "#7A3A1E", "#C27A4A", 470, 26);
   snake(ctx, t);
   // head

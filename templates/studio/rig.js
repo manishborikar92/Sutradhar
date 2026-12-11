@@ -532,8 +532,14 @@ export function arms(ctx, C, P, sh, t, front, armW = 1, o = {}) {
   const isFront = (r) => !!(P.join || Math.abs(r.wx) < 70 || r.wy < -600);
   for (const r of res) {
     if (isFront(r) !== front) continue;
-    limb(ctx, [[r.sx, sY], [r.ex, r.ey], [r.wx, r.wy]], [30 * armW, 23 * armW], C.skin, C.skinShade, C.line, 3);
-    if (C.band) {
+    // C.sleeve (optional): costume sleeves to the wrist, hands stay skin
+    limb(ctx, [[r.sx, sY], [r.ex, r.ey], [r.wx, r.wy]], [30 * armW, 23 * armW], C.sleeve || C.skin, C.sleeveShade || C.skinShade, C.line, 3);
+    if (C.sleeve && C.cuff) {
+      const a2 = Math.atan2(r.wy - r.ey, r.wx - r.ex) + Math.PI / 2, wx = lerp(r.ex, r.wx, 0.9), wy = lerp(r.ey, r.wy, 0.9);
+      ctx.strokeStyle = C.cuff; ctx.lineWidth = 8; ctx.lineCap = "butt";
+      ctx.beginPath(); ctx.moveTo(wx + Math.cos(a2) * 13, wy + Math.sin(a2) * 13); ctx.lineTo(wx - Math.cos(a2) * 13, wy - Math.sin(a2) * 13); ctx.stroke();
+    }
+    if (C.band && !C.sleeve) {
       const bx = lerp(r.sx, r.ex, 0.55), by = lerp(sY, r.ey, 0.55);
       const a = Math.atan2(r.ey - sY, r.ex - r.sx) + Math.PI / 2;
       ctx.strokeStyle = C.band; ctx.lineWidth = 6; ctx.lineCap = "butt";

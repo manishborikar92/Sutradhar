@@ -54,9 +54,10 @@ Copy its patterns. `templates/studio/starter/` is the minimal two-shot example t
 | --- | --- |
 | `core.js` | Canvas size and safe zones, easing (`smooth`, `easeOut`, `easeBack`, `spring`), windows and ramps (`win`, `ramp`), colour mixing, `prng`, camera noise (`shakeN`, `driftN`), Catmull-Rom paths (`pathAt`), keyframe tracks. |
 | `film.js` | `createFilm({ duration, shots, post, fonts })`: shot list with per-shot grade and entry transition (`cut`, `dissolve`, `flash`, `whip`, `dip`), and the post stack applied to every frame: soft-light grade, bloom, zoom blur on flash cuts, vignette, throttled film grain, fade in/out. `GRADES` holds the house looks (cosmic, dusk, storm, divine, mountain, golden, fire, night, temple). `camera()` for push-ins, pans and shake; `flash()` for impacts. |
-| `vfx.js` | Glow, god rays, lightning, starfields, parallax ridges, mist, particles, rain, motes, water ribbons with flowing texture and caustics, title cards (with an optional legibility plate) and subtitles. |
+| `vfx.js` | Glow, god rays, lightning, starfields, parallax ridges, mist, particles, rain, motes, water ribbons with flowing texture and caustics, title cards and subtitles (each with an optional legibility plate). |
 | `rig.js` | The character rig: blended poses and expressions, IK arms, shaped hands with finger poses, eyes, brows, mouth, jewellery, cel shading. `acting([[start, end, pose], ...], lt)` turns a list of story beats into smooth pose blends; `poseTrack` does the same for any keyed value. |
-| `characters/*.js` | Finished characters on the rig (`drawShiva`, `drawBhagiratha`). Add new ones here, built from rig parts, so every episode can reuse them. |
+| `characters/*.js` | Finished characters on the rig: `drawShiva` (with `throat` 0..1 for the blue Neelkantha glow), `drawBhagiratha`, `drawKing` (crown, long coat with sleeves, palettes `royal` and `sun`) and `drawChild` (a young boy, with `oneLeg`, `tears` and `sob`). Add new ones here, built from rig parts, so every episode can reuse them. A palette with `sleeve` colours draws costume sleeves with bare hands. |
+| `props.js` | Shared scene props: `chakra`, `shankh`, `lotus`, `mandorla` (divine light body), `palace` skyline, `tree`, `moon` with phases, `ocean`, `clouds` and `diya`. |
 
 The legacy primitives in `templates/core/` (`canvas_primitives.js`, `character_primitives.js`,
 `seek_runtime.js`) are mounted as `./engine/core/` and still usable.
