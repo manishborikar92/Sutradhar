@@ -10,13 +10,15 @@ same file.
 ```
 sutradhar/                 Python package: the pipeline (python -m sutradhar ...)
   cli.py                   the command line
+  config.py                config.yaml with defaults (duplicate thresholds, claims, runs, voice, script)
   pipeline.py              make, check, status: the steps in order, stopping at a failed gate
   paths.py                 where things live (repo root, engine, starter, build folders)
   episode.py               episode.yaml (EpisodeSpec)
-  documents.py             the production documents 00..05 (pydantic models, load_doc, load_all)
+  documents.py             the production documents 00..05, dossier and script (pydantic models)
   gates/                   quality gates
-    common.py              GateResult, frame constants, the distinctness registry
-    preproduction.py       brief, story, bible, art, shots, timeline
+    common.py              GateResult, frame constants, the films already made (from the ledger)
+    preproduction.py       brief (checked against the ledger), story, bible, art, shots, timeline
+    research.py            the research dossier and the script: quoted facts, no cliffhangers
     sound.py               the rendered sound (hushes, dead air, cuts, music bed, low end)
     picture.py             the probed frames (scale, ground, contact, camera, sky, faces, ...)
     engine_data.py         facts read from the engine (emotions, size ranges)
@@ -35,6 +37,16 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
   qa.py                    format, loudness, motion and size checks on the MP4
   review.py                the review pack, REVIEW.md and sign-off
   starter/                 the episode `new` copies
+  ledger/                  the channel's memory (reads and writes ledger/*.yaml)
+    model.py               Story, Anchor, Video, Judgment, Control
+    store.py               load, validate, claim, progress, judgments; atomic saves of changed files
+    text.py                one spelling per name across Devanagari, IAST and English
+    dedupe.py              is it made already: id, source range, fingerprint, synopsis, judgment
+    ideate.py              the next stories, ranked for variety
+  run/                     python -m sutradhar run
+    state.py               episodes/<slug>/state.json, input hashes, the run lock
+    preflight.py           tools, disk, ledger, kill switch, branch, voice budget
+    orchestrator.py        the stages, needs_author stops, resume, repairs, parking, costs
 engine/                    the picture engine, mounted into every composition as ./engine/
   runtime.js               the paused GSAP timeline HyperFrames seeks
   core.js                  canvas size, easing, ramps, seeded prng, camera noise
@@ -45,11 +57,36 @@ engine/                    the picture engine, mounted into every composition as
   looks/tholu/             leather shadow-puppet look: cloth, hides, puppets, scenery
   fonts/, vendor/          Devanagari fonts and GSAP
   index.html.jinja2        the composition page
+ledger/                    the channel's memory, in git
+  catalog.yaml             every story we may make: id, titles, source anchors, cast, events, synopsis
+  videos.yaml              every production: story, status, history, hash, distinct traits, costs
+  research.yaml            judgments on near matches, and stories researched and dropped
+  control.yaml             the kill switch, publish slot, voice cap
+config.yaml                thresholds the ledger, runs and gates read
 episodes/
-  _registry.yaml           earlier episodes, for the topic and distinctness gates
-  <slug>/                  one film (see docs/PRODUCTION.md)
-tests/                     pytest: documents and gates, audio, episodes and CLI, lip sync
+  <slug>/                  one film (see docs/PRODUCTION.md); state.json while a run makes it
+tests/                     pytest: documents and gates, ledger, runs, research, audio, episodes, CLI
 ```
+
+## Not making a story twice
+
+`ledger/catalog.yaml` holds each story once, with a fixed id, its titles and aliases in any
+script, where the sources tell it (`anchors`: text and chapter range), its characters, key
+events and a synopsis. `ledger/videos.yaml` holds every production. A candidate (a catalog story
+or an idea in a sentence) is compared with every story already made or claimed, in this order:
+
+1. **Same id**: a duplicate.
+2. **Marked separate** (`separate_from`): different tales that share a chapter; not compared further.
+3. **Overlapping source range** in the same text: a duplicate.
+4. **Fingerprint**: overlap of the cast (names folded across Devanagari, IAST and English, aliases
+   joined) and of the event words. **Synopsis**: TF-IDF over character n-grams. Above
+   `dedupe.*_block` a duplicate, above `*_review` a near match for a person to judge. A free-text
+   idea is scored by how much of it the story's text covers.
+5. **Recorded judgment** (`ledger judge`): a person's "same" or "different" settles a near match.
+
+The brief gate runs this check for the episode's `story_id`, and `approve` writes the film into
+the ledger with its hash and the bible's six distinct traits, which the bible gate compares
+against.
 
 ## How a film is made
 

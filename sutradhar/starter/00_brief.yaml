@@ -1,6 +1,7 @@
 # Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
 slug: starter
-topic: ""                 # one line; must not repeat a topic in episodes/_registry.yaml
+story_id: ""              # from ledger/catalog.yaml (`python -m sutradhar ideate` lists free ones)
+topic: ""                 # one line in plain words; checked against every film already made
 language: hi
 duration: 45.0
 fps: 30

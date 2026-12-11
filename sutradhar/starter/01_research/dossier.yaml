@@ -1,0 +1,23 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# Rules (the research gate): 2+ sources with a url or edition, the text itself or a translation
+# among them; 3+ facts, each with a ref and a quote of 40+ characters copied exactly, the claim
+# in your own words; facts resting on 2+ sources; every place the tellings differ decided.
+story_id: ""            # the brief's story_id
+question: ""            # what the film needs the sources to settle
+sources: []
+#  - id: text
+#    title: ""
+#    kind: translation   # primary, translation or secondary
+#    edition: ""
+#    url: ""
+#    accessed: ""        # YYYY-MM-DD
+facts: []
+#  - id: f1
+#    claim: ""           # your words
+#    source: text
+#    ref: ""             # chapter.verse or the section as the source numbers it
+#    quote: ""           # word for word
+variants: []
+not_in_source: []
+verdict: go             # drop if the sources do not support a film; say why
+why: ""

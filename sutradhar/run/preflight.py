@@ -1,0 +1,99 @@
+"""Pre-flight: everything a run needs, checked before it starts so it never stops halfway for
+a missing tool, a full disk, a paused channel or a voice budget it cannot pay.
+
+The voice check reads a usage record the agent writes just before a run that needs voice
+(`python -m sutradhar preflight --voice-left N`), from the voice provider's own usage page.
+A record older than voice.usage_max_age_minutes no longer counts.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+from ..config import config
+from ..gates import GateResult
+from ..ledger import Ledger, LedgerError, now
+from ..ledger.store import parse_time
+
+USAGE_FILE = "build/_voice_usage.json"  # machine-local, not in git
+
+
+def record_voice_usage(root: Path, chars_left: int, note: str = "") -> dict:
+    rec = {"at": now(), "chars_left": int(chars_left), "note": note}
+    p = root / USAGE_FILE
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+    return rec
+
+
+def voice_usage(root: Path) -> dict | None:
+    p = root / USAGE_FILE
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def voice_budget(root: Path, needed_chars: int) -> tuple[bool, str]:
+    """Is there a fresh usage record with room for `needed_chars` times the safety margin?"""
+    cfg = config(root)["voice"]
+    rec = voice_usage(root)
+    if not rec:
+        return False, "no voice usage record: read the provider's usage and run `python -m sutradhar preflight --voice-left N`"
+    age = (datetime.now(UTC) - parse_time(rec["at"])).total_seconds() / 60
+    if age > cfg["usage_max_age_minutes"]:
+        return False, f"the voice usage record is {age:.0f} min old (max {cfg['usage_max_age_minutes']}): read it again"
+    want = int(needed_chars * cfg["margin"])
+    if rec["chars_left"] < want:
+        return False, f"{rec['chars_left']} voice characters left, this film needs about {want} with margin"
+    return True, f"{rec['chars_left']} left, needs about {want}"
+
+
+def _version(cmd: list[str]) -> str:
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _git(root: Path, *args: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=20).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def preflight(root: Path, *, mode: str = "offline", needs_render: bool = True, voice_chars: int = 0) -> GateResult:
+    """Every check a run needs. `voice_chars` > 0 means the film is narrated and the mode
+    may spend voice characters (semi or auto)."""
+    cfg = config(root)
+    g = GateResult("preflight")
+    g.add("python", sys.version_info >= (3, 11), f"python {sys.version.split()[0]}, want 3.11+")
+    try:
+        led = Ledger.load(root)
+        g.add("ledger_valid", True)
+        g.add("not_paused", not led.control.paused, f"the channel is paused: {led.control.paused_reason or 'see ledger/control.yaml'}")
+        stale = [v.slug for v in led.videos if v.status == "claimed" and v.claim and _hours(v.claim.at) > cfg["claims"]["ttl_hours"]]
+        g.add("no_stale_claims", not stale, f"claims older than {cfg['claims']['ttl_hours']} h: {stale} (python -m sutradhar ledger release --stale)")
+    except (LedgerError, FileNotFoundError) as e:
+        g.add("ledger_valid", False, str(e))
+    free = shutil.disk_usage(root).free / 1e9
+    g.add("disk_space", free >= cfg["run"]["min_free_gb"], f"{free:.1f} GB free, want {cfg['run']['min_free_gb']}+")
+    if needs_render:
+        node = _version(["node", "--version"])
+        major = int(node.lstrip("v").split(".")[0]) if node.lstrip("v")[:1].isdigit() else 0
+        g.add("node", major >= 22, f"node {node or 'not found'}, want 22+")
+        g.add("ffmpeg", shutil.which("ffmpeg") is not None, "ffmpeg not on PATH")
+        g.add("hyperframes", (root / "node_modules" / "hyperframes").exists(), "run `npm install` in the repository")
+    branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
+    g.add("not_on_main", branch not in ("main", "master"), f"on {branch}: runs write episodes and the ledger; work on a branch")
+    if voice_chars > 0 and mode != "offline":
+        ok, why = voice_budget(root, voice_chars)
+        g.add("voice_budget", ok, why)
+    return g
+
+
+def _hours(at: str) -> float:
+    return (datetime.now(UTC) - parse_time(at)).total_seconds() / 3600

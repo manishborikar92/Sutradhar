@@ -1,0 +1,88 @@
+# Every production and where it stands. Written by the orchestrator, `approve` and publishing.
+videos:
+- slug: gangavataran
+  story_id: gangavataran
+  status: produced
+  mode: manual
+  topic: Gangavataran, the descent of Ganga
+  distinct:
+    look: luminous vector
+    structure: penance answered, then a cosmic catastrophe tamed
+    opening: starfield title card
+    signature: torrent striking matted hair
+    score_shape: tanpura bed, orchestral build, brass hit
+    ending: freed souls rising, golden title
+  notes: made before the ledger existed; migrated from episodes/_registry.yaml
+  history:
+  - at: '2026-12-11T00:00:00Z'
+    status: produced
+    why: test film approved, not uploaded
+- slug: dhruva
+  story_id: dhruva
+  status: produced
+  mode: manual
+  topic: Dhruva, the child who became the pole star
+  distinct:
+    look: luminous vector
+    structure: rejection, penance answered
+    opening: palace silhouette title card
+    signature: child lifted into the stars
+    score_shape: tanpura bed, orchestral build, brass hit
+    ending: star in the night sky, golden title
+  notes: made before the ledger existed; migrated from episodes/_registry.yaml
+  history:
+  - at: '2026-12-11T00:00:00Z'
+    status: produced
+    why: test film approved, not uploaded
+- slug: neelkanth
+  story_id: neelkanth
+  status: produced
+  mode: manual
+  topic: Neelkanth, Shiva drinks the halahala poison
+  distinct:
+    look: luminous vector
+    structure: cosmic crisis, sacrifice saves the world
+    opening: churning ocean title card
+    signature: blue throat glowing
+    score_shape: tanpura bed, orchestral build, brass hit
+    ending: calm cosmos, golden title
+  notes: made before the ledger existed; migrated from episodes/_registry.yaml
+  history:
+  - at: '2026-12-11T00:00:00Z'
+    status: produced
+    why: test film approved, not uploaded
+- slug: kakudmi
+  story_id: kakudmi
+  status: produced
+  mode: manual
+  topic: Kakudmi and Revati, time passes in Brahmaloka
+  distinct:
+    look: luminous vector
+    structure: journey with a time twist
+    opening: palace silhouette title card
+    signature: ages flashing past on return
+    score_shape: tanpura bed, orchestral build, brass hit
+    ending: changed world, golden title
+  notes: made before the ledger existed; migrated from episodes/_registry.yaml
+  history:
+  - at: '2026-12-11T00:00:00Z'
+    status: produced
+    why: test film approved, not uploaded
+- slug: savitri
+  story_id: savitri-satyavan
+  status: produced
+  mode: manual
+  topic: Savitri wins Satyavan's life back from Yama
+  distinct:
+    look: tholu bommalata leather shadow puppets
+    structure: countdown to a known fate, then a battle of wits
+    opening: a giant soft shadow crossing the lamp snaps onto the cloth
+    signature: the noose drawing a thumb-sized glowing soul out of the body
+    score_shape: veena and mridangam on adi talam, nadaswaram for Yama, two hard silences
+    ending: the death-scene lap pose returns at dawn, now awake
+  approved_at: '2026-12-11T15:52:00Z'
+  notes: made before the ledger existed; approved review pack in build/savitri/review
+  history:
+  - at: '2026-12-11T00:00:00Z'
+    status: produced
+    why: test film approved, not uploaded

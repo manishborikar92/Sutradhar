@@ -32,6 +32,16 @@ python -m sutradhar make my-story       # the finished film, QA report and revie
 python -m sutradhar approve my-story    # sign off once every line of REVIEW.md is ticked
 ```
 
+Or let the run do the bookkeeping: it picks a story nobody has made, claims it, checks each
+document as it is written, renders, and records the approved film in the ledger.
+
+```
+python -m sutradhar run                 # start the next film; prints what to write next
+python -m sutradhar run my-story        # carry on after writing it
+python -m sutradhar ideate              # the best stories to make next
+python -m sutradhar ledger check "the idea in a sentence"    # made before?
+```
+
 Outputs go to `build/<slug>/`; the film is `build/<slug>/output/<slug>.mp4`.
 `episodes/savitri/` is the reference episode: Savitri and Yama as a leather shadow-puppet play.
 
@@ -40,9 +50,12 @@ Outputs go to `build/<slug>/`; the film is `build/<slug>/output/<slug>.mp4`.
 Each production document is one role's work: the brief, the story beats, the art bible, the
 shot list and the timeline. A gate checks each one before the next step, then the sound, the
 picture (from data the scene reports while it is probed) and the rendered file are checked too.
-The timeline is the only clock, so a step, a chop or a stamp moves the figure and lays its sound
+The ledger (`ledger/`) remembers every story in the catalog and every film made, so no story is
+made twice under another name: a check compares ids, source ranges, characters and events, and
+the synopsis, in Devanagari, IAST or plain English spellings. The timeline is the only clock, so a step, a chop or a stamp moves the figure and lays its sound
 from the same event.
 
+- [docs/RUNBOOK.md](docs/RUNBOOK.md): making the next video with `run`, stage by stage.
 - [docs/PRODUCTION.md](docs/PRODUCTION.md): the documents, every gate, and the craft rules for
   scenes and scores.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the code layout and how a film moves through it.
@@ -51,7 +64,7 @@ from the same event.
 ## Development
 
 ```
-pytest                  # documents, gates, audio, episodes, CLI and lip sync
+pytest                  # documents, gates, ledger, runs, audio, episodes, CLI and lip sync
 ruff check . && ruff format --check .
 ```
 

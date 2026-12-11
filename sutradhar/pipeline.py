@@ -52,20 +52,35 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     edir = episode_dir(root, slug)
     d = load_all(edir)
     reg = G.load_registry(root)
+    led = _ledger(root)
 
     def missing(stage: str, f: str) -> G.GateResult:
         g = G.GateResult(stage)
         g.add("document_exists", False, f"{f} is missing")
         return g
 
+    b = d["brief"]
+    extra = []
+    if d["research"] or (b and b.story_id):  # a catalog story is researched before it is written
+        extra.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
+    if d["script"] or (b and b.voice):  # a narrated film needs its script
+        extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if d["script"] else missing("script", "01_story/script.yaml"))
     return [
-        G.gate_brief(d["brief"], reg) if d["brief"] else missing("brief", "00_brief.yaml"),
+        G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
+        *extra,
         G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
         G.gate_bible(d["bible"], reg, slug, LOOKS) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
         G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
     ]
+
+
+def _ledger(root: Path):
+    """The ledger if this tree has one; a broken ledger stops the check rather than passing it."""
+    from .ledger import Ledger
+
+    return Ledger.load(root) if (root / "ledger" / "catalog.yaml").exists() else None
 
 
 def status(root: Path, slug: str, duration: float) -> dict:

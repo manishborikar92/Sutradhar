@@ -25,10 +25,10 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 sutradhar = "sutradhar.cli:main"
 
 [tool.setuptools]
-packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates"]
+packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates", "sutradhar.ledger", "sutradhar.run"]
 
 [tool.setuptools.package-data]
-sutradhar = ["probe.mjs", "starter/*", "starter/01_story/*"]
+sutradhar = ["probe.mjs", "starter/*", "starter/01_story/*", "starter/01_research/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

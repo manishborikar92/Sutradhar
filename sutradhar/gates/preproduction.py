@@ -19,13 +19,41 @@ def _norm(s: str) -> str:
     return " ".join(str(s).lower().replace("-", " ").replace("_", " ").split())
 
 
-def gate_brief(b: Brief, registry: list[dict]) -> GateResult:
+def gate_brief(b: Brief, registry: list[dict], ledger=None) -> GateResult:
+    """The topic is set and not made before. With a ledger, the brief's story_id must be a
+    catalog story that is free (or this episode's own) and not a duplicate of a made film; a
+    brief without a story_id has its topic checked as free text instead."""
     g = GateResult("brief")
     g.add("topic_set", bool(b.topic.strip()), "topic is empty")
     g.add("fps_allowed", b.fps in (24, 25, 30, 60), f"fps {b.fps}")
     made = [e for e in registry if _norm(e.get("topic", "")) == _norm(b.topic) and e.get("slug") != b.slug]
     g.add("topic_not_made_before", not made, f"already made as {[e['slug'] for e in made]}")
+    if ledger is not None:
+        _brief_against_ledger(g, b, ledger)
     return g
+
+
+def _brief_against_ledger(g: GateResult, b: Brief, led) -> None:
+    from ..ledger import Candidate, check
+
+    fix = "record a judgment with `python -m sutradhar ledger judge` if a person decides they differ"
+    if not b.story_id:
+        v = check(Candidate.from_text(b.topic), led, own_slug=b.slug)
+        g.add("story_not_made_before", v.verdict == "distinct", f"topic looks like {_matches(v)}; set story_id from ledger/catalog.yaml")
+        return
+    s = led.stories.get(b.story_id)
+    g.add("story_in_catalog", s is not None, f"{b.story_id!r} is not in ledger/catalog.yaml")
+    if s is None:
+        return
+    live = led.live_video_for(s.id)
+    free = (live is None or live.slug == b.slug) and s.status not in ("rejected", "blocked")
+    g.add("story_free", free, f"{s.id} is {live.status + ' as ' + live.slug if live and live.slug != b.slug else s.status}")
+    v = check(Candidate.from_story(s), led, own_slug=b.slug)
+    g.add("story_not_made_before", v.verdict == "distinct", f"{v.verdict}: {_matches(v)}; {fix}")
+
+
+def _matches(v) -> str:
+    return ", ".join(f"{m.other} ({m.verdict}, {'; '.join(m.reasons)[:90]})" for m in v.matches if m.verdict != "distinct")[:400] or "-"
 
 
 # ---------------------------------------------------------------- 1 story writer

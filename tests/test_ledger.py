@@ -1,0 +1,167 @@
+"""The ledger and the duplicate check: known repeats are blocked, known different stories pass."""
+
+import shutil
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from sutradhar import cli
+from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, rank, resolve
+from sutradhar.ledger.text import name_key
+from sutradhar.paths import ROOT
+
+
+@pytest.fixture
+def root(tmp_path):
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    return tmp_path
+
+
+@pytest.fixture
+def led(root):
+    return Ledger.load(root)
+
+
+def story(**kw) -> Story:
+    base = dict(id="new-telling", title_en="x", anchors=[{"text": "skanda-purana", "start": "1.1"}], synopsis="x")
+    return Story(**(base | kw))
+
+
+# ------------------------------------------------------------------ names
+@pytest.mark.parametrize(
+    "spellings",
+    [("Savitri", "Sāvitrī", "सावित्री"), ("Krishna", "Kṛṣṇa", "कृष्ण"), ("Shiva", "Śiva", "शिव"), ("Nachiketa", "नचिकेता"), ("Yama", "यम")],
+)
+def test_one_spelling_per_name_across_scripts(spellings):
+    assert len({name_key(s) for s in spellings}) == 1
+
+
+# ------------------------------------------------------------------ duplicates blocked
+def test_the_same_story_id_is_a_duplicate(led):
+    assert check(Candidate.from_story(led.stories["savitri-satyavan"]), led).verdict == "duplicate"
+
+
+def test_a_reworded_savitri_with_other_spellings_is_a_duplicate(led):
+    c = Candidate.from_story(
+        story(
+            id="sati-savitri",
+            characters=["Sāvitrī", "Satyavān", "Yamarāja", "Nārada"],
+            events=[
+                "Narada warns that Satyavan has one year to live",
+                "she weds him regardless",
+                "Satyavan collapses and dies in the woods",
+                "Yama pulls his soul out with a noose",
+                "she walks after Yama and is given boons",
+                "the boon of sons by Satyavan makes Yama give back his life",
+            ],
+            synopsis="A devoted wife follows the god of death after her husband dies and wins him back with boons.",
+        )
+    )
+    assert check(c, led).verdict == "duplicate"
+
+
+def test_an_overlapping_source_range_is_a_duplicate(led):
+    c = Candidate.from_story(story(anchors=[{"text": "mahabharata", "start": "3.280", "end": "3.281"}], synopsis="An episode in the forest."))
+    v = check(c, led)
+    assert v.verdict == "duplicate" and v.matches[0].other == "savitri-satyavan"
+
+
+@pytest.mark.parametrize(
+    "idea, made",
+    [
+        ("story of Bhagiratha", "gangavataran"),
+        ("How Savitri defeated death and saved her husband", "savitri-satyavan"),
+        ("सावित्री ने यम से सत्यवान के प्राण वापस लिए", "savitri-satyavan"),
+    ],
+)
+def test_free_text_repeats_are_never_passed(led, idea, made):
+    v = check(Candidate.from_text(idea), led)
+    assert v.verdict in ("duplicate", "review") and v.matches[0].other == made
+
+
+# ------------------------------------------------------------------ distinct stories pass
+def test_no_available_catalog_story_is_flagged_against_the_made_films(led):
+    made = {s.id for s in led.made()}
+    flagged = {s.id: check(Candidate.from_story(s), led).verdict for s in led.stories.values() if s.id not in made}
+    assert set(flagged.values()) == {"distinct"}, {k: v for k, v in flagged.items() if v != "distinct"}
+
+
+def test_stories_marked_separate_share_a_range_but_pass(led):
+    v = check(Candidate.from_story(led.stories["upamanyu"]), led, against=[led.stories["aruni-embankment"]])
+    assert v.verdict == "distinct"
+
+
+def test_a_different_story_about_death_passes(led):
+    assert check(Candidate.from_text("Nachiketa asks Yama about death"), led).verdict == "distinct"
+    assert resolve("Nachiketa asks Yama about death", led)[0][0] == "nachiketa"
+
+
+def test_a_recorded_judgment_settles_a_near_match(led):
+    c = Candidate.from_text("How Savitri defeated death and saved her husband")
+    led.judge("different", c.title, "savitri-satyavan", "a person read both and they tell different tales")
+    assert check(c, led).verdict == "distinct"
+
+
+def test_a_dropped_story_is_reported_and_never_ranked(led):
+    led.judge("dropped", "nachiketa", "", "the sources disagree too much on the third boon")
+    assert check(Candidate.from_story(led.stories["nachiketa"]), led).verdict == "dropped"
+    assert "nachiketa" not in [p.id for p in rank(led, 40)]
+
+
+# ------------------------------------------------------------------ claims and saving
+def test_a_story_has_one_live_production(led):
+    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    with pytest.raises(LedgerError):
+        led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline")
+    assert led.stories["nachiketa"].status == "claimed"
+
+
+def test_stale_claims_are_released(led):
+    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    led.video("nachiketa").claim.at = (datetime.now(UTC) - timedelta(hours=72)).isoformat(timespec="seconds").replace("+00:00", "Z")
+    assert led.release_stale(48) == ["nachiketa"]
+    assert led.video("nachiketa").status == "failed" and led.stories["nachiketa"].status == "available"
+    led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline")
+
+
+def test_save_writes_only_what_changed_and_reloads_the_same(root, led):
+    assert led.save() == []
+    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    assert sorted(led.save()) == ["catalog.yaml", "videos.yaml"]
+    again = Ledger.load(root)
+    assert again.video("nachiketa").status == "claimed" and again.stories["nachiketa"].status == "claimed"
+
+
+def test_progress_moves_the_story(led):
+    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    led.progress("nachiketa", "produced", "approved")
+    assert led.stories["nachiketa"].status == "produced"
+    assert "nachiketa" not in [p.id for p in rank(led, 40)]
+
+
+def test_the_shipped_ledger_holds_the_five_films():
+    led = Ledger.load(ROOT)
+    assert {v.slug for v in led.videos} >= {"gangavataran", "dhruva", "neelkanth", "kakudmi", "savitri"}
+    assert all(v.distinct for v in led.videos if v.status == "produced")
+
+
+# ------------------------------------------------------------------ ideas and commands
+def test_ideate_prefers_variety(led):
+    picks = rank(led, 10)
+    assert picks and all(led.stories[p.id].status == "available" for p in picks)
+    assert picks == sorted(picks, key=lambda p: (-p.score, p.id))
+
+
+def test_ledger_commands(monkeypatch, root, capsys):
+    monkeypatch.setattr(cli, "ROOT", root)
+    assert cli.main(["ledger", "validate"]) == 0
+    assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 2
+    assert cli.main(["ledger", "check", "nachiketa"]) == 0
+    assert cli.main(["ledger", "claim", "nachiketa", "nachiketa"]) == 0
+    assert cli.main(["ledger", "claim", "nachiketa", "other"]) == 1
+    assert cli.main(["ledger", "pause", "--why", "holiday week, nothing goes out"]) == 0
+    assert Ledger.load(root).control.paused
+    assert cli.main(["ledger", "resume"]) == 0
+    assert cli.main(["ideate", "-n", "2"]) == 0
+    capsys.readouterr()

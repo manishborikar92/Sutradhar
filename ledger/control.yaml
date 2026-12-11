@@ -1,0 +1,7 @@
+# Operational switches. paused: true stops every run before it starts.
+paused: false
+paused_reason: ''
+publish_slot: '18:00'
+timezone: Asia/Kolkata
+voice_chars_per_video: 1500
+notes: ''

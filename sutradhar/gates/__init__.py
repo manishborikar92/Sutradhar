@@ -1,6 +1,7 @@
 """Quality gates: pure checks that return a GateResult and never render or write.
 
     preproduction   the documents each role hands on (brief .. timeline), before anything is made
+    research        the dossier quotes its sources; every script line rests on a quoted fact
     sound           the rendered pre-mix: every event heard, hushes that ring out, no dropouts
     picture         probed frames: size, visibility, scale, feet, contacts, acting, sky, camera
 
@@ -80,6 +81,7 @@ from .preproduction import (  # noqa: F401
     gate_timeline,
     read_time_needed,
 )
+from .research import CLIFFHANGERS, gate_research, gate_script  # noqa: F401, E402
 from .sound import (  # noqa: F401
     BED_GAP_DB,
     BED_GAP_S,

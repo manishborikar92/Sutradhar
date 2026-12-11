@@ -1,5 +1,5 @@
 # Creative Director. The look must exist in engine/looks/<look>/look.js (tholu ships with the engine).
-# distinct: at least 4 of these 6 must differ from every episode in episodes/_registry.yaml.
+# distinct: at least 4 of these 6 must differ from every film already made (ledger/videos.yaml).
 look: tholu
 look_params: {}
 tone: ""

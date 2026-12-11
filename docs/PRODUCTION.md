@@ -51,7 +51,9 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 
 | Folder / file | Role | The gate checks |
 |---|---|---|
-| `00_brief.yaml` | Producer | topic set and not made before (`episodes/_registry.yaml`), allowed fps |
+| `00_brief.yaml` | Producer | topic set, `story_id` a free catalog story not made before (the ledger), allowed fps |
+| `01_research/dossier.yaml` | Researcher | 2+ sources incl. the text or a translation, 3+ facts quoted word for word with refs, variants decided, verdict go |
+| `01_story/script.yaml` | Story Writer | every line rests on quoted facts, numbers come from them, no cliffhanger, Devanagari, speech fits the length (narrated films) |
 | `01_story/beats.yaml` | Story Writer | 3 structures considered and one chosen, hook by 3 s, turn between 35% and 85%, ending echoes the opening, beats cover the film with colours, intensity varies and peaks at or after the turn, every fact has a source, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
 | `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, 4+ camera moves named, 3+ sound materials, a native climax move, and **at least 4 of 6 traits differ from every earlier episode** (look, structure, opening, signature shot, score shape, ending) |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
@@ -207,8 +209,8 @@ feet, clipping, acting, costume, sharpness, sky, motion, camera, sound, picture,
 or the video changed after the review, and writes `review/approved.json`. Do not commit or
 deliver an episode that is not approved.
 
-**Distinctness registry.** When an episode is approved, add its six traits to
-`episodes/_registry.yaml`, so the next film is checked against it.
+**Distinctness.** `approve` writes the episode's six traits into the ledger
+(`ledger/videos.yaml`), so the next film is checked against it.
 
 ## QA (fail-closed, `output/qa_report.json`)
 

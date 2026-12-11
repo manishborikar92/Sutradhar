@@ -1,5 +1,5 @@
 """Shared pieces of the quality gates: the result type, the report, the frame format and
-the registry of episodes already made."""
+the films already made (read from the ledger)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,13 @@ def report_text(results: list[GateResult]) -> str:
 
 
 def load_registry(root: Path) -> list[dict]:
-    """Episodes already made (episodes/_registry.yaml): a new one must differ from them."""
+    """Films already made, with their six distinct traits: a new one must differ from them.
+    Read from the ledger (ledger/videos.yaml); a tree without a ledger falls back to the old
+    episodes/_registry.yaml."""
+    if (root / "ledger" / "videos.yaml").exists():
+        from ..ledger import load_registry as from_ledger
+
+        return from_ledger(root)
     p = root / "episodes" / "_registry.yaml"
     if not p.exists():
         return []

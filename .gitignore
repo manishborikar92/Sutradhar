@@ -6,6 +6,10 @@ build/
 # Art packs, regenerated from the episode sources by `python -m sutradhar art`
 episodes/*/03_art/
 
+# A run's lock while it works on an episode (python -m sutradhar run)
+episodes/*/.run.lock
+episodes/*/.state.*.tmp
+
 # Python
 __pycache__/
 *.py[cod]

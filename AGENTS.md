@@ -1,8 +1,19 @@
 # Agent guide
 
 Rules for coding agents (Claude Code, Codex, Gemini CLI, Antigravity) working in Sutradhar.
-Read [docs/PRODUCTION.md](docs/PRODUCTION.md) before making or changing an episode and
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the pipeline or the engine.
+Read [docs/RUNBOOK.md](docs/RUNBOOK.md) before making a video, [docs/PRODUCTION.md](docs/PRODUCTION.md)
+before making or changing an episode and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before
+changing the pipeline or the engine.
+
+## When you are asked to
+
+| The request | What to do |
+|---|---|
+| "Make the next video", "make a new Sutradhar video" | `python -m sutradhar run`, then follow docs/RUNBOOK.md until it prints `done` or needs the person |
+| "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
+| "Carry on with <slug>" | `python -m sutradhar run <slug>` |
+| "What should we make next?" | `python -m sutradhar ideate` |
+| "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
 
 ## Non-negotiable
 
@@ -21,19 +32,30 @@ Read [docs/PRODUCTION.md](docs/PRODUCTION.md) before making or changing an episo
 - **Publishing.** Sutradhar never uploads. Do not publish a film anywhere without the user's
   explicit approval.
 
+- **Never make a story twice.** The ledger (`ledger/`) is the channel's memory. Every film starts
+  from a catalog story, and a story already made, claimed or judged the same is never started
+  again. Never edit `ledger/videos.yaml` by hand to get around a check.
+
 ## Making an episode
 
-1. `python -m sutradhar new <slug>`, then fill the documents in order: brief, story, bible, shots,
-   timeline. Run `python -m sutradhar check <slug>` after each and fix what it reports.
-2. Ground every story fact in a primary source (Mahabharata, Ramayana, Puranas and the like) and
-   list it in `01_story/beats.yaml` `facts`. Mark folklore and dramatisation as such; never invent
-   a citation. Hindi on screen should read naturally for the audience the brief names.
+`python -m sutradhar run` does these steps in order and says which one needs writing; by hand:
+
+1. Pick a story (`python -m sutradhar ideate`), then `python -m sutradhar ledger claim <story>
+   <slug>` and `python -m sutradhar new <slug>`; set `story_id` in the brief. Fill the documents
+   in order: brief, research dossier, script (narrated films), story, bible, shots, timeline. Run
+   `python -m sutradhar check <slug>` after each and fix what it reports.
+2. Ground every story fact in a primary source (Mahabharata, Ramayana, Puranas and the like),
+   quoted word for word in `01_research/dossier.yaml` from a page you read, never from memory.
+   Every line of the script names the facts it rests on, and `01_story/beats.yaml` `facts` cite
+   the same. Mark folklore and dramatisation as such; never invent a citation or a quote. A film
+   ends on its own last beat, never on a "part 2". Hindi on screen should read naturally for the
+   audience the brief names.
 3. Write `scene.js` and `score.py` from the timeline; never hard-code a time that belongs in
    `05_timeline.yaml`.
 4. `python -m sutradhar make <slug>`. A failed gate stops the build: fix the cause, not the gate.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
-   done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`, and add the
-   registry entry it prints to `episodes/_registry.yaml`.
+   done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
+   film in the ledger.
 
 ## Changing the code
 

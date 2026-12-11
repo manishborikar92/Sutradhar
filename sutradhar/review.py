@@ -171,7 +171,30 @@ def approve(review_dir: Path, mp4: Path) -> dict:
     return rec
 
 
-def registry_entry(root: Path, slug: str) -> dict:
-    """The entry to add to episodes/_registry.yaml once the episode is approved."""
+def record_approval(root: Path, slug: str, rec: dict) -> dict:
+    """Write an approved film into the ledger: its production moves to produced, with the
+    video's hash, the time and the bible's six traits for the next film's distinctness check.
+    Returns the ledger entry, or {} for a tree with no ledger."""
+    from .ledger import Ledger, now
+
+    if not (root / "ledger" / "catalog.yaml").exists():
+        return {}
     d = load_all(episode_dir(root, slug))
-    return {"slug": slug, "topic": d["brief"].topic, "distinct": d["bible"].distinct.model_dump()}
+    led = Ledger.load(root)
+    v = led.video(slug)
+    if v is None:
+        sid = d["brief"].story_id if d["brief"] else ""
+        if not sid:
+            raise ReviewError("00_brief.yaml has no story_id, so the ledger cannot record this film: set it from ledger/catalog.yaml")
+        v = led.claim(sid, slug, by="approve", mode="manual")
+    v.sha256, v.approved_at = rec["sha256"], now()
+    if d["brief"]:
+        v.topic = d["brief"].topic
+    if d["bible"]:
+        v.distinct = d["bible"].distinct.model_dump()
+    if v.status in ("claimed", "in_production", "failed"):
+        led.progress(slug, "produced", "approved after review")
+    else:
+        v.history.append({"at": v.approved_at, "status": v.status, "why": "approved again after review"})
+    led.save()
+    return v.model_dump(include={"slug", "story_id", "status", "approved_at", "sha256"})

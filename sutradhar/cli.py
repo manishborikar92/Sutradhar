@@ -1,5 +1,6 @@
 """Sutradhar: make a finished, reviewed Short from an episode folder.
 
+Episodes
     python -m sutradhar new <slug>       scaffold episodes/<slug>/ from the starter
     python -m sutradhar status <slug>    which documents exist and whether each gate passes
     python -m sutradhar check <slug>     run every pre-production gate (brief .. timeline)
@@ -11,7 +12,21 @@
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
-Exit code 0 when the command succeeds, 2 when a gate or QA check fails, 1 on an error.
+Runs (docs/RUNBOOK.md)
+    python -m sutradhar run [<slug>] [--story ID] [--mode offline|semi|auto]
+                                         start the next film, or carry one on; prints the next step
+    python -m sutradhar preflight [--mode M] [--voice-left N]
+    python -m sutradhar ideate [-n 5]    the best available stories for variety
+
+The ledger (ledger/*.yaml: stories, films, judgments, the kill switch)
+    python -m sutradhar ledger validate | list [--status S] | show <id>
+    python -m sutradhar ledger check "<idea or story id>"
+    python -m sutradhar ledger judge same|different|dropped <story> [<other>] --why "..."
+    python -m sutradhar ledger claim <story> <slug> | release <slug> | release --stale
+    python -m sutradhar ledger pause --why "..." | resume
+
+Exit code 0 when the command succeeds, 2 when a gate, QA check or duplicate check fails, 3
+when a run waits for a document to be written, 1 on an error.
 """
 
 from __future__ import annotations
@@ -26,10 +41,11 @@ from .art import make_art, storyboard
 from .composition import mount
 from .episode import load_episode
 from .gates import report_text
+from .ledger import Candidate, Ledger, LedgerError, check, rank, resolve
 from .paths import ROOT, STARTER, build_dir, episode_dir
 from .qa import qa
 from .render import preview
-from .review import approve, registry_entry
+from .review import approve, record_approval
 
 COMMANDS = ("new", "status", "check", "score", "art", "board", "preview", "make", "qa", "approve")
 
@@ -52,9 +68,8 @@ def run(cmd: str, slug: str, workers: int) -> int:
         return new(slug)
     if cmd == "approve":
         bd = build_dir(ROOT, slug)
-        print(json.dumps(approve(bd / "review", bd / "output" / f"{slug}.mp4"), indent=2))
-        print("\nAdd this to episodes/_registry.yaml:")
-        print(json.dumps(registry_entry(ROOT, slug), indent=2, ensure_ascii=False))
+        rec = approve(bd / "review", bd / "output" / f"{slug}.mp4")
+        print(json.dumps({"approved": rec, "ledger": record_approval(ROOT, slug, rec)}, indent=2, ensure_ascii=False))
         return 0
     if cmd == "make":
         res = P.make(ROOT, slug, workers=workers)
@@ -84,17 +99,128 @@ def run(cmd: str, slug: str, workers: int) -> int:
     return 0 if rep["passed"] else 2
 
 
-def main(argv=None) -> int:
+def ledger_cmd(a) -> int:
+    led = Ledger.load(ROOT)
+    out: object
+    code = 0
+    if a.action == "validate":
+        problems = []
+        made = {s.id for s in led.made()}
+        for s in led.stories.values():
+            if s.id in made or s.status != "available":
+                continue
+            v = check(Candidate.from_story(s), led)
+            if v.verdict in ("duplicate", "review"):
+                problems.append({"story": s.id, **v.as_dict()})
+        out = {"stories": len(led.stories), "videos": len(led.videos), "judgments": len(led.judgments), "paused": led.control.paused, "near_made": problems}
+        code = 2 if any(p["verdict"] == "duplicate" for p in problems) else 0
+    elif a.action == "list":
+        out = [f"{s.status:9} {s.id:28} {s.title_en}" for s in led.stories.values() if not a.status or s.status == a.status]
+        print("\n".join(out))
+        return 0
+    elif a.action == "show":
+        if a.args[0] not in led.stories:
+            raise ValueError(f"no story {a.args[0]!r}")
+        s = led.stories[a.args[0]]
+        out = {"story": s.model_dump(exclude_defaults=True), "videos": [v.model_dump(exclude_defaults=True) for v in led.videos if v.story_id == s.id]}
+    elif a.action == "check":
+        text = " ".join(a.args)
+        c = Candidate.from_story(led.stories[text]) if text in led.stories else Candidate.from_text(text)
+        v = check(c, led)
+        out = v.as_dict() | ({} if text in led.stories else {"closest_catalog_stories": resolve(text, led)})
+        code = 0 if v.verdict == "distinct" else 2
+    elif a.action == "judge":
+        if not a.args or a.args[0] not in ("same", "different", "dropped") or len(a.args) < 2:
+            raise ValueError("ledger judge same|different|dropped <story> [<other>] --why ...")
+        j = led.judge(a.args[0], a.args[1], a.args[2] if len(a.args) > 2 else "", a.why or "", by=a.by)
+        led.save()
+        out = j.model_dump()
+    elif a.action == "claim":
+        if len(a.args) != 2:
+            raise ValueError("ledger claim <story> <slug>")
+        out = led.claim(a.args[0], a.args[1], by=a.by or "manual", mode="manual").model_dump(exclude_defaults=True)
+        led.save()
+    elif a.action == "release":
+        if a.stale:
+            out = {"released": led.release_stale()}
+        elif a.args:
+            out = led.progress(a.args[0], "failed", a.why or "released by hand").model_dump(exclude_defaults=True)
+        else:
+            raise ValueError("ledger release <slug> | --stale")
+        led.save()
+    elif a.action in ("pause", "resume"):
+        led.control.paused, led.control.paused_reason = a.action == "pause", (a.why or "") if a.action == "pause" else ""
+        led.save()
+        out = led.control.model_dump()
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return code
+
+
+def run_cmd(a) -> int:
+    from .run import run as run_film
+    from .run.orchestrator import EXIT
+
+    res = run_film(ROOT, a.slug, story=a.story, mode=a.mode, workers=a.workers, commit=a.commit)
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    return EXIT.get(res["status"], 1)
+
+
+def preflight_cmd(a) -> int:
+    from .run import preflight, record_voice_usage
+
+    if a.voice_left is not None:
+        print(json.dumps({"recorded": record_voice_usage(ROOT, a.voice_left)}))
+    g = preflight(ROOT, mode=a.mode, voice_chars=a.voice_chars)
+    print(report_text([g]))
+    return 0 if g.passed else 2
+
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m sutradhar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=COMMANDS)
-    ap.add_argument("slug")
-    ap.add_argument("--workers", type=int, default=4, help="render workers (make)")
-    a = ap.parse_args(argv)
+    sub = ap.add_subparsers(dest="command", required=True, metavar="command")
+    for cmd in COMMANDS:
+        p = sub.add_parser(cmd)
+        p.add_argument("slug")
+        p.add_argument("--workers", type=int, default=4, help="render workers (make)")
+    r = sub.add_parser("run", help="start the next film or carry one on")
+    r.add_argument("slug", nargs="?")
+    r.add_argument("--story", help="a catalog story id instead of the top pick")
+    r.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
+    r.add_argument("--workers", type=int, default=4)
+    r.add_argument("--commit", action="store_true", help="commit the episode and ledger when the film is approved (never on main)")
+    f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
+    f.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
+    f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")
+    f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
+    i = sub.add_parser("ideate", help="rank available stories")
+    i.add_argument("-n", type=int, default=0)
+    lg = sub.add_parser("ledger", help="the channel's history")
+    lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
+    lg.add_argument("args", nargs="*")
+    lg.add_argument("--status")
+    lg.add_argument("--why")
+    lg.add_argument("--by", default="")
+    lg.add_argument("--stale", action="store_true")
+    return ap
+
+
+def main(argv=None) -> int:
+    a = build_parser().parse_args(argv)
     try:
+        if a.command == "ledger":
+            return ledger_cmd(a)
+        if a.command == "ideate":
+            picks = rank(Ledger.load(ROOT), a.n or None)
+            print(json.dumps([p.__dict__ for p in picks], indent=2, ensure_ascii=False))
+            return 0
+        if a.command == "run":
+            return run_cmd(a)
+        if a.command == "preflight":
+            return preflight_cmd(a)
         return run(a.command, a.slug, a.workers)
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)
         return 2
-    except (FileNotFoundError, ValueError, RuntimeError) as e:
+    except (FileNotFoundError, ValueError, RuntimeError, LedgerError) as e:
         print(f"sutradhar: {e}", file=sys.stderr)
         return 1

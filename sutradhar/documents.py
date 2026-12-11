@@ -3,6 +3,8 @@
 Every episode folder has, next to episode.yaml, scene.js and score.py:
 
     00_brief.yaml        Producer          what we are making and the limits
+    01_research/dossier.yaml  Researcher   sources and quoted facts the film may state
+    01_story/script.yaml Story Writer      every line said or shown, each resting on dossier facts
     01_story/beats.yaml  Story Writer      logline, three structures, arc, beat sheet, facts
     01_story/*.md        Story Writer      research and treatment (free text)
     02_bible.yaml        Creative Director look, references, palette, camera grammar, sound palette
@@ -32,6 +34,7 @@ TRANSITIONS = ("cut", "dissolve", "flash", "whip", "dip", "look", "lamp", "cloth
 class Brief(BaseModel):
     slug: str
     topic: str
+    story_id: str = ""  # the story's id in ledger/catalog.yaml; the duplicate check works from it
     language: str = "hi"
     duration: float = Field(gt=3, le=180)
     fps: int = 30
@@ -61,6 +64,7 @@ class Beat(BaseModel):
 class Fact(BaseModel):
     claim: str
     source: str
+    ref: str = ""  # chapter and verse, or the section of the source
 
 
 class Character(BaseModel):
@@ -209,14 +213,72 @@ class Timeline(BaseModel):
 
 
 # ---------------------------------------------------------------- loading
+# ---------------------------------------------------------------- research and script
+class Source(BaseModel):
+    id: str
+    title: str
+    kind: Literal["primary", "translation", "secondary"]
+    edition: str = ""  # translator, critical edition or publisher
+    url: str = ""
+    accessed: str = ""  # YYYY-MM-DD, when the page was read
+
+
+class QuotedFact(BaseModel):
+    id: str
+    claim: str  # in our words
+    source: str  # a Source id
+    ref: str  # book.chapter.verse, or the section heading as the source numbers it
+    quote: str  # copied word for word from the source, so anyone can find it
+    confidence: Literal["high", "medium"] = "high"
+
+
+class Variant(BaseModel):
+    what: str  # where tellings differ
+    sources: list[str] = []
+    choice: str  # which telling the film follows, and why
+
+
+class Dossier(BaseModel):
+    """01_research/dossier.yaml: what the sources say, quoted, before a word is written."""
+
+    story_id: str
+    question: str = ""
+    sources: list[Source]
+    facts: list[QuotedFact]
+    variants: list[Variant] = []
+    not_in_source: list[str] = []  # what popular retellings add that the sources lack
+    verdict: Literal["go", "drop"] = "go"
+    why: str = ""
+
+
+class Line(BaseModel):
+    id: str
+    text: str
+    kind: Literal["narration", "dialogue", "caption", "framing"] = "narration"
+    who: str = "narrator"
+    facts: list[str] = []  # dossier fact ids this line rests on; framing lines state no fact
+    t: float | None = None
+
+
+class Script(BaseModel):
+    """01_story/script.yaml: every line the film says or shows, each resting on quoted facts."""
+
+    language: str = "hi"
+    title: str = ""
+    lines: list[Line]
+    ending: str = ""  # how the last line closes the story
+
+
 FILES = {
     "brief": "00_brief.yaml",
+    "research": "01_research/dossier.yaml",
+    "script": "01_story/script.yaml",
     "story": "01_story/beats.yaml",
     "bible": "02_bible.yaml",
     "shots": "04_shots.yaml",
     "timeline": "05_timeline.yaml",
 }
-MODELS = {"brief": Brief, "story": Story, "bible": Bible, "shots": ShotList, "timeline": Timeline}
+MODELS = {"brief": Brief, "research": Dossier, "script": Script, "story": Story, "bible": Bible, "shots": ShotList, "timeline": Timeline}
 
 
 def load_doc(edir: Path, name: str):

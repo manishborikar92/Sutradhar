@@ -11,8 +11,8 @@ from sutradhar import cli
 from sutradhar.composition import cues_js, mount
 from sutradhar.documents import load_all
 from sutradhar.episode import EpisodeSpec, load_episode
+from sutradhar.gates import load_registry
 from sutradhar.paths import ENGINE, ROOT, STARTER
-from sutradhar.review import registry_entry
 
 JS = sorted(p for p in ENGINE.rglob("*.js") if "vendor" not in p.parts) + sorted((ROOT / "episodes").rglob("scene.js")) + [STARTER / "scene.js"]
 
@@ -54,7 +54,7 @@ def test_starter_is_a_valid_episode_in_the_shipped_look(tmp_path):
 
 def test_cli_new_then_check_reports_what_to_fill(monkeypatch, tmp_path, capsys):
     (tmp_path / "episodes").mkdir()
-    shutil.copy(ROOT / "episodes" / "_registry.yaml", tmp_path / "episodes")
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
     monkeypatch.setattr(cli, "ROOT", tmp_path)
     assert cli.main(["new", "dawn-test"]) == 0
     ep = tmp_path / "episodes" / "dawn-test"
@@ -81,10 +81,10 @@ def test_silent_mount_has_engine_scene_and_no_sources(tmp_path):
     assert not list((comp / "engine").glob("*.jinja2"))
 
 
-def test_registry_entry_names_the_distinct_choices():
-    e = registry_entry(ROOT, "savitri")
-    assert e["slug"] == "savitri" and e["topic"]
-    assert set(e["distinct"]) == {"look", "structure", "opening", "signature", "score_shape", "ending"}
+def test_registry_comes_from_the_ledger_with_the_distinct_choices():
+    reg = {e["slug"]: e for e in load_registry(ROOT)}
+    assert {"savitri", "gangavataran", "dhruva", "neelkanth", "kakudmi"} <= set(reg)
+    assert set(reg["savitri"]["distinct"]) == {"look", "structure", "opening", "signature", "score_shape", "ending"}
 
 
 def test_module_runs_as_a_command():

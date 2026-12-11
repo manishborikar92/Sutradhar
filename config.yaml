@@ -1,0 +1,43 @@
+# Sutradhar settings. Code reads every constant from here (sutradhar/config.py); the docs
+# name the key instead of copying its value. A key left out falls back to the default in
+# sutradhar/config.py, so this file only needs what you want to change.
+
+dedupe:
+  # Same story = same events from the same source, whatever the title or wording.
+  # fingerprint: half shared cast (overlap coefficient), half key events (Jaccard of words).
+  # synopsis: cosine similarity of character n-gram TF-IDF over transliterated text.
+  fingerprint_block: 0.60     # at or above: duplicate
+  fingerprint_review: 0.35    # between review and block: an agent must judge and record why
+  synopsis_block: 0.55
+  synopsis_review: 0.35
+  # A free-text idea ("the boy who became a star") has no cast or event list: it is scored by
+  # how much of its wording a made story's text already covers.
+  text_block: 0.70
+  text_review: 0.40
+
+ideate:
+  candidates: 5               # how many ranked stories `ideate` lists
+  recent_window: 6            # how many recent films count as "recent" for variety
+
+claims:
+  ttl_hours: 48               # a claim with no progress for this long is released
+
+run:
+  max_repairs: 3              # failed gate attempts on one authored stage before the run parks the episode
+  min_free_gb: 5              # free disk needed to render
+
+voice:
+  usage_max_age_minutes: 60   # a recorded voice-credit check older than this is not trusted
+  margin: 1.2                 # credits needed = billable characters of the script x margin
+  default_chars_per_video: 900  # estimate before a script exists
+
+script:
+  aksharas_per_second: 5.5    # unhurried Hindi storytelling; used to estimate narration length
+  min_speech_share: 0.40      # narration should fill at least this share of the film
+  max_speech_share: 0.85      # and leave this much air for music, effects and silences
+  max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
+  min_devanagari_share: 0.85  # narration letters that must be Devanagari
+
+research:
+  min_sources: 2
+  min_quote_chars: 40         # a passage must quote enough of the text to be checked
