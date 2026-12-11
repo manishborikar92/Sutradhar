@@ -377,6 +377,36 @@ def test_a_sun_must_rise_in_clear_sky():
     assert not G.sky_problems(below)
 
 
+def _sky(t, **b):
+    return {f"{t:.1f}": {"sky": [{"id": "sun", "r": 70, "alpha": 1.0, "vis": 1.0, **b}] if b else []}}
+
+
+def test_a_sun_that_rises_and_sets_moves_naturally():
+    probe = {}
+    for i in range(10):  # rises out of the hills, crosses slowly, sets again
+        t = i * 0.2
+        vis = 0.0 if i in (0, 9) else min(1.0, 0.05 * 3 ** (min(i, 9 - i) - 1))
+        probe.update(_sky(t, c=[500 + 20 * i, 900 - 15 * i], vis=vis) if vis > 0 else _sky(t))
+    assert not G.sky_motion_problems(probe)
+
+
+def test_a_sun_may_not_fade_pop_or_jump():
+    fading = {**_sky(0.0, c=[800, 600]), **_sky(0.2, c=[800, 600], alpha=0.4)}
+    assert G.sky_motion_problems(fading) == ["sun fades (alpha 0.4)@0.2s"]
+    popping = {**_sky(0.0), **_sky(0.2, c=[800, 600], vis=0.9)}
+    assert G.sky_motion_problems(popping) == ["sun pops in@0.2s"]
+    vanishing = {**_sky(0.0, c=[800, 600], vis=0.9), **_sky(0.2)}
+    assert G.sky_motion_problems(vanishing) == ["sun vanishes@0.2s"]
+    jumping = {**_sky(0.0, c=[800, 600]), **_sky(0.2, c=[800, 900])}
+    assert G.sky_motion_problems(jumping) == ["sun jumps 1500px/s@0.2s"]
+
+
+def test_a_cut_may_change_the_sky():
+    cut = {**_sky(0.0), **_sky(0.2, c=[800, 600], vis=0.9), **_sky(0.4, c=[100, 300], vis=0.9)}
+    assert not G.sky_motion_problems(cut, cuts=[0.1, 0.3])
+    assert G.sky_motion_problems(cut) == ["sun pops in@0.2s", "sun jumps 3807px/s@0.4s"]
+
+
 def test_off_frame_subjects_are_not_judged():
     assert G.on_screen_fraction([-400, 900, -200, 1500]) == 0
     assert G.on_screen_fraction([100, 900, 300, 1500]) == 1

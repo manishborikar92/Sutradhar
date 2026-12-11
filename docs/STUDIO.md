@@ -119,7 +119,7 @@ python scripts/studio.py make <slug>       # gates -> score -> sound gate -> mas
 | `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute, every take 3 s or longer, a `cut_reason` for every cut, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
 | `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
 | sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the silences measure at -38 dB or quieter, the low end is not heavier than the rest |
-| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); characters the framing leaves out on purpose are not judged |
+| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **sky moves naturally** (a sun or moon rises, sets or leaves the frame: it never fades, pops in or out of open sky, or jumps); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); characters the framing leaves out on purpose are not judged |
 | QA (after render) | Editor | the v1 checks: format, loudness, motion, size |
 
 **One clock for picture and sound.** `05_timeline.yaml` is the only place a time is
@@ -197,6 +197,20 @@ caption over a key character's face or feet. A sun or moon is far away: keep it 
 and keep it in clear sky. Behind a figure it shows through the translucent hide and reads as
 sitting on the body, so where figures fill the horizon (Savitri's dawn), bring it up above
 them; register it with `registerSky` and the gate fails one that sits behind a key figure or touches a title or caption.
+A sun or moon comes and goes only the way a real one does: it rises or sets behind something
+in front of it, or the camera leaves it behind. Never fade one in or out, and never make it
+appear or vanish in open sky: a fading disc reads as a ghost (with a carved moon the carve
+fades too and leaves a full ring). Draw `farHills(L, at, groundY, k)` from the look's
+`scenery.js` after the sky bodies in the same scenery layer, so the hills hide what sets
+behind them, and move each body with `skyPath(keys, t, setY)` from `world.js`: keys
+`{ t, x, y }` in screen pixels, where `y: "set"` resolves to just below the hill line at that
+x (`hillHeight(x)`), with the whole disc below the line even on a slope. The path eases into its first and last keys and never overshoots a key,
+so a body rises, slows and settles. Pass the share of the disc that is on screen and above the
+hills or scenery as `registerSky(ctx, id, centre, r, { vis })` and register nothing while it
+is fully hidden. Tint a low sun red and warm it toward turmeric as it climbs. The gate
+**sky moves naturally** fails a body drawn with alpha under 1 while it shows, one that appears
+or vanishes in open sky within one take (more than 6% of its disc per frame), and one
+that crosses the screen faster than 600 px a second.
 
 **Camera** (`templates/studio/camera.js`): `pathCamera(keys, t)` moves through keys `{ t, on,
 metres | framing, eyeline, hold }` with smooth (C1) motion; `on` may be a function of t so

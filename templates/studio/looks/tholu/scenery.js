@@ -73,6 +73,23 @@ export function sun(L, x, y, r, t = 0, o = {}) {
   if (o.moon) carve(L, (g) => { g.beginPath(); g.arc(r * 0.35, -r * 0.1, r * 0.78, 0, 7); });
   L.restore();
 }
+/** Height in screen px of the far hills above the horizon at screen x. The hills are far away,
+ *  so like the sun they keep their place and size on the screen as the camera moves.
+ *  o: { base, roll, ridge: { x, h, w } } (defaults: low rolling hills with one ridge on the right). */
+export function hillHeight(sx, o = {}) {
+  const r = o.ridge ?? { x: 950, h: 190, w: 170 };
+  return (o.base ?? 70) + (o.roll ?? 45) * Math.sin(sx * 0.006 + 1) + r.h * Math.exp(-(((sx - r.x) / r.w) ** 2));
+}
+/** The far hills: one pale hide along the horizon for the sun and moon to rise and set behind.
+ *  Draw it after the sky bodies in the same layer so it hides them. at(sx, sy) maps screen to
+ *  world; groundY is the horizon on the screen. */
+export function farHills(L, at, groundY, k, o = {}) {
+  const pts = [at(-60, groundY + 60)];
+  for (let sx = -60; sx <= 1140; sx += 40) pts.push(at(sx, groundY - hillHeight(sx, o)));
+  pts.push(at(1140, groundY + 60));
+  piece(L, pts, o.dye ?? [236, 212, 168], { smooth: false, edge: 3.5 / k });
+  perforate(L, Array.from({ length: 31 }, (_, i) => at(-60 + i * 40, groundY - hillHeight(-60 + i * 40, o) + 26)), 34 / k, 3 / k);
+}
 const circle = (r) => Array.from({ length: 18 }, (_, i) => [Math.cos((i / 18) * Math.PI * 2) * r, Math.sin((i / 18) * Math.PI * 2) * r]);
 
 /** A leather flame (the tradition draws fire as stacked red and yellow tongues). */

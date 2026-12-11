@@ -362,6 +362,43 @@ def sky_problems(probe: dict) -> list[str]:
     return out
 
 
+SKY_SPEED = 600.0          # px per second a sun or moon may cross the screen: faster reads as a jump
+SKY_SHOWN = 0.06           # share of the disc a body may gain or lose per frame (1/30 s) as it rises or sets
+
+
+def sky_motion_problems(probe: dict, cuts: list[float] | None = None) -> list[str]:
+    """A sun or moon comes and goes only by rising, setting or leaving the frame. It never
+    fades (registered alpha under 1 while it shows), never appears or vanishes between two
+    frames of one take while much of its disc is on screen, and never jumps across the sky.
+    Bodies register {id, c, r, vis, alpha}: vis is the share of the disc on screen and above
+    the hills, so a body that sets reaches vis 0 before it leaves the list."""
+    cuts = sorted(cuts or [])
+    times = sorted(probe, key=float)
+    out = []
+    for t in times:
+        for b in probe[t].get("sky", []):
+            if b.get("alpha", 1.0) < 0.98 and b.get("vis", 1.0) > 0.05:
+                out.append(f"{b['id']} fades (alpha {b['alpha']})@{t}s")
+    for a, b in zip(times, times[1:]):
+        ta, tb = float(a), float(b)
+        if tb - ta > 0.25 or any(ta < c <= tb for c in cuts):
+            continue
+        shown = SKY_SHOWN * max(1.0, (tb - ta) * 30)  # probes may skip frames: allow what a real rise covers
+        A = {x["id"]: x for x in probe[a].get("sky", [])}
+        B = {x["id"]: x for x in probe[b].get("sky", [])}
+        for i in A.keys() | B.keys():
+            if i in A and i in B:
+                (x0, y0), (x1, y1) = A[i]["c"], B[i]["c"]
+                v = math.hypot(x1 - x0, y1 - y0) / (tb - ta)
+                if v > SKY_SPEED:
+                    out.append(f"{i} jumps {int(v)}px/s@{b}s")
+            elif i in A and A[i].get("vis", 1.0) > shown:
+                out.append(f"{i} vanishes@{b}s")
+            elif i in B and B[i].get("vis", 1.0) > shown:
+                out.append(f"{i} pops in@{b}s")
+    return out
+
+
 def subject_visibility(L: np.ndarray, box) -> dict:
     """How well a subject reads: its own detail (std) and its separation from a ring around it."""
     h, w = L.shape
@@ -423,6 +460,8 @@ def gate_probe(probe: dict, frames: dict, shots: ShotList, tl: Timeline, camera_
     g.add("text_inside_safe_zone", not unsafe, f"outside safe zone: {unsafe[:6]}")
     g.add("text_clear_of_faces_and_feet", not covered, f"words cover the action: {covered[:6]}")
     g.add("sky_clear_of_figures", not behind, f"a sun or moon sits behind a figure or under a title: {behind[:6]}")
+    drift = sky_motion_problems(probe, cuts)
+    g.add("sky_moves_naturally", not drift, f"a sun or moon must rise, set or leave the frame, never fade, pop or jump: {drift[:6]}")
     contacts = [(e.who, e.t) for e in tl.events if e.type in CONTACT_TYPES and e.who]
     pops = joint_pops(probe, cuts=cuts, contacts=contacts)
     g.add("no_pose_pops", not pops, f"joint jumps: {pops[:6]}")

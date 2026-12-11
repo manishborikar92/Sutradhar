@@ -23,10 +23,10 @@ import { clamp01, lerp, smooth, smoother, easeOut, easeIn, ramp, win, prng } fro
 import { createFilm } from "./engine/studio/film.js";
 import { applyCamera, toScreen, pathCamera } from "./engine/studio/camera.js";
 import { resolve, blend, act, solve, tremor, visemeAt, withFeel } from "./engine/studio/puppet.js";
-import { UNIT, m, registerGround, registerContact, registerSky, viewOf } from "./engine/studio/world.js";
+import { UNIT, m, registerGround, registerContact, registerSky, skyPath, viewOf } from "./engine/studio/world.js";
 import { look, screen, leather, pressOn, liftOff, piece, plate, titlePlate, flicker } from "./engine/studio/looks/tholu/look.js";
 import { drawPuppet, CAST, noose, nooseLoop, axe, axeEdge, AXE_REACH, place, reach, upmOf, scaleOf } from "./engine/studio/looks/tholu/puppets.js";
-import { tree, groundStrip, sun, hut, emblem } from "./engine/studio/looks/tholu/scenery.js";
+import { tree, groundStrip, sun, hut, emblem, farHills, hillHeight } from "./engine/studio/looks/tholu/scenery.js";
 
 const T = TIMELINE, cue = T.cues;
 const ev = (type, who) => T.events.filter((e) => e.type === type && (!who || e.who === who)).map((e) => e.t);
@@ -448,22 +448,53 @@ function texts(c, t) {
     else plate(c, x.text, 1600, a, { id: x.id, kind: x.kind });
   }
 }
-/** The moon and sun are far away, so they keep their place on the screen as the camera moves. */
+/** The moon and sun are far away, so they keep their place on the screen as the camera moves,
+ *  and they come and go only by rising and setting behind the far hills (or the hut), never by
+ *  fading: the night's moon sets on the right as the sun rises behind the hut; the sun crosses
+ *  the sky through the day and goes down past the ridge, out of the frame, before he collapses; at dawn it rises from
+ *  behind the ridge, red while it is low. Keys are screen px; "set" is just behind the hills. */
+const MOON_PATH = [{ t: 0, x: 790, y: 380 }, { t: 5.0, x: 985, y: "set" }];
+const SUN_PATH = [{ t: 3.9, x: 600, y: "set" }, { t: 6.8, x: 790, y: 640 }, { t: 10.0, x: 870, y: 650 }, { t: 13.2, x: 960, y: 730 }, { t: 15.6, x: 1125, y: "set" }]; // out past the axe before he staggers
+const DAWN_PATH = [{ t: 51.3, x: 890, y: "set" }, { t: 53.9, x: 860, y: 450 }, { t: 56.1, x: 858, y: 440 }];
+/** Whether the hut's walls or roof (drawn in front of the sky) hide this world point. */
+function hutCovers(wx, wy) {
+  const k = (3.9 * UNIT) / 330, x = (wx - HUT_X) / k, y = (wy - GROUND) / k; // the hut's own units
+  if (y > 0) return false;
+  if (Math.abs(x) <= 150 && y >= -170) return true;
+  return y >= -330 && y <= -160 && Math.abs(x) <= 200 * (1 - (-160 - y) / 170);
+}
+const SUN_LOW = [214, 92, 34], SUN_HIGH = [226, 160, 40];
 function sky(L, cam, t) {
-  const at = (sx, sy) => [cam.x + (sx - 540) / cam.zoom, cam.y + (sy - 960) / cam.zoom];
-  const night = 1 - ramp(t, 3.6, 5.2), day = ramp(t, 4.4, 5.6) * (1 - ramp(t, 15.2, 16.3)), dawn = ramp(t, 50.4, 54.6);
-  const groundY = 960 + (GROUND - cam.y) * cam.zoom;          // the horizon on screen, for the rising sun
-  if (night > 0.02) { const [x, y] = at(820, 420); L.save(); L.globalAlpha *= night; sun(L, x, y, 62 / cam.zoom, t, { moon: true }); L.restore(); }
-  if (day > 0.02) { const [x, y] = at(830, 600); /* below the title plate */ L.save(); L.globalAlpha *= day; sun(L, x, y, 70 / cam.zoom, t); L.restore(); if (day > 0.3) registerSky(L, "sun", [x, y], 70 / cam.zoom); }
-  if (dawn > 0) { // the lying couple fill the horizon, so the sun comes up in the clear sky above them
-    const r = 92, [x, y] = at(820, lerp(Math.min(760, groundY - r * 3), 430, smoother(dawn)));
-    const a = smooth(ramp(dawn, 0.27, 0.45)); // she is still walking across that patch of sky until about 51.5 s
-    if (a <= 0) return;
-    L.save(); L.globalAlpha *= a;
+  const k = cam.zoom, at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k];
+  const groundY = 960 + (GROUND - cam.y) * k;                 // the horizon on the screen
+  const top = (sx) => groundY - hillHeight(sx);
+  const visible = (sx, sy, r) => { // share of the disc inside the frame, above the hills and clear of the hut
+    let n = 0, a = 0;
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+      if (i * i + j * j > 5) continue;
+      const px = sx + i * r * 0.42, py = sy + j * r * 0.42; n++;
+      if (px >= 0 && px <= 1080 && py >= 0 && py <= 1920 && py < top(px) && !hutCovers(...at(px, py))) a++;
+    }
+    return a / n;
+  };
+  const body = (id, path, r, moon) => {
+    // "set" sits the whole disc below the hill line, even on a slope, so nothing of it shows
+    const setY = (sx) => Math.max(...Array.from({ length: 9 }, (_, i) => { const dx = r * (i / 4 - 1); return top(sx + dx) + Math.sqrt(r * r - dx * dx); })) + r * 0.15;
+    const p = skyPath(path, t, setY);
+    if (!p) return;
+    const [sx, sy] = p, height = clamp01((top(sx) - sy) / 650);
+    L.save();
     L.beginPath(); L.rect(cam.x - 1e5, GROUND - 1e5, 2e5, 1e5); L.clip(); // nothing of it below the ground
-    sun(L, x, y, r / cam.zoom, t); L.restore();
-    registerSky(L, "dawn_sun", [x, y], r / cam.zoom);
-  }
+    const [x, y] = at(sx, sy);
+    sun(L, x, y, r / k, t, moon ? { moon: true } : { dye: SUN_LOW.map((c, i) => lerp(c, SUN_HIGH[i], smooth(height))) });
+    L.restore();
+    const v = visible(sx, sy, r);                                 // hidden behind the hills or the hut, it is not in the sky
+    if (v > 0) registerSky(L, id, [x, y], r / k, { vis: +v.toFixed(2) });
+  };
+  body("moon", MOON_PATH, 62, true);
+  body("sun", SUN_PATH, 70, false);
+  body("dawn_sun", DAWN_PATH, 92, false);
+  farHills(L, at, groundY, k);                                  // drawn after them, so it hides them
 }
 /** The axe: in his hand, falling as he lets go, then on the ground. */
 function axeProp(t, sat) {

@@ -335,6 +335,7 @@ REVIEW_ITEMS = [
     ("Clipping", "no limb or body passes through another character or a prop by accident"),
     ("Acting", "faces and bodies play each beat's feeling: brows, eyes, mouth and posture change on the beats, eyes blink, nothing reads blank (faces.jpg)"),
     ("Costume", "clothes cover the legs and body in every pose, kneeling, striding and running included; no head sits inside another character's clothes"),
+    ("Sky", "the sun and moon rise and set behind the hills or scenery, or leave the frame; they never fade, pop, jump or sit on a figure or a title"),
     ("Motion", "no pops, snaps or frozen poses; turns, falls and rising read as one movement"),
     ("Camera", "the camera moves smoothly, keeps the action in frame, and every cut earns its place"),
     ("Sync", "steps, chops, stamps and lips land on their sounds (watch with sound on)"),

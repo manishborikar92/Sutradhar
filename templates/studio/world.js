@@ -79,15 +79,38 @@ export function registerContact(ctx, id, tool, target) {
 
 /** Report a sun or moon (a world centre and radius under the current transform): far away,
  * so it must sit in clear sky, never behind a figure, whose translucent hide it would show through. */
-export function registerSky(ctx, id, centre, r) {
+export function registerSky(ctx, id, centre, r, o = {}) {
   const fr = probeFrame();
   if (!fr) return;
   const M = ctx.getTransform();
-  (fr.sky ||= []).push({ id, c: apply(M, centre), r: r * Math.hypot(M.a, M.b) });
+  // vis: how much of the disc shows (0..1) above the hills and inside the frame; alpha: how
+  // opaque it is drawn. The gate wants a sky body to come and go by rising, setting or leaving
+  // the frame (vis), never by fading (alpha) or popping.
+  (fr.sky ||= []).push({ id, c: apply(M, centre), r: r * Math.hypot(M.a, M.b), vis: o.vis ?? 1, alpha: +(o.alpha ?? ctx.globalAlpha).toFixed(3) });
 }
 
 /** The world rectangle a camera sees (no roll), padded by `pad` world px: for culling long strips. */
 export function viewOf(cam, pad = 200) {
   const hw = 540 / cam.zoom + pad, hh = 960 / cam.zoom + pad;
   return [cam.x - hw, cam.y - hh, cam.x + hw, cam.y + hh];
+}
+
+/** Where a sky body is on the screen at time t: keys [{ t, x, y }] in screen px, where y may be
+ *  "set" (just hidden below the horizon at that x: setY(x)). The path is C1 (Hermite through the
+ *  keys, still at the first and last and where it turns), so a body rises, crosses and sets without stopping at
+ *  each key. Returns null outside the keys' span. */
+export function skyPath(keys, t, setY) {
+  if (t < keys[0].t || t > keys[keys.length - 1].t) return null;
+  const P = keys.map((k) => [k.x, k.y === "set" ? setY(k.x) : k.y]);
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+  const t0 = keys[i].t, t1 = keys[i + 1].t, h = t1 - t0, u = h > 0 ? (t - t0) / h : 0;
+  // a key where a coordinate turns back (or is the first or last) is passed with zero speed in
+  // it, so the body never overshoots a key: a rising sun eases into its place and does not
+  // bob above it before moving on
+  const tan = (j) => (j === 0 || j === keys.length - 1 ? [0, 0]
+    : [0, 1].map((c) => ((P[j][c] - P[j - 1][c]) * (P[j + 1][c] - P[j][c]) <= 0 ? 0 : (P[j + 1][c] - P[j - 1][c]) / (keys[j + 1].t - keys[j - 1].t))));
+  const m0 = tan(i), m1 = tan(i + 1), u2 = u * u, u3 = u2 * u;
+  const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+  return [0, 1].map((c) => h00 * P[i][c] + h10 * h * m0[c] + h01 * P[i + 1][c] + h11 * h * m1[c]);
 }
