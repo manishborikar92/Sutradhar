@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sutradhar"
+version = "2.0.0"
+description = "Code-only animation studio for vertical shorts: production documents, quality gates, synthesized score, HyperFrames render"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "soundfile>=0.12",
+    "PyYAML>=6.0",
+    "pydantic>=2.5",
+    "Pillow>=10.0",
+    "Jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+sutradhar = "sutradhar.cli:main"
+
+[tool.setuptools]
+packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates"]
+
+[tool.setuptools.package-data]
+sutradhar = ["probe.mjs", "starter/*", "starter/01_story/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 160
+target-version = "py311"
+extend-exclude = ["node_modules", "build"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E731"]  # small named lambdas read better than defs in the gates and tests
+
+[tool.ruff.lint.per-file-ignores]
+"sutradhar/audio/*.py" = ["E741"]  # l, I and O are standard names in signal-processing formulas
+"episodes/*/score.py" = ["E741"]

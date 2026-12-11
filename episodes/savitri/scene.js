@@ -1,5 +1,5 @@
 /**
- * सावित्री और यम (Savitri and Yama): Studio v2 test film in the tholu bommalata look.
+ * सावित्री और यम (Savitri and Yama): test film in the tholu bommalata look.
  *
  * One continuous world, filmed in three long takes (04_shots.yaml):
  *   forest 0-24   the hut at night, the walk to the tree, he chops, falls, her vigil
@@ -19,14 +19,14 @@
  * Everything that has a time comes from the production documents through cues.js.
  */
 import { TIMELINE, SHOTS, LIPSYNC } from "./cues.js";
-import { clamp01, lerp, smooth, smoother, easeOut, easeIn, ramp, win, prng } from "./engine/studio/core.js";
-import { createFilm } from "./engine/studio/film.js";
-import { applyCamera, toScreen, pathCamera } from "./engine/studio/camera.js";
-import { resolve, blend, act, solve, tremor, visemeAt, withFeel } from "./engine/studio/puppet.js";
-import { UNIT, m, registerGround, registerContact, registerSky, skyPath, viewOf } from "./engine/studio/world.js";
-import { look, screen, leather, pressOn, liftOff, piece, plate, titlePlate, flicker } from "./engine/studio/looks/tholu/look.js";
-import { drawPuppet, CAST, noose, nooseLoop, axe, axeEdge, AXE_REACH, place, reach, upmOf, scaleOf } from "./engine/studio/looks/tholu/puppets.js";
-import { tree, groundStrip, sun, hut, emblem, farHills, hillHeight } from "./engine/studio/looks/tholu/scenery.js";
+import { clamp01, lerp, smooth, smoother, easeOut, easeIn, ramp, win, prng } from "./engine/core.js";
+import { createFilm } from "./engine/film.js";
+import { applyCamera, toScreen, pathCamera } from "./engine/camera.js";
+import { resolve, blend, act, solve, tremor, visemeAt, withFeel } from "./engine/puppet.js";
+import { UNIT, m, registerGround, registerContact, registerSky, skyPath, viewOf } from "./engine/world.js";
+import { look, screen, leather, pressOn, liftOff, piece, plate, titlePlate, flicker } from "./engine/looks/tholu/look.js";
+import { drawPuppet, CAST, noose, nooseLoop, axe, axeEdge, AXE_REACH, place, reach, upmOf, scaleOf } from "./engine/looks/tholu/puppets.js";
+import { tree, groundStrip, sun, hut, emblem, farHills, hillHeight } from "./engine/looks/tholu/scenery.js";
 
 const T = TIMELINE, cue = T.cues;
 const ev = (type, who) => T.events.filter((e) => e.type === type && (!who || e.who === who)).map((e) => e.t);
@@ -356,7 +356,8 @@ function yamaBody(t) {
     [YAMA_TURN, { ...resolve("forbid"), head: -0.08 }, 0.35], [38.0, { ...resolve("command"), handF: [200, 110], head: 0.05 }, 0.6, "smooth"],
     [40.6, { ...resolve("bless"), handF: [200, 110] }, 0.5], ...BOON_CLACKS.map((a) => [a, { ...resolve("bless"), handB: [80, -60], handF: [200, 110] }, 0.2]),
     [cue.fourth_boon, { ...resolve("reel"), handF: [200, 110] }, 0.25],
-    [46.0, { ...resolve("stand"), head: 0.12, handF: [120, 120] }, 0.6], [47.6, { ...resolve("laugh"), handF: [120, 120] }, 0.5],
+    // he recovers from the reel in the wide shot, so the close-up at 45 s opens on him upright
+    [45.0, { ...resolve("stand"), handF: [120, 120] }, 1.0], [46.0, { ...resolve("stand"), head: 0.12, handF: [120, 120] }, 0.6], [47.6, { ...resolve("laugh"), handF: [120, 120] }, 0.5],
     [ROPE2, { ...resolve("cast"), head: -0.25 }, 0.3], [YAMA_GONE, { ...resolve("bless") }, 0.4]];
   const p = act(keys, t);
   let turn = t < 30.2 ? lerp(-1, 1, smoother(ramp(t, YAMA_FLIP[0], YAMA_FLIP[1]))) : 1;
@@ -406,7 +407,8 @@ function light(t) {
   let i = 0;
   while (i < LIGHT.length - 2 && t > LIGHT[i + 1][0]) i++;
   const [t0, d0, w0] = LIGHT[i], [t1, d1, w1] = LIGHT[i + 1], k = smooth(ramp(t, t0, t1));
-  const flutter = ev("lamp").reduce((a, x) => a + hit(t, x, 0.6) * 0.25, 0);
+  // the lamp gutters: it dims over a few frames and recovers slowly, never in one frame
+  const flutter = ev("lamp").reduce((a, x) => a + 0.25 * smooth(ramp(t, x, x + 0.25)) * (1 - smooth(ramp(t, x + 0.25, x + 0.95))), 0);
   return { dim: lerp(d0, d1, k) + flutter, warm: lerp(w0, w1, k) };
 }
 

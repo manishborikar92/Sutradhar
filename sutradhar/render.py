@@ -1,0 +1,124 @@
+"""The browser side: HyperFrames snapshots and renders, and the probe that records what the
+film registered at each frame. Both use the headless Chrome HyperFrames keeps in
+~/.cache/hyperframes (set STUDIO_CHROME to use another)."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+from PIL import Image
+
+from .episode import EpisodeSpec
+from .paths import PROBE, build_dir
+from .qa import MAX_FILE_BYTES, contact_sheet
+
+
+class RenderError(RuntimeError):
+    pass
+
+
+def _node() -> str:
+    node = shutil.which("node")
+    if not node:
+        raise RenderError("node is not on PATH")
+    return node
+
+
+def _hyperframes(root: Path) -> list[str]:
+    cli = root / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
+    if not cli.exists():
+        raise RenderError("HyperFrames is not installed: run `npm ci` and `npm run browser` in the repo")
+    return [_node(), str(cli)]
+
+
+def preview(root: Path, spec: EpisodeSpec, count: int = 12) -> Path:
+    """Snapshot `count` evenly spread frames (and just after each cue) into a contact sheet."""
+    comp = build_dir(root, spec.slug) / "composition"
+    out = build_dir(root, spec.slug) / "preview"
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    times = sorted(
+        {round(min(spec.duration - 0.2, max(0.4, t + 0.6)), 2) for t in spec.cues.values()}
+        | {round(spec.duration * (i + 0.5) / count, 2) for i in range(count)}
+    )
+    p = subprocess.run(
+        [
+            *_hyperframes(root),
+            "snapshot",
+            str(comp),
+            "--at",
+            ",".join(f"{t:.3f}" for t in times),
+            "--no-end",
+            "--keep",
+            "--output",
+            str(out),
+            "--no-browser-gpu",
+            "--json",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    if p.returncode:
+        raise RenderError("hyperframes snapshot failed: " + (p.stderr or p.stdout)[-800:])
+    frames = sorted(out.glob("*.png"), key=lambda f: f.stat().st_mtime)
+    sheet = contact_sheet([Image.open(f) for f in frames], [f"{t:.1f}s" for t in times][: len(frames)])
+    sheet.save(out / "contact_sheet.jpg", quality=88)
+    return out / "contact_sheet.jpg"
+
+
+def render(root: Path, spec: EpisodeSpec, workers: int = 4, crf: int = 18) -> Path:
+    """The finished MP4, with its bitrate capped so the file stays under MAX_FILE_BYTES."""
+    comp = build_dir(root, spec.slug) / "composition"
+    out = build_dir(root, spec.slug) / "output" / f"{spec.slug}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    kbps = max(1600, min(6200, int(MAX_FILE_BYTES * 0.86 * 8 / max(1.0, spec.duration) / 1000 - 192)))
+    cmd = [
+        *_hyperframes(root),
+        "render",
+        str(comp),
+        "-o",
+        str(out),
+        "--fps",
+        str(spec.fps),
+        "--quality",
+        "high",
+        "--crf",
+        str(crf),
+        "--max-bitrate",
+        f"{kbps}k",
+        "--buffer-size",
+        f"{kbps * 2}k",
+        "--workers",
+        str(workers),
+        "--no-browser-gpu",
+        "--quiet",
+        "--json",
+    ]
+    p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=3600)
+    if p.returncode or not out.exists():
+        raise RenderError("hyperframes render failed: " + (p.stderr or p.stdout)[-800:])
+    return out
+
+
+def probe(root: Path, comp: Path, times: list[float] | None = None, every: float = 0.0, shots_dir: Path | None = None, extra: list[str] | None = None) -> dict:
+    """Render frames in headless Chrome and return what the film registered at each one
+    (subjects, joints, texts, scale, ground, contacts, sky, camera; see probe.mjs)."""
+    out = comp.parent / "probe.json"
+    cmd = [_node(), str(PROBE), str(comp), "--out", str(out)]
+    cmd += ["--every", f"{every}"] if every else ["--times", ",".join(f"{t:.4f}" for t in (times or []))]
+    if shots_dir:
+        cmd += ["--shots", str(shots_dir)]
+    cmd += extra or []
+    p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=3600)
+    if p.returncode not in (0, 2) or not out.exists():
+        raise RenderError("probe failed: " + (p.stderr or p.stdout)[-800:])
+    data = json.loads(out.read_text(encoding="utf-8"))
+    if data.get("errors"):
+        raise RenderError("the scene threw errors in the browser: " + " | ".join(data["errors"][:4]))
+    return data

@@ -1,6 +1,6 @@
 # Every finished episode and the six traits the "not the same formula again" check compares.
 # A new episode's bible must differ from each entry here in at least 4 of the 6 traits.
-# Add an episode here only after it is approved (studio.py prints the entry to paste).
+# Add an episode here only after it is approved (`python -m sutradhar approve` prints the entry to paste).
 episodes:
   - slug: gangavataran
     topic: Gangavataran, the descent of Ganga

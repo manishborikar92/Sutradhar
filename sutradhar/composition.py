@@ -1,0 +1,81 @@
+"""Mount an episode as a HyperFrames project: the engine, the episode's scene, the generated
+cues.js and the mastered audio, in build/<slug>/composition/.
+
+    composition/
+      index.html        from engine/index.html.jinja2
+      engine/           a copy of engine/ (scene.js imports "./engine/film.js" and so on)
+      scene.js          and anything else in the episode folder the scene uses
+      cues.js           CUES, META, TIMELINE, SHOTS, CAPTIONS, LIPSYNC (generated)
+      audio/master_mix.wav
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from jinja2 import Template
+
+from . import captions, lipsync
+from .documents import load_doc
+from .episode import EpisodeSpec
+from .paths import ENGINE, build_dir, episode_dir
+
+# episode files that are inputs to the pipeline, not to the page
+NOT_MOUNTED = {"episode.yaml", "score.py", "__pycache__", "01_story", "03_art"}
+
+
+class CompositionError(RuntimeError):
+    pass
+
+
+def lip_tracks(tl) -> dict[str, list]:
+    """Mouth tracks per speaking character, from the timeline's spoken lines."""
+    lips: dict[str, list] = {}
+    for x in tl.texts:
+        if x.who:
+            lips.setdefault(x.who, []).extend(lipsync.track(x.text.split(":", 1)[-1], x.t0 + 0.15, x.t1 - 0.3))
+    for k in lips:
+        lips[k].sort(key=lambda p: p[0])
+    return lips
+
+
+def cues_js(root: Path, spec: EpisodeSpec) -> str:
+    edir = episode_dir(root, spec.slug)
+    tl = load_doc(edir, "timeline")
+    sl = load_doc(edir, "shots")
+    meta = {"slug": spec.slug, "duration": spec.duration, "fps": spec.fps, "title": spec.title.model_dump(), "seed": spec.seed}
+    dump = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
+    return (
+        "// Generated from the episode's documents by `python -m sutradhar`. Do not edit.\n"
+        f"export const CUES = Object.freeze({json.dumps(spec.cues)});\n"
+        f"export const META = Object.freeze({dump(meta)});\n"
+        f"export const TIMELINE = Object.freeze({dump(tl.model_dump())});\n"
+        f"export const SHOTS = Object.freeze({dump([x.model_dump() for x in sl.shots])});\n"
+        f"export const CAPTIONS = Object.freeze({dump(captions.cues(tl))});\n"
+        f"export const LIPSYNC = Object.freeze({json.dumps(lip_tracks(tl))});\n"
+    )
+
+
+def mount(root: Path, spec: EpisodeSpec, audio: bool = True) -> Path:
+    """Assemble the composition. With audio=False it is silent (enough for probing frames)."""
+    edir = episode_dir(root, spec.slug)
+    comp = build_dir(root, spec.slug) / "composition"
+    if comp.exists():
+        shutil.rmtree(comp)
+    shutil.copytree(ENGINE, comp / "engine", ignore=shutil.ignore_patterns("*.jinja2"))
+    for p in edir.iterdir():
+        if p.name in NOT_MOUNTED or p.suffix in (".md", ".pyc", ".yaml"):
+            continue
+        (shutil.copytree if p.is_dir() else shutil.copy2)(p, comp / p.name)
+    (comp / "cues.js").write_text(cues_js(root, spec), encoding="utf-8")
+    tpl = Template((ENGINE / "index.html.jinja2").read_text(encoding="utf-8"))
+    (comp / "index.html").write_text(tpl.render(spec=spec, has_audio=audio), encoding="utf-8")
+    if audio:
+        mix = build_dir(root, spec.slug) / "audio" / "master_mix.wav"
+        if not mix.exists():
+            raise CompositionError("master_mix.wav is missing: make the score and master it first")
+        (comp / "audio").mkdir()
+        shutil.copy2(mix, comp / "audio" / "master_mix.wav")
+    return comp

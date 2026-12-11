@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<title>{{ spec.slug }}</title>
+<link rel="stylesheet" href="engine/fonts/fonts.css">
+<link rel="stylesheet" href="engine/styles.css">
+</head>
+<body>
+<div id="stage" data-composition-id="main" data-start="0" data-duration="{{ spec.duration }}" data-width="{{ spec.width }}" data-height="{{ spec.height }}">
+{% if has_audio %}<audio id="master-audio" class="clip" src="audio/master_mix.wav" data-start="0" data-duration="{{ spec.duration }}"></audio>{% endif %}
+<canvas id="world-canvas" width="{{ spec.width }}" height="{{ spec.height }}" data-layout-ignore="true"></canvas>
+<div aria-hidden="true" data-layout-ignore="true" style="position:absolute;left:-9999px;top:0;opacity:0">{% for f in spec.fonts %}<span style="font-family:'{{ f }}'">गंगा Aa</span>{% endfor %}</div>
+</div>
+<script src="engine/vendor/gsap.min.js"></script>
+<script>window.__timelines = window.__timelines || {};</script>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

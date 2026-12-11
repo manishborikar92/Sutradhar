@@ -1,0 +1,359 @@
+"""The Score: a timeline of music, effects and ambience, rendered to a pre-master WAV.
+
+An episode's ``score.py`` defines ``compose(s, cues)`` and places sounds on four
+buses at exact times (the same cue times the picture uses, from episode.yaml):
+
+    def compose(s, cues):
+        s.drone(0, s.duration)                           # tanpura bed (Pa Sa Sa Sa)
+        s.pad(0, 6, s.chord("yaman", 0, 4, octave=1), cutoff=4000, send=0.8)
+        s.build_into(cues["impact"], 1.8)                 # riser + damru + swell
+        s.hit(cues["impact"], size=1.0)                   # impact + drum + brass + duck
+        s.ambience("wind", [(0, 0), (6, 0.2), (12, 0.5)])
+
+Buses: music, sfx, ambience, plus a reverb send shared by all. ``render()`` adds
+the hall reverb, mixes the buses with ducking, trims rumble, fades the ends and
+peak-normalizes; mastering to -14 LUFS happens afterwards in ``master.py``.
+"""
+
+from __future__ import annotations
+
+import wave
+from pathlib import Path
+
+import numpy as np
+
+from . import instruments as I
+from . import sfx as X
+from .dsp import SR, convolve_stereo, curve, db, hall_ir, hp, lp, samples, seed, to_stereo, tt
+from .theory import SCALES, chord, hz, scale_note
+
+BUSES = ("music", "sfx", "ambience")
+
+
+class Score:
+    def __init__(self, duration: float, seed_value: int = 20261211, tonic: float = 146.832):
+        self.duration = float(duration)
+        self.n = samples(self.duration)
+        self.ts = np.arange(self.n) / SR
+        self.tonic = tonic
+        seed(seed_value)
+        self.bus = {b: np.zeros((self.n, 2)) for b in BUSES}
+        self.rev = np.zeros((self.n, 2))
+        self.ducks: list[tuple[float, float, float]] = []
+        self.levels = {"music": 0.0, "sfx": -1.0, "ambience": -3.0, "reverb": -6.0}
+        self.fade_in = 0.3
+        self.fade_out = 1.8
+        # the film is never digital silence: a quiet room tone (the hiss of the hall and the
+        # lamp) sits under everything, this many dB below the loud parts. None turns it off.
+        self.room_tone_db: float | None = -48.0
+        # how a silence is shaped (seconds): music and beds breathe out before it and back in
+        # after; effects and reverb ring out into it and come back crisp for the next sound
+        self.hush_music_out, self.hush_music_in = 0.6, 0.45
+        self.hush_fx_out, self.hush_fx_in = 0.45, 0.03
+        self.events: list[dict] = []
+        self.silences: list[tuple[float, float]] = []
+        self.bridges: list[dict] = []
+        self.timeline: dict | None = None  # set by the pipeline from 05_timeline.yaml
+
+    # -------------------------------------------------------------- pitch
+    def hz(self, semi: float) -> float:
+        """Frequency `semi` semitones from the tonic (Sa)."""
+        return hz(semi, self.tonic)
+
+    def chord(self, scale: str, degree: int, size: int = 3, octave: int = 0) -> list[float]:
+        return [self.hz(s) for s in chord(scale, degree, size, octave)]
+
+    def note(self, scale: str, degree: int, octave: int = 0) -> float:
+        return self.hz(scale_note(scale, degree, octave))
+
+    # -------------------------------------------------------------- placement
+    def put(self, bus: str, x: np.ndarray, t0: float, g: float = 1.0, p: float = 0.0, send: float = 0.0, label: str = "") -> None:
+        """Place audio x on a bus at t0 seconds, with gain g, pan p and reverb send."""
+        x = to_stereo(np.asarray(x, dtype=np.float64), p)
+        s = samples(t0)
+        if s < 0:
+            x = x[-s:]
+            s = 0
+        e = min(self.n, s + len(x))
+        if e <= s:
+            return
+        self.bus[bus][s:e] += x[: e - s] * g
+        if send:
+            self.rev[s:e] += x[: e - s] * g * send
+        if label:
+            self.events.append({"t": round(t0, 3), "bus": bus, "what": label})
+
+    def music(self, x, t0, g=1.0, p=0.0, send=0.3, label=""):
+        self.put("music", x, t0, g, p, send, label)
+
+    def sfx(self, x, t0, g=1.0, p=0.0, send=0.2, label=""):
+        self.put("sfx", x, t0, g, p, send, label)
+
+    # -------------------------------------------------------------- music moves
+    def drone(self, t0: float, t1: float, notes=None, g: float = 0.75, period: float = 1.0, p: float = 0.0) -> None:
+        """Tanpura drone (Pa Sa Sa Sa' by default) from t0 to t1."""
+        notes = notes or [self.hz(-5), self.hz(0), self.hz(0), self.hz(-12)]
+        k, t = 0, t0
+        rng = np.random.default_rng(int(t0 * 1000) + 7)
+        while t < t1:
+            f = notes[k % len(notes)]
+            self.put("music", I.tanpura_pluck(f), t + rng.uniform(-0.01, 0.01), g * (0.8 if k % 4 == 0 else 1.0), p + 0.25 * np.sin(k), send=0.35)
+            t += period * (1.25 if k % 4 == 3 else 1.0)
+            k += 1
+
+    def pad(self, t0, t1, freqs, g=1.0, a=1.5, r=1.8, cutoff=1800, det=0.12, send=0.5, voices=5) -> None:
+        """Sustained chord pad from t0 to t1 (attack a, release r)."""
+        self.put("music", I.pad_tone(t1 - t0, freqs, a, r, cutoff, det, voices), t0, g, send=send)
+
+    def melody(self, notes, instrument: str = "bansuri", g: float = 0.8, p: float = 0.0, send: float = 0.6) -> None:
+        """notes: [(start, dur, freq, glide_from_freq_or_None), ...] on bansuri/sitar/santoor."""
+        for st, du, f, gl in notes:
+            if instrument == "bansuri":
+                x = I.bansuri(f, du, glide_from=gl)
+            elif instrument == "sitar":
+                x = I.sitar_pluck(f, max(du, 1.5))
+            else:
+                x = I.santoor(f)
+            self.put("music", x, st, g, p, send)
+
+    def arpeggio(self, t0: float, t1: float, freqs, step: float = 0.3, g: float = 0.5, instrument: str = "santoor", send: float = 0.45) -> None:
+        """Repeating broken chord (santoor or sitar) with accents on each 4th note."""
+        k, t = 0, t0
+        while t < t1 - 0.01:
+            f = freqs[k % len(freqs)]
+            x = I.santoor(f) if instrument == "santoor" else I.sitar_pluck(f)
+            self.put("music", x, t, g * (1.24 if k % 4 == 0 else 1.0), 0.35 * np.sin(k * 0.9), send)
+            k += 1
+            t += step
+
+    def theka(self, t0: float, t1: float, step: float = 0.3, pattern=("ge", "na", "na", "na", "ge", "na", "na", "na"), g: float = 1.0) -> None:
+        """Tabla groove: ge = bayan, na = dayan, tin = damped dayan, '-' = rest."""
+        for k, bt in enumerate(np.arange(t0, t1, step)):
+            kind = pattern[k % len(pattern)]
+            if kind == "ge":
+                self.put("music", I.tabla_ge(), bt, 0.42 * g, -0.25, 0.12)
+            elif kind == "na":
+                self.put("music", I.tabla_na(500 + 30 * (k % 3)), bt, 0.28 * g, 0.25, 0.12)
+            elif kind == "tin":
+                self.put("music", I.tabla_tin(), bt, 0.3 * g, 0.2, 0.1)
+
+    def heartbeat_drum(self, t0: float, t1: float, every: float = 1.0, g: float = 0.35, grow: float = 0.05) -> None:
+        """Slow low drum pulse (doubled like a heartbeat) that builds in level."""
+        for k, bt in enumerate(np.arange(t0, t1, every)):
+            self.put("music", I.drum_low(90, 45, 0.4, 0.2), bt, g + grow * k)
+            self.put("music", I.drum_low(90, 45, 0.3, 0.2), bt + 0.28, (g + grow * k) * 0.57)
+
+    def ostinato(self, t0: float, t1: float, freqs, step: float = 0.25, g: float = 0.22, bar: int = 8) -> None:
+        """Driving low-string ostinato; cycles through freqs every `bar` steps."""
+        for k, bt in enumerate(np.arange(t0, t1, step)):
+            f = freqs[(k // bar) % len(freqs)]
+            self.put("music", I.string_note(f, step * 0.96), bt, g * (1.1 if k % 4 == 0 else 0.7), send=0.15)
+
+    def bell(self, t0, semi=24, g=0.45, p=0.0, dur=5.0) -> None:
+        self.put("music", I.bell(self.hz(semi), dur), t0, g, p, send=0.75)
+
+    def conch(self, t0, g=0.75) -> None:
+        self.put("music", I.conch(3.4, self.hz(0)), t0, g, send=0.5, label="conch")
+
+    def brass(self, t0, freqs, dur, g=0.9, cut0=400, cut1=3200, a=0.25, send=0.4) -> None:
+        self.put("music", I.brass(freqs, dur, 1.0, cut0, cut1, a), t0, g, send=send)
+
+    # -------------------------------------------------------------- cinematic moves
+    def build_into(self, t_hit: float, dur: float = 1.8, damru: bool = True, g: float = 0.75) -> None:
+        """Everything that leads the ear into a big moment landing at t_hit."""
+        self.put("sfx", X.riser(dur, 120, 2600), t_hit - dur, g, label="riser")
+        self.put("sfx", X.reverse_swell(min(1.0, dur)), t_hit - min(1.0, dur), g * 0.93)
+        if damru:
+            self.put("music", I.damru_roll(dur * 0.97, 6, 26), t_hit - dur, g * 0.6, send=0.3)
+
+    def hit(self, t: float, size: float = 1.0, brass_chord=None, duck: bool = True) -> None:
+        """A big hit: impact + low drum (+ optional brass blast), ducking the rest under it."""
+        self.put("sfx", X.impact(1.0), t - 0.005, size, send=0.35, label="impact")
+        self.put("music", I.drum_low(150, 38, 1.2, 1.0), t, size, send=0.3)
+        if brass_chord:
+            self.put("music", I.brass(brass_chord, 4.2, 1.0, 600, 4200, a=0.04), t, 0.95 * size, send=0.45)
+        if duck:
+            self.duck(t, 0.45, 0.9)
+
+    def thunder(self, t: float, g: float = 0.75, drum: bool = True, crack: float = 1.0) -> None:
+        """Lightning strike: thunder crack with a low drum hit, briefly ducking the bed."""
+        self.put("sfx", X.thunder(4.5, crack, 0.0), t - 0.02, g, send=0.25, label="thunder")
+        if drum:
+            self.put("music", I.drum_low(120, 40, 0.7, 0.6), t, g, send=0.2)
+        self.duck(t, 0.75, 0.5)
+
+    def whoosh(self, t: float, dur: float = 1.0, g: float = 0.5, f0=300, f1=4000, peak=0.7) -> None:
+        """Whoosh whose loudest point lands at t + dur*peak (put cut points there)."""
+        self.put("sfx", X.whoosh(dur, f0, f1, peak), t, g, label="whoosh")
+
+    def sparkle(self, t: float, g: float = 0.35, count: int = 16, dur: float = 1.6) -> None:
+        self.put("sfx", X.sparkle(count, dur, 1800), t, g, send=0.6, label="sparkle")
+
+    def birds(self, times, g: float = 1.0) -> None:
+        rng = np.random.default_rng(31)
+        for bt in times:
+            for k in range(int(rng.integers(2, 4))):
+                self.put("ambience", X.chirp(), bt + k * 0.12, g, float(rng.uniform(-0.7, 0.7)), send=0.3)
+
+    def ambience(self, bed: str, points, g: float = 1.0) -> None:
+        """Full-length ambience bed (wind, rain, roar, babble, fire, drone) shaped by points."""
+        x = X.BEDS[bed](self.n, self.ts)
+        self.bus["ambience"] += x * (curve(self.ts, points) * g)[:, None]
+
+    def duck(self, t0: float, depth: float = 0.5, release: float = 0.8) -> None:
+        """Pull music and ambience down to `depth` at t0, recovering over `release` s."""
+        self.ducks.append((t0, depth, release))
+
+    # -------------------------------------------------------------- South Indian instruments
+    def veena(self, notes, g: float = 0.7, p: float = -0.2, send: float = 0.4) -> None:
+        """notes: [(start, freq, gamaka_semitones), ...] plucked on the veena."""
+        for st, f, gam in notes:
+            self.put("music", I.veena_pluck(f, 2.8, 0.6, gam), st, g, p, send)
+
+    def nadaswaram(self, notes, g: float = 0.7, p: float = 0.15, send: float = 0.5) -> None:
+        """notes: [(start, dur, freq, glide_from_or_None), ...] on the nadaswaram."""
+        for st, du, f, gl in notes:
+            self.put("music", I.nadaswaram(f, du, 1.0, gl), st, g, p, send, label="nadaswaram")
+
+    def mridangam_pattern(self, t0: float, t1: float, pattern, step: float, g: float = 1.0, f: float | None = None) -> None:
+        """Lay a mridangam pattern ('thom', 'nam', 'dhin', 'ta', 'chapu', 'gumki', '-' = rest)
+        from t0 to t1 on a grid of `step` seconds."""
+        f = f or self.hz(12)
+        k, t = 0, t0
+        while t < t1 - 1e-6:
+            st = pattern[k % len(pattern)]
+            if st != "-":
+                gain = {"thom": 0.55, "gumki": 0.5, "dhin": 0.5, "nam": 0.42, "chapu": 0.36, "ta": 0.34}[st]
+                self.put("music", I.mridangam(st, f), t, gain * g * (1.15 if k % len(pattern) == 0 else 1.0), -0.12, 0.12)
+            k += 1
+            t += step
+
+    def talam(self, times, g: float = 0.5, damp_every: int = 2) -> None:
+        """Cymbal strokes at times; every `damp_every`-th is choked (the ta-ki pair)."""
+        for k, t in enumerate(times):
+            self.put("music", I.talam(1.4, damp=bool(damp_every) and k % damp_every == 1), t, g, 0.3, 0.3)
+
+    def shruti(self, t0: float, t1: float, semis=(0, 7, 12), g: float = 1.0) -> None:
+        """Reed drone box on Sa-Pa-Sa' (or any semitones) from t0 to t1."""
+        self.put("music", I.shruti_box([self.hz(x) for x in semis], t1 - t0, 1.0), t0, g, send=0.3)
+
+    # -------------------------------------------------------------- shape: hushes and bridges
+    def silence(self, t0: float, t1: float) -> None:
+        """A deliberate hush from t0 to t1. Silences make the next sound land; the sound gate
+        checks they are real. It is never a hole of digital zero cut with a switch: the music
+        and beds breathe out over `hush_music_out` s ending at t0 and back in over
+        `hush_music_in` s from t1, effects and reverb already ringing are left untouched up to t0 and die
+        away over the first `hush_fx_out` s of the hush, and the room tone stays under it, the way a quiet hall still sounds.
+        Keep the music playing up to the hush; the hush itself is what stops it."""
+        self.silences.append((float(t0), float(t1)))
+
+    def bridge(self, t_cut: float, kind: str, x: np.ndarray, length: float = 1.0, g: float = 1.0, bus: str = "sfx", label: str = "") -> None:
+        """Sound across a cut. J: the next shot's sound x starts `length` s before the cut.
+        L: the previous shot's sound x carries on `length` s past the cut (it starts just before)."""
+        if kind not in ("J", "L"):
+            raise ValueError("bridge kind must be J or L")
+        t0 = t_cut - length if kind == "J" else t_cut - 0.25
+        self.put(bus, x, t0, g, send=0.25, label=label or f"bridge:{kind}")
+        self.bridges.append({"t": round(t_cut, 3), "kind": kind})
+
+    def foley(self, events: list[dict]) -> None:
+        """Place a sound for every timeline event ({t, type, gain, pan}) so picture and sound
+        come from one source of times. Each one is labelled foley:<type> for the sound gate."""
+        for e in events:
+            make = X.FOLEY.get(e["type"])
+            if make is None:
+                raise ValueError(f"no foley sound for event type {e['type']!r} (known: {sorted(X.FOLEY)})")
+            self.put("sfx", make(1.0), float(e["t"]) - 0.004, float(e.get("gain", 1.0)), float(e.get("pan", 0.0)), 0.18, label=f"foley:{e['type']}")
+
+    def beat(self, n: float) -> float:
+        """Time of beat n on the episode's tempo map (needs the timeline)."""
+        if not self.timeline:
+            raise ValueError("no tempo map: this episode has no 05_timeline.yaml")
+        return float(self.timeline.get("offset", 0.0)) + n * 60.0 / float(self.timeline["bpm"])
+
+    # -------------------------------------------------------------- render
+    def render(self, out_path: Path, stems_dir: Path | None = None) -> dict:
+        wet = convolve_stereo(self.rev, hall_ir())
+        duck = np.ones(self.n)
+        for t0, depth, rel in self.ducks:
+            k = (self.ts >= t0) & (self.ts < t0 + 4 * rel)
+            duck[k] *= 1 - (1 - depth) * np.exp(-(self.ts[k] - t0) / rel)
+        L = self.levels
+        parts = {
+            "music": self.bus["music"] * duck[:, None] * db(L["music"]),
+            "ambience": self.bus["ambience"] * duck[:, None] * db(L["ambience"]),
+            "sfx": self.bus["sfx"] * db(L["sfx"]),
+            "reverb": wet * db(L["reverb"]),
+        }
+        if self.silences:
+            bed, fx = np.ones(self.n), np.ones(self.n)
+            for t0, t1 in self.silences:
+                bed *= _hush(self.ts, t0, t1, self.hush_music_out, self.hush_music_in)
+                fx *= _hush(self.ts, t0 + self.hush_fx_out, t1, self.hush_fx_out, self.hush_fx_in)
+            for k in ("music", "ambience"):
+                parts[k] = parts[k] * bed[:, None]
+            for k in ("sfx", "reverb"):
+                parts[k] = parts[k] * fx[:, None]
+        if self.room_tone_db is not None:
+            parts["ambience"] = parts["ambience"] + room_tone(self.n, sum(parts.values()), self.room_tone_db)
+        mix = hp(sum(parts.values()), 28, 2)
+        fade = curve(self.ts, [(0, 0), (self.fade_in, 1), (self.duration - self.fade_out, 1), (self.duration, 0)])
+        mix *= fade[:, None]
+        peak = float(np.abs(mix).max()) or 1.0
+        norm = 0.89 / peak
+        _write_wav(out_path, mix * norm)
+        if stems_dir:
+            stems_dir.mkdir(parents=True, exist_ok=True)
+            for name, x in parts.items():
+                _write_wav(stems_dir / f"{name}.wav", x * fade[:, None] * norm)
+        return {
+            "raw_peak": round(peak, 4),
+            "duration_sec": self.duration,
+            "events": self.events,
+            "ducks": len(self.ducks),
+            "silences": self.silences,
+            "bridges": self.bridges,
+        }
+
+
+def _hush(ts: np.ndarray, t0: float, t1: float, out: float, back: float) -> np.ndarray:
+    """Gain for a hush over [t0, t1]: it decays by 60 dB over `out` s ending at t0, at an even
+    rate in dB the way a sound dies in a room (a fade that is linear in amplitude plunges at
+    its end and is heard as a switch), stays shut, then rises over `back` s after t1 on a
+    raised cosine."""
+    g = np.ones_like(ts)
+    g[(ts >= t0) & (ts <= t1)] = 0.0
+    a = (ts > t0 - out) & (ts < t0)
+    g[a] = 10.0 ** (-3.0 * (ts[a] - (t0 - out)) / out)
+    b = (ts > t1) & (ts < t1 + back)
+    g[b] = 0.5 - 0.5 * np.cos(np.pi * (ts[b] - t1) / back)
+    return g
+
+
+def room_tone(n: int, mix: np.ndarray, rel_db: float = -48.0) -> np.ndarray:
+    """Seeded, gently filtered air (80 Hz to 3.5 kHz, slowly breathing), `rel_db` below the
+    95th-percentile level of the mix in 50 ms windows. It keeps a film from ever dropping to
+    digital silence, which a viewer hears as a fault, not as quiet."""
+    rng = np.random.default_rng(4242)
+    x = lp(hp(rng.standard_normal((n, 2)), 80, 2), 3500, 2)
+    x[:, 1] = 0.6 * x[:, 1] + 0.4 * x[:, 0]  # a wide but coherent hall
+    x *= (1 + 0.15 * np.sin(2 * np.pi * 0.07 * np.arange(n) / SR))[:, None]
+    mono = mix.mean(axis=1)
+    win = int(SR * 0.05)
+    k = max(1, len(mono) // win)
+    rms = np.sqrt((mono[: k * win].reshape(k, win) ** 2).mean(axis=1) + 1e-12)
+    ref = float(np.percentile(rms, 95)) or 1e-3
+    return x / (float(np.sqrt((x**2).mean())) + 1e-12) * ref * db(rel_db)
+
+
+def _write_wav(path: Path, x: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+__all__ = ["Score", "I", "X", "SCALES", "hz", "tt", "SR"]

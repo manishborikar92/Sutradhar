@@ -10,8 +10,7 @@ straight from its events, rhythm sits on its 80 bpm grid (s.beat), and the silen
 sound bridges are the ones the editor listed.
 """
 
-from sutradhar.studio.audio import instruments as I
-from sutradhar.studio.audio import sfx as X
+from sutradhar.audio import instruments as I
 
 DARK = [0, 1, 4, 6, 7, 8, 11]
 MOHANAM = [0, 2, 4, 7, 9]
@@ -42,7 +41,6 @@ def compose(s, cues):
     s.whoosh(cues["yama_stamp"] - 0.9, 0.9, 0.35, 200, 2500, 0.85)
 
     # ---- morning (4.5-9.75): veena in Mohanam on the walk, mridangam steps the beat
-    m = sec["morning"]
     phrase = [0, 1, 2, 3, 4, 3, 2, 4, 5, 4]
     s.veena([(b(7 + k * 0.5), deg(MOHANAM, n), 0.6 if k in (3, 8) else 0.0) for k, n in enumerate(phrase)], g=0.7)
     s.mridangam_pattern(b(7), sec["memory"], ["thom", "-", "nam", "ta", "dhin", "-", "nam", "ta"], step=60 / 160)
@@ -65,7 +63,6 @@ def compose(s, cues):
     s.bridge(24.0, "J", I.nadaswaram(deg(DARK, 4, 0), 2.6, 1.0, deg(DARK, 3, 0)), length=1.0, g=0.55, bus="music", label="nadaswaram")
 
     # ---- yama (24-31.5): low mridangam thoms on the beat, nadaswaram phrases, rope and soul
-    y = sec["yama"]
     s.mridangam_pattern(b(32), sec["pursuit"], ["thom", "-", "-", "-", "gumki", "-", "-", "-"], step=60 / 160, g=0.9, f=h(-12))
     s.nadaswaram([(b(37), 1.6, deg(DARK, 5, 0), deg(DARK, 4, 0)), (b(39.5), 1.2, deg(DARK, 4, 0), None), (b(41), 1.6, deg(DARK, 3, 0), deg(DARK, 4, 0))], g=0.5)
     s.bell(cues["soul_out"], 31, 0.25, 0.1, dur=3)
@@ -93,7 +90,10 @@ def compose(s, cues):
 
     # ---- release (48-51): everything together in Mohanam, fast
     r = sec["release"]
-    s.nadaswaram([(r + 0.1, 0.6, deg(MOHANAM, 4), deg(MOHANAM, 3)), (r + 0.75, 0.75, deg(MOHANAM, 5), None), (r + 1.5, 1.4, deg(MOHANAM, 7), deg(MOHANAM, 6))], g=0.5)
+    s.nadaswaram(
+        [(r + 0.1, 0.6, deg(MOHANAM, 4), deg(MOHANAM, 3)), (r + 0.75, 0.75, deg(MOHANAM, 5), None), (r + 1.5, 1.4, deg(MOHANAM, 7), deg(MOHANAM, 6))],
+        g=0.5,
+    )
     s.veena([(r + 0.375 * k, deg(MOHANAM, n), 0.0) for k, n in enumerate([2, 3, 4, 5, 4, 5, 6, 7])], g=0.5)
     s.mridangam_pattern(r, sec["dawn"], ["thom", "ta", "nam", "ta", "dhin", "ta", "nam", "chapu"], step=60 / 320, g=0.9)
     s.talam([b(64), b(65), b(66), b(67)], g=0.45, damp_every=0)

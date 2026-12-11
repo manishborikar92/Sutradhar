@@ -1,0 +1,97 @@
+"""Quality gates: pure checks that return a GateResult and never render or write.
+
+    preproduction   the documents each role hands on (brief .. timeline), before anything is made
+    sound           the rendered pre-mix: every event heard, hushes that ring out, no dropouts
+    picture         probed frames: size, visibility, scale, feet, contacts, acting, sky, camera
+
+Thresholds live next to the checks that use them, each with its reason.
+"""
+
+from .common import (  # noqa: F401
+    FRAME,
+    SAFE,
+    GateResult,
+    H,
+    W,
+    load_registry,
+    report_text,
+)
+from .engine_data import (  # noqa: F401
+    PUPPET_JS,
+    WORLD_JS,
+    emotion_faces,
+    world_kinds,
+)
+from .picture import (  # noqa: F401
+    BLINK_MAX_S,
+    CAM_ACCEL,
+    CAM_ROT,
+    CAM_SPEED,
+    CAM_ZOOM,
+    CLOSE_ENOUGH_M,
+    CONTACT_M,
+    CONTACT_TYPES,
+    FACE_FIELDS,
+    FACE_WEIGHT,
+    FEEL_SHARE,
+    FEEL_TOL,
+    GROUND_DOWN_M,
+    GROUND_UP_M,
+    NOT_PHYSICAL,
+    SCALE_TOL,
+    SKY_SHOWN,
+    SKY_SPEED,
+    SOFT_ALPHA,
+    SOFT_DEPTH,
+    TRANSITION_S,
+    bare_legs,
+    camera_problems,
+    cloth_overlaps,
+    contact_problems,
+    face_distance,
+    feeling_problems,
+    frozen_faces,
+    gate_picture,
+    ground_problems,
+    head_collisions,
+    joint_pops,
+    luma,
+    on_screen_fraction,
+    scale_problems,
+    sharpness_problems,
+    sky_motion_problems,
+    sky_problems,
+    subject_visibility,
+    text_cover_problems,
+    visible,
+)
+from .preproduction import (  # noqa: F401
+    CLOSE,
+    MAX_CUTS_PER_MIN,
+    MIN_TAKE,
+    aksharas,
+    contrast_ratio,
+    distinctness,
+    gate_art,
+    gate_bible,
+    gate_brief,
+    gate_shots,
+    gate_story,
+    gate_timeline,
+    read_time_needed,
+)
+from .sound import (  # noqa: F401
+    BED_GAP_DB,
+    BED_GAP_S,
+    CUT_DROP_DB,
+    CUT_WINDOW_S,
+    DEAD_AIR_DB,
+    HUSH_RING_S,
+    abrupt_cuts,
+    band_balance,
+    dead_air,
+    gate_sound,
+    measure_silences,
+    music_gaps,
+    window_db,
+)

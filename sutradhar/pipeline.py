@@ -1,0 +1,192 @@
+"""The production line: gates -> score -> sound gate -> master -> composition -> art and
+storyboard -> picture gate -> preview -> render -> QA -> review pack. Any failed gate stops
+the run with its reasons. Outputs (gitignored) go to build/<slug>/:
+
+    audio/          score_pre.wav, stems/*.wav, master_mix.wav, score and master reports
+    composition/    the mounted HyperFrames project
+    preview/        contact sheet of the snapshot frames
+    output/         <slug>.mp4, captions.srt, qa_report.json, contact_sheet.jpg
+    review/         REVIEW.md, gates, shot sheet, action strips, faces, timeline
+
+Needs Python (see pyproject.toml), Node 22 with the repo's HyperFrames and its headless
+Chrome, and FFmpeg. No database and no API keys. Narration is optional: point episode.yaml
+audio.voice at a WAV and it is ducked under the score.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+from pathlib import Path
+
+import soundfile as sf
+from PIL import Image
+
+from . import captions
+from . import gates as G
+from .art import make_art, storyboard
+from .audio.dsp import SR
+from .audio.master import master as master_audio
+from .audio.master import premix_voice
+from .audio.score import Score
+from .composition import mount
+from .documents import load_all, load_doc
+from .episode import EpisodeSpec, load_episode
+from .gates.picture import visible
+from .paths import LOOKS, build_dir, episode_dir
+from .qa import qa
+from .render import preview, probe, render
+from .review import review
+
+FRAME = 1 / 30
+
+
+class GateFailed(RuntimeError):
+    pass
+
+
+# ------------------------------------------------------------------ pre-production
+def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
+    """Every pre-production gate in order. A missing document is a failed gate."""
+    edir = episode_dir(root, slug)
+    d = load_all(edir)
+    reg = G.load_registry(root)
+
+    def missing(stage: str, f: str) -> G.GateResult:
+        g = G.GateResult(stage)
+        g.add("document_exists", False, f"{f} is missing")
+        return g
+
+    return [
+        G.gate_brief(d["brief"], reg) if d["brief"] else missing("brief", "00_brief.yaml"),
+        G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
+        G.gate_bible(d["bible"], reg, slug, LOOKS) if d["bible"] else missing("bible", "02_bible.yaml"),
+        G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
+        G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
+        G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
+    ]
+
+
+def status(root: Path, slug: str, duration: float) -> dict:
+    return {"slug": slug, "stages": {r.stage: {"passed": r.passed, "failures": r.failures()} for r in check(root, slug, duration)}}
+
+
+# ------------------------------------------------------------------ sound
+def build_score(root: Path, spec: EpisodeSpec) -> dict:
+    """Run the episode's score.py compose(s, cues) and render the pre-master WAV and stems."""
+    edir = episode_dir(root, spec.slug)
+    adir = build_dir(root, spec.slug) / "audio"
+    mod_spec = importlib.util.spec_from_file_location(f"episode_score_{spec.slug}", edir / "score.py")
+    mod = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(mod)
+    if not hasattr(mod, "compose"):
+        raise GateFailed(f"{edir / 'score.py'} must define compose(s, cues)")
+    tl = load_doc(edir, "timeline")
+    s = Score(spec.duration, spec.seed)
+    s.timeline = tl.model_dump()
+    mod.compose(s, {**tl.cues, **spec.cues})
+    report = s.render(adir / "score_pre.wav", adir / "stems")
+    (adir / "score_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    return report
+
+
+def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
+    adir = build_dir(root, spec.slug) / "audio"
+    pre, _ = sf.read(str(adir / "score_pre.wav"))
+    music, _ = sf.read(str(adir / "stems" / "music.wav"))
+    return G.gate_sound(load_doc(episode_dir(root, spec.slug), "timeline"), score_report, pre, SR, music=music)
+
+
+def build_master(root: Path, spec: EpisodeSpec) -> dict:
+    adir = build_dir(root, spec.slug) / "audio"
+    src = adir / "score_pre.wav"
+    if spec.audio.voice:
+        voice = (episode_dir(root, spec.slug) / spec.audio.voice).resolve()
+        if not voice.exists():
+            raise FileNotFoundError(f"voice file not found: {voice}")
+        premix_voice(src, voice, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
+        src = adir / "with_voice.wav"
+    res = master_audio(src, adir / "master_mix.wav", spec.master.lufs, spec.master.true_peak)
+    (adir / "master_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    return res
+
+
+# ------------------------------------------------------------------ picture
+def picture_gate(root: Path, spec: EpisodeSpec, comp: Path, step: float = 0.2) -> tuple[G.GateResult, dict]:
+    """Probe every `step` s, with frames through the key takes (for visibility), plus every
+    frame through each key action (for pose pops) and every contact frame, then judge."""
+    d = load_all(episode_dir(root, spec.slug))
+    sl, tl = d["shots"], d["timeline"]
+    tmp = comp.parent / "_probe"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    coarse = [round(k * step, 4) for k in range(int(spec.duration / step))]
+    key_ids = {s.id for s in sl.shots if s.key}
+    key_times = [t for t in coarse if any(s.id in key_ids and s.start <= t < s.end for s in sl.shots)]
+    data_k = probe(root, comp, times=key_times, shots_dir=tmp)
+    fine = {round(a.t0 + i * FRAME, 4) for a in tl.key_actions for i in range(int((a.t1 - a.t0) / FRAME) + 1)} | set(coarse)
+    fine = sorted(fine | {round(e.t, 4) for e in tl.events if e.target})
+    data_f = probe(root, comp, times=fine)
+    pr = {f"{fr['t']:.4f}": fr for fr in data_f["frames"]}
+    frames = {}
+    for fr, png in zip(data_k["frames"], sorted(tmp.glob("f_*.png")), strict=True):
+        frames[f"{fr['t']:.4f}"] = Image.open(png).convert("RGB")
+        pr.setdefault(f"{fr['t']:.4f}", fr)
+    g = G.gate_picture(pr, frames, sl, tl, camera_track=data_f.get("cameraTrack") or [], story=d.get("story"))
+    shutil.rmtree(tmp)
+    # where every visible face is, so the review pack can show the acting up close
+    faces = {
+        k: [{"id": s["id"], "head": s["headC"], "r": s["headR"]} for s in fr.get("subjects", []) if visible(s) and s.get("face", 1)] for k, fr in pr.items()
+    }
+    (comp.parent / "faces.json").write_text(json.dumps(faces), encoding="utf-8")
+    return g, {"probed_frames": len(pr), "visibility_frames": len(frames)}
+
+
+# ------------------------------------------------------------------ the whole film
+def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, log=print) -> dict:
+    spec = load_episode(root, slug)
+    edir = episode_dir(root, slug)
+    log(f"[1/9] pre-production gates  {slug}")
+    pre = [r for r in check(root, slug, spec.duration) if r.stage != "art"]  # art is judged once it is made (step 5)
+    if not all(r.passed for r in pre):
+        raise GateFailed("pre-production gates failed:\n" + G.report_text(pre))
+    log("[2/9] score")
+    sr = build_score(root, spec)
+    sound = sound_gate(root, spec, sr)
+    log(f"      {len(sr['events'])} labelled events; sound gate {'PASS' if sound.passed else 'FAIL'}")
+    if not sound.passed:
+        raise GateFailed("sound gate failed:\n" + G.report_text([sound]))
+    log("[3/9] master")
+    mr = build_master(root, spec)
+    log(f"      {mr['lufs']} LUFS, {mr['true_peak_dbtp']} dBTP")
+    log("[4/9] composition")
+    comp = mount(root, spec)
+    captions.write(load_doc(edir, "timeline"), build_dir(root, slug) / "output")
+    log("[5/9] art (colour script, model sheet, style frames) and storyboard")
+    art = make_art(root, spec, comp)
+    board = storyboard(root, spec, comp)
+    art_gate = G.gate_art(edir / "03_art", load_doc(edir, "bible"))
+    log(f"      {art['style_frames']} style frames, {board.name}; art gate {'PASS' if art_gate.passed else 'FAIL'}")
+    log("[6/9] picture gate (probe)")
+    pic, pinfo = picture_gate(root, spec, comp)
+    log(f"      {pinfo['probed_frames']} frames probed; picture gate {'PASS' if pic.passed else 'FAIL'}")
+    results = [*pre, art_gate, sound, pic]
+    if not (pic.passed and art_gate.passed):
+        raise GateFailed("picture gates failed:\n" + G.report_text([art_gate, pic]))
+    log("[7/9] preview")
+    sheet = preview(root, spec)
+    result = {"score": sr, "master": mr, "preview": str(sheet), "gates": [r.as_dict() for r in results]}
+    if skip_render:
+        return result
+    log("[8/9] render")
+    mp4 = render(root, spec, workers=workers)
+    log(f"      {mp4}")
+    log("[9/9] QA and review pack")
+    rep = qa(spec, mp4)
+    for k, ok in rep["checks"].items():
+        log(f"      {'PASS' if ok else 'FAIL'}  {k}")
+    rv = review(root, spec, mp4, results)
+    log(f"      review pack: {rv}")
+    result.update(mp4=str(mp4), qa=rep, review=str(rv))
+    return result

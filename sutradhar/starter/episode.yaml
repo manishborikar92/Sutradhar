@@ -1,0 +1,22 @@
+# A Sutradhar episode. Fill the production documents (00_brief to 05_timeline), then:
+#   python -m sutradhar check <slug>     the pre-production gates
+#   python -m sutradhar preview <slug>   a contact sheet of the picture
+#   python -m sutradhar make <slug>      the finished, QA-checked MP4 and its review pack
+# Every time lives in 05_timeline.yaml; scene.js and score.py read it, so picture and sound
+# always move together. cues here are extra named times shared by both (optional).
+slug: starter
+title:
+  hi: प्रभात
+  en: Dawn
+duration: 45.0
+fps: 30
+seed: 20261211
+fonts: ["Rozha One", "Tiro Devanagari Hindi"]
+cues: {}
+audio:
+  voice: null      # path to a recorded or approved voiceover WAV, or null for a video-only Short
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Replace with your story and cite your sources here.

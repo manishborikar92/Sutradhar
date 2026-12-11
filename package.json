@@ -1,19 +1,18 @@
 {
   "name": "sutradhar",
-  "version": "0.1.0",
-  "description": "Autonomous serialized Hindi YouTube Shorts engine (ElevenLabs v4 + HyperFrames + KinoCut)",
+  "version": "2.0.0",
+  "description": "Code-only animation studio for vertical shorts: HyperFrames renders the engine's canvas films",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
-    "hf:doctor": "hyperframes doctor",
-    "hf:browser": "hyperframes browser ensure",
-    "hf:lint": "hyperframes lint",
-    "hf:check": "hyperframes check --strict --safe-zone shorts --json"
+    "browser": "hyperframes browser ensure",
+    "doctor": "hyperframes doctor"
   },
   "dependencies": {
-    "hyperframes": "^0.9.70"
+    "hyperframes": "^0.9.70",
+    "puppeteer-core": "^25.18.1"
   }
 }

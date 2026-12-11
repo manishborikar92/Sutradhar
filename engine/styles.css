@@ -1,0 +1,28 @@
+/* The stage: one 1080x1920 canvas the film draws every frame on. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#stage {
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #060814;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: relative;
+}
+
+#world-canvas {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  display: block;
+}
