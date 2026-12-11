@@ -22,7 +22,7 @@ import { TIMELINE, SHOTS, LIPSYNC } from "./cues.js";
 import { clamp01, lerp, smooth, smoother, easeOut, easeIn, ramp, win, prng } from "./engine/studio/core.js";
 import { createFilm } from "./engine/studio/film.js";
 import { applyCamera, toScreen, pathCamera } from "./engine/studio/camera.js";
-import { resolve, blend, act, solve, tremor, visemeAt } from "./engine/studio/puppet.js";
+import { resolve, blend, act, solve, tremor, visemeAt, withFeel } from "./engine/studio/puppet.js";
 import { UNIT, m, registerGround, registerContact, registerSky, viewOf } from "./engine/studio/world.js";
 import { look, screen, leather, pressOn, liftOff, piece, plate, titlePlate, flicker } from "./engine/studio/looks/tholu/look.js";
 import { drawPuppet, CAST, noose, nooseLoop, axe, axeEdge, AXE_REACH, place, reach, upmOf, scaleOf } from "./engine/studio/looks/tholu/puppets.js";
@@ -148,15 +148,17 @@ const headFor = (pose, up) => LEAN_DIR * (-up) - (pose.rot ?? 0) - (pose.lean ??
 // ------------------------------------------------------------------ Savitri
 const KNEEL = { ...resolve("kneel"), head: 0.3 };
 const savK = solve(KNEEL, SAV.bones), savSc = scaleOf(SAV);
-const THIGH = [lerp(savK.hip[0], savK.legF.mid[0], 0.62), lerp(savK.hip[1], savK.legF.mid[1], 0.62) - 24];
+const THIGH = [lerp(savK.hip[0], savK.legF.mid[0], 0.5), lerp(savK.hip[1], savK.legF.mid[1], 0.5) - 36]; // mid-lap, on top of the sari over her thigh
 const LAP_HY = GROUND + THIGH[1] * savSc - HEAD_REST * 0.95;  // his head centre resting on her thigh
 const LEAN_LAP = lapLean(LAP_HY);
 const KX = headAt({ ...LIE, rot: ROT_GROUND, lean: LEAN_LAP })[0] - THIGH[0] * savSc; // her thigh under his head
 const SAV_WATCH = m(-2.35);
 const vw1 = stepper(SAV, ev("step", "savitri").filter((x) => x < 11), m(-5.4), SAV_WATCH, { lift: 0.06 });
-const vRush = stepper(SAV, ev("step", "savitri").filter((x) => x > 16 && x < 18), SAV_WATCH, KX, { lift: 0.07, stance: 0.06 });
-const vw2 = stepper(SAV, ev("step", "savitri").filter((x) => x > 29 && x < 34), KX, SAV_ROAD, { lift: 0.08 });
-const vw3 = stepper(SAV, ev("step", "savitri").filter((x) => x > 48), SAV_ROAD, KX, { lift: 0.12 });
+const vRush = stepper(SAV, ev("step", "savitri").filter((x) => x > 16 && x < 18), SAV_WATCH, KX - m(0.34), { lift: 0.07, stance: 0.06 }); // ends SHUFFLE short of KX
+// laying his head down she shuffles back on her knees first, so it comes to rest on the ground clear of her sari
+const SHUFFLE = m(0.34);
+const vw2 = stepper(SAV, ev("step", "savitri").filter((x) => x > 29 && x < 34), KX - SHUFFLE, SAV_ROAD, { lift: 0.08 });
+const vw3 = stepper(SAV, ev("step", "savitri").filter((x) => x > 48), SAV_ROAD, KX - m(0.34), { lift: 0.12 }); // ends SHUFFLE short of KX
 const yw = stepper(YAMA, ev("step", "yama"), YAMA_X, YAMA_X2, { lift: 0.08, stance: 0.12 });
 
 // key times, all from the timeline
@@ -167,15 +169,51 @@ const LIFT0 = FALL1 + 0.05, LIFT1 = FALL1 + 0.8;                  // she scoops 
 const ROPE1 = ev("rope", "yama")[0], ROPE2 = ev("rope", "yama")[1];
 const SOUL_OUT = cue.soul_out, SOUL_HOME = cue.release;
 const DOWN0 = 28.55, DOWN1 = 29.25;                               // she lays his head down to follow Yama
+// she kneels just short of his head, lifts it and slides forward under it; laying it down she slides back
+// (the rush ends SHUFFLE short of KX; this is how far back of KX she kneels at t)
+const shuffle = (t) => SHUFFLE * (1 - smoother(ramp(t, LIFT0 + 0.25, LIFT1 + 0.35)) + smoother(ramp(t, DOWN0 - 0.25, DOWN0 + 0.35)));
 const YAMA_TURN = cue.yama_turn, YAMA_GONE = ev("stamp", "yama").filter((x) => x > 46)[0];
-const RUN_END = vw3.end, RELAP0 = RUN_END + 0.2, RELAP1 = RUN_END + 0.95;
+const RUN_END = vw3.end, RELAP0 = RUN_END + 0.05, RELAP1 = RUN_END + 0.75; // kneeling short of him, she lifts his head and slides under it
+const slideIn = (t) => SHUFFLE * smoother(ramp(t, RUN_END + 0.3, RUN_END + 0.95));
+/** When a walk reaches world x (bisection on its travel). */
+function whenAt(walk, x, a = walk.start, b = walk.end) {
+  const dir = Math.sign(walk(b).x - walk(a).x);
+  for (let i = 0; i < 40; i++) { const mid = (a + b) / 2; if ((walk(mid).x - x) * dir < 0) a = mid; else b = mid; }
+  return (a + b) / 2;
+}
+// running home she passes upstage of his body: lifted toward the lamp, the way a puppeteer
+// passes one figure behind another, then pressed back onto the cloth beyond his head
+const HEAD_X = headAt({ ...LIE, rot: ROT_GROUND })[0];
+const PASS0 = whenAt(vw3, R_LIE[0] + m(0.55)), PASS1 = whenAt(vw3, HEAD_X - m(0.45));
+const passBehind = (t) => 0.45 * smoother(ramp(t, PASS0 - 0.3, PASS0)) * (1 - smoother(ramp(t, PASS1, PASS1 + 0.3)));
 const WAKE0 = cue.wake, WAKE1 = cue.wake + 1.4;
 const YAMA_FLIP = [29.6, 30.1];                                  // he turns to walk south, the soul in his noose
 const BOON_CLACKS = ev("clack").filter((x) => x > 40 && x < 43.1);
 
+// ------------------------------------------------------------------ what they feel, beat by beat
+// [t, emotion, blend seconds]: puppet.js EMOTIONS. The faces carry these and the body language
+// that goes with them; 01_story/beats.yaml declares the same feelings and the picture gate
+// checks the faces on screen against it.
+const FEEL = {
+  savitri: [[0, "tender"], [10.2, "sorrow", 0.9], [14.8, "tender", 0.6], [16.6, "fear", 0.25], [18.3, "grief", 1.2],
+    [24.8, "fear", 0.5], [28.7, "resolve", 0.6], [37.3, "tender", 0.5], [39.6, "resolve", 0.5], [41.4, "content", 0.6],
+    [43.3, "sly", 0.35], [46.2, "joy", 0.6], [52.8, "tender", 0.8]],
+  satyavan: [[0, "content"], [10.1, "effort", 0.4], [15.4, "content", 0.5], [16.3, "pain", 0.25], [17.35, "asleep", 0.3],
+    [53.6, "surprise", 0.35], [54.7, "joy", 0.6]],
+  yama: [[0, "anger"], [24.0, "stern", 0.1], [33.4, "anger", 0.3], [36.8, "stern", 0.6], [40.0, "content", 0.8],
+    [43.55, "surprise", 0.25], [47.2, "joy", 0.4], [49.3, "content", 0.6]],
+};
+/** Tears of joy at dawn: she cries as he wakes. */
+const joyTears = (t) => smoother(ramp(t, 53.4, 55.2));
+
 const REEL_DEEP = { ...resolve("reel"), lean: -0.4, head: -0.5, handF: [70, -70], handB: [40, -60], y: 4 };
-/** Satyavan's state at t: pose, root position, layer flags and the axe grip. */
+/** Satyavan's state at t, acting what he feels (FEEL). */
 function satyavan(t) {
+  const st = satyavanBody(t);
+  return { ...st, pose: withFeel(st.pose, FEEL.satyavan, t) };
+}
+/** Satyavan's state at t: pose, root position, layer flags and the axe grip. */
+function satyavanBody(t) {
   if (t < FALL0) {
     const carry = { ...resolve("stand"), y: 4, handF: [40, -20], gripF: 1 };
     const keys = [[0, carry]];
@@ -241,17 +279,19 @@ function savitri(t) {
     const p = act([[0, att], [11.6, { ...att, head: 0.22, handF: [80, 120] }, 0.9, "smooth"], [14.2, { ...att, head: 0.04 }, 0.8, "smooth"]], t, { lagHands: 0.06 });
     const w = vw1(t), [dx, dy] = tremor(t, 3, 0.6);
     Object.assign(p, { footF: w.footF, footB: w.footB, y: w.y + dy }); p.x += dx;
-    return { pose: p, x: w.x, depth: pressOn(t, 5.45, 0.5) };
+    return { pose: withFeel(p, FEEL.savitri, t), x: w.x, depth: pressOn(t, 5.45, 0.5) };
   }
   if (t < DOWN1 - 0.15) { // rushes to him, kneels, takes his head in her lap
     const w = vRush(t);
     let base = blend(att, { ...resolve("plead"), y: 80 }, smoother(ramp(t, cue.collapse, cue.collapse + 0.4)));
     base = { ...base, footF: w.footF, footB: w.footB, y: w.y };
-    let p = blend(base, KNEEL, smoother(ramp(t, KNEEL_AT - 0.35, KNEEL_AT + 0.2)));
-    p = cradle(p, w.x, t, smoother(ramp(t, KNEEL_AT, KNEEL_AT + 0.5)) * (1 - smoother(ramp(t, DOWN0 + 0.3, DOWN1 - 0.15))));
+    let p = withFeel(blend(base, KNEEL, smoother(ramp(t, KNEEL_AT - 0.35, KNEEL_AT + 0.2))), FEEL.savitri, t);
+    p.lean += 0.035 * Math.sin((t - 18.3) * 2.1) * smoother(ramp(t, 18.6, 19.6)) * (1 - smoother(ramp(t, 23.6, 24.6))); // she rocks over him in the vigil
+    const x = w.x + SHUFFLE - shuffle(t);
+    p = cradle(p, x, t, smoother(ramp(t, KNEEL_AT, KNEEL_AT + 0.5)) * (1 - smoother(ramp(t, DOWN0 + 0.3, DOWN1 - 0.15))));
     p.head = lerp(p.head, 0.38, smoother(ramp(t, KNEEL_AT, KNEEL_AT + 1)) * (1 - ramp(t, 24.5, 25.6)));
     const [dx, dy] = tremor(t, 3, 0.5); p.x += dx; p.y += dy;
-    return { pose: p, x: w.x };
+    return { pose: p, x };
   }
   const runStart = vw3.start;
   if (t < runStart - 0.4) { // rises, follows him south, answers him, asks the boons
@@ -263,6 +303,7 @@ function savitri(t) {
     p = { ...p, footF: w.footF, footB: w.footB, y: p.y + w.y };
     p = blend({ ...KNEEL, head: 0.38 }, p, smoother(ramp(t, DOWN1 - 0.15, DOWN1 + 0.35)));
     p.jaw = jawOf("savitri", t);
+    p = withFeel(p, FEEL.savitri, t);
     const [dx, dy] = tremor(t, 3, 0.6); p.x += dx; p.y += dy;
     return { pose: p, x: w.x };
   }
@@ -272,19 +313,29 @@ function savitri(t) {
   let p = { ...att, lean: 0.2, handF: [120, 200], footF: w.footF, footB: w.footB, y: w.y };
   p.turn = Math.abs(flip) < 0.05 ? 0.05 * Math.sign(flip || 1) : flip;
   const kk = smoother(ramp(t, RUN_END, RUN_END + 0.45));
-  if (kk > 0) {
+  if (kk <= 0) p = withFeel(p, FEEL.savitri, t);
+  else {
     const back = lerp(-1, 1, smoother(ramp(t, RUN_END - 0.05, RUN_END + 0.3)));
-    p = blend(p, KNEEL, kk);
+    p = withFeel(blend(p, KNEEL, kk), FEEL.savitri, t);
+    p.tear = Math.max(p.tear, joyTears(t));
     p.turn = Math.abs(back) < 0.05 ? 0.05 * Math.sign(back || 1) : back;
-    p = cradle(p, KX, t, smoother(ramp(t, RUN_END + 0.2, RUN_END + 0.7)) * (1 - 0.35 * smoother(ramp(t, WAKE0, WAKE1)))); // she holds him as he sits up
+    p = cradle(p, w.x + slideIn(t), t, smoother(ramp(t, RUN_END, RUN_END + 0.45)) * (1 - 0.35 * smoother(ramp(t, WAKE0, WAKE1)))); // she holds him as he sits up
     p.head = lerp(0.3, -0.1, smoother(ramp(t, WAKE0, WAKE1)));
   }
   const [dx, dy] = tremor(t, 3, 0.5); p.x += dx; p.y += dy;
-  return { pose: p, x: w.x };
+  return { pose: p, x: w.x + slideIn(t), depth: passBehind(t) };
 }
 
-/** Yama's state at t, or null while he is not on the cloth. */
+/** Yama's state at t, acting what he feels (FEEL), or null while he is not on the cloth. */
 function yama(t) {
+  const st = yamaBody(t);
+  if (!st) return st;
+  const pose = withFeel(st.pose, FEEL.yama, t);
+  if (t > 47.2 && t < 49.6) pose.head += 0.06 * Math.sin(t * 13) * smoother(ramp(t, 47.2, 47.6)); // the laugh shakes him
+  return { ...st, pose };
+}
+/** Yama's state at t, or null while he is not on the cloth. */
+function yamaBody(t) {
   if (t < 4.6) { // the omen: his giant soft shadow passing the hut at night
     const x = lerp(m(-1.8), m(-4.0), smooth(ramp(t, 0, cue.yama_stamp)));
     const p = act([[0, { ...resolve("stride"), turn: -1 }], [cue.yama_stamp - 0.12, { ...resolve("forbid"), turn: -1 }, 0.4]], t);
@@ -454,19 +505,19 @@ function drawWorld(c, t, cam) {
   // the cast, back to front
   if (yam) {
     const prop = yam.id === "yama" ? (L, j, info) => noose(L, j.armF.end, j.armF.a2, yam.open ?? 0.15, info.upm) : undefined;
-    drawPuppet(c, yam.pose, YAMA, { x: yam.x, y: GROUND, lamp: LAMP, depth: yam.depth ?? 0, grow: yam.grow, alpha: yam.alpha, id: yam.id, key: yam.key, prop });
+    drawPuppet(c, yam.pose, YAMA, { t, x: yam.x, y: GROUND, lamp: LAMP, depth: yam.depth ?? 0, grow: yam.grow, alpha: yam.alpha, id: yam.id, key: yam.key, prop });
   }
   if (t > 4.4) {
-    drawPuppet(c, sat.pose, SAT, { x: sat.x, y: sat.y, lamp: LAMP, id: "satyavan", key: sat.key, air: sat.air, depth: sat.depth ?? 0, alpha: ramp(t, 4.4, 4.7), prop: ax.held });
+    drawPuppet(c, sat.pose, SAT, { t, x: sat.x, y: sat.y, lamp: LAMP, id: "satyavan", key: sat.key, air: sat.air, depth: sat.depth ?? 0, alpha: ramp(t, 4.4, 4.7), prop: ax.held });
     chopsAt.forEach((a, k) => { // the axe edge and the bark it should bite: checked by the picture gate
       if (Math.abs(t - a) > 0.2 || sat.grip == null) return;
       const j = solve(sat.pose, SAT.bones), P = place(SAT, sat.pose, { x: sat.x, y: sat.y });
       registerContact(c, "satyavan.trunk", axeEdge(j, P, upmOf(SAT), j.armF.a2 + sat.grip), chopTarget(k));
     });
   }
-  if (t > 5.0) drawPuppet(c, sav.pose, SAV, { x: sav.x, y: GROUND, lamp: LAMP, id: "savitri", depth: sav.depth ?? 0, alpha: ramp(t, 5.0, 5.3) });
+  if (t > 5.0) drawPuppet(c, sav.pose, SAV, { t, x: sav.x, y: GROUND, lamp: LAMP, id: "savitri", depth: sav.depth ?? 0, alpha: ramp(t, 5.0, 5.3) });
   // her giant soft shadow at dawn: the answer to Yama's in the opening
-  if (t > 53.8) drawPuppet(c, { ...resolve("bless"), turn: 1 }, SAV, { x: KX - m(0.5), y: GROUND, lamp: LAMP, depth: 0.6, grow: 1.7, alpha: 2.0 * ramp(t, 54.0, 55.4), id: "savitri_shadow", key: false });
+  if (t > 53.8) drawPuppet(c, { ...resolve("bless"), turn: 1, mouth: 0.6, lid: 0.3 }, SAV, { t, x: KX - m(0.5), y: GROUND, lamp: LAMP, depth: 0.6, grow: 1.7, alpha: 2.0 * ramp(t, 54.0, 55.4), id: "savitri_shadow", key: false });
   c.restore();
   soul(c, cam, soulAt(t), t, ramp(t, ROPE1, ROPE1 + 0.3) * (1 - ramp(t, SOUL_HOME, SOUL_HOME + 0.2)));
   texts(c, t);

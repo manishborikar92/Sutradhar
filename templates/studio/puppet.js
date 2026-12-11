@@ -14,6 +14,8 @@
  *                       driven by how the body accelerates.
  *   tremor(t, seed)     the small live wobble of a hand-held figure.
  *   visemeAt(track, t)  mouth / jaw opening from a lip-sync track (lipsync.py).
+ *   feel / withFeel     an emotion (EMOTIONS) on the face and in the body; feelAt reads a
+ *                       track of emotions over time. blinkAt(t, seed) keeps faces alive.
  *
  * Local space: feet on the ground at y = 0, up is -y, about 1000 units from the ground
  * to the top of a crown. solve() returns every joint in that space; a skin draws pieces
@@ -28,7 +30,90 @@ export const STAND = {
   x: 0, y: 0, rot: 0, lean: 0, head: 0, jaw: 0, turn: 1,
   handF: [36, 318], handB: [-24, 318], footF: [34, 0], footB: [-34, 0],
   gripF: 0, gripB: 0,
+  // the face (see FACE): every field is a number, so faces blend between keys like the body
+  browUp: 0, browTilt: 0, lid: 0, mouth: 0, gaze: 0, gazeY: 0, tear: 0,
 };
+
+/**
+ * The face fields, each -1..1 (lid and tear 0..1, lid below 0 opens the eye wide):
+ *   browUp    the whole brow raised (+) or lowered (-)
+ *   browTilt  the brow's front end down toward the nose (+, anger, effort) or up (-, sorrow, pleading)
+ *   lid       the upper lid closing: 0.3 soft, 0.6 heavy with grief, 1 shut (sleep, death)
+ *   mouth     the corner of the lips turned up (+, smile) or down (-)
+ *   gaze      the pupil toward the front of the eye (+) or back (-); gazeY down (+) or up (-)
+ *   tear      a tear drop under the eye and its track down the cheek
+ */
+export const FACE = ["browUp", "browTilt", "lid", "mouth", "gaze", "gazeY", "tear"];
+
+/**
+ * The emotions a character can play: a face and the body language that goes with it
+ * (lean and head offsets added to the pose, jaw opened). Use feel(pose, name, amount).
+ * The names are the vocabulary of story beats' `feel` (01_story/beats.yaml) and the picture
+ * gate checks the faces on screen against them (gates.py EMOTIONS mirrors this table).
+ */
+export const EMOTIONS = {
+  neutral:  { face: {} },
+  content:  { face: { browUp: 0.1, lid: 0.15, mouth: 0.45 } },
+  joy:      { face: { browUp: 0.35, browTilt: -0.1, lid: 0.3, mouth: 1 }, body: { head: -0.1, lean: -0.04 } },
+  tender:   { face: { browUp: 0.2, browTilt: -0.45, lid: 0.4, mouth: 0.5 }, body: { head: 0.1 } },
+  sorrow:   { face: { browUp: 0.2, browTilt: -0.9, lid: 0.4, mouth: -0.65, gazeY: 0.5 }, body: { head: 0.16, lean: 0.05 } },
+  grief:    { face: { browUp: 0.1, browTilt: -1, lid: 0.65, mouth: -1, gazeY: 0.6, tear: 1 }, body: { head: 0.3, lean: 0.12 } },
+  fear:     { face: { browUp: 0.85, browTilt: -0.6, lid: -0.35, mouth: -0.4 }, body: { lean: -0.08, head: -0.06, jaw: 0.25 } },
+  pain:     { face: { browUp: -0.35, browTilt: -0.6, lid: 0.75, mouth: -0.85 }, body: { jaw: 0.2 } },
+  effort:   { face: { browUp: -0.4, browTilt: 0.55, lid: 0.3, mouth: -0.35 }, body: { jaw: 0.05 } },
+  anger:    { face: { browUp: -0.5, browTilt: 1, lid: 0.2, mouth: -0.75 }, body: { lean: -0.05, head: -0.06, jaw: 0.15 } },
+  stern:    { face: { browUp: -0.3, browTilt: 0.6, lid: 0.15, mouth: -0.4 } },
+  resolve:  { face: { browUp: 0, browTilt: 0.3, lid: 0.1, mouth: -0.1 }, body: { head: -0.08, lean: -0.03 } },
+  surprise: { face: { browUp: 1, browTilt: 0, lid: -0.45, mouth: 0 }, body: { lean: -0.06, head: -0.08, jaw: 0.5 } },
+  sly:      { face: { browUp: 0.2, browTilt: 0.25, lid: 0.4, mouth: 0.65, gaze: 0.5 } },
+  asleep:   { face: { browUp: 0, browTilt: 0, lid: 1, mouth: 0 } },
+};
+
+/** A pose playing an emotion: the face blended toward it by `amount`, the body offsets added. */
+export function feel(pose, name, amount = 1) {
+  const E = EMOTIONS[name];
+  if (!E) throw new Error(`unknown emotion ${name}`);
+  const out = { ...STAND, ...pose };
+  for (const f of FACE) out[f] = lerp(out[f] ?? 0, E.face[f] ?? 0, amount);
+  for (const [k, v] of Object.entries(E.body ?? {})) out[k] = k === "jaw" ? Math.max(out.jaw ?? 0, v * amount) : (out[k] ?? 0) + v * amount;
+  return out;
+}
+
+/** An emotion track [[t, name, dur?], ...]: the feeling at t, each change blending over dur (0.5 s). */
+export function feelAt(track, t) {
+  let cur = { ...EMOTIONS[track[0][1]].face }, body = { ...(EMOTIONS[track[0][1]].body ?? {}) };
+  for (let i = 1; i < track.length; i++) {
+    const [tk, name, dur = 0.5] = track[i];
+    if (t <= tk - dur) break;
+    const k = smoother(clamp01((t - (tk - dur)) / dur)), E = EMOTIONS[name];
+    if (!E) throw new Error(`unknown emotion ${name}`);
+    for (const f of FACE) cur[f] = lerp(cur[f] ?? 0, E.face[f] ?? 0, k);
+    const keys = new Set([...Object.keys(body), ...Object.keys(E.body ?? {})]);
+    for (const b of keys) body[b] = lerp(body[b] ?? 0, E.body?.[b] ?? 0, k);
+  }
+  return { face: cur, body };
+}
+
+/** Apply an emotion track to a pose: the face replaced, the body language added on top. */
+export function withFeel(pose, track, t, amount = 1) {
+  const { face, body } = feelAt(track, t), out = { ...pose };
+  for (const f of FACE) out[f] = lerp(pose[f] ?? 0, face[f] ?? 0, amount);
+  for (const [k, v] of Object.entries(body)) out[k] = k === "jaw" ? Math.max(out.jaw ?? 0, v * amount) : (out[k] ?? 0) + v * amount;
+  return out;
+}
+
+/**
+ * Blinks: a living face blinks every 2.5-5.5 s, each blink about 0.16 s. Pure in t; seed
+ * keeps characters out of step. Returns { lid: extra closing 0..1, since: seconds since the
+ * last blink began }.
+ */
+export function blinkAt(t, seed = 1) {
+  const gap = (n) => 2.5 + 3 * (0.5 + 0.5 * Math.sin(n * 12.9898 + seed * 78.233));
+  let t0 = 0.6 + (seed % 7) * 0.37, n = 0;
+  while (t0 + gap(n) <= t) { t0 += gap(n); n++; }
+  const since = t - t0, d = 0.16;
+  return { lid: since >= 0 && since < d ? Math.sin(Math.PI * since / d) : 0, since: since >= 0 ? since : t + 9 };
+}
 
 export const POSES = {
   stand: {},
@@ -99,6 +184,7 @@ export function act(keys, t, o = {}) {
   const lagH = o.lagHands ?? 0.07, lagHd = o.lagHead ?? 0.045;
   const body = evalKeys(keys, t), hands = evalKeys(keys, t - lagH), head = evalKeys(keys, t - lagHd);
   const out = { ...body, handF: hands.handF, handB: hands.handB, gripF: hands.gripF, gripB: hands.gripB, head: head.head, jaw: head.jaw };
+  for (const f of FACE) out[f] = head[f]; // the face changes with the head, a beat behind the body
   if (o.extra) Object.assign(out, o.extra(t, out));
   return out;
 }
@@ -223,6 +309,8 @@ export function registerSubject(ctx, id, j, extra = {}) {
     id, key: extra.key ?? true, soft: !!extra.soft, air: !!extra.air,
     box: [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad],
     low, headC: hc, headR: B.headR * k, face: extra.face ?? 1,
+    expr: Object.fromEntries(FACE.map((f) => [f, +(j.pose[f] ?? 0)])), blink: extra.blink ?? null,
+    bare: extra.bare ?? 0, cloth: extra.cloth ? extra.cloth.map((q) => S(q).map((v) => +v.toFixed(1))) : null,
   });
   const tag = (name, p) => { window.__probeFrame.joints[`${id}.${name}`] = S(p); };
   tag("handF", j.armF.end); tag("handB", j.armB.end); tag("head", j.headC); tag("footF", j.legF.end); tag("footB", j.legB.end);

@@ -381,3 +381,62 @@ def test_off_frame_subjects_are_not_judged():
     assert G.on_screen_fraction([-400, 900, -200, 1500]) == 0
     assert G.on_screen_fraction([100, 900, 300, 1500]) == 1
     assert 0.4 < G.on_screen_fraction([-100, 900, 100, 1500]) < 0.6
+
+
+# ---------------------------------------------------------------- acting and costume
+def test_emotions_are_read_from_puppet_js():
+    faces = G.emotion_faces()
+    assert len(faces) == 15
+    assert {"neutral", "joy", "grief", "anger", "fear", "surprise", "asleep"} <= set(faces)
+    assert faces["grief"]["tear"] == 1 and faces["joy"]["mouth"] == 1
+
+
+def test_every_beat_must_say_what_each_character_feels():
+    cast = [{"id": "savitri", "want": "w", "change": "c"}, {"id": "yama", "want": "w", "change": "c"}]
+    bs = [dict(b.model_dump(), feel={"savitri": ["grief", "resolve"], "yama": "stern"}) for b in story().beats]
+    assert G.gate_story(story(characters=cast, beats=bs), DUR).checks["beats_declare_feelings"][0]
+    missing = [dict(b, feel={}) if i == 2 else b for i, b in enumerate(bs)]
+    assert not G.gate_story(story(characters=cast, beats=missing), DUR).checks["beats_declare_feelings"][0]
+    unknown = [dict(b, feel={"savitri": "melancholy-ish"}) for b in bs]
+    assert not G.gate_story(story(characters=cast, beats=unknown), DUR).checks["beats_declare_feelings"][0]
+    stranger = [dict(b, feel={"narada": "joy"}) for b in bs]
+    assert not G.gate_story(story(characters=cast, beats=stranger), DUR).checks["beats_declare_feelings"][0]
+    assert G.gate_story(story(), DUR).passed, "a story with no characters is not asked for feelings"
+
+
+def _face_sub(expr, blink=1.0, **kw):
+    return {"id": "savitri", "box": [400, 900, 600, 1500], "headC": [500, 950], "headR": 40, "expr": expr, "blink": blink, **kw}
+
+
+def test_faces_must_play_the_beat():
+    faces = G.emotion_faces()
+    s = story(beats=[dict(b.model_dump(), feel={"savitri": "grief"}) for b in story().beats])
+    good = {f"{t / 2:.4f}": frame(subjects=[_face_sub(faces["grief"])]) for t in range(80)}
+    assert G.feeling_problems(good, s) == []
+    smiling = {f"{t / 2:.4f}": frame(subjects=[_face_sub(faces["joy"])]) for t in range(80)}
+    assert G.feeling_problems(smiling, s)
+    # off screen she is not judged
+    gone = {f"{t / 2:.4f}": frame(subjects=[_face_sub(faces["joy"], box=[-900, 900, -700, 1500])]) for t in range(80)}
+    assert G.feeling_problems(gone, s) == []
+
+
+def test_a_face_that_never_blinks_is_a_mask():
+    assert not G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=3.0)])})
+    assert G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=9.0)])})
+    assert not G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=None)])}), "a figure with eyes closed reports none"
+
+
+def test_legs_must_stay_inside_the_clothes():
+    assert not G.bare_legs({"1.0000": frame(subjects=[_face_sub({}, bare=0)])})
+    assert G.bare_legs({"1.0000": frame(subjects=[_face_sub({}, bare=3)])}) == ["savitri@1.0000s 3 points"]
+
+
+def test_no_head_inside_another_characters_clothes():
+    sari = [[300, 1200], [700, 1200], [700, 1500], [300, 1500]]
+    wearer = {"id": "savitri", "box": [300, 800, 700, 1500], "headC": [480, 850], "headR": 40, "cloth": sari}
+    inside = {"id": "satyavan", "box": [400, 1200, 900, 1500], "headC": [500, 1350], "headR": 40}
+    resting = {"id": "satyavan", "box": [400, 1150, 900, 1500], "headC": [500, 1185], "headR": 40}
+    assert G.cloth_overlaps({"1.0000": frame(subjects=[wearer, inside])}) == ["satyavan head in savitri's clothes @1.0000s"]
+    assert not G.cloth_overlaps({"1.0000": frame(subjects=[wearer, resting])}), "a head resting on the lap is fine"
+    lifted = dict(inside, soft=True)
+    assert not G.cloth_overlaps({"1.0000": frame(subjects=[wearer, lifted])}), "lifted toward the lamp, the two do not stack"

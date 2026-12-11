@@ -29,17 +29,17 @@ characters:
     change: from stern refusal to delighted defeat
   - id: satyavan
     want: to cut wood for the hermitage; he does not know the day
-beats:
-  - { t: 0.0, end: 4.5, beat: "Hook: Yama's shadow, today he comes", emotion: -0.6, intensity: 0.6, colors: ["#2A1206", "#8C3A12", "#E9A85A"] }
-  - { t: 4.5, end: 9.75, beat: "Title: two walk into the forest", emotion: 0.3, intensity: 0.3, colors: ["#E8B57A", "#3E7C3A", "#B2261E"] }
-  - { t: 9.75, end: 15.0, beat: "Satyavan chops; Savitri remembers", emotion: -0.2, intensity: 0.45, colors: ["#E0A028", "#3E7C3A", "#5C3414"] }
-  - { t: 15.0, end: 18.75, beat: "He clutches his head and falls", emotion: -0.8, intensity: 0.7, colors: ["#5C1E10", "#B2261E", "#1E0E04"] }
-  - { t: 18.75, end: 24.0, beat: "Vigil: his head in her lap", emotion: -0.7, intensity: 0.35, colors: ["#3A1A0A", "#8C3A12", "#C27A3A"] }
-  - { t: 24.0, end: 31.5, beat: "Yama arrives; the noose draws out the soul", emotion: -0.9, intensity: 0.8, colors: ["#28386E", "#B2261E", "#E0A028"] }
-  - { t: 31.5, end: 40.5, beat: "She follows; he forbids; she answers", emotion: -0.3, intensity: 0.6, colors: ["#28386E", "#B2261E", "#E8B57A"] }
-  - { t: 40.5, end: 45.0, beat: "Boons, then the fourth: a hundred sons by Satyavan", emotion: 0.2, intensity: 0.75, colors: ["#E0A028", "#D25A50", "#28386E"] }
-  - { t: 45.0, end: 51.0, beat: "Turn: Yama is bound by his own word, laughs, releases", emotion: 0.8, intensity: 0.95, colors: ["#FFE0A0", "#E0A028", "#28386E"] }
-  - { t: 51.0, end: 56.0, beat: "Dawn: Satyavan wakes in her lap", emotion: 0.9, intensity: 0.5, colors: ["#FFE6B8", "#E8B57A", "#3E7C3A"] }
+beats:   # feel: what each character plays (puppet.js EMOTIONS); the picture gate checks the faces against it
+  - { t: 0.0, end: 4.5, beat: "Hook: Yama's shadow, today he comes", emotion: -0.6, intensity: 0.6, colors: ["#2A1206", "#8C3A12", "#E9A85A"], feel: { yama: anger } }
+  - { t: 4.5, end: 9.75, beat: "Title: two walk into the forest", emotion: 0.3, intensity: 0.3, colors: ["#E8B57A", "#3E7C3A", "#B2261E"], feel: { savitri: tender, satyavan: content } }
+  - { t: 9.75, end: 15.0, beat: "Satyavan chops; Savitri remembers", emotion: -0.2, intensity: 0.45, colors: ["#E0A028", "#3E7C3A", "#5C3414"], feel: { savitri: [sorrow, tender], satyavan: [effort, content] } }
+  - { t: 15.0, end: 18.75, beat: "He clutches his head and falls", emotion: -0.8, intensity: 0.7, colors: ["#5C1E10", "#B2261E", "#1E0E04"], feel: { savitri: [fear, grief], satyavan: [pain, asleep] } }
+  - { t: 18.75, end: 24.0, beat: "Vigil: his head in her lap", emotion: -0.7, intensity: 0.35, colors: ["#3A1A0A", "#8C3A12", "#C27A3A"], feel: { savitri: grief, satyavan: asleep } }
+  - { t: 24.0, end: 31.5, beat: "Yama arrives; the noose draws out the soul", emotion: -0.9, intensity: 0.8, colors: ["#28386E", "#B2261E", "#E0A028"], feel: { savitri: [grief, fear, resolve], satyavan: asleep, yama: stern } }
+  - { t: 31.5, end: 40.5, beat: "She follows; he forbids; she answers", emotion: -0.3, intensity: 0.6, colors: ["#28386E", "#B2261E", "#E8B57A"], feel: { savitri: [resolve, tender], yama: [stern, anger] } }
+  - { t: 40.5, end: 45.0, beat: "Boons, then the fourth: a hundred sons by Satyavan", emotion: 0.2, intensity: 0.75, colors: ["#E0A028", "#D25A50", "#28386E"], feel: { savitri: [resolve, content, sly], yama: [content, surprise] } }
+  - { t: 45.0, end: 51.0, beat: "Turn: Yama is bound by his own word, laughs, releases", emotion: 0.8, intensity: 0.95, colors: ["#FFE0A0", "#E0A028", "#28386E"], feel: { savitri: [sly, joy], yama: [surprise, joy, content], satyavan: asleep } }
+  - { t: 51.0, end: 56.0, beat: "Dawn: Satyavan wakes in her lap", emotion: 0.9, intensity: 0.5, colors: ["#FFE6B8", "#E8B57A", "#3E7C3A"], feel: { savitri: [joy, tender], satyavan: [asleep, surprise, joy] } }
 facts:
   - claim: Narada foretold that Satyavan would die one year after the marriage, and Savitri married him anyway.
     source: Mahabharata, Aranyaka Parva 3.278 (BORI critical edition), the Savitri upakhyana told by Markandeya

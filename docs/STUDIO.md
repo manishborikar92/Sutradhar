@@ -88,7 +88,8 @@ Automatic, fail-closed (`qa_report.json`):
 By eye, on the contact sheet and the video:
 
 - Every shot has its own grade and a motivated transition; nothing is flat or ungraded.
-- Characters act: poses change on story beats, hands are shaped, faces change expression.
+- Characters act: poses change on story beats, hands are shaped, faces change expression and blink, and each beat's feeling reads on the face and in the body.
+- Clothes cover the body in every pose; no leg, arm or head passes through clothing.
 - Something moves in every frame (camera, particles, water, light).
 - Titles are legible on every background (use `plate` on bright skies) and stay inside the safe zone.
 - Every visual hit (impact, flash, cut) has a sound on the same cue.
@@ -112,13 +113,13 @@ python scripts/studio.py make <slug>       # gates -> score -> sound gate -> mas
 | Folder / file | Role | The gate checks |
 |---|---|---|
 | `00_brief.yaml` | Producer | topic set and not made before (`episodes/_registry.yaml`), allowed fps |
-| `01_story/beats.yaml` | Story Writer | 3 structures considered and one chosen, hook by 3 s, turn between 35% and 85%, ending echoes the opening, beats cover the film with colours, intensity varies and peaks at or after the turn, every fact has a source |
+| `01_story/beats.yaml` | Story Writer | 3 structures considered and one chosen, hook by 3 s, turn between 35% and 85%, ending echoes the opening, beats cover the film with colours, intensity varies and peaks at or after the turn, every fact has a source, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
 | `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, 4+ camera moves named, 3+ sound materials, a native climax move, and **at least 4 of 6 traits differ from every earlier episode** (look, structure, opening, signature shot, score shape, ending) |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
 | `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute, every take 3 s or longer, a `cut_reason` for every cut, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
 | `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
 | sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the silences measure at -38 dB or quieter, the low end is not heavier than the rest |
-| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); characters the framing leaves out on purpose are not judged |
+| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); characters the framing leaves out on purpose are not judged |
 | QA (after render) | Editor | the v1 checks: format, loudness, motion, size |
 
 **One clock for picture and sound.** `05_timeline.yaml` is the only place a time is
@@ -148,6 +149,33 @@ so proportions hold in every framing. Draw calls report what they drew
 
 **No control rods.** Puppets are drawn without visible rods: a rod that is not attached to
 a moving hand reads as a bug, and the gate fails any scene that draws one.
+
+**Acting.** A puppet without a face that acts is a cut-out. Every character in a v2 film
+gets an emotion track in `scene.js`, `[[t, feeling, blend seconds], ...]`, written from the
+beats' `feel`, and every pose goes through `withFeel(pose, track, t)`: it sets the face
+(brows up and tilted, lids, mouth curve, gaze, tears) and adds the feeling's body (head
+drop, lean, jaw) on top of the action. `EMOTIONS` in `puppet.js` has fifteen: neutral,
+content, joy, tender, sorrow, grief, fear, pain, effort, anger, stern, resolve, surprise,
+sly and asleep; add a new one there, not in a scene. Pass `t` to `drawPuppet` so the eyes
+blink (every 2.5 to 5.5 s, a different rhythm per character), and give strong feelings a
+body as well as a face: grief rocks, a laugh shakes the head, joy lifts it. Change the
+feeling on the story's beats, not on a timer, and blend over about half a second (a shock
+can be faster). `make` puts every visible face, close up, three times in each beat into
+`review/faces.jpg`, labelled with the beat's feeling: check each reads at phone size.
+Features drawn in dark ink vanish on a dark hide, so a dark character gets pale `ink` in
+its `CAST` spec (Yama does).
+
+**Costume.** Clothes are built around the legs, not drawn as a fixed shape. In the tholu
+look, `garment(joints, spec)` wraps a hull around discs along each thigh and shin (the hide
+width plus a margin) down to the hem, rounds its corners, and hangs the border on the hem;
+so a kneel, a stride or a run stays covered, and `bareCount` reports any leg point left
+outside (the picture gate fails it). A new look that dresses its figures registers the
+cloth's outline (`cloth`) and its uncovered count (`bare`) with `registerSubject` the same
+way. Keep heads out of other characters' clothes: when one character rests their head in
+another's lap, put the head on top of the thigh (not inside the skirt), have the one who
+kneels shuffle in under the head as they lift it and back out before they lay it down, and
+when a figure has to pass another lying on the ground, lift it upstage toward the lamp
+(`depth`) as it passes, so the two never stack on the cloth.
 
 **Contact.** A tool that must hit something is aimed, not posed by eye: `reach(pose, spec,
 { x, y }, target, tool)` returns the pose whose tool point lands on a world target, and the
@@ -187,7 +215,7 @@ flutter); `s.silence(t0, t1)` holes in the whole mix; `s.bridge(t, "J"|"L", soun
 **Review pack and sign-off.** `make` writes `build/studio/<slug>/review/`: a frame from every
 take and every 2 s, a 0.2 s strip through each key action, every gate's report and
 `REVIEW.md`, a checklist for the visual inspection the gates cannot do (proportions, contact,
-feet, clipping, camera, sync, text). Watch the MP4 and the strips, tick every line, then run
+feet, clipping, acting, costume, camera, sync, text), and `faces.jpg`, the faces close up in every beat. Watch the MP4 and the strips, tick every line, then run
 `python scripts/studio.py approve <slug>`: it refuses while a line is unticked, a gate failed
 or the video changed after the review, and writes `review/approved.json`. Do not commit or
 deliver an episode that is not approved.

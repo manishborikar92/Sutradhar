@@ -55,6 +55,9 @@ class Beat(BaseModel):
     emotion: float = Field(ge=-1, le=1, default=0.0)  # valence
     intensity: float = Field(ge=0, le=1, default=0.5)
     colors: list[str] = []
+    # what each character feels in this beat: {character id: emotion or [emotions]}, names from
+    # puppet.js EMOTIONS. The picture gate checks the faces on screen against it.
+    feel: dict[str, str | list[str]] = {}
 
 
 class Fact(BaseModel):

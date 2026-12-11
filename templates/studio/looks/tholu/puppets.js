@@ -19,7 +19,7 @@
  * driven by pose.jaw (0..1).
  */
 import { lerp, clamp01 } from "../../core.js";
-import { solve, registerSubject, stature, ik2 } from "../../puppet.js";
+import { solve, registerSubject, stature, ik2, blinkAt } from "../../puppet.js";
 import { UNIT, registerScale } from "../../world.js";
 import { DYE, leather, piece, perforate, rosette, carve, tracePath } from "./look.js";
 
@@ -27,6 +27,7 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const rot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
 const darker = (c, k = 0.72) => c.map((v) => v * k);
+const seedOf = (v) => { const str = String(v); let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 9973; return h; };
 
 /** A tapered limb piece from a to b with widths wa, wb and round ends. */
 function limb(L, a, b, wa, wb, dye, o = {}) {
@@ -57,7 +58,7 @@ function foot(L, p, dye, size = 1) {
 }
 
 // ------------------------------------------------------------------ heads
-function head(L, j, spec) {
+function head(L, j, spec, look = {}) {
   const R = j.B.headR, jaw = clamp01(j.pose.jaw ?? 0);
   L.save();
   L.translate(j.headC[0], j.headC[1]);
@@ -78,17 +79,8 @@ function head(L, j, spec) {
   // face (upper)
   const brow = spec.fierce ? [64, -26] : [60, -22];
   piece(L, [[-58, -36], [-34, -66], [20, -70], [52, -48], brow, [70, -4], [86, 10], [70, 18], [74, 26], [62, 34], [-8, 30], [-56, 20]], skin, { edge: 6 });
-  // the long eye cut through the hide, pupil left in
-  carve(L, (g) => { g.beginPath(); g.moveTo(8, -10); g.quadraticCurveTo(34, -30, 58, -10); g.quadraticCurveTo(34, 4, 8, -10); g.closePath(); });
-  L.fillStyle = `rgb(${DYE.soot})`;
-  L.beginPath(); L.arc(spec.fierce ? 40 : 38, -11, spec.fierce ? 7 : 6, 0, 7); L.fill();
-  // eyeline runs back to the ear, brow above
-  L.lineCap = "round"; L.strokeStyle = `rgb(${DYE.soot})`;
-  L.lineWidth = 4; L.beginPath(); L.moveTo(8, -10); L.lineTo(-18, -4); L.stroke();
-  L.lineWidth = spec.fierce ? 8 : 5; L.beginPath(); L.moveTo(10, -30); L.quadraticCurveTo(36, -44, 62, -26); L.stroke();
-  // lips
-  L.lineWidth = 6; L.strokeStyle = `rgb(${DYE.lac})`; L.beginPath(); L.moveTo(62, 28); L.lineTo(74, 26); L.stroke();
-  if (spec.moustache) { L.lineWidth = 7; L.strokeStyle = `rgb(${DYE.soot})`; L.beginPath(); L.moveTo(70, 22); L.quadraticCurveTo(52, 34, 40, 20); L.quadraticCurveTo(34, 12, 40, 6); L.stroke(); }
+  face(L, j.pose, spec, look);
+  if (spec.moustache) { L.lineWidth = 7; L.strokeStyle = `rgb(${spec.ink ?? DYE.soot})`; L.beginPath(); L.moveTo(70, 22); L.quadraticCurveTo(52, 34, 40, 20); L.quadraticCurveTo(34, 12, 40, 6); L.stroke(); }
   if (spec.fang) carve(L, (g) => { g.beginPath(); g.moveTo(60, 30); g.lineTo(66, 30); g.lineTo(62, 42); g.closePath(); });
   // ear ornament
   carveRing(L, [-14, 6], 14);
@@ -100,6 +92,59 @@ function head(L, j, spec) {
   else if (spec.crown === "bun") { piece(L, [[-74, -26], [-96, -4], [-86, 26], [-58, 22], [-52, -14]], DYE.soot, { edge: 5 }); for (let i = 0; i < 4; i++) { L.fillStyle = `rgb(${i % 2 ? DYE.pale : DYE.turmeric})`; L.beginPath(); L.arc(-92 + i * 6, -14 + i * 12, 6, 0, 7); L.fill(); } piece(L, [[-56, -50], [-20, -74], [30, -74], [-10, -58]], DYE.soot, { edge: 4 }); }
   L.restore();
 }
+/**
+ * The face, drawn from the pose's face fields (puppet.js FACE): brows, the carved eye and its
+ * lid, the pupil's gaze, the mouth's corner and a carved tear. Head-local units, facing +x.
+ * look.blink adds a blink's closing to the lid.
+ */
+function face(L, pose, spec, look = {}) {
+  const fierce = !!spec.fierce;
+  const up = pose.browUp ?? 0, tilt = pose.browTilt ?? 0, mouth = pose.mouth ?? 0;
+  const gaze = pose.gaze ?? 0, gazeY = pose.gazeY ?? 0, tear = clamp01(pose.tear ?? 0);
+  const lid0 = pose.lid ?? 0, lid = lid0 >= 0.9 ? 1 : Math.min(1, lid0 + (look.blink ?? 0) * (1 - Math.max(0, lid0)));
+  const soot = `rgb(${DYE.soot})`, ink = `rgb(${spec.ink ?? DYE.soot})`; // ink: painted lines, light on a dark hide
+  L.lineCap = "round"; L.lineJoin = "round";
+  // the eye: a long almond cut through the hide; the upper lid comes down over it
+  const top = lid < 0 ? -30 + 10 * lid : lerp(-30, -9, Math.min(1, lid / 0.9)), bot = lid < 0 ? 4 - 6 * lid : 4 - 3 * lid;
+  const eye = (g) => { g.beginPath(); g.moveTo(8, -10); g.quadraticCurveTo(34, top, 58, -10); g.quadraticCurveTo(34, bot, 8, -10); g.closePath(); };
+  if (lid < 0.9) {
+    carve(L, eye);
+    L.save(); eye(L); L.clip();
+    L.fillStyle = soot;
+    const pr = (fierce ? 7 : 6) * (lid < 0 ? 0.85 : 1);
+    L.beginPath(); L.arc((fierce ? 40 : 38) + gaze * 9, -11 + gazeY * 4, pr, 0, 7); L.fill();
+    L.restore();
+    // the lid's edge, heavier as it closes
+    L.strokeStyle = ink; L.lineWidth = 3 + 3 * Math.max(0, lid);
+    L.beginPath(); L.moveTo(8, -10); L.quadraticCurveTo(34, top, 58, -10); L.stroke();
+  } else {
+    // shut: the lid line curves down, lashes below it
+    L.strokeStyle = ink; L.lineWidth = 5;
+    L.beginPath(); L.moveTo(8, -12); L.quadraticCurveTo(34, -2, 58, -12); L.stroke();
+    L.lineWidth = 2.5;
+    for (const x of [22, 32, 42]) { L.beginPath(); L.moveTo(x, -5.5); L.lineTo(x - 2, 1); L.stroke(); }
+  }
+  // the eyeline runs back to the ear
+  L.strokeStyle = ink; L.lineWidth = 4; L.beginPath(); L.moveTo(8, -10); L.lineTo(-18, -4); L.stroke();
+  // the brow: raised or lowered as a whole; tilt drops its front end (anger) or lifts it (sorrow).
+  // Moves are large on purpose: a face is a few dozen pixels high in a wide shot.
+  const bx = Math.min(-17, -25 - up * 13 + tilt * 15), by = -31 - up * 11 - tilt * 7;
+  L.lineWidth = fierce ? 9 : 6.5;
+  L.beginPath(); L.moveTo(8, by); L.quadraticCurveTo(36 - tilt * 6, -45 - up * 14 + Math.max(0, tilt) * 9, 62, bx); L.stroke();
+  // the mouth: the corner turns up into a smile or down into a frown, the lower lip follows
+  const cy = 28 - mouth * 10;
+  L.lineWidth = 7; L.strokeStyle = `rgb(${DYE.lac})`;
+  L.beginPath(); L.moveTo(56 + Math.abs(mouth) * 2, cy); L.quadraticCurveTo(66, 28 + mouth * 4, 75, 26); L.stroke();
+  // a tear: carved, so the lamp shines through it; it runs down the cheek as tear goes 0..1
+  if (tear > 0.02) {
+    const ty = 4 + tear * 32, tx = 46 - tear * 4;
+    carve(L, (g) => {
+      g.beginPath(); g.moveTo(48, 2); g.quadraticCurveTo(49, 2 + tear * 15, tx + 2.5, ty - 6); g.lineTo(tx - 2.5, ty - 6); g.quadraticCurveTo(43, 2 + tear * 15, 44, 2); g.closePath();
+      g.moveTo(tx, ty - 13); g.quadraticCurveTo(tx + 8.5, ty, tx, ty + 7); g.quadraticCurveTo(tx - 8.5, ty, tx, ty - 13); g.closePath();
+    });
+  }
+}
+
 function kirita(L, spec) {
   const base = spec.crownDye ?? DYE.turmeric, tall = spec.crownTall ?? 1;
   const pts = [[-50, -48], [-40, -100 * tall], [-24, -110 * tall], [-18, -170 * tall], [0, -230 * tall], [18, -170 * tall], [26, -110 * tall], [44, -96 * tall], [52, -50]];
@@ -129,19 +174,93 @@ function torso(L, j, spec) {
   for (let x = -34; x <= 40; x += 26) rosette(L, x, -2, 10, 6);
   L.restore();
 }
-function skirt(L, j, spec) {
+/**
+ * The lower garment (sari, dhoti, robe). It is the convex hull of the legs it covers, so it
+ * follows them in every pose: each leg is a chain of discs (the hide's half-width plus a
+ * margin) from the hip down to the hem (spec.skirtLong of the way from knee to ankle, 0 =
+ * the knee), plus the hem's flare. A leg can never come through it, kneeling or striding.
+ * Returns { poly, hem (hull edges along the hem), cover (points of the covered legs) }.
+ */
+const CLOTH_MARGIN = 16;
+export function garment(j, spec) {
+  const long = spec.skirtLong ?? 0, flare = spec.flare ?? 46, pts = [], cover = [];
   const hipF = add(j.hip, rot([54, 6], j.lean)), hipB = add(j.hip, rot([-50, 6], j.lean));
-  const kF = j.legF.mid, kB = j.legB.mid;
-  const long = spec.skirtLong ?? 0;
-  const ankF = j.legF.end, ankB = j.legB.end;
-  const loF = long ? lerp2(kF, ankF, long) : kF, loB = long ? lerp2(kB, ankB, long) : kB;
-  const flare = spec.flare ?? 46;
-  const pts = [hipB, hipF, add(loF, [flare, 10]), add(lerp2(loF, loB, 0.5), [0, 26]), add(loB, [-flare, 10])];
-  piece(L, pts, spec.cloth, { smooth: false, edge: 6, holes: [[[add(loB, [-flare + 10, 0]), add(loF, [flare - 10, 0])], 18, 4]] });
-  // pleats: carved slits fanning from the waist
-  const mid = lerp2(hipB, hipF, 0.5), bot = lerp2(loF, loB, 0.5);
+  pts.push({ p: hipF }, { p: hipB });
+  const disc = (c, r, hem) => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; pts.push({ p: [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r], hem: hem && Math.sin(a) > 0.2 }); } };
+  const chain = (a, b, wa, wb, k1, n, last) => {
+    const d = sub(b, a), len = Math.hypot(...d) || 1, nrm = [-d[1] / len, d[0] / len];
+    for (let i = 0; i <= n; i++) {
+      const k = k1 * i / n, c = lerp2(a, b, k), w = lerp(wa, wb, k) / 2;
+      disc(c, w + CLOTH_MARGIN, last && i === n);
+      cover.push(c, add(c, [nrm[0] * w, nrm[1] * w]), add(c, [-nrm[0] * w, -nrm[1] * w]));
+    }
+  };
+  const lo = [];
+  for (const [leg, dx] of [[j.legF, 8], [j.legB, -8]]) {
+    const h = add(j.hip, [dx, 0]);
+    chain(h, leg.mid, 44, 30, 1, 4, !long);
+    if (long) chain(leg.mid, leg.end, 30, 20, long, 4, true);
+    lo.push(long ? lerp2(leg.mid, leg.end, long) : leg.mid);
+  }
+  const [loF, loB] = lo;
+  pts.push({ p: add(loF, [flare, 10]), hem: true }, { p: add(loB, [-flare, 10]), hem: true }, { p: add(lerp2(loF, loB, 0.5), [0, 26]), hem: true });
+  const hp = coarsen(hull(pts), 24), hem = [];
+  for (let i = 0; i < hp.length; i++) { const a = hp[i], b = hp[(i + 1) % hp.length]; if (a.hem && b.hem) hem.push([a.p, b.p]); }
+  // the cloth's outline is the hull with its corners rounded off (soft folds, no points);
+  // poly is that curve sampled, and it is what the leg check tests, so the check sees what is drawn
+  return { poly: drape(hp.map((q) => q.p)), hem, cover, hipF, hipB, loF, loB };
+}
+/** Drop hull points closer than d to the last kept one, so the drape rounds over whole corners. */
+function coarsen(P, d) {
+  const out = [P[0]];
+  for (let i = 1; i < P.length; i++) if (Math.hypot(P[i].p[0] - out[out.length - 1].p[0], P[i].p[1] - out[out.length - 1].p[1]) >= d) out.push(P[i]);
+  return out;
+}
+/** The polygon with each corner rounded off (radius r, at most half of either edge), sampled. */
+function drape(P, r = 22, n = 6) {
+  const out = [];
+  for (let i = 0; i < P.length; i++) {
+    const p = P[(i - 1 + P.length) % P.length], c = P[i], q = P[(i + 1) % P.length];
+    const k1 = Math.min(0.5, r / (Math.hypot(p[0] - c[0], p[1] - c[1]) || 1)), k2 = Math.min(0.5, r / (Math.hypot(q[0] - c[0], q[1] - c[1]) || 1));
+    const a = [c[0] + (p[0] - c[0]) * k1, c[1] + (p[1] - c[1]) * k1], b = [c[0] + (q[0] - c[0]) * k2, c[1] + (q[1] - c[1]) * k2];
+    for (let k = 0; k <= n; k++) { const u = k / n, v = 1 - u; out.push([v * v * a[0] + 2 * u * v * c[0] + u * u * b[0], v * v * a[1] + 2 * u * v * c[1] + u * u * b[1]]); }
+  }
+  return out;
+}
+/** Convex hull (monotone chain) of {p:[x,y]} records, counter-clockwise. */
+function hull(P) {
+  const s = [...P].sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1]);
+  const cross = (o, a, b) => (a.p[0] - o.p[0]) * (b.p[1] - o.p[1]) - (a.p[1] - o.p[1]) * (b.p[0] - o.p[0]);
+  const lower = [], upper = [];
+  for (const q of s) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop(); lower.push(q); }
+  for (let i = s.length - 1; i >= 0; i--) { const q = s[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop(); upper.push(q); }
+  return lower.slice(0, -1).concat(upper.slice(0, -1));
+}
+/** How many points of the covered legs lie outside the garment (0 = no leg shows through). */
+export function bareCount(g) {
+  const inside = ([x, y]) => {
+    let c = false; const P = g.poly;
+    for (let i = 0, k = P.length - 1; i < P.length; k = i++) {
+      const [xi, yi] = P[i], [xk, yk] = P[k];
+      if ((yi > y) !== (yk > y) && x < (xk - xi) * (y - yi) / (yk - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  return g.cover.filter((p) => !inside(p)).length;
+}
+function skirt(L, j, spec, g = garment(j, spec)) {
+  piece(L, g.poly, spec.cloth, { smooth: false, edge: 6 }); // g.poly is already the draped curve
+  // a row of holes just inside the hem, and the border painted along it
+  const cx = g.poly.reduce((a, p) => a + p[0], 0) / g.poly.length, cy = g.poly.reduce((a, p) => a + p[1], 0) / g.poly.length;
+  const inset = (p, d) => { const v = [cx - p[0], cy - p[1]], n = Math.hypot(...v) || 1; return [p[0] + v[0] / n * d, p[1] + v[1] / n * d]; };
+  for (const [a, b] of g.hem) perforate(L, [inset(a, 16), inset(b, 16)], 18, 4);
+  // pleats: carved slits fanning from the waist toward the hem
+  const mid = lerp2(g.hipB, g.hipF, 0.5), bot = lerp2(g.loF, g.loB, 0.5);
   for (let k = -2; k <= 2; k++) perforate(L, [add(mid, [k * 12, 20]), add(bot, [k * 26, -10])], 22, 3);
-  if (spec.border) { L.lineWidth = 9; L.strokeStyle = `rgb(${spec.border})`; L.beginPath(); L.moveTo(...add(loB, [-flare, 6])); L.lineTo(...add(lerp2(loF, loB, 0.5), [0, 22])); L.lineTo(...add(loF, [flare, 6])); L.stroke(); }
+  if (spec.border) {
+    L.lineWidth = 9; L.strokeStyle = `rgb(${spec.border})`; L.lineCap = "round";
+    for (const [a, b] of g.hem) { const p = inset(a, 4), q = inset(b, 4); L.beginPath(); L.moveTo(...p); L.lineTo(...q); L.stroke(); }
+  }
 }
 
 /** Local units per metre for a character (its stature over its real height). */
@@ -205,6 +324,9 @@ export function drawPuppet(c, pose, spec, o = {}) {
   const at = (L) => { L.translate(o.x ?? 540, o.y ?? 1380); L.rotate(pose.rot ?? 0); L.scale(sc * face * squash, sc); };
   const lamp = o.lamp ?? [540, 820];
   const info = { upm, sc, face, t: o.t ?? 0 };
+  // a living face blinks; o.blink false (or a shut lid) stops it
+  const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
+  const g = spec.cloth ? garment(j, spec) : null;
   leather(c, (L) => {
     at(L);
     const back = { shade: 0.22 };
@@ -219,9 +341,9 @@ export function drawPuppet(c, pose, spec, o = {}) {
     limb(L, add(j.hip, [8, 0]), j.legF.mid, 44, 30, spec.legDye ?? spec.skin);
     limb(L, j.legF.mid, j.legF.end, 30, 20, spec.legDye ?? spec.skin, { band: 0.86 });
     foot(L, j.legF.end, spec.legDye ?? spec.skin);
-    skirt(L, j, spec);
+    if (g) skirt(L, j, spec, g);
     if (spec.scarf) spec.scarf(L, j, o);
-    head(L, j, spec);
+    head(L, j, spec, { blink: bl ? bl.lid : 0 });
     limb(L, j.shF, j.armF.mid, 32, 26, spec.skin, { band: 0.85 });
     limb(L, j.armF.mid, j.armF.end, 26, 18, spec.skin, { band: 0.9 });
     hand(L, j.armF.end, j.armF.a2, spec.skin, pose.gripF ?? 0);
@@ -231,7 +353,8 @@ export function drawPuppet(c, pose, spec, o = {}) {
   if (o.id) {
     const soft = (o.depth ?? 0) > 0.35 || (o.alpha ?? 1) < 0.5;
     c.save(); at(c);
-    registerSubject(c, o.id, j, { key: o.key ?? true, soft, air: o.air ?? soft, crown: spec.crown === "kirita" ? 240 : 120, face });
+    registerSubject(c, o.id, j, { key: o.key ?? true, soft, air: o.air ?? soft, crown: spec.crown === "kirita" ? 240 : 120, face,
+      blink: bl ? +bl.since.toFixed(2) : null, bare: g ? bareCount(g) : 0, cloth: g ? g.poly : null });
     c.restore();
     if (!o.sheetScale) {
       // the real-size check: ground to head top of the standing figure is spec.height metres
@@ -246,7 +369,7 @@ export function drawPuppet(c, pose, spec, o = {}) {
 // ------------------------------------------------------------------ cast
 export const CAST = {
   savitri: {
-    female: true, skin: DYE.skin, cloth: DYE.lac, border: DYE.leaf, legDye: DYE.skin, skirtLong: 0.9, flare: 64,
+    female: true, skin: DYE.skin, cloth: DYE.lac, border: DYE.leaf, legDye: DYE.skin, skirtLong: 0.9, flare: 36,
     crown: "bun", nosering: true, bandDye: DYE.turmeric, height: 1.58, kind: "person",
     top: (L0) => [[-42, L0 * 0.52], [-46, L0 * 0.86], [52, L0 * 0.84], [62, L0 * 0.66], [46, L0 * 0.52]],
     topDye: DYE.leaf,
@@ -262,7 +385,7 @@ export const CAST = {
   },
   yama: {
     skin: DYE.indigo, cloth: DYE.lac, border: DYE.turmeric, crown: "kirita", crownTall: 1.15, crownDye: DYE.turmeric,
-    fierce: true, moustache: true, fang: true, height: 2.15, kind: "deity", legDye: DYE.indigo, bandDye: DYE.lac, flare: 58,
+    fierce: true, moustache: true, fang: true, ink: DYE.pale, height: 2.15, kind: "deity", legDye: DYE.indigo, bandDye: DYE.lac, flare: 40,
     top: (L0) => [[-44, L0 * 0.46], [-50, L0 * 0.9], [56, L0 * 0.86], [58, L0 * 0.6], [46, L0 * 0.46]], topDye: DYE.turmeric,
     bones: { headR: 96 },
   },

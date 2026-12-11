@@ -238,8 +238,12 @@ def picture_gate(root: Path, spec: EpisodeSpec, comp: Path, step: float = 0.2) -
     for fr, png in zip(data_k["frames"], sorted(tmp.glob("f_*.png"))):
         frames[f"{fr['t']:.4f}"] = Image.open(png).convert("RGB")
         pr.setdefault(f"{fr['t']:.4f}", fr)
-    g = G.gate_probe(pr, frames, sl, tl, camera_track=data_f.get("cameraTrack") or [])
+    g = G.gate_probe(pr, frames, sl, tl, camera_track=data_f.get("cameraTrack") or [], story=d.get("story"))
     shutil.rmtree(tmp)
+    # where every visible face is, so the review pack can show the acting up close
+    faces = {k: [{"id": s["id"], "head": s["headC"], "r": s["headR"]} for s in fr.get("subjects", []) if G._visible(s) and s.get("face", 1)]
+             for k, fr in pr.items()}
+    (comp.parent / "faces.json").write_text(json.dumps(faces), encoding="utf-8")
     return g, {"probed_frames": len(pr), "visibility_frames": len(frames)}
 
 
@@ -271,6 +275,7 @@ def review(root: Path, spec: EpisodeSpec, mp4: Path, gate_results: list[G.GateRe
             ts = [a.t0 + k * 0.2 for k in range(int((a.t1 - a.t0) / 0.2) + 1)]
             ims = [grab(t, f"{a.name}_{k:02d}") for k, t in enumerate(ts)]
             contact_sheet(ims, [f"{t:.1f}s" for t in ts], cols=min(6, len(ims))).save(out / f"strip_{a.name}.jpg", quality=88)
+    faces_sheet(out, comp_faces=mp4.parent.parent / "faces.json", story=d.get("story"), grab=grab)
     # the whole film at a glance: a frame every 2 s, cuts and all
     ts = [t + 0.5 for t in range(0, int(spec.duration), 2)]
     ims = [grab(t, f"tl_{k:03d}") for k, t in enumerate(ts)]
@@ -282,6 +287,44 @@ def review(root: Path, spec: EpisodeSpec, mp4: Path, gate_results: list[G.GateRe
     return out
 
 
+def faces_sheet(out: Path, comp_faces: Path, story, grab) -> None:
+    """review/faces.jpg: every visible face, close up, three times in each story beat, labelled
+    with the beat's declared feeling, so a reviewer can judge the acting at a glance."""
+    if not comp_faces.exists() or not story or not story.beats:
+        return
+    faces = {round(float(k), 4): v for k, v in json.loads(comp_faces.read_text(encoding="utf-8")).items()}
+    if not faces:
+        return
+    keys = sorted(faces)
+    tiles = []
+    for bi, b in enumerate(story.beats):
+        for k, f in enumerate((0.25, 0.55, 0.85)):
+            want = b.t + (b.end - b.t) * f
+            t = min(keys, key=lambda x: abs(x - want))
+            if not faces[t]:
+                continue
+            im = grab(t, f"face_{bi:02d}_{k}")
+            for sub in faces[t]:
+                (x, y), r = sub["head"], sub["r"] * 1.55
+                if r < 6:
+                    continue
+                crop = im.crop((int(x - r), int(y - r), int(x + r), int(y + r))).convert("RGB").resize((200, 200))
+                feel = b.feel.get(sub["id"], "")
+                feel = "/".join(feel) if isinstance(feel, list) else feel
+                tiles.append((crop, f"{t:.1f}s {sub['id']} {feel}"[:34]))
+    if not tiles:
+        return
+    cols, w, h = 8, 200, 222
+    rows = (len(tiles) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * w, rows * h), (10, 10, 14))
+    dr = ImageDraw.Draw(sheet)
+    for i, (crop, lab) in enumerate(tiles):
+        x, y = (i % cols) * w, (i // cols) * h
+        sheet.paste(crop, (x, y))
+        dr.text((x + 4, y + 205), lab, fill=(255, 255, 255))
+    sheet.save(out / "faces.jpg", quality=88)
+
+
 # The visual inspection the gates cannot do. Every line must be ticked ([x]) by whoever
 # watched the film before `studio.py approve` signs it off.
 REVIEW_ITEMS = [
@@ -290,6 +333,8 @@ REVIEW_ITEMS = [
     ("Contact", "every tool meets what it hits on the contact frame, nothing strikes the air (the strips)"),
     ("Feet", "feet do not slide, float or sink; kneeling and lying bodies rest on the ground"),
     ("Clipping", "no limb or body passes through another character or a prop by accident"),
+    ("Acting", "faces and bodies play each beat's feeling: brows, eyes, mouth and posture change on the beats, eyes blink, nothing reads blank (faces.jpg)"),
+    ("Costume", "clothes cover the legs and body in every pose, kneeling, striding and running included; no head sits inside another character's clothes"),
     ("Motion", "no pops, snaps or frozen poses; turns, falls and rising read as one movement"),
     ("Camera", "the camera moves smoothly, keeps the action in frame, and every cut earns its place"),
     ("Sync", "steps, chops, stamps and lips land on their sounds (watch with sound on)"),

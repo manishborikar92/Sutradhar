@@ -87,6 +87,14 @@ def gate_story(s: Story, duration: float) -> GateResult:
     g.add("peak_after_turn", peak is not None and peak.end >= s.turn_at and inten.max() >= 0.8, "the strongest beat should come at or after the turn")
     g.add("facts_sourced", all(f.source.strip() for f in s.facts), "every fact needs a source")
     g.add("beats_have_colors", all(b.colors for b in beats), "each beat needs colors for the color script")
+    # acting is planned with the story: every beat says what its characters feel, by name
+    if s.characters:
+        ids, names = {c.id for c in s.characters}, set(emotion_faces())
+        bare = [b.beat for b in beats if not b.feel]
+        bad = [f"{b.beat}: {who}={v}" for b in beats for who, v in b.feel.items()
+               if who not in ids or any(n not in names for n in ([v] if isinstance(v, str) else v))]
+        g.add("beats_declare_feelings", not bare and not bad,
+              f"beats without feel {bare[:4]}; unknown character or emotion {bad[:4]} (emotions: {sorted(names)})")
     return g
 
 
@@ -374,7 +382,8 @@ def subject_visibility(L: np.ndarray, box) -> dict:
     return {"std": round(std, 1), "sep": round(sep, 1), "visible": std >= 14.0 or sep >= 12.0}
 
 
-def gate_probe(probe: dict, frames: dict, shots: ShotList, tl: Timeline, camera_track: list | None = None, kinds: dict | None = None) -> GateResult:
+def gate_probe(probe: dict, frames: dict, shots: ShotList, tl: Timeline, camera_track: list | None = None, kinds: dict | None = None,
+               story: Story | None = None) -> GateResult:
     """probe: {t: {"subjects": [...], "texts": [...], "joints": {...}, "scale": [...],
     "ground": {...}, "contacts": [...], "camera": {...}}}; frames: {t: PIL image} rendered at
     some of the same times; camera_track: [{t, x, y, zoom, rot}] every frame."""
@@ -429,6 +438,16 @@ def gate_probe(probe: dict, frames: dict, shots: ShotList, tl: Timeline, camera_
     g.add("no_character_overlap", not hits, f"heads overlapping: {hits[:5]}")
     miss = contact_problems(probe, tl)
     g.add("tools_meet_targets", not miss, f"contacts that miss: {miss[:6]}")
+    # acting and costume
+    bare = bare_legs(probe)
+    g.add("clothes_cover_legs", not bare, f"legs showing through the garment: {bare[:5]}")
+    through = cloth_overlaps(probe)
+    g.add("bodies_clear_of_clothes", not through, f"{through[:5]}")
+    frozen = frozen_faces(probe)
+    g.add("faces_alive", not frozen, f"open eyes that never blink (pass t to drawPuppet): {frozen[:5]}")
+    if story is not None and any(b.feel for b in story.beats):
+        off = feeling_problems(probe, story)
+        g.add("faces_match_beats", not off, "; ".join(off[:4]))
     if camera_track is not None:
         g.add("camera_track_exported", len(camera_track) > 10, "the film must pass cameraAt(t) to createFilm so the camera can be checked")
         bad = camera_problems(camera_track, cuts)
@@ -448,6 +467,115 @@ CAM_ROT = 0.35             # radians per second of roll
 CAM_ACCEL = 3.0            # frame heights per second squared: faster changes read as a jolt
 NOT_PHYSICAL = ("sun", "emblem")
 WORLD_JS = Path(__file__).resolve().parents[3] / "templates" / "studio" / "world.js"
+
+
+PUPPET_JS = WORLD_JS.with_name("puppet.js")
+FACE_FIELDS = ("browUp", "browTilt", "lid", "mouth", "gaze", "gazeY", "tear")
+FEEL_TOL = 0.6             # how far a face may sit from its beat's emotion (face-field distance)
+FEEL_SHARE = 0.6           # share of a beat's visible faces that must play the declared emotion
+BLINK_MAX_S = 6.0          # an open-eyed living face must have blinked within this many seconds
+
+
+def emotion_faces(path: Path = PUPPET_JS) -> dict[str, dict[str, float]]:
+    """The emotions and their faces, read from puppet.js EMOTIONS so JS and Python share one table."""
+    import re
+
+    text = path.read_text(encoding="utf-8")
+    block = text[text.index("export const EMOTIONS"):]
+    block = block[: block.index("\n};")]
+    out = {}
+    for name, face in re.findall(r"^\s*(\w+):\s*\{\s*face:\s*\{([^}]*)\}", block, re.M):
+        out[name] = {k: float(v) for k, v in re.findall(r"(\w+):\s*(-?[\d.]+)", face)}
+    return out
+
+
+FACE_WEIGHT = {"tear": 0.5, "gaze": 0.5, "gazeY": 0.5}  # a tear of joy or a glance aside does not change the feeling
+
+
+def face_distance(expr: dict, face: dict) -> float:
+    return math.sqrt(sum((FACE_WEIGHT.get(f, 1.0) * (float(expr.get(f, 0)) - float(face.get(f, 0)))) ** 2 for f in FACE_FIELDS))
+
+
+def _visible(sub: dict) -> bool:
+    return not sub.get("soft") and on_screen_fraction(sub["box"]) >= 0.35
+
+
+def feeling_problems(probe: dict, story: Story | None, settle: float = 0.6) -> list[str]:
+    """Each beat's declared feelings must be on the faces: of the frames where a character is on
+    screen (after the first `settle` s of the beat, while faces change), FEEL_SHARE must sit
+    within FEEL_TOL of one of the emotions the beat names for them."""
+    if story is None:
+        return []
+    faces, out = emotion_faces(), []
+    for b in story.beats:
+        for who, want in b.feel.items():
+            names = [want] if isinstance(want, str) else list(want)
+            ds = []
+            for t, d in probe.items():
+                if not (b.t + settle <= float(t) < b.end):
+                    continue
+                for sub in d.get("subjects", []):
+                    if sub.get("id") == who and sub.get("expr") and _visible(sub):
+                        ds.append(min(face_distance(sub["expr"], faces[n]) for n in names if n in faces))
+            if ds and sum(x <= FEEL_TOL for x in ds) < FEEL_SHARE * len(ds):
+                out.append(f"{who} in '{b.beat}' should feel {'/'.join(names)}: {sum(x <= FEEL_TOL for x in ds)}/{len(ds)} frames do")
+    return out
+
+
+def frozen_faces(probe: dict) -> list[str]:
+    """A living face with its eyes open blinks: a figure that reports no recent blink is a
+    painted mask (the film forgot to hand drawPuppet its time t)."""
+    out = []
+    for t, d in probe.items():
+        for sub in d.get("subjects", []):
+            bl = sub.get("blink")
+            if bl is not None and sub.get("key", True) and _visible(sub) and bl > BLINK_MAX_S:
+                out.append(f"{sub['id']}@{t}s")
+    return out
+
+
+def bare_legs(probe: dict) -> list[str]:
+    out = []
+    for t, d in probe.items():
+        for sub in d.get("subjects", []):
+            if sub.get("bare", 0) > 0 and not sub.get("soft"):
+                out.append(f"{sub['id']}@{t}s {sub['bare']} points")
+    return out
+
+
+def cloth_overlaps(probe: dict) -> list[str]:
+    """A head inside another character's garment is a body passing through cloth."""
+    out = []
+    for t, d in probe.items():
+        subs = [s for s in d.get("subjects", []) if _visible(s)]
+        for a in subs:
+            for b in subs:
+                if a is b or not a.get("headC") or not b.get("cloth"):
+                    continue
+                if _in_poly(a["headC"], b["cloth"]) and _poly_depth(a["headC"], b["cloth"]) > 0.5 * a["headR"]:
+                    out.append(f"{a['id']} head in {b['id']}'s clothes @{t}s")
+    return out
+
+
+def _in_poly(p, poly) -> bool:
+    x, y, c = p[0], p[1], False
+    for i in range(len(poly)):
+        (xi, yi), (xk, yk) = poly[i], poly[i - 1]
+        if (yi > y) != (yk > y) and x < (xk - xi) * (y - yi) / (yk - yi) + xi:
+            c = not c
+    return c
+
+
+def _poly_depth(p, poly) -> float:
+    """Distance from p to the nearest edge of poly."""
+    best = 1e9
+    for i in range(len(poly)):
+        a, b = poly[i - 1], poly[i]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L2 = dx * dx + dy * dy or 1
+        k = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
+        best = min(best, math.dist(p, (a[0] + k * dx, a[1] + k * dy)))
+    return best
 
 
 def world_kinds(path: Path = WORLD_JS) -> dict[str, tuple[float, float]]:
