@@ -1,0 +1,219 @@
+/**
+ * Sutradhar Studio film engine: shots, transitions, camera and the finishing
+ * post stack that every video gets by default (per-shot colour grade, bloom,
+ * zoom blur on flash cuts, vignette, throttled film grain, fade in/out).
+ *
+ *   const film = createFilm({
+ *     duration: 48,
+ *     shots: [
+ *       { start: 0, end: 5, draw: shotCosmos, grade: { hi: [150,110,255], lo: [0,40,90], bloom: 0.55 } },
+ *       { start: 5, end: 12, draw: shotTapasya, enter: { kind: "flash", dur: 0.5 } },
+ *     ],
+ *     fonts: ['400 120px "Rozha One"'], fontSample: "गंगा",
+ *   });
+ *   film.mount();
+ *
+ * draw(c, lt, t) gets the context, time inside the shot (lt) and global time (t).
+ * Transition kinds: cut, dissolve, flash (white hit centred on the cut, with zoom
+ * blur), whip (fast blurred slide), dip (through black).
+ */
+import { W, H, clamp01, smooth, ramp, prng, shakeN, mkCanvas } from "./core.js";
+import { mountDeterministicRuntime } from "../core/seek_runtime.js";
+
+export const DEFAULT_GRADE = { hi: [255, 214, 160], lo: [20, 30, 80], bloom: 0.4, hiA: 0.38, loA: 0.5 };
+export const DEFAULT_POST = { grain: 0.03, grainFps: 6, vignette: 0.55, fadeIn: 0.6, fadeOut: 1.5 };
+
+/** Grade presets: pick one per shot to keep a consistent, filmic look. */
+export const GRADES = {
+  cosmic:   { hi: [150, 110, 255], lo: [0, 40, 90], bloom: 0.55 },
+  dusk:     { hi: [255, 168, 92], lo: [80, 34, 70], bloom: 0.45 },
+  storm:    { hi: [110, 160, 255], lo: [8, 18, 64], bloom: 0.6 },
+  divine:   { hi: [150, 200, 255], lo: [34, 22, 90], bloom: 0.6 },
+  mountain: { hi: [170, 210, 255], lo: [30, 60, 100], bloom: 0.5 },
+  golden:   { hi: [255, 205, 140], lo: [30, 86, 90], bloom: 0.38 },
+  fire:     { hi: [255, 150, 70], lo: [60, 10, 20], bloom: 0.55 },
+  night:    { hi: [120, 150, 230], lo: [5, 8, 30], bloom: 0.45 },
+  temple:   { hi: [255, 196, 120], lo: [50, 20, 40], bloom: 0.42 },
+};
+
+/**
+ * Camera move around a focus point. o: { x, y } world point to centre on screen,
+ * zoom, rot (radians), shake (pixels), t and seed for the shake noise.
+ * Call inside a shot after c.save(); everything drawn after it is filmed.
+ */
+export function camera(c, o) {
+  const z = o.zoom ?? 1, x = o.x ?? 540, y = o.y ?? 960, s = o.shake ?? 0, t = o.t ?? 0, seed = o.seed ?? 1;
+  const sx = s ? shakeN(t, seed) * s : 0, sy = s ? shakeN(t, seed + 9.1) * s : 0;
+  c.translate(540 + sx, 960 + sy);
+  if (o.rot) c.rotate(o.rot);
+  c.scale(z, z);
+  c.translate(-x, -y);
+}
+/** Full-frame colour flash (impacts, divine light). a = 0..1. */
+export function flash(c, a, col = [255, 250, 240]) {
+  if (a <= 0.005) return;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${clamp01(a).toFixed(3)})`;
+  c.fillRect(0, 0, W, H);
+  c.restore();
+}
+
+export function createFilm(opts) {
+  const canvas = document.getElementById(opts.canvasId ?? "world-canvas");
+  const ctx = canvas.getContext("2d");
+  const duration = opts.duration;
+  const shots = opts.shots;
+  const post = { ...DEFAULT_POST, ...(opts.post || {}) };
+  const blend = mkCanvas(W, H), SNAP = mkCanvas(W, H), BLOOM_A = mkCanvas(270, 480), BLOOM_B = mkCanvas(270, 480);
+  const GRAIN = (() => {
+    const cv = mkCanvas(128, 128);
+    const g = cv.getContext("2d"); const img = g.createImageData(128, 128); const r = prng(8817);
+    for (let i = 0; i < img.data.length; i += 4) { const v = (r() * 255) | 0; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    g.putImageData(img, 0, 0); return cv;
+  })();
+  const grainPattern = ctx.createPattern(GRAIN, "repeat");
+
+  function drawShot(c, i, t) {
+    const sh = shots[i];
+    c.save();
+    sh.draw(c, Math.max(0, t - sh.start), t);
+    c.restore();
+  }
+  function bloomPass(strength) {
+    if (strength <= 0.01) return;
+    const a = BLOOM_A.getContext("2d");
+    a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = "source-over"; a.globalAlpha = 1;
+    a.filter = "brightness(0.92) contrast(2.6) saturate(1.25)";
+    a.drawImage(canvas, 0, 0, 270, 480);
+    a.filter = "none";
+    const b = BLOOM_B.getContext("2d");
+    b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = "source-over";
+    b.clearRect(0, 0, 270, 480);
+    b.filter = "blur(4px)"; b.drawImage(BLOOM_A, 0, 0);
+    b.filter = "blur(14px)"; b.globalAlpha = 0.8; b.drawImage(BLOOM_A, 0, 0);
+    b.filter = "none"; b.globalAlpha = 1;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = strength;
+    ctx.drawImage(BLOOM_B, 0, 0, W, H);
+    ctx.restore();
+  }
+  function gradePass(g) {
+    const hi = g.hi, lo = g.lo;
+    ctx.save();
+    ctx.globalCompositeOperation = "soft-light";
+    const gr = ctx.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, `rgba(${hi[0]},${hi[1]},${hi[2]},${g.hiA ?? 0.38})`);
+    gr.addColorStop(0.55, "rgba(128,128,128,0)");
+    gr.addColorStop(1, `rgba(${lo[0]},${lo[1]},${lo[2]},${g.loA ?? 0.5})`);
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+  function zoomBlur(amount, cx = 540, cy = 960) {
+    if (amount < 0.02) return;
+    const s = SNAP.getContext("2d");
+    s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "copy"; s.drawImage(canvas, 0, 0); s.globalCompositeOperation = "source-over";
+    ctx.save();
+    for (let i = 1; i <= 6; i++) {
+      const z = 1 + amount * 0.035 * i;
+      ctx.globalAlpha = 0.22 * amount;
+      ctx.setTransform(z, 0, 0, z, cx * (1 - z), cy * (1 - z));
+      ctx.drawImage(SNAP, 0, 0);
+    }
+    ctx.restore();
+  }
+  function directionalBlur(amount, dx) {
+    if (amount < 0.02) return;
+    const s = SNAP.getContext("2d");
+    s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "copy"; s.drawImage(canvas, 0, 0); s.globalCompositeOperation = "source-over";
+    ctx.save();
+    for (let i = 1; i <= 6; i++) { ctx.globalAlpha = 0.2 * amount; ctx.drawImage(SNAP, dx * amount * i * 14, 0); }
+    ctx.restore();
+  }
+  const enterOf = (i) => (i > 0 ? shots[i].enter || { kind: "dissolve", dur: 0.6 } : null);
+
+  function renderAt(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    let idx = shots.findIndex((s) => t >= s.start && t < s.end);
+    if (idx < 0) idx = shots.length - 1;
+    const lt = t - shots[idx].start;
+    const xf = enterOf(idx);
+    if (xf && xf.kind === "whip" && lt < xf.dur) {
+      // previous shot slides out, this one slides in, both blurred
+      const k = smooth(lt / xf.dur), dir = xf.dir ?? -1;
+      const b = blend.getContext("2d");
+      b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
+      drawShot(b, idx - 1, t);
+      drawShot(ctx, idx, t);
+      const s = SNAP.getContext("2d"); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "copy"; s.drawImage(canvas, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(blend, dir * k * W, 0);
+      ctx.drawImage(SNAP, dir * (k - 1) * W, 0);
+      directionalBlur(Math.sin(Math.PI * k), dir);
+    } else {
+      drawShot(ctx, idx, t);
+      if (xf && xf.kind === "dissolve" && lt < xf.dur) {
+        const b = blend.getContext("2d");
+        b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
+        drawShot(b, idx - 1, t);
+        ctx.save(); ctx.globalAlpha = 1 - smooth(lt / xf.dur); ctx.drawImage(blend, 0, 0); ctx.restore();
+      }
+    }
+    // dip through black: last half of the previous shot fades down, this one fades up
+    for (let k = 1; k < shots.length; k++) {
+      const x = enterOf(k);
+      if (x.kind !== "dip") continue;
+      const d = Math.abs(t - shots[k].start);
+      if (d < x.dur / 2) flash(ctx, 1 - d / (x.dur / 2), [0, 0, 0]);
+    }
+    // flash cuts: white hit centred on the cut, then a zoom blur pulse
+    for (let k = 1; k < shots.length; k++) {
+      const x = enterOf(k);
+      if (x.kind !== "flash") continue;
+      const d = Math.abs(t - shots[k].start);
+      if (d < x.dur) flash(ctx, Math.pow(1 - d / x.dur, 2) * 0.95, x.color);
+    }
+    for (let k = 1; k < shots.length; k++) {
+      const x = enterOf(k);
+      if (x.kind !== "flash") continue;
+      const d = Math.abs(t - shots[k].start);
+      if (d < x.dur * 0.9) zoomBlur(Math.pow(1 - d / (x.dur * 0.9), 1.5));
+    }
+    // shots may ask for an extra zoom-blur pulse (impacts): shot.blur(lt) -> 0..1
+    if (shots[idx].blur) zoomBlur(clamp01(shots[idx].blur(lt)), ...(shots[idx].blurCenter || [540, 960]));
+    const G = { ...DEFAULT_GRADE, ...(shots[idx].grade || {}) };
+    gradePass(G);
+    bloomPass(G.bloom);
+    if (post.vignette > 0) {
+      const vg = ctx.createRadialGradient(540, 960, 520, 540, 960, 1180);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, `rgba(4,4,12,${post.vignette})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (post.grain > 0) {
+      // grain steps at a low rate so H.264 does not bloat on per-frame noise
+      const step = Math.floor(t * post.grainFps);
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.03, post.grain);
+      ctx.translate(-((step * 37) % 128), -((step * 53) % 128));
+      ctx.fillStyle = grainPattern;
+      ctx.fillRect(0, 0, W + 256, H + 256);
+      ctx.restore();
+    }
+    const fade = Math.max(post.fadeIn > 0 ? 1 - ramp(t, 0, post.fadeIn) : 0, post.fadeOut > 0 ? ramp(t, duration - post.fadeOut, duration - 0.1) : 0);
+    if (fade > 0) flash(ctx, fade, [0, 0, 0]);
+    if (opts.overlay) opts.overlay(ctx, t);
+  }
+
+  function mount() {
+    mountDeterministicRuntime({ compositionId: opts.compositionId ?? "main", duration, renderWorld: renderAt });
+    if (document.fonts && opts.fonts && opts.fonts.length) {
+      Promise.all(opts.fonts.map((f) => document.fonts.load(f, opts.fontSample || "A"))).then(() => window.renderWorld && window.renderWorld(0));
+    }
+  }
+  return { renderAt, mount, ctx, canvas };
+}

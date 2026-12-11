@@ -117,6 +117,9 @@ Run Stage 2 synthesis and alignment:
 
 ## 4. Freeform Composition, Reusable Primitives & Soundscape
 
+### 4.0 Default: Sutradhar Studio (`episodes/<slug>/`)
+Every new Short is made with Sutradhar Studio unless the user asks for the legacy narrated flow. Read [`docs/STUDIO.md`](docs/STUDIO.md) first. Scaffold with `python scripts/studio.py new <slug>`, write `episode.yaml` (cues), `scene.js` (one draw function per shot on `createFilm`) and `score.py` (`compose(s, cues)`), study `episodes/gangavataran/` as the reference, iterate with `studio.py preview <slug>`, then `studio.py make <slug>` and review `build/studio/<slug>/output/` (MP4, contact sheet, `qa_report.json`). Music and SFX are synthesized in code only (no samples, recordings or AI audio); a voiceover is optional and video-only Shorts are allowed. Add reusable characters to `templates/studio/characters/` and reusable effects to `templates/studio/vfx.js` rather than inside one episode. Sections 4.1–4.2 below describe the legacy narrated pipeline.
+
 ### 4.1 Audio-First Bespoke Episode Authoring (`build/composition/`)
 Read exact word `global_start` / `global_end` timestamps from `build/audio/audio_manifest.json` and author bespoke visual code inside `build/composition/episode.js` (and optionally custom `build/composition/index.html`, custom props in `build/composition/props/`, or custom `build/composition/thumb/index.html`):
 

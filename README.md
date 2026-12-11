@@ -76,7 +76,19 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.local.example .env.local }
 
 Keep credentials in the ignored environment file. See [Setup and Operations](docs/SETUP_AND_OPERATIONS.md) for the YouTube Desktop OAuth flow, token refresh, browser diagnostics, and local model setup.
 
-## Episode workflow
+## Sutradhar Studio (default)
+
+New Shorts are made as episode folders with `scripts/studio.py`: film-graded Canvas2D animation, a rigged character library, effects, and a score and sound effects synthesized in code, mastered to -14 LUFS and checked automatically. Voiceover is optional.
+
+```
+python scripts/studio.py new my-story      # scaffold episodes/my-story/
+python scripts/studio.py preview my-story  # contact sheet in about a minute
+python scripts/studio.py make my-story     # finished MP4 + QA report in build/studio/my-story/output/
+```
+
+See [docs/STUDIO.md](docs/STUDIO.md). `episodes/gangavataran/` is the reference episode.
+
+## Episode workflow (legacy narrated pipeline)
 
 Use `.\.venv\Scripts\python.exe` to invoke each script from the repository root. Complete the authoring and review work between commands.
 

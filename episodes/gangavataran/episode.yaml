@@ -1,0 +1,26 @@
+# Sutradhar Studio reference episode. Video-only: no narration, Hindi title cards,
+# score and sound effects made in code. Cue times are shared by scene.js and score.py.
+slug: gangavataran
+title:
+  hi: गंगावतरण
+  en: The Descent of Ganga
+duration: 48.0
+fps: 30
+seed: 20261211
+fonts: ["Rozha One", "Tiro Devanagari Hindi"]
+cues:
+  tapasya: 5.0     # S2 Bhagiratha's penance
+  storm: 12.5      # S3 Ganga breaks from the sky
+  shiva: 17.5      # S4 Shiva stands to receive her
+  impact: 19.3     # the torrent strikes Shiva's matted hair
+  descent: 28.0    # S5 the river winds down the mountains
+  moksha: 38.0     # S6 the ancestors are freed
+audio:
+  voice: null
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Story: King Bhagiratha's penance brings the celestial Ganga down to free his
+  ancestors' souls. Shiva catches her fall in his jata so the earth survives it.
+  Source: Valmiki Ramayana, Bala Kanda 42-44; Bhagavata Purana 9.9.

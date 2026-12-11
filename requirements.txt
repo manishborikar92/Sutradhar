@@ -6,6 +6,7 @@ requests>=2.31.0,<3.0.0
 faster-whisper==1.2.1
 numpy>=1.26.4,<2.3.0
 soundfile>=0.12.1,<1.0.0
+scipy>=1.11.0  # Sutradhar Studio sound engine (filters, reverb convolution)
 
 # Audio Mastering & Production QA Gate
 kinocut==2.0.1

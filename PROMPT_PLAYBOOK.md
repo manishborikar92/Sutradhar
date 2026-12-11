@@ -2,6 +2,12 @@
 
 All workflow rules, 2.5D Canvas2D acting standards, ElevenLabs `eleven_v4` credit guardrails, fail-closed QA gates, and safety rules live in [`AGENTS.md`](AGENTS.md). Every video-creation prompt below follows the **7-stage sequential approval workflow (`AGENTS.md §1.4`)**—stopping for your confirmation at Topic Selection (Stage 1), Story & Script (Stage 2), Voice & Dialogue Plan (Stage 3), Representative Preview Frames (Stage 5), and Final Rendered Output before Publishing (Stage 6/7).
 
+## Studio Video Prompt (Default: Best-Quality Short, Voiceover Optional)
+
+```
+Follow `AGENTS.md §4.0` and `docs/STUDIO.md` to make today's Short with Sutradhar Studio. Propose the story and its sources first and wait for my OK. Then scaffold `episodes/<slug>/` with `scripts/studio.py new`, build it to the standard of `episodes/gangavataran/` (graded shots with motivated transitions, characters acting with hands and faces, effects in every shot, a score and SFX made in code on the same cues), show me the `studio.py preview` contact sheet, then run `studio.py make` and deliver the MP4, contact sheet and `qa_report.json`. No voiceover unless I ask for one. Do not commit or publish anything without my OK.
+```
+
 ## Daily Video Creation Prompt (Step-by-Step Render & Local Review)
 
 ```

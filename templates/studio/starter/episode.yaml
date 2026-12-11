@@ -1,0 +1,25 @@
+# New Sutradhar Studio episode. Edit the story, cues and notes, then:
+#   python scripts/studio.py preview <slug>   (contact sheet in ~1 min)
+#   python scripts/studio.py make <slug>      (finished, QA-checked MP4)
+# Cue times are shared by scene.js (CUES) and score.py (cues), so picture and
+# sound always move together. Rename or add cues freely.
+slug: starter
+title:
+  hi: प्रभात
+  en: Dawn
+duration: 12.0
+fps: 30
+seed: 20261211
+fonts: ["Rozha One", "Tiro Devanagari Hindi"]
+cues:
+  dawn: 5.0        # cut from night sky to sunrise
+  bless: 8.0       # the sage opens his hands
+audio:
+  voice: null      # path to a voiceover WAV (ElevenLabs), or null for a video-only Short
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Starter episode: shows the house style (graded shots, transitions, title cards,
+  a rigged character acting to cues, a score and effects made in code).
+  Replace it with your story and cite your sources here.
