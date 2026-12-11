@@ -192,3 +192,119 @@ def sitar_pluck(f: float, dur: float = 2.6) -> np.ndarray:
         y += a * np.sin(2 * np.pi * fh * t) * np.exp(-t * (1.0 + 0.09 * h))
     y += 0.15 * np.sin(2 * np.pi * f * 2.003 * t) * np.exp(-t * 0.6)
     return y * env_ar(n, 0.002, 6) * 0.12
+
+
+# ---------------------------------------------------------------- South Indian colour (Studio v2)
+def veena_pluck(f: float, dur: float = 2.8, bright: float = 0.6, gamaka: float = 0.0) -> np.ndarray:
+    """Saraswati veena string: Karplus-Strong loop with a buzzing bridge and an optional
+    gamaka (the pitch is bent up by `gamaka` semitones and back over the note)."""
+    from scipy.signal import lfilter
+
+    n = samples(dur)
+    # the two-point average in the loop adds half a sample of delay
+    d = max(2, int(round(SR / f - 0.5)))
+    burst = noise(d + 2) * np.hanning(d + 2) ** 0.5
+    burst = lp(burst, 1800 + 5200 * bright, 1)
+    x = np.zeros(n)
+    x[: len(burst)] = burst
+    # y[n] = x[n] + g/2 * (y[n-d] + y[n-d-1]): the averaging lowpass is the string's loss
+    g = 0.997 - 0.003 * min(1.0, f / 600)
+    den = np.zeros(d + 2)
+    den[0] = 1
+    den[d] = -g * 0.5
+    den[d + 1] = -g * 0.5
+    y = lfilter([1.0], den, x)
+    if gamaka:
+        t = tt(n)
+        bend = 2 ** (gamaka * np.sin(np.pi * np.clip(t / (dur * 0.6), 0, 1)) ** 2 / 12)
+        idx = np.clip(np.cumsum(bend), 0, n - 1)
+        y = np.interp(idx, np.arange(n), y)
+    # jawari-like buzz: a soft clipper adds the bright rasp of the bridge
+    y = np.tanh(y * 2.2) * 0.6 + y * 0.4
+    y = hp(y, 70, 2)
+    return y * env_ar(n, 0.002, 6) * 0.5
+
+
+def nadaswaram(f: float, dur: float, g: float = 1.0, glide_from: float | None = None, vib: float = 0.18) -> np.ndarray:
+    """Double-reed temple oboe: bright buzzing harmonics, strong formants, wide vibrato."""
+    n = samples(dur)
+    t = tt(n)
+    f0 = np.full(n, f)
+    if glide_from:
+        f0 = f + (glide_from - f) * np.exp(-t / 0.09)
+    vibrato = 1 + 0.006 * vib * 5 * np.sin(2 * np.pi * 5.6 * t) * np.clip(t / 0.35, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f0 * vibrato) / SR
+    y = np.zeros(n)
+    for h in range(1, 24):
+        if f * h > 9500:
+            break
+        y += (1 / h**0.65) * np.sin(h * ph)
+    y = y + 0.18 * noise(n) * np.clip(1 - t / 0.08, 0, 1)
+    out = bp(y, 600, 1400, 1) * 1.2 + bp(y, 2200, 3600, 1) * 0.8 + lp(y, 500, 1) * 0.4
+    return out * env_adsr(n, 0.05, 0.1, 0.85, 0.12) * 0.22 * g
+
+
+def mridangam(stroke: str = "thom", f: float = 220.0) -> np.ndarray:
+    """Mridangam strokes: thom (open bass, pitch drops), nam (ringing treble), dhin (both),
+    ta (damped click), chapu (high ring off the edge), gumki (bass with a pitch swoop up)."""
+    def bass(f0, f1, dec, g):
+        n = samples(0.9)
+        t = tt(n)
+        fr = f1 + (f0 - f1) * np.exp(-t / 0.05)
+        return g * np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / dec)
+
+    def treble(fr, dec, g, parts=((1, 1), (2.0, 0.5), (3.01, 0.32), (4.2, 0.18))):
+        n = samples(0.9)
+        t = tt(n)
+        y = sum(a * np.sin(2 * np.pi * fr * r * t) * np.exp(-t / (dec / r**0.5)) for r, a in parts)
+        return g * y
+
+    def click(g, f_=3200):
+        n = samples(0.05)
+        return g * bp(noise(n), f_ * 0.6, f_ * 1.6, 2) * np.exp(-tt(n) / 0.006)
+
+    def pad(*xs):
+        m = max(len(x) for x in xs)
+        return sum(np.pad(x, (0, m - len(x))) for x in xs)
+
+    if stroke == "thom":
+        y = pad(bass(140, 78, 0.22, 1.0), click(0.25, 900))
+    elif stroke == "gumki":
+        n = samples(0.9); t = tt(n)
+        fr = 70 + 60 * (1 - np.exp(-t / 0.18))
+        y = pad(np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / 0.35), click(0.2, 900))
+    elif stroke == "nam":
+        y = pad(treble(f, 0.42, 0.7), click(0.3))
+    elif stroke == "dhin":
+        y = pad(treble(f, 0.5, 0.55), bass(130, 80, 0.25, 0.7), click(0.25))
+    elif stroke == "chapu":
+        y = pad(treble(f * 2.01, 0.6, 0.5, ((1, 1), (1.5, 0.4), (2.3, 0.2))), click(0.2, 5000))
+    else:  # ta / ki: damped
+        y = pad(treble(f, 0.05, 0.4), click(0.6))
+    return y * 0.5
+
+
+def talam(dur: float = 1.4, damp: bool = False) -> np.ndarray:
+    """Small hand cymbals (talam / jalra): bright inharmonic ring, choked when damp."""
+    n = samples(dur)
+    t = tt(n)
+    dec = 0.07 if damp else 0.55
+    y = np.zeros(n)
+    for r, a in [(1.0, 1), (1.47, 0.7), (2.09, 0.6), (2.56, 0.5), (3.31, 0.35), (4.18, 0.25)]:
+        y += a * np.sin(2 * np.pi * 2650 * r * t + r) * np.exp(-t / (dec / r**0.3))
+    y += 0.3 * hp(noise(n), 5000, 2) * np.exp(-t / (dec * 0.4))
+    return y * 0.12
+
+
+def shruti_box(freqs, dur: float, g: float = 1.0) -> np.ndarray:
+    """Reed drone box (sruti petti): steady bellows-fed reeds with a slow breath swell."""
+    n = samples(dur)
+    t = tt(n)
+    y = np.zeros(n)
+    for f in freqs:
+        ph = 2 * np.pi * f * t + rng().random() * 6
+        s = sum((1 / h) * np.sin(h * ph) for h in range(1, 14) if f * h < 7000)
+        y += s
+    breath = 0.85 + 0.15 * np.sin(2 * np.pi * 0.23 * t + 1)
+    y = lp(y, 2200, 2) * breath
+    return y * env_adsr(n, 0.8, 0.1, 1.0, 1.2) * 0.1 * g / max(1, len(freqs))

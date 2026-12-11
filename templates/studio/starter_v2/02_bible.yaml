@@ -1,0 +1,15 @@
+# Creative Director. The look must exist in templates/studio/looks/<look>/look.js.
+# distinct: at least 4 of these 6 must differ from every episode in episodes/_registry.yaml.
+look: luminous
+look_params: {}
+tone: ""
+references: []         # - { work, learn, avoid }
+palette: []            # 3..8 colours
+text_color: "#F4E6C8"
+text_bg: "#2A1608"     # contrast with text_color must be 4.5:1 or more
+camera_grammar: []     # 4+ moves this film uses, in words
+sound_palette: []      # 3+ instruments and materials
+native_move: ""        # the climax's move, native to this look
+signature_shot: ""     # a shot id in 04_shots.yaml
+style_frames: []       # 2-3 times rendered into 03_art/
+distinct: { look: "", structure: "", opening: "", signature: "", score_shape: "", ending: "" }

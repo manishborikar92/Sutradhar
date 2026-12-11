@@ -1,0 +1,13 @@
+# Producer: what we are making and the limits. Fill every field; `studio.py check` runs the gates.
+slug: starter
+topic: ""                 # one line; must not repeat a topic in episodes/_registry.yaml
+language: hi
+duration: 45.0
+fps: 30
+voice: false              # true only with a recorded or approved voiceover file
+audience: ""
+must_have: []
+limits:
+  - no AI images, video or audio; everything drawn and synthesized in code
+  - no 3D
+  - 9:16, under 60 s

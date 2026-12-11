@@ -1,0 +1,54 @@
+# Cinematographer: three long takes in one continuous world. The camera travels inside each
+# take (path keys below, matched by PATHS in scene.js) instead of cutting; a cut must earn
+# its place (cut_reason). Framings are metres of world in the frame height (camera.js FRAME_M).
+shots:
+  - id: forest
+    start: 0.0
+    end: 24.0
+    framing: ews
+    angle: low
+    move: track
+    subject: savitri
+    key: true
+    why: "one unbroken morning: from the hut under Yama's passing shadow, along with the couple to the tree, in close on the last blows, holding as he falls and she takes his head in her lap"
+    path:
+      - { t: 0.0, framing: ews, on: "the hut at night, Yama's soft shadow" }
+      - { t: 3.4, framing: ews, on: "the hut door", hold: true }
+      - { t: 7.2, framing: ws, on: "the couple walking to the tree" }
+      - { t: 10.2, framing: ws, on: "Savitri, Satyavan and the tree together" }
+      - { t: 14.6, framing: fs, on: "the axe biting the trunk" }
+      - { t: 18.2, framing: fs, on: "Satyavan on the ground, Savitri kneeling" }
+      - { t: 21.4, framing: fs, on: "his head in her lap" }
+      - { t: 24.0, framing: fs, on: "the pair, pulling back" }
+  - id: noose
+    start: 24.0
+    end: 45.0
+    framing: ws
+    move: crane
+    transition: lamp
+    subject: yama
+    key: true
+    cut_reason: "the lamp flares as Death presses onto the cloth: a new presence and a new movement of the story"
+    why: "signature: Yama presses on beside the tree, the noose draws a thumb-sized soul out, and the camera settles on Death holding it before following them south and settling on her answer"
+    path:
+      - { t: 24.0, framing: ws, on: "Yama beside the tree, the couple on the ground" }
+      - { t: 28.8, framing: fs, on: "Yama with the soul in his noose, turning south" }
+      - { t: 33.6, framing: fs, on: "Savitri following Yama on the road" }
+      - { t: 38.0, framing: ms, on: "Savitri answering, the soul at her hands" }
+      - { t: 42.4, framing: fs, on: "the two of them and the boons" }
+      - { t: 45.0, framing: fs, on: "the two of them" }
+  - id: dawn
+    start: 45.0
+    end: 56.0
+    framing: cu
+    move: track
+    subject: yama
+    key: true
+    cut_reason: "a hard cut to Yama's face lands the moment he understands he is bound by his own word"
+    why: "hold close on Yama in the silence, then fly home with the soul as she runs back, and settle on the two of them as he sits up at sunrise"
+    path:
+      - { t: 45.0, framing: cu, on: "Yama's face" }
+      - { t: 46.4, framing: cu, on: "Yama's face", hold: true }
+      - { t: 49.1, framing: fs, on: "the soul flying home" }
+      - { t: 53.6, framing: fs, on: "Satyavan sitting up in her arms" }
+      - { t: 56.0, framing: fs, on: "the two of them in the sunrise" }

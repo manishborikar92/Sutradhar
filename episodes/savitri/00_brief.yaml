@@ -1,0 +1,16 @@
+# Producer: what we are making and the limits.
+slug: savitri
+topic: Savitri wins Satyavan's life back from Yama
+language: hi
+duration: 56.0
+fps: 30
+voice: false
+audience: Hindi-speaking Shorts viewers who know the name Savitri but not how she out-argued death
+must_have:
+  - a look that none of the earlier four videos used
+  - "story told without voiceover: picture, Hindi captions, music and effects"
+  - the cleverness of the fourth boon must land as the turn
+limits:
+  - no AI images, video or audio; everything drawn and synthesized in code
+  - no 3D
+  - 9:16, under 60 s

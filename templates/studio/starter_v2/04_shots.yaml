@@ -1,0 +1,24 @@
+# Cinematographer. framing: ews ws fs ms mcu cu ecu insert; angle: eye low high top ots dutch;
+# move: static push pull pan tilt track crane zoom handheld rack whip orbit;
+# transition: cut dissolve flash whip dip look (+ the look's own, e.g. lamp, cloth for tholu).
+# Write few long takes: the camera travels through one continuous world inside a take
+# (path keys; scene.js gives each take a pathCamera with the same keys) instead of cutting.
+# Gates: takes cover the film, at most 4 cuts a minute, each take 3 s or longer, every cut
+# has a cut_reason, path keys sit inside their take in time order, 3+ framings across takes
+# and keys, a close framing somewhere, a key take, a why for every take, the signature take.
+# Framings are metres of world in the frame height: ews 16, ws 8, fs 2.6, ms 1.5, mcu 0.95,
+# cu 0.6, ecu 0.32, insert 0.45. The frame is 0.5625 times as wide as it is high, so two
+# people 2 m apart need about 5 m of height.
+shots: []
+# - id: opening
+#   start: 0.0
+#   end: 20.0
+#   framing: ws
+#   move: track
+#   subject: hero
+#   key: true
+#   why: ""
+#   path:
+#     - { t: 0.0, framing: ws, on: "the village at dawn" }
+#     - { t: 9.0, framing: ms, on: "the hero's face" }
+# - { id: second, start: 20.0, end: 45.0, framing: fs, cut_reason: "why this cut helps the story", why: "", path: [] }

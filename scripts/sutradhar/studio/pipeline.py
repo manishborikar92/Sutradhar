@@ -28,6 +28,7 @@ from sutradhar.studio.audio.master import master as master_audio
 from sutradhar.studio.audio.master import measure, premix_voice
 from sutradhar.studio.audio.score import Score
 from sutradhar.studio.episode import EpisodeSpec, episode_dir, load_episode
+from sutradhar.studio.production import is_v2, load_doc
 
 MAX_FILE_BYTES = 57_671_680  # 55 MiB, same cap as config.yaml video.max_file_bytes
 CORE_RUNTIME = ("seek_runtime.js", "canvas_primitives.js", "character_primitives.js")
@@ -52,7 +53,12 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
     if not hasattr(mod, "compose"):
         raise StudioError(f"{edir / 'score.py'} must define compose(s, cues)")
     s = Score(spec.duration, spec.seed)
-    mod.compose(s, dict(spec.cues))
+    cues = dict(spec.cues)
+    if is_v2(edir):
+        tl = load_doc(edir, "timeline")
+        s.timeline = tl.model_dump()
+        cues = {**tl.cues, **cues}
+    mod.compose(s, cues)
     report = s.render(adir / "score_pre.wav", adir / "stems")
     (adir / "score_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
@@ -73,7 +79,28 @@ def build_master(root: Path, spec: EpisodeSpec) -> dict:
 
 
 # ------------------------------------------------------------------ composition
-def mount(root: Path, spec: EpisodeSpec) -> Path:
+def _timeline_js(root: Path, spec: EpisodeSpec) -> str:
+    """TIMELINE, CAPTIONS and LIPSYNC for v2 episodes (null / empty for legacy ones)."""
+    edir = episode_dir(root, spec.slug)
+    if not is_v2(edir):
+        return "export const TIMELINE = null;\nexport const SHOTS = [];\nexport const CAPTIONS = [];\nexport const LIPSYNC = {};\n"
+    from sutradhar.studio import captions, lipsync
+
+    tl = load_doc(edir, "timeline")
+    sl = load_doc(edir, "shots")
+    lips: dict[str, list] = {}
+    for x in tl.texts:
+        if x.who:
+            lips.setdefault(x.who, []).extend(lipsync.track(x.text.split(":", 1)[-1], x.t0 + 0.15, x.t1 - 0.3))
+    for k in lips:
+        lips[k].sort(key=lambda p: p[0])
+    return (f"export const TIMELINE = Object.freeze({json.dumps(tl.model_dump(), ensure_ascii=False)});\n"
+            f"export const SHOTS = Object.freeze({json.dumps([x.model_dump() for x in sl.shots] if sl else [], ensure_ascii=False)});\n"
+            f"export const CAPTIONS = Object.freeze({json.dumps(captions.cues(tl), ensure_ascii=False)});\n"
+            f"export const LIPSYNC = Object.freeze({json.dumps(lips)});\n")
+
+
+def mount(root: Path, spec: EpisodeSpec, audio: bool = True) -> Path:
     """Assemble the HyperFrames project: engine, fonts, props, scene, cues and audio."""
     edir = episode_dir(root, spec.slug)
     comp = build_dir(root, spec.slug) / "composition"
@@ -90,18 +117,20 @@ def mount(root: Path, spec: EpisodeSpec) -> Path:
     shutil.copy2(root / "templates" / "core" / "styles.css", comp / "styles.css")
     # everything in the episode folder except the spec and score goes in as-is (scene.js, custom props, images)
     for p in edir.iterdir():
-        if p.name in ("episode.yaml", "score.py", "__pycache__") or p.suffix in (".md", ".pyc"):
+        if p.name in ("episode.yaml", "score.py", "__pycache__", "01_story", "03_art") or p.suffix in (".md", ".pyc", ".yaml"):
             continue
         (shutil.copytree if p.is_dir() else shutil.copy2)(p, comp / p.name)
     meta = {"slug": spec.slug, "duration": spec.duration, "fps": spec.fps, "title": spec.title.model_dump(), "seed": spec.seed}
     (comp / "cues.js").write_text(
         "// Generated from episode.yaml by the studio pipeline. Do not edit.\n"
         f"export const CUES = Object.freeze({json.dumps(spec.cues)});\n"
-        f"export const META = Object.freeze({json.dumps(meta, ensure_ascii=False)});\n",
+        f"export const META = Object.freeze({json.dumps(meta, ensure_ascii=False)});\n" + _timeline_js(root, spec),
         encoding="utf-8",
     )
     tpl = Template((root / "templates" / "studio" / "index.html.jinja2").read_text(encoding="utf-8"))
-    (comp / "index.html").write_text(tpl.render(spec=spec, has_audio=True), encoding="utf-8")
+    (comp / "index.html").write_text(tpl.render(spec=spec, has_audio=audio), encoding="utf-8")
+    if not audio:
+        return comp
     (comp / "audio").mkdir()
     mix = build_dir(root, spec.slug) / "audio" / "master_mix.wav"
     if not mix.exists():
@@ -234,8 +263,70 @@ def qa(root: Path, spec: EpisodeSpec, mp4: Path) -> dict:
 
 
 def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, log=print) -> dict:
-    """The whole thing: score -> master -> mount -> preview -> render -> QA."""
+    """The whole thing. Legacy episodes: score -> master -> mount -> preview -> render -> QA.
+    v2 episodes add the role gates before anything is made, the sound gate on the pre-mix,
+    the picture gate on probed frames, and a review pack after QA. Any failed gate stops."""
     spec = load_episode(root, slug)
+    if not is_v2(episode_dir(root, slug)):
+        return _make_legacy(root, spec, skip_render=skip_render, workers=workers, log=log)
+    from sutradhar.studio import captions, stages
+    from sutradhar.studio.audio.dsp import SR
+    from sutradhar.studio import gates as G
+    import soundfile as sf
+
+    edir = episode_dir(root, slug)
+    log(f"[1/9] pre-production gates  {slug}")
+    pre = stages.check(root, slug, spec.duration)
+    art_gate = next(r for r in pre if r.stage == "art")
+    blocking = [r for r in pre if not r.passed and r.stage != "art"]
+    if blocking:
+        raise StudioError("stage gates failed:\n" + stages.report_text(pre))
+    log("[2/9] score (timeline-driven foley, silences, bridges)")
+    sr = build_score(root, spec)
+    tl = load_doc(edir, "timeline")
+    pre_wav, _ = sf.read(str(build_dir(root, slug) / "audio" / "score_pre.wav"))
+    sound = G.gate_sound(tl, sr, pre_wav, SR)
+    log(f"      {len(sr['events'])} labelled events; sound gate {'PASS' if sound.passed else 'FAIL'}")
+    if not sound.passed:
+        raise StudioError("sound gate failed:\n" + stages.report_text([sound]))
+    log("[3/9] master")
+    mr = build_master(root, spec)
+    log(f"      {mr['lufs']} LUFS, {mr['true_peak_dbtp']} dBTP")
+    log("[4/9] mount")
+    comp = mount(root, spec)
+    captions.write(tl, build_dir(root, slug) / "output")
+    log("[5/9] art (colour script, model sheet, style frames) and storyboard")
+    art = stages.art(root, spec, comp)
+    board = stages.storyboard(root, spec, comp)
+    art_gate = G.gate_art(edir / "03_art", load_doc(edir, "bible"))
+    log(f"      {art['style_frames']} style frames, {board.name}; art gate {'PASS' if art_gate.passed else 'FAIL'}")
+    log("[6/9] picture gate (probe)")
+    pic, pinfo = stages.picture_gate(root, spec, comp)
+    log(f"      {pinfo['probed_frames']} frames probed; picture gate {'PASS' if pic.passed else 'FAIL'}")
+    results = [*[r for r in pre if r.stage != "art"], art_gate, sound, pic]
+    if not (pic.passed and art_gate.passed):
+        raise StudioError("picture gates failed:\n" + stages.report_text([art_gate, pic]))
+    log("[7/9] preview")
+    sheet = preview(root, spec)
+    result = {"score": sr, "master": mr, "preview": str(sheet), "gates": [r.as_dict() for r in results]}
+    if skip_render:
+        return result
+    log("[8/9] render")
+    mp4 = render(root, spec, workers=workers)
+    log(f"      {mp4}")
+    log("[9/9] QA and review pack")
+    rep = qa(root, spec, mp4)
+    for k, ok in rep["checks"].items():
+        log(f"      {'PASS' if ok else 'FAIL'}  {k}")
+    rv = stages.review(root, spec, mp4, results)
+    log(f"      review pack: {rv}")
+    result.update(mp4=str(mp4), qa=rep, review=str(rv))
+    return result
+
+
+def _make_legacy(root: Path, spec: EpisodeSpec, *, skip_render: bool = False, workers: int = 4, log=print) -> dict:
+    """The Studio v1 path: score -> master -> mount -> preview -> render -> QA."""
+    slug = spec.slug
     log(f"[1/6] score    {slug} ({spec.duration:.1f}s)")
     sr = build_score(root, spec)
     log(f"      {len(sr['events'])} labelled events, raw peak {sr['raw_peak']}")

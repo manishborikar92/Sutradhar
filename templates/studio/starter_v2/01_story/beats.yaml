@@ -1,0 +1,15 @@
+# Story Writer. Gates: 3 structures considered, hook by 3 s, turn between 35% and 85%,
+# beats cover the film, intensity varies, the peak is at or after the turn, facts sourced.
+logline: ""
+structures:            # three honest options, then choose one
+  - { name: "", summary: "" }
+  - { name: "", summary: "" }
+  - { name: "", summary: "" }
+chosen: ""
+why: ""
+hook: { t: 0.5, what: "" }
+turn_at: 0.0
+ending_echo: ""        # how the last image answers the first
+characters: []         # - { id, want, change }
+beats: []              # - { t, end, beat, emotion -1..1, intensity 0..1, colors: ["#hex", ...] }
+facts: []              # - { claim, source }

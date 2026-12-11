@@ -1,0 +1,49 @@
+# Every finished episode and the six traits the "not the same formula again" check compares.
+# A new episode's bible must differ from each entry here in at least 4 of the 6 traits.
+# Add an episode here only after it is approved (studio.py prints the entry to paste).
+episodes:
+  - slug: gangavataran
+    topic: Gangavataran, the descent of Ganga
+    distinct:
+      look: luminous vector
+      structure: penance answered, then a cosmic catastrophe tamed
+      opening: starfield title card
+      signature: torrent striking matted hair
+      score_shape: tanpura bed, orchestral build, brass hit
+      ending: freed souls rising, golden title
+  - slug: dhruva
+    topic: Dhruva, the child who became the pole star
+    distinct:
+      look: luminous vector
+      structure: rejection, penance answered
+      opening: palace silhouette title card
+      signature: child lifted into the stars
+      score_shape: tanpura bed, orchestral build, brass hit
+      ending: star in the night sky, golden title
+  - slug: neelkanth
+    topic: Neelkanth, Shiva drinks the halahala poison
+    distinct:
+      look: luminous vector
+      structure: cosmic crisis, sacrifice saves the world
+      opening: churning ocean title card
+      signature: blue throat glowing
+      score_shape: tanpura bed, orchestral build, brass hit
+      ending: calm cosmos, golden title
+  - slug: kakudmi
+    topic: Kakudmi and Revati, time passes in Brahmaloka
+    distinct:
+      look: luminous vector
+      structure: journey with a time twist
+      opening: palace silhouette title card
+      signature: ages flashing past on return
+      score_shape: tanpura bed, orchestral build, brass hit
+      ending: changed world, golden title
+  - slug: savitri
+    topic: Savitri wins Satyavan's life back from Yama
+    distinct:
+      look: tholu bommalata leather shadow puppets
+      structure: countdown to a known fate, then a battle of wits
+      opening: a giant soft shadow crossing the lamp snaps onto the cloth
+      signature: the noose drawing a thumb-sized glowing soul out of the body
+      score_shape: veena and mridangam on adi talam, nadaswaram for Yama, two hard silences
+      ending: the death-scene lap pose returns at dawn, now awake

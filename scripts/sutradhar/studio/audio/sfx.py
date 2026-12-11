@@ -195,3 +195,72 @@ def drone_bed(n: int, ts: np.ndarray) -> np.ndarray:
 
 
 BEDS = {"wind": wind_bed, "rain": rain_bed, "roar": roar_bed, "babble": babble_bed, "fire": fire_bed, "drone": drone_bed}
+
+
+# ---------------------------------------------------------------- shadow-theatre foley (Studio v2)
+def plank_stamp(g: float = 1.0) -> np.ndarray:
+    """The puppeteer's foot on the wooden stage plank: a dull boom with a woody knock."""
+    n = samples(0.6)
+    t = tt(n)
+    boom = np.sin(2 * np.pi * np.cumsum(60 + 70 * np.exp(-t / 0.03)) / SR) * np.exp(-t / 0.12)
+    knock = bp(noise(n), 300, 1400, 2) * np.exp(-t / 0.025)
+    return (boom * 0.9 + knock * 0.6) * g * 0.7
+
+
+def leather_clack(g: float = 1.0) -> np.ndarray:
+    """A hide pressed onto the cloth: a dry rattle of stiff leather and bamboo rod."""
+    n = samples(0.25)
+    t = tt(n)
+    y = np.zeros(n)
+    for k, d in enumerate((0.0, 0.018, 0.041)):
+        s = samples(d)
+        m = n - s
+        y[s:] += bp(noise(m), 1200 + 600 * k, 4800, 2) * np.exp(-tt(m) / 0.012) * (1 - 0.25 * k)
+    return y * g * 0.8
+
+
+def axe_chop(g: float = 1.0) -> np.ndarray:
+    """An axe biting wood: a hard transient and a short hollow tone."""
+    n = samples(0.5)
+    t = tt(n)
+    hit = bp(noise(n), 800, 5000, 2) * np.exp(-t / 0.01)
+    body = np.sin(2 * np.pi * 180 * t) * np.exp(-t / 0.07) + 0.5 * np.sin(2 * np.pi * 410 * t) * np.exp(-t / 0.04)
+    return (hit * 0.9 + body * 0.6) * g * 0.7
+
+
+def soft_step(g: float = 1.0) -> np.ndarray:
+    """A bare foot on earth."""
+    n = samples(0.22)
+    t = tt(n)
+    return lp(noise(n), 900, 2) * np.exp(-t / 0.03) * g * 0.8
+
+
+def rope_swish(dur: float = 0.7, g: float = 1.0) -> np.ndarray:
+    """A noose rope whipping through the air (loudest at 60 %)."""
+    n = samples(dur)
+    t = tt(n)
+    env = np.exp(-((t / dur - 0.6) ** 2) / 0.02)
+    fc = 500 + 2500 * env
+    return tv_bp(noise(n), fc, 3.0) * env * g * 1.4
+
+
+def lamp_flutter(dur: float = 1.2, g: float = 1.0) -> np.ndarray:
+    """An oil-lamp flame guttering: a soft fluttering whoosh."""
+    n = samples(dur)
+    t = tt(n)
+    flick = 0.6 + 0.4 * np.sin(2 * np.pi * 13 * t) * np.sin(2 * np.pi * 3.1 * t)
+    return lp(noise(n), 700, 2) * np.sin(np.pi * t / dur) * flick * g * 0.9
+
+
+FOLEY = {
+    "stamp": lambda g: plank_stamp(g),
+    "clack": lambda g: leather_clack(g),
+    "press": lambda g: leather_clack(g * 0.8),
+    "chop": lambda g: axe_chop(g),
+    "step": lambda g: soft_step(g),
+    "rope": lambda g: rope_swish(0.7, g),
+    "lamp": lambda g: lamp_flutter(1.2, g),
+    "soul": lambda g: sparkle(10, 1.2, 2400) * g,
+    "impact": lambda g: impact(g),
+    "whoosh": lambda g: whoosh(0.8, 300, 3500, 0.6) * g,
+}

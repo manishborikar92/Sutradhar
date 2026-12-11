@@ -1,0 +1,383 @@
+"""Studio v2 production documents and quality gates (no rendering)."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from sutradhar.studio import gates as G  # noqa: E402
+from sutradhar.studio.production import Bible, Brief, ShotList, Story, Timeline  # noqa: E402
+
+DUR = 40.0
+
+
+def story(**kw):
+    beats = [
+        {"t": 0, "end": 8, "beat": "hook", "intensity": 0.6, "colors": ["#ffaa00"]},
+        {"t": 8, "end": 16, "beat": "want", "intensity": 0.3, "colors": ["#aa5500"]},
+        {"t": 16, "end": 26, "beat": "turn", "intensity": 0.7, "colors": ["#550000"]},
+        {"t": 26, "end": 34, "beat": "peak", "intensity": 0.95, "colors": ["#ffffff"]},
+        {"t": 34, "end": 40, "beat": "echo", "intensity": 0.4, "colors": ["#ffaa00"]},
+    ]
+    d = dict(logline="x", structures=[{"name": n, "summary": "s"} for n in ("journey", "debate", "countdown")], chosen="debate",
+             hook={"t": 1.5, "what": "a lamp flares"}, turn_at=22, ending_echo="the same lamp, now two flames", beats=beats,
+             facts=[{"claim": "c", "source": "Mahabharata, Vana Parva"}])
+    d.update(kw)
+    return Story(**d)
+
+
+def bible(**kw):
+    d = dict(look="tholu", tone="t", references=[{"work": "w", "learn": "profile acting", "avoid": "any specific puppet"}],
+             palette=["#aa0000", "#ffcc66", "#225533", "#111111"], native_move="lamp count drives the world", signature_shot="s3",
+             camera_grammar=["push", "pan", "crash zoom", "tilt"], sound_palette=["mridangam", "veena", "leather"],
+             distinct={"look": "shadow puppet", "structure": "debate", "opening": "lamp lit", "signature": "go behind the screen",
+                       "score_shape": "percussion builds", "ending": "lamps out"})
+    d.update(kw)
+    return Bible(**d)
+
+
+def shots(**kw):
+    """Three long takes with the camera travelling inside each (cuts at 12 and 28)."""
+    return ShotList(shots=[
+        dict(id="s1", start=0, end=12, framing="ews", move="track", key=True, why="open on the whole world, then find her",
+             path=[{"t": 0, "framing": "ews", "on": "hut"}, {"t": 8, "framing": "fs", "on": "savitri"}]),
+        dict(id="s3", start=12, end=28, framing="fs", move="track", key=True, why="follow the pursuit to the answer",
+             cut_reason="time jumps to nightfall", path=[{"t": 12, "framing": "fs", "on": "yama"}, {"t": 24, "framing": "cu", "on": "savitri"}]),
+        dict(id="s4", start=28, end=40, framing="ms", move="crane", why="release and the dawn",
+             cut_reason="the realisation lands on a hard cut", path=[{"t": 28, "framing": "ms", "on": "yama"}, {"t": 40, "framing": "ws", "on": "sun"}]),
+    ])
+
+
+def timeline(**kw):
+    d = dict(bpm=90, sections=[{"id": "a", "t": 0, "pace": "slow", "instruments": ["veena"]}, {"id": "b", "t": 12, "pace": "fast", "instruments": ["mridangam", "veena"]},
+                               {"id": "c", "t": 30, "pace": "still", "instruments": ["reed"]}],
+             events=[{"t": 2.0, "type": "step", "sync": "beat"}, {"t": 2.333, "type": "tap", "sync": "offbeat"}],
+             texts=[{"id": "title", "t0": 1, "t1": 4, "text": "सावित्री", "kind": "title"}],
+             silences=[(11.0, 11.6), (27.4, 28.0)], bridges=[{"t": 12, "kind": "J", "sound": "drum"}, {"t": 28, "kind": "L", "sound": "lamp"}],
+             key_actions=[{"name": "kneel", "t0": 14, "t1": 15}, {"name": "rise", "t0": 30, "t1": 31}])
+    d.update(kw)
+    return Timeline(**d)
+
+
+def test_brief_passes_with_empty_registry():
+    assert G.gate_brief(Brief(slug="savitri", topic="Savitri", duration=DUR), []).passed
+
+
+def test_brief_rejects_repeat_topic():
+    reg = [{"slug": "old", "topic": "Savitri"}]
+    assert not G.gate_brief(Brief(slug="savitri", topic="savitri", duration=DUR), reg).passed
+
+
+def test_story_passes_and_catches_late_hook_and_flat_curve():
+    assert G.gate_story(story(), DUR).passed, G.gate_story(story(), DUR).failures()
+    late = G.gate_story(story(hook={"t": 5, "what": "x"}), DUR)
+    assert not late.checks["hook_by_3s"][0]
+    flat = story(beats=[dict(b.model_dump(), intensity=0.5) for b in story().beats])
+    assert not G.gate_story(flat, DUR).checks["emotional_curve_varies"][0]
+
+
+def test_story_catches_gap_in_beats():
+    bs = [b.model_dump() for b in story().beats]
+    bs[2]["t"] = 17
+    assert not G.gate_story(story(beats=bs), DUR).checks["beats_cover_film"][0]
+
+
+def test_bible_distinctness(tmp_path):
+    (tmp_path / "tholu").mkdir()
+    (tmp_path / "tholu" / "look.js").write_text("")
+    b = bible()
+    assert G.gate_bible(b, [], "savitri", tmp_path).passed
+    same = [{"slug": "x", "distinct": b.distinct.model_dump()}]
+    assert not G.gate_bible(b, same, "savitri", tmp_path).checks["distinct_from_earlier_episodes"][0]
+
+
+def test_contrast_ratio_known_values():
+    assert G.contrast_ratio("#000000", "#ffffff") == pytest.approx(21.0, rel=1e-3)
+    assert G.contrast_ratio("#777777", "#777777") == pytest.approx(1.0)
+
+
+def test_shots_gate():
+    r = G.gate_shots(shots(), DUR, bible())
+    assert r.passed, r.failures()
+
+
+def test_shots_gate_rejects_choppy_cutting():
+    rows = [dict(id=f"c{i}", start=i * 2.5, end=(i + 1) * 2.5, framing="fs", why="because it matters", cut_reason="a new angle")
+            for i in range(16)]
+    r = G.gate_shots(ShotList(shots=rows), DUR)
+    assert not r.checks["cut_budget"][0]
+    assert not r.checks["take_lengths"][0]
+
+
+def test_shots_gate_wants_a_reason_for_each_cut_and_ordered_paths():
+    s = shots()
+    s.shots[1].cut_reason = ""
+    s.shots[2].path[0].t = 5.0  # before the take starts
+    r = G.gate_shots(s, DUR)
+    assert not r.checks["every_cut_has_reason"][0]
+    assert not r.checks["camera_paths_inside_takes"][0]
+
+
+def test_aksharas_counts_conjuncts_once():
+    assert G.aksharas("सावित्री") == 3  # सा वि त्री
+    assert G.aksharas("क्षमा") == 2
+    assert G.aksharas("Yama") == 2
+
+
+def test_timeline_gate_and_sync():
+    tl = timeline()
+    r = G.gate_timeline(tl, DUR, shots())
+    assert r.passed, r.failures()
+    bad = timeline(events=[{"t": 2.1, "type": "step", "sync": "beat"}])
+    assert not G.gate_timeline(bad, DUR).checks["cue_sync_within_one_frame"][0]
+
+
+def test_timeline_reports_times_outside_film():
+    tl = timeline(events=[{"t": 99, "type": "step"}])
+    r = G.gate_timeline(tl, DUR)
+    assert not r.checks["times_inside_film"][0]
+
+
+def test_text_reading_time():
+    tl = timeline(texts=[{"id": "long", "t0": 1, "t1": 2, "text": "यमराज भी उसकी बुद्धि के आगे हार गए", "kind": "subtitle"}])
+    assert not G.gate_timeline(tl, DUR).checks["text_reading_time"][0]
+
+
+def test_silence_and_band_measures():
+    sr = 8000
+    t = np.arange(sr * 4) / sr
+    x = 0.5 * np.sin(2 * np.pi * 440 * t)
+    x[sr * 2: int(sr * 2.6)] = 0.0
+    res = G.measure_silences(np.stack([x, x], 1), sr, [(2.0, 2.6), (0.5, 1.0)])
+    assert res[0]["ok"] and not res[1]["ok"]
+    bass = 0.5 * np.sin(2 * np.pi * 60 * t)
+    assert G.band_balance(bass, sr) > 0 > G.band_balance(x, sr)
+
+
+def test_subject_visibility_and_pops():
+    from PIL import Image
+    a = np.full((200, 200, 3), 40, np.uint8)
+    a[50:150, 50:150] = 220
+    L = G.luma(Image.fromarray(a))
+    assert G.subject_visibility(L, (50, 50, 150, 150))["visible"]
+    flat = G.luma(Image.fromarray(np.full((200, 200, 3), 90, np.uint8)))
+    assert not G.subject_visibility(flat, (50, 50, 150, 150))["visible"]
+    f = 1 / 30
+    probe = {str(round(i * f, 5)): {"joints": {"hand": [100 + (200 if i == 2 else 0), 100]}} for i in range(5)}
+    assert G.joint_pops(probe)
+
+
+def test_joint_pop_on_a_declared_contact_is_allowed():
+    def fr(x):
+        return {"joints": {"hero.handF": [x, 0.0]}}
+    probe = {f"{1.0:.4f}": fr(0), f"{1.0 + G.FRAME:.4f}": fr(100), f"{1.0 + 2 * G.FRAME:.4f}": fr(101)}
+    assert G.joint_pops(probe), "a sudden stop with no contact is a pop"
+    assert not G.joint_pops(probe, contacts=[("hero", 1.0 + G.FRAME)]), "a stop on the hero's own contact is not"
+    assert G.joint_pops(probe, contacts=[("villain", 1.0 + G.FRAME)]), "someone else's contact does not excuse it"
+
+
+def test_a_flip_is_not_a_pop_but_a_jump_without_one_is():
+    def fr(x, face):
+        return {"joints": {"yama.handB": [x, 0.0]}, "subjects": [{"id": "yama", "face": face}]}
+    t = [f"{1.0 + i * G.FRAME:.4f}" for i in range(3)]
+    flipped = {t[0]: fr(0, 1), t[1]: fr(100, -1), t[2]: fr(101, -1)}
+    assert not G.joint_pops(flipped), "the hide is mirrored on purpose as the figure turns"
+    still = {t[0]: fr(0, 1), t[1]: fr(100, 1), t[2]: fr(101, 1)}
+    assert G.joint_pops(still), "the same jump with no flip is a pop"
+
+
+# ---------------------------------------------------------------- real-world picture checks
+def frame(**kw):
+    d = {"subjects": [], "texts": [], "joints": {}, "scale": [], "contacts": [], "ground": None, "camera": None}
+    d.update(kw)
+    return d
+
+
+def ent(i, kind, metres, ppm, soft=False):
+    return {"id": i, "kind": kind, "metres": metres, "px": metres * ppm, "soft": soft}
+
+
+def test_world_kinds_are_read_from_world_js():
+    k = G.world_kinds()
+    assert k["person"] == (1.4, 1.95) and k["tree"][0] >= 4
+
+
+def test_scale_check_catches_a_tiny_tree_and_mixed_scales():
+    kinds = G.world_kinds()
+    ok = {"1.0000": frame(scale=[ent("savitri", "person", 1.58, 300), ent("banyan", "tree", 12, 300), ent("axe", "axe", 0.74, 302)])}
+    assert G.scale_problems(ok, kinds) == ([], [])
+    # the old film: a 1.7 m tree, and a hut drawn at another scale than the people
+    bad = {"1.0000": frame(scale=[ent("savitri", "person", 1.58, 300), ent("tree", "tree", 1.7, 300), ent("hut", "hut", 3.9, 120)])}
+    mixed, odd = G.scale_problems(bad, kinds)
+    assert mixed and any("tree" in o for o in odd)
+    # a far tree drawn small in a parallax layer is soft: not compared
+    far = {"1.0000": frame(scale=[ent("savitri", "person", 1.58, 300), ent("far", "tree", 12, 90, soft=True)])}
+    assert G.scale_problems(far, kinds)[0] == []
+
+
+def test_ground_check_catches_floating_and_sunk_feet():
+    gr = {"a": [0, 1500], "b": [1080, 1500], "ppm": 300}
+    sub = lambda low, **kw: {"id": "s", "box": [400, 900, 600, 1500], "low": low, **kw}
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[sub(1503)])}) == ([], [])
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[sub(1450)])})[0]   # 17 cm up
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[sub(1560)])})[1]   # 20 cm down
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[sub(1300, air=True)])}) == ([], [])
+
+
+def test_head_collision():
+    a = {"id": "a", "headC": [500, 700], "headR": 40}
+    b = {"id": "b", "headC": [530, 700], "headR": 40}
+    c = {"id": "c", "headC": [700, 700], "headR": 40}
+    assert G.head_collisions({"1": frame(subjects=[a, b])})
+    assert not G.head_collisions({"1": frame(subjects=[a, c])})
+
+
+def test_contact_check_needs_the_tool_on_the_target():
+    tl = timeline(events=[{"t": 2.0, "type": "chop", "who": "satyavan", "target": "trunk"}])
+    hit = {"2.0000": frame(contacts=[{"id": "satyavan.trunk", "tool": [500, 1000], "target": [505, 1002], "ppm": 300}])}
+    assert G.contact_problems(hit, tl) == []
+    air = {"2.0000": frame(contacts=[{"id": "satyavan.trunk", "tool": [500, 1000], "target": [560, 1000], "ppm": 300}])}
+    assert "cm from the trunk" in G.contact_problems(air, tl)[0]
+    assert "no contact" in G.contact_problems({"2.0000": frame()}, tl)[0]
+    assert "not probed" in G.contact_problems({}, tl)[0]
+
+
+def test_camera_check():
+    smooth = [{"t": i / 30, "x": 540 + 200 * (i / 30), "y": 960, "zoom": 1.0, "rot": 0} for i in range(120)]
+    assert G.camera_problems(smooth, cuts=[]) == []
+    jumped = [dict(c, x=c["x"] + (300 if i >= 60 else 0)) for i, c in enumerate(smooth)]
+    assert any("speed" in p for p in G.camera_problems(jumped, cuts=[]))
+    # the same jump on a cut is what a cut is for
+    assert G.camera_problems(jumped, cuts=[jumped[60]["t"]]) == []
+
+
+def test_no_control_rods_anywhere():
+    """Rods were drawn to a fixed screen line and never matched the puppets; they are gone
+    for good. Nothing in the engine or an episode may draw them again."""
+    import re
+
+    pat = re.compile(r"\brod\s*\(|\brods\s*:")
+    hits = []
+    for base in (ROOT / "templates" / "studio", ROOT / "episodes"):
+        for f in base.rglob("*.js"):
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if pat.search(line):
+                    hits.append(f"{f.relative_to(ROOT)}:{n}")
+    assert not hits, hits
+
+
+def test_a_turning_figure_is_never_drawn_edge_on():
+    """A hide squashed to a sliver mid-turn reads as a stick, the same fault as a rod. Every
+    look must take its turn width from turnSquash, whose narrowest is a third of the hide."""
+    import re
+    import subprocess
+
+    looks = ROOT / "templates" / "studio" / "looks"
+    for f in looks.rglob("puppets.js"):
+        src = f.read_text(encoding="utf-8")
+        assert not re.search(r"Math\.max\(\s*0\.0\d+\s*,\s*Math\.abs\(\s*turn", src), f
+    mod = (looks / "tholu" / "puppets.js").as_uri()
+    stub = (  # just enough of a page for the look to load outside a browser
+        "const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {}, data: new Uint8ClampedArray(16) })),"
+        " set: (o, k, v) => ((o[k] = v), true) });"
+        "const el = () => ({ getContext: () => ctx, width: 1080, height: 1920, style: {} });"
+        "globalThis.document = { createElement: el, getElementById: el, fonts: null };"
+    )
+    code = stub + f"import('{mod}').then(m => console.log(JSON.stringify([0, 0.01, 0.5, 1, -1].map(m.turnSquash))))"
+    try:
+        out = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+    except FileNotFoundError:
+        pytest.skip("node not installed")
+    if out.returncode != 0:
+        pytest.skip(f"puppets.js needs the browser: {out.stderr[:200]}")
+    import json
+
+    w = json.loads(out.stdout.strip().splitlines()[-1])
+    assert min(w) >= 0.3 and w[3] == 1 and w[4] == 1
+
+
+def _review_pack(tmp_path, gates_pass=True, qa_pass=True):
+    import json
+
+    from sutradhar.studio import stages as S
+
+    out = tmp_path / "output"
+    out.mkdir()
+    mp4 = out / "film.mp4"
+    mp4.write_bytes(b"not really a video")
+    (out / "qa_report.json").write_text(json.dumps({"passed": qa_pass}))
+    rev = tmp_path / "review"
+    rev.mkdir()
+    g = G.GateResult("picture")
+    g.add("contact", gates_pass, "")
+    gates = [g]
+    (rev / "gates.json").write_text(json.dumps([g.as_dict() for g in gates]))
+    (rev / "REVIEW.md").write_text(S.review_checklist("film", mp4, gates))
+    return S, rev, mp4
+
+
+def test_approve_refuses_an_unticked_review(tmp_path):
+    S, rev, mp4 = _review_pack(tmp_path)
+    with pytest.raises(S.StageError, match="not ticked"):
+        S.approve(rev, mp4)
+    assert not (rev / "approved.json").exists()
+
+
+def test_approve_signs_off_a_fully_ticked_review(tmp_path):
+    S, rev, mp4 = _review_pack(tmp_path)
+    md = rev / "REVIEW.md"
+    md.write_text(md.read_text().replace("- [ ]", "- [x]"))
+    rec = S.approve(rev, mp4)
+    assert rec["checked"] == [k for k, _ in S.REVIEW_ITEMS]
+    assert (rev / "approved.json").exists()
+
+
+def test_approve_refuses_a_changed_video_or_failed_gate(tmp_path):
+    S, rev, mp4 = _review_pack(tmp_path, gates_pass=False)
+    md = rev / "REVIEW.md"
+    md.write_text(md.read_text().replace("- [ ]", "- [x]"))
+    with pytest.raises(S.StageError, match="gates not all passed"):
+        S.approve(rev, mp4)
+    (tmp_path / "b").mkdir()
+    S, rev, mp4 = _review_pack(tmp_path / "b")
+    md = rev / "REVIEW.md"
+    md.write_text(md.read_text().replace("- [ ]", "- [x]"))
+    mp4.write_bytes(b"a different render")
+    with pytest.raises(S.StageError, match="video changed"):
+        S.approve(rev, mp4)
+
+
+def test_words_must_not_cover_faces_or_feet():
+    cap = {"id": "line", "box": [200, 1550, 880, 1650]}
+    walker = {"id": "s", "box": [480, 1100, 600, 1640], "headC": [540, 1160], "headR": 40}
+    on_feet = frame(texts=[cap], subjects=[walker], joints={"s.footF": [560, 1630], "s.footB": [520, 1630]})
+    assert "feet" in G.text_cover_problems({"1": on_feet})[0]
+    clear = frame(texts=[cap], subjects=[walker], joints={"s.footF": [560, 1500], "s.footB": [520, 1500]})
+    assert G.text_cover_problems({"1": clear}) == []
+    face = frame(texts=[cap], subjects=[dict(walker, headC=[540, 1600])], joints={})
+    assert "face" in G.text_cover_problems({"1": face})[0]
+
+
+def test_a_sun_must_rise_in_clear_sky():
+    who = {"id": "satyavan", "key": True, "box": [300, 1300, 1000, 1500]}
+    behind = {"1.0": frame(subjects=[who], sky=[{"id": "dawn_sun", "c": [800, 1450], "r": 90}])}
+    clear = {"1.0": frame(subjects=[who], sky=[{"id": "dawn_sun", "c": [800, 600], "r": 90}])}
+    assert G.sky_problems(behind) == ["dawn_sun behind satyavan@1.0s"]
+    assert not G.sky_problems(clear)
+    title = {"id": "title", "box": [308, 333, 771, 507], "kind": "title"}
+    touching = {"1.0": frame(texts=[title], sky=[{"id": "sun", "c": [830, 470], "r": 70}])}
+    below = {"1.0": frame(texts=[title], sky=[{"id": "sun", "c": [830, 600], "r": 70}])}
+    assert G.sky_problems(touching) == ["sun under title@1.0s"]
+    assert not G.sky_problems(below)
+
+
+def test_off_frame_subjects_are_not_judged():
+    assert G.on_screen_fraction([-400, 900, -200, 1500]) == 0
+    assert G.on_screen_fraction([100, 900, 300, 1500]) == 1
+    assert 0.4 < G.on_screen_fraction([-100, 900, 100, 1500]) < 0.6

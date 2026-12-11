@@ -94,6 +94,110 @@ By eye, on the contact sheet and the video:
 - Every visual hit (impact, flash, cut) has a sound on the same cue.
 - The score follows the story: each act changes instrumentation or harmony.
 
+## Studio v2: the production pipeline (story to master)
+
+Studio v2 runs an episode the way an animation studio does: each role writes one
+document, and a gate checks it before the next role starts. An episode with
+`00_brief.yaml` is a v2 episode; one without it is made the v1 way (above), unchanged.
+
+```
+python scripts/studio.py new <slug> --v2   # scaffold the documents (templates/studio/starter_v2/)
+python scripts/studio.py check <slug>      # run every pre-production gate, print what fails and why
+python scripts/studio.py status <slug>     # the same, as JSON
+python scripts/studio.py art <slug>        # 03_art/: colour script, model sheet, style frames
+python scripts/studio.py board <slug>      # 03_art/storyboard.png, one panel per shot
+python scripts/studio.py make <slug>       # gates -> score -> sound gate -> master -> art -> picture gate -> render -> QA -> review pack
+```
+
+| Folder / file | Role | The gate checks |
+|---|---|---|
+| `00_brief.yaml` | Producer | topic set and not made before (`episodes/_registry.yaml`), allowed fps |
+| `01_story/beats.yaml` | Story Writer | 3 structures considered and one chosen, hook by 3 s, turn between 35% and 85%, ending echoes the opening, beats cover the film with colours, intensity varies and peaks at or after the turn, every fact has a source |
+| `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, 4+ camera moves named, 3+ sound materials, a native climax move, and **at least 4 of 6 traits differ from every earlier episode** (look, structure, opening, signature shot, score shape, ending) |
+| `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
+| `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute, every take 3 s or longer, a `cut_reason` for every cut, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
+| `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
+| sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the silences measure at -38 dB or quieter, the low end is not heavier than the rest |
+| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); characters the framing leaves out on purpose are not judged |
+| QA (after render) | Editor | the v1 checks: format, loudness, motion, size |
+
+**One clock for picture and sound.** `05_timeline.yaml` is the only place a time is
+written. The pipeline puts it in `cues.js` as `TIMELINE` (events, texts, cues), `SHOTS`
+(the shot list) and `LIPSYNC` (a jaw track for every line with a `who`, made from its Hindi
+aksharas), and gives the same timeline to `score.py` as `s.timeline`. `s.foley(events)`
+lays one sound per event; the scene moves feet, axes and stamps on the same event times.
+Move an event and both move.
+
+**Looks.** `createFilm({ look })` takes a look module from `templates/studio/looks/<name>/look.js`:
+its grade, its finish (bloom, vignette, grain) and its own transitions. `luminous` is the v1
+look. `tholu` is Andhra leather shadow-puppet theatre: lamp-lit cloth with a breathing
+flicker, translucent dyed hides with carved holes, puppets that go huge and soft when lifted
+toward the lamp and snap sharp when pressed on the cloth (`pressOn`, `liftOff`), words carved out of a leather plate, and `lamp` and `cloth` cuts. A new look is a new
+folder; the bible's `look` names it.
+
+**Rig v2** (`templates/studio/puppet.js`): a pose library, `act(keys, t)` key poses with
+anticipation, overshoot and overlap (hands and head trail the body), `walkCycle`, springs
+for secondary motion, a hand-held `tremor` (keep it at zero near a contact), and `visemeAt(LIPSYNC[who], t)` for the jaw.
+**One world in metres** (`templates/studio/world.js`). A film is one continuous world:
+world x runs along the ground, the ground is a world y, and `UNIT` (400) world px is one
+metre. Characters are sized by their real height (`CAST[...].height`, a woman 1.58 m, a man
+1.72 m, a god 2.15 m); trees, huts, doors and props take sizes in metres (`tree(L, x, y, { h: 6 })`,
+`hut(L, x, y, { h: 3.9 })`, `axe(L, p, ang, upm)`). Nothing is drawn at a size chosen by eye,
+so proportions hold in every framing. Draw calls report what they drew
+(`registerScale`, `registerGround`, `registerContact`) and the picture gate checks it.
+
+**No control rods.** Puppets are drawn without visible rods: a rod that is not attached to
+a moving hand reads as a bug, and the gate fails any scene that draws one.
+
+**Contact.** A tool that must hit something is aimed, not posed by eye: `reach(pose, spec,
+{ x, y }, target, tool)` returns the pose whose tool point lands on a world target, and the
+grip to hold through the swing. Give the contact event a `target` in the timeline and call
+`registerContact(ctx, "<who>.<target>", toolPoint, target)` at that frame. Walks plant
+their feet (step on the timeline's strike times; the swinging foot lands a step ahead and
+the other does not slide); the Savitri `stepper` is the pattern. A body is not a plank:
+someone lying who lifts their head (into a lap, or to sit up) keeps the legs flat and bends
+at the hip (`lean`), as Satyavan does in Savitri; only a fall pivots the whole body on the
+feet. A catch is part of the fall: when someone breaks a fall, the head lands already
+partway up, so it never drops to the ground and bounces back into their arms. A turning
+figure narrows to a third of its width and flips (`turnSquash` in the look's
+`puppets.js`); it is never drawn edge-on, because a sliver of hide reads as a control rod.
+
+**Words and sky.** Captions sit low on the screen, so frame people with their feet clear of
+them, above or (when the words run without a break, as in Savitri's road) below, and never
+let a zoom drag the feet through the caption band while words are up: the gate fails a
+caption over a key character's face or feet. A sun or moon is far away: keep it in screen space, clip it to the sky above the ground line,
+and keep it in clear sky. Behind a figure it shows through the translucent hide and reads as
+sitting on the body, so where figures fill the horizon (Savitri's dawn), bring it up above
+them; register it with `registerSky` and the gate fails one that sits behind a key figure or touches a title or caption.
+
+**Camera** (`templates/studio/camera.js`): `pathCamera(keys, t)` moves through keys `{ t, on,
+metres | framing, eyeline, hold }` with smooth (C1) motion; `on` may be a function of t so
+the camera travels with a character. Framings are metres of world in the frame height
+(`FRAME_M`: ews 16, ws 8, fs 2.6, ms 1.5, mcu 0.95, cu 0.6). The frame is 0.5625 times as wide
+as it is high: two people 2 m apart need about 5 m of height. Pass `cameraAt(t)` to
+`createFilm` so the probe exports the camera track. Prefer a few long takes; cut only when
+the cut does something for the story, and write why in `cut_reason`. A big zoom change
+(more than double) needs about 3 s. Follow a smooth point (a walking root, a fixed eyeline),
+not a joint that keyed poses jerk around. `shotCamera` remains for v1 episodes.
+
+**Sound v2:** veena (Karplus-Strong with gamakas), nadaswaram, mridangam strokes, talam,
+shruti box; puppet-theatre foley (plank stamp, leather clack, axe chop, step, rope, lamp
+flutter); `s.silence(t0, t1)` holes in the whole mix; `s.bridge(t, "J"|"L", sound)`.
+
+**Review pack and sign-off.** `make` writes `build/studio/<slug>/review/`: a frame from every
+take and every 2 s, a 0.2 s strip through each key action, every gate's report and
+`REVIEW.md`, a checklist for the visual inspection the gates cannot do (proportions, contact,
+feet, clipping, camera, sync, text). Watch the MP4 and the strips, tick every line, then run
+`python scripts/studio.py approve <slug>`: it refuses while a line is unticked, a gate failed
+or the video changed after the review, and writes `review/approved.json`. Do not commit or
+deliver an episode that is not approved.
+
+**Distinctness registry.** When an episode is approved, add its six traits to
+`episodes/_registry.yaml`, so the next film is checked against it.
+
+`episodes/savitri/` is the v2 reference: Savitri and Yama in the tholu look, 56 s, no
+voiceover.
+
 ## Voiceover (optional)
 
 Set `audio.voice` in `episode.yaml` to a WAV inside the episode folder (an ElevenLabs

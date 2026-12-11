@@ -301,6 +301,10 @@ export function waterRibbon(c, path, u0, u1, wFn, t, opts = {}) {
 }
 
 // ---------------------------------------------------------------- title cards
+/** Hindi text gets Devanagari digits (२०२६, not 2026) whenever it has Devanagari letters. */
+export function devaDigits(text) {
+  return /[\u0900-\u097F]/.test(text) ? String(text).replace(/[0-9]/g, (d) => "०१२३४५६७८९"[+d]) : String(text);
+}
 /**
  * Big Devanagari (or Latin) title with a dark legibility backing, gold gradient
  * fill and glow. a = 0..1 appearance; it rises and settles as it fades in.
@@ -308,6 +312,7 @@ export function waterRibbon(c, path, u0, u1, wFn, t, opts = {}) {
  */
 export function title(c, text, y, a, opts = {}) {
   if (a <= 0.01) return;
+  text = devaDigits(text);
   const size = opts.size ?? 120;
   const font = opts.font ?? "Rozha One";
   const rise = (1 - easeOut(a)) * 26;
@@ -350,6 +355,7 @@ export function title(c, text, y, a, opts = {}) {
 /** Smaller line under a title, with ornament rules that grow out on either side. */
 export function subtitle(c, text, y, a, size = 50, opts = {}) {
   if (a <= 0.01) return;
+  text = devaDigits(text);
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalAlpha = a;

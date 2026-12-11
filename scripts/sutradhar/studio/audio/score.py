@@ -44,6 +44,9 @@ class Score:
         self.fade_in = 0.3
         self.fade_out = 1.8
         self.events: list[dict] = []
+        self.silences: list[tuple[float, float]] = []
+        self.bridges: list[dict] = []
+        self.timeline: dict | None = None  # set by the pipeline from 05_timeline.yaml
 
     # -------------------------------------------------------------- pitch
     def hz(self, semi: float) -> float:
@@ -194,6 +197,69 @@ class Score:
         """Pull music and ambience down to `depth` at t0, recovering over `release` s."""
         self.ducks.append((t0, depth, release))
 
+    # -------------------------------------------------------------- Studio v2: South Indian colour
+    def veena(self, notes, g: float = 0.7, p: float = -0.2, send: float = 0.4) -> None:
+        """notes: [(start, freq, gamaka_semitones), ...] plucked on the veena."""
+        for st, f, gam in notes:
+            self.put("music", I.veena_pluck(f, 2.8, 0.6, gam), st, g, p, send)
+
+    def nadaswaram(self, notes, g: float = 0.7, p: float = 0.15, send: float = 0.5) -> None:
+        """notes: [(start, dur, freq, glide_from_or_None), ...] on the nadaswaram."""
+        for st, du, f, gl in notes:
+            self.put("music", I.nadaswaram(f, du, 1.0, gl), st, g, p, send, label="nadaswaram")
+
+    def mridangam_pattern(self, t0: float, t1: float, pattern, step: float, g: float = 1.0, f: float | None = None) -> None:
+        """Lay a mridangam pattern ('thom', 'nam', 'dhin', 'ta', 'chapu', 'gumki', '-' = rest)
+        from t0 to t1 on a grid of `step` seconds."""
+        f = f or self.hz(12)
+        k, t = 0, t0
+        while t < t1 - 1e-6:
+            st = pattern[k % len(pattern)]
+            if st != "-":
+                gain = {"thom": 0.55, "gumki": 0.5, "dhin": 0.5, "nam": 0.42, "chapu": 0.36, "ta": 0.34}[st]
+                self.put("music", I.mridangam(st, f), t, gain * g * (1.15 if k % len(pattern) == 0 else 1.0), -0.12, 0.12)
+            k += 1
+            t += step
+
+    def talam(self, times, g: float = 0.5, damp_every: int = 2) -> None:
+        """Cymbal strokes at times; every `damp_every`-th is choked (the ta-ki pair)."""
+        for k, t in enumerate(times):
+            self.put("music", I.talam(1.4, damp=bool(damp_every) and k % damp_every == 1), t, g, 0.3, 0.3)
+
+    def shruti(self, t0: float, t1: float, semis=(0, 7, 12), g: float = 1.0) -> None:
+        """Reed drone box on Sa-Pa-Sa' (or any semitones) from t0 to t1."""
+        self.put("music", I.shruti_box([self.hz(x) for x in semis], t1 - t0, 1.0), t0, g, send=0.3)
+
+    # -------------------------------------------------------------- Studio v2: shape
+    def silence(self, t0: float, t1: float) -> None:
+        """A deliberate hole: every bus and the reverb go quiet from t0 to t1 (with short
+        ramps). Silences make the next sound land; the sound gate checks they are real."""
+        self.silences.append((float(t0), float(t1)))
+
+    def bridge(self, t_cut: float, kind: str, x: np.ndarray, length: float = 1.0, g: float = 1.0, bus: str = "sfx", label: str = "") -> None:
+        """Sound across a cut. J: the next shot's sound x starts `length` s before the cut.
+        L: the previous shot's sound x carries on `length` s past the cut (it starts just before)."""
+        if kind not in ("J", "L"):
+            raise ValueError("bridge kind must be J or L")
+        t0 = t_cut - length if kind == "J" else t_cut - 0.25
+        self.put(bus, x, t0, g, send=0.25, label=label or f"bridge:{kind}")
+        self.bridges.append({"t": round(t_cut, 3), "kind": kind})
+
+    def foley(self, events, pans: dict | None = None) -> None:
+        """Place a sound for every timeline event ({t, type, gain, pan}) so picture and sound
+        come from one source of times. Each one is labelled foley:<type> for the sound gate."""
+        for e in events:
+            make = X.FOLEY.get(e["type"])
+            if make is None:
+                raise ValueError(f"no foley sound for event type {e['type']!r} (known: {sorted(X.FOLEY)})")
+            self.put("sfx", make(1.0), float(e["t"]) - 0.004, float(e.get("gain", 1.0)), float(e.get("pan", 0.0)), 0.18, label=f"foley:{e['type']}")
+
+    def beat(self, n: float) -> float:
+        """Time of beat n on the episode's tempo map (needs the timeline)."""
+        if not self.timeline:
+            raise ValueError("no tempo map: this episode has no 05_timeline.yaml")
+        return float(self.timeline.get("offset", 0.0)) + n * 60.0 / float(self.timeline["bpm"])
+
     # -------------------------------------------------------------- render
     def render(self, out_path: Path, stems_dir: Path | None = None) -> dict:
         wet = convolve_stereo(self.rev, hall_ir())
@@ -208,6 +274,12 @@ class Score:
             "sfx": self.bus["sfx"] * db(L["sfx"]),
             "reverb": wet * db(L["reverb"]),
         }
+        if self.silences:
+            hole = np.ones(self.n)
+            for t0, t1 in self.silences:
+                hole *= 1 - curve(self.ts, [(t0 - 0.04, 0), (t0, 1), (t1, 1), (t1 + 0.04, 0)])
+            for k in parts:
+                parts[k] = parts[k] * hole[:, None]
         mix = hp(sum(parts.values()), 28, 2)
         fade = curve(self.ts, [(0, 0), (self.fade_in, 1), (self.duration - self.fade_out, 1), (self.duration, 0)])
         mix *= fade[:, None]
@@ -218,7 +290,7 @@ class Score:
             stems_dir.mkdir(parents=True, exist_ok=True)
             for name, x in parts.items():
                 _write_wav(stems_dir / f"{name}.wav", x * fade[:, None] * norm)
-        return {"raw_peak": round(peak, 4), "duration_sec": self.duration, "events": self.events, "ducks": len(self.ducks)}
+        return {"raw_peak": round(peak, 4), "duration_sec": self.duration, "events": self.events, "ducks": len(self.ducks), "silences": self.silences, "bridges": self.bridges}
 
 
 def _write_wav(path: Path, x: np.ndarray) -> None:

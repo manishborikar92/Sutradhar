@@ -1,0 +1,45 @@
+# Creative Director: the look, references, palette, camera grammar and sound palette.
+look: tholu
+look_params: { lamp: [540, 820] }
+tone: >
+  A village shadow-theatre night: warm lamp, dyed hides, rods in view, a puppeteer who stamps
+  the plank on every blow. Grave, then sly, then joyful.
+references:
+  - work: Tholu bommalata leather shadow theatre of Andhra Pradesh
+    learn: translucent dyed hides with carved perforations, hinged jaws, profile acting, plank stamps on impacts, the lamp's flicker
+    avoid: copying any troupe's actual puppet designs or Ramayana characters; our figures are drawn new for this story
+  - work: Lotte Reiniger, The Adventures of Prince Achmed (1926)
+    learn: acting that reads in pure profile, clear poses held on the beat
+    avoid: her black paper silhouettes; our hides are coloured and lit through
+  - work: Michel Ocelot, Princes et Princesses (2000)
+    learn: staging on one flat plane, characters entering and leaving along it
+    avoid: his designs and his blue-black backgrounds
+palette: ["#2A1206", "#B2261E", "#E0A028", "#3E7C3A", "#28386E", "#E8B57A", "#FFE0A0"]
+text_color: "#F3C47E"
+text_bg: "#2A1206"
+camera_grammar:
+  - locked frame on the cloth, as the audience sees a stage
+  - slow push in to a hide's face for a thought
+  - pull back to reveal who else is on the cloth
+  - pan along the cloth with a procession
+  - track beside a walk
+  - rack by depth, a hide lifted toward the lamp goes huge and soft, then snaps sharp
+  - small handheld shake when the lamp is jolted at the collapse
+sound_palette:
+  - veena (plucked, with gamakas)
+  - nadaswaram for Yama
+  - mridangam and talam on adi talam (8 beats)
+  - shruti box drone
+  - the puppeteer's plank stamps and leather clacks as foley
+native_move: >
+  The press-on snap: a hide lifted to the lamp (huge, soft, pale) slams flat onto the cloth on
+  a plank stamp; Yama's arrival and the release both land this way.
+signature_shot: noose
+style_frames: [3.4, 27.9, 52.8]
+distinct:
+  look: tholu bommalata leather shadow puppets
+  structure: countdown to a known fate, then a battle of wits
+  opening: a giant soft shadow crossing the lamp snaps onto the cloth
+  signature: the noose drawing a thumb-sized glowing soul out of the body
+  score_shape: veena and mridangam on adi talam, nadaswaram for Yama, two hard silences
+  ending: the death-scene lap pose returns at dawn, now awake

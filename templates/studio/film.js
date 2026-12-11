@@ -58,6 +58,18 @@ export function flash(c, a, col = [255, 250, 240]) {
   c.restore();
 }
 
+/** Report a text block's screen box for the QA probe (safe zone and reading time). */
+export function registerText(id, box, text, kind = "caption") {
+  if (typeof window === "undefined" || !window.__probeFrame) return;
+  window.__probeFrame.texts.push({ id, box, text, kind });
+}
+
+/**
+ * A look owns how the whole frame is finished. look.finish(ctx, t, info) runs after the
+ * shots and transitions are drawn (info: { shot, idx, lt, canvas, grade, bloom(s), grain(a),
+ * vignette(a) }). look.transitions[kind](ctx, k, drawPrev, drawCur, t) adds cut styles.
+ * With no look, the film uses the Luminous finish below (the original Studio v1 stack).
+ */
 export function createFilm(opts) {
   const canvas = document.getElementById(opts.canvasId ?? "world-canvas");
   const ctx = canvas.getContext("2d");
@@ -131,6 +143,26 @@ export function createFilm(opts) {
     for (let i = 1; i <= 6; i++) { ctx.globalAlpha = 0.2 * amount; ctx.drawImage(SNAP, dx * amount * i * 14, 0); }
     ctx.restore();
   }
+  function vignettePass(a, col = [4, 4, 12]) {
+    if (a <= 0) return;
+    const vg = ctx.createRadialGradient(540, 960, 520, 540, 960, 1180);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},${a})`);
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+  function grainPass(t, a) {
+    if (!(a > 0)) return;
+    // grain steps at a low rate so H.264 does not bloat on per-frame noise
+    const step = Math.floor(t * post.grainFps);
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.03, a);
+    ctx.translate(-((step * 37) % 128), -((step * 53) % 128));
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(0, 0, W + 256, H + 256);
+    ctx.restore();
+  }
+  const look = opts.look || {};
   const enterOf = (i) => (i > 0 ? shots[i].enter || { kind: "dissolve", dur: 0.6 } : null);
 
   function renderAt(t) {
@@ -141,7 +173,10 @@ export function createFilm(opts) {
     if (idx < 0) idx = shots.length - 1;
     const lt = t - shots[idx].start;
     const xf = enterOf(idx);
-    if (xf && xf.kind === "whip" && lt < xf.dur) {
+    const lookXf = xf && look.transitions && look.transitions[xf.kind];
+    if (lookXf && lt < xf.dur) {
+      lookXf(ctx, clamp01(lt / xf.dur), (c) => drawShot(c, idx - 1, t), (c) => drawShot(c, idx, t), t, { blend, snap: SNAP, xf });
+    } else if (xf && xf.kind === "whip" && lt < xf.dur) {
       // previous shot slides out, this one slides in, both blurred
       const k = smooth(lt / xf.dur), dir = xf.dir ?? -1;
       const b = blend.getContext("2d");
@@ -184,25 +219,14 @@ export function createFilm(opts) {
     }
     // shots may ask for an extra zoom-blur pulse (impacts): shot.blur(lt) -> 0..1
     if (shots[idx].blur) zoomBlur(clamp01(shots[idx].blur(lt)), ...(shots[idx].blurCenter || [540, 960]));
-    const G = { ...DEFAULT_GRADE, ...(shots[idx].grade || {}) };
-    gradePass(G);
-    bloomPass(G.bloom);
-    if (post.vignette > 0) {
-      const vg = ctx.createRadialGradient(540, 960, 520, 540, 960, 1180);
-      vg.addColorStop(0, "rgba(0,0,0,0)");
-      vg.addColorStop(1, `rgba(4,4,12,${post.vignette})`);
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, W, H);
-    }
-    if (post.grain > 0) {
-      // grain steps at a low rate so H.264 does not bloat on per-frame noise
-      const step = Math.floor(t * post.grainFps);
-      ctx.save();
-      ctx.globalAlpha = Math.min(0.03, post.grain);
-      ctx.translate(-((step * 37) % 128), -((step * 53) % 128));
-      ctx.fillStyle = grainPattern;
-      ctx.fillRect(0, 0, W + 256, H + 256);
-      ctx.restore();
+    const G = { ...DEFAULT_GRADE, ...(look.grade || {}), ...(shots[idx].grade || {}) };
+    const info = { shot: shots[idx], idx, lt, canvas, grade: G, bloom: bloomPass, gradePass, vignette: vignettePass, grain: (a) => grainPass(t, a) };
+    if (look.finish) look.finish(ctx, t, info);
+    else {
+      gradePass(G);
+      bloomPass(G.bloom);
+      vignettePass(post.vignette);
+      grainPass(t, post.grain);
     }
     const fade = Math.max(post.fadeIn > 0 ? 1 - ramp(t, 0, post.fadeIn) : 0, post.fadeOut > 0 ? ramp(t, duration - post.fadeOut, duration - 0.1) : 0);
     if (fade > 0) flash(ctx, fade, [0, 0, 0]);
@@ -211,6 +235,21 @@ export function createFilm(opts) {
 
   function mount() {
     mountDeterministicRuntime({ compositionId: opts.compositionId ?? "main", duration, renderWorld: renderAt });
+    // QA probe: render one frame and return what it registered (subjects, texts, joints)
+    window.__probe = (t) => {
+      window.__probeFrame = { t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null };
+      try { renderAt(t); return window.__probeFrame; } finally { window.__probeFrame = null; }
+    };
+    // dense camera track for the camera gate (speed, zoom rate, jerk): cheap, no drawing
+    if (opts.cameraAt) window.__cameraAt = (t) => { const c = opts.cameraAt(t); return c && { x: c.x, y: c.y, zoom: c.zoom, rot: c.rot ?? 0 }; };
+    if (opts.modelSheet) {
+      window.__modelSheet = () => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.filter = "none";
+        ctx.clearRect(0, 0, W, H);
+        opts.modelSheet(ctx);
+      };
+    }
+    window.__filmMeta = { duration, shots: shots.map((s) => ({ start: s.start, end: s.end, id: s.id || null })) };
     if (document.fonts && opts.fonts && opts.fonts.length) {
       Promise.all(opts.fonts.map((f) => document.fonts.load(f, opts.fontSample || "A"))).then(() => window.renderWorld && window.renderWorld(0));
     }

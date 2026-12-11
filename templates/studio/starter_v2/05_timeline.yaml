@@ -1,0 +1,14 @@
+# Editor + Music Director: the one source of time for picture and sound.
+# Gates: beat/offbeat events within one frame of the grid, texts long enough to read,
+# a still or slow section and a fast one, 3+ instrumentations, 2+ silences (0.3-3 s),
+# 2+ J/L sound bridges on cuts, 2+ key actions.
+bpm: 90
+beats_per_bar: 4
+offset: 0.0
+sections: []      # - { id, t, mood, pace: still|slow|mid|fast, instruments: [] }
+cues: {}          # name: seconds (shared with score.py and scene.js)
+events: []        # - { t, type: stamp|clack|press|chop|step|rope|lamp|soul|impact|whoosh, gain, pan, sync: beat|offbeat|free, who }
+texts: []         # - { id, t0, t1, text, kind: title|subtitle|caption|label, who }
+silences: []      # - [t0, t1]
+bridges: []       # - { t, kind: J|L, sound }
+key_actions: []   # - { name, t0, t1 }
