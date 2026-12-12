@@ -17,14 +17,15 @@ Arguments: $ARGUMENTS
 2. Read the JSON it prints. While `status` is `needs_author`, write or fix the files in `write`
    as the RUNBOOK section named in `runbook` says, using `failures`, then run `next`. Keep going
    on your own: research from pages you actually read and quote them word for word, then write
-   the gag map (`01_story/beats.yaml`: hook, setup, escalation, trick, reversal, button), the
+   the gag map (`01_story/beats.yaml`, beats named for what happens in this story), the
    story model and the film's own requirements (`01_story/model.yaml` and
    `01_story/requirements.yaml`, docs/QUALITY.md), with a fresh subagent as the challenger, the
    bible in the `toon` look, the shots and timeline (the camera planned as one path through the
    film, with the joins in docs/PRODUCTION.md chosen from the story, and every sound given its
    source on the stage), the blocking (`06_blocking.yaml`, staged by
    the scene kit, with expressions and comic symbols on every beat) and the score (cartoon
-   effects on every contact, the hero's theme, a held silence before the reversal), and the
+   effects on every contact, a theme for the hero where one fits, silences where the story holds
+   its breath), and the
    English release text. The film has no words: no voice, no captions.
 3. At the critique stage, judge the render with fresh subagents as docs/RUNBOOK.md (critique)
    says: one blind viewer that sees only the video, frames, contact sheet and sound list, and

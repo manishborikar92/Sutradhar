@@ -171,13 +171,27 @@ as the next round, which records how each failure of the round before was fixed.
 changes only through a change in `01_story/requirements.yaml` that the challenger accepted. After
 three rounds, what still fails stops the run for a person, with what was tried.
 
-## Defaults and departures
+## Hard limits, defaults and the film's own requirements
 
-Some good practice holds for nearly every film: a key face is big enough to read, the camera
-does not cross the line in a conversation, a cut has a reason. These are defaults. A film may
-depart from one, with a reason that serves its own story, reviewed by the challenger and recorded
-under `departures`. Hard limits (the film's length, no words in a wordless film, the look's
-palette) allow no departure.
+Every gate check is in one of three groups (`sutradhar/quality/defaults.py`):
+
+- **Hard limits** hold for every film the same way: rendering faults such as pose glitches and
+  floating feet, walks with steps, text inside the safe zone, loudness and low end, silences
+  that are silent, no words in a wordless film, sourced facts, no story made twice, and a reason
+  for every break in the camera's path. No film departs from one.
+- **Defaults** are good-practice habits: how often the camera cuts, how long a take lasts, how
+  many framings and camera moves, where the hook and the turn fall, how many beats, how the
+  intensity moves, palette and instrument counts, camera speed, a sound for every event. A film
+  may depart from one by its name, with a reason from its own story, reviewed by the challenger
+  and recorded under `departures` (`review: accepted`). The check still runs and its measurement
+  is reported beside the reason.
+- **The film's own requirements** decide what the story model knows better than any fixed rule:
+  whether two figures may overlap (with depth, an overlap can be meant), and how large and how
+  clear the subject must be at each moment. For a film with a story model these checks are
+  reported but do not stop the film; its requirements say what must hold.
+
+A film with no story model (a narrated film) keeps every check as before. `departures` naming
+anything but a default fails the requirements gate.
 
 ## Adding a kind of failure
 

@@ -8,18 +8,21 @@ gates every film shares with Sutradhar.
 
 ## The gag map
 
-`01_story/beats.yaml` is the gag map: 6 to 12 beats, 35 to 60 seconds. Use these beat names:
+`01_story/beats.yaml` is the gag map: the film's beats in order, 35 to 60 seconds in all. Name
+each beat for what happens in it in this story; no list of beat names fits every story. A beat
+is one thing the audience must understand, with the one picture and the one sound that tell it.
+If a beat needs a word to make sense, it is the wrong beat.
 
-1. **hook**: what the first frame shows. The premise must be visible by 2 s, with no title card
-   and no slow establishing shot: a Short is swiped away in its first seconds.
-2. **setup**: the situation and who wants what.
-3. **escalation**: the problem gets bigger or the trick is set.
-4. **trick**: the clever move, shown, never explained.
-5. **reversal**: the payoff, in the last quarter of the film, after a held silence.
-6. **button**: one last small laugh, or a frame that loops back to the first.
+How many beats, where the turn falls and how early the premise shows are good-practice defaults
+(docs/QUALITY.md, Hard limits, defaults and the film's own requirements): the story gate checks
+them, and a film may depart from one with a story reason the challenger accepts. A Short is
+swiped away in its first seconds, so a late start needs a strong reason.
 
-Each beat says what the audience must understand, and the one picture and the one sound that
-tell it. If a beat needs a word to make sense, it is the wrong beat.
+Some ways the shape can go, as illustrations only, each from a different kind of story:
+
+- a chase: who wants what, the first try, the pursuit growing, the catch going wrong, the turn.
+- a battle of wits: the problem, the trap being set, the other side walking into it, the reveal.
+- a quiet devotional moment: stillness, a small act of care, a threat to it, the act completed.
 
 ## The story model and the film's own requirements
 
@@ -109,7 +112,7 @@ With no words, sound tells the joke. Timeline events can use the cartoon foley t
 `boing`, `slide_up`, `slide_down`, `bonk`, `pop`, `zip`, `ratchet`, `gulp`, `ding`, `tiptoe`,
 `clank`, `pour`, `dig`, `snore` and `crash` (all synthesized, no samples).
 
-Recurring characters have hero themes (`sutradhar/audio/themes.py`): Tenali on bansuri, the
-king on nadaswaram, the thieves on morsing, the wife on veena. A score plays one with
-`s.theme("tenali", t0, beat, mood)`, where mood is `plain`, `sneak`, `triumph` or `sad`. The
-theme's instrument must be in the bible's ensemble.
+Recurring characters can have hero themes (`sutradhar/audio/themes.py`, a library like the cast
+library, which a film may add to). A score plays one with `s.theme("<character>", t0, beat,
+mood)`, where mood is `plain`, `sneak`, `triumph` or `sad`. The theme's instrument must be in the
+bible's ensemble.
