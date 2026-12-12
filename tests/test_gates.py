@@ -503,7 +503,8 @@ def test_faces_must_play_the_beat():
 
 def test_a_face_that_never_blinks_is_a_mask():
     assert not G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=3.0)])})
-    assert G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=9.0)])})
+    assert G.frozen_faces({"4.0000": frame(subjects=[_face_sub({}, blink=9.0)])})
+    assert not G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=9.0)])}), "before the first blink is due"
     assert not G.frozen_faces({"1.0000": frame(subjects=[_face_sub({}, blink=None)])}), "a figure with eyes closed reports none"
 
 

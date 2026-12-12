@@ -279,6 +279,7 @@ FACE_FIELDS = ("browUp", "browTilt", "lid", "mouth", "gaze", "gazeY", "tear")
 FEEL_TOL = 0.6  # how far a face may sit from its beat's emotion (face-field distance)
 FEEL_SHARE = 0.6  # share of a beat's visible faces that must play the declared emotion
 BLINK_MAX_S = 6.0  # an open-eyed living face must have blinked within this many seconds
+FIRST_BLINK_S = 3.0  # blinkAt always gives the first blink by 2.8 s, so earlier frames have none yet
 
 
 FACE_WEIGHT = {"tear": 0.5, "gaze": 0.5, "gazeY": 0.5}  # a tear of joy or a glance aside does not change the feeling
@@ -321,7 +322,7 @@ def frozen_faces(probe: dict) -> list[str]:
     for t, d in probe.items():
         for sub in d.get("subjects", []):
             bl = sub.get("blink")
-            if bl is not None and sub.get("key", True) and visible(sub) and bl > BLINK_MAX_S:
+            if bl is not None and float(t) >= FIRST_BLINK_S and sub.get("key", True) and visible(sub) and bl > BLINK_MAX_S:
                 out.append(f"{sub['id']}@{t}s")
     return out
 

@@ -237,11 +237,19 @@ export function carve(L, drawPath) {
 export function plate(c, text, y, a, o = {}) {
   if (a <= 0.01) return;
   text = devaDigits(text);
-  const size = o.size ?? 64, font = o.font ?? "Tiro Devanagari Hindi";
+  const font = o.font ?? "Tiro Devanagari Hindi";
+  let size = o.size ?? 64;
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.font = `${o.weight ?? 400} ${size}px "${font}"`;
-  const tw = c.measureText(text).width;
+  let tw = c.measureText(text).width;
+  // a long line is cut a little smaller rather than running off the plate (never below 80%)
+  const room = (o.maxWidth ?? 820) - size * 1.4;
+  if (tw > room) {
+    size = Math.max(size * 0.8, size * (room / tw));
+    c.font = `${o.weight ?? 400} ${size}px "${font}"`;
+    tw = c.measureText(text).width;
+  }
   const w = Math.min(o.maxWidth ?? 820, Math.max(o.width ?? 0, tw + size * 1.4)), h = size * 1.55;
   const x0 = 540 - w / 2, y0 = y - h / 2;
   const drop = (1 - easeOut(a)) * 40;

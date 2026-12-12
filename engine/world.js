@@ -44,6 +44,7 @@ export const KINDS = {
   axe: [0.6, 1.0],          // haft length
   rope: [1, 6],
   rock: [0.2, 3],
+  cow: [1.0, 1.6],         // height at the hump
   sun: [0, 1e9],            // sky bodies are not on the ground plane: any size
   emblem: [0, 1e9],         // symbols and pictured ideas, not physical things
 };
