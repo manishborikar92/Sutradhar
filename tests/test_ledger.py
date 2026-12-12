@@ -23,6 +23,20 @@ def led(root):
     return Ledger.load(root)
 
 
+def make(led, *story_ids):
+    """Record films made from these stories, as a run does when Manish approves one."""
+    for sid in story_ids:
+        led.claim(sid, sid, by="run-a", mode="offline")
+        led.progress(sid, "produced", "approved")
+    return led
+
+
+@pytest.fixture
+def made(led):
+    """A ledger where Savitri and Nachiketa have been made."""
+    return make(led, "savitri-satyavan", "nachiketa")
+
+
 def story(**kw) -> Story:
     base = dict(id="new-telling", title_en="x", anchors=[{"text": "skanda-purana", "start": "1.1"}], synopsis="x")
     return Story(**(base | kw))
@@ -38,11 +52,11 @@ def test_one_spelling_per_name_across_scripts(spellings):
 
 
 # ------------------------------------------------------------------ duplicates blocked
-def test_the_same_story_id_is_a_duplicate(led):
-    assert check(Candidate.from_story(led.stories["savitri-satyavan"]), led).verdict == "duplicate"
+def test_the_same_story_id_is_a_duplicate(made):
+    assert check(Candidate.from_story(made.stories["savitri-satyavan"]), made).verdict == "duplicate"
 
 
-def test_a_reworded_savitri_with_other_spellings_is_a_duplicate(led):
+def test_a_reworded_savitri_with_other_spellings_is_a_duplicate(made):
     c = Candidate.from_story(
         story(
             id="sati-savitri",
@@ -58,12 +72,12 @@ def test_a_reworded_savitri_with_other_spellings_is_a_duplicate(led):
             synopsis="A devoted wife follows the god of death after her husband dies and wins him back with boons.",
         )
     )
-    assert check(c, led).verdict == "duplicate"
+    assert check(c, made).verdict == "duplicate"
 
 
-def test_an_overlapping_source_range_is_a_duplicate(led):
+def test_an_overlapping_source_range_is_a_duplicate(made):
     c = Candidate.from_story(story(anchors=[{"text": "mahabharata", "start": "3.280", "end": "3.281"}], synopsis="An episode in the forest."))
-    v = check(c, led)
+    v = check(c, made)
     assert v.verdict == "duplicate" and v.matches[0].other == "savitri-satyavan"
 
 
@@ -76,15 +90,14 @@ def test_an_overlapping_source_range_is_a_duplicate(led):
     ],
 )
 def test_free_text_repeats_are_never_passed(led, idea, made):
-    if led.stories[made].status == "available":
-        led.claim(made, made, by="run-a", mode="offline")
-        led.progress(made, "produced", "approved")
+    make(led, made)
     v = check(Candidate.from_text(idea), led)
     assert v.verdict in ("duplicate", "review") and v.matches[0].other == made
 
 
 # ------------------------------------------------------------------ distinct stories pass
-def test_no_available_catalog_story_is_flagged_against_the_made_films(led):
+def test_no_available_catalog_story_is_flagged_against_the_made_films(made):
+    led = made
     made = {s.id for s in led.made()}
     flagged = {s.id: check(Candidate.from_story(s), led).verdict for s in led.stories.values() if s.id not in made}
     assert set(flagged.values()) == {"distinct"}, {k: v for k, v in flagged.items() if v != "distinct"}
@@ -95,18 +108,18 @@ def test_stories_marked_separate_share_a_range_but_pass(led):
     assert v.verdict == "distinct"
 
 
-def test_a_different_story_about_death_is_not_taken_for_savitri(led):
+def test_a_different_story_about_death_is_not_taken_for_savitri(made):
     # Nachiketa is made, so the idea is a duplicate: of Nachiketa, never of Savitri, who also faces Yama
-    r = check(Candidate.from_text("Nachiketa asks Yama about death"), led)
+    r = check(Candidate.from_text("Nachiketa asks Yama about death"), made)
     assert r.verdict == "duplicate" and [m.other for m in r.matches if m.verdict != "distinct"] == ["nachiketa"]
     assert next(m for m in r.matches if m.other == "savitri-satyavan").verdict == "distinct"
-    assert resolve("Nachiketa asks Yama about death", led)[0][0] == "nachiketa"
+    assert resolve("Nachiketa asks Yama about death", made)[0][0] == "nachiketa"
 
 
-def test_a_recorded_judgment_settles_a_near_match(led):
+def test_a_recorded_judgment_settles_a_near_match(made):
     c = Candidate.from_text("How Savitri defeated death and saved her husband")
-    led.judge("different", c.title, "savitri-satyavan", "a person read both and they tell different tales")
-    assert check(c, led).verdict == "distinct"
+    made.judge("different", c.title, "savitri-satyavan", "a person read both and they tell different tales")
+    assert check(c, made).verdict == "distinct"
 
 
 def test_a_dropped_story_is_reported_and_never_ranked(led):
@@ -146,18 +159,10 @@ def test_progress_moves_the_story(led):
     assert "nachiketa" not in [p.id for p in rank(led, 40)]
 
 
-def test_the_shipped_ledger_holds_the_made_films():
+def test_the_shipped_ledger_starts_clean():
     led = Ledger.load(ROOT)
-    assert {v.slug for v in led.videos if v.status == "produced"} >= {"savitri", "nachiketa"}
-    assert all(v.identity and v.fingerprint for v in led.videos if v.status == "produced")
-
-
-def test_the_unpublished_early_films_can_be_made_again():
-    led = Ledger.load(ROOT)
-    for slug in ("gangavataran", "dhruva", "neelkanth", "kakudmi"):
-        assert led.video(slug).status == "withdrawn"
-        assert led.stories[slug].status == "available"
-        assert check(Candidate.from_story(led.stories[slug]), led).verdict == "distinct"
+    assert led.videos == [] and load_registry(ROOT) == []
+    assert {s.status for s in led.stories.values()} == {"available"}
 
 
 def test_withdrawing_a_film_frees_its_story(led):
@@ -180,8 +185,9 @@ def test_ideate_prefers_variety(led):
 def test_ledger_commands(monkeypatch, root, capsys):
     monkeypatch.setattr(cli, "ROOT", root)
     assert cli.main(["ledger", "validate"]) == 0
-    assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 0  # Gangavataran was never published, so it is free again
-    assert cli.main(["ledger", "check", "nachiketa"]) == 2  # made on 11-12 Dec 2026
+    make(Ledger.load(root), "nachiketa").save()
+    assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 0
+    assert cli.main(["ledger", "check", "nachiketa"]) == 2  # made, so it is a repeat
     assert cli.main(["ledger", "check", "hanuman-ocean-leap"]) == 0
     assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "hanuman"]) == 0
     assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "other"]) == 1

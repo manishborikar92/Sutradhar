@@ -7,6 +7,7 @@ from collections import Counter
 from types import SimpleNamespace
 
 import pytest
+from conftest import SAMPLE, SAMPLE_DIR
 
 from sutradhar import cli
 from sutradhar.gates import GateResult
@@ -83,6 +84,10 @@ def test_an_episode_started_over_keeps_its_story(root, fake):
 
 def test_a_named_story_is_used_and_a_made_one_refused(root):
     assert O.run(root, story="kaliya", mode="offline")["slug"] == "kaliya"
+    led = Ledger.load(root)
+    led.claim("savitri-satyavan", "savitri", by="run-a", mode="offline")
+    led.progress("savitri", "produced", "approved")
+    led.save()
     res = O.run(root, story="savitri-satyavan", mode="offline")
     assert res["status"] == "blocked" and res["stage"] == "claim"
 
@@ -316,15 +321,15 @@ def test_animate_waits_for_the_blocking_and_the_score(tmp_path):
 
     (tmp_path / "episodes").mkdir()
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
-    edir = tmp_path / "episodes" / "kit-demo"
+    edir = tmp_path / "episodes" / SAMPLE
     shutil.copytree(STARTER, edir)
     for f in ("episode.yaml", "04_shots.yaml", "05_timeline.yaml"):
-        shutil.copy(ROOT / "tests" / "fixtures" / "kit-demo" / f, edir / f)
-    c = O.Ctx(tmp_path, "kit-demo", state=None, mode="offline")
+        shutil.copy(SAMPLE_DIR / f, edir / f)
+    c = O.Ctx(tmp_path, SAMPLE, state=None, mode="offline")
     out = O._animate(c)
-    assert out.status == "needs_author" and out.write == ["episodes/kit-demo/06_blocking.yaml", "episodes/kit-demo/score.py"]
+    assert out.status == "needs_author" and out.write == ["episodes/sample/06_blocking.yaml", "episodes/sample/score.py"]
 
-    shutil.copy(ROOT / "tests" / "fixtures" / "kit-demo" / "06_blocking.yaml", edir / "06_blocking.yaml")
+    shutil.copy(SAMPLE_DIR / "06_blocking.yaml", edir / "06_blocking.yaml")
     (edir / "score.py").write_text((edir / "score.py").read_text(encoding="utf-8") + "\n# the film's own score\n", encoding="utf-8")
     assert O._animate(c).status == "done"
 

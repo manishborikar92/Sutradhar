@@ -2,10 +2,10 @@
 the story open, fails."""
 
 import pytest
+from conftest import SAMPLE_DIR
 
 from sutradhar.documents import Brief, Dossier, Script, load_all
 from sutradhar.gates import gate_research, gate_script
-from sutradhar.paths import ROOT
 
 SONS = "Your sire, O auspicious lady, shall obtain a hundred illustrious sons,"
 YEAR = "Satyavan was destined to die one year from that day"
@@ -126,8 +126,11 @@ def test_narration_must_fit_the_length():
     assert not g.checks["speech_fits_length"][0], "four short lines cannot fill 90 s of narration"
 
 
-def test_the_savitri_dossier_passes():
-    d = load_all(ROOT / "episodes" / "savitri")
+def test_the_sample_film_s_dossier_and_script_pass():
+    d = load_all(SAMPLE_DIR)
     g = gate_research(d["research"], d["brief"])
     assert g.passed, g.failures()
     assert len({f.source for f in d["research"].facts}) >= 2
+    tale = " ".join((SAMPLE_DIR / "01_research" / "source.md").read_text(encoding="utf-8").split())
+    assert all(" ".join(f.quote.split()) in tale for f in d["research"].facts), "every quote is word for word"
+    assert gate_script(d["script"], d["research"], d["brief"], d["brief"].duration).passed

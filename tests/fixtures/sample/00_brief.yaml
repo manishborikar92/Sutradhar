@@ -1,0 +1,16 @@
+# Producer: what we are making and the limits. The test suite's sample film.
+slug: sample
+story_id: king-and-sage  # added to the test ledger by tests/conftest.py
+topic: A king walks through the forest at dawn to a sage's hut, bows, and is blessed
+language: hi
+duration: 24.0
+fps: 30
+voice: false   # captioned film: pictures, Hindi captions, music and effects
+audience: the test suite, which checks every stage of the pipeline against a small, complete film
+must_have:
+  - the king and his guard walking to the hut at dawn
+  - the bow, then the sage's blessing as the altar flame rises
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code
+  - no 3D
+  - 9:16, under 60 s

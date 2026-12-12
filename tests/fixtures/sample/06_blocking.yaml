@@ -1,7 +1,7 @@
-# The King and the Sage: a demonstration of the scene kit. Nothing here is code.
+# The King and the Sage, the test suite's sample film. Nothing here is code.
 look: tholu
 sky:
-  - { body: sun, r: 80, path: [[0, 860, set], [12, 850, 430], [end, 840, 360]] }
+  - { body: sun, r: 80, path: [[0, 950, 250], [end, 975, 200]] }
 light:
   at: [540, 720]
   keys: [[0, 0.3, 0.05], [6, 0.12, 0.4], [end, 0.0, 0.8]]

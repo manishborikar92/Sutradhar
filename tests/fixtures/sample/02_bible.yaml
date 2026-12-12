@@ -1,0 +1,40 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: tholu
+tone: >
+  Leather shadow puppets lit from behind at dawn: a quiet walk, a bow, a warm blessing.
+references:
+  - work: Andhra tholu bommalata shadow puppets
+    learn: translucent dyed leather lit from behind, jointed limbs moved by rods
+    avoid: copying any surviving puppet's design; the king, guard and sage are drawn new
+  - work: Lotte Reiniger, The Adventures of Prince Achmed (1926)
+    learn: a clear silhouette against a glowing ground, one action at a time
+    avoid: her cut-paper figures and her stories
+palette: ["#2A1608", "#F4E6C8", "#D69646", "#B5432A", "#7A8F3A", "#E8A33A"]
+text_color: "#F4E6C8"
+text_bg: "#2A1608"
+camera_grammar:
+  - open wide on the forest at first light
+  - track with the king and guard as they walk
+  - cut close to the sage for the blessing
+  - pull back to the whole clearing for the end
+native_move: >
+  The altar flame as the blessing: it burns low while the sage prays and leaps up as he raises
+  his hand.
+signature_shot: blessing
+style_frames: [2.0, 13.0]
+identity:
+  medium: dyed leather puppets on a lamp-lit cloth screen
+  motion: rod puppets on ones, joints swinging on their pins
+  lettering: brushed Devanagari on a dark band
+  music:
+    ensemble: [shruti box, veena, mridangam]
+    mode: pentatonic
+    tonic: D
+    tempo: 80
+    meter: 8 (adi)
+    form: a veena phrase for each section over a shruti drone, the mridangam only while the king walks
+  sound_world: [forest at dawn, footsteps on earth, a fire on an altar]
+  structure: a journey on foot that ends in a gift the traveller came for
+  opening: the dark forest at first light under the title
+  signature: the sage's raised hand as the altar flame leaps
+  ending: the whole clearing in morning sun

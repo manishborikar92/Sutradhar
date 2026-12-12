@@ -1,0 +1,9 @@
+# Story Writer: every line the film shows, each resting on dossier facts. 05_timeline.yaml
+# carries the same words.
+language: hi
+title: राजा और ऋषि
+lines:
+  - { id: title, kind: framing, text: "राजा और ऋषि" }
+  - { id: blessed, kind: caption, text: "आशीर्वाद", facts: [blessing, flame] }
+ending: >
+  The one word of blessing closes it, over the sage's raised hand and the risen flame.

@@ -57,13 +57,12 @@ def test_every_documented_path_exists():
     missing = []
     for doc in DOCS:
         for p in PATH.findall(doc.read_text(encoding="utf-8")):
-            if "<" in p or p.startswith(("docs/plans/",)):
+            if "<" in p:
                 continue
-            where = [ROOT / p.split("#")[0], ROOT / "episodes" / "savitri" / p, ROOT / "sutradhar" / "starter" / p]
+            where = [ROOT / p.split("#")[0], ROOT / "sutradhar" / "starter" / p]
             if p == "REVIEW.md" or any(w.exists() for w in where):  # REVIEW.md is written into each review pack
                 continue
-            if True:
-                missing.append(f"{doc.name}: {p}")
+            missing.append(f"{doc.name}: {p}")
     assert not missing, missing
 
 

@@ -6,24 +6,29 @@ import subprocess
 import sys
 
 import pytest
+from conftest import SAMPLE, SAMPLE_DIR, sample_root
 
 from sutradhar import cli
 from sutradhar.composition import cues_js, mount
 from sutradhar.documents import load_all
 from sutradhar.episode import EpisodeSpec, load_episode
-from sutradhar.gates import load_registry
+from sutradhar.ledger import load_registry
 from sutradhar.paths import ENGINE, ROOT, STARTER
 
-JS = sorted(p for p in ENGINE.rglob("*.js") if "vendor" not in p.parts) + sorted((ROOT / "episodes").rglob("scene.js")) + [STARTER / "scene.js"]
+JS = sorted(p for p in ENGINE.rglob("*.js") if "vendor" not in p.parts) + [SAMPLE_DIR / "scene.js", STARTER / "scene.js"]
 
 
-def test_reference_episode_loads():
-    spec = load_episode(ROOT, "savitri")
-    assert spec.duration == pytest.approx(56.0)
-    assert spec.audio.voice is None
-    docs = load_all(ROOT / "episodes" / "savitri")
-    assert all(docs[k] is not None for k in ("brief", "story", "bible", "shots", "timeline"))
-    assert docs["bible"].look == "tholu"
+def test_the_sample_film_loads(sample):
+    spec = load_episode(sample, SAMPLE)
+    assert spec.duration == pytest.approx(24.0)
+    docs = load_all(sample / "episodes" / SAMPLE)
+    assert all(docs[k] is not None for k in ("brief", "research", "story", "script", "bible", "shots", "timeline"))
+    assert docs["bible"].look == "tholu" and not docs["brief"].voice
+    assert (sample / "episodes" / SAMPLE / "06_blocking.yaml").exists()
+
+
+def test_the_repository_ships_no_films():
+    assert not (ROOT / "episodes").exists() or not any((ROOT / "episodes").iterdir())
 
 
 def test_cue_outside_duration_rejected():
@@ -65,29 +70,27 @@ def test_cli_new_then_check_reports_what_to_fill(monkeypatch, tmp_path, capsys):
     assert "FAIL  story" in capsys.readouterr().out
 
 
-def test_cues_js_carries_every_document():
-    js = cues_js(ROOT, load_episode(ROOT, "savitri"))
+def test_cues_js_carries_every_document(sample):
+    js = cues_js(sample, load_episode(sample, SAMPLE))
     for name in ("CUES", "META", "TIMELINE", "SHOTS", "CAPTIONS", "LIPSYNC"):
         assert f"export const {name} = Object.freeze(" in js
 
 
-def test_silent_mount_has_engine_scene_and_no_sources(tmp_path):
-    root = tmp_path
-    shutil.copytree(ROOT / "episodes" / "savitri", root / "episodes" / "savitri", ignore=shutil.ignore_patterns("03_art"))
-    comp = mount(root, load_episode(root, "savitri"), audio=False)
+def test_silent_mount_has_engine_scene_and_no_sources(sample):
+    comp = mount(sample, load_episode(sample, SAMPLE), audio=False)
     assert (comp / "engine" / "film.js").exists() and (comp / "scene.js").exists()
     assert (comp / "cues.js").exists() and (comp / "index.html").exists()
     assert not list(comp.glob("*.yaml")) and not (comp / "audio").exists()
+    assert not (comp / "01_research").exists() and not (comp / "01_story").exists()
     assert not list((comp / "engine").glob("*.jinja2"))
 
 
-def test_registry_comes_from_the_ledger_with_identity_and_fingerprint():
-    reg = {e["slug"]: e for e in load_registry(ROOT)}
-    assert {"savitri", "nachiketa"} <= set(reg)
-    assert not {"gangavataran", "dhruva", "neelkanth", "kakudmi"} & set(reg)
-    assert {"look", "music", "structure", "opening", "signature", "ending"} <= set(reg["savitri"]["identity"])
-    assert set(reg["savitri"]["fingerprint"]) == {"picture", "sound"}
-    assert list(reg) == ["savitri", "nachiketa"]  # oldest approval first
+def test_registry_comes_from_the_ledger_with_identity_and_fingerprint(tmp_path):
+    assert load_registry(sample_root(tmp_path / "fresh")) == []
+    reg = {e["slug"]: e for e in load_registry(sample_root(tmp_path / "made", made=True))}
+    assert list(reg) == [SAMPLE]
+    assert {"look", "music", "structure", "opening", "signature", "ending"} <= set(reg[SAMPLE]["identity"])
+    assert set(reg[SAMPLE]["fingerprint"]) == {"picture", "sound"}
 
 
 def test_module_runs_as_a_command():
@@ -110,18 +113,23 @@ def test_no_nondeterminism_in_engine():
         assert "Date.now" not in src, f
 
 
-def test_an_untouched_starter_script_does_not_fail_a_captioned_film(tmp_path):
-    """A run copies the starter's empty script.yaml into every episode; a film without narration
-    must not then fail the script gate at make (found when re-running Savitri in auto mode)."""
+def test_every_planning_gate_passes_on_the_sample_film(sample):
     from sutradhar.pipeline import check
 
-    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
-    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
-    ep = tmp_path / "episodes" / "savitri"
-    shutil.copytree(ROOT / "episodes" / "savitri", ep, ignore=shutil.ignore_patterns("__pycache__"))
+    gates = {g.stage: g for g in check(sample, SAMPLE, load_episode(sample, SAMPLE).duration)}
+    assert {"brief", "research", "script", "story", "bible", "shots", "timeline", "blocking"} <= set(gates)
+    assert all(g.passed for k, g in gates.items() if k != "art"), [f for g in gates.values() for f in g.failures()]
+
+
+def test_an_untouched_starter_script_does_not_fail_a_captioned_film(sample):
+    """A run copies the starter's empty script.yaml into every episode; a film without narration
+    must not then fail the script gate at make."""
+    from sutradhar.pipeline import check
+
+    ep = sample / "episodes" / SAMPLE
     (ep / "01_story" / "script.yaml").write_text((STARTER / "01_story" / "script.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    names = [g.stage for g in check(tmp_path, "savitri", load_episode(ROOT, "savitri").duration)]
+    names = [g.stage for g in check(sample, SAMPLE, load_episode(sample, SAMPLE).duration)]
     assert "script" not in names
     (ep / "00_brief.yaml").write_text((ep / "00_brief.yaml").read_text(encoding="utf-8").replace("voice: false", "voice: true"), encoding="utf-8")
-    gates = {g.stage: g for g in check(tmp_path, "savitri", load_episode(ROOT, "savitri").duration)}
+    gates = {g.stage: g for g in check(sample, SAMPLE, load_episode(sample, SAMPLE).duration)}
     assert not gates["script"].passed, "a narrated film still needs its script"

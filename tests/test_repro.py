@@ -7,6 +7,7 @@ import shutil
 import subprocess
 
 import pytest
+from conftest import SAMPLE, SAMPLE_DIR
 
 from sutradhar import repro
 from sutradhar.paths import ROOT
@@ -19,14 +20,14 @@ def git(cwd, *a):
 
 @pytest.fixture
 def repo(tmp_path):
-    """A committed copy of Savitri with its engine fonts, config and ledger."""
+    """A committed copy of the sample film with its engine fonts, config and ledger."""
     r = tmp_path / "repo"
     r.mkdir()
     for f in ("config.yaml", ".gitignore"):
         shutil.copy(ROOT / f, r / f)
     shutil.copytree(ROOT / "ledger", r / "ledger")
     shutil.copytree(ROOT / "engine" / "fonts", r / "engine" / "fonts")
-    shutil.copytree(ROOT / "episodes" / "savitri", r / "episodes" / "savitri", ignore=shutil.ignore_patterns("state.json", "03_art", "__pycache__"))
+    shutil.copytree(SAMPLE_DIR, r / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("state.json", "03_art", "__pycache__"))
     git(r, "init", "-b", "studio-pipeline")
     git(r, "config", "user.name", "Test")
     git(r, "config", "user.email", "test@example.invalid")
@@ -37,62 +38,51 @@ def repo(tmp_path):
 
 
 def test_a_committed_episode_can_be_made_again(repo):
-    r = repro.check(repo, "savitri")
+    r = repro.check(repo, SAMPLE)
     assert r.passed, r.problems
     assert any(n.startswith("sources last committed in") for n in r.notes)
 
 
 def test_a_run_s_own_files_and_the_art_pack_do_not_count(repo):
-    ep = repo / "episodes" / "savitri"
+    ep = repo / "episodes" / SAMPLE
     (ep / "state.json").write_text("{}", encoding="utf-8")
     (ep / "03_art").mkdir()
     (ep / "03_art" / "frame.png").write_bytes(b"png")
-    assert repro.check(repo, "savitri").passed
+    assert repro.check(repo, SAMPLE).passed
 
 
 def test_an_uncommitted_or_changed_source_fails(repo):
-    ep = repo / "episodes" / "savitri"
+    ep = repo / "episodes" / SAMPLE
     (ep / "props.js").write_text("// new\n", encoding="utf-8")
-    r = repro.check(repo, "savitri")
-    assert not r.passed and "not committed: episodes/savitri/props.js" in r.problems[0]
+    r = repro.check(repo, SAMPLE)
+    assert not r.passed and "not committed: episodes/sample/props.js" in r.problems[0]
     (ep / "props.js").unlink()
     with open(ep / "scene.js", "a", encoding="utf-8") as f:
         f.write("\n// tweak\n")
-    assert "changed since the last commit: episodes/savitri/scene.js" in repro.check(repo, "savitri").problems[0]
+    assert "changed since the last commit: episodes/sample/scene.js" in repro.check(repo, SAMPLE).problems[0]
 
 
 def test_a_change_to_the_engine_or_config_fails_every_film(repo):
     with open(repo / "config.yaml", "a", encoding="utf-8") as f:
         f.write("\n# tweak\n")
-    assert "config.yaml" in repro.check(repo, "savitri").problems[0]
-
-
-def test_a_voice_file_kept_out_of_git_fails(repo):
-    ep = repo / "episodes" / "savitri"
-    text = (ep / "episode.yaml").read_text(encoding="utf-8")
-    (ep / "episode.yaml").write_text(text + "\naudio:\n  voice: voice_take.wav\n", encoding="utf-8")
-    (ep / "voice_take.wav").write_bytes(b"RIFF")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-m", "voice")
-    r = repro.check(repo, "savitri")
-    assert any("audio.voice is voice_take.wav, which is not in git" in p for p in r.problems)
+    assert "config.yaml" in repro.check(repo, SAMPLE).problems[0]
 
 
 def test_voice_takes_must_be_committed_and_be_the_approved_files(repo, tmp_path):
-    vdir = T.voice_dir(repo, "savitri")
+    vdir = T.voice_dir(repo, SAMPLE)
     vdir.mkdir()
     (vdir / "a-1.mp3").write_bytes(b"take")
     info = {"id": "a", "file": "a-1.mp3", "key": "k", "text": "t", "chars": 1, "duration": 1, "lead": 0, "tail": 0, "peak_dbfs": -3, "rate": 5}
     (vdir / "manifest.json").write_text(json.dumps({"version": 1, "lines": {"a": {**info, "sha256": T.file_sha256(vdir / "a-1.mp3")}}}), encoding="utf-8")
-    assert any("not committed" in p for p in repro.check(repo, "savitri").problems)
+    assert any("not committed" in p for p in repro.check(repo, SAMPLE).problems)
     git(repo, "add", "-A")
     git(repo, "commit", "-m", "take")
-    r = repro.check(repo, "savitri")
+    r = repro.check(repo, SAMPLE)
     assert r.passed and any("git is its only copy" in n for n in r.notes)
     (vdir / "a-1.mp3").write_bytes(b"other")
-    assert any("not the approved file" in p for p in repro.check(repo, "savitri").problems)
+    assert any("not the approved file" in p for p in repro.check(repo, SAMPLE).problems)
     (vdir / "a-1.mp3").unlink()
-    assert any("voice restore savitri" in p for p in repro.check(repo, "savitri").problems)
+    assert any("voice restore sample" in p for p in repro.check(repo, SAMPLE).problems)
 
 
 def test_a_folder_that_is_not_a_repository_says_so(tmp_path):

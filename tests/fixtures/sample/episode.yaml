@@ -4,7 +4,7 @@
 #   python -m sutradhar make <slug>      the finished, QA-checked MP4 and its review pack
 # Every time lives in 05_timeline.yaml; scene.js and score.py read it, so picture and sound
 # always move together. cues here are extra named times shared by both (optional).
-slug: kit-demo
+slug: sample
 title:
   hi: राजा और ऋषि
   en: The King and the Sage
@@ -14,9 +14,10 @@ seed: 20261211
 fonts: ["Rozha One", "Tiro Devanagari Hindi"]
 cues: {}
 audio:
-  voice: null      # path to a recorded or approved voiceover WAV, or null for a video-only Short
+  voice_duck_ratio: 6.5
 master:
   lufs: -14.0
   true_peak: -1.5
 notes: >
-  A test story blocked for the scene kit: a king walks to a sage's hut and is blessed.
+  The test suite's own film: a king walks to a sage's hut and is blessed. The tale is written
+  for the tests in SOURCE.md, so the research and script gates have real quotes to check.

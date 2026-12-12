@@ -4,6 +4,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from conftest import SAMPLE, SAMPLE_DIR
 
 from sutradhar import blocking
 from sutradhar import pipeline as P
@@ -14,8 +15,6 @@ from sutradhar.gates import gate_blocking
 from sutradhar.gates.engine_data import archetypes, pose_fields, pose_names
 from sutradhar.paths import ROOT, STARTER
 
-DEMO = Path(__file__).parent / "fixtures" / "kit-demo"
-
 
 def _root(tmp_path: Path, src: Path, slug: str) -> Path:
     shutil.copytree(src, tmp_path / "episodes" / slug)
@@ -25,10 +24,10 @@ def _root(tmp_path: Path, src: Path, slug: str) -> Path:
 
 @pytest.fixture
 def demo(tmp_path):
-    root = _root(tmp_path, DEMO, "kit-demo")
-    edir = root / "episodes" / "kit-demo"
+    root = _root(tmp_path, SAMPLE_DIR, SAMPLE)
+    edir = root / "episodes" / SAMPLE
     d = load_all(edir)
-    ep = load_episode(root, "kit-demo")
+    ep = load_episode(root, SAMPLE)
     return root, edir, d, ep
 
 
@@ -98,17 +97,17 @@ def test_the_gate_catches_a_bad_blocking(demo, old, new, check):
     assert not g.passed and not g.checks[check][0], g.failures()
 
 
-def test_a_film_without_blocking_has_no_blocking_gate_and_a_null_blocking():
-    ep = load_episode(ROOT, "savitri")
-    assert not (ROOT / "episodes" / "savitri" / blocking.FILE).exists()
-    assert not [g for g in P.check(ROOT, "savitri", ep.duration) if g.stage == "blocking"]
-    assert "export const BLOCKING = null;" in cues_js(ROOT, ep)
+def test_a_film_without_blocking_has_no_blocking_gate_and_a_null_blocking(sample):
+    (sample / "episodes" / SAMPLE / blocking.FILE).unlink()
+    ep = load_episode(sample, SAMPLE)
+    assert not [g for g in P.check(sample, SAMPLE, ep.duration) if g.stage == "blocking"]
+    assert "export const BLOCKING = null;" in cues_js(sample, ep)
 
 
 def test_a_broken_blocking_is_a_failed_gate_not_a_crash(demo):
     root, edir, _, ep = demo
     (edir / blocking.FILE).write_text("cast: [not, a, mapping]\n", encoding="utf-8")
-    gs = [g for g in P.check(root, "kit-demo", ep.duration) if g.stage == "blocking"]
+    gs = [g for g in P.check(root, SAMPLE, ep.duration) if g.stage == "blocking"]
     assert gs and not gs[0].passed and "document_valid" in gs[0].checks
 
 

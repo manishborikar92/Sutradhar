@@ -1,0 +1,49 @@
+# Researcher: what the sources say, quoted word for word. The sources are the two tellings in
+# 01_research/source.md, written for the tests.
+story_id: king-and-sage
+question: What did the king do at the sage's hut, and how was he blessed?
+sources:
+  - id: sage-book
+    title: The King and the Sage, telling A (the sage's book)
+    kind: primary
+    edition: tests/fixtures/sample/01_research/source.md, written for Sutradhar's test suite
+    accessed: "2026-12-12"
+  - id: guard-account
+    title: The King and the Sage, telling B (the guard's account)
+    kind: secondary
+    edition: tests/fixtures/sample/01_research/source.md, written for Sutradhar's test suite
+    accessed: "2026-12-12"
+facts:
+  - id: walk
+    claim: At dawn the king and one guard go on foot through the forest to the sage's hut.
+    source: sage-book
+    ref: Telling A
+    quote: "At first light the king left his palace and walked with one guard through the forest to the hut of the sage."
+  - id: bow
+    claim: The king bows before the sage.
+    source: sage-book
+    ref: Telling A
+    quote: "The king bowed low before the sage and laid his sword down beside the fire."
+  - id: blessing
+    claim: The sage blesses the king with a raised hand and the altar fire rises.
+    source: sage-book
+    ref: Telling A
+    quote: "The sage raised his hand over the king and blessed him, and the flame on the altar leapt up high."
+  - id: kneeling
+    claim: The sage was on his knees by his fire when the king bowed.
+    source: guard-account
+    ref: Telling B
+    quote: "My lord bowed to the sage, who was kneeling by his fire."
+  - id: flame
+    claim: The guard saw the altar fire grow as the sage gave his blessing.
+    source: guard-account
+    ref: Telling B
+    quote: "The sage lifted his hand in blessing and the flame on the altar grew tall, as though it had been fed."
+variants:
+  - what: Telling A has the king lay his sword by the fire; telling B does not mention it.
+    sources: [sage-book, guard-account]
+    choice: The film shows only the bow.
+not_in_source:
+  - The cow grazing at the edge of the clearing.
+verdict: go
+why: Both tellings agree on every event the film shows.

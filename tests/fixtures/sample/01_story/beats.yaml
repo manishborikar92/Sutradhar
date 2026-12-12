@@ -1,0 +1,38 @@
+# Story Writer: logline, three structures considered, the arc and the beat sheet.
+logline: >
+  A king walks at dawn with his guard to a sage's hut, bows before him and is blessed as the
+  altar flame rises.
+structures:
+  - name: one walk
+    summary: follow the king from the forest edge to the hut in one take, then cut to the sage for the blessing.
+  - name: the sage waits
+    summary: open on the sage kneeling by his fire and let the king arrive into his frame. Loses the walk.
+  - name: the guard remembers
+    summary: tell it from the guard's eyes, a step behind. Needs a voice the captioned film does not have.
+chosen: one walk
+why: >
+  The walk is easy to read with the sound off, and one cut to the sage lands the blessing.
+hook:
+  t: 0.6
+  what: the title over the forest at first light, the king already walking
+turn_at: 12.75
+ending_echo: >
+  The film opens on the dark forest and closes on the whole clearing in sunlight, the king blessed.
+characters:
+  - id: king
+    want: the sage's blessing
+    change: from a ruler on a journey to a man who bows and is blessed
+  - id: sage
+    want: to keep his fire and give what is asked
+    change: from still prayer to the gift of a blessing
+beats:
+  - { t: 0.0, end: 3.0, beat: "Hook: the title at first light", emotion: 0.1, intensity: 0.3, colors: ["#2A1608", "#D69646", "#F4E6C8"], feel: { sage: content } }
+  - { t: 3.0, end: 9.0, beat: "The king walks to the hut", emotion: 0.2, intensity: 0.45, colors: ["#D69646", "#7A8F3A", "#2A1608"], feel: { king: resolve, sage: content } }
+  - { t: 9.0, end: 12.75, beat: "He bows before the sage", emotion: 0.4, intensity: 0.6, colors: ["#B5432A", "#D69646", "#2A1608"], feel: { king: [resolve, tender], sage: content } }
+  - { t: 12.75, end: 17.0, beat: "Turn: the blessing and the rising flame", emotion: 0.9, intensity: 0.9, colors: ["#F4E6C8", "#E8A33A", "#B5432A"], feel: { king: joy, sage: joy } }
+  - { t: 17.0, end: 24.0, beat: "The clearing in sunlight", emotion: 0.8, intensity: 0.4, colors: ["#F4E6C8", "#7A8F3A", "#D69646"], feel: { king: joy, sage: [joy, content] } }
+facts:
+  - claim: The king walked at dawn with one guard to the sage's hut.
+    source: source.md telling A, dossier walk
+  - claim: The sage raised his hand and blessed him, and the altar flame rose.
+    source: source.md tellings A and B, dossier blessing, flame
