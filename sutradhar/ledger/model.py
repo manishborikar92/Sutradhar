@@ -112,6 +112,7 @@ class Video(BaseModel):
     distinct: dict = {}  # the six traits from the bible, for the "not the same formula" check
     approved_at: str = ""
     sha256: str = ""  # of the approved video
+    made_with: dict = {}  # tool versions the approved video was rendered with (python -m sutradhar repro)
     youtube: dict = {}  # id, url, privacy, publish_at, playlist (publishing phase)
     costs: dict = {}  # voice_chars, ... per run
     notes: str = ""
@@ -139,7 +140,11 @@ class Judgment(BaseModel):
 class Control(BaseModel):
     paused: bool = False  # kill switch: no run starts while true
     paused_reason: str = ""
-    publish_slot: str = "18:00"  # local time of the daily publish slot
+    publish_slot: str = "18:30"  # local time a scheduled video goes public, once a day
     timezone: str = "Asia/Kolkata"
     voice_chars_per_video: int = 1500  # hard cap on billable voice characters per film
+    channel_id: str = ""  # the YouTube channel publishing goes to, pinned by `youtube check`
+    channel_title: str = ""
+    playlist_id: str = ""  # the series playlist, found or made on the first upload
+    publishing: Literal["on", "dry_run", "off"] = "dry_run"  # on: auto runs upload and schedule
     notes: str = ""

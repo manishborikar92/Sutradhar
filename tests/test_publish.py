@@ -1,0 +1,484 @@
+"""Packaging and publishing, against a fake Google: nothing here reaches the network, uploads
+or spends anything. The fake keeps the channel's state, so a crash mid-upload, a resumed
+session and a re-run after the upload finished can be checked for duplicates."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import urllib.parse
+from datetime import UTC, datetime
+
+import pytest
+import yaml
+
+from sutradhar import net
+from sutradhar.documents import load_all
+from sutradhar.ledger import Ledger
+from sutradhar.paths import ROOT, STARTER
+from sutradhar.publish import auth as A
+from sutradhar.publish import publisher as PB
+from sutradhar.publish import release as R
+from sutradhar.publish import schedule as S
+from sutradhar.publish.youtube import AuthError, QuotaError, YouTube, YouTubeError
+from sutradhar.review import file_sha256
+
+AT = datetime(2026, 12, 12, 6, 0, tzinfo=UTC)  # 11:30 IST: today's 18:30 IST slot is free
+SLOT = "2026-12-12T13:00:00Z"
+
+RELEASE = {
+    "title": "Savitri ne Yamraj se apne pati ki jaan kaise jeeti?",
+    "description": (
+        "Narad ne bataya tha ki Satyavan ek saal mein mar jayega. Savitri ne phir bhi usse shaadi ki, "
+        "aur jab Yamraj uski aatma le gaye, woh unke peeche chal padi. Mahabharata ki yeh katha, "
+        "chamde ki kathputliyon mein."
+    ),
+    "tags": ["Savitri", "Satyavan", "Yamraj", "Mahabharata", "Hindi kahani"],
+    "hashtags": ["#Shorts", "#Mahabharata", "#Savitri"],
+    "cover_t": 1.0,
+}
+
+
+# ------------------------------------------------------------------ fixtures
+@pytest.fixture
+def root(tmp_path):
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    cfg = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
+    cfg["publish"]["chunk_mb"] = 0.25  # 256 KiB chunks, so the fake film takes several
+    (tmp_path / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
+    ep = tmp_path / "episodes" / "savitri"
+    shutil.copytree(ROOT / "episodes" / "savitri", ep, ignore=shutil.ignore_patterns("03_art", "__pycache__"))
+    out = tmp_path / "build" / "savitri" / "output"
+    out.mkdir(parents=True)
+    mp4 = out / "savitri.mp4"
+    subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=360x640:r=30:d=3",
+         "-c:v", "libx264", "-b:v", "4M", "-pix_fmt", "yuv420p", str(mp4)],
+        check=True,
+    )  # fmt: skip
+    (out / "captions.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nnamaste\n", encoding="utf-8")
+    led = Ledger.load(tmp_path)
+    led.video("savitri").sha256 = file_sha256(mp4)
+    led.save()
+    (ep / R.RELEASE_FILE).write_text(yaml.safe_dump(RELEASE, allow_unicode=True), encoding="utf-8")
+    return tmp_path
+
+
+@pytest.fixture
+def packaged(root):
+    R.build(root, "savitri", 3.0)
+    return root
+
+
+class FakeGoogle:
+    """Google's token endpoint and the parts of the YouTube Data API the publisher uses."""
+
+    def __init__(self, channel="UCmine", title="Cog & Code"):
+        self.channel, self.title = channel, title
+        self.videos: dict[str, dict] = {}
+        self.uploads: list[str] = []  # the channel's uploads playlist, newest first
+        self.playlists: dict[str, dict] = {"PLold": {"title": "Sutradhar: Kathayein", "items": []}}
+        self.sessions: dict[str, dict] = {}
+        self.calls: list[tuple[str, str]] = []
+        self.token_error = ""
+        self.die_after_chunks: int | None = None  # raise KeyboardInterrupt once, like a killed run
+        self.drop_chunks: set[int] = set()  # chunk numbers whose connection drops (NetError)
+        self.after_upload = None  # hook(video) to change what the channel reads back
+        self.thumbnail_status = 200
+        self.quota = False
+        self.chunks = 0
+
+    def __call__(self, method, url, headers, data, timeout):
+        u = urllib.parse.urlparse(url)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
+        self.calls.append((method, u.path))
+        if u.netloc == "oauth2.googleapis.com":
+            if self.token_error:
+                return self._json(400, {"error": self.token_error})
+            return self._json(200, {"access_token": "at-secret-1", "expires_in": 3600})
+        if self.quota and u.path.endswith("/videos") and method == "POST":
+            return self._json(403, {"error": {"message": "quota", "errors": [{"reason": "quotaExceeded"}]}})
+        assert headers.get("Authorization") == "Bearer at-secret-1"
+        if u.netloc == "upload.example":
+            return self._put(u.path, headers, data)
+        path = u.path.split("/v3", 1)[1]
+        if path == "/channels":
+            item = {"id": self.channel, "snippet": {"title": self.title}, "contentDetails": {"relatedPlaylists": {"uploads": "UU"}}}
+            return self._json(200, {"items": [item]})
+        if path == "/videos" and method == "POST":  # resumable start
+            sid = f"s{len(self.sessions) + 1}"
+            self.sessions[sid] = {"meta": json.loads(data), "size": int(headers["X-Upload-Content-Length"]), "got": b""}
+            return net.Response(200, b"", {"location": f"https://upload.example/{sid}"})
+        if path == "/videos":
+            ids = q["id"].split(",")
+            return self._json(200, {"items": [self.videos[i] for i in ids if i in self.videos]})
+        if path == "/playlistItems" and method == "GET":
+            if q["playlistId"] == "UU":
+                return self._json(200, {"items": [{"contentDetails": {"videoId": v}} for v in self.uploads[:50]]})
+            items = self.playlists.get(q["playlistId"], {}).get("items", [])
+            if "videoId" in q:
+                items = [i for i in items if i == q["videoId"]]
+            return self._json(200, {"items": [{"contentDetails": {"videoId": i}} for i in items]})
+        if path == "/playlistItems":
+            body = json.loads(data)["snippet"]
+            self.playlists[body["playlistId"]]["items"].append(body["resourceId"]["videoId"])
+            return self._json(200, {"id": "pi1"})
+        if path == "/playlists" and method == "GET":
+            items = [{"id": k, "snippet": {"title": p["title"]}} for k, p in self.playlists.items()]
+            return self._json(200, {"items": items})
+        if path == "/playlists":
+            pid = f"PL{len(self.playlists) + 1}"
+            self.playlists[pid] = {"title": json.loads(data)["snippet"]["title"], "items": []}
+            return self._json(200, {"id": pid})
+        if path == "/thumbnails/set":
+            refused = {"error": {"message": "verify", "errors": [{"reason": "forbidden"}]}}
+            return self._json(self.thumbnail_status, {} if self.thumbnail_status == 200 else refused)
+        raise AssertionError(f"unexpected call {method} {url}")
+
+    def _put(self, path, headers, data):
+        s = self.sessions.get(path.strip("/"))
+        if s is None:
+            return net.Response(404)
+        rng = headers["Content-Range"]
+        if rng.startswith("bytes */"):
+            return self._where(s)
+        self.chunks += 1
+        if self.chunks in self.drop_chunks:
+            raise net.NetError("connection reset")
+        start = int(rng.split()[1].split("-")[0])
+        assert start == len(s["got"]), "chunks must continue where the session stands"
+        s["got"] += data
+        if self.die_after_chunks is not None and self.chunks >= self.die_after_chunks:
+            self.die_after_chunks = None
+            raise KeyboardInterrupt("killed mid-upload")
+        return self._where(s)
+
+    def _where(self, s):
+        if len(s["got"]) < s["size"]:
+            return net.Response(308, b"", {"range": f"bytes=0-{len(s['got']) - 1}"} if s["got"] else {})
+        if "video" not in s:
+            vid = f"vid{len(self.videos) + 1}"
+            meta = s["meta"]
+            st = {**meta["status"], "uploadStatus": "processed", "madeForKids": False}
+            s["video"] = {"id": vid, "snippet": dict(meta["snippet"]), "status": st}
+            self.videos[vid] = s["video"]
+            self.uploads.insert(0, vid)
+            if self.after_upload:
+                self.after_upload(s["video"])
+        return self._json(200, {"id": s["video"]["id"]})
+
+    @staticmethod
+    def _json(status, d):
+        return net.Response(status, json.dumps(d).encode(), {"content-type": "application/json"})
+
+
+@pytest.fixture
+def google(monkeypatch):
+    g = FakeGoogle()
+    monkeypatch.setattr(net, "transport", g)
+    monkeypatch.setattr("sutradhar.publish.youtube.UPLOAD", "https://www.googleapis.com/upload/youtube/v3")
+    return g
+
+
+def yt(root):
+    return YouTube("cid", "csecret-1", "refresh-secret-1", root=root, sleep=lambda s: None)
+
+
+def turn_on(root, channel="UCmine"):
+    led = Ledger.load(root)
+    led.control.publishing, led.control.channel_id = "on", channel
+    led.save()
+
+
+@pytest.fixture(autouse=True)
+def fake_sessions(monkeypatch):
+    """Resumable sessions live on upload.example in the fake, so the client must use the
+    Location it was given, never build one."""
+    real = YouTube.start_upload
+
+    def start(self, meta, size, mime="video/mp4"):
+        loc = real(self, meta, size, mime)
+        assert loc.startswith("https://upload.example/")
+        return loc
+
+    monkeypatch.setattr(YouTube, "start_upload", start)
+
+
+# ------------------------------------------------------------------ the daily slot
+def test_the_slot_is_six_thirty_in_the_evening_india_time():
+    assert S.next_slot("18:30", "Asia/Kolkata", [], 90, AT) == SLOT
+
+
+def test_a_slot_too_close_or_taken_moves_to_the_next_day():
+    late = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)  # 17:30 IST: an hour before the slot
+    assert S.next_slot("18:30", "Asia/Kolkata", [], 90, late) == "2026-12-13T13:00:00Z"
+    assert S.next_slot("18:30", "Asia/Kolkata", [SLOT, "2026-12-13T13:00:00Z"], 90, AT) == "2026-12-14T13:00:00Z"
+
+
+def test_the_slot_works_without_a_time_zone_database(monkeypatch):
+    def missing(name):
+        raise S.ZoneInfoNotFoundError(name)
+
+    monkeypatch.setattr(S, "ZoneInfo", missing)  # Windows without tzdata
+    assert S.next_slot("18:30", "Asia/Kolkata", [], 90, AT) == SLOT
+
+
+# ------------------------------------------------------------------ the release gate
+def test_a_good_release_packages_the_approved_film(packaged):
+    rdir = R.release_dir(packaged, "savitri")
+    assert sorted(p.name for p in rdir.iterdir()) == ["captions.srt", "cover.jpg", "manifest.json", "metadata.json", "video.mp4"]
+    meta = json.loads((rdir / "metadata.json").read_text(encoding="utf-8"))
+    sn, st = meta["snippet"], meta["status"]
+    assert st == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False, "license": "youtube", "embeddable": True}
+    assert "Sources:" in sn["description"] and "no AI images or video" in sn["description"]
+    assert sn["description"].rstrip().endswith("#Shorts #Mahabharata #Savitri")
+    assert sn["tags"][-1].startswith("sutradhar-r") and sn["categoryId"] == "27" and meta["playlist"]
+    v = Ledger.load(packaged).video("savitri")
+    assert v.status == "packaged" and v.youtube["title"] == RELEASE["title"]
+    assert R.verify(packaged, "savitri")["video_sha256"] == v.sha256
+
+
+def test_a_captioned_film_with_the_untouched_starter_script_still_cites_its_sources(root):
+    """claim copies the starter's empty script.yaml into every episode; it must not hide the
+    dossier's sources from the description."""
+    shutil.copy(STARTER / "01_story" / "script.yaml", root / "episodes" / "savitri" / "01_story" / "script.yaml")
+    d = load_all(root / "episodes" / "savitri")
+    assert d["script"] is not None and not d["script"].lines
+    assert R.sources_block(d).startswith("Sources:\n- The Mahabharata")
+
+
+def test_a_narrated_film_discloses_the_ai_voice(root):
+    d = {"brief": type("B", (), {"voice": True})()}
+    assert R.disclosure(d).startswith("Narration: AI voice (ElevenLabs).")
+    meta = R.metadata(root, "savitri", R.Release(**RELEASE), d, "0" * 64)
+    assert meta["status"]["containsSyntheticMedia"] is True
+
+
+@pytest.mark.parametrize(
+    "change, check",
+    [
+        ({"title": "SAVITRI AUR YAMRAJ KI KAHANI"}, "title_not_shouting"),
+        ({"title": "Shocking! Savitri vs Yamraj"}, "title_not_shouting"),
+        ({"title": "सावित्री और यमराज की कहानी जो आपने नहीं सुनी"}, "title_hinglish"),
+        ({"title": "Savitri"}, "title_length"),
+        ({"description": "Short."}, "description_written"),
+        ({"tags": ["a <b>"]}, "no_angle_brackets"),
+        ({"hashtags": ["#Shorts"]}, "hashtags_count"),
+        ({"hashtags": ["#Shorts", "#two words"]}, "hashtags_valid"),
+        ({"cover_t": 9.0}, "cover_inside_film"),
+    ],
+)
+def test_the_release_gate_refuses(root, change, check):
+    from sutradhar.documents import load_all
+
+    r = R.Release(**(RELEASE | change))
+    g = R.gate_release(root, "savitri", r, load_all(root / "episodes" / "savitri"), 3.0)
+    assert not g.passed and any(f.startswith(check) for f in g.failures()), g.failures()
+
+
+def test_a_title_is_never_used_twice(root):
+    from sutradhar.documents import load_all
+
+    g = R.gate_release(root, "savitri", R.Release(**RELEASE), load_all(root / "episodes" / "savitri"), 3.0, [RELEASE["title"].upper()])
+    assert any(f.startswith("title_unique") for f in g.failures())
+
+
+def test_only_the_approved_video_is_packaged(root):
+    mp4 = root / "build" / "savitri" / "output" / "savitri.mp4"
+    mp4.write_bytes(mp4.read_bytes() + b"x")
+    with pytest.raises(R.ReleaseError, match="changed since it was approved"):
+        R.build(root, "savitri", 3.0)
+
+
+def test_a_changed_release_file_is_caught(packaged):
+    (R.release_dir(packaged, "savitri") / "cover.jpg").write_bytes(b"not the cover")
+    with pytest.raises(R.ReleaseError, match="cover.jpg"):
+        R.verify(packaged, "savitri")
+
+
+# ------------------------------------------------------------------ the YouTube client
+def test_tokens_are_refreshed_once_and_never_leak(root, google):
+    c = yt(root)
+    assert c.my_channel()["id"] == "UCmine"
+    c.my_channel()
+    assert sum(1 for _, p in google.calls if p == "/token") == 1
+    google.token_error = "invalid_grant"
+    with pytest.raises(AuthError, match="youtube auth"):
+        yt(root).token()
+
+
+def test_missing_credentials_name_the_setting(root):
+    with pytest.raises(AuthError, match="YOUTUBE_REFRESH_TOKEN"):
+        YouTube("cid", "secret", "")
+
+
+def test_errors_say_what_went_wrong_without_secrets(root):
+    c = yt(root)
+    c._token = "at-secret-1"
+    body = json.dumps({"error": {"message": "bad at-secret-1 refresh-secret-1", "errors": [{"reason": "invalidTitle"}]}}).encode()
+    with pytest.raises(YouTubeError) as e:
+        c._raise(net.Response(400, body), "videos.insert")
+    assert "invalidTitle" in str(e.value) and "secret" not in str(e.value)
+    quota = json.dumps({"error": {"errors": [{"reason": "uploadLimitExceeded"}]}}).encode()
+    with pytest.raises(QuotaError):
+        c._raise(net.Response(400, quota), "videos.insert")
+
+
+# ------------------------------------------------------------------ publishing
+def test_a_dry_run_plans_without_any_network(packaged, monkeypatch):
+    def no_network(*a, **k):
+        raise AssertionError("a dry run must not reach the network")
+
+    monkeypatch.setattr(net, "transport", no_network)
+    p = PB.plan(packaged, "savitri", at=AT)
+    assert p["publish_at"] == SLOT and p["made_for_kids"] is False and p["mode"] == "dry_run"
+    assert p["privacy"].startswith("private") and p["marker"].startswith("sutradhar-r")
+
+
+def test_publishing_refuses_unless_it_is_on_and_the_channel_is_pinned(packaged, google):
+    with pytest.raises(PB.PublishError, match="dry_run"):
+        PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    turn_on(packaged, channel="UCsomeoneelse")
+    with pytest.raises(PB.PublishError, match="UCsomeoneelse"):
+        PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert not google.videos
+
+
+def test_a_film_is_uploaded_private_and_scheduled_for_the_slot(packaged, google):
+    turn_on(packaged)
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert rec["status"] == "scheduled" and rec["publish_at"] == SLOT and len(google.videos) == 1
+    vid = rec["id"]
+    item = google.videos[vid]
+    assert item["status"]["privacyStatus"] == "private" and item["status"]["publishAt"] == SLOT
+    assert item["status"]["selfDeclaredMadeForKids"] is False
+    sent = google.sessions["s1"]["got"]
+    assert sent == (R.release_dir(packaged, "savitri") / "video.mp4").read_bytes()
+    assert google.chunks > 2  # several 256 KiB chunks
+    led = Ledger.load(packaged)
+    v = led.video("savitri")
+    assert v.status == "scheduled" and v.youtube["id"] == vid and v.youtube["thumbnail"] == "set"
+    assert led.control.playlist_id and vid in google.playlists[led.control.playlist_id]["items"]
+    assert [h["status"] for h in v.history][-3:] == ["uploading", "uploaded", "scheduled"]
+    assert not (R.release_dir(packaged, "savitri") / PB.SESSION_FILE).exists()
+    # publishing again changes nothing on the channel
+    PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert len(google.videos) == 1 and len(google.playlists[led.control.playlist_id]["items"]) == 1
+
+
+def test_a_run_killed_mid_upload_resumes_the_same_session(packaged, google):
+    turn_on(packaged)
+    google.die_after_chunks = 2
+    with pytest.raises(KeyboardInterrupt):
+        PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert Ledger.load(packaged).video("savitri").status == "uploading" and not google.videos
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert rec["status"] == "scheduled" and len(google.videos) == 1 and len(google.sessions) == 1
+
+
+def test_a_dropped_connection_carries_on_from_where_the_session_stands(packaged, google):
+    turn_on(packaged)
+    google.drop_chunks = {2}
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert rec["status"] == "scheduled" and len(google.videos) == 1
+
+
+def test_a_run_killed_after_the_upload_finds_it_again_by_its_marker(packaged, google):
+    turn_on(packaged)
+
+    def killed(video):
+        raise KeyboardInterrupt("killed before the ledger heard back")
+
+    google.after_upload = killed
+    with pytest.raises(KeyboardInterrupt):
+        PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    google.after_upload = None
+    (R.release_dir(packaged, "savitri") / PB.SESSION_FILE).unlink()  # even with the session gone
+    assert Ledger.load(packaged).video("savitri").status == "uploading" and len(google.videos) == 1
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert rec["status"] == "scheduled" and len(google.videos) == 1 and rec["id"] == next(iter(google.videos))
+
+
+def test_no_playlist_is_made_unless_config_allows_it(packaged, google, monkeypatch):
+    turn_on(packaged)
+    google.playlists.clear()
+    from sutradhar import config as C
+
+    cfg = C.config(packaged)
+    monkeypatch.setitem(cfg["channel"], "create_playlist", False)
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert rec["status"] == "scheduled" and not google.playlists and rec["playlist_id"].startswith("none")
+
+
+def test_a_refused_thumbnail_does_not_stop_the_film(packaged, google):
+    turn_on(packaged)
+    google.thumbnail_status = 403
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert rec["status"] == "scheduled" and rec["thumbnail"].startswith("not set")
+
+
+def test_an_upload_that_reads_back_wrong_is_not_called_scheduled(packaged, google):
+    turn_on(packaged)
+
+    def public_now(video):
+        video["status"]["privacyStatus"] = "public"
+
+    google.after_upload = public_now
+    with pytest.raises(PB.PublishError, match="privacy is 'public'"):
+        PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert Ledger.load(packaged).video("savitri").status == "uploaded"
+
+
+def test_a_used_up_quota_stops_before_any_upload(packaged, google):
+    turn_on(packaged)
+    google.quota = True
+    with pytest.raises(QuotaError):
+        PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    assert not google.videos
+
+
+def test_two_films_get_two_days(packaged, google):
+    turn_on(packaged)
+    PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    led = Ledger.load(packaged)
+    assert PB._taken(led, "other") == [SLOT]
+    assert S.next_slot("18:30", "Asia/Kolkata", PB._taken(led, "other"), 90, AT) == "2026-12-13T13:00:00Z"
+
+
+def test_sync_follows_the_channel(packaged, google):
+    turn_on(packaged)
+    rec = PB.publish(packaged, "savitri", yt(packaged), at=AT, log=lambda m: None)
+    google.videos[rec["id"]]["status"]["privacyStatus"] = "public"
+    google.videos["stray"] = {"id": "stray", "snippet": {"tags": ["sutradhar-r000000000000"]}, "status": {}}
+    google.uploads.insert(0, "stray")
+    rep = PB.sync(packaged, yt(packaged), at=AT)
+    assert rep["changes"] == ["savitri: verified"] and rep["untracked_uploads"] == ["stray"]
+    assert Ledger.load(packaged).video("savitri").status == "verified"
+    del google.videos[rec["id"]]
+    PB.sync(packaged, yt(packaged), at=AT)
+    assert Ledger.load(packaged).video("savitri").status == "withdrawn"
+
+
+# ------------------------------------------------------------------ sign-in
+def test_the_sign_in_link_asks_for_offline_access_with_pkce():
+    verifier, challenge = A.pkce()
+    assert 43 <= len(verifier) <= 128 and "=" not in challenge
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(A.consent_url("cid", "http://127.0.0.1:5/", "st", challenge)).query)
+    assert q["access_type"] == ["offline"] and q["prompt"] == ["consent"] and q["code_challenge_method"] == ["S256"]
+    assert set(q["scope"][0].split()) == {"https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"}
+
+
+def test_the_sign_in_needs_every_permission(monkeypatch):
+    def answer(scope):
+        def t(method, url, headers, data, timeout):
+            assert b"code_verifier=v" in data
+            return net.Response(200, json.dumps({"refresh_token": "r1", "scope": scope}).encode())
+
+        return t
+
+    monkeypatch.setattr(net, "transport", answer(" ".join(A.SCOPES)))
+    assert A.exchange("cid", "sec", "code", "v", "http://127.0.0.1:5/") == "r1"
+    monkeypatch.setattr(net, "transport", answer(A.SCOPES[0]))
+    with pytest.raises(AuthError, match="did not grant"):
+        A.exchange("cid", "sec", "code", "v", "http://127.0.0.1:5/")

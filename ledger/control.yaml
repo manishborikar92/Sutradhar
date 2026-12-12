@@ -1,7 +1,13 @@
 # Operational switches. paused: true stops every run before it starts.
 paused: false
 paused_reason: ''
-publish_slot: '18:00'
+publish_slot: '18:30'
 timezone: Asia/Kolkata
+# publishing: on uploads and schedules (auto runs and `youtube publish`); dry_run checks everything
+# and says what it would send; off stops at the packaged film. `youtube check --enable` turns it on.
+publishing: dry_run
+channel_id: ''        # pinned by `python -m sutradhar youtube check`; uploads refuse any other channel
+channel_title: ''
+playlist_id: ''       # found or made on the first upload
 voice_chars_per_video: 1500
 notes: ''
