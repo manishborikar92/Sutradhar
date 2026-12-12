@@ -196,18 +196,20 @@ cast:
   front: {archetype: guard}
   rear: {archetype: thief}
 set:
-  - {kind: chest, id: box, x: -3, back: 1, lift: 0.8, carried: [[1, 9, [front, rear]]]}
+  - {kind: chest, id: box, x: -3, back: 1, carried: [[1, 9, [front, rear]]]}
 actors:
   front:
     x: -2.4
     face: right
     back: 1
     walks: [{to: 2.6, steps: [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]}]
+    acts: [{t: 0.5, pose: carry, dur: 0.3}, {t: 9.2, pose: stand, dur: 0.3}]
   rear:
     x: -3.6
     face: right
     back: 1
     walks: [{to: 1.4, steps: [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]}]
+    acts: [{t: 0.5, pose: carry, dur: 0.3}, {t: 9.2, pose: stand, dur: 0.3}]
 camera:
   takes:
     arrive: [{t: 0, on: [0, 1.5], metres: 14}]
@@ -232,4 +234,7 @@ def test_a_carried_piece_stays_between_its_carriers_and_rests_where_it_is_put_do
         s = f.at(t).things
         mid = (s["front"]["x"] + s["rear"]["x"]) / 2
         assert s["box"]["x"] == pytest.approx(mid, abs=0.05), f"the chest is in its carriers' hands at {t} s"
+        # held where the hands are (about chest high in the carry pose), not on the ground where the set left it
+        assert 0.7 < s["box"]["lift"] < 1.3, f"the chest is at its carriers' hands at {t} s, not at {s['box']['lift']} m"
     assert f.at(10.0).things["box"]["x"] == pytest.approx(-3, abs=0.05), "once put down it is where the set puts it"
+    assert f.at(10.0).things["box"]["lift"] == pytest.approx(0, abs=0.02), "and rests on the ground again"

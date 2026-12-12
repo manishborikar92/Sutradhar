@@ -244,6 +244,13 @@ function cloth(P, spec, g) {
   if (spec.border) for (const [a, b] of g.hem) line(P, [a, b], 12, { rgb: col(spec.border) });
 }
 
+/** The squash and stretch a pose draws with, about the feet: [width, height] factors, wider
+ * and shorter when squashed, the volume kept. */
+export function squashOf(pose) {
+  const sq = Math.max(-1, Math.min(1, pose.squash ?? 0));
+  return [1 + 0.14 * sq, 1 - 0.2 * sq];
+}
+
 /** Draw a character. Returns its solved joints (local space). */
 export function drawToon(c, pose, spec, o = {}) {
   const j = solve(pose, spec.bones);
@@ -252,8 +259,8 @@ export function drawToon(c, pose, spec, o = {}) {
   const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
   const g = spec.cloth ? garment(j, spec) : null;
   const skin = spec.skin, far = shade(skin, 0.86), sq = Math.max(-1, Math.min(1, pose.squash ?? 0));
-  // squash and stretch about the feet: wider and shorter when squashed, the volume kept
-  const atS = (P) => { at(P); P.scale(1 + 0.14 * sq, 1 - 0.2 * sq); };
+  const [sqX, sqY] = squashOf(pose);
+  const atS = (P) => { at(P); P.scale(sqX, sqY); };
   const fade = clamp01(1 - (o.depth ?? 0)) * (o.alpha ?? 1), worldLine = LW;
   setLine(FIGURE_LINE);
   c.save();

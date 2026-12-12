@@ -38,7 +38,7 @@
 import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
 import { applyCamera } from "../camera.js";
-import { resolve, act, tremor, withFeel, POSES } from "../puppet.js";
+import { resolve, act, tremor, withFeel, POSES, solve } from "../puppet.js";
 import { m, UNIT, keyed, registerGround, depthGround, viewOf } from "../world.js";
 import { toScreen } from "../camera.js";
 import { stepper, armSwing } from "./walk.js";
@@ -164,6 +164,30 @@ export function stage(cues, sig = {}) {
     }
     return own;
   };
+  // how high an actor's hands are, in metres off the ground, from its pose as drawn (the look's
+  // squash included): where a piece it carries is held. Read from the track, not the eyes, so
+  // a carrier watching what it carries does not ask where its own hands are.
+  const handsHigh = (n, t) => {
+    const s = tracks[n](heldTime(t, step)), j = solve(s.pose, spec[n].bones), sy = L.squashOf ? L.squashOf(s.pose)[1] : 1;
+    return (-(j.armF.end[1] + j.armB.end[1]) / 2) * sy / L.upmOf(spec[n]) + (s.y ?? 0) / UNIT;
+  };
+  // how high a set piece is off its ground: its own lift, or, while actors carry it, wherever
+  // their hands are (at the kind's grip, metres up the piece), eased in and out like its x, so
+  // a carried thing never floats above or sinks below the hands that hold it
+  const pieceLift = (p, t) => {
+    const own = keyed(p.lift, t, 0);
+    for (const [a, b, who] of p.carried ?? []) {
+      if (t < a || t > b) continue;
+      const hs = who.filter((n) => tracks[n]).map((n) => handsHigh(n, t));
+      if (!hs.length) continue;
+      const kind = L.SET[p.kind], held = hs.reduce((sum, v) => sum + v, 0) / hs.length - (kind.grip ? kind.grip(p) : 0) - (p.y ?? 0);
+      const k = Math.max(0, Math.min(1, (t - a) / 0.2, (b - t) / 0.2));
+      return own + (held - own) * k * k * (3 - 2 * k);
+    }
+    return own;
+  };
+  // a piece as it stands at t: a carried piece's lift is where its carriers hold it
+  const posed = (p, t) => (p.carried?.length ? { ...p, lift: [[0, pieceLift(p, t)]] } : p);
   // where an actor is: smooth, for the camera to follow
   // the eyes: an actor's `looks` aim the pupils at another actor or a set piece, so what a
   // character is watching shows (a figure further back reads higher on the screen)
@@ -181,7 +205,7 @@ export function stage(cues, sig = {}) {
       if (!kind) return s;
       tx = pieceX(p, t) / UNIT;
       tb = keyed(p.back, t, 0);
-      th = (p.y ?? 0) + 0.4 + (Array.isArray(p.lift) ? keyed(p.lift, t, 0) : 0);
+      th = (p.y ?? 0) + 0.4 + pieceLift(p, t);
     }
     const dx = (tx - s.x / UNIT) * (s.face ?? 1), up = th - heightOf(n, s) + 0.3 * (tb - (s.back ?? 0)), d = Math.hypot(dx, up) || 1;
     const k = (v) => Math.max(-1, Math.min(1, v));
@@ -280,7 +304,7 @@ export function stage(cues, sig = {}) {
     for (const it of items) {
       if (it.p) {
         const p = it.p, kind = L.SET[p.kind], x = pieceX(p, t);
-        if (inView(x, kind.half(p), it.back)) L.layer(c, (Ly) => atDepth(Ly, it.back, cm, () => kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E)), E);
+        if (inView(x, kind.half(p), it.back)) L.layer(c, (Ly) => atDepth(Ly, it.back, cm, () => kind.draw(Ly, posed(p, t), x, GROUND - m(p.y ?? 0), t, E)), E);
       } else {
         const n = it.n, s = drawn(n, t);
         if (s.alpha <= 0.001 || s.hidden) continue;
@@ -333,7 +357,7 @@ export function stage(cues, sig = {}) {
       for (const p of B.set) {
         if (p.on && (t < p.on[0] || t > p.on[1])) continue;
         const kind = L.SET[p.kind], x = pieceX(p, t);
-        if (inView(x, kind.half(p))) kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E);
+        if (inView(x, kind.half(p))) kind.draw(Ly, posed(p, t), x, GROUND - m(p.y ?? 0), t, E);
       }
       L.ground(Ly, GROUND, E);
       if (sig.behind) sig.behind(Ly, t, cm, rig);
@@ -402,8 +426,8 @@ export function stage(cues, sig = {}) {
         },
       };
     });
-    B.set.forEach((p, i) => {
-      const kind = L.SET[p.kind], name = p.id || `${p.kind}#${i}`, back = pieceBack(p, t);
+    B.set.forEach((q, i) => {
+      const p = posed(q, t), kind = L.SET[p.kind], name = p.id || `${p.kind}#${i}`, back = pieceBack(p, t);
       const x = pieceX(p, t) / UNIT, half = kind.half(p) / UNIT;
       const bx = kind.box ? kind.box(p, t) : { w: 2 * half, d: 0.5, h: 1, solid: false };
       const lift = (p.y ?? 0) + (bx.lift ?? 0), solid = bx.solid !== false && bx.h > 0;

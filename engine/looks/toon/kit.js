@@ -11,7 +11,7 @@
 import { m, keyed } from "../../world.js";
 import { upmOf } from "../../figure.js";
 import { look, caption, plate, sky } from "./look.js";
-import { drawToon } from "./figures.js";
+import { drawToon, squashOf } from "./figures.js";
 import { castOf as castFrom } from "./cast.js";
 /** The cast library, for the look sheets (engine/sheets). */
 export { ARCHETYPES } from "./cast.js";
@@ -31,6 +31,8 @@ export const layer = (c, fn) => fn(c);
 /** A figure pops in: a few frames see-through, then solid. */
 export const enter = (t, t0) => (t >= t0 ? 0 : Math.min(1, (t0 - t) / 0.25));
 export const drawFigure = (c, pose, spec, o = {}) => drawToon(c, pose, spec, o);
+// how a pose squashes the figure ([width, height] factors), for what is held in its hands
+export { squashOf };
 
 export const FONTS = ['700 64px "Sura"', '400 132px "Yatra One"'];
 
@@ -52,6 +54,8 @@ export const SET = {
   pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot, box: (p) => ({ w: 2 * (p.r ?? 0.25), d: 2 * (p.r ?? 0.25), h: 2.4 * (p.r ?? 0.25) }) },
   chest: {
     half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest,
+    // grip: carried by its lower sides, the hands a third of the way up its body
+    grip: (p) => (p.w ?? 0.7) * 0.62 * 0.72 * 0.33,
     // a chest in a well shows only what is above its rim: from the higher of its bottom and the
     // rim up to its top (all of it while it hangs above the rim)
     box: (p, t) => {
