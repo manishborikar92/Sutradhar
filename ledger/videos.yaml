@@ -2,7 +2,7 @@
 videos:
 - slug: hanuman-ocean-leap
   story_id: hanuman-ocean-leap
-  status: packaged
+  status: withdrawn
   mode: offline
   claim:
     by: offline-20261212T114035
@@ -105,5 +105,110 @@ videos:
     status: produced
     why: approved after review
   - at: '2026-12-12T12:35:27Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-12T13:51:10Z'
+    status: withdrawn
+    why: never published; replaced by single-incident films (Surasa first), told with narration
+- slug: hanuman-surasa
+  story_id: hanuman-surasa
+  status: packaged
+  mode: manual
+  claim:
+    by: manual
+    at: '2026-12-12T13:51:49Z'
+    slug: hanuman-surasa
+  topic: Flying over the ocean to Lanka, Hanuman is stopped by Surasa, mother of serpents, who says no one passes
+    without entering her mouth; he grows and she opens wider, so he shrinks to the size of a thumb, darts in and
+    out, keeps her boon and his errand, and she blesses him
+  identity:
+    medium: Rajasthani phad painting on hand-woven cotton, a painted sea of curling waves and fish, flat colour
+      and heavy black line, lit by a single moving oil lamp
+    motion: held drawings on twos for both figures, a flight cycle with kicking legs and a bob, growth by whole
+      drawings, fast action on ones
+    lettering: Sura letters in a yellow cartouche with a black rule, opening from the middle like a scroll
+    music:
+      ensemble:
+      - bansuri
+      - low drum
+      - manjira
+      - shankh
+      - swarmandal
+      - tanpura
+      mode: bilawal
+      tonic: D
+      tempo: 120
+      meter: 16 (teental)
+      form: the bansuri flies over the drone and a light drum, the drone alone for the gods' charge, a heavy low
+        drum and the shankh when Surasa rises, a soft bansuri for the promise, the drum and manjira building through
+        the contest, a hush, a quick high bansuri for the trick, the swarmandal for her true form, and the full
+        band for the cry of sadhu
+    sound_world:
+    - sea waves breaking under a flying body
+    - wind past him in the air
+    - a serpent's hiss and the rush of water as she rises
+    - the snap of her jaws
+    structure: one test over the sea, told as a riddle of strength or wit, answered by a trick and ending in a blessing
+    opening: a vanara flying alone over a painted sea toward a distant shore
+    signature: a vanara smaller than a thumb darting through the open mouth of a giant serpent mother
+    ending: the serpent mother, gentle and gold, blessing him as he flies on toward Lanka
+    look: scroll
+    palette:
+    - '#F2DFB0'
+    - '#EE8028'
+    - '#2C5496'
+    - '#488C4C'
+    - '#801E1A'
+    - '#E8B432'
+    - '#141010'
+    camera:
+    - the camera is the bhopa's lamp and flies with Hanuman, letting the painted sea slide past underneath
+    - read the cloth left to right, the way he travels toward Lanka; Surasa always stands on the right, in his way
+    - no tilts and no rolls; a painted cloth is flat, so the camera only slides, steps back and leans in
+    - size is the story, so the camera steps back as the two of them grow, and leans in close when he is small
+    - whoever speaks is framed with room in front of the face, and the lamp settles on them
+    transitions:
+    - cut
+    - unroll
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 1.0e-05, 0.00618, 0.00649, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00233, 0.01235, 0.0006, 0.00014,
+        0.0, 0.0, 0.0, 0.00018, 0.00631, 0.00331, 0.0011, 0.00054, 2.0e-05, 0.00023, 0.00124, 0.03592, 0.01116,
+        0.0564, 0.00215, 0.00128, 0.00049, 0.0154, 0.0079, 0.02773, 0.04795, 0.65631, 0.01162, 0.00567, 0.00685,
+        9.0e-05, 0.0003, 0.00046, 0.00156, 0.00284, 0.00382, 0.01115, 0.00142, 0.0, 0.0, 7.0e-05, 0.00759, 0.00637,
+        0.00167, 0.00781, 0.00098, 0.0, 0.0, 0.0, 1.0e-05, 0.0008, 0.01434, 0.00748, 0.00341, 0.00302, 0.02087,
+        0.03118, 0.03464, 0.06393, 0.11643, 0.18576, 0.04418]
+      edges: 4.354
+      texture: 2.036
+      motion: 2.443
+      chroma: 33.587
+    sound:
+      chroma: [0.1088, 0.165, 0.0411, 0.1256, 0.0599, 0.1558, 0.036, 0.0841, 0.0397, 0.0966, 0.0513, 0.036]
+      shape: [0.165, 0.0411, 0.1256, 0.0599, 0.1558, 0.036, 0.0841, 0.0397, 0.0966, 0.0513, 0.036, 0.1088]
+      centroid: 2283.6
+      centroid_spread: 1073.9
+      onsets: 0.225
+      spectrum: [0.0, -5.91, -8.25, -10.54, -11.85, -12.62, -14.18, -8.51, -9.92, -8.69, -12.08, -15.03, -20.4,
+        -22.4, -24.92, -24.57, -25.82, -25.81, -26.17, -24.46, -26.08, -27.25, -28.15, -30.27]
+  approved_at: '2026-12-12T15:14:31Z'
+  sha256: 5f0187dbed91108e3b7c132197dc7e9b86f3c928358209cf64a919dcea93d815
+  made_with:
+    python: 3.13.18
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Linux x86_64
+    node: 22.23.5
+    ffmpeg: 6.1.1-3ubuntu5
+    hyperframes: 0.9.70
+  youtube:
+    title: Surasa ke mooh se Hanuman kaise nikle? Bal nahi, buddhi
+  history:
+  - at: '2026-12-12T13:51:49Z'
+    status: claimed
+    why: claimed by manual
+  - at: '2026-12-12T15:14:32Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-12T15:16:19Z'
     status: packaged
     why: release folder built

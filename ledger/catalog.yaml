@@ -979,9 +979,8 @@ stories:
   title_en: Hanuman leaps the ocean
   title_hi: हनुमान की छलांग
   aliases:
-  - Sundara Kanda
   - the leap to Lanka
-  - Surasa
+  - Mainaka
   anchors:
   - text: valmiki-ramayana
     start: '5.1'
@@ -990,24 +989,87 @@ stories:
   characters:
   - Hanuman|हनुमान|Hanumat|Maruti
   - Mainaka|मैनाक
-  - Surasa|सुरसा
-  - Simhika|सिंहिका
   events:
   - Hanuman grows huge on Mount Mahendra
-  - he springs across the ocean
-  - Mainaka mountain rises to offer rest
-  - he slips out of Surasa's mouth
-  - he kills Simhika who grabbed his shadow
-  synopsis: 'Hanuman swells to giant size and leaps from Mount Mahendra across the ocean to Lanka. On the way the
-    mountain Mainaka rises to rest him, the serpent mother Surasa tests him by opening her mouth wide, and the demoness
-    Simhika seizes his shadow; he passes them all.
+  - the mountain shakes and sheds its flowers as he springs across the ocean
+  - Mainaka mountain rises from the sea to offer him rest
+  - he touches it with his hand and flies on, because his task will not wait
+  synopsis: 'Hanuman swells to giant size and leaps from Mount Mahendra out over the ocean. The mountain Mainaka
+    rises from the water to let him rest; he thanks it, touches it with his hand and flies on, because Rama''s task
+    will not wait.
 
     '
   separate_from:
+  - hanuman-surasa
+  - hanuman-simhika
+  - hanuman-sanjeevani
+  - hanuman-sun
+  priority: 5
+  notes: One incident of the crossing (Sundara Kanda 1); Surasa and Simhika are stories of their own.
+- id: hanuman-surasa
+  title_en: Hanuman and Surasa
+  title_hi: हनुमान और सुरसा
+  aliases:
+  - Surasa
+  - the mother of serpents
+  - smaller than a thumb
+  anchors:
+  - text: valmiki-ramayana
+    start: '5.1'
+    end: '5.1'
+    edition: Baroda critical edition
+  characters:
+  - Hanuman|हनुमान|Hanumat|Maruti
+  - Surasa|सुरसा
+  events:
+  - the gods send Surasa, mother of serpents, to test Hanuman over the ocean
+  - she blocks his way and says he must enter her mouth
+  - each time he grows, she opens her mouth wider
+  - he becomes as small as a thumb, darts in and out, and keeps her boon true
+  - she blesses him and sends him on to Sita
+  synopsis: 'Over the ocean the gods send Surasa, mother of serpents, to test Hanuman. She demands that he enter
+    her mouth; he grows, she widens her jaws, again and again, until he shrinks to the size of a thumb, darts in
+    and out, and so keeps both her boon and his errand. She blesses him on his way.
+
+    '
+  separate_from:
+  - hanuman-ocean-leap
+  - hanuman-simhika
   - hanuman-sanjeevani
   - hanuman-sun
   status: produced
   priority: 5
+  notes: One incident of the crossing (Sundara Kanda 1).
+- id: hanuman-simhika
+  title_en: Hanuman and Simhika
+  title_hi: हनुमान और सिंहिका
+  aliases:
+  - Simhika
+  - the shadow catcher
+  anchors:
+  - text: valmiki-ramayana
+    start: '5.1'
+    end: '5.1'
+    edition: Baroda critical edition
+  characters:
+  - Hanuman|हनुमान|Hanumat|Maruti
+  - Simhika|सिंहिका
+  events:
+  - a demoness in the sea seizes Hanuman by his shadow and he is held in the air
+  - he sees her and grows; she opens her mouth to swallow him
+  - he makes himself small, goes in and tears free
+  - he lands on the peak of Lamba and sees Lanka
+  synopsis: 'Over the last stretch of the ocean the demoness Simhika catches Hanuman by his shadow on the water.
+    He goes into her mouth and tears his way out, and comes down at last on the peak of Lamba with Lanka in sight.
+
+    '
+  separate_from:
+  - hanuman-ocean-leap
+  - hanuman-surasa
+  - hanuman-sanjeevani
+  - hanuman-sun
+  priority: 4
+  notes: One incident of the crossing (Sundara Kanda 1); show no wounds.
 - id: hanuman-sanjeevani
   title_en: Hanuman carries the mountain of herbs
   title_hi: संजीवनी
