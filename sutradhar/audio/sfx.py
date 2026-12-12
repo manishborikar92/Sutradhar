@@ -3,6 +3,8 @@
 Spot effects: whoosh, riser, reverse_swell, impact, thunder, splash_hit, sparkle,
 chirp, fire_whoosh, metal_shing, gong, heartbeat, footstep, rumble.
 Beds (full-length, shaped with Score.ambience): wind, rain, roar, babble, fire, river_flow.
+Cartoon effects for wordless comedy (the sound tells the joke the words would have): boing,
+slide_whistle, bonk, pop, zip, ratchet, gulp, ding, tiptoe, clank, pour, dig, snore, crash.
 """
 
 from __future__ import annotations
@@ -409,6 +411,152 @@ def cloth_unroll(dur: float = 1.0, g: float = 1.0) -> np.ndarray:
     return (slide + knock) * g * 0.8
 
 
+# ---------------------------------------------------------------- cartoon comedy
+def _sweep(f: np.ndarray) -> np.ndarray:
+    """A sine following the frequency curve f (Hz per sample)."""
+    return np.sin(2 * np.pi * np.cumsum(f) / SR)
+
+
+def boing(g: float = 1.0, f: float = 180.0, dur: float = 0.7) -> np.ndarray:
+    """A spring let go: a wobbling twang that rises then sags, for a bounce or a pratfall."""
+    n = samples(dur)
+    t = tt(n)
+    wob = 1 + 0.35 * np.sin(2 * np.pi * (14 - 8 * t / dur) * t) * np.exp(-t / (dur * 0.6))
+    fc = f * (1.0 + 0.9 * np.exp(-t / 0.05)) * wob
+    y = _sweep(fc) + 0.4 * _sweep(fc * 2.01) + 0.15 * _sweep(fc * 3.02)
+    return y * env_ar(n, 0.004, dur * 0.45) * g * 0.45
+
+
+def slide_whistle(up: bool = True, dur: float = 0.6, g: float = 1.0) -> np.ndarray:
+    """The slide whistle: up for a leap or a bright idea, down for a fall or a let-down."""
+    n = samples(dur)
+    t = tt(n)
+    k = (t / dur) ** 0.8
+    f0, f1 = (500, 1900) if up else (1900, 420)
+    f = f0 + (f1 - f0) * k + 18 * np.sin(2 * np.pi * 6 * t)
+    breath = bp(noise(n), 800, 4000, 1) * 0.05
+    return (_sweep(f) * 0.9 + breath) * env_adsr(n, 0.04, 0.05, 0.85, 0.12) * g * 0.38
+
+
+def bonk(g: float = 1.0, f: float = 620.0) -> np.ndarray:
+    """A knock on the head: a hollow woodblock with a falling pitch."""
+    n = samples(0.35)
+    t = tt(n)
+    fc = f * (1 + 0.5 * np.exp(-t / 0.01))
+    body = (_sweep(fc) + 0.5 * _sweep(fc * 2.7)) * np.exp(-t / 0.06)
+    hit = bp(noise(n), 1500, 6000, 2) * np.exp(-t / 0.004)
+    return (body * 0.8 + hit * 0.5) * g * 0.7
+
+
+def pop(g: float = 1.0) -> np.ndarray:
+    """A cork pop: something appears, or an idea arrives."""
+    n = samples(0.18)
+    t = tt(n)
+    f = 300 + 900 * (1 - np.exp(-t / 0.02))
+    return (_sweep(f) * np.exp(-t / 0.03) + hp(noise(n), 2000) * np.exp(-t / 0.003) * 0.6) * g * 0.45
+
+
+def zip_off(g: float = 1.0, dur: float = 0.35) -> np.ndarray:
+    """A character zipping out of frame: a quick rising whoosh with a whistle in it."""
+    n = samples(dur)
+    t = tt(n)
+    fc = 700 + 5000 * (t / dur) ** 2
+    air = tv_bp(noise(n), fc, 4.0) * 1.6
+    whistle = _sweep(600 + 2400 * (t / dur)) * 0.2
+    return (air + whistle) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.6 * g * 0.7
+
+
+def ratchet(g: float = 1.0, clicks: int = 8, rate: float = 18.0) -> np.ndarray:
+    """A wind-up ratchet: tension, cranking, a well rope winding up."""
+    n = samples(clicks / rate + 0.1)
+    y = np.zeros(n)
+    for k in range(clicks):
+        s = samples(k / rate)
+        m = min(samples(0.03), n - s)
+        y[s : s + m] += bp(noise(m), 2500, 7000, 2) * np.exp(-tt(m) / 0.004) * (0.7 + 0.3 * (k % 2))
+    return y * g * 0.8
+
+
+def gulp(g: float = 1.0) -> np.ndarray:
+    """A nervous gulp: a low throat bubble rising and closing."""
+    n = samples(0.32)
+    t = tt(n)
+    f = 140 + 260 * (t / 0.32) ** 1.5
+    return lp(_sweep(f) + 0.3 * noise(n), 700, 2) * np.sin(np.pi * t / 0.32) ** 2 * g * 0.6
+
+
+def ding(g: float = 1.0, f: float = 1568.0) -> np.ndarray:
+    """A bright little bell: the idea arrives."""
+    return bell(f, 1.6, 1.2) * g * 0.55
+
+
+def tiptoe(g: float = 1.0, f: float = 392.0) -> np.ndarray:
+    """One tiptoe step as a short plucked note (lay several up a scale for a sneak)."""
+    n = samples(0.22)
+    t = tt(n)
+    s = sum(np.sin(2 * np.pi * f * h * t) * np.exp(-t * (18 + 10 * h)) / h for h in range(1, 6))
+    return s * g * 0.5
+
+
+def clank(g: float = 1.0) -> np.ndarray:
+    """A metal pot or bucket knocked: inharmonic partials ringing short."""
+    n = samples(0.9)
+    t = tt(n)
+    parts = ((410, 1.0, 0.25), (1130, 0.6, 0.18), (1980, 0.4, 0.12), (2870, 0.25, 0.08))
+    ring = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in parts)
+    hit = bp(noise(n), 2000, 8000, 2) * np.exp(-t / 0.005)
+    return (ring * 0.5 + hit * 0.5) * g * 0.6
+
+
+def pour(dur: float = 1.4, g: float = 1.0) -> np.ndarray:
+    """Water poured from a bucket: a gurgling stream that thins at the end."""
+    n = samples(dur)
+    t = tt(n)
+    gurgle = np.zeros(n)
+    r = rng()
+    for _ in range(int(dur * 22)):
+        s = int(r.uniform(0, max(1, n - samples(0.05))))
+        m = min(samples(0.05), n - s)
+        f = r.uniform(400, 1100)
+        gurgle[s : s + m] += np.sin(2 * np.pi * np.cumsum(f * (1 + 0.6 * tt(m) / 0.05)) / SR) * np.exp(-tt(m) / 0.012)
+    stream = bp(noise(n), 600, 3500, 2) * 0.6
+    shape_ = np.minimum(1, t / 0.08) * np.clip(1.2 - t / dur, 0, 1)
+    return (gurgle * 0.35 + stream) * shape_ * g * 0.6
+
+
+def dig(g: float = 1.0) -> np.ndarray:
+    """A spade into soft earth: a scrape, a crunch and the soil thrown."""
+    n = samples(0.5)
+    t = tt(n)
+    scrape = bp(noise(n), 400, 2200, 2) * np.exp(-t / 0.05)
+    crunch = lp(noise(n), 700, 2) * np.exp(-((t - 0.18) ** 2) / 0.003) * 0.8
+    return (scrape + crunch) * g * 0.8
+
+
+def snore(g: float = 1.0, dur: float = 2.6) -> np.ndarray:
+    """One snore: a rattling breath in and a whistle out."""
+    n = samples(dur)
+    t = tt(n)
+    inn = np.clip(t / (dur * 0.55), 0, 1)
+    rattle = lp(noise(n) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 34 * t))), 600, 2) * np.sin(np.pi * inn) * (t < dur * 0.55)
+    out = np.clip((t - dur * 0.6) / (dur * 0.4), 0, 1)
+    whistle = _sweep(np.full(n, 900.0) + 300 * out) * np.sin(np.pi * out) * (t >= dur * 0.6) * 0.25
+    return (rattle * 1.2 + whistle) * g * 0.6
+
+
+def crash(g: float = 1.0) -> np.ndarray:
+    """Pots and things falling over: a clatter of clanks and knocks."""
+    n = samples(1.4)
+    y = np.zeros(n)
+    r = rng()
+    for k in range(7):
+        s = samples(r.uniform(0, 0.45) + 0.06 * k)
+        x = clank(0.8) if k % 2 == 0 else bonk(0.7, r.uniform(300, 900))
+        m = min(len(x), n - s)
+        y[s : s + m] += x[:m] * (1 - 0.08 * k)
+    return y * g * 0.7
+
+
 FOLEY = {
     "splash": lambda g: splash(g),
     "squelch": lambda g: squelch(g),
@@ -432,4 +580,20 @@ FOLEY = {
     "soul": lambda g: sparkle(10, 1.2, 2400) * g,
     "impact": lambda g: impact(g),
     "whoosh": lambda g: whoosh(0.8, 300, 3500, 0.6) * g,
+    # cartoon comedy
+    "boing": lambda g: boing(g),
+    "slide_up": lambda g: slide_whistle(True, 0.6, g),
+    "slide_down": lambda g: slide_whistle(False, 0.7, g),
+    "bonk": lambda g: bonk(g),
+    "pop": lambda g: pop(g),
+    "zip": lambda g: zip_off(g),
+    "ratchet": lambda g: ratchet(g),
+    "gulp": lambda g: gulp(g),
+    "ding": lambda g: ding(g),
+    "tiptoe": lambda g: tiptoe(g),
+    "clank": lambda g: clank(g),
+    "pour": lambda g: pour(1.4, g),
+    "dig": lambda g: dig(g),
+    "snore": lambda g: snore(g),
+    "crash": lambda g: crash(g),
 }

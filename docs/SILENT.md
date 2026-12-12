@@ -62,3 +62,14 @@ python -m sutradhar sheets toon tenali king
 ```
 
 They land in `build/sheets/toon/` (cast lineup, turnarounds, faces, moves, symbols).
+
+## The sound kit
+
+With no words, sound tells the joke. Timeline events can use the cartoon foley types
+`boing`, `slide_up`, `slide_down`, `bonk`, `pop`, `zip`, `ratchet`, `gulp`, `ding`, `tiptoe`,
+`clank`, `pour`, `dig`, `snore` and `crash` (all synthesized, no samples).
+
+Recurring characters have hero themes (`sutradhar/audio/themes.py`): Tenali on bansuri, the
+king on nadaswaram, the thieves on morsing, the wife on veena. A score plays one with
+`s.theme("tenali", t0, beat, mood)`, where mood is `plain`, `sneak`, `triumph` or `sad`. The
+theme's instrument must be in the bible's ensemble.

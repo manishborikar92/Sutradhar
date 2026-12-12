@@ -117,3 +117,42 @@ def test_room_tone_can_be_turned_off(tmp_path):
     s.render(tmp_path / "mix.wav")
     x = _read(tmp_path / "mix.wav").reshape(-1, 2)
     assert np.abs(x[int(3.9 * 48000) : int(4.2 * 48000)]).max() <= 1
+
+
+# ---------------------------------------------------------------- cartoon comedy and hero themes
+CARTOON = ("boing", "slide_up", "slide_down", "bonk", "pop", "zip", "ratchet", "gulp", "ding", "tiptoe", "clank", "pour", "dig", "snore", "crash")
+
+
+def test_every_cartoon_effect_is_a_foley_sound_that_is_heard_and_never_clips():
+    for k in CARTOON:
+        x = X.FOLEY[k](1.0)
+        assert np.isfinite(x).all(), k
+        assert 0.15 < np.abs(x).max() < 1.0, k
+
+
+def test_the_slide_whistle_goes_the_way_it_says():
+    from sutradhar.audio.dsp import SR
+
+    def pitch(x):
+        z = np.flatnonzero(np.diff(np.signbit(x)))
+        return SR / 2 / np.median(np.diff(z))
+
+    up, down = X.slide_whistle(True), X.slide_whistle(False)
+    q = len(up) // 4
+    assert pitch(up[3 * q :]) > 2 * pitch(up[:q])
+    assert pitch(down[: len(down) // 4]) > 2 * pitch(down[3 * len(down) // 4 :])
+
+
+def test_a_hero_theme_plays_its_own_instrument_and_moods_change_it():
+    from sutradhar.audio import themes as TH
+
+    for who, th in TH.THEMES.items():
+        s = Score(6.0)
+        s.theme(who, 0.5, 0.3)
+        assert I.PLAYED == {th.instrument}, who
+        assert np.abs(s.bus["music"]).max() > 0.01
+    plain, up, sad, sneak = (TH.notes("tenali", 0.3, m) for m in ("plain", "triumph", "sad", "sneak"))
+    assert [n[2] - 12 for n in up] == [n[2] for n in plain]
+    assert sad[-1][0] > plain[-1][0] and all(n[1] <= 0.18 for n in sneak)
+    with pytest.raises(ValueError):
+        TH.notes("tenali", 0.3, "angry")

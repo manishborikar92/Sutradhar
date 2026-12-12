@@ -238,6 +238,16 @@ class Score:
         """Reed drone box on Sa-Pa-Sa' (or any semitones) from t0 to t1."""
         self.put("music", I.shruti_box([self.hz(x) for x in semis], t1 - t0, 1.0), t0, g, send=0.3)
 
+    def theme(self, who: str, t0: float, beat: float, mood: str = "plain", g: float = 1.0, p: float = 0.0) -> None:
+        """Play a character's hero theme (see themes.py) from t0, `beat` seconds a beat, in a
+        mood: plain, sneak, triumph or sad."""
+        from . import themes as TH
+
+        th = TH.THEMES[who]
+        gain = th.gain * g * (0.55 if mood == "sneak" else 1.15 if mood == "triumph" else 1.0)
+        for st, du, semi in TH.notes(who, beat, mood):
+            self.put("music", TH.voice(th.instrument, self.hz(semi), du), t0 + st, gain, p, 0.4, label=f"theme:{who}")
+
     # -------------------------------------------------------------- shape: hushes and bridges
     def silence(self, t0: float, t1: float) -> None:
         """A deliberate hush from t0 to t1. Silences make the next sound land; the sound gate
