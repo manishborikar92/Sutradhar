@@ -29,7 +29,7 @@ def scene_facts(root: Path, slug: str, step: float = STEP) -> ProbeFacts:
 
     spec = load_episode(root, slug)
     b = blocking.load(episode_dir(root, slug))
-    comp = mount(root, spec, audio=False)
+    comp = mount(root, spec, audio=False, into="probe")
     data = probe(root, comp, times=[0.0], extra=["--scene-every", f"{step}"])
     frames = data.get("scene")
     if not frames:
@@ -46,7 +46,7 @@ def scene_at(root: Path, slug: str, times: list[float]) -> list[dict]:
 
     if not times:
         return []
-    comp = mount(root, load_episode(root, slug), audio=False)
+    comp = mount(root, load_episode(root, slug), audio=False, into="probe")
     data = probe(root, comp, times=[0.0], extra=["--scene-at", ",".join(f"{t:.4f}" for t in times)])
     frames = data.get("scene")
     if not frames:

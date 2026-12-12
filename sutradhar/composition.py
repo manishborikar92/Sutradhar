@@ -77,10 +77,12 @@ def cues_js(root: Path, spec: EpisodeSpec) -> str:
     )
 
 
-def mount(root: Path, spec: EpisodeSpec, audio: bool = True) -> Path:
-    """Assemble the composition. With audio=False it is silent (enough for probing frames)."""
+def mount(root: Path, spec: EpisodeSpec, audio: bool = True, into: str = "composition") -> Path:
+    """Assemble the composition. With audio=False it is silent (enough for probing frames).
+    `into` names the folder under build/<slug>/: a probe that asks the stage questions mounts its
+    own copy, so it never replaces the film's composition (and its soundtrack) before the render."""
     edir = episode_dir(root, spec.slug)
-    comp = build_dir(root, spec.slug) / "composition"
+    comp = build_dir(root, spec.slug) / into
     if comp.exists():
         shutil.rmtree(comp)
     shutil.copytree(ENGINE, comp / "engine", ignore=shutil.ignore_patterns("*.jinja2"))

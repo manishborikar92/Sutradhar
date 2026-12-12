@@ -94,6 +94,16 @@ def test_silent_mount_has_engine_scene_and_no_sources(sample):
     assert not list((comp / "engine").glob("*.jinja2"))
 
 
+def test_a_probe_mount_leaves_the_films_composition_alone(sample):
+    spec = load_episode(sample, SAMPLE)
+    film = mount(sample, spec, audio=False)
+    (film / "audio").mkdir()
+    (film / "audio" / "master_mix.wav").write_bytes(b"RIFF")  # stands for the mounted soundtrack
+    probe = mount(sample, spec, audio=False, into="probe")
+    assert probe != film and (probe / "scene.js").exists()
+    assert (film / "audio" / "master_mix.wav").exists(), "asking the stage questions must not drop the soundtrack"
+
+
 def test_registry_comes_from_the_ledger_with_identity_and_fingerprint(tmp_path):
     assert load_registry(sample_root(tmp_path / "fresh")) == []
     reg = {e["slug"]: e for e in load_registry(sample_root(tmp_path / "made", made=True))}
