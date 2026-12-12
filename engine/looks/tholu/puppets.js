@@ -3,14 +3,14 @@
  *
  *   drawPuppet(c, pose, spec, o)
  *     pose: a puppet.js pose (POSES name merged with STAND, or the result of act()).
- *     spec: a character from CAST below (dyes, head, crown, garment, proportions).
+ *     spec: a character from the cast library (cast.js: dyes, head, crown, garment, proportions).
  *     o:    { x, y (world point of the feet), t, depth, lamp, id, key, air, prop }
  *
  * Size comes from the character's real height (spec.height, metres) and the world ruler
  * (world.js UNIT): there is no per-shot scale. Props are drawn in metres too, through the
- * units-per-metre (upm) handed to them, so an axe is an axe's length in every shot.
+ * units-per-metre (upm) handed to them, so a prop keeps its real length in every shot.
  * Control rods are never drawn: they cannot follow a moving camera and stay right, so the
- * films show the figures as free shadows (tests/test_studio_gates.py bans rods).
+ * films show the figures as free shadows.
  *
  * Profile only, as in the tradition: facing comes from pose.turn (-1 left .. 1 right);
  * values between squash the hide toward a third of its width and then flip it, which is
@@ -20,9 +20,8 @@
  */
 import { lerp, clamp01 } from "../../core.js";
 import { solve, blinkAt } from "../../puppet.js";
-import { registerScale } from "../../world.js";
 import { garment, placement, registerFigure, seedOf, lerp2, upmOf } from "../../figure.js";
-import { DYE, leather, piece, perforate, rosette, carve, tracePath } from "./look.js";
+import { DYE, leather, piece, perforate, rosette, carve } from "./look.js";
 
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -222,70 +221,4 @@ export function drawPuppet(c, pose, spec, o = {}) {
   const soft = (o.depth ?? 0) > 0.35 || (o.alpha ?? 1) < 0.5;
   registerFigure(c, at, spec, j, o, { g, bl, soft, face, crown: spec.crown === "kirita" ? 240 : 120 });
   return j;
-}
-
-// ------------------------------------------------------------------ cast
-export const CAST = {
-  savitri: {
-    female: true, skin: DYE.skin, cloth: DYE.lac, border: DYE.leaf, legDye: DYE.skin, skirtLong: 0.9, flare: 36,
-    crown: "bun", nosering: true, bandDye: DYE.turmeric, height: 1.58, kind: "person",
-    top: (L0) => [[-42, L0 * 0.52], [-46, L0 * 0.86], [52, L0 * 0.84], [62, L0 * 0.66], [46, L0 * 0.52]],
-    topDye: DYE.leaf,
-    scarf: (L, j) => { // the end of the sari over the shoulder, hanging behind
-      const s = j.shB, h = j.hip;
-      piece(L, [[s[0] - 20, s[1] - 10], [s[0] + 26, s[1] - 6], [h[0] - 40, h[1] + 120], [h[0] - 96, h[1] + 90]], DYE.lac, { smooth: false, edge: 5, holes: [[[[s[0] - 6, s[1] + 30], [h[0] - 66, h[1] + 90]], 18, 4]] });
-    },
-  },
-  satyavan: {
-    skin: [214, 186, 120], cloth: DYE.turmeric, border: DYE.lac, crown: "knot", moustache: false, height: 1.72, kind: "person",
-    top: (L0) => [[-40, L0 * 0.5], [-20, L0 * 0.98], [10, L0 * 0.98], [46, L0 * 0.44]], topDye: DYE.leaf,
-    bones: {},
-  },
-  yama: {
-    skin: DYE.indigo, cloth: DYE.lac, border: DYE.turmeric, crown: "kirita", crownTall: 1.15, crownDye: DYE.turmeric,
-    fierce: true, moustache: true, fang: true, ink: DYE.pale, height: 2.15, kind: "deity", legDye: DYE.indigo, bandDye: DYE.lac, flare: 40,
-    top: (L0) => [[-44, L0 * 0.46], [-50, L0 * 0.9], [56, L0 * 0.86], [58, L0 * 0.6], [46, L0 * 0.46]], topDye: DYE.turmeric,
-    bones: { headR: 96 },
-  },
-};
-
-/** Yama's noose: a rope from the front hand ending in a loop. open 0..1 swings it wide.
- * Sized in metres through upm (the holder's local units per metre). */
-const ROPE = 0.95, LOOP = 0.2; // rope reach and loop half-width in metres
-function nooseGeom(ang, open, upm) {
-  const a = ang + 0.6 + open * 0.8, R = ROPE * upm, lw = LOOP * upm * (1 + open * 0.5), lh = lw * 0.7;
-  const cx = R, cy = R * 0.25 + open * R * 0.3;
-  return { a, R, cx, cy, lw, lh };
-}
-export function noose(L, p, ang, open = 0, upm = 455) {
-  const g = nooseGeom(ang, open, upm);
-  L.save(); L.translate(p[0], p[1]); L.rotate(g.a);
-  L.lineCap = "round"; L.strokeStyle = `rgb(${DYE.soot})`;
-  L.lineWidth = 10; L.beginPath(); L.moveTo(0, 0); L.quadraticCurveTo(g.R * 0.45, g.R * 0.3, g.cx - g.lw * 0.9, g.cy); L.stroke();
-  L.lineWidth = 9; L.beginPath(); L.ellipse(g.cx, g.cy, g.lw, g.lh, 0.3, 0, 7); L.stroke();
-  L.lineWidth = 4; L.strokeStyle = `rgb(${DYE.turmeric})`; L.beginPath(); L.ellipse(g.cx, g.cy, g.lw, g.lh, 0.3, 0, 7); L.stroke();
-  L.restore();
-}
-/** The noose loop's centre in the holder's local space (j: solved joints). */
-export function nooseLoop(j, open, upm) {
-  const g = nooseGeom(j.armF.a2, open, upm), p = j.armF.end, c = Math.cos(g.a), s = Math.sin(g.a);
-  return [p[0] + g.cx * c - g.cy * s, p[1] + g.cx * s + g.cy * c];
-}
-
-/** Satyavan's axe, held in the front hand at angle ang; 0.8 m from the hand to the edge.
- * The edge is the axe's working point: AXE_REACH metres from the hand along ang. */
-export const AXE_REACH = 0.62;
-export function axe(L, p, ang, upm = 573) {
-  const k = (AXE_REACH * upm) / 206; // the drawing's edge sits 206 units from the grip
-  L.save(); L.translate(p[0], p[1]); L.rotate(ang); L.scale(k, k);
-  piece(L, [[-40, -5], [170, -5], [170, 5], [-40, 5]], [120, 72, 30], { smooth: false, edge: 4 / k });
-  piece(L, [[140, -10], [190, -46], [206, -10], [206, 18], [190, 40], [140, 12]], DYE.ash, { smooth: false, edge: 5 / k });
-  rosette(L, 178, 0, 12, 5);
-  registerScale(L, "axe", "axe", [-40, 0], [206, 0], AXE_REACH * 246 / 206);
-  L.restore();
-}
-/** World point of the axe edge for a character placed with place(). */
-export function axeEdge(j, P, upm, ang) {
-  const L = AXE_REACH * upm, h = j.armF.end;
-  return P.toWorld([h[0] + Math.cos(ang) * L, h[1] + Math.sin(ang) * L]);
 }

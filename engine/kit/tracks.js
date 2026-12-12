@@ -1,13 +1,10 @@
 /**
  * Small time helpers every scene needs, so a film is written as data on the timeline rather
- * than as code: picking event times, a bump on an impact, a turn that never goes edge-on, a jaw
+ * than as code: a bump on an impact, a turn that never goes edge-on, a jaw
  * that follows the lip-sync track, and the light over the whole film.
  */
 import { lerp, smooth, ramp } from "../core.js";
 import { visemeAt } from "../puppet.js";
-
-/** ev(type, who?) -> the times of the timeline's events of that type (and speaker), in order. */
-export const eventsOf = (timeline) => (type, who) => timeline.events.filter((e) => e.type === type && (!who || e.who === who)).map((e) => e.t);
 
 /** 1 at the moment of an impact, falling to 0 over d seconds: a body jolts on a stamp. */
 export const hit = (t, at, d = 0.25) => (t >= at && t < at + d ? 1 - (t - at) / d : 0);

@@ -11,7 +11,6 @@ import { UNIT, registerScale, keyed } from "../../world.js";
 import { INK, PAINT, shade, paint, brush, wash, ticks, setBoil } from "./look.js";
 
 const M = (v) => v * UNIT;
-const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
 /** Ripple marks that drift along a band of water: short curved strokes, moving with t. */
 function ripples(P, x0, x1, yTop, yBot, t, speed, seed, n) {

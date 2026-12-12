@@ -301,7 +301,7 @@ def test_world_kinds_are_read_from_world_js():
 
 def test_scale_check_catches_a_tiny_tree_and_mixed_scales():
     kinds = G.world_kinds()
-    ok = {"1.0000": frame(scale=[ent("savitri", "person", 1.58, 300), ent("banyan", "tree", 12, 300), ent("axe", "axe", 0.74, 302)])}
+    ok = {"1.0000": frame(scale=[ent("savitri", "person", 1.58, 300), ent("banyan", "tree", 12, 300), ent("cow", "cow", 1.3, 302)])}
     assert G.scale_problems(ok, kinds) == ([], [])
     # the old film: a 1.7 m tree, and a hut drawn at another scale than the people
     bad = {"1.0000": frame(scale=[ent("savitri", "person", 1.58, 300), ent("tree", "tree", 1.7, 300), ent("hut", "hut", 3.9, 120)])}

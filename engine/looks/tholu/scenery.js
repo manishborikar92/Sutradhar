@@ -5,7 +5,7 @@
  */
 import { prng, lerp } from "../../core.js";
 import { UNIT, registerScale } from "../../world.js";
-import { DYE, piece, perforate, rosette, carve, tracePath } from "./look.js";
+import { DYE, piece, perforate, rosette, carve } from "./look.js";
 
 const TREE_H = 670; // the drawing's height (ground to crown top) in its own units
 /** A stylised tree: a carved trunk and a round crown full of leaf holes.

@@ -1,11 +1,11 @@
 /**
  * Tholu props, drawn in centimetres (1 unit = 1 cm) so they keep real sizes beside the cast:
- * a bony old cow, a brick fire altar, a carved gate, gift discs. Each takes the leather layer L
+ * a bony old cow, a brick fire altar, a carved gate. Each takes the leather layer L
  * (inside leather()) and world px positions; o.y is the ground line (0).
  */
 import { UNIT, m, registerScale } from "../../world.js";
 import { DYE, piece, perforate, rosette, carve } from "./look.js";
-import { flame, emblem } from "./scenery.js";
+import { flame } from "./scenery.js";
 
 const CM = UNIT / 100;
 /** A bony old cow walking toward -x (left): ribs and hips showing, one hind leg dragging.
@@ -46,10 +46,10 @@ export function altar(L, x, t, o) {
   if (o.fire > 0.01) for (let i = -1; i <= 1; i++) flame(L, x + i * m(o.w * 0.22), y - m(o.h) + 4, o.s * o.fire * (i === 0 ? 1 : 0.72), t + i * 0.37, o.seed + i);
 }
 
-/** A god's gate (Yama's): two carved pillars and an arch with a lion face; the opening is 2.3 m high. */
+/** A god's gate: two carved pillars and an arch with a lion face; the opening is 2.3 m high. */
 export function gate(L, x, o = {}) {
   L.save(); L.translate(x, o.y ?? 0); L.scale(CM, CM);
-  registerScale(L, o.id ?? "yama_gate", "door", [0, 0], [0, -230], 2.3);
+  registerScale(L, o.id ?? "gate", "door", [0, 0], [0, -230], 2.3);
   for (const s of [-1, 1]) {
     piece(L, [[s * 70, 0], [s * 70, -250], [s * 98, -250], [s * 98, 0]], DYE.indigo, { smooth: false, edge: 3, holes: [[[[s * 84, -20], [s * 84, -235]], 14, 2.4]] });
     piece(L, [[s * 62, -250], [s * 106, -250], [s * 100, -262], [s * 68, -262]], DYE.turmeric, { smooth: false, edge: 2.4 });
@@ -57,29 +57,5 @@ export function gate(L, x, o = {}) {
   piece(L, [[-110, -262], [-70, -300], [0, -318], [70, -300], [110, -262], [82, -268], [0, -286], [-82, -268]], DYE.lac, { edge: 3, holes: [[[[-80, -276], [0, -298], [80, -276]], 12, 2.2]] });
   piece(L, [[-18, -300], [-22, -330], [0, -344], [22, -330], [18, -300]], DYE.turmeric, { edge: 2.4 });
   carve(L, (g) => { g.beginPath(); g.ellipse(-7, -322, 3, 2, 0, 0, 7); g.ellipse(7, -322, 3, 2, 0, 0, 7); });
-  L.restore();
-}
-
-/** A carved gift disc pressed onto the cloth: gold, a horse, an elephant (sons: the child emblem). */
-export function gift(L, x, y, r, kind) {
-  if (kind === "child") { emblem(L, x, y, r, "child"); return; }
-  L.save(); L.translate(x, y);
-  const circle = (rr) => Array.from({ length: 20 }, (_, i) => [Math.cos((i / 20) * Math.PI * 2) * rr, Math.sin((i / 20) * Math.PI * 2) * rr]);
-  piece(L, circle(r), DYE.turmeric, { edge: 6 });
-  perforate(L, circle(r * 0.86).concat([circle(r * 0.86)[0]]), 16, 3.5);
-  const k = r / 100;
-  L.scale(k, k);
-  if (kind === "gold") {
-    piece(L, [[-38, 40], [-46, 0], [-30, -24], [30, -24], [46, 0], [38, 40]], DYE.lac, { edge: 4 });
-    for (const [cx, cy] of [[-22, -40], [4, -48], [26, -38]]) piece(L, circle(15).map(([a, b]) => [cx + a, cy + b * 0.6]), [250, 214, 120], { edge: 3 });
-    rosette(L, 0, 10, 18, 6);
-  } else if (kind === "horse") {
-    piece(L, [[-50, 10], [-44, -16], [-10, -20], [24, -22], [40, -50], [56, -54], [62, -40], [44, -22], [40, 6], [34, 46], [26, 46], [24, 14], [-24, 14], [-30, 46], [-38, 46], [-40, 16]], DYE.soot, { smooth: false, edge: 2 });
-    carve(L, (g) => { g.beginPath(); g.arc(50, -46, 3, 0, 7); });
-  } else if (kind === "elephant") {
-    piece(L, [[-54, 30], [-58, -10], [-30, -38], [14, -40], [40, -26], [56, -4], [60, 30], [52, 46], [46, 20], [36, 10], [30, 46], [18, 46], [16, 16], [-30, 16], [-32, 46], [-44, 46]], DYE.soot, { smooth: false, edge: 2 });
-    piece(L, [[18, -30], [-4, -8], [12, 10], [30, -10]], DYE.lac, { edge: 2 });
-    carve(L, (g) => { g.beginPath(); g.arc(36, -20, 3, 0, 7); });
-  }
   L.restore();
 }

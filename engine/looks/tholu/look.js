@@ -16,7 +16,7 @@
  *   flicker(t)                   the lamp's brightness, 0.86..1
  *   look                         pass to createFilm({ look }) for the finish and cut styles
  */
-import { W, H, clamp01, lerp, smoother, easeOut, prng, mkCanvas, frac, devaDigits } from "../../core.js";
+import { W, H, clamp01, lerp, smoother, easeOut, prng, mkCanvas, devaDigits } from "../../core.js";
 import { registerText } from "../../film.js";
 
 export const DYE = {
@@ -31,7 +31,6 @@ export const DYE = {
   rose: [210, 90, 80],
   ash: [120, 104, 92],
 };
-export const LAMP = [255, 222, 160];
 const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
 /** The lamp: slow breathing plus small fast licks. Pure function of t. */
@@ -166,8 +165,6 @@ export function pressOn(t, t0, dur = 0.5) {
   const k = clamp01((t0 - t) / dur);
   return k * k * (3 - 2 * k);
 }
-/** Depth for a puppet lifted off the cloth from t0. */
-export function liftOff(t, t0, dur = 0.5) { return t <= t0 ? 0 : smoother((t - t0) / dur); }
 
 /** Trace a closed polygon or a smooth closed curve through points. */
 export function tracePath(L, pts, smooth = true) {

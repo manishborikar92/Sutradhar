@@ -4,12 +4,11 @@
  * paper theatre. Each takes the camera-transformed context at world px.
  *
  * Wind (blocking params.wind, keyed 0..1, default 1) makes the paper flutter: leaves sway,
- * clouds bob, birds' wings beat. When the wind god withholds the wind it goes to 0 and every
- * piece hangs dead still.
+ * clouds bob, birds' wings beat. At 0 every piece hangs dead still.
  */
 import { prng, lerp } from "../../core.js";
 import { UNIT, registerScale, registerSky, skyPath, keyed } from "../../world.js";
-import { PAPERS, paper, shade, tint, css, piece, cut, punch, diamonds, rosette, ring } from "./look.js";
+import { PAPERS, paper, shade, tint, piece, cut, punch, diamonds, rosette, ring } from "./look.js";
 
 const M = (v) => v * UNIT;
 /** How much the paper moves at t: the wind's strength. */
@@ -170,31 +169,11 @@ export function lotus(c, p, x, y, t, env) {
   }, { lift: 18 });
 }
 
-/** The thunderbolt, Indra's vajra: a gold double-ended weapon of three prongs at each end,
- *  cut onto the piece being drawn (P) at (x, y), angle ang, length L px; glow 0..1 lights it.
- *  A god holds it in his hand (a figure's prop) or it flies as its own piece (vajra). */
-export function vajraShape(P, x, y, ang, L, glow = 0) {
-  P.save(); P.translate(x, y); P.rotate(ang);
-  if (glow > 0) { P.fillStyle = css(PAPERS.white, 0.5 * glow); P.beginPath(); P.ellipse(0, 0, L * 0.7, L * 0.3, 0, 0, 7); P.fill(); }
-  const g = PAPERS.gold;
-  cut(P, [[-L * 0.12, -L * 0.05], [L * 0.12, -L * 0.05], [L * 0.12, L * 0.05], [-L * 0.12, L * 0.05]], g, { seed: 341 });
-  cut(P, ring(0, 0, L * 0.07, L * 0.07, 10), PAPERS.vermilion, { seed: 342, snips: 1 });
-  for (const s of [-1, 1]) {
-    const b = s * L * 0.12;
-    cut(P, [[b, -L * 0.04], [s * L * 0.5, 0], [b, L * 0.04]], g, { seed: 343 + s, snips: 1 });
-    cut(P, [[b, -L * 0.06], [s * L * 0.3, -L * 0.17], [s * L * 0.44, -L * 0.07], [s * L * 0.3, -L * 0.1]], g, { seed: 345 + s, snips: 1 });
-    cut(P, [[b, L * 0.06], [s * L * 0.3, L * 0.17], [s * L * 0.44, L * 0.07], [s * L * 0.3, L * 0.1]], g, { seed: 347 + s, snips: 1 });
-  }
-  P.restore();
-}
-/** The vajra in flight: its own piece, standing well off the sheet. */
-export const vajra = (c, x, y, ang, L, glow = 0) => piece(c, (P) => vajraShape(P, x, y, ang, L, glow), { lift: 22 });
-
 /**
  * The sun as Sanjhi cuts it: a red disc in a ring of saffron rays, a marigold rosette at its
  * heart, lace through the rays. Drawn at (x, y) with radius r px; turn spins the rays.
  */
-export function sunEmblem(c, x, y, r, t, o = {}) {
+function sunEmblem(c, x, y, r, t, o = {}) {
   piece(c, (P) => {
     const n = 16, turn = (o.turn ?? 0.05) * t;
     const rays = [];

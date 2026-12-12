@@ -9,9 +9,6 @@
  * Acting tools (all pure functions of time, so any frame renders alone):
  *   act(keys, t)        key poses with anticipation + overshoot, and follow-through:
  *                       head and hands trail the body by a few frames (overlap).
- *   walkCycle(...)      a stepping cycle with heel strikes you can put sounds on.
- *   spring(fn, t, ...)  secondary motion (braids, sashes, tassels) as a damped spring
- *                       driven by how the body accelerates.
  *   tremor(t, seed)     the small live wobble of a hand-held figure.
  *   visemeAt(track, t)  mouth / jaw opening from a lip-sync track (lipsync.py).
  *   feel / withFeel     an emotion (EMOTIONS) on the face and in the body; feelAt reads a
@@ -21,7 +18,7 @@
  * to the top of a crown. solve() returns every joint in that space; a skin draws pieces
  * between joints, and registerSubject() reports the screen box for the QA probe.
  */
-import { clamp01, lerp, easeBack, smoother, frac } from "./core.js";
+import { clamp01, lerp, easeBack, smoother } from "./core.js";
 
 export const BONES = { thigh: 235, shin: 235, upper: 175, fore: 165, hand: 70, hipY: -470, shoulderY: -800, neckY: -812, headR: 86 };
 
@@ -189,48 +186,6 @@ export function act(keys, t, o = {}) {
   for (const f of FACE) out[f] = head[f]; // the face changes with the head, a beat behind the body
   if (o.extra) Object.assign(out, o.extra(t, out));
   return out;
-}
-
-/**
- * Stepping walk from x0 to x1 between t0 and t1. Returns { x, footF, footB, bob, phase,
- * strikes } where strikes are the heel-strike times (put foley on them).
- * stride: length of one step in local units.
- */
-export function walkCycle(t, t0, t1, x0, x1, stride = 170) {
-  const dist = Math.abs(x1 - x0), steps = Math.max(1, Math.round(dist / stride));
-  const k = clamp01((t - t0) / (t1 - t0));
-  // ease the travel at both ends so starts and stops have weight
-  const ek = smoother(k);
-  const x = lerp(x0, x1, ek);
-  const ph = ek * steps; // one unit = one step
-  const i = Math.floor(ph), f = frac(ph);
-  const lift = k > 0 && k < 1 ? Math.sin(Math.PI * f) : 0;
-  const sw = (f - 0.5) * 2; // -1..1 within a step
-  const half = stride * 0.5;
-  const lead = i % 2 === 0;
-  const fA = [half * sw, -lift * 46], fB = [-half * sw * 0.9, 0];
-  const strikes = [];
-  for (let s = 1; s <= steps; s++) strikes.push(t0 + (t1 - t0) * invSmoother(s / steps));
-  return { x, footF: lead ? fA : fB, footB: lead ? fB : fA, bob: -Math.abs(Math.cos(Math.PI * f)) * 10 * (k > 0 && k < 1 ? 1 : 0), phase: ph, strikes };
-}
-function invSmoother(y) { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (smoother(m) < y) lo = m; else hi = m; } return (lo + hi) / 2; }
-
-/**
- * Secondary motion: a damped spring driven by the acceleration of a signal sig(t)
- * (for example the body's x). Returns an offset (same units as sig, scaled by gain)
- * that lags, overshoots and settles, computed from the signal's recent past so it
- * stays a pure function of t.
- */
-export function spring(sig, t, o = {}) {
-  const f = o.freq ?? 1.6, z = o.damp ?? 0.28, win = o.window ?? 1.6, n = o.steps ?? 48, gain = o.gain ?? 1;
-  const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - z * z), dt = win / n;
-  let acc = 0;
-  for (let i = 1; i < n; i++) {
-    const tau = i * dt, tt = t - tau;
-    const a = (sig(tt + dt) - 2 * sig(tt) + sig(tt - dt)) / (dt * dt);
-    acc += -a * Math.exp(-z * w * tau) * Math.sin(wd * tau) / wd * dt;
-  }
-  return acc * gain;
 }
 
 /** The small live wobble of a hand-held figure: [dx, dy, dAngle]. */

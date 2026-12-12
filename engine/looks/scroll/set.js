@@ -10,11 +10,9 @@
  *   divider    the painted border between two panels of the scroll
  *   backdrop   the cloth's own strewn flowers, so no part of it is left empty
  *   ground     a green band edged with dots and flowers
- *
- * And the birds, drawn by a film where they fly: pigeon(P, x, y, s, flap, t) and
- * hawk(P, x, y, s, flap, t), facing +x at scale s (1: a bird's real size), wings 0..1.
+
  */
-import { lerp, prng } from "../../core.js";
+import { prng } from "../../core.js";
 import { m, registerScale, keyed } from "../../world.js";
 import { COLORS, color, css, shade, fill, outline, dots, flower } from "./look.js";
 
@@ -130,53 +128,3 @@ export function ground(P, y, env) {
   for (let x = Math.floor(x0 / 300) * 300; x < x1; x += 300) flower(P, x + 150, y + 110, 26, "white", "vermilion", 6);
 }
 
-// ------------------------------------------------------------------ birds
-const wing = (P, x, y, len, ang, rgb, bar) => {
-  P.save(); P.translate(x, y); P.rotate(ang);
-  fill(P, [[0, -12], [len * 0.5, -24], [len, -6], [len * 0.9, 10], [len * 0.4, 16], [0, 12]], rgb, { line: 5 });
-  if (bar) for (const u of [0.35, 0.6, 0.82]) { P.beginPath(); P.moveTo(len * u, -18 + u * 8); P.lineTo(len * u - 12, 12); P.strokeStyle = css(bar); P.lineWidth = 5; P.stroke(); }
-  P.restore();
-};
-/** The pigeon: grey-blue, a green and purple sheen at the neck, red feet, a round eye. */
-export function pigeon(P, x, y, s = 1, flap = 0, t = 0) {
-  const k = s * m(0.34) / 200;
-  P.save(); P.translate(x, y); P.scale(k, k);
-  wing(P, -10, -20, 150, lerp(0.5, -1.5, flap) + Math.PI, shade(COLORS.dove, 0.85), COLORS.indigo);
-  fill(P, [[-110, -10], [-150, -30], [-150, 6], [-100, 14]], shade(COLORS.dove, 0.8), { line: 5 }); // tail
-  fill(P, [[-100, 0], [-60, -40], [20, -50], [60, -40], [78, -10], [60, 26], [0, 36], [-80, 24]], COLORS.dove);
-  fill(P, [[30, -46], [70, -86], [96, -84], [104, -60], [80, -20], [52, -16]], COLORS.dove); // neck and head
-  P.beginPath(); P.moveTo(36, -40); P.quadraticCurveTo(60, -60, 74, -46); P.quadraticCurveTo(66, -24, 44, -22); P.closePath(); P.fillStyle = css(COLORS.green); P.fill();
-  P.beginPath(); P.arc(58, -38, 8, 0, 7); P.fillStyle = css([150, 60, 140]); P.fill();
-  fill(P, [[100, -72], [122, -66], [102, -60]], COLORS.vermilion, { sharp: true, line: 3 });
-  P.beginPath(); P.arc(88, -72, 9, 0, 7); P.fillStyle = css(COLORS.vermilion); P.fill(); outline(P, 3);
-  P.beginPath(); P.arc(89, -72, 4, 0, 7); P.fillStyle = css(COLORS.black); P.fill();
-  for (const fx of [-10, 14]) { P.beginPath(); P.moveTo(fx, 34); P.lineTo(fx + 6, 60); P.lineTo(fx + 20, 62); P.strokeStyle = css(COLORS.vermilion); P.lineWidth = 7; P.stroke(); }
-  wing(P, 0, -26, 160, lerp(0.35, -1.3, flap) + Math.PI, COLORS.dove, COLORS.indigo);
-  P.restore();
-  registerScale(P, "pigeon", "bird", [x - 150 * k, y], [x + 122 * k, y], 0.34 * 1.36 * s, { soft: true });
-}
-/** The hawk: brown and barred, a hooked yellow beak, a fierce yellow eye, talons. */
-export function hawk(P, x, y, s = 1, flap = 0, t = 0) {
-  const k = s * m(0.55) / 260;
-  P.save(); P.translate(x, y); P.scale(k, k);
-  wing(P, -10, -26, 230, lerp(0.6, -1.6, flap) + Math.PI, shade(COLORS.brown, 0.8), COLORS.black);
-  fill(P, [[-120, -10], [-200, -40], [-206, 10], [-120, 20]], shade(COLORS.brown, 0.85), { line: 5 });
-  dots(P, [[-190, -14], [-130, 0]], COLORS.cloth, 18, 4);
-  fill(P, [[-120, 0], [-70, -50], [20, -60], [70, -44], [90, -10], [60, 34], [-10, 44], [-100, 28]], COLORS.brown);
-  for (let i = 0; i < 4; i++) dots(P, [[-60 + i * 20, 20 - i * 6], [30, 20 - i * 14]], COLORS.cloth, 22, 4);
-  fill(P, [[40, -54], [80, -96], [118, -94], [130, -70], [104, -32], [62, -26]], COLORS.brown);
-  fill(P, [[124, -84], [154, -76], [150, -58], [132, -62]], COLORS.yellow, { line: 4 }); // the hooked beak
-  P.beginPath(); P.arc(106, -78, 11, 0, 7); P.fillStyle = css(COLORS.yellow); P.fill(); outline(P, 3);
-  P.beginPath(); P.arc(108, -78, 5, 0, 7); P.fillStyle = css(COLORS.black); P.fill();
-  P.beginPath(); P.moveTo(96, -90); P.lineTo(126, -86); outline(P, 5);
-  for (const fx of [-16, 16]) { P.beginPath(); P.moveTo(fx, 42); P.lineTo(fx + 4, 74); P.lineTo(fx + 24, 80); P.moveTo(fx + 4, 74); P.lineTo(fx - 10, 82); P.strokeStyle = css(COLORS.yellow); P.lineWidth = 8; P.stroke(); }
-  wing(P, 0, -32, 250, lerp(0.4, -1.4, flap) + Math.PI, COLORS.brown, COLORS.black);
-  P.restore();
-  registerScale(P, "hawk", "bird", [x - 206 * k, y], [x + 154 * k, y], 0.55 * 1.38 * s, { soft: true });
-}
-/** A piece of flesh laid in the pan: painted as a plain rounded lump, no wound shown. */
-export function piece(P, x, y, s = 1) {
-  P.save(); P.translate(x, y); P.scale(s, s);
-  fill(P, [[-34, 0], [-26, -22], [6, -28], [32, -16], [34, 0]], [196, 104, 92], { line: 4 });
-  P.restore();
-}

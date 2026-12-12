@@ -18,7 +18,7 @@
  *   registerGround(ctx, y)                      the ground line (world y) for this frame:
  *                                               feet and knees must rest on it
  *   registerContact(ctx, id, tool, target)      a tool point and the surface it should meet
- *                                               (an axe edge and the trunk): checked at the
+ *                                               (a hand and what it reaches for): checked at the
  *                                               timeline's contact events
  */
 
@@ -39,13 +39,8 @@ export const KINDS = {
   sapling: [1.5, 5],
   hut: [2.6, 5.5],          // ground to roof ridge
   door: [1.7, 2.4],
-  log: [0.2, 0.8],          // diameter
-  trunk: [0.15, 1.2],       // diameter
-  axe: [0.6, 1.0],          // haft length
-  rope: [1, 6],
-  rock: [0.2, 3],
   cow: [1.0, 1.6],         // height at the hump
-  bird: [0.2, 1.4],         // a pigeon or a hawk, beak to tail or wing tip to wing tip
+  bird: [0.2, 1.4],         // beak to tail, or wing tip to wing tip
   balance: [1.2, 3.5],      // a merchant's or a royal balance: ground to the top of the beam's post
   embankment: [0.3, 1.5],   // a field's earth bund: ground to its top
   sun: [0, 1e9],            // sky bodies are not on the ground plane: any size

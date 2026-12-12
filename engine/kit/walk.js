@@ -1,7 +1,7 @@
 /**
  * Walking with planted feet. A foot that is down stays exactly where it landed while the body
- * passes over it, so nobody slides on the ground (the old walkCycle skated). Heel strikes are
- * the timeline's step events, so every footfall is heard where it is seen.
+ * passes over it, so nobody slides on the ground. Heel strikes are the timeline's step events,
+ * so every footfall is heard where it is seen.
  */
 import { clamp01, lerp, smoother, ramp } from "../core.js";
 import { stature } from "../puppet.js";
@@ -52,13 +52,6 @@ export function stepper(spec, strikes, x0, x1, o = {}) {
   };
   walk.start = S[0]; walk.end = S[n]; walk.x0 = x0; walk.x1 = x1;
   return walk;
-}
-
-/** When a walk's root passes world x (bisection between a and b). */
-export function whenAt(walk, x, a = walk.start, b = walk.end) {
-  const d = Math.sign(walk(b).x - walk(a).x) || 1;
-  for (let i = 0; i < 40; i++) { const c = (a + b) / 2; if ((walk(c).x - x) * d < 0) a = c; else b = c; }
-  return (a + b) / 2;
 }
 
 /** Arms swinging with the stride: +1..-1 in time with the steps, easing in and out. */
