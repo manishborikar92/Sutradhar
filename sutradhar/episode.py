@@ -31,10 +31,23 @@ class Title(BaseModel):
 class AudioSpec(BaseModel):
     """Narration comes from the takes of a narrated film (00_brief.yaml voice: true); this only
     says how far the score steps aside for it: music and beds dip `voice_duck_db` under a
-    line (easing in just before it and out after it), effects `duck_effects` of that."""
+    line (easing in just before it and out after it), effects `duck_effects` of that.
+
+    The voice itself is prepared the way a dialogue editor would: `voice_clarity` scales a
+    clean-up EQ (0 leaves the takes as recorded), `de_ess_db` is the most the "s" band may be
+    turned down (0 = off) and `voice_rooms` puts the voice in the scene's space over time:
+    keys {t: seconds or cue, room: a preset from config sound.rooms (dry, open, chamber, hall,
+    cave) or {size, wet, bright}}. With no keys the voice is in open air. Where a line would
+    still not stand `voice_clear_db` over the score (a quiet line, a loud bar), the bed dips
+    further under it, by at most `voice_clear_max_db` (0 = off)."""
 
     voice_duck_db: float = Field(9.0, ge=0.0, le=24.0)
     duck_effects: float = Field(0.4, ge=0.0, le=1.0)
+    voice_clarity: float = Field(1.0, ge=0.0, le=2.0)
+    de_ess_db: float = Field(6.0, ge=0.0, le=12.0)
+    voice_rooms: list[dict] = Field(default_factory=list)
+    voice_clear_db: float = Field(6.0, ge=0.0, le=18.0)
+    voice_clear_max_db: float = Field(9.0, ge=0.0, le=18.0)
 
 
 class MasterSpec(BaseModel):

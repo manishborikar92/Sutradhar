@@ -161,9 +161,15 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
 
 
 def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
-    """The cut checks on the finished, mastered mix with its voices."""
-    mix, sr = sf.read(str(build_dir(root, spec.slug) / "audio" / "master_mix.wav"))
-    return G.gate_mix(mix, sr, score_report)
+    """The cut checks on the finished, mastered mix with its voices, and whether each line
+    stands clear of the score under it."""
+    adir = build_dir(root, spec.slug) / "audio"
+    mix, sr = sf.read(str(adir / "master_mix.wav"))
+    voice = bed = None
+    if (adir / "voice_mixed.wav").exists() and (adir / "bed.wav").exists() and narrated(root, spec.slug):
+        voice, _ = sf.read(str(adir / "voice_mixed.wav"))
+        bed, _ = sf.read(str(adir / "bed.wav"))
+    return G.gate_mix(mix, sr, score_report, voice=voice, bed=bed)
 
 
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
@@ -174,7 +180,11 @@ def build_master(root: Path, spec: EpisodeSpec) -> dict:
 
         d = load_all(episode_dir(root, spec.slug))
         track = render_track(root, spec.slug, d["script"], d["timeline"], spec.duration, adir / "voice.wav")
-        premix_voice(adir / "stems", track, adir / "with_voice.wav", spec.audio.voice_duck_db, spec.audio.duck_effects)
+        a = spec.audio
+        cues = dict(d["timeline"].cues)
+        dialogue = {"clarity_amount": a.voice_clarity, "de_ess_db": a.de_ess_db, "rooms": a.voice_rooms, "cues": cues}
+        rep = premix_voice(adir / "stems", track, adir / "with_voice.wav", a.voice_duck_db, a.duck_effects, dialogue, a.voice_clear_db, a.voice_clear_max_db)
+        (adir / "dialogue_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
         src = adir / "with_voice.wav"
     res = master_audio(src, adir / "master_mix.wav", spec.master.lufs, spec.master.true_peak)
     (adir / "master_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")

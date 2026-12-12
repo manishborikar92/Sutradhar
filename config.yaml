@@ -76,6 +76,15 @@ voice_qa:
 # off. A film that wants a hard stop declares it at a hush: s.silence(t0, t1, cut=True).
 sound:
   max_fall_db_per_s: 90       # sound gate and mix gate: fastest sustained fall over 0.3 s
+  # A line is buried when its words sit less than this far over the rest of the mix, in the
+  # speech band (300-3400 Hz), for more than `buried_share` of the time it is spoken.
+  # A film's mix aims higher (episode audio.voice_clear_db, 6 by default) and dips the bed
+  # further where it must; this is the floor the gate holds it to.
+  min_voice_over_bed_db: 3
+  buried_share: 0.4
+  # Rooms a film can put its voices in (episode audio.voice_rooms). Added to or overriding the
+  # built-in dry, open, chamber, hall and cave: name: {size: seconds, wet: 0..1, bright: Hz}.
+  rooms: {}
 
 # ---------------------------------------------------------------- channel and release (phases 6, 7)
 # Decided by Manish on 2026-12-12: not made for kids; Hinglish titles and descriptions;

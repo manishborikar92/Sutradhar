@@ -222,7 +222,7 @@ def _falls(g: GateResult, x: np.ndarray, sr: int, score_report: dict) -> None:
     )
 
 
-def gate_mix(mix: np.ndarray, sr: int, score_report: dict) -> GateResult:
+def gate_mix(mix: np.ndarray, sr: int, score_report: dict, voice: np.ndarray | None = None, bed: np.ndarray | None = None) -> GateResult:
     """The finished mix, voices and all, as the viewer hears it: the voice stage and the
     master can open holes the score alone never had, so the cut checks run here too."""
     g = GateResult("mix")
@@ -233,4 +233,11 @@ def gate_mix(mix: np.ndarray, sr: int, score_report: dict) -> GateResult:
     cuts = [c for c in cuts if not any(a - 0.5 <= float(c.split("s", 1)[0]) <= b for a, b in exempt)]
     g.add("no_abrupt_cuts", not cuts, f"the finished mix switches off: {cuts[:6]}")
     _falls(g, mix, sr, score_report)
+    if voice is not None and bed is not None:
+        from ..audio.dialogue import buried_lines
+        from ..audio.duck import speech_spans
+
+        st = sound_settings()
+        buried = buried_lines(voice, bed, speech_spans(voice, sr), float(st.get("min_voice_over_bed_db", 6.0)), float(st.get("buried_share", 0.25)), sr)
+        g.add("voices_clear_of_the_bed", not buried, f"lines sink under the score: {buried[:6]}")
     return g
