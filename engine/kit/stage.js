@@ -42,7 +42,9 @@ import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
 import { composePoster } from "./poster.js";
 import { applyCamera } from "../camera.js";
-import { resolve, act, tremor, withFeel, life, POSES } from "../puppet.js";
+import { resolve, act, tremor, withFeel, life, POSES, stature } from "../puppet.js";
+import { place } from "../figure.js";
+import { dragAt } from "./follow.js";
 import { m, registerGround, viewOf } from "../world.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
@@ -147,9 +149,32 @@ export function stage(cues, sig = {}) {
     if (sig.actors?.[n]) s = sig.actors[n](t, s, rig, now) ?? s;
     return s;
   };
+  // secondary motion: what hangs off each body (tail, ribbons, hem) follows it late and settles
+  // (kit/follow.js); pose.drag is where it has been carried, in the figure's local units
+  const tall = Object.fromEntries(names.map((n) => [n, stature(spec[n].bones)]));
+  const dragMemo = new Map();
+  const dragOf = (n, th) => {
+    if (spec[n].follow === false) return null;
+    const key = `${n}|${th.toFixed(4)}`;
+    if (dragMemo.has(key)) return dragMemo.get(key);
+    // the body's own travel, at its size now: a figure that grows or shrinks by its power carries
+    // its parts with it, so a change of size is not motion they lag behind
+    const size = actor(n, th, th).size;
+    const hang = (tau) => {
+      const q = actor(n, tau, tau);
+      return { place: place(spec[n], q.pose, { x: q.x, y: GROUND - (q.y ?? 0), size }), at: [0, -0.55 * tall[n]], height: tall[n] };
+    };
+    const d = dragAt(hang, th, { ...(L.FOLLOW ?? {}), ...(spec[n].follow ?? {}) });
+    if (dragMemo.size > 4000) dragMemo.clear();
+    dragMemo.set(key, d);
+    return d;
+  };
   // what is drawn: the actor at the look's held time, so it moves on its own drawings (a hook
   // may still carry it smoothly through the frame's own time)
-  const drawn = (n, t) => actor(n, heldTime(t, stepAt(t)), t);
+  const drawn = (n, t) => {
+    const th = heldTime(t, stepAt(t)), s = actor(n, th, t), drag = dragOf(n, th);
+    return drag ? { ...s, pose: { ...s.pose, drag } } : s;
+  };
   const chest = (n) => m((spec[n].height ?? 1.7) * 0.62);
   const xOf = (n, t) => actor(n, t).x;
 

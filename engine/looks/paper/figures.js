@@ -13,6 +13,7 @@
 import { clamp01, lerp } from "../../core.js";
 import { solve, blinkAt } from "../../puppet.js";
 import { garment, placement, registerFigure, seedOf, upmOf } from "../../figure.js";
+import { bendChain } from "../../kit/follow.js";
 import { PAPERS, paper, shade, css, piece, cut, punch, diamonds, rosette, pin, ring } from "./look.js";
 import { windAt } from "./set.js";
 
@@ -109,7 +110,7 @@ function monkeyHead(P, j, spec, o) {
 }
 
 // ------------------------------------------------------------------ body and cloth
-function torso(P, j, spec, wind = 1, t = 0) {
+function torso(P, j, spec, wind = 1, t = 0, drag = null) {
   P.save(); P.translate(j.hip[0], j.hip[1]); P.rotate(j.lean);
   const L0 = j.B.shoulderY - j.B.hipY, body = spec.fur ?? spec.skin;
   cut(P, [[-42, 8], [-36, L0 * 0.4], [-44, L0 * 0.9], [-16, L0 * 1.05], [24, L0 * 1.05], [50, L0 * 0.86], [54, L0 * 0.5], [44, L0 * 0.24], [48, 8]], body, { seed: 60 });
@@ -129,6 +130,9 @@ function torso(P, j, spec, wind = 1, t = 0) {
       const fly = [-40 - u * 250, L0 * (0.97 - u * 0.12) + wave];
       spine.push(lerp2(hang, fly, w));
     }
+    // and follows the body late, settling after it stops (kit/follow.js)
+    const bent = bendChain(spine, drag, spec.scarfFollow ?? 0.9, 1.4);
+    spine.splice(0, spine.length, ...bent);
     const side = (k) => spine.map((p, i) => {
       const a = spine[Math.max(0, i - 1)], b = spine[Math.min(N, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
       const half = lerp(13, 7, i / N) * k;
@@ -155,13 +159,14 @@ function cloth(P, j, spec, g) {
 }
 
 /** A monkey's tail: an S of fur paper from the base of the spine, curling up at the tip. */
-function tail(P, j, spec, t) {
+function tail(P, j, spec, t, drag) {
   const base = j.hip, sway = Math.sin((t ?? 0) * 2.2) * 0.15 + (spec.tailLift ?? 0);
-  const pts = [];
+  let pts = [];
   for (let i = 0; i <= 10; i++) {
     const u = i / 10, a = Math.PI * (0.95 + 0.9 * u) + sway * u;
     pts.push([base[0] - 30 - u * 170 + Math.cos(a) * 30 * u, base[1] - 20 - Math.sin(a + u) * 150 * u]);
   }
+  pts = bendChain(pts, drag, spec.tailFollow ?? 1.0, 0.7); // it follows the body late (kit/follow.js)
   const L = [], R = [];
   pts.forEach((p, i) => {
     const q = pts[Math.min(pts.length - 1, i + 1)], r = pts[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, w = lerp(16, 7, i / 10);
@@ -176,11 +181,11 @@ export function drawPaper(c, pose, spec, o = {}) {
   const { sc, face, at } = placement(pose, spec, o), upm = upmOf(spec);
   const info = { upm, sc, face, t: o.t ?? 0 };
   const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
-  const g = spec.cloth ? garment(j, spec) : null;
+  const g = spec.cloth ? garment(j, spec, pose.drag) : null;
   const body = spec.fur ?? spec.skin, far = shade(body, 0.86), near = body, s = seedOf(o.id ?? 1);
   piece(c, (P) => {
     at(P);
-    if (spec.tail) tail(P, j, spec, o.t);
+    if (spec.tail) tail(P, j, spec, o.t, pose.drag);
     limb(P, j.shB, j.armB.mid, 32, 26, far, s + 1);
     limb(P, j.armB.mid, j.armB.end, 26, 18, far, s + 2);
     hand(P, j.armB.end, j.armB.a2, spec.fur ? shade(spec.skin, 0.9) : far, pose.gripB ?? 0, s + 3);
@@ -189,7 +194,7 @@ export function drawPaper(c, pose, spec, o = {}) {
     foot(P, j.legB.end, spec.fur ? shade(spec.skin, 0.9) : far, s + 6);
     pin(P, j.armB.mid, 5); pin(P, j.legB.mid, 6);
     if (spec.behind) spec.behind(P, j, o);
-    torso(P, j, spec, windAt(o.env, o.t ?? 0), o.t ?? 0);
+    torso(P, j, spec, windAt(o.env, o.t ?? 0), o.t ?? 0, pose.drag);
     limb(P, j.hip, j.legF.mid, 44, 30, near, s + 7);
     limb(P, j.legF.mid, j.legF.end, 30, 20, near, s + 8);
     foot(P, j.legF.end, spec.fur ? spec.skin : near, s + 9);

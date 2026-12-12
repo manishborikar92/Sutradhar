@@ -21,6 +21,7 @@
 import { clamp01, lerp } from "../../core.js";
 import { solve, blinkAt } from "../../puppet.js";
 import { garment, placement, registerFigure, seedOf, upmOf } from "../../figure.js";
+import { bendChain } from "../../kit/follow.js";
 import { COLORS, color, shade, css, fill, outline, dots, flower } from "./look.js";
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
@@ -87,6 +88,8 @@ function head(P, j, spec, o) {
   if (spec.flames) flames(P, o.t ?? 0, spec);
   if (spec.hood) hood(P, spec);
   if (spec.wild) wildHair(P, spec, o.t ?? 0);
+  // a crown's ribbons hang behind the head, so the face is drawn over them
+  if (spec.headdress === "crown" && spec.ribbons !== false) ribbons(P, spec, headDrag(j, o.drag));
   // neck, then the face
   fill(P, [[-24, 40], [22, 40], [24, 104], [-22, 104]], skin, { line: 5 });
   const maw = Math.max(0, pose.maw ?? 0);
@@ -135,6 +138,29 @@ function turban(P, spec) {
   P.beginPath(); P.moveTo(20, -96); P.quadraticCurveTo(10, -150, 40, -176); P.quadraticCurveTo(30, -138, 34, -98); P.closePath();
   P.fillStyle = css(COLORS.white); P.fill(); outline(P, 4);
   P.beginPath(); P.arc(24, -84, 12, 0, 7); P.fillStyle = css(COLORS.green); P.fill(); outline(P, 3);
+}
+/** The body's drag (pose.drag, local units) in the head's own drawing units (scaled, turned). */
+function headDrag(j, drag) {
+  if (!drag) return null;
+  const k = 72 / j.B.headR, c = Math.cos(-j.headA), s = Math.sin(-j.headA);
+  return [(drag[0] * c - drag[1] * s) * k, (drag[0] * s + drag[1] * c) * k];
+}
+/** Two ribbons tied at the back of a crown, hanging down behind the head; they follow the body
+ *  late and settle (kit/follow.js). spec.ribbons false: none. */
+function ribbons(P, spec, drag = null) {
+  {
+    const r = color(spec.ribbonRgb ?? "vermilion");
+    for (const [dx, len, wide] of [[0, 150, 13], [14, 118, 11]]) {
+      let spine = [];
+      for (let i = 0; i <= 8; i++) { const u = i / 8; spine.push([-56 - dx - u * 34 - Math.sin(u * 3) * 10, -36 + u * len]); }
+      spine = bendChain(spine, drag, spec.ribbonFollow ?? 0.8, 1.4);
+      const side = (k) => spine.map((p, i) => {
+        const a = spine[Math.max(0, i - 1)], b = spine[Math.min(8, i + 1)], ddx = b[0] - a[0], ddy = b[1] - a[1], l = Math.hypot(ddx, ddy) || 1;
+        return [p[0] - (ddy / l) * wide * k, p[1] + (ddx / l) * wide * k];
+      });
+      fill(P, [...side(1), ...side(-1).reverse()], dx ? shade(r, 0.85) : r, { line: 4, sharp: true });
+    }
+  }
 }
 /** A god's tall crown (mukut) of gold, set with red jewels, rising to a point. */
 function crown(P, spec) {
@@ -249,7 +275,7 @@ export function drawPhad(c, pose, spec, o = {}) {
   const { sc, face, at } = placement(pose, spec, o), upm = upmOf(spec);
   const info = { upm, sc, face, t: o.t ?? 0 };
   const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
-  const g = spec.cloth && !spec.coils ? garment(j, spec) : null;
+  const g = spec.cloth && !spec.coils ? garment(j, spec, pose.drag) : null;
   const skin = color(spec.skin), far = shade(skin, 0.9), shoe = color(spec.shoe ?? "maroon");
   c.save();
   c.globalAlpha = (o.alpha ?? 1) * (1 - 0.7 * clamp01(o.depth ?? 0));
@@ -263,9 +289,9 @@ export function drawPhad(c, pose, spec, o = {}) {
     limb(P, j.legB.mid, j.legB.end, 32, 22, far);
     if (spec.shoe !== false) foot(P, j.legB.end, shade(shoe, 0.85)); else limb(P, j.legB.end, [j.legB.end[0] + 40, j.legB.end[1]], 22, 18, far);
   }
-  if (spec.tail) tail(P, j, spec, o.t ?? 0);
+  if (spec.tail) tail(P, j, spec, o.t ?? 0, pose.drag);
   if (spec.behind) spec.behind(P, j, o);
-  if (spec.coils) coils(P, j, spec, o.t ?? 0);
+  if (spec.coils) coils(P, j, spec, o.t ?? 0, pose.drag);
   torso(P, j, spec);
   if (!spec.coils) {
     limb(P, j.hip, j.legF.mid, 46, 32, skin);
@@ -274,7 +300,7 @@ export function drawPhad(c, pose, spec, o = {}) {
   }
   if (g) cloth(P, j, spec, g);
   if (pose.marks) marks(P, j, pose.marks);
-  head(P, j, spec, { blink: bl ? bl.lid : 0, t: o.t ?? 0 });
+  head(P, j, spec, { blink: bl ? bl.lid : 0, t: o.t ?? 0, drag: pose.drag });
   limb(P, j.shF, j.armF.mid, 34, 28, skin);
   limb(P, j.armF.mid, j.armF.end, 28, 20, skin);
   hand(P, j.armF.end, j.armF.a2, skin, pose.gripF ?? 0);
@@ -299,14 +325,17 @@ function marks(P, j, k) {
 
 /** A vanara's tail: from the base of the spine it sweeps back and rises high behind him in an S,
  *  curling over at the tip, swaying a little (spec.tailLift lifts it). */
-function tail(P, j, spec, t) {
-  const base = [j.hip[0] - 34, j.hip[1] - 20], sway = Math.sin(t * 2.0) * 0.12 + (spec.tailLift ?? 0), pts = [];
+function tail(P, j, spec, t, drag) {
+  const base = [j.hip[0] - 34, j.hip[1] - 20], sway = Math.sin(t * 2.0) * 0.12 + (spec.tailLift ?? 0);
+  let pts = [];
   for (let i = 0; i <= 14; i++) {
     const u = i / 14;
     pts.push([base[0] - 210 * Math.sin(u * 1.4) + 60 * u * u, base[1] + 40 * u - 420 * u * u * (1 + sway) + 70 * Math.sin(u * 9 + t * 2) * u * u * 0.3]);
   }
   const tip = pts[pts.length - 1];
   for (let i = 1; i <= 5; i++) { const a = Math.PI * (1.0 - i * 0.28); pts.push([tip[0] + 40 + Math.cos(a) * 44, tip[1] - Math.sin(a) * 44 + 10]); }
+  // the tail follows the body late and settles (kit/follow.js): it sweeps about its root
+  pts = bendChain(pts, drag, spec.tailFollow ?? 1.0, 0.7);
   const L = [], R = [];
   pts.forEach((p, i) => {
     const q = pts[Math.min(pts.length - 1, i + 1)], r = pts[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, w = lerp(17, 9, i / (pts.length - 1));
@@ -316,12 +345,15 @@ function tail(P, j, spec, t) {
 }
 /** A naga's body below the waist: a long serpent trunk that falls from the hips and coils away
  *  behind (dotted scales, a pale banded belly), swaying in slow waves. */
-function coils(P, j, spec, t) {
-  const g = color(spec.coilRgb ?? "green"), belly = color(spec.belly ?? "yellow"), pts = [], N = 18;
+function coils(P, j, spec, t, drag) {
+  const g = color(spec.coilRgb ?? "green"), belly = color(spec.belly ?? "yellow"), N = 18;
+  let pts = [];
   for (let i = 0; i <= N; i++) {
     const u = i / N, y = j.hip[1] + u * 760, x = j.hip[0] + Math.sin(u * 5.2 - t * 1.6) * 60 * u - u * 120;
     pts.push([x, y]);
   }
+  // the long serpent body trails the woman's and settles behind her (kit/follow.js)
+  pts = bendChain(pts, drag, spec.coilFollow ?? 0.6, 0.6);
   const L = [], R = [];
   pts.forEach((p, i) => {
     const q = pts[Math.min(N, i + 1)], r = pts[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, w = lerp(54, 30, i / N);

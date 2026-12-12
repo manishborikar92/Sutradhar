@@ -193,3 +193,42 @@ def test_a_flier_lies_along_its_way_and_stands_up_to_hover():
     assert sk == 0 and sr == 0 and sp == 0, "a hover keeps the pose the blocking gave"
     assert 0 < wk < 1 and 0 < wr < np.pi / 2, "slower than its cruise, a flier is only part way along its way"
     assert br < lr - 0.2, "braking, it swings its body upright"
+
+
+def test_what_hangs_off_a_body_follows_it_late_and_settles():
+    follow = (ENGINE / "kit" / "follow.js").as_uri()
+    v = node(
+        f"import('{follow}').then(m => {{"
+        " const still = t => [100, 200], cruise = t => [300 * t, 0];"
+        " const stop = t => [300 * Math.min(t, 1), 0];"  # runs right, stops dead at t = 1
+        " const len = (p) => Math.hypot(p[0] - 0, p[1] - 0);"
+        " const chain = [[0, 0], [0, 50], [0, 100], [0, 150]];"
+        " const bent = m.bendChain(chain, [80, 0], 1);"
+        " console.log(JSON.stringify({ still: m.lag(still, 2), cruise: m.lag(cruise, 2), stop: [1.1, 1.3, 1.6, 4].map(t => m.lag(stop, t)),"
+        " again: m.lag(stop, 1.3), lens: bent.map(len), tipx: bent[3][0], none: m.bendChain(chain, null, 1),"
+        " capped: m.lag(t => [3000 * Math.min(t, 1), 0], 1.05, { maxPx: 40 }) })); })"
+    )
+    assert v["still"] == [0, 0], "a body that keeps still: everything hangs as posed"
+    assert v["cruise"][0] < -10 and abs(v["cruise"][1]) < 1e-6, "moving steadily: parts stream out behind"
+    s = [p[0] for p in v["stop"]]
+    assert s[0] > 5, "it stops dead: the parts carry on past it"
+    assert min(s[1:3]) < s[0], "and swing back"
+    assert abs(s[3]) < 0.5, "and settle"
+    assert v["again"] == v["stop"][1], "a frame's drag depends on its time alone"
+    assert v["lens"] == pytest.approx([0, 50, 100, 150]), "a bent chain keeps its length"
+    assert v["tipx"] > 20 and v["none"] == [[0, 0], [0, 50], [0, 100], [0, 150]]
+    assert np.hypot(*v["capped"]) <= 40 + 1e-6
+
+
+def test_a_hem_that_follows_still_covers_the_legs():
+    fig, pup = (ENGINE / "figure.js").as_uri(), (ENGINE / "puppet.js").as_uri()
+    v = node(
+        f"Promise.all([import('{fig}'), import('{pup}')]).then(([F, P]) => {{"
+        " const spec = { skirtLong: 0.6, flare: 30, bones: {} }, j = P.solve(P.resolve('stand'), spec.bones);"
+        " const out = [null, [-120, -40], [90, 30]].map(d => { const g = F.garment(j, spec, d);"
+        " return [F.bareCount(g), Math.min(...g.poly.map(p => p[0]))]; });"
+        " console.log(JSON.stringify(out)); })"
+    )
+    (b0, x0), (b1, x1), (b2, _) = v
+    assert b0 == b1 == b2 == 0
+    assert x1 < x0 - 10, "dragged back, the hem swings out behind"

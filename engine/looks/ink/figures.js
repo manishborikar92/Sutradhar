@@ -167,7 +167,7 @@ export function drawInk(c, pose, spec, o = {}) {
   const { sc, face, at } = placement(pose, spec, o), upm = upmOf(spec);
   const info = { upm, sc, face, t: o.t ?? 0 };
   const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
-  const g = spec.cloth ? garment(j, spec) : null;
+  const g = spec.cloth ? garment(j, spec, pose.drag) : null;
   const skin = spec.skin, far = shade(skin, 0.9);
   if (o.env) setBoil(o.env.drawing + seedOf(o.id ?? 1), 1.8);
   painted(c, (P) => {

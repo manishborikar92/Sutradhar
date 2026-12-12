@@ -21,10 +21,11 @@ export const seedOf = (v) => { const str = String(v); let h = 7; for (let i = 0;
  * follows them in every pose: each leg is a chain of discs (the hide's half-width plus a
  * margin) from the hip down to the hem (spec.skirtLong of the way from knee to ankle, 0 =
  * the knee), plus the hem's flare. A leg can never come through it, kneeling or striding.
+ * drag: the pose's secondary motion (pose.drag), which carries the hem out by spec.hemFollow of it.
  * Returns { poly, hem (hull edges along the hem), cover (points of the covered legs) }.
  */
 const CLOTH_MARGIN = 16;
-export function garment(j, spec) {
+export function garment(j, spec, drag = null) {
   const long = spec.skirtLong ?? 0, flare = spec.flare ?? 46, pts = [], cover = [];
   const hipF = add(j.hip, rot([54, 6], j.lean)), hipB = add(j.hip, rot([-50, 6], j.lean));
   pts.push({ p: hipF }, { p: hipB });
@@ -46,6 +47,12 @@ export function garment(j, spec) {
   }
   const [loF, loB] = lo;
   pts.push({ p: add(loF, [flare, 10]), hem: true }, { p: add(loB, [-flare, 10]), hem: true }, { p: add(lerp2(loF, loB, 0.5), [0, 26]), hem: true });
+  // the hem follows the body a little late (kit/follow.js): it swings out by its share of the
+  // drag, and the cloth still covers the legs where they are
+  if (drag && (drag[0] || drag[1])) {
+    const k = spec.hemFollow ?? 0.25;
+    for (const q of pts.filter((q) => q.hem)) pts.push({ p: add(q.p, [drag[0] * k, Math.min(0, drag[1]) * k * 0.5]), hem: true });
+  }
   const hp = coarsen(hull(pts), 24), hem = [];
   for (let i = 0; i < hp.length; i++) { const a = hp[i], b = hp[(i + 1) % hp.length]; if (a.hem && b.hem) hem.push([a.p, b.p]); }
   // the cloth's outline is the hull with its corners rounded off (soft folds, no points);
@@ -160,7 +167,7 @@ export function registerFigure(c, at, spec, j, o, { g = null, bl = null, soft = 
   c.save(); at(c);
   registerSubject(c, o.id, j, { key: o.key ?? true, soft, air: o.air ?? soft, crown, face,
     blink: bl ? +bl.since.toFixed(2) : null, bare: g ? bareCount(g) : 0, cloth: g ? g.poly : null,
-    depth: +(o.depth ?? 0).toFixed(3), alpha: +Math.min(1, o.alpha ?? 1).toFixed(3), behind: [].concat(o.behind ?? []) });
+    depth: +(o.depth ?? 0).toFixed(3), alpha: +Math.min(1, o.alpha ?? 1).toFixed(3), behind: [].concat(o.behind ?? []), size: o.size ?? 1 });
   c.restore();
   if (!o.sheetScale) {
     // the real-size check: ground to head top of the standing figure is spec.height metres
