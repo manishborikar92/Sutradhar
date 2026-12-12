@@ -223,6 +223,7 @@ class KeyAction(BaseModel):
     name: str
     t0: float
     t1: float
+    who: list[str] = []  # the figures who play it; left out, the biggest key figure on screen carries it
 
 
 class Timeline(BaseModel):

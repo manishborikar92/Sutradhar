@@ -13,6 +13,7 @@ import numpy as np
 from ..documents import ShotList, Story, Timeline
 from .common import FRAME, SAFE, GateResult, H
 from .engine_data import emotion_faces, motion_step, transitions, world_kinds
+from .motion import _world, foot_slides, jerk_problems, silhouette_problems
 
 
 def luma(img) -> np.ndarray:
@@ -258,6 +259,13 @@ def gate_picture(
     g.add("no_pose_pops", not pops, f"joint jumps: {pops[:6]}")
     across = flight_problems(probe, cuts)
     g.add("flies_along_its_way", not across, f"{across[:4]}")
+    # motion: eased joints, planted feet, poses that read on a phone
+    jerky = jerk_problems(probe, cuts=cuts, contacts=contacts, step=step or motion_step(look))
+    g.add("joints_move_smoothly", not jerky, f"a joint starts, stops or turns dead, with no ease: {jerky[:5]}")
+    slides = foot_slides(probe, cuts)
+    g.add("planted_feet_hold", not slides, f"a foot carrying the weight drifts along the ground: {slides[:5]}")
+    unread = silhouette_problems(probe, tl.key_actions)
+    g.add("poses_read_on_a_phone", not unread, f"{unread[:4]}")
     # real-world proportions: one ruler for characters, scenery and props
     reg = sum(1 for d in probe.values() if d.get("scale"))
     g.add(
@@ -593,13 +601,6 @@ FLIGHT_SPEED = 1.0  # body lengths a second above which a figure in the air is f
 FLIGHT_ANGLE = 40.0  # degrees a flier's body (feet to head) may sit off its way before it reads as wrong
 FLIGHT_HOLD_S = 0.35  # how long it may sit so: a flare into a hover or a turn passes through briefly
 FLIGHT_SPAN_S = 0.2  # seconds either side a flier's way is measured over
-
-
-def _world(cam: dict, p) -> tuple[float, float]:
-    """Screen px back to world units under the probe's camera (the inverse of toScreen)."""
-    c, s = math.cos(cam.get("rot") or 0), math.sin(cam.get("rot") or 0)
-    d0, d1 = p[0] - 540, p[1] - 960
-    return cam["x"] + (c * d0 + s * d1) / cam["zoom"], cam["y"] + (-s * d0 + c * d1) / cam["zoom"]
 
 
 def flight_problems(
