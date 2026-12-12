@@ -39,6 +39,9 @@ class Brief(BaseModel):
     duration: float = Field(gt=3, le=180)
     fps: int = 30
     voice: bool = False
+    # a film told in pictures and sound alone: no narration, no dialogue, no text on screen.
+    # Its script is made of action lines (what the audience sees), each resting on quoted facts.
+    wordless: bool = False
     audience: str = ""
     must_have: list[str] = []
     limits: list[str] = []
@@ -282,6 +285,9 @@ class Dossier(BaseModel):
     facts: list[QuotedFact]
     variants: list[Variant] = []
     not_in_source: list[str] = []  # what popular retellings add that the sources lack
+    # a folk tale told aloud, with no text of its own (Tenali Rama, Birbal): independent
+    # retellings that agree stand in for the text the research gate otherwise asks for
+    oral: bool = False
     verdict: Literal["go", "drop"] = "go"
     why: str = ""
 
@@ -289,7 +295,8 @@ class Dossier(BaseModel):
 class Line(BaseModel):
     id: str
     text: str
-    kind: Literal["narration", "dialogue", "caption", "framing"] = "narration"
+    # action: a picture beat the audience sees and nobody says or reads (the lines of a wordless film)
+    kind: Literal["narration", "dialogue", "caption", "framing", "action"] = "narration"
     who: str = "narrator"
     facts: list[str] = []  # dossier fact ids this line rests on; framing lines state no fact
     t: float | None = None

@@ -606,3 +606,9 @@ def test_sound_continuity_checks():
     music = tone.copy()
     music[int(sr * 3.6) : int(sr * 4.6)] = 0.0
     assert not G.music_gaps(music, sr, [(4.0, 4.6)])
+
+
+def test_a_wordless_film_shows_no_text():
+    tl = timeline(texts=[{"id": "t", "t0": 1, "t1": 4, "text": "यम", "kind": "subtitle"}])
+    assert not G.gate_timeline(tl, DUR, wordless=True).checks["no_words_on_screen"][0]
+    assert G.gate_timeline(timeline(texts=[]), DUR, wordless=True).checks["no_words_on_screen"][0]

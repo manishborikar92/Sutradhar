@@ -46,6 +46,11 @@ def _numbers(text: str) -> set[str]:
     return set(re.findall(r"\d+", text.translate(_DIGITS)))
 
 
+def _host(url: str) -> str:
+    m = re.match(r"https?://(?:www\.)?([^/]+)", url.strip())
+    return m.group(1).lower() if m else ""
+
+
 def _devanagari_share(text: str) -> float:
     letters = [c for c in text if c.isalpha()]
     return sum("ऀ" <= c <= "ॿ" for c in letters) / len(letters) if letters else 1.0
@@ -60,7 +65,14 @@ def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
     ids = [s.id for s in d.sources]
     g.add("source_ids_unique", len(ids) == len(set(ids)), f"repeated source ids {sorted({i for i in ids if ids.count(i) > 1})}")
     g.add("enough_sources", len(d.sources) >= cfg["min_sources"], f"{len(d.sources)} sources, want {cfg['min_sources']}+")
-    g.add("has_primary_text", any(s.kind in ("primary", "translation") for s in d.sources), "cite the text itself or a translation of it, not only retellings")
+    texts = any(s.kind in ("primary", "translation") for s in d.sources)
+    # an oral tale has no text to cite: three retellings from different publishers stand in for it
+    told = d.oral and len({_host(s.url) or s.edition.strip().lower() for s in d.sources if s.kind == "secondary"} - {""}) >= 3
+    g.add(
+        "has_primary_text",
+        texts or told,
+        "cite the text itself or a translation of it, not only retellings (an oral tale: 3+ retellings from different publishers)",
+    )
     findable = [s.id for s in d.sources if not (s.url.strip() or s.edition.strip())]
     g.add("sources_findable", not findable, f"give a url or an edition for {findable}")
     g.add("enough_facts", len(d.facts) >= 3, f"{len(d.facts)} facts, want 3+")
@@ -116,10 +128,16 @@ def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: flo
     g.add("ending_resolves", bool(last) and not last.endswith(OPEN_ENDINGS), f"the last line ends open: {last[-30:]!r}")
     g.add("ending_described", len(s.ending.strip()) > 10, "say how the last line closes the story")
 
+    # action lines are directions for the picture: never said or shown, so neither the language
+    # nor the length of a spoken line applies to them
+    words = [ln for ln in s.lines if ln.kind != "action"]
+    if brief is not None and brief.wordless:
+        said = [ln.id for ln in words]
+        g.add("wordless_only_action", not said, f"a wordless film says and shows no words; make these action lines: {said}")
     if (s.language or (brief.language if brief else "hi")) == "hi":
-        weak = [ln.id for ln in s.lines if _devanagari_share(ln.text) < cfg["min_devanagari_share"]]
+        weak = [ln.id for ln in words if _devanagari_share(ln.text) < cfg["min_devanagari_share"]]
         g.add("written_in_devanagari", not weak, f"lines mostly not in Devanagari: {weak}")
-    long_ = [f"{ln.id}:{aksharas(ln.text)}" for ln in s.lines if aksharas(ln.text) > cfg["max_segment_aksharas"]]
+    long_ = [f"{ln.id}:{aksharas(ln.text)}" for ln in words if aksharas(ln.text) > cfg["max_segment_aksharas"]]
     g.add("lines_short_enough", not long_, f"split lines over {cfg['max_segment_aksharas']} aksharas: {long_}")
     if brief is not None and brief.voice:
         spoken = sum(aksharas(ln.text) for ln in s.lines if ln.kind in ("narration", "dialogue")) / cfg["aksharas_per_second"]

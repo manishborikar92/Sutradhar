@@ -26,6 +26,8 @@ def gate_brief(b: Brief, registry: list[dict], ledger=None) -> GateResult:
     g = GateResult("brief")
     g.add("topic_set", bool(b.topic.strip()), "topic is empty")
     g.add("fps_allowed", b.fps in (24, 25, 30, 60), f"fps {b.fps}")
+    if b.wordless:
+        g.add("wordless_has_no_voice", not b.voice, "a wordless film has no narration: set voice: false")
     made = [e for e in registry if _norm(e.get("topic", "")) == _norm(b.topic) and e.get("slug") != b.slug]
     g.add("topic_not_made_before", not made, f"already made as {[e['slug'] for e in made]}")
     if ledger is not None:
@@ -219,8 +221,10 @@ def _grid_err(t: float, tl: Timeline, half: bool = False) -> float:
     return abs(round(k) - k) * step
 
 
-def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) -> GateResult:
+def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, wordless: bool = False) -> GateResult:
     g = GateResult("timeline")
+    if wordless:
+        g.add("no_words_on_screen", not tl.texts, f"a wordless film shows no text: {[t.id for t in tl.texts]}")
     outside = [k for k, v in tl.cues.items() if not 0 <= v <= duration] + [f"event@{e.t}" for e in tl.events if not 0 <= e.t <= duration]
     outside += [t.id for t in tl.texts if not (0 <= t.t0 < t.t1 <= duration)]
     g.add("times_inside_film", not outside, f"outside 0..{duration}: {outside}")

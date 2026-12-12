@@ -68,7 +68,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     if d["research"] or (b and b.story_id):  # a catalog story is researched before it is written
         extra.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
-    if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
+    if written or (b and (b.voice or b.wordless)):  # a narrated or wordless film needs its script; a written one is checked anyway
         extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
     return [
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
@@ -77,7 +77,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
-        G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
+        G.gate_timeline(d["timeline"], duration, d["shots"], wordless=bool(b and b.wordless)) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
         *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
         *_blocking_gate(root, slug, edir, d, duration),
     ]

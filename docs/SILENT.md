@@ -29,6 +29,25 @@ beat of the gag map must be in the retelling: who did what, what they felt, and 
 or moving. A beat the retelling misses is re-staged (bigger pose, clearer face, a symbol, a held
 moment, a camera move to it), not explained.
 
+## The documents of a wordless film
+
+A wordless film uses the same documents as any Sutradhar film, with three differences the gates
+check:
+
+- `00_brief.yaml` sets `wordless: true` (and `voice: false`). The brief gate then refuses a voice.
+- `01_story/script.yaml` holds `kind: action` lines only: one line per picture beat the audience
+  sees and nobody says or reads. Each still names the dossier facts it rests on, so the story
+  stays true to its source even with nothing spoken.
+- `05_timeline.yaml` has no `texts`: no title card, captions or words on screen.
+
+Folk tales such as Tenali Rama's are told aloud and have no single text to cite. A dossier for
+one sets `oral: true`, and three retellings from different publishers then stand in for a
+primary text.
+
+The toon set has two keyed details made for gags: a chest's `shift` slides it to another spot
+(into a well, say) and its `rim` hides whatever is below a height in metres; a house's `lamp`
+puts its window light out and back on.
+
 ## Tone by source
 
 Tenali Rama, Akbar and Birbal, the Panchatantra and folk tales are comedy. Stories marked

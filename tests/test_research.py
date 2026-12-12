@@ -134,3 +134,34 @@ def test_the_sample_film_s_dossier_and_script_pass():
     tale = " ".join((SAMPLE_DIR / "01_research" / "source.md").read_text(encoding="utf-8").split())
     assert all(" ".join(f.quote.split()) in tale for f in d["research"].facts), "every quote is word for word"
     assert gate_script(d["script"], d["research"], d["brief"], d["brief"].duration).passed
+
+
+ACTION = [
+    {"id": "a1", "kind": "action", "text": "Savitri walks after Yama as he carries Satyavan away.", "facts": ["follow"]},
+    {"id": "a2", "kind": "action", "text": "Yama turns, sighs, and grants her the boon of sons.", "facts": ["sons"]},
+    {"id": "a3", "kind": "action", "text": "Satyavan wakes in her lap at dawn.", "facts": ["year"]},
+]
+
+
+def test_a_wordless_script_of_action_lines_passes():
+    g = gate_script(script(ACTION), dossier(), brief(wordless=True), 30)
+    assert g.passed, g.failures()
+
+
+def test_a_wordless_film_says_nothing():
+    g = gate_script(script(GOOD), dossier(), brief(wordless=True), 30)
+    assert not g.checks["wordless_only_action"][0]
+
+
+def test_action_lines_still_rest_on_facts():
+    bad = [ACTION[0] | {"facts": []}, *ACTION[1:]]
+    assert not gate_script(script(bad), dossier(), brief(wordless=True), 30).checks["every_fact_quoted"][0]
+
+
+def test_an_oral_tale_rests_on_three_retellings():
+    told = [{"id": f"r{i}", "title": f"Telling {i}", "kind": "secondary", "url": f"https://site{i}.example/tale"} for i in range(3)]
+    facts = [f | {"source": "r0" if i % 2 else "r1"} for i, f in enumerate(dossier().model_dump()["facts"])]
+    assert gate_research(dossier(sources=told, facts=facts, oral=True), brief()).checks["has_primary_text"][0]
+    assert not gate_research(dossier(sources=told, facts=facts), brief()).checks["has_primary_text"][0]
+    two = told[:2] + [told[2] | {"url": "https://site0.example/other"}]
+    assert not gate_research(dossier(sources=two, facts=facts, oral=True), brief()).checks["has_primary_text"][0]
