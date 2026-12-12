@@ -48,8 +48,10 @@ def _brief_against_ledger(g: GateResult, b: Brief, led) -> None:
     if s is None:
         return
     live = led.live_video_for(s.id)
-    free = (live is None or live.slug == b.slug) and s.status not in ("rejected", "blocked")
-    g.add("story_free", free, f"{s.id} is {live.status + ' as ' + live.slug if live and live.slug != b.slug else s.status}")
+    # a film being made again keeps its story: the live production is the remake that replaces it
+    mine = live is None or live.slug == b.slug or live.replaces == b.slug
+    free = mine and s.status not in ("rejected", "blocked")
+    g.add("story_free", free, f"{s.id} is {live.status + ' as ' + live.slug if live and not mine else s.status}")
     v = check(Candidate.from_story(s), led, own_slug=b.slug)
     g.add("story_not_made_before", v.verdict == "distinct", f"{v.verdict}: {_matches(v)}; {fix}")
 

@@ -162,6 +162,18 @@ def test_an_approved_unpublished_film_can_be_made_again(root, led):
     assert led.claim("nachiketa", "nachiketa-3", by="run-c", mode="offline", remake=True).replaces == "nachiketa-2"
 
 
+def test_a_film_being_made_again_keeps_its_story_in_its_brief(led):
+    from sutradhar.documents import Brief
+    from sutradhar.gates.preproduction import gate_brief
+
+    make(led, "nachiketa")
+    led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline", remake=True)
+    own = gate_brief(Brief(slug="nachiketa", topic="Nachiketa", story_id="nachiketa", duration=45.0), [], led)
+    assert own.checks["story_free"][0], own.failures()
+    other = gate_brief(Brief(slug="nachiketa-x", topic="Nachiketa", story_id="nachiketa", duration=45.0), [], led)
+    assert not other.checks["story_free"][0]
+
+
 def test_a_published_film_is_not_made_again(led):
     make(led, "nachiketa")
     led.progress("nachiketa", "published", "public")
@@ -270,7 +282,8 @@ def test_ideate_offers_only_stories_that_play_silent(silent):
 
 
 def test_ideate_never_offers_the_same_collection_twice_in_a_row(silent):
-    make(silent, "tenali-thieves-well")
+    free = next(s.id for s in silent.stories.values() if s.collection == "tenali" and s.status == "available")
+    make(silent, free)
     top = rank(silent, 3)
     assert all(silent.stories[p.id].collection != "tenali" for p in top)
 
