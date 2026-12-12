@@ -9,6 +9,8 @@
     plan       beats, bible, shots and timeline pass their gates
     animate    scene.js and score.py are written
     make       gates, sound, picture, render, QA and the review pack
+    critique   a wordless film with a story model: critics, the blind viewer and the fixing loop
+               (08_review/critique.yaml, docs/QUALITY.md); up to MAX_ROUNDS rounds, then a person
     review     every line of review/REVIEW.md ticked; approve records the film in the ledger
     package    07_release.yaml passes the release gate; build/<slug>/release is built
     publish    auto: upload privately, scheduled public at the next free daily slot
@@ -273,6 +275,40 @@ def _make(c: Ctx) -> Outcome:
     return Outcome("done", "rendered, QA passed, review pack built", outputs={"video": str(_mp4(c).relative_to(c.root))})
 
 
+def _critique(c: Ctx) -> Outcome:
+    """Critics, the blind viewer and the fixing loop, for a film with a story model."""
+    from ..documents import load_doc
+    from ..quality import load_model, load_requirements
+    from ..quality.critique import CRITIQUE_FILE, MAX_ROUNDS, coverage, failing, gate_critique, incomplete, load_critique
+    from ..review import file_sha256
+
+    m = load_model(c.edir)
+    if m is None:
+        return Outcome("skipped", "no story model: nothing for the critics to judge against")
+    req = load_requirements(c.edir)
+    shots = {s.id: (s.start, s.end) for s in load_doc(c.edir, "shots").shots}
+    duration = load_episode(c.root, c.slug).duration
+    need = coverage(m, req, list(shots))
+    crit = load_critique(c.edir)
+    if crit is None:
+        return Outcome("needs_author", "judge the film: critics, judgments and a blind viewer (round 1)", [c.rel(CRITIQUE_FILE)], need)
+    mp4 = _mp4(c)
+    g = gate_critique(crit, m, req, shots, duration, file_sha256(mp4) if mp4.exists() else None)
+    if g.passed:
+        return Outcome("done", f"the critics and the blind viewer pass the film (round {crit.rounds[-1].round})")
+    gaps = incomplete(g)
+    n = crit.rounds[-1].round if crit.rounds else 0
+    if any(x.startswith("complete_judges_this_render") for x in gaps) and n < MAX_ROUNDS:
+        return Outcome("needs_author", f"judge the new render as round {n + 1}, with the fixes made since round {n}", [c.rel(CRITIQUE_FILE)], need)
+    if gaps and not any(k == "complete_within_round_limit" for k in (x.split(":", 1)[0] for x in gaps)):
+        return Outcome("needs_author", f"finish round {max(n, 1)} of the critique", [c.rel(CRITIQUE_FILE)], gaps + need)
+    if len(crit.rounds) >= MAX_ROUNDS or gaps:
+        return Outcome("blocked", f"still failing after {len(crit.rounds)} rounds of fixing: a person decides", failures=failing(g) + gaps)
+    write = [c.rel(f) for f in (*QUALITY_DOCS, "06_blocking.yaml", "04_shots.yaml", "05_timeline.yaml", "score.py")]
+    msg = f"fix each failure of round {crit.rounds[-1].round} at the cheapest level, then judge the new render as round {crit.rounds[-1].round + 1}"
+    return Outcome("needs_author", msg, write, failing(g), repair=True)
+
+
 def _review(c: Ctx) -> Outcome:
     mp4, rdir = _mp4(c), build_dir(c.root, c.slug) / "review"
     try:
@@ -359,6 +395,7 @@ STAGE_FUNCS = {
     "plan": _plan,
     "animate": _animate,
     "make": _make,
+    "critique": _critique,
     "review": _review,
     "package": _package,
     "publish": _publish,
@@ -378,6 +415,7 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
         "plan": [e / f for f in PLAN_DOCS + QUALITY_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
         "animate": [e / "06_blocking.yaml", e / "scene.js", e / "score.py"],
         "make": _episode_files(c) + ([c.root / "engine"] if (c.root / "engine").exists() else []),
+        "critique": [_mp4(c), e / "08_review" / "critique.yaml", *(e / f for f in QUALITY_DOCS)],
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
         "package": [e / "07_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],
         "publish": [c.root / "ledger" / "control.yaml", build_dir(c.root, c.slug) / "release" / "manifest.json"],
@@ -402,7 +440,7 @@ def _voice_keys(c: Ctx, h: str) -> str:
 
 
 def _episode_files(c: Ctx) -> list[Path]:
-    skip = {"state.json", ".run.lock", "03_art", "__pycache__", "07_release.yaml"}
+    skip = {"state.json", ".run.lock", "03_art", "__pycache__", "07_release.yaml", "08_review"}
     return sorted(p for p in c.edir.iterdir() if p.name not in skip and not p.name.startswith(".state.")) if c.edir.exists() else []
 
 

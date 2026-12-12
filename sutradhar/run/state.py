@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from ..ledger import now
 
-STAGES = ("preflight", "ideate", "claim", "research", "script", "voice", "plan", "animate", "make", "review", "package", "publish", "sync")
+STAGES = ("preflight", "ideate", "claim", "research", "script", "voice", "plan", "animate", "make", "critique", "review", "package", "publish", "sync")
 StageStatus = Literal["pending", "done", "skipped", "needs_author", "blocked", "failed"]
 STATE_FILE = "state.json"
 LOCK_FILE = ".run.lock"
