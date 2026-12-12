@@ -1,0 +1,18 @@
+# Producer: what we are making and the limits.
+slug: shibi-dove
+story_id: shibi-dove  # ledger/catalog.yaml
+topic: A pigeon chased by a hawk takes refuge in King Shibi's lap; rather than give it up, the king weighs his own flesh against it, and when the pigeon is still heavier he climbs onto the scale himself; the birds are Indra and Agni, come to test him
+language: hi
+duration: 45.0
+fps: 30
+voice: false   # captioned film: pictures, Hindi captions, music and effects
+audience: Hindi-speaking Shorts viewers who have heard the name Shibi as a byword for keeping a promise but never seen the story told
+must_have:
+  - the hawk chasing the pigeon and the pigeon dropping into the king's lap in the first seconds
+  - the scale, the king's flesh against the pigeon, and the king climbing into the pan himself
+  - the birds shown to be Indra and Agni, and Agni's blessing on the king's wounds
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code
+  - no 3D
+  - no blood or wounds shown; the flesh is a plain painted piece in the pan
+  - 9:16, under 60 s

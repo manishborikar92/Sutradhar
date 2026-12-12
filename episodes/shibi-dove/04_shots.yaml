@@ -1,0 +1,47 @@
+# Cinematographer: three panels of one phad cloth: the court, the scale, the gods. The camera
+# slides inside each panel (06_blocking.yaml camera keys), the way the bhopa's lamp does.
+shots:
+  - id: court
+    start: 0.0
+    end: 20.625
+    framing: fs
+    angle: eye
+    move: track
+    subject: shibi
+    why: "the hook and the whole bargain in one panel: the hawk chasing the pigeon into the seated king's lap, then across the court to the hawk, back to the king as he refuses, and wide on both as the price is set"
+    path:
+      - { t: 0.0, framing: fs, on: "the king on his throne, the birds coming in from the right" }
+      - { t: 4.4, framing: fs, on: "the king with the pigeon in his lap" }
+      - { t: 7.5, framing: fs, on: "the hawk before the throne" }
+      - { t: 12.5, framing: mcu, on: "the king as he refuses" }
+      - { t: 16.25, framing: ws, on: "the king and the hawk" }
+  - id: scale
+    start: 20.625
+    end: 32.5
+    framing: fs
+    move: track
+    transition: panel
+    subject: shibi
+    key: true
+    cut_reason: "the cloth slides on past a painted border to the next panel, as the bhopa moves on in his song"
+    why: "signature: the brass balance, the pigeon in one pan and the king's flesh in the other, the pan that will not rise, and the king stepping into it himself"
+    path:
+      - { t: 20.625, framing: fs, on: "the balance and the king" }
+      - { t: 22.5, framing: fs, on: "the pans" }
+      - { t: 25.6, framing: ms, on: "the pigeon's pan, still down" }
+      - { t: 28.8, framing: fs, on: "the king climbing into the pan" }
+      - { t: 31.0, framing: fs, on: "the beam level" }
+  - id: reveal
+    start: 32.5
+    end: 45.0
+    framing: fs
+    move: push
+    transition: unroll
+    subject: agni
+    cut_reason: "the cloth rolls up on its rod and a new panel unrolls: the birds are gone and two gods stand in their place"
+    why: "the gods stepping out of the birds, close on Agni as he blesses the king, then back until the whole panel is lit"
+    path:
+      - { t: 32.5, framing: fs, on: "the hawk and the pigeon before the king" }
+      - { t: 34.0, framing: fs, on: "Indra and Agni" }
+      - { t: 37.5, framing: ms, on: "Agni and the king" }
+      - { t: 41.8, framing: ws, on: "the three of them, the whole panel lit" }

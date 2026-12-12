@@ -1,0 +1,95 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check shibi-dove` runs the research gate on this file.
+story_id: shibi-dove
+question: Why did King Shibi weigh his own flesh against a pigeon, what happened on the scale, and who were the two birds?
+sources:
+  - id: ganguli-196
+    title: The Mahabharata, Book 3, Vana Parva, Markandeya-Samasya Parva, Section CXCVI
+    kind: translation
+    edition: Kisari Mohan Ganguli, English translation (1883-1896), as published on mahabharataonline.com
+    url: https://mahabharataonline.com/translation/mahabharata_03196.php
+    accessed: "2026-12-12"
+  - id: ganguli-131
+    title: The Mahabharata, Book 3, Vana Parva, Tirtha-yatra Parva, Section CXXXI
+    kind: translation
+    edition: Kisari Mohan Ganguli, English translation (1883-1896), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/m03/m03131.htm
+    accessed: "2026-12-12"
+facts:
+  - id: test
+    claim: The gods came to test the goodness and virtue of King Shibi, the son of Usinara.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "try the goodness and virtue of king Sivi, the son of Usinara"
+  - id: seated
+    claim: The king was sitting on his seat when the pigeon came to him.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "king Sivi who was seated on an excellent seat"
+  - id: refuge
+    claim: Afraid of the hawk, the pigeon came to the king for safety.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "Afraid of the hawk and desirous of saving its life, this pigeon hath come to thee for safety."
+  - id: demand
+    claim: The hawk said the pigeon was its food, ordained for it, and demanded that the king give it up.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "The creature, therefore, is my food today in consequence of its death that hath been ordained. Therefore, O monarch, give it up to me."
+  - id: refuse
+    claim: The king said he could not by any means give up the pigeon.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "I cannot, by any means, yield up the pigeon to thee."
+  - id: flesh
+    claim: The hawk asked instead for flesh from the king's right thigh equal to the pigeon's weight.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "if thou givest me as much flesh as would be equal to the weight of the pigeon, cutting it off thy right thigh"
+  - id: weighed
+    claim: The king cut flesh from his right thigh and weighed it against the pigeon, and the pigeon was heavier.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "he cut off a piece of flesh from his right thigh and weighed it against the pigeon. But the pigeon weighed heavier."
+  - id: more
+    claim: The pigeon was still heavier, so the king cut flesh from all over his body.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "But the pigeon still weighed heavier, and then the king cut off pieces of flesh from all parts of his body."
+  - id: mounted
+    claim: At last the king climbed onto the scale himself, and felt no grief.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "the king himself ascended the scale and he felt no grief at this"
+  - id: agni
+    claim: The pigeon was Agni, the god of fire.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "I am the smoke-bannered Agni called also Vaiswanara."
+  - id: indra
+    claim: The hawk was Indra, Sachi's husband, who wields the thunderbolt.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "The hawk is none other than Sachi's lord armed with the thunder-bolt."
+  - id: marks
+    claim: Agni promised that the marks of the cuts would become auspicious and beautiful, the colour of gold, with a sweet scent.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "I will make these marks auspicious and handsome and they will be of the colour of gold and emit a sweet perfume."
+  - id: fame
+    claim: Agni promised the king great fame and the respect of gods and sages, and a long reign.
+    source: ganguli-196
+    ref: Vana Parva 196
+    quote: "earning great fame and respected by the gods and the Rishis thou shall long rule these subjects of thine"
+  - id: usinara
+    claim: The same test, with a hawk, a pigeon and a scale, is told of King Usinara in an earlier section, where the hawk is Indra and the pigeon Agni.
+    source: ganguli-131
+    ref: Vana Parva 131
+    quote: "I am Indra, O virtuous king, and this pigeon is Agni, the carrier of the sacrificial clarified butter."
+variants:
+  - what: Section CXXXI tells the same test of King Usinara, Shibi's father; this film follows Section CXCVI, where the king is Shibi, the son of Usinara.
+    sources: [ganguli-131, ganguli-196]
+    choice: The film follows Section CXCVI and names the king Shibi (शिबि).
+  - what: Popular retellings say the pigeon grew heavier with each cut; the text says only that it still weighed more, so the film shows the pan not rising.
+    sources: [ganguli-196]
+    choice: The captions say only that the pigeon stayed heavier, as the text does.

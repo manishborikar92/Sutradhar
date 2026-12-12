@@ -1,0 +1,57 @@
+# Story Writer: logline, three structures considered, the arc and the beat sheet.
+logline: >
+  A pigeon fleeing a hawk drops into King Shibi's lap; the hawk wants its food, the king will
+  not give up a creature that came to him for safety and offers his own flesh instead, and when
+  the pigeon still weighs more he climbs onto the scale himself; the birds are Indra and Agni,
+  and the god of fire turns the king's wounds to gold.
+structures:
+  - name: the bhopa's three panels
+    summary: tell it as a phad is sung, panel by panel along the cloth, the lamp moving with the story; the court and the bargain, the scale, the gods. Each panel one place, held, read left to right.
+  - name: the scale first
+    summary: open on the king sitting in the pan of a balance with a pigeon in the other, and go back. A strong image, but the chase and the refuge, the reason for everything, come late.
+  - name: the gods' wager
+    summary: open in heaven with Indra and Agni agreeing to test the king. True to the text, but it tells the twist before the story starts and the opening has no action.
+chosen: the bhopa's three panels
+why: >
+  A phad is a story told in panels along a cloth, so the film moves along its scroll the way a
+  bhopa moves his lamp; the chase gives the hook, the pan that will not rise gives the turn, and
+  the gods stepping out of the birds give the ending its surprise.
+hook:
+  t: 0.3
+  what: a hawk diving after a pigeon across the painted cloth, the pigeon dropping into the lap of a king on his throne; caption "the pigeon took refuge with King Shibi"
+turn_at: 25.625
+ending_echo: >
+  It opens with a frightened pigeon in a king's lap and ends with the same king in the pan of
+  the scale, the pigeon now a god of fire blessing him, and the lamp that lit only one corner of
+  the cloth lighting all of it.
+characters:
+  - id: shibi
+    want: to keep safe the creature that came to him for refuge
+    change: from a king on his throne to one who gives his own body, whom the gods honour
+  - id: indra
+    want: to test the king's virtue
+    change: from a hungry hawk demanding its food to the god who reveals the test
+  - id: agni
+    want: to test the king's virtue
+    change: from a frightened pigeon to the god who turns the king's wounds to gold
+beats:   # feel: what each character plays (puppet.js EMOTIONS); the picture gate checks the faces against it
+  - { t: 0.0, end: 4.375, beat: "Hook: the hawk chases the pigeon into the king's lap", emotion: -0.2, intensity: 0.8, colors: ["#ECD6A6", "#C6301E", "#7C4626"], feel: { shibi: [surprise, tender] } }
+  - { t: 4.375, end: 7.5, beat: "The title; the hawk lands before the throne", emotion: 0.0, intensity: 0.35, colors: ["#F6CE4A", "#C6301E", "#2E763E"], feel: { shibi: [tender, stern] } }
+  - { t: 7.5, end: 12.5, beat: "The hawk demands its food", emotion: -0.4, intensity: 0.6, colors: ["#7C4626", "#ECD6A6", "#C6301E"], feel: { shibi: [stern] } }
+  - { t: 12.5, end: 16.25, beat: "The king will not give up the pigeon", emotion: 0.3, intensity: 0.45, colors: ["#C6301E", "#F6CE4A", "#2E763E"], feel: { shibi: [stern, tender] } }
+  - { t: 16.25, end: 20.625, beat: "The hawk asks for the king's own flesh instead", emotion: -0.6, intensity: 0.65, colors: ["#7C4626", "#801E1A", "#ECD6A6"], feel: { shibi: [stern, content] } }
+  - { t: 20.625, end: 25.625, beat: "The scale: he weighs his flesh against the pigeon", emotion: -0.6, intensity: 0.7, colors: ["#E8B432", "#C6301E", "#ECD6A6"], feel: { shibi: [effort, stern] } }
+  - { t: 25.625, end: 29.375, beat: "Turn: the pigeon still weighs more", emotion: -0.85, intensity: 0.85, colors: ["#E8B432", "#801E1A", "#283A76"], feel: { shibi: [effort, stern] } }
+  - { t: 29.375, end: 32.5, beat: "He climbs onto the scale himself", emotion: 0.2, intensity: 1.0, colors: ["#E8B432", "#C6301E", "#F8F0DE"], feel: { shibi: [content, tender] } }
+  - { t: 32.5, end: 38.125, beat: "The birds are Indra and Agni", emotion: 0.7, intensity: 0.8, colors: ["#F6CE4A", "#D64828", "#283A76"], feel: { shibi: [surprise, content], indra: [content], agni: [content] } }
+  - { t: 38.125, end: 41.875, beat: "Agni turns the wounds to gold", emotion: 0.9, intensity: 0.5, colors: ["#E8B432", "#D64828", "#F8F0DE"], feel: { agni: [tender, content], shibi: [content, joy] } }
+  - { t: 41.875, end: 45.0, beat: "His fame will last; the whole cloth is lit", emotion: 1.0, intensity: 0.25, colors: ["#F6CE4A", "#C6301E", "#2E763E"], feel: { agni: [content], indra: [content], shibi: [joy, content] } }
+facts:
+  - claim: Afraid of a hawk, a pigeon took refuge with King Shibi as he sat on his seat.
+    source: Mahabharata, Vana Parva 196 (Ganguli), dossier seated, refuge
+  - claim: The king would not give it up, and weighed flesh from his right thigh against it; the pigeon still weighed more.
+    source: Mahabharata, Vana Parva 196 (Ganguli), dossier demand, refuse, flesh, weighed, more
+  - claim: He climbed onto the scale himself; the hawk was Indra and the pigeon Agni.
+    source: Mahabharata, Vana Parva 196 (Ganguli), dossier mounted, indra, agni
+  - claim: Agni turned the marks to gold and promised him fame.
+    source: Mahabharata, Vana Parva 196 (Ganguli), dossier marks, fame
