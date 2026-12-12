@@ -359,3 +359,51 @@ def test_model_is_checked_once_written(tmp_path):
     st = _stages(root)
     assert "model" in st and "document_exists" not in st["model"].checks
     assert not st["requirements"].passed
+
+
+# ---- the stage knows every name the requirements measure ---------------------------------
+
+
+def _stage_for(model: StoryModel, req: Requirements):
+    """A blocking that puts every minded entity on stage as an actor and every other entity as a
+    named set piece, keying each state a requirement measures."""
+    from sutradhar.blocking import Blocking
+    from sutradhar.quality.checks import calls, parse
+
+    keys = {}
+    for r in req.requirements:
+        if r.kind == "measure":
+            for c in calls(parse(r.check.test)):
+                if c.pred == "state":
+                    keys.setdefault(c.args[0], set()).add(c.args[1])
+    actors = {e.id: {"x": 0, "state": {k: [[0, "a"]] for k in keys.get(e.id, ())}} for e in model.entities if e.minded and e.kind != "group"}
+    groups = {e.id: list(actors)[:1] for e in model.entities if e.kind == "group"}
+    cast = {a: {"archetype": "villager"} for a in actors}
+    pieces = [{"kind": "pot", "id": e.id, **{k: [[0, 0], [1, 1]] for k in keys.get(e.id, ())}} for e in model.entities if not e.minded]
+    return Blocking(look="toon", cast=cast, actors=actors, set=pieces, groups=groups)
+
+
+@pytest.mark.parametrize("d", SCENE_DIRS, ids=NAMES)
+def test_binding_passes_when_everything_is_on_stage(d):
+    from sutradhar.quality import gate_binding
+
+    model, req, _ = _load(d)
+    m, r = StoryModel(**model), Requirements(**req)
+    g = gate_binding(r, m, _stage_for(m, r))
+    assert g.passed, g.failures()
+
+
+@pytest.mark.parametrize("d", SCENE_DIRS, ids=NAMES)
+def test_binding_fails_when_a_measured_name_is_missing(d):
+    from sutradhar.quality import gate_binding
+
+    model, req, _ = _load(d)
+    m, r = StoryModel(**model), Requirements(**req)
+    b = _stage_for(m, r)
+    gone = next(iter(b.actors))
+    b.actors.pop(gone)
+    b.groups = {k: [x for x in v if x != gone] for k, v in b.groups.items()}
+    used = " ".join(q.check.test for q in r.requirements if q.kind == "measure")
+    if gone not in used:
+        pytest.skip(f"{gone} is not measured in {d.name}")
+    assert not gate_binding(r, m, b).checks["measured_names_on_stage"][0]
