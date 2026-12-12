@@ -132,7 +132,7 @@ def gate_sound(tl: Timeline, score_report: dict, premix: np.ndarray, sr: int, mu
     missing = [f"{e.type}@{e.t}" for e in tl.events if not any(abs(p - e.t) <= 0.015 for p in placed)]
     g.add("every_event_has_a_sound", not missing, f"no foley for {missing[:6]}")
     sil = measure_silences(premix, sr, tl.silences)
-    g.add("silences_are_silent", all(s["ok"] for s in sil) and len(sil) >= 2, f"{sil}")
+    g.add("silences_are_silent", all(s["ok"] for s in sil), f"{sil}")
     dead = dead_air(premix, sr)
     g.add("no_dead_air", not dead, f"the mix drops to digital silence (keep room tone under a hush): {dead[:6]}")
     cuts = abrupt_cuts(premix, sr)

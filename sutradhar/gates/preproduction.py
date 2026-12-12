@@ -113,7 +113,8 @@ def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path, shots
     g.add("camera_grammar", len(b.camera_grammar) >= 4, f"{len(b.camera_grammar)} moves listed, want 4+")
     m = b.identity.music
     unknown = [x for x in m.ensemble if x not in NAMES]
-    g.add("ensemble_playable", len(m.ensemble) >= 3 and not unknown, f"want 3+ instruments from {sorted(NAMES)}; unknown {unknown}")
+    g.add("ensemble_playable", bool(m.ensemble) and not unknown, f"instruments must come from {sorted(NAMES)}; unknown {unknown}")
+    g.add("ensemble_size", len(m.ensemble) >= 3, f"{len(m.ensemble)} instruments, want 3+")
     g.add("mode_known", m.mode in SCALES and m.tonic in NOTES, f"mode {m.mode!r} (one of {sorted(SCALES)}), tonic {m.tonic!r} (one of {NOTES})")
     g.add("sound_world", len(b.identity.sound_world) >= 3, "name 3+ places or materials the effects come from")
     mine = b.declared(shots.shots if shots else None)

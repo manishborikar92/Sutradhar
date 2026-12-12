@@ -70,18 +70,37 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
     if written or (b and (b.voice or b.wordless)):  # a narrated or wordless film needs its script; a written one is checked anyway
         extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
-    return [
-        G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
-        *extra,
-        G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
-        *_quality_gates(slug, edir, b, duration, led, missing),
-        G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
-        G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
-        G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
-        G.gate_timeline(d["timeline"], duration, d["shots"], wordless=bool(b and b.wordless)) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
-        *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
-        *_blocking_gate(root, slug, edir, d, duration),
-    ]
+    return _sorted(
+        edir,
+        b,
+        [
+            G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
+            *extra,
+            G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
+            *_quality_gates(slug, edir, b, duration, led, missing),
+            G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
+            G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
+            G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
+            G.gate_timeline(d["timeline"], duration, d["shots"], wordless=bool(b and b.wordless)) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
+            *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
+            *_blocking_gate(root, slug, edir, d, duration),
+        ],
+    )
+
+
+def _sorted(edir: Path, b, results: list[G.GateResult]) -> list[G.GateResult]:
+    """Sort the checks of a film with a story model into hard checks, defaults it may depart from
+    and checks its own requirements decide (sutradhar/quality/defaults.py). A narrated film, or one
+    whose model or requirements do not load, keeps every check as it is."""
+    from .quality import defaults, load_model, load_requirements
+
+    if not (b and b.wordless):
+        return results
+    try:
+        m, r = load_model(edir), load_requirements(edir)
+    except ValueError:
+        return results  # the model and requirements gates report it
+    return defaults.apply(results, r, model=m is not None and r is not None)
 
 
 # a film past approval keeps the gates it was approved under
@@ -286,7 +305,8 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
         raise GateFailed("pre-production gates failed:\n" + G.report_text(pre))
     log("[2/9] score")
     sr = build_score(root, spec)
-    sound = sound_gate(root, spec, sr)
+    brief = load_doc(edir, "brief")
+    (sound,) = _sorted(edir, brief, [sound_gate(root, spec, sr)])
     log(f"      {len(sr['events'])} labelled events; sound gate {'PASS' if sound.passed else 'FAIL'}")
     if not sound.passed:
         raise GateFailed("sound gate failed:\n" + G.report_text([sound]))
@@ -303,6 +323,7 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     log(f"      {art['style_frames']} style frames, {board.name}; art gate {'PASS' if art_gate.passed else 'FAIL'}")
     log("[6/9] picture gate (probe)")
     pic, pinfo = picture_gate(root, spec, comp)
+    _sorted(edir, brief, [pic])
     log(f"      {pinfo['probed_frames']} frames probed; picture gate {'PASS' if pic.passed else 'FAIL'}")
     measured = measured_gate(root, spec)
     if measured:
