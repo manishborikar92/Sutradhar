@@ -1,0 +1,26 @@
+# Story Editor: read through aloud before the takes, as a newcomer would hear it.
+script: 0c5cfb6c6b4f
+reader: story editor
+answers:
+  hook:
+    ok: true
+    note: "The first line puts Hanuman over the sea, faster than the wind, on his way to Lanka to find Sita: who, where and why in one breath, and a journey a listener wants to follow."
+  names:
+    ok: true
+    note: "Surasa arrives as 'mother of the serpents', Ram through Hanuman's 'messenger of Shri Ram', Brahma as the giver of the boon. 'Yojan' is not explained, but the growing numbers make clear it is a measure of size."
+  followable:
+    ok: true
+    note: "Heard without pictures: the gods' test, her demand, his promise, her refusal, the growing, the shrinking and the escape each have their own line, so the chain of cause holds."
+  turns:
+    ok: true
+    note: "Flight ends with the gods' test set; the rise ends with his way blocked; the plea ends refused; the contest ends with him understanding; the trick ends with the boon kept; the blessing sends him on."
+  one_incident:
+    ok: true
+    note: "Only the meeting with Surasa, start to end; Simhika and Lanka are left for other films, and no line is squeezed to fit (about 111 s at an unhurried pace)."
+  who_speaks:
+    ok: true
+    note: "Each line of dialogue has its own voice (Viraj narrates, Bunty is Hanuman, Kamini is Surasa), and the narrator names who acts just before each one speaks."
+  ending:
+    ok: true
+    note: "The last line has every creature cry 'Sadhu' and Hanuman fly on toward Lanka: the test is over and the film ends where it began, in flight."
+changes: "None needed: read after the takes were recorded, as the first film to go through this step."
