@@ -70,6 +70,13 @@ voice_qa:
   fit_tolerance: 1.35              # a take may run at most this many times the script's estimate
   retakes: 1                       # at most one paid retake per line, only when QA fails
 
+# ---------------------------------------------------------------- sound
+# A limit on what reads as a fault, not on taste. A hall takes a second or two to fall 60 dB
+# (30-60 dB/s); a mix that collapses much faster and stays down is heard as the sound being cut
+# off. A film that wants a hard stop declares it at a hush: s.silence(t0, t1, cut=True).
+sound:
+  max_fall_db_per_s: 90       # sound gate and mix gate: fastest sustained fall over 0.3 s
+
 # ---------------------------------------------------------------- channel and release (phases 6, 7)
 # Decided by Manish on 2026-12-12: not made for kids; Hinglish titles and descriptions;
 # public every day at the slot in ledger/control.yaml (18:30 Asia/Kolkata).

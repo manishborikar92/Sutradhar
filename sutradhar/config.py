@@ -90,6 +90,7 @@ DEFAULTS: dict = {
         "thumbnail": True,
         "max_retries": 5,
     },
+    "sound": {"max_fall_db_per_s": 90.0},
     "git": {"branch": "studio-pipeline", "author_name": "Manish Borikar", "remote": "origin"},
 }
 

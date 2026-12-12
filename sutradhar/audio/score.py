@@ -24,7 +24,7 @@ import numpy as np
 
 from . import instruments as I
 from . import sfx as X
-from .dsp import SR, convolve_stereo, curve, db, hall_ir, hp, lp, samples, seed, to_stereo, tt
+from .dsp import SR, convolve_stereo, curve, db, hall_ir, hp, lp, ring_out, samples, seed, to_stereo, tt
 from .theory import SCALES, chord, hz, scale_note
 
 BUSES = ("music", "sfx", "ambience")
@@ -47,12 +47,21 @@ class Score:
         # the film is never digital silence: a quiet room tone (the hiss of the hall and the
         # lamp) sits under everything, this many dB below the loud parts. None turns it off.
         self.room_tone_db: float | None = -48.0
-        # how a silence is shaped (seconds): music and beds breathe out before it and back in
-        # after; effects and reverb ring out into it and come back crisp for the next sound
-        self.hush_music_out, self.hush_music_in = 0.6, 0.45
-        self.hush_fx_out, self.hush_fx_in = 0.45, 0.03
+        # how a silence is shaped. Everything dies away the way sound dies in a room: an even
+        # fall in dB that takes `room_time` s to drop 60 dB (a hall's RT60), shortened only as
+        # much as a short hush needs to be quiet by its middle. Music and beds start
+        # `hush_lead` s before the hush; effects and reverb ring on into it. After it, beds
+        # breathe back in over `hush_music_in` s and effects come back crisp for the next sound.
+        self.room_time = 1.6
+        self.hush_lead = 0.25
+        self.hush_music_in, self.hush_fx_in = 0.45, 0.03
+        # a sound whose own buffer ends while it is still audible (its last 10 ms within
+        # `tail_floor_db` of its peak) is given a release over its last `tail_release` s,
+        # so nothing placed on a bus ever switches off mid-ring (see dsp.ring_out)
+        self.tail_floor_db, self.tail_release = -60.0, 0.3
         self.events: list[dict] = []
         self.silences: list[tuple[float, float]] = []
+        self.hush_shapes: list[dict] = []
         self.bridges: list[dict] = []
         self.timeline: dict | None = None  # set by the pipeline from 05_timeline.yaml
 
@@ -70,7 +79,7 @@ class Score:
     # -------------------------------------------------------------- placement
     def put(self, bus: str, x: np.ndarray, t0: float, g: float = 1.0, p: float = 0.0, send: float = 0.0, label: str = "") -> None:
         """Place audio x on a bus at t0 seconds, with gain g, pan p and reverb send."""
-        x = to_stereo(np.asarray(x, dtype=np.float64), p)
+        x = ring_out(to_stereo(np.asarray(x, dtype=np.float64), p), self.tail_floor_db, self.tail_release)
         s = samples(t0)
         if s < 0:
             x = x[-s:]
@@ -239,14 +248,16 @@ class Score:
         self.put("music", I.shruti_box([self.hz(x) for x in semis], t1 - t0, 1.0), t0, g, send=0.3)
 
     # -------------------------------------------------------------- shape: hushes and bridges
-    def silence(self, t0: float, t1: float) -> None:
+    def silence(self, t0: float, t1: float, ring: float | None = None, cut: bool = False) -> None:
         """A deliberate hush from t0 to t1. Silences make the next sound land; the sound gate
-        checks they are real. It is never a hole of digital zero cut with a switch: the music
-        and beds breathe out over `hush_music_out` s ending at t0 and back in over
-        `hush_music_in` s from t1, effects and reverb already ringing are left untouched up to t0 and die
-        away over the first `hush_fx_out` s of the hush, and the room tone stays under it, the way a quiet hall still sounds.
-        Keep the music playing up to the hush; the hush itself is what stops it."""
+        checks they are real. A hush is never a hole of digital zero: the room tone stays
+        under it, and what was sounding dies away as it would in a hall (see `room_time`).
+        `ring` sets this hush's own room time in seconds (longer for a vast space or an awed
+        pause, shorter for a dry one); `cut=True` is a deliberate smash to quiet, a
+        stylistic hard stop the sound gate then accepts at this hush. Keep the music
+        playing up to the hush; the hush itself is what stops it."""
         self.silences.append((float(t0), float(t1)))
+        self.hush_shapes.append({"span": [float(t0), float(t1)], "ring": ring, "cut": bool(cut)})
 
     def bridge(self, t_cut: float, kind: str, x: np.ndarray, length: float = 1.0, g: float = 1.0, bus: str = "sfx", label: str = "") -> None:
         """Sound across a cut. J: the next shot's sound x starts `length` s before the cut.
@@ -288,12 +299,12 @@ class Score:
         }
         if self.silences:
             bed, fx = np.ones(self.n), np.ones(self.n)
-            for t0, t1 in self.silences:
-                bed *= _hush(self.ts, t0, t1, self.hush_music_out, self.hush_music_in)
-                # effects die away inside the hush: over its first hush_fx_out s, or the whole
-                # hush when it is shorter, so a sound struck as the hush ends is not faded out
-                out = min(self.hush_fx_out, t1 - t0)
-                fx *= _hush(self.ts, t0 + out, t1, out, self.hush_fx_in)
+            for h in self.hush_shapes:
+                t0, t1 = h["span"]
+                rb, rf = hush_room_times(t1 - t0, h["ring"] or self.room_time, self.hush_lead, h["cut"])
+                bed *= _hush(self.ts, t0 - (0.0 if h["cut"] else self.hush_lead), t1, rb, self.hush_music_in)
+                fx *= _hush(self.ts, t0, t1, rf, self.hush_fx_in)
+                h["room_time"] = {"beds": round(rb, 3), "effects": round(rf, 3)}
             for k in ("music", "ambience"):
                 parts[k] = parts[k] * bed[:, None]
             for k in ("sfx", "reverb"):
@@ -316,22 +327,39 @@ class Score:
             "events": self.events,
             "ducks": len(self.ducks),
             "silences": self.silences,
+            "hushes": self.hush_shapes,
             "bridges": self.bridges,
             "instruments": sorted(I.PLAYED),
         }
 
 
-def _hush(ts: np.ndarray, t0: float, t1: float, out: float, back: float) -> np.ndarray:
-    """Gain for a hush over [t0, t1]: it decays by 60 dB over `out` s ending at t0, at an even
-    rate in dB the way a sound dies in a room (a fade that is linear in amplitude plunges at
-    its end and is heard as a switch), stays shut, then rises over `back` s after t1 on a
-    raised cosine."""
+HUSH_DEPTH_DB = 40.0  # how far a hush's sound has died by the hush's middle
+CUT_ROOM_TIME = 0.08  # a deliberate smash to quiet still takes a breath, never a click
+MIN_ROOM_TIME = 0.35  # however short the hush, a fall no faster than this never reads as a switch
+
+
+def hush_room_times(length: float, room_time: float, lead: float, cut: bool = False) -> tuple[float, float]:
+    """Room times (s to fall 60 dB) for beds and effects in a hush `length` s long. They are
+    the room's own unless the hush is too short for that, then only as short as it takes to
+    be HUSH_DEPTH_DB down by the hush's middle (beds start `lead` s early, effects at t0)."""
+    if cut:
+        return CUT_ROOM_TIME, CUT_ROOM_TIME
+    k = 60.0 / HUSH_DEPTH_DB
+    beds, effects = min(room_time, (lead + 0.5 * length) * k), min(room_time, 0.5 * length * k)
+    return max(MIN_ROOM_TIME, beds), max(MIN_ROOM_TIME, effects)
+
+
+def _hush(ts: np.ndarray, t0: float, t1: float, room_time: float, back: float) -> np.ndarray:
+    """Gain for a hush: from t0 it falls at an even rate in dB, 60 dB every `room_time` s, the
+    way sound dies in a room (a fade linear in amplitude plunges at its end and is heard as a
+    switch), until 90 dB down; it stays down until t1 and rises over `back` s on a raised
+    cosine."""
     g = np.ones_like(ts)
-    g[(ts >= t0) & (ts <= t1)] = 0.0
-    a = (ts > t0 - out) & (ts < t0)
-    g[a] = 10.0 ** (-3.0 * (ts[a] - (t0 - out)) / out)
+    a = (ts >= t0) & (ts <= t1)
+    g[a] = 10.0 ** (np.maximum(-90.0, -60.0 * (ts[a] - t0) / room_time) / 20.0)
     b = (ts > t1) & (ts < t1 + back)
-    g[b] = 0.5 - 0.5 * np.cos(np.pi * (ts[b] - t1) / back)
+    floor = float(g[a][-1]) if a.any() else 0.0
+    g[b] = floor + (1 - floor) * (0.5 - 0.5 * np.cos(np.pi * (ts[b] - t1) / back))
     return g
 
 

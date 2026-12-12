@@ -4,7 +4,7 @@
     title: { hi: "राजा और ऋषि", en: "The King and the Sage" }
     duration: 24.0
     seed: 20261211
-    audio: { voice_duck_ratio: 6.5 }   # how far the score ducks under narration, if the film speaks
+    audio: { voice_duck_db: 9.0, duck_effects: 0.4 }   # how far the score steps aside for the voices, if the film speaks
     master: { lufs: -14.0, true_peak: -1.5 }
 
 Named times live in 05_timeline.yaml; scene.js and score.py both receive them, so every
@@ -30,9 +30,11 @@ class Title(BaseModel):
 
 class AudioSpec(BaseModel):
     """Narration comes from the takes of a narrated film (00_brief.yaml voice: true); this only
-    says how far the score ducks under it."""
+    says how far the score steps aside for it: music and beds dip `voice_duck_db` under a
+    line (easing in just before it and out after it), effects `duck_effects` of that."""
 
-    voice_duck_ratio: float = 6.5
+    voice_duck_db: float = Field(9.0, ge=0.0, le=24.0)
+    duck_effects: float = Field(0.4, ge=0.0, le=1.0)
 
 
 class MasterSpec(BaseModel):

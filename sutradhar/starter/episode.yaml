@@ -14,7 +14,8 @@ seed: 20261211
 fonts: ["Rozha One", "Tiro Devanagari Hindi"]
 cues: {}
 audio:
-  voice_duck_ratio: 6.5   # how far the score ducks under narration when 00_brief.yaml says voice: true
+  voice_duck_db: 9.0      # how far music and beds dip under the voices
+  duck_effects: 0.4       # effects dip this share of that, so they stay heard
 master:
   lufs: -14.0
   true_peak: -1.5

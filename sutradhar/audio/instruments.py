@@ -17,7 +17,7 @@ from functools import wraps
 
 import numpy as np
 
-from .dsp import SR, bp, env_adsr, env_ar, hp, lp, noise, pan, rng, samples, tt, tv_lp
+from .dsp import SR, bp, env_adsr, env_ar, hp, lp, noise, pan, ring_out, rng, samples, tt, tv_lp
 from .theory import hz
 
 PLAYED: set[str] = set()  # instruments sounded since the last Score was made (Score resets it)
@@ -25,16 +25,21 @@ NAMES: set[str] = set()  # every instrument a bible may name
 
 
 def instrument(name: str) -> Callable:
-    """Register a synthesis function as (part of) the instrument `name` and record each use."""
+    """Register a synthesis function as (part of) the instrument `name` and record each use.
+    Every note it makes rings out: one whose buffer would end mid-ring gets a release."""
     NAMES.add(name)
 
     def wrap(fn: Callable) -> Callable:
         @wraps(fn)
+        def raw(*a, **k):
+            return ring_out(np.asarray(fn(*a, **k), dtype=np.float64))
+
+        @wraps(fn)
         def played(*a, **k):
             PLAYED.add(name)
-            return fn(*a, **k)
+            return raw(*a, **k)
 
-        played.raw = fn  # the same sound, unrecorded (for effects built from an instrument)
+        played.raw = raw  # the same sound, unrecorded (for effects built from an instrument)
         return played
 
     return wrap

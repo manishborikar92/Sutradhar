@@ -126,3 +126,23 @@ def convolve_stereo(x: np.ndarray, ir: np.ndarray) -> np.ndarray:
 
 def to_stereo(x: np.ndarray, p: float = 0.0) -> np.ndarray:
     return pan(x, p) if x.ndim == 1 else x
+
+
+def ring_out(x: np.ndarray, floor_db: float = -60.0, release: float = 0.3) -> np.ndarray:
+    """A sound that ends while still audible (its last 10 ms within `floor_db` of its peak)
+    gets an even-in-dB release to -60 dB over its last `release` s (at most 40% of it), so it
+    dies away instead of switching off. Sounds that already end quietly are untouched."""
+    n = len(x)
+    if n < 8:
+        return x
+    m = np.abs(x).max(axis=1) if x.ndim == 2 else np.abs(x)
+    peak = float(m.max())
+    w = max(1, min(n, int(SR * 0.01)))
+    end = float(np.sqrt((m[-w:] ** 2).mean()))
+    if peak <= 0 or 20 * np.log10(end / peak + 1e-12) <= floor_db:
+        return x
+    r = max(2, min(int(SR * release), int(0.4 * n)))
+    env = 10.0 ** (-3.0 * np.linspace(0.0, 1.0, r))
+    y = x.copy()
+    y[-r:] *= env[:, None] if y.ndim == 2 else env
+    return y

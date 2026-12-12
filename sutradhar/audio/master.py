@@ -1,4 +1,4 @@
-"""Mastering: optional voiceover with sidechain ducking, gentle glue compression,
+"""Mastering: gentle glue compression (the voices are mixed in first, see duck.py),
 static gain to the loudness target, and a 4x-oversampled peak limiter (FFmpeg).
 
 Targets are the arguments of :func:`master`: -14 LUFS integrated and
@@ -39,19 +39,6 @@ def _measure_chain(src: Path, chain: str) -> float:
     if not m:
         raise RuntimeError("loudness measurement failed: " + p.stderr[-400:])
     return float(m.group(1))
-
-
-def premix_voice(score_wav: Path, voice_wav: Path, out_wav: Path, ratio: float = 6.5) -> None:
-    """Duck the score under the voiceover (sidechain) and sum them."""
-    fc = (
-        f"[1:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[v][vs];"
-        f"[vs]apad[vsc];"  # the voice is usually shorter than the score: pad the key so the bed runs to the end
-        f"[0:a][vsc]sidechaincompress=threshold=0.03:ratio={ratio}:attack=20:release=400[bed];"
-        f"[bed][v]amix=inputs=2:normalize=0:duration=first[out]"
-    )
-    p = _ff(["-y", "-i", str(score_wav), "-i", str(voice_wav), "-filter_complex", fc, "-map", "[out]", "-ar", "48000", "-c:a", "pcm_s16le", str(out_wav)])
-    if p.returncode:
-        raise RuntimeError("voice premix failed: " + p.stderr[-400:])
 
 
 def master(src: Path, out: Path, lufs: float = -14.0, true_peak: float = -1.5) -> dict:

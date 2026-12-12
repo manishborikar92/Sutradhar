@@ -28,8 +28,8 @@ from . import captions
 from . import gates as G
 from .art import make_art, storyboard
 from .audio.dsp import SR
+from .audio.duck import premix_voice
 from .audio.master import master as master_audio
-from .audio.master import premix_voice
 from .audio.score import Score
 from .audio.theory import tonic_hz
 from .composition import mount
@@ -154,9 +154,16 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
     adir = build_dir(root, spec.slug) / "audio"
     pre, _ = sf.read(str(adir / "score_pre.wav"))
     music, _ = sf.read(str(adir / "stems" / "music.wav"))
+    effects, _ = sf.read(str(adir / "stems" / "sfx.wav"))
     edir = episode_dir(root, spec.slug)
     ensemble = load_doc(edir, "bible").identity.music.ensemble
-    return G.gate_sound(load_doc(edir, "timeline"), score_report, pre, SR, music=music, ensemble=ensemble)
+    return G.gate_sound(load_doc(edir, "timeline"), score_report, pre, SR, music=music, ensemble=ensemble, effects=effects)
+
+
+def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
+    """The cut checks on the finished, mastered mix with its voices."""
+    mix, sr = sf.read(str(build_dir(root, spec.slug) / "audio" / "master_mix.wav"))
+    return G.gate_mix(mix, sr, score_report)
 
 
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
@@ -167,7 +174,7 @@ def build_master(root: Path, spec: EpisodeSpec) -> dict:
 
         d = load_all(episode_dir(root, spec.slug))
         track = render_track(root, spec.slug, d["script"], d["timeline"], spec.duration, adir / "voice.wav")
-        premix_voice(src, track, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
+        premix_voice(adir / "stems", track, adir / "with_voice.wav", spec.audio.voice_duck_db, spec.audio.duck_effects)
         src = adir / "with_voice.wav"
     res = master_audio(src, adir / "master_mix.wav", spec.master.lufs, spec.master.true_peak)
     (adir / "master_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
@@ -233,7 +240,10 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
         raise GateFailed("sound gate failed:\n" + G.report_text([sound]))
     log("[3/9] master")
     mr = build_master(root, spec)
-    log(f"      {mr['lufs']} LUFS, {mr['true_peak_dbtp']} dBTP")
+    mixed = mix_gate(root, spec, sr)
+    log(f"      {mr['lufs']} LUFS, {mr['true_peak_dbtp']} dBTP; mix gate {'PASS' if mixed.passed else 'FAIL'}")
+    if not mixed.passed:
+        raise GateFailed("mix gate failed:\n" + G.report_text([mixed]))
     log("[4/9] composition")
     comp = mount(root, spec)
     from .composition import _film_words
