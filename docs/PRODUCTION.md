@@ -2,8 +2,8 @@
 
 An episode is a folder of production documents plus a scene and a score. Each document is one
 role's work, and a gate checks it before the next role starts, the way an animation studio
-runs. `episodes/savitri/` is the reference: Savitri and Yama in the tholu look, 56 s, no
-voiceover.
+runs. `tests/fixtures/sample/` is a small complete example the tests check: a king and a sage
+in the tholu look, 24 s, no voiceover.
 
 ```
 python -m sutradhar new <slug>       scaffold episodes/<slug>/ from the starter
@@ -90,7 +90,7 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
   reach and turning, and the subject and scale registration every figure needs. A look only
   draws the body its own way on the solved joints.
 - **Cast**: each look's archetypes (tholu: child, brahmin, sage, king, queen, maiden, youth,
-  warrior, deity, yama, demon; ink, paper and scroll have their own, read by `gates/engine_data.py`). An actor takes an archetype and may change its dress (`dye`
+  warrior, deity, demon; ink, paper and scroll have their own, read by `gates/engine_data.py`). An actor takes an archetype and may change its dress (`dye`
   names) and bones (`height`).
 - **Set**: each look's `SET` (tholu: tree, hut, altar with fire keys, gate, cow, emblem, flame;
   scroll: pavilion, throne, balance with a keyed tilt, tree, divider), plus sky bodies on a sky path and the look's far backdrop.
@@ -126,13 +126,12 @@ borders, figures on threes, the bhopa's lamp moving over the part being told (`p
 names it, and the identity check below keeps two films from sharing one look and motion.
 
 **Rig** (`engine/puppet.js`): a pose library, `act(keys, t)` key poses with
-anticipation, overshoot and overlap (hands and head trail the body), `walkCycle`, springs
-for secondary motion, a hand-held `tremor` (keep it at zero near a contact), and `visemeAt(LIPSYNC[who], t)` for the jaw.
+anticipation, overshoot and overlap (hands and head trail the body), a hand-held `tremor` (keep it at zero near a contact), and `visemeAt(LIPSYNC[who], t)` for the jaw.
 **One world in metres** (`engine/world.js`). A film is one continuous world:
 world x runs along the ground, the ground is a world y, and `UNIT` (400) world px is one
-metre. Characters are sized by their real height (`CAST[...].height`, a woman 1.58 m, a man
+metre. Characters are sized by their real height (an archetype's `height`, a woman 1.58 m, a man
 1.72 m, a god 2.15 m); trees, huts, doors and props take sizes in metres (`tree(L, x, y, { h: 6 })`,
-`hut(L, x, y, { h: 3.9 })`, `axe(L, p, ang, upm)`). Nothing is drawn at a size chosen by eye,
+`hut(L, x, y, { h: 3.9 })`). Nothing is drawn at a size chosen by eye,
 so proportions hold in every framing. Draw calls report what they drew
 (`registerScale`, `registerGround`, `registerContact`) and the picture gate checks it.
 
@@ -152,7 +151,7 @@ feeling on the story's beats, not on a timer, and blend over about half a second
 can be faster). `make` puts every visible face, close up, three times in each beat into
 `review/faces.jpg`, labelled with the beat's feeling: check each reads at phone size.
 Features drawn in dark ink vanish on a dark hide, so a dark character gets pale `ink` in
-its `CAST` spec (Yama does).
+its archetype (the tholu `deity` does).
 
 **Costume.** Clothes are built around the legs, not drawn as a fixed shape. In the tholu
 look, `garment(joints, spec)` wraps a hull around discs along each thigh and shin (the hide
@@ -172,7 +171,7 @@ and out. Do not lift a key figure toward the lamp to pass behind.
 **Sharpness.** A key figure stays pressed sharp on the cloth while it acts. Lifting it toward
 the lamp (`depth`) or making it see-through (`alpha` under 1) blurs, swells and fades it, which
 in the middle of an action reads as a rendering fault, not as staging; use it only as a figure
-enters (`pressOn`) or leaves (`liftOff`), or for figures marked `key: false` (shadows, ghosts,
+enters (`pressOn`) or leaves, or for figures marked `key: false` (shadows, ghosts,
 visions). The look registers each subject's `depth` and `alpha`, and the picture gate
 (`key_figures_sharp`) fails a key figure that goes soft (depth over 0.12 or alpha under 0.85)
 with sharp frames of it on both sides inside one take.
@@ -182,20 +181,19 @@ with sharp frames of it on both sides inside one take.
 grip to hold through the swing. Give the contact event a `target` in the timeline and call
 `registerContact(ctx, "<who>.<target>", toolPoint, target)` at that frame. Walks plant
 their feet (step on the timeline's strike times; the swinging foot lands a step ahead and
-the other does not slide); the Savitri `stepper` is the pattern. A body is not a plank:
+the other does not slide); the kit's `stepper` (`engine/kit/walk.js`) is the pattern. A body is not a plank:
 someone lying who lifts their head (into a lap, or to sit up) keeps the legs flat and bends
-at the hip (`lean`), as Satyavan does in Savitri; only a fall pivots the whole body on the
+at the hip (`lean`); only a fall pivots the whole body on the
 feet. A catch is part of the fall: when someone breaks a fall, the head lands already
 partway up, so it never drops to the ground and bounces back into their arms. A turning
-figure narrows to a third of its width and flips (`turnSquash` in the look's
-`puppets.js`); it is never drawn edge-on, because a sliver of hide reads as a control rod.
+figure narrows to a third of its width and flips (`turnSquash` in `engine/figure.js`); it is never drawn edge-on, because a sliver of hide reads as a control rod.
 
 **Words and sky.** Captions sit low on the screen, so frame people with their feet clear of
-them, above or (when the words run without a break, as in Savitri's road) below, and never
+them, above or (when the words run without a break) below, and never
 let a zoom drag the feet through the caption band while words are up: the gate fails a
 caption over a key character's face or feet. A sun or moon is far away: keep it in screen space, clip it to the sky above the ground line,
 and keep it in clear sky. Behind a figure it shows through the translucent hide and reads as
-sitting on the body, so where figures fill the horizon (Savitri's dawn), bring it up above
+sitting on the body, so where figures fill the horizon, bring it up above
 them; register it with `registerSky` and the gate fails one that sits behind a key figure or touches a title or caption.
 A sun or moon comes and goes only the way a real one does: it rises or sets behind something
 in front of it, or the camera leaves it behind. Never fade one in or out, and never make it
@@ -293,11 +291,8 @@ A brief with `voice: true` is narrated: the voice stage makes one ElevenLabs tak
 line of `01_story/script.yaml` (docs/INTEGRATIONS.md#elevenlabs), the voice gate places each at
 its timeline text's `t0`, and `make` renders the narration track, ducks the score under it
 (6.5:1) and masters them together. The take's own word times drive the captions' check and
-the puppets' mouths. One committed take can be placed by hand with `audio.voice_from:
-{take: <line>, at: <seconds>, tempo: <0.5..2>}` in `episode.yaml`; `make` rebuilds it from the
-take every time. `audio.voice` (a WAV inside the episode folder) still works, but WAVs are
-not committed, so `repro check` fails a film that uses it. Captions come from the timeline's texts
-(`output/captions.srt`).
+the puppets' mouths. `audio.voice_duck_ratio` in `episode.yaml` sets how far the score ducks.
+Captions come from the timeline's texts (`output/captions.srt`).
 
 ## Adding a look
 

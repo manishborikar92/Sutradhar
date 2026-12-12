@@ -54,7 +54,8 @@ python -m sutradhar youtube plan my-story    # what would be uploaded, with no n
 ```
 
 Outputs go to `build/<slug>/`; the film is `build/<slug>/output/<slug>.mp4`.
-`episodes/savitri/` is the reference episode: Savitri and Yama as a leather shadow-puppet play.
+The repository ships no films: `episodes/` starts empty and each new film is made there.
+`tests/fixtures/sample/` is a small complete one (a king and a sage, 24 s) that the tests use.
 
 ## Making a film again
 
@@ -69,7 +70,7 @@ python -m sutradhar make my-story
 python -m sutradhar repro compare original.mp4 build/my-story/output/my-story.mp4
 ```
 
-Every film in `episodes/` can be made again this way.
+Every film committed under `episodes/` can be made again this way.
 
 ## How it works
 

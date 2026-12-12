@@ -65,7 +65,7 @@ engine/                    the picture engine, mounted into every composition as
   film.js                  createFilm: takes, transitions, the look's finish, probe hooks
   camera.js                pathCamera: smooth long takes through the world
   world.js                 one world in metres: scale, ground, contact and sky registration
-  puppet.js                the rig: poses, acting keys, emotions, walk, springs, IK, lip sync
+  puppet.js                the rig: poses, acting keys, emotions, blinks, IK, lip sync
   kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
   looks/index.js           the looks the stage can draw in (LOOKS), each a kit with one contract
   looks/tholu/             Andhra leather shadow puppets on a lamp-lit cloth, on ones
@@ -82,7 +82,7 @@ ledger/                    the channel's memory, in git
 config.yaml                thresholds the ledger, runs and gates read
 episodes/
   <slug>/                  one film (see docs/PRODUCTION.md); state.json while a run makes it
-tests/                     pytest: documents and gates, ledger, runs, research, audio, episodes, CLI
+tests/                     pytest, with fixtures/sample/: a small complete film the tests check
 ```
 
 ## Not making a story twice

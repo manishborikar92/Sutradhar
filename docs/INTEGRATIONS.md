@@ -71,9 +71,6 @@ neighbouring text, the ElevenLabs request and history ids, and the file's SHA-25
   `<take>.history.mp3` to compare, and never replaces it.
 - Git is the backup that does not depend on ElevenLabs: history items can be deleted from the
   account, so a take with no history id says so in `python -m sutradhar repro check <slug>`.
-- A single take placed by hand goes in `episode.yaml` as `audio.voice_from: {take, at,
-  tempo}`. `make` paces it with FFmpeg's `atempo` and places it at `at` seconds every time,
-  so no hand-made WAV is needed (`episodes/nachiketa/` does this).
 
 ### When it fails
 

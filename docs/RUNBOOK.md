@@ -96,7 +96,7 @@ Write `episodes/<slug>/01_research/dossier.yaml` before any story document.
 6. If the sources do not support a film, set `verdict: drop` and say why: the run records it in
    the ledger and the story is never picked again.
 
-`episodes/savitri/01_research/dossier.yaml` is a worked example.
+`tests/fixtures/sample/01_research/dossier.yaml` is a small worked example.
 
 ## script
 
