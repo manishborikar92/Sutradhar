@@ -3,7 +3,7 @@
  * than as code: a bump on an impact, a turn that never goes edge-on, a jaw
  * that follows the lip-sync track, and the light over the whole film.
  */
-import { lerp, smooth, ramp, clamp01 } from "../core.js";
+import { lerp, smooth, smoother, ramp, clamp01 } from "../core.js";
 import { visemeAt } from "../puppet.js";
 
 /** 1 at the moment of an impact, falling to 0 over d seconds: a body jolts on a stamp. */
@@ -87,4 +87,49 @@ export function speedLines(c, x, y, dir, speed, drawing = 0, o = {}) {
 export function speedOf(pos, t, top = 30, h = 1 / 30) {
   const [x0, y0] = pos(t - h), [x1, y1] = pos(t + h);
   return clamp01(Math.hypot(x1 - x0, y1 - y0) / (2 * h) / top);
+}
+
+/**
+ * The shape of a body at full flight, in its own frame (as if standing, before it is turned
+ * along its way): stretched straight, the lead arm reaching past the head, the other arm along
+ * the side, the legs trailing together with one knee a little bent, the head lifted to look
+ * where it goes. A look or a film may pass its own as o.body.
+ */
+export const FLIGHT_BODY = { y: 0, lean: 0, head: -0.25, handF: [60, -320], handB: [-20, 300], footF: [12, 0], footB: [-70, -60] };
+
+/**
+ * Flight attitude from the path a body flies: how fast and which way it goes decides how it
+ * holds itself, so no film has to key it. Slow (hovering, taking off, braking) it is the
+ * blocking's own pose; as it speeds up the whole body turns to lie along its way, climbing or
+ * diving with it, and takes the flight shape (FLIGHT_BODY); as it brakes it flares, tipping
+ * back against the way it went. The body turns about its middle, so it stays on its path.
+ *
+ * pose: the actor's pose at t; at(t) -> [x, y] where the actor is (metres or px, y up);
+ * o: { cruise (speed, in at's units per second, at which it is fully stretched: 3.5),
+ *      hover (speed under which it holds the blocking pose: 0.6), follow (0..1, how far the
+ *      body tips into a climb or dive: 0.85, a body is not an arrow), flare (radians it tips
+ *      back when braking hard: 0.3), brake (deceleration that is braking hard: 3),
+ *      window (s over which speed is measured: 0.12), body (the flight shape), pivot (the
+ *      body's middle, local height: -635), face (+1 / -1, else from the way it goes) }.
+ * Returns the pose to draw, with { rot, pivot } set; its speed 0..1 is in .flying.
+ */
+export function flight(pose, at, t, o = {}) {
+  const w = o.window ?? 0.12, a = at(t - w), b = at(t + w), a2 = at(t - 2 * w), b2 = at(t + 2 * w);
+  const vx = (b[0] - a[0]) / (2 * w), vy = (b[1] - a[1]) / (2 * w), sp = Math.hypot(vx, vy);
+  const spIn = Math.hypot(a[0] - a2[0], a[1] - a2[1]) / w, spOut = Math.hypot(b2[0] - b[0], b2[1] - b[1]) / w;
+  const hover = o.hover ?? 0.6, cruise = o.cruise ?? 3.5;
+  const k = smoother(clamp01((sp - hover) / Math.max(1e-6, cruise - hover)));
+  const face = o.face ?? (Math.abs(vx) > 0.05 * cruise ? Math.sign(vx) : (pose.turn ?? 1) < 0 ? -1 : 1);
+  const pitch = Math.max(-1.2, Math.min(1.2, Math.atan2(vy, Math.abs(vx)) * (o.follow ?? 0.85)));
+  const flare = clamp01((spIn - spOut) / (2 * w) / (o.brake ?? 3)) * (1 - k) * (o.flare ?? 0.3);
+  const body = o.body ?? FLIGHT_BODY, out = { ...pose };
+  for (const [f, v] of Object.entries(body)) {
+    const p0 = pose[f] ?? (Array.isArray(v) ? [0, 0] : 0);
+    out[f] = Array.isArray(v) ? p0.map((x, i) => lerp(x, v[i], k)) : lerp(p0, v, k);
+  }
+  out.turn = face * Math.abs(pose.turn ?? 1);
+  out.rot = lerp(pose.rot ?? 0, face * (Math.PI / 2 - pitch), k) - face * flare;
+  out.pivot = lerp(pose.pivot ?? 0, o.pivot ?? -635, k);
+  out.flying = k;
+  return out;
 }

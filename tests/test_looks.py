@@ -175,3 +175,21 @@ def test_a_camera_following_a_fast_flyer_keeps_it_where_the_keys_frame_it():
     )
     # the subject crosses 12 m a second; the camera stays on it instead of trailing behind
     assert all(abs(cam - subject) < 1e-6 for cam, subject in v)
+
+
+def test_a_flier_lies_along_its_way_and_stands_up_to_hover():
+    tracks = (ENGINE / "kit" / "tracks.js").as_uri()
+    v = node(
+        f"import('{tracks}').then(m => {{ const pose = {{ rot: 0, turn: 1, lean: 0.2 }};"
+        " const level = t => [4 * t, 3], climb = t => [-4 * t, 3 + 4 * t], still = t => [0, 3];"
+        " const brake = t => [Math.min(t, 1) * 4 + Math.max(0, t - 1) * 4 - 2 * Math.max(0, t - 1) ** 2, 3];"
+        " console.log(JSON.stringify([m.flight(pose, level, 1), m.flight(pose, climb, 1), m.flight(pose, still, 1),"
+        " m.flight(pose, level, 1, { cruise: 6 })].map(p => [p.rot, p.turn, p.flying, p.pivot])"
+        ".concat([[m.flight(pose, brake, 1.6).rot]]))); })"
+    )
+    (lr, lt, lk, lp), (cr, ct, ck, _), (sr, _, sk, sp), (wr, _, wk, _), (br,) = v
+    assert lk == 1 and lt == 1 and lr == pytest.approx(np.pi / 2, abs=1e-6) and lp < -300, "level flight: lying along the way, turned about the chest"
+    assert ct == -1 and ck == 1 and 0 < -cr < np.pi / 2, "a climb to the left: facing left, head tipped up the way"
+    assert sk == 0 and sr == 0 and sp == 0, "a hover keeps the pose the blocking gave"
+    assert 0 < wk < 1 and 0 < wr < np.pi / 2, "slower than its cruise, a flier is only part way along its way"
+    assert br < lr - 0.2, "braking, it swings its body upright"

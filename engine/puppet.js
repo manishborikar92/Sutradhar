@@ -24,7 +24,7 @@ export const BONES = { thigh: 235, shin: 235, upper: 175, fore: 165, hand: 70, h
 
 /** The default standing pose, facing right. Hands are relative to the shoulder, feet to the hip's ground point. */
 export const STAND = {
-  x: 0, y: 0, rot: 0, lean: 0, head: 0, jaw: 0, turn: 1,
+  x: 0, y: 0, rot: 0, pivot: 0, lean: 0, head: 0, jaw: 0, turn: 1,
   handF: [36, 318], handB: [-24, 318], footF: [34, 0], footB: [-34, 0],
   gripF: 0, gripB: 0,
   maw: 0, // the jaw thrown open into a cavern (0..1, past 1 for a mouth the story makes vast); looks that draw it

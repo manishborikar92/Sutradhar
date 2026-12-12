@@ -108,11 +108,13 @@ export function turnSquash(turn) { return EDGE + (1 - EDGE) * Math.min(1, Math.a
 export function place(spec, pose, o = {}) {
   const turn = pose.turn ?? 1, face = turn < 0 ? -1 : 1, sq = turnSquash(turn);
   const sc = scaleOf(spec, o), r = pose.rot ?? 0, X = o.x ?? 0, Y = o.y ?? 0, cr = Math.cos(r), sr = Math.sin(r);
-  const sx = sc * face * sq, sy = sc;
+  // the body turns about its pivot (pose.pivot: local height above the feet, 0 = the feet;
+  // a flying body turns about its middle so it stays on its path)
+  const sx = sc * face * sq, sy = sc, pv = (pose.pivot ?? 0) * sy;
   return {
     sc, face,
-    toWorld: ([x, y]) => { const qx = x * sx, qy = y * sy; return [X + qx * cr - qy * sr, Y + qx * sr + qy * cr]; },
-    toLocal: ([x, y]) => { const dx = x - X, dy = y - Y, qx = dx * cr + dy * sr, qy = -dx * sr + dy * cr; return [qx / sx, qy / sy]; },
+    toWorld: ([x, y]) => { const qx = x * sx, qy = y * sy - pv; return [X + qx * cr - qy * sr, Y + pv + qx * sr + qy * cr]; },
+    toLocal: ([x, y]) => { const dx = x - X, dy = y - Y - pv, qx = dx * cr + dy * sr, qy = -dx * sr + dy * cr; return [qx / sx, (qy + pv) / sy]; },
   };
 }
 
@@ -172,5 +174,6 @@ export function registerFigure(c, at, spec, j, o, { g = null, bl = null, soft = 
  *  the turn's squash and facing. Returns { at(c), sc, face, squash }. */
 export function placement(pose, spec, o = {}) {
   const turn = pose.turn ?? 1, face = turn < 0 ? -1 : 1, squash = turnSquash(turn), sc = scaleOf(spec, o);
-  return { sc, face, squash, at: (L) => { L.translate(o.x ?? 540, o.y ?? 1380); L.rotate(pose.rot ?? 0); L.scale(sc * face * squash, sc); } };
+  const pv = (pose.pivot ?? 0) * sc;
+  return { sc, face, squash, at: (L) => { L.translate(o.x ?? 540, (o.y ?? 1380) + pv); L.rotate(pose.rot ?? 0); L.translate(0, -pv); L.scale(sc * face * squash, sc); } };
 }
