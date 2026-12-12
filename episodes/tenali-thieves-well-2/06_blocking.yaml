@@ -92,8 +92,8 @@ set:
   - [16.3, 3.5500000000000003]
   - [16.45, 3.5500000000000003]
   - [17.05, 2.0]
-  - [20.25, 2.0]
-  - [20.45, 0.8]
+  - [20.42, 2.0]
+  - [20.55, 0.8]
   - [35.62, 0.8]
   - [35.92, -0.7]
   shift:
@@ -123,9 +123,10 @@ set:
   - [14.75, 0.0]
   - [15.1, 0.8]
   - [19.9, 0.8]
-  - [20.25, 1.25]
-  - [20.55, 1.25]
-  - [20.7, -2.6]
+  - [20.2, 1.25]
+  - [20.42, 1.25]
+  - [20.58, 1.05]
+  - [20.72, -2.6]
   - [34.7, -2.6]
   - [35.5, 1.1]
   - [35.65, 1.1]
@@ -138,7 +139,7 @@ set:
   - [35.47, 0.0]
   carried:
   - - 15.1
-    - 19.85
+    - 20.42
     - [tenali, wife]
 - kind: garden
   id: garden
@@ -293,19 +294,85 @@ actors:
     - {t: 13.85, pose: stand, dur: 0.2}
     - {t: 14.4, pose: stand, dur: 0.2}
     - {t: 14.65, pose: bow, dur: 0.2}
-    - {t: 15.0, pose: carry, squash: 0.25, mark: sweat, dur: 0.25}
-    - {t: 15.4, pose: carry, squash: 0.05, dur: 0.2}
-    - {t: 17.2, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 17.525, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 17.85, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 18.175, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 18.5, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 18.825, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 19.15, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 19.475, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 19.8, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 19.9, pose: haulUp, dur: 0.25}
-    - {t: 20.3, pose: haulDown, dur: 0.2}
+    - t: 15.0
+      pose: carry
+      squash: 0.25
+      mark: sweat
+      dur: 0.25
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 15.4
+      pose: carry
+      squash: 0.05
+      dur: 0.2
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 17.2
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 17.525
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 17.85
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 18.175
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 18.5
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 18.825
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 19.15
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 19.475
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 19.8
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 19.9
+      pose: carry
+      lean: -0.05
+      handF: [170, 20]
+      handB: [150, 30]
+      dur: 0.25
+    - t: 20.2
+      pose: carry
+      lean: 0.15
+      handF: [240, -10]
+      handB: [220, 0]
+      dur: 0.15
     - {t: 20.75, pose: stand, dur: 0.25}
     - {t: 21.2, pose: yawn, dur: 0.45, ease: smooth}
     - {t: 21.65, pose: stand, dur: 0.3}
@@ -392,8 +459,6 @@ actors:
     - {t: 13.55, to: left, dur: 0.12}
     - {t: 13.92, to: right, dur: 0.12}
     - {t: 17.1, to: left, dur: 0.15}
-    - {t: 18.0, to: right, dur: 0.15}
-    - {t: 18.35, to: left, dur: 0.15}
     - {t: 20.7, to: right, dur: 0.2}
     - {t: 21.0, to: left, dur: 0.2}
     - {t: 21.55, to: right, dur: 0.2}
@@ -414,19 +479,85 @@ actors:
     - {t: 14.22, pose: bow, dur: 0.05}
     - {t: 14.45, pose: laugh, dur: 0.2}
     - {t: 14.65, pose: bow, dur: 0.2}
-    - {t: 15.0, pose: carry, squash: 0.25, mark: sweat, dur: 0.25}
-    - {t: 15.4, pose: carry, squash: 0.05, dur: 0.2}
-    - {t: 17.2, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 17.525, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 17.85, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 18.175, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 18.5, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 18.825, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 19.15, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 19.475, pose: carry, squash: 0.28, dur: 0.14}
-    - {t: 19.8, pose: carry, squash: 0.0, dur: 0.14}
-    - {t: 19.9, pose: haulUp, dur: 0.25}
-    - {t: 20.3, pose: haulDown, dur: 0.2}
+    - t: 15.0
+      pose: carry
+      squash: 0.25
+      mark: sweat
+      dur: 0.25
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 15.4
+      pose: carry
+      squash: 0.05
+      dur: 0.2
+      handF: [120, 250]
+      handB: [100, 255]
+    - t: 17.2
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 17.525
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 17.85
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 18.175
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 18.5
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 18.825
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 19.15
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 19.475
+      pose: carry
+      squash: 0.28
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 19.8
+      pose: carry
+      squash: 0.0
+      dur: 0.14
+      handF: [-110, 250]
+      handB: [-130, 255]
+    - t: 19.9
+      pose: carry
+      lean: -0.05
+      handF: [170, 20]
+      handB: [150, 30]
+      dur: 0.25
+    - t: 20.2
+      pose: carry
+      lean: 0.15
+      handF: [240, -10]
+      handB: [220, 0]
+      dur: 0.15
     - {t: 20.75, pose: stand, dur: 0.3}
     - {t: 21.3, pose: yawn, dur: 0.45, ease: smooth}
     - {t: 21.75, pose: stand, dur: 0.3}
@@ -478,18 +609,18 @@ actors:
       steps: [23.3, 23.5, 23.7]
       back: 2.55
     - to: -2.2
-      steps: [24.85, 24.979, 25.107, 25.236, 25.364, 25.493, 25.621, 25.75]
+      steps: [25.08, 25.19, 25.3, 25.41, 25.52, 25.63, 25.74, 25.85]
       back: 1.1
     - to: -1.85
       steps: [35.62, 35.77, 35.92]
       back: -0.7
-    - to: -7.0
-      steps: [42.9, 43.1, 43.3, 43.5, 43.7, 43.9, 44.1, 44.3, 44.5, 44.7, 44.9]
-      back: -0.1
+    - to: -5.9
+      steps: [42.9, 43.069, 43.237, 43.406, 43.575, 43.744, 43.913, 44.081, 44.25]
+      back: -0.4
     turns:
     - {t: 7.9, to: left, dur: 0.15}
     - {t: 9.35, to: right, dur: 0.2}
-    - {t: 25.75, to: right, dur: 0.15}
+    - {t: 25.85, to: right, dur: 0.15}
     - {t: 35.9, to: right, dur: 0.1}
     - {t: 39.55, to: right, dur: 0.15}
     - {t: 42.65, to: left, dur: 0.12}
@@ -513,40 +644,74 @@ actors:
     - {t: 18.9, pose: hide, dur: 0.22}
     - {t: 19.4, pose: kneel, y: 130, lean: 0.0, head: -0.14, dur: 0.2}
     - {t: 20.7, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: '!', dur: 0.15}
-    - {t: 20.95, pose: hide, dur: 0.28}
+    - {t: 20.95, pose: hide, dur: 0.25}
     - {t: 23.1, pose: stand, dur: 0.25}
-    - t: 23.75
+    - t: 24.0
       pose: stand
-      handF: [70, 45]
-      handB: [100, 50]
-      dur: 0.12
-    - t: 23.9
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.12
       pose: stand
-      handF: [110, 45]
-      handB: [60, 50]
-      dur: 0.12
-    - t: 24.05
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - t: 24.24
       pose: stand
-      handF: [70, 45]
-      handB: [100, 50]
-      dur: 0.12
-    - t: 24.2
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.36
       pose: stand
-      handF: [110, 45]
-      handB: [60, 50]
-      dur: 0.12
-    - t: 24.35
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - t: 24.48
       pose: stand
-      handF: [70, 45]
-      handB: [100, 50]
-      dur: 0.12
-    - t: 24.5
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.6
       pose: stand
-      handF: [110, 45]
-      handB: [60, 50]
-      dur: 0.12
-    - {t: 24.75, pose: tiptoe, dur: 0.2}
-    - {t: 25.7, pose: stand, dur: 0.2}
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - t: 24.72
+      pose: stand
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.84
+      pose: stand
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - {t: 25.0, pose: tiptoe, dur: 0.2}
+    - {t: 25.85, pose: stand, dur: 0.15}
     - {t: 25.9, pose: haulUp, squash: 0.0, dur: 0.2}
     - {t: 26.2, pose: haulDown, squash: 0.0, dur: 0.2}
     - {t: 26.5, pose: haulUp, squash: 0.0, dur: 0.2}
@@ -606,7 +771,7 @@ actors:
     - [16.6, surprise, 0.2]
     - [17.2, sneaky, 0.3]
     - [20.7, triumph, 0.2]
-    - [24.75, sneaky, 0.3]
+    - [25.0, sneaky, 0.3]
     - [25.9, effort, 0.4]
     - [28.6, tired, 0.01]
     - [34.7, effort, 0.3]
@@ -631,7 +796,7 @@ actors:
     - [20.95, '']
     - [23.0, house]
     - [23.7, thief2]
-    - [24.6, well]
+    - [24.95, well]
     - [25.7, well]
     - [34.6, chest]
     - [36.0, chest]
@@ -648,7 +813,7 @@ actors:
       steps: [0.5, 0.822, 1.144, 1.467, 1.789, 2.111, 2.433, 2.756, 3.078, 3.4]
       back: 2.95
     - to: -0.05
-      steps: [24.95, 25.09, 25.23, 25.37, 25.51, 25.65]
+      steps: [25.18, 25.304, 25.428, 25.552, 25.676, 25.8]
       back: 1.0
     - to: 0.6
       steps: [27.3, 27.5, 27.7, 27.9]
@@ -671,13 +836,13 @@ actors:
     - to: -0.95
       steps: [35.62, 35.77, 35.92]
       back: -0.7
-    - to: -6.4
-      steps: [43.0, 43.195, 43.39, 43.585, 43.78, 43.975, 44.17, 44.365, 44.56, 44.755, 44.95]
+    - to: -5.5
+      steps: [42.95, 43.119, 43.288, 43.456, 43.625, 43.794, 43.962, 44.131, 44.3]
       back: 0.2
     turns:
     - {t: 7.9, to: left, dur: 0.15}
     - {t: 9.5, to: right, dur: 0.2}
-    - {t: 25.65, to: left, dur: 0.15}
+    - {t: 25.8, to: left, dur: 0.15}
     - {t: 27.2, to: right, dur: 0.15}
     - {t: 28.55, to: left, dur: 0.15}
     - {t: 30.3, to: right, dur: 0.15}
@@ -698,42 +863,75 @@ actors:
     - {t: 9.5, pose: hide, dur: 0.3}
     - {t: 16.72, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: '!', dur: 0.2}
     - {t: 18.02, pose: hide, dur: 0.22}
-    - {t: 19.52, pose: kneel, y: 130, lean: 0.0, head: -0.14, dur: 0.2}
     - {t: 20.82, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: hearts, dur: 0.15}
-    - {t: 21.07, pose: hide, dur: 0.28}
+    - {t: 20.88, pose: hide, dur: 0.25}
     - {t: 23.22, pose: stand, dur: 0.25}
-    - t: 23.87
+    - t: 24.12
       pose: stand
-      handF: [70, 45]
-      handB: [100, 50]
-      dur: 0.12
-    - t: 24.02
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.24
       pose: stand
-      handF: [110, 45]
-      handB: [60, 50]
-      dur: 0.12
-    - t: 24.17
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - t: 24.36
       pose: stand
-      handF: [70, 45]
-      handB: [100, 50]
-      dur: 0.12
-    - t: 24.32
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.48
       pose: stand
-      handF: [110, 45]
-      handB: [60, 50]
-      dur: 0.12
-    - t: 24.47
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - t: 24.6
       pose: stand
-      handF: [70, 45]
-      handB: [100, 50]
-      dur: 0.12
-    - t: 24.62
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.72
       pose: stand
-      handF: [110, 45]
-      handB: [60, 50]
-      dur: 0.12
-    - {t: 24.87, pose: tiptoe, dur: 0.2}
-    - {t: 25.7, pose: stand, dur: 0.2}
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - t: 24.84
+      pose: stand
+      lean: -0.06
+      head: -0.12
+      handF: [65, -20]
+      handB: [135, -10]
+      squash: 0.05
+      dur: 0.1
+    - t: 24.96
+      pose: stand
+      lean: -0.06
+      head: -0.12
+      handF: [145, -20]
+      handB: [55, -10]
+      squash: -0.15
+      dur: 0.1
+    - {t: 25.12, pose: tiptoe, dur: 0.2}
+    - {t: 25.8, pose: stand, dur: 0.15}
     - {t: 27.1, pose: carry, holds: bucket, squash: 0.15, dur: 0.2}
     - {t: 27.9, pose: carry, holds: bucket, dur: 0.15}
     - {t: 28.6, pose: stand, dur: 0.2}
@@ -770,7 +968,7 @@ actors:
     - [16.72, surprise, 0.2]
     - [17.3, joy, 0.3]
     - [20.82, joy, 0.2]
-    - [24.85, sneaky, 0.3]
+    - [25.12, sneaky, 0.3]
     - [27.1, effort, 0.4]
     - [28.6, tired, 0.01]
     - [34.7, effort, 0.3]
@@ -789,7 +987,7 @@ actors:
     - [21.07, '']
     - [23.0, house]
     - [23.7, thief1]
-    - [24.6, well]
+    - [24.95, well]
     - [25.7, well]
     - [27.2, garden]
     - [28.6, well]
@@ -856,11 +1054,15 @@ camera:
       'on': [1.837, 1.589]
       metres: 4.913
       hold: true
-    - t: 23.1
+    - t: 23.0
       'on': [1.837, 1.589]
       metres: 4.913
       hold: true
-    - t: 24.5
+    - t: 24.3
+      'on': [-2.439, 1.017]
+      metres: 6.302
+      hold: true
+    - t: 25.0
       'on': [-2.439, 1.017]
       metres: 6.302
     night:
@@ -914,9 +1116,9 @@ camera:
     - t: 40.9
       'on': [0.834, 0.893]
       metres: 3.896
-    - t: 42.4
-      'on': [0.834, 0.893]
-      metres: 3.896
+    - t: 42.5
+      'on': [-0.469, 0.767]
+      metres: 7.238
       hold: true
     - t: 43.9
       'on': [-1.597, 0.839]

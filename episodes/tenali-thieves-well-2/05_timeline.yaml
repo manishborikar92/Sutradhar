@@ -384,11 +384,11 @@ events:
   type: step
   who: wife
   gain: 0.6
-- t: 20.65
+- t: 20.72
   type: splash
   who: tenali
   at: well
-- t: 20.72
+- t: 20.78
   type: slide_up
   who: thief1
   gain: 0.45
@@ -454,64 +454,72 @@ events:
   type: tiptoe
   who: thief1
   gain: 0.4
+- t: 24.0
+  type: rub
+  who: thief1
+  gain: 0.7
+- t: 24.12
+  type: rub
+  who: thief2
+  gain: 0.7
 - t: 24.4
   type: snore
   who: tenali
   at: house
   gain: 0.4
-- t: 24.85
+- t: 25.08
   type: tiptoe
   who: thief1
   gain: 0.5
-- t: 24.95
+- t: 25.18
   type: tiptoe
   who: thief2
   gain: 0.5
-- t: 24.979
+- t: 25.19
   type: tiptoe
   who: thief1
   gain: 0.5
-- t: 25.09
+- t: 25.3
+  type: tiptoe
+  who: thief1
+  gain: 0.5
+- t: 25.304
   type: tiptoe
   who: thief2
   gain: 0.5
-- t: 25.107
+- t: 25.41
   type: tiptoe
   who: thief1
   gain: 0.5
-- t: 25.23
+- t: 25.428
   type: tiptoe
   who: thief2
   gain: 0.5
-- t: 25.236
+- t: 25.52
   type: tiptoe
   who: thief1
   gain: 0.5
-- t: 25.364
-  type: tiptoe
-  who: thief1
-  gain: 0.5
-- t: 25.37
+- t: 25.552
   type: tiptoe
   who: thief2
   gain: 0.5
-- t: 25.493
+- t: 25.63
   type: tiptoe
   who: thief1
   gain: 0.5
-- t: 25.51
+- t: 25.676
   type: tiptoe
   who: thief2
   gain: 0.5
-- t: 25.621
+- t: 25.74
   type: tiptoe
   who: thief1
   gain: 0.5
-- t: 25.65
+- t: 25.8
   type: tiptoe
   who: thief2
   gain: 0.5
-- t: 25.75
+- t: 25.85
   type: tiptoe
   who: thief1
   gain: 0.5
@@ -788,87 +796,71 @@ events:
   type: step
   who: thief1
   gain: 0.5
-- t: 43.0
+- t: 42.95
   type: step
   who: thief2
   gain: 0.5
-- t: 43.1
+- t: 43.069
   type: step
   who: thief1
   gain: 0.5
-- t: 43.195
+- t: 43.119
   type: step
   who: thief2
   gain: 0.5
-- t: 43.3
+- t: 43.237
   type: step
   who: thief1
   gain: 0.5
-- t: 43.39
+- t: 43.288
   type: step
   who: thief2
   gain: 0.5
-- t: 43.5
+- t: 43.406
   type: step
   who: thief1
   gain: 0.5
-- t: 43.585
+- t: 43.456
   type: step
   who: thief2
   gain: 0.5
-- t: 43.7
+- t: 43.575
   type: step
   who: thief1
   gain: 0.5
-- t: 43.78
+- t: 43.625
   type: step
   who: thief2
   gain: 0.5
-- t: 43.9
+- t: 43.744
   type: step
   who: thief1
   gain: 0.5
-- t: 43.975
+- t: 43.794
   type: step
   who: thief2
   gain: 0.5
-- t: 44.1
+- t: 43.913
   type: step
   who: thief1
   gain: 0.5
-- t: 44.17
+- t: 43.962
   type: step
   who: thief2
+  gain: 0.5
+- t: 44.081
+  type: step
+  who: thief1
+  gain: 0.5
+- t: 44.131
+  type: step
+  who: thief2
+  gain: 0.5
+- t: 44.25
+  type: step
+  who: thief1
   gain: 0.5
 - t: 44.3
-  type: step
-  who: thief1
-  gain: 0.5
-- t: 44.365
-  type: step
-  who: thief2
-  gain: 0.5
-- t: 44.5
-  type: step
-  who: thief1
-  gain: 0.5
-- t: 44.56
-  type: step
-  who: thief2
-  gain: 0.5
-- t: 44.7
-  type: step
-  who: thief1
-  gain: 0.5
-- t: 44.755
-  type: step
-  who: thief2
-  gain: 0.5
-- t: 44.9
-  type: step
-  who: thief1
-  gain: 0.5
-- t: 44.95
   type: step
   who: thief2
   gain: 0.5
