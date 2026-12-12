@@ -328,3 +328,10 @@ export const look = {
   },
 };
 export default look;
+
+/** A timeline text on the cloth: a title high in the frame, any other text on a plate low
+ *  down (above the caption band's bottom). x: { id, text, kind }; a: its alpha. */
+export function caption(c, x, a) {
+  if (x.kind === "title") titlePlate(c, x.text, 420, a, { id: x.id });
+  else plate(c, x.text, 1600, a, { id: x.id, kind: x.kind });
+}
