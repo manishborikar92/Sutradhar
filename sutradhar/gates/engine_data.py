@@ -66,7 +66,7 @@ def look_names(path: Path = LOOKS_DIR / "index.js") -> set[str]:
 def archetypes(look: str = "tholu") -> set[str]:
     """A look's cast library (looks/<look>/cast.js ARCHETYPES)."""
     text = (LOOKS_DIR / look / "cast.js").read_text(encoding="utf-8")
-    names = set(re.findall(r"^  (\w+):", _block(text, "export const ARCHETYPES"), re.M))
+    names = set(re.findall(r'^  "?([\w-]+)"?:', _block(text, "export const ARCHETYPES"), re.M))
     return names | set(re.findall(r"ARCHETYPES\.(\w+) =", text))
 
 

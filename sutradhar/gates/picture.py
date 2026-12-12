@@ -487,7 +487,7 @@ def camera_problems(track: list, cuts) -> list[str]:
     return [f"{k} {v:.2f} {unit[k]} at {t:.2f}s (max {lim[k]})" for k, (v, t) in worst.items() if v > lim[k]]
 
 
-CONTACT_TYPES = ("chop", "stamp", "impact", "clack")
+CONTACT_TYPES = ("chop", "stamp", "impact", "clack", "vajra")
 
 
 def joint_pops(probe: dict, jump: float = 60.0, cuts=(), contacts=(), step: int = 1) -> list[str]:
