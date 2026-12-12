@@ -40,6 +40,10 @@ def _read(path):
         lambda: X.impact(1.0),
         lambda: X.whoosh(1.0),
         lambda: X.riser(1.0),
+        lambda: X.wave_crash(),
+        lambda: X.serpent_hiss(),
+        lambda: X.rock_rumble(),
+        lambda: X.demon_growl(),
     ],
 )
 def test_sounds_are_finite_and_audible(fn):
@@ -117,3 +121,15 @@ def test_room_tone_can_be_turned_off(tmp_path):
     s.render(tmp_path / "mix.wav")
     x = _read(tmp_path / "mix.wav").reshape(-1, 2)
     assert np.abs(x[int(3.9 * 48000) : int(4.2 * 48000)]).max() <= 1
+
+
+def test_the_sea_has_its_bed_and_its_foley():
+    """The sea's sounds: a bed for the ambience and the waves, a serpent's hiss, a mountain's
+    rumble and a demon's growl as named foley a timeline event can ask for."""
+    assert {"wave", "hiss", "rumble", "growl"} <= set(X.FOLEY)
+    for name in ("wave", "hiss", "rumble", "growl"):
+        x = np.asarray(X.FOLEY[name](1.0))
+        assert np.isfinite(x).all() and np.abs(x).max() > 1e-3
+    n = 48000
+    bed = np.asarray(X.BEDS["sea"](n, np.arange(n) / 48000.0))
+    assert bed.shape[0] == n and np.isfinite(bed).all() and np.abs(bed).max() > 1e-4

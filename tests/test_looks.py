@@ -112,3 +112,30 @@ def test_a_hush_shorter_than_the_effects_fade_still_ends_in_quiet(tmp_path):
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float).reshape(-1, 2) / 32767
     assert not G.abrupt_cuts(x, 48000)
     assert np.abs(x[int(3.0 * 48000) : int(3.3 * 48000)]).max() < np.abs(x[int(2.0 * 48000) : int(2.9 * 48000)]).max()
+
+
+def test_the_scroll_paints_the_epics_creatures_and_their_world():
+    """A vanara, a naga mother and a rakshasi in the cast; mountains that rise from a painted sea
+    and a fort on the far shore in the set; and real sizes for beings who change their size."""
+    assert {"vanara", "naga", "rakshasi"} <= E.archetypes("scroll")
+    assert {"mountain", "fort"} <= E.set_kinds("scroll")
+    kinds = E.world_kinds()
+    assert kinds["shapeshifter"][0] <= 0.05 and kinds["shapeshifter"][1] >= 100
+    assert kinds["rakshasa"][0] >= 1.7
+
+
+def test_a_figure_grown_or_shrunk_is_drawn_and_measured_at_that_size():
+    figure = (ENGINE / "figure.js").as_uri()
+    v = node(
+        f"import('{figure}').then(m => {{ const spec = {{ bones: {{}}, height: 1.7 }};"
+        " console.log(JSON.stringify([m.scaleOf(spec, {}), m.scaleOf(spec, { size: 2 }), m.scaleOf(spec, { size: 0.1 }),"
+        " m.scaleOf(spec, { sheetScale: 3, size: 2 })])); })"
+    )
+    assert v[1] == pytest.approx(2 * v[0]) and v[2] == pytest.approx(0.1 * v[0])
+    assert v[3] == 3  # a model sheet draws everyone at its own scale
+
+
+def test_a_vast_mouth_is_part_of_every_pose():
+    puppet = (ENGINE / "puppet.js").as_uri()
+    stand = node(f"import('{puppet}').then(m => console.log(JSON.stringify(m.STAND)))")
+    assert stand["maw"] == 0
