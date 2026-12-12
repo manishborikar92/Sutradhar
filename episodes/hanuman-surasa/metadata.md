@@ -4,12 +4,19 @@ Metadata for `hanuman-surasa`, written by `python -m sutradhar metadata hanuman-
 
 ## Title
 
+```text
 Surasa ke mooh se Hanuman kaise nikle? Bal nahi, buddhi
+```
 
 Other titles considered:
 
-- Hanuman aur Surasa: jab devtaon ne Hanuman ki pariksha li
-- Hanuman ki chaturai: Surasa ka vardaan bhi poora, rasta bhi saaf
+```text
+Hanuman aur Surasa: jab devtaon ne Hanuman ki pariksha li
+```
+
+```text
+Hanuman ki chaturai: Surasa ka vardaan bhi poora, rasta bhi saaf
+```
 
 ## Description
 
@@ -28,19 +35,35 @@ Narration: AI voice (ElevenLabs). Animation, music and sound effects are made in
 
 ## Tags
 
+```text
 Hanuman Surasa, Hanuman Surasa story, Sundar Kand, Ramayan ki kahani, Hanuman ki kahani
+```
 
 ## Hashtags
 
+```text
 #Shorts #Hanuman #Ramayan
+```
 
 ## Pinned comment
 
+```text
 Aapko kya lagta hai, Hanuman ne Surasa se ladne ki jagah chhota roop kyun chuna?
+```
 
 ## Thumbnail
 
-Headline: हनुमान की चतुराई (सुरसा के मुँह से कैसे निकले?)
+Headline:
+
+```text
+हनुमान की चतुराई
+```
+
+Kicker:
+
+```text
+सुरसा के मुँह से कैसे निकले?
+```
 
 - Option 1: frame at 66.5 s
 - Option 2: frame at 80.6 s (picked)
