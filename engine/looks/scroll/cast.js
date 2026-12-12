@@ -25,6 +25,26 @@ export const ARCHETYPES = {
     skin: COLORS.agni, flames: true, halo: true, jewels: true, cloth: COLORS.yellow, clothDot: COLORS.vermilion, border: COLORS.maroon,
     skirtLong: 0.8, flare: 40, height: 2.05, kind: "deity", bones: {},
   },
+  /** a vanara of the epics (Hanuman): saffron fur, a pale muzzle, a gold crown and earrings,
+   *  a short dhoti to the knee, bare feet and his long tail raised behind him. He changes his
+   *  size by his own power, so he is a shapeshifter in the size check (world.js KINDS). */
+  vanara: {
+    skin: COLORS.saffron, muzzle: COLORS.white, monkey: true, tail: true, headdress: "crown", jewels: true, earring: true,
+    cloth: COLORS.vermilion, clothDot: COLORS.yellow, border: COLORS.yellow, skirtLong: 0, flare: 30, shoe: false,
+    height: 1.9, kind: "shapeshifter", bones: {},
+  },
+  /** a naga woman: a woman above the waist, a serpent's body below it, a fan of cobra hoods
+   *  behind her crowned head */
+  naga: {
+    skin: COLORS.leaf, coils: true, coilRgb: COLORS.green, belly: COLORS.yellow, hood: true, headdress: "crown", jewels: true,
+    height: 2.2, kind: "shapeshifter", bones: {},
+  },
+  /** a rakshasi, a demoness of the epics: dark skin, wild black hair, tusks, rising out of the
+   *  deep; told as a giant */
+  rakshasi: {
+    skin: COLORS.night, wild: true, fangs: true, jewels: true, cloth: COLORS.maroon, clothDot: COLORS.yellow, border: COLORS.black,
+    skirtLong: 0.85, flare: 40, height: 2.4, kind: "rakshasa", bones: {},
+  },
 };
 
 /** An archetype dressed with options: o's fields replace the archetype's (bones merge). */

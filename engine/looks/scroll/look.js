@@ -41,6 +41,10 @@ export const COLORS = {
   grey: [150, 156, 166],
   dove: [168, 176, 190],
   gold: [232, 180, 50],
+  saffron: [238, 128, 40],
+  night: [62, 76, 122],
+  sea: [44, 84, 150],
+  foam: [236, 242, 246],
 };
 export const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 export const shade = (c, k = 0.78) => c.map((v) => v * k);
@@ -206,7 +210,10 @@ function titleCard(c, text, a, id) {
   text = devaDigits(text);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
   const y = 500, open = smoother(clamp01(a / 0.5));
+  // a long title shrinks to fit between the safe margins (48 px a side, the panel adding 150)
   c.font = `700 140px "Sura"`;
+  const fit = Math.min(1, (1080 - 2 * 48 - 150) / c.measureText(text).width);
+  c.font = `700 ${Math.floor(140 * fit)}px "Sura"`;
   const tw = c.measureText(text).width, w = tw + 150, h = 250;
   c.beginPath(); c.rect(540 - (w / 2 + 30) * open, y - h / 2 - 80, (w + 60) * open, h + 120); c.clip();
   c.beginPath(); c.moveTo(540 - w / 2, y + h / 2); c.lineTo(540 - w / 2, y - h / 4);

@@ -27,6 +27,7 @@ export const STAND = {
   x: 0, y: 0, rot: 0, lean: 0, head: 0, jaw: 0, turn: 1,
   handF: [36, 318], handB: [-24, 318], footF: [34, 0], footB: [-34, 0],
   gripF: 0, gripB: 0,
+  maw: 0, // the jaw thrown open into a cavern (0..1, past 1 for a mouth the story makes vast); looks that draw it
   // the face (see FACE): every field is a number, so faces blend between keys like the body
   browUp: 0, browTilt: 0, lid: 0, mouth: 0, gaze: 0, gazeY: 0, tear: 0,
 };

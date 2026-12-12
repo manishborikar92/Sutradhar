@@ -8,7 +8,7 @@
  *
  * Blocking params: { cloth (colour or [[t, colour], ...]), lamp ([[t, x, y], ...] metres: where
  * the lamp is held), dark (0..1, keyed: how dark the unlit cloth goes) }.
- * backdrop: { flowers }. ground: { rgb }.
+ * backdrop: { flowers }. ground: { rgb, kind ("sea": the painted sea instead of the green band) }.
  */
 import { smoother } from "../../core.js";
 import { m } from "../../world.js";
@@ -16,7 +16,7 @@ import { upmOf } from "../../figure.js";
 import { look, caption, plate, cloth, lamp, edges } from "./look.js";
 import { drawPhad } from "./figures.js";
 import { castOf as castFrom } from "./cast.js";
-import { pavilion, throne, balance, tree, divider, backdrop as flowers, ground as earth } from "./set.js";
+import { pavilion, throne, balance, tree, divider, mountain, fort, backdrop as flowers, ground as earth } from "./set.js";
 
 export { look, caption, plate, upmOf };
 
@@ -52,4 +52,6 @@ export const SET = {
   balance: { half: (p) => m((p.half ?? 0.95) + 0.6), draw: balance },
   tree: { half: (p) => m((p.h ?? 5.5) * 0.35), draw: tree },
   divider: { half: () => m(0.3), draw: divider },
+  mountain: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: mountain },
+  fort: { half: (p) => m((p.w ?? 6) / 2 + 0.6), draw: fort },
 };

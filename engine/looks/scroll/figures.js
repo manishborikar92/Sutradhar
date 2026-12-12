@@ -10,6 +10,13 @@
  * and the yellow halo behind it; cloth covered in rows of dots with a contrasting border. A
  * figure with spec.flames has a crown of fire that licks upward; pose.marks paints golden marks
  * over the thigh and arm.
+ *
+ * The epic's other folk: spec.monkey gives a vanara's face (a round head, a pale muzzle pushed
+ * forward, a fringe of fur along the jaw) and spec.tail his long tail raised behind him; spec.coils
+ * puts a serpent's body below the waist in place of legs, and spec.hood a fan of cobra hoods
+ * behind the head (a naga); spec.wild gives a demon's flying hair and spec.fangs its tusks. On
+ * any face pose.maw (0..1, and past 1 for a mouth the story makes vast) opens the jaw into a
+ * cavern.
  */
 import { clamp01, lerp } from "../../core.js";
 import { solve, blinkAt } from "../../puppet.js";
@@ -78,11 +85,29 @@ function head(P, j, spec, o) {
     P.beginPath(); P.arc(-6, -20, 112, 0, 7); P.strokeStyle = css(COLORS.vermilion); P.lineWidth = 5; P.stroke();
   }
   if (spec.flames) flames(P, o.t ?? 0, spec);
-  // neck, then the face: a high round skull, a long sharp nose, a firm chin
+  if (spec.hood) hood(P, spec);
+  if (spec.wild) wildHair(P, spec, o.t ?? 0);
+  // neck, then the face
   fill(P, [[-24, 40], [22, 40], [24, 104], [-22, 104]], skin, { line: 5 });
-  fill(P, [[-58, -16], [-40, -62], [10, -76], [50, -56], [58, -24], [64, -6], [86, 14], [66, 18], [66, 30], [60, 40], [54, 58], [26, 70], [-10, 60], [-44, 34]], skin, { line: 5 });
-  eye(P, pose, o, 30, -10, 1.0);
-  mouth(P, pose, 56, 38, 1);
+  const maw = Math.max(0, pose.maw ?? 0);
+  if (spec.monkey) {
+    // a vanara: a round skull, a pale muzzle pushed forward, a fringe of fur along the jaw
+    const fur = shade(skin, 0.82);
+    fill(P, [[-62, 24], [-58, 56], [-36, 46], [-30, 74], [-8, 58], [4, 82], [20, 60], [30, 76], [40, 52], [-20, 20]], fur, { line: 4, sharp: true });
+    fill(P, [[-60, -10], [-46, -58], [-6, -76], [36, -64], [58, -34], [60, 10], [44, 48], [10, 62], [-30, 50], [-56, 26]], skin, { line: 5 });
+    if (maw > 0.02) jaw(P, skin, maw, [[14, 46], [100, 30]]);
+    fill(P, [[16, -22], [48, -30], [70, -10], [102, 4], [108, 22], [98, 40], [70, 50], [34, 54], [18, 28]], color(spec.muzzle ?? "white"), { line: 5 });
+    P.fillStyle = css(COLORS.black); P.beginPath(); P.arc(98, 12, 4.5, 0, 7); P.fill();
+    eye(P, pose, o, 26, -22, 0.82);
+    if (maw <= 0.02) mouth(P, pose, 84, 38, 0.9);
+  } else {
+    // a high round skull, a long sharp nose, a firm chin
+    if (maw > 0.02) jaw(P, skin, maw, [[20, 50], [64, 34]]);
+    fill(P, [[-58, -16], [-40, -62], [10, -76], [50, -56], [58, -24], [64, -6], [86, 14], [66, 18], [66, 30], [60, 40], [54, 58 - Math.min(1, maw) * 20], [26, 70 - Math.min(1, maw) * 24], [-10, 60], [-44, 34]], skin, { line: 5 });
+    eye(P, pose, o, 30, -10, 1.0);
+    if (maw <= 0.02) mouth(P, pose, 56, 38, 1);
+  }
+  if (spec.fangs && maw <= 0.02) for (const fx of [44, 58]) fill(P, [[fx - 5, 34], [fx + 5, 34], [fx, 54]], COLORS.white, { line: 3, sharp: true });
   if (spec.mustache) {
     // a moustache that sweeps out and curls up at its end, and the side whisker
     P.beginPath(); P.moveTo(62, 28); P.quadraticCurveTo(40, 34, 24, 24); P.quadraticCurveTo(14, 12, 22, 4); P.quadraticCurveTo(26, 22, 44, 22); P.closePath();
@@ -94,7 +119,7 @@ function head(P, j, spec, o) {
   if (spec.earring !== false) { P.beginPath(); P.arc(-12, 30, 9, 0, 7); P.fillStyle = css(COLORS.gold); P.fill(); outline(P, 3); }
   if (spec.headdress === "turban") turban(P, spec);
   else if (spec.headdress === "crown") crown(P, spec);
-  else if (!spec.flames) fill(P, [[-60, -14], [-44, -64], [0, -80], [40, -64], [54, -46], [8, -52], [-26, -34], [-40, 12], [-60, 14]], COLORS.black, { line: 4 });
+  else if (!spec.flames && !spec.wild && !spec.monkey) fill(P, [[-60, -14], [-44, -64], [0, -80], [40, -64], [54, -46], [8, -52], [-26, -34], [-40, 12], [-60, 14]], COLORS.black, { line: 4 });
   if (spec.tilak) { P.fillStyle = css(COLORS.vermilion); P.fillRect(44, -60, 6, 20); }
   P.restore();
 }
@@ -118,6 +143,53 @@ function crown(P, spec) {
   dots(P, [[-50, -60], [48, -62]], "vermilion", 16, 5);
   P.beginPath(); P.arc(2, -122, 10, 0, 7); P.fillStyle = css(COLORS.vermilion); P.fill(); outline(P, 3);
 }
+/**
+ * The jaw dropped open into a cavern (local head units): the dark mouth from the lip line back
+ * to the throat, a row of teeth along each jaw, and the lower jaw hanging below. maw 1 opens it
+ * as wide as a face is tall; past 1 the story's own vastness, the mouth wider than the head.
+ * lip: [[x, y] at the corner of the mouth, [x, y] at the front of the upper lip].
+ */
+function jaw(P, skin, maw, lip) {
+  const [[cx, cy], [fx, fy]] = lip, d = 90 * maw, reach = fx + 30 * Math.min(1, maw) + 40 * Math.max(0, maw - 1);
+  const low = [[cx - 8, cy + 8], [reach * 0.6, fy + d * 0.9], [reach, fy + d], [reach + 6, fy + d + 26], [reach * 0.5, fy + d + 40], [cx - 20, cy + 36]];
+  fill(P, low, skin, { line: 5 });
+  const cave = [[cx - 10, cy], [fx, fy], [reach - 4, fy + d - 4], [reach * 0.55, fy + d * 0.86], [cx - 6, cy + 10]];
+  fill(P, cave, COLORS.maroon, { line: 4, sharp: true });
+  P.save(); P.beginPath(); cave.forEach(([x, y], i) => (i ? P.lineTo(x, y) : P.moveTo(x, y))); P.closePath(); P.clip();
+  P.fillStyle = css(shade(COLORS.maroon, 0.55)); P.beginPath(); P.ellipse(cx + 10, cy + d * 0.4, 26 + 30 * maw, 14 + 40 * maw, 0.3, 0, 7); P.fill();
+  P.restore();
+  const n = 4 + Math.round(3 * Math.min(2, maw));
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n, ux = cx + (fx - cx) * u, uy = cy + (fy - cy) * u, lx = cx + (reach - cx) * u, ly = cy + (fy + d - cy) * u;
+    fill(P, [[ux - 6, uy - 1], [ux + 6, uy - 1], [ux, uy + 13]], COLORS.white, { line: 2.5, sharp: true });
+    fill(P, [[lx - 6, ly + 1], [lx + 6, ly + 1], [lx, ly - 12]], COLORS.white, { line: 2.5, sharp: true });
+  }
+}
+/** A naga's hood: five cobra hoods fanned behind the head, each with its pale spectacle mark. */
+function hood(P, spec) {
+  const g = color(spec.hoodRgb ?? spec.coilRgb ?? "green"), belly = color(spec.belly ?? "yellow");
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI * (0.18 + 0.64 * (i / 4)), r = 92, x = Math.cos(a) * r - 20, y = Math.sin(a) * r - 10;
+    P.save(); P.translate(x, y); P.rotate(a + Math.PI / 2);
+    fill(P, [[0, 60], [-30, 30], [-34, -10], [-16, -44], [0, -52], [16, -44], [34, -10], [30, 30]], g, { line: 5 });
+    fill(P, [[0, 10], [-14, -6], [-8, -24], [0, -14], [8, -24], [14, -6]], belly, { line: 3 });
+    P.fillStyle = css(COLORS.black); for (const ex of [-9, 9]) { P.beginPath(); P.arc(ex, -38, 3.5, 0, 7); P.fill(); }
+    P.restore();
+  }
+}
+/** A demon's hair: long black locks flying out behind the head, never still. */
+function wildHair(P, spec, t) {
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (0.62 + 0.62 * (i / 6)), len = 150 + 30 * Math.sin(t * 3 + i * 1.9), bx = Math.cos(a) * 54 - 6, by = Math.sin(a) * 54 - 18;
+    const tx = Math.cos(a) * len - 30, ty = Math.sin(a) * len * 0.8 - 10 + 12 * Math.sin(t * 4 + i);
+    P.beginPath(); P.moveTo(bx - 20 * Math.sin(a), by + 20 * Math.cos(a));
+    P.quadraticCurveTo((bx + tx) / 2 + 20, (by + ty) / 2 - 10, tx, ty);
+    P.quadraticCurveTo((bx + tx) / 2 - 10, (by + ty) / 2 + 16, bx + 20 * Math.sin(a), by - 20 * Math.cos(a));
+    P.closePath(); P.fillStyle = css(COLORS.black); P.fill();
+  }
+  fill(P, [[-62, 10], [-50, -60], [0, -84], [44, -70], [58, -44], [12, -50], [-24, -30], [-40, 20]], COLORS.black, { line: 4 });
+}
+
 /** Agni's crown of fire: tongues of flame round the head that lick up and flicker. */
 function flames(P, t, spec) {
   const n = 7;
@@ -177,7 +249,7 @@ export function drawPhad(c, pose, spec, o = {}) {
   const { sc, face, at } = placement(pose, spec, o), upm = upmOf(spec);
   const info = { upm, sc, face, t: o.t ?? 0 };
   const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
-  const g = spec.cloth ? garment(j, spec) : null;
+  const g = spec.cloth && !spec.coils ? garment(j, spec) : null;
   const skin = color(spec.skin), far = shade(skin, 0.9), shoe = color(spec.shoe ?? "maroon");
   c.save();
   c.globalAlpha = (o.alpha ?? 1) * (1 - 0.7 * clamp01(o.depth ?? 0));
@@ -186,14 +258,20 @@ export function drawPhad(c, pose, spec, o = {}) {
   limb(P, j.shB, j.armB.mid, 34, 28, far);
   limb(P, j.armB.mid, j.armB.end, 28, 20, far);
   hand(P, j.armB.end, j.armB.a2, far, pose.gripB ?? 0);
-  limb(P, j.hip, j.legB.mid, 46, 32, far);
-  limb(P, j.legB.mid, j.legB.end, 32, 22, far);
-  foot(P, j.legB.end, shade(shoe, 0.85));
+  if (!spec.coils) {
+    limb(P, j.hip, j.legB.mid, 46, 32, far);
+    limb(P, j.legB.mid, j.legB.end, 32, 22, far);
+    if (spec.shoe !== false) foot(P, j.legB.end, shade(shoe, 0.85)); else limb(P, j.legB.end, [j.legB.end[0] + 40, j.legB.end[1]], 22, 18, far);
+  }
+  if (spec.tail) tail(P, j, spec, o.t ?? 0);
   if (spec.behind) spec.behind(P, j, o);
+  if (spec.coils) coils(P, j, spec, o.t ?? 0);
   torso(P, j, spec);
-  limb(P, j.hip, j.legF.mid, 46, 32, skin);
-  limb(P, j.legF.mid, j.legF.end, 32, 22, skin);
-  foot(P, j.legF.end, shoe);
+  if (!spec.coils) {
+    limb(P, j.hip, j.legF.mid, 46, 32, skin);
+    limb(P, j.legF.mid, j.legF.end, 32, 22, skin);
+    if (spec.shoe !== false) foot(P, j.legF.end, shoe); else limb(P, j.legF.end, [j.legF.end[0] + 40, j.legF.end[1]], 22, 18, skin);
+  }
   if (g) cloth(P, j, spec, g);
   if (pose.marks) marks(P, j, pose.marks);
   head(P, j, spec, { blink: bl ? bl.lid : 0, t: o.t ?? 0 });
@@ -218,3 +296,46 @@ function marks(P, j, k) {
   }
   P.restore();
 }
+
+/** A vanara's tail: from the base of the spine it sweeps back and rises high behind him in an S,
+ *  curling over at the tip, swaying a little (spec.tailLift lifts it). */
+function tail(P, j, spec, t) {
+  const base = [j.hip[0] - 34, j.hip[1] - 20], sway = Math.sin(t * 2.0) * 0.12 + (spec.tailLift ?? 0), pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const u = i / 14;
+    pts.push([base[0] - 210 * Math.sin(u * 1.4) + 60 * u * u, base[1] + 40 * u - 420 * u * u * (1 + sway) + 70 * Math.sin(u * 9 + t * 2) * u * u * 0.3]);
+  }
+  const tip = pts[pts.length - 1];
+  for (let i = 1; i <= 5; i++) { const a = Math.PI * (1.0 - i * 0.28); pts.push([tip[0] + 40 + Math.cos(a) * 44, tip[1] - Math.sin(a) * 44 + 10]); }
+  const L = [], R = [];
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(pts.length - 1, i + 1)], r = pts[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, w = lerp(17, 9, i / (pts.length - 1));
+    L.push([p[0] - (dy / l) * w, p[1] + (dx / l) * w]); R.push([p[0] + (dy / l) * w, p[1] - (dx / l) * w]);
+  });
+  fill(P, [...L, ...R.reverse()], shade(color(spec.skin), 0.86), { line: 5, sharp: true });
+}
+/** A naga's body below the waist: a long serpent trunk that falls from the hips and coils away
+ *  behind (dotted scales, a pale banded belly), swaying in slow waves. */
+function coils(P, j, spec, t) {
+  const g = color(spec.coilRgb ?? "green"), belly = color(spec.belly ?? "yellow"), pts = [], N = 18;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, y = j.hip[1] + u * 760, x = j.hip[0] + Math.sin(u * 5.2 - t * 1.6) * 60 * u - u * 120;
+    pts.push([x, y]);
+  }
+  const L = [], R = [];
+  pts.forEach((p, i) => {
+    const q = pts[Math.min(N, i + 1)], r = pts[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, w = lerp(54, 30, i / N);
+    L.push([p[0] - (dy / l) * w, p[1] + (dx / l) * w]); R.push([p[0] + (dy / l) * w, p[1] - (dx / l) * w]);
+  });
+  fill(P, [...L, ...R.slice().reverse()], g, { line: 5, sharp: true });
+  // the pale belly down the front, banded
+  const B = pts.map((p, i) => [lerp(p[0], R[i][0], 0.55), p[1]]);
+  for (let i = 0; i < N; i++) fill(P, [L[i].map((v, k) => lerp(v, pts[i][k], 0.3)), B[i], B[i + 1], L[i + 1].map((v, k) => lerp(v, pts[i + 1][k], 0.3))], belly, { line: 2.5, sharp: true });
+  for (let i = 1; i < N; i += 2) dots(P, [lerp2(pts[i], R[i], 0.5), lerp2(pts[i + 1], R[i + 1], 0.5)], COLORS.black, 14, 3);
+  // a jewelled girdle where the woman's body meets the serpent's
+  P.save(); P.translate(j.hip[0], j.hip[1]); P.rotate(j.lean);
+  fill(P, [[-52, 30], [56, 30], [56, -6], [-52, -6]], COLORS.gold, { line: 4, sharp: true });
+  dots(P, [[-44, 12], [50, 12]], COLORS.vermilion, 16, 4);
+  P.restore();
+}
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
