@@ -134,6 +134,7 @@ class CameraKey(Strict):
     eyeline: float = 960.0
     hold: bool = False
     roll: float = 0.0
+    whip: bool = False  # the move into this key is a quick pan: fast, short (camera.js WHIP_MAX), streaked
 
 
 class Camera(Strict):

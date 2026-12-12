@@ -151,6 +151,7 @@ class CamKey(BaseModel):
     framing: Literal[FRAMINGS]  # type: ignore[valid-type]
     on: str = ""  # what the camera holds: a character id or a place in the world
     hold: bool = False
+    whip: bool = False  # the move into this key is a quick pan (to a reaction): fast, short, streaked
 
 
 class Shot(BaseModel):
@@ -163,12 +164,16 @@ class Shot(BaseModel):
     framing: Literal[FRAMINGS]  # type: ignore[valid-type]
     angle: Literal[ANGLES] = "eye"  # type: ignore[valid-type]
     move: Literal[MOVES] = "static"  # type: ignore[valid-type]
-    transition: str = "cut"  # cut, dissolve, flash, whip, dip or one of the look's own (its kit's TRANSITIONS)
+    # how the take enters (engine/kit/takes.js): through (the camera carries on, no break), cover
+    # (a jump hidden while cover_by fills the frame), lapse (time passing in a held frame), cut,
+    # dissolve, flash, whip, dip or one of the look's own (its kit's TRANSITIONS)
+    transition: str = "cut"
     subject: str = ""
     key: bool = False
     why: str
     path: list[CamKey] = []  # camera keys inside the take, in time order
-    cut_reason: str = ""  # why this take starts with a cut (every take after the first)
+    cut_reason: str = ""  # why the camera's path breaks here (every take after the first that is not `through`)
+    cover_by: str = ""  # cover: the stage thing that fills the frame while the camera jumps
 
 
 class ShotList(BaseModel):
@@ -192,6 +197,7 @@ class Event(BaseModel):
     sync: Literal["beat", "offbeat", "free"] = "free"
     who: str = ""
     target: str = ""  # what a contact event hits (e.g. "trunk"): the picture gate checks the tool meets it
+    at: str = ""  # where the sound comes from on the stage (a thing or a model id): sets its gain and pan
 
 
 class Text(BaseModel):
@@ -227,6 +233,7 @@ class Timeline(BaseModel):
     silences: list[tuple[float, float]] = []
     bridges: list[Bridge] = []
     key_actions: list[KeyAction] = []
+    space: bool = False  # sounds come from their source on the stage: an event's `at`, else its `who`
 
     @model_validator(mode="after")
     def _names(self):

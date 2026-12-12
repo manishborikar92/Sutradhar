@@ -17,6 +17,8 @@ import { UNIT } from "./world.js";
  */
 export const FRAME_M = { ews: 16, ws: 8, fs: 2.6, ms: 1.5, mcu: 0.95, cu: 0.6, ecu: 0.32, insert: 0.45 };
 export const zoomFor = (k) => 1920 / ((typeof k === "number" ? k : FRAME_M[k ?? "fs"]) * UNIT);
+/** The longest a whip pan may take, in seconds (the camera gate holds a whip to it). */
+export const WHIP_MAX = 0.6;
 export const metresOf = (cam) => 1920 / (cam.zoom * UNIT);
 
 /** Report the camera to the QA probe (the first camera applied in a frame is the take's). */
@@ -64,7 +66,8 @@ export function pathCamera(keys, t, o = {}) {
   };
   const P = keys.map((k, i) => sample(i, k.t));
   const V = keys.map((k, i) => {
-    if (i === 0 || i === n - 1 || k.hold) return [0, 0, 0, 0];
+    // a whip starts and lands at rest, so its speed stays inside its own move
+    if (i === 0 || i === n - 1 || k.hold || k.whip || keys[i + 1].whip) return [0, 0, 0, 0];
     const dt = keys[i + 1].t - keys[i - 1].t;
     return P[i].map((_, c) => (P[i + 1][c] - P[i - 1][c]) / dt);
   });
@@ -85,6 +88,7 @@ export function pathCamera(keys, t, o = {}) {
     }
   }
   const cam = { x: out[0], y: out[1], zoom: Math.exp(out[2]), rot: out[3], shake: o.shake ?? 0, t, seed: o.seed ?? 3 };
+  if (n > 1 && t > keys[0].t && t < keys[n - 1].t && keys[i + 1].whip) cam.whip = true;
   const br = o.breathe ?? 1; // a tiny operator drift so a held frame still breathes
   cam.x += Math.sin(t * 0.37 + 1.3) * 2 * br / cam.zoom;
   cam.y += Math.sin(t * 0.29 + 0.4) * 1.6 * br / cam.zoom;

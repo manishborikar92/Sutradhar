@@ -176,7 +176,7 @@ export function stage(cues, sig = {}) {
   for (const s of SHOTS) {
     const own = B.camera.takes[s.id];
     const keys = own ?? (s.path?.length ? s.path : [{ t: s.start, framing: s.framing }]);
-    PATHS[s.id] = keys.map((k) => ({ t: k.t, on: onOf(k.on), framing: k.framing ?? s.framing, metres: k.metres, eyeline: k.eyeline ?? 960, hold: k.hold, roll: k.roll ?? 0 }));
+    PATHS[s.id] = keys.map((k) => ({ t: k.t, on: onOf(k.on), framing: k.framing ?? s.framing, metres: k.metres, eyeline: k.eyeline ?? 960, hold: k.hold, roll: k.roll ?? 0, whip: k.whip }));
   }
   const cam = takes(SHOTS, PATHS, { breathe: B.camera.breathe, seed: B.camera.seed, enter: enterTable(L.TRANSITIONS) });
 
@@ -289,7 +289,8 @@ export function stage(cues, sig = {}) {
 
   // what is on the stage at t, for the scene query layer (sutradhar/quality/space.py)
   const FRAME = 1 / FPS;
-  const cutAt = (t) => SHOTS.some((sh, i) => i > 0 && sh.transition === "cut" && sh.start > t - FRAME + 1e-6 && sh.start <= t + 1e-6);
+  // a break in the camera's path (every join but `through`) lands in the frame it starts
+  const cutAt = (t) => SHOTS.some((sh, i) => i > 0 && sh.transition !== "through" && sh.start > t - FRAME + 1e-6 && sh.start <= t + 1e-6);
   const screenBox = (x0, x1, y0, y1, back, cm) => {
     const [a, b] = [project(x0, y1, back, cm), project(x1, y0, back, cm)];
     const p = toScreen(cm, a), q = toScreen(cm, b);

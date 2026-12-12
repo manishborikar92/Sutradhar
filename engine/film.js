@@ -16,7 +16,9 @@
  *
  * draw(c, lt, t) gets the context, time inside the take (lt) and global time (t).
  * Transition kinds: cut, dissolve, flash (white hit centred on the cut, with zoom blur),
- * whip (fast blurred slide), dip (through black), plus any the look adds (tholu: lamp, cloth).
+ * whip (fast blurred slide), dip (through black), lapse (a dissolve inside a held frame: time
+ * passing), through and cover (no blend: the camera itself carries them, kit/takes.js), plus any
+ * the look adds (tholu: lamp, cloth).
  */
 import { W, H, clamp01, smooth, ramp, prng, mkCanvas } from "./core.js";
 import { mountDeterministicRuntime } from "./runtime.js";
@@ -192,7 +194,7 @@ export function createFilm(opts) {
       directionalBlur(Math.sin(Math.PI * k), dir);
     } else {
       drawShot(ctx, idx, t);
-      if (xf && xf.kind === "dissolve" && lt < xf.dur) {
+      if (xf && (xf.kind === "dissolve" || xf.kind === "lapse") && lt < xf.dur) {
         const b = blend.getContext("2d");
         b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
         drawOutgoing(b, idx - 1, t);
@@ -221,6 +223,8 @@ export function createFilm(opts) {
     }
     // shots may ask for an extra zoom-blur pulse (impacts): shot.blur(lt) -> 0..1
     if (shots[idx].blur) zoomBlur(clamp01(shots[idx].blur(lt)), ...(shots[idx].blurCenter || [540, 960]));
+    // a whip pan inside a take streaks the picture: shot.streak(t) -> [0..1, direction] or null
+    if (shots[idx].streak) { const st = shots[idx].streak(t); if (st) directionalBlur(clamp01(st[0]), st[1]); }
     const G = { ...DEFAULT_GRADE, ...(look.grade || {}), ...(shots[idx].grade || {}) };
     const info = { shot: shots[idx], idx, lt, canvas, grade: G, bloom: bloomPass, gradePass, tone: tonePass, vignette: vignettePass, grain: (a) => grainPass(t, a) };
     look.finish(ctx, t, info);
@@ -237,7 +241,7 @@ export function createFilm(opts) {
       try { renderAt(t); return window.__probeFrame; } finally { window.__probeFrame = null; }
     };
     // dense camera track for the camera gate (speed, zoom rate, jerk): cheap, no drawing
-    if (opts.cameraAt) window.__cameraAt = (t) => { const c = opts.cameraAt(t); return c && { x: c.x, y: c.y, zoom: c.zoom, rot: c.rot ?? 0 }; };
+    if (opts.cameraAt) window.__cameraAt = (t) => { const c = opts.cameraAt(t); return c && { x: c.x, y: c.y, zoom: c.zoom, rot: c.rot ?? 0, ...(c.whip ? { whip: 1 } : {}) }; };
     if (opts.modelSheet) {
       window.__modelSheet = () => {
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.filter = "none";
