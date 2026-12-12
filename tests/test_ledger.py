@@ -2,6 +2,7 @@
 
 import shutil
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -10,11 +11,18 @@ from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, load_
 from sutradhar.ledger.text import name_key
 from sutradhar.paths import ROOT
 
+EPICS = Path(__file__).parent / "fixtures" / "epics" / "catalog.yaml"
+
 
 @pytest.fixture
 def root(tmp_path):
+    """A ledger with Sutradhar's 42 epic and Purana stories: the duplicate check is tested on
+    stories that share sources, casts and events, which the Silent Stories catalog rarely does."""
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
-    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    shutil.copy(EPICS, tmp_path / "ledger" / "catalog.yaml")
+    # the epics are not scored for playing without words; that filter is tested on its own below
+    cfg = (ROOT / "config.yaml").read_text(encoding="utf-8").replace("min_wordless: 4", "min_wordless: 0")
+    (tmp_path / "config.yaml").write_text(cfg, encoding="utf-8")
     return tmp_path
 
 
@@ -196,3 +204,35 @@ def test_ledger_commands(monkeypatch, root, capsys):
     assert cli.main(["ledger", "resume"]) == 0
     assert cli.main(["ideate", "-n", "2"]) == 0
     capsys.readouterr()
+
+
+# ------------------------------------------------------------------ Silent Stories catalog
+@pytest.fixture
+def silent(tmp_path):
+    """The shipped Silent Stories ledger and config."""
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    return Ledger.load(tmp_path)
+
+
+def test_the_silent_catalog_is_scored_for_playing_without_words(silent):
+    assert len(silent.stories) >= 12
+    for s in silent.stories.values():
+        assert s.collection and 1 <= s.wordless <= 5 and s.tone, s.id
+
+
+def test_ideate_offers_only_stories_that_play_silent(silent):
+    picks = rank(silent, 50)
+    assert picks and all(silent.stories[p.id].wordless >= 4 for p in picks)
+    assert "tenali-wrestler" not in {p.id for p in picks}  # scored 3: it may turn on words
+
+
+def test_ideate_never_offers_the_same_collection_twice_in_a_row(silent):
+    make(silent, "tenali-thieves-well")
+    top = rank(silent, 3)
+    assert all(silent.stories[p.id].collection != "tenali" for p in top)
+
+
+def test_a_sacred_story_cannot_be_told_as_comedy():
+    with pytest.raises(ValueError, match="never as comedy"):
+        story(sacred=True, tone="comedy")

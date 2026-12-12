@@ -88,11 +88,21 @@ class Story(BaseModel):
     status: Literal[STORY_STATUS] = "available"  # type: ignore[valid-type]
     priority: int = Field(default=3, ge=1, le=5)
     notes: str = ""
+    # Silent Stories: which collection the tale belongs to (tenali, birbal, panchatantra, jataka,
+    # ramayana, purana, folk), how well it plays with no words at all (1: it turns on a pun or a
+    # riddle, 5: the whole trick can be seen; 0 not yet judged), the register it is told in, and
+    # whether it involves deities or sacred figures (no slapstick on them, ever).
+    collection: str = ""
+    wordless: int = Field(default=0, ge=0, le=5)
+    tone: Literal["", "comedy", "wonder", "devotion"] = ""
+    sacred: bool = False
 
     @model_validator(mode="after")
     def _anchors(self):
         if self.kind != "folk" and not self.anchors:
             raise ValueError(f"story {self.id}: only folk tales may have no source anchor")
+        if self.sacred and self.tone == "comedy":
+            raise ValueError(f"story {self.id}: a sacred story is told as wonder or devotion, never as comedy")
         return self
 
 

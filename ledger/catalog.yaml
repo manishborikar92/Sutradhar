@@ -1,0 +1,385 @@
+# Silent Stories catalog: every story this channel could tell, one entry per canonical story.
+# The films are wordless, so each story is scored on how well it plays with no words at all
+# (`wordless`, 1..5): 5 when the whole trick can be seen, 1 when it turns on a pun or a riddle.
+# `python -m sutradhar ideate` offers only stories at or above `ideate.min_wordless` (config.yaml).
+# Synopses are starting points until a research dossier quotes a written source (verified: true).
+# Edit with care: ids never change; `python -m sutradhar ledger validate` checks the file.
+#
+# Fields: id, title_en, title_hi, aliases, kind (folk, epic, purana, scripture), anchors (only for
+# numbered texts: panchatantra book.story, jataka number, valmiki-ramayana kanda.sarga),
+# collection (tenali, birbal, panchatantra, jataka, hitopadesha, ramayana, purana, folk),
+# wordless (1..5), tone (comedy, wonder, devotion), sacred (deities or holy figures: never
+# comedy, never slapstick), characters ('Name|Alias|नाम'), events, synopsis, status, priority
+# (1 low .. 5 high), notes.
+stories:
+- id: tenali-thieves-well
+  title_en: Tenali Rama and the thieves who watered his garden
+  title_hi: तेनालीराम और चोर
+  aliases:
+  - Tenali Raman and the thieves
+  - The thieves and the well
+  - तेनाली रामा और कुएँ के चोर
+  kind: folk
+  collection: tenali
+  wordless: 5
+  tone: comedy
+  characters:
+  - Tenali Rama|Tenali Raman|Tenali Ramakrishna|तेनालीराम
+  - Tenali's wife|Kamala
+  - Thieves
+  events:
+  - a drought has left Tenali's garden dry
+  - Tenali sees thieves hiding near his house
+  - he makes a show of lowering a box of valuables into the well
+  - the thieves draw water from the well all night to reach the box
+  - the garden is watered and the thieves find only stones
+  synopsis: In a dry summer Tenali Rama spots thieves lurking by his house. He loudly has a heavy
+    box lowered into his well, as if hiding his valuables. The thieves spend the whole night
+    drawing up bucket after bucket to reach it, watering his parched garden, and at dawn the box
+    holds only stones.
+  priority: 5
+- id: tenali-cat-milk
+  title_en: Tenali Rama's cat that would not drink milk
+  title_hi: तेनालीराम की बिल्ली
+  aliases:
+  - Tenali Raman and the cat
+  - The cat and the hot milk
+  kind: folk
+  collection: tenali
+  wordless: 5
+  tone: comedy
+  characters:
+  - Tenali Rama|Tenali Raman|Tenali Ramakrishna|तेनालीराम
+  - King Krishnadevaraya|Krishnadeva Raya|कृष्णदेवराय
+  - the cat
+  events:
+  - the king gives every courtier a cat and a cow to fight the rats
+  - Tenali gives his cat a bowl of boiling milk and the cat is scalded
+  - the cat will not touch milk after that and Tenali drinks it himself
+  - at court the other cats are fat and Tenali's is thin
+  - before the king Tenali's cat runs from a bowl of milk
+  synopsis: The king gives each courtier a cat and a cow so the cats can be fed milk and keep the
+    rats down. Tenali's cat scalds itself on hot milk and never drinks milk again, so Tenali
+    drinks it all. When the king finds Tenali's cat thin and asks why, the cat flees from the
+    bowl he sets before it.
+  priority: 4
+- id: birbal-growing-stick
+  title_en: Birbal and the stick that grows
+  title_hi: बीरबल और जादुई छड़ी
+  aliases:
+  - The thief and the magic sticks
+  - Birbal catches the thief
+  kind: folk
+  collection: birbal
+  wordless: 5
+  tone: comedy
+  characters:
+  - Birbal|बीरबल
+  - Akbar|अकबर
+  - Servants
+  - the thief
+  events:
+  - something is stolen from a household
+  - Birbal hands every servant a stick of the same length
+  - he says the thief's stick will grow by a finger overnight
+  - the guilty servant cuts his stick shorter in the night
+  - in the morning the short stick gives the thief away
+  synopsis: When a theft cannot be traced, Birbal gives each suspect a stick of equal length and
+    says the thief's stick will grow a finger's width by morning. The guilty one secretly cuts
+    his stick shorter, and the short stick betrays him.
+  priority: 5
+- id: birbal-khichdi
+  title_en: Birbal's khichdi
+  title_hi: बीरबल की खिचड़ी
+  aliases:
+  - Birbal cooks khichdi
+  - बीरबल की खिचड़ी
+  kind: folk
+  collection: birbal
+  wordless: 4
+  tone: comedy
+  characters:
+  - Birbal|बीरबल
+  - Akbar|अकबर
+  - a poor man
+  events:
+  - a poor man stands all night in a cold lake for a reward
+  - Akbar refuses him because a distant lamp warmed him
+  - Birbal hangs a pot of khichdi far above a small fire
+  - the khichdi never cooks
+  - Akbar understands and the poor man is rewarded
+  synopsis: Akbar denies a poor man his reward for standing all night in a freezing lake, saying a
+    lamp far away warmed him. Birbal hangs his pot of khichdi high above a tiny fire and waits
+    for it to cook, until Akbar sees the point and rewards the man.
+  priority: 4
+- id: monkey-crocodile
+  title_en: The monkey and the crocodile
+  title_hi: बंदर और मगरमच्छ
+  aliases:
+  - The monkey's heart
+  - बंदर और मगर
+  kind: folk
+  anchors:
+  - text: panchatantra
+    start: '4.1'
+    end: '4.1'
+    edition: Book 4, Labdhapranasham (frame story)
+  collection: panchatantra
+  wordless: 5
+  tone: comedy
+  characters:
+  - the monkey|Raktamukha
+  - the crocodile|Karalamukha
+  - the crocodile's wife
+  events:
+  - a monkey in a jamun tree feeds sweet fruit to a crocodile
+  - the crocodile's wife wants to eat the monkey's heart
+  - the crocodile carries the monkey across the river on his back
+  - the monkey says he left his heart in the tree
+  - back at the tree the monkey climbs to safety and the friendship ends
+  synopsis: A monkey befriends a crocodile and feeds him fruit from his tree. The crocodile's wife
+    demands the monkey's heart, so the crocodile carries his friend into the river to drown him,
+    but the monkey says his heart is back in the tree, is carried back, and climbs to safety.
+  priority: 5
+- id: lion-and-hare
+  title_en: The lion and the clever hare
+  title_hi: शेर और खरगोश
+  aliases:
+  - The hare and the lion in the well
+  - शेर और चतुर खरगोश
+  kind: folk
+  anchors:
+  - text: panchatantra
+    start: '1.8'
+    end: '1.8'
+    edition: Book 1, Mitrabheda
+  collection: panchatantra
+  wordless: 5
+  tone: comedy
+  characters:
+  - the lion|Bhasuraka
+  - the hare
+  - forest animals
+  events:
+  - a lion kills the forest's animals
+  - the animals agree to send him one animal a day
+  - the hare arrives late and says another lion stopped him
+  - he leads the lion to a deep well
+  - the lion leaps at his own reflection and drowns
+  synopsis: The animals of the forest send a greedy lion one of their number each day. When the
+    hare's turn comes he arrives late, blames a rival lion, and leads the lion to a well, where
+    it roars at its own reflection and jumps in.
+  priority: 5
+- id: crows-and-serpent
+  title_en: The crows and the serpent
+  title_hi: कौए और साँप
+  aliases:
+  - The crow and the snake
+  - The golden necklace
+  kind: folk
+  anchors:
+  - text: panchatantra
+    start: '1.5'
+    end: '1.5'
+    edition: Book 1, Mitrabheda
+  collection: panchatantra
+  wordless: 5
+  tone: comedy
+  characters:
+  - the crow
+  - the crow's mate
+  - the serpent
+  - the princess's guards
+  events:
+  - a serpent eats the crows' eggs every season
+  - the crow steals a golden necklace from a bathing princess
+  - he drops it into the serpent's hole
+  - the guards dig out the hole and kill the serpent
+  - the crows raise their young in peace
+  synopsis: A pair of crows lose their eggs to a serpent at the foot of their tree. The crow steals
+    a princess's golden necklace and drops it into the serpent's hole, and the guards who follow
+    it dig the serpent out and kill it.
+  priority: 4
+- id: talkative-tortoise
+  title_en: The tortoise who could not keep quiet
+  title_hi: बातूनी कछुआ
+  aliases:
+  - The talkative tortoise
+  - The tortoise and the geese
+  kind: folk
+  anchors:
+  - text: panchatantra
+    start: '1.14'
+    end: '1.14'
+    edition: Book 1, Mitrabheda
+  collection: panchatantra
+  wordless: 4
+  tone: comedy
+  characters:
+  - the tortoise|Kambugriva
+  - the two geese
+  - villagers
+  events:
+  - the lake dries up
+  - two geese carry the tortoise on a stick he bites in the middle
+  - villagers below point and laugh
+  - the tortoise opens his mouth to answer
+  - he falls
+  synopsis: When their lake dries up, two geese fly their friend the tortoise to a new lake, holding
+    a stick he grips in his mouth. Villagers jeer at the sight, the tortoise opens his mouth to
+    answer back, and he falls.
+  priority: 4
+  notes: The fall must stay comic and not fatal on screen (he lands in a haystack or a pond).
+- id: blue-jackal
+  title_en: The blue jackal
+  title_hi: नीला सियार
+  aliases:
+  - The jackal who fell in the dye
+  - नीला गीदड़
+  kind: folk
+  anchors:
+  - text: panchatantra
+    start: '1.10'
+    end: '1.10'
+    edition: Book 1, Mitrabheda
+  collection: panchatantra
+  wordless: 4
+  tone: comedy
+  characters:
+  - the jackal|Chandarava
+  - lion, tiger and other animals
+  - other jackals
+  events:
+  - a jackal falls into a dyer's vat of indigo
+  - the animals of the forest are awed by the blue creature
+  - he makes himself their king
+  - he hears the jackals howl at night and howls back
+  - the animals see what he is and chase him off
+  synopsis: A jackal tumbles into a vat of indigo, and the forest animals, never having seen a blue
+    beast, make him their king. One night the jackals howl, he cannot help howling back, and
+    the animals see him for what he is.
+  priority: 4
+- id: thirsty-crow
+  title_en: The thirsty crow
+  title_hi: प्यासा कौआ
+  aliases:
+  - The crow and the pitcher
+  kind: folk
+  collection: folk
+  wordless: 5
+  tone: comedy
+  characters:
+  - the crow
+  events:
+  - a crow searches for water on a hot day
+  - he finds a pitcher with water at the bottom
+  - his beak cannot reach it
+  - he drops pebbles in one by one
+  - the water rises and he drinks
+  synopsis: A thirsty crow finds a pitcher with a little water at the bottom, out of reach of his
+    beak. He drops pebbles in one at a time until the water rises to the brim and he drinks.
+  priority: 2
+  notes: Very well known; make it only with a fresh twist in the staging.
+- id: tenali-wrestler
+  title_en: Tenali Rama and the wrestler's challenge
+  title_hi: तेनालीराम और पहलवान
+  aliases:
+  - Tenali and the boastful wrestler
+  kind: folk
+  collection: tenali
+  wordless: 3
+  tone: comedy
+  characters:
+  - Tenali Rama|Tenali Raman|Tenali Ramakrishna|तेनालीराम
+  - the wrestler
+  - King Krishnadevaraya|Krishnadeva Raya|कृष्णदेवराय
+  events:
+  - a boastful wrestler challenges the court
+  - Tenali accepts
+  - Tenali outwits him with a trick of signs
+  synopsis: A boastful visiting wrestler challenges the whole court, and Tenali wins not with
+    strength but with a trick that leaves the wrestler confused.
+  priority: 2
+  notes: Retellings differ and some turn on words; research must find a version that plays silent.
+- id: monkey-and-wedge
+  title_en: The monkey and the wedge
+  title_hi: बंदर और कील
+  aliases:
+  - The meddling monkey
+  kind: folk
+  anchors:
+  - text: panchatantra
+    start: '1.1'
+    end: '1.1'
+    edition: Book 1, Mitrabheda
+  collection: panchatantra
+  wordless: 5
+  tone: comedy
+  characters:
+  - the monkey
+  - the carpenters
+  events:
+  - carpenters leave a half-split log with a wedge in it
+  - a curious monkey sits on the log
+  - he pulls out the wedge
+  - the log snaps shut on his tail
+  synopsis: Carpenters break for lunch, leaving a wedge in a half-split log. A curious monkey sits
+    on the log and pulls the wedge out, and the log snaps shut on him.
+  priority: 3
+  notes: Keep it comic (his tail is caught, not killed).
+- id: squirrel-setu
+  title_en: The squirrel who helped build the bridge
+  title_hi: गिलहरी और रामसेतु
+  aliases:
+  - Rama and the squirrel
+  - गिलहरी का योगदान
+  kind: folk
+  collection: ramayana
+  wordless: 5
+  tone: devotion
+  sacred: true
+  characters:
+  - Rama|राम
+  - the squirrel
+  - the vanaras|monkeys
+  events:
+  - the vanaras carry boulders to build the bridge to Lanka
+  - a small squirrel rolls in sand and shakes it between the stones
+  - a monkey laughs at the squirrel
+  - Rama lifts the squirrel and strokes its back
+  - the stripes his fingers leave remain on squirrels' backs
+  synopsis: While the vanara army hauls boulders for the bridge to Lanka, a little squirrel rolls in
+    the sand and shakes it out between the stones. Mocked for its tiny effort, it is lifted by
+    Rama, who strokes its back, leaving the three stripes squirrels carry still.
+  priority: 4
+  notes: A folk addition to the Ramayana (not in Valmiki); say so in the description. Devotion
+    register only.
+- id: ganesha-round-the-world
+  title_en: Ganesha's race around the world
+  title_hi: गणेश और कार्तिकेय की परिक्रमा
+  aliases:
+  - The race for the fruit of wisdom
+  - Ganesha circles his parents
+  kind: folk
+  collection: purana
+  wordless: 5
+  tone: wonder
+  sacred: true
+  characters:
+  - Ganesha|Ganapati|गणेश
+  - Kartikeya|Skanda|Murugan|कार्तिकेय
+  - Shiva|शिव
+  - Parvati|पार्वती
+  - Narada|नारद
+  events:
+  - a single fruit is offered to whichever son circles the world first
+  - Kartikeya flies off on his peacock
+  - Ganesha walks around his parents
+  - he says his parents are his world
+  - Ganesha receives the fruit
+  synopsis: Shiva and Parvati promise a fruit to whichever of their sons circles the world first.
+    Kartikeya races off on his peacock; Ganesha simply walks around his parents, because they are
+    his world, and wins the fruit.
+  priority: 4
+  notes: Told in several regional versions; research picks one and says which. No comic symbols on
+    the deities.

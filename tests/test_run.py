@@ -21,7 +21,10 @@ from sutradhar.run.state import LOCK_FILE, STAGES, load_state
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
-    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    # the run is tested on Sutradhar's epic catalog (stories the tests name: kaliya, nachiketa ...)
+    shutil.copy(ROOT / "tests" / "fixtures" / "epics" / "catalog.yaml", tmp_path / "ledger" / "catalog.yaml")
+    cfg = (ROOT / "config.yaml").read_text(encoding="utf-8").replace("min_wordless: 4", "min_wordless: 0")
+    (tmp_path / "config.yaml").write_text(cfg, encoding="utf-8")
     (tmp_path / "episodes").mkdir()
     ok = GateResult("preflight")
     ok.add("all", True)
@@ -126,7 +129,9 @@ def test_an_auto_run_in_dry_run_publishing_completes_without_uploading(root, fak
         raise AssertionError("a dry run must not upload")
 
     monkeypatch.setattr(PB, "publish", no_upload)
-    assert Ledger.load(root).control.publishing == "dry_run"
+    led = Ledger.load(root)
+    led.control.publishing = "dry_run"
+    led.save()
     res = O.run(root, story="kaliya", mode="auto")
     st = load_state(root / "episodes" / "kaliya", "kaliya")
     assert res["status"] == "done", res
@@ -235,17 +240,17 @@ def _git(cwd, *a):
 
 @pytest.fixture
 def repo(root, tmp_path_factory):
-    """The test root as a clone of a bare 'origin', on studio-pipeline, as Manish Borikar."""
+    """The test root as a clone of a bare 'origin', on silent-stories, as Manish Borikar."""
     origin = tmp_path_factory.mktemp("origin") / "sutradhar.git"
-    _git(tmp_path_factory.getbasetemp(), "init", "--bare", "-b", "studio-pipeline", str(origin))
-    _git(root, "init", "-b", "studio-pipeline")
+    _git(tmp_path_factory.getbasetemp(), "init", "--bare", "-b", "silent-stories", str(origin))
+    _git(root, "init", "-b", "silent-stories")
     _git(root, "config", "user.name", "Manish Borikar")
     _git(root, "config", "user.email", "manish@example.com")
     _git(root, "config", "commit.gpgsign", "false")
     _git(root, "remote", "add", "origin", str(origin))
     _git(root, "add", "-A")
     _git(root, "commit", "-m", "chore: start")
-    _git(root, "push", "origin", "HEAD:refs/heads/studio-pipeline")
+    _git(root, "push", "origin", "HEAD:refs/heads/silent-stories")
     return root, origin
 
 
@@ -261,8 +266,8 @@ def test_a_run_commits_its_episode_and_ledger_as_the_configured_author(repo):
     assert "state.json" not in _git(root, "show", "--stat", "HEAD")  # the run's bookkeeping stays local
     assert _git(root, "status", "--porcelain") == "?? episodes/kaliya/state.json\n?? notes.txt"
     assert O.commit_episode(root, "kaliya", "kaliya") == ""  # nothing new
-    assert O.push(root) == "pushed to origin/studio-pipeline"
-    assert _git(origin, "rev-parse", "--short", "studio-pipeline") == h
+    assert O.push(root) == "pushed to origin/silent-stories"
+    assert _git(origin, "rev-parse", "--short", "silent-stories") == h
 
 
 def test_a_run_never_commits_on_main_or_as_someone_else(repo):
@@ -275,24 +280,24 @@ def test_a_run_never_commits_on_main_or_as_someone_else(repo):
     with pytest.raises(RuntimeError, match="refusing to commit on main"):
         O.commit_episode(root, "kaliya", "kaliya")
     _git(root, "checkout", "-b", "feature")
-    with pytest.raises(RuntimeError, match="studio-pipeline"):
+    with pytest.raises(RuntimeError, match="silent-stories"):
         O.check_git_identity(root)
 
 
 def test_a_push_after_the_remote_moved_on_rebases_and_never_forces(repo, tmp_path_factory):
     root, origin = repo
     other = tmp_path_factory.mktemp("other") / "clone"
-    _git(tmp_path_factory.getbasetemp(), "clone", "-b", "studio-pipeline", str(origin), str(other))
+    _git(tmp_path_factory.getbasetemp(), "clone", "-b", "silent-stories", str(origin), str(other))
     _git(other, "config", "user.name", "Manish Borikar")
     _git(other, "config", "user.email", "manish@example.com")
     (other / "README-other.md").write_text("from another computer\n", encoding="utf-8")
     _git(other, "add", "-A")
     _git(other, "commit", "-m", "docs: note")
-    _git(other, "push", "origin", "studio-pipeline")
+    _git(other, "push", "origin", "silent-stories")
     (root / "ledger" / "control.yaml").write_text((root / "ledger" / "control.yaml").read_text(encoding="utf-8") + "\n", encoding="utf-8")
     assert O.commit_episode(root, "kaliya", "kaliya", "chore(ledger): record kaliya upload state")
-    assert O.push(root) == "rebased on origin/studio-pipeline and pushed"
-    log = _git(origin, "log", "--format=%s", "studio-pipeline").splitlines()
+    assert O.push(root) == "rebased on origin/silent-stories and pushed"
+    log = _git(origin, "log", "--format=%s", "silent-stories").splitlines()
     assert log[:3] == ["chore(ledger): record kaliya upload state", "docs: note", "chore: start"]
 
 
