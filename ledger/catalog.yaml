@@ -607,16 +607,17 @@ stories:
   events:
   - the teacher sends Aruni to stop a breach in a field embankment
   - he cannot stop the water any other way
-  - he lies down in the breach all night
+  - he lies down in the breach to hold the water back
   - the teacher calls for him
   - he rises and is blessed as Uddalaka
   synopsis: 'Dhaumya sends his student Aruni to mend a breach in a field''s embankment. Nothing he does holds the
-    water back, so he lies down in the gap himself and stays there through the night until his teacher comes calling
-    for him and blesses him.
+    water back, so he lies down in the gap himself and stays there until his teacher comes calling for him and blesses
+    him.
 
     '
   separate_from:
   - upamanyu
+  status: claimed
 - id: upamanyu
   title_en: Upamanyu in the well
   title_hi: उपमन्यु
@@ -646,31 +647,32 @@ stories:
   - aruni-embankment
   priority: 2
 - id: shibi-dove
-  title_en: King Shibi, the dove and the hawk
+  title_en: King Shibi, the pigeon and the hawk
   title_hi: राजा शिबि
   aliases:
   - Shibi and the pigeon
   - शिबि और कबूतर
   anchors:
   - text: mahabharata
-    start: '3.130'
-    end: '3.131'
-    edition: BORI critical edition
+    start: '3.196'
+    end: '3.196'
+    edition: Ganguli translation (Vana Parva section CXCVI); Vana Parva CXXXI tells the same test of King Usinara
   characters:
   - Shibi|Sibi|शिबि
-  - the dove|Agni|कबूतर
+  - the pigeon|the dove|Agni|कबूतर
   - the hawk|Indra|बाज
   events:
-  - a dove flees into the king's lap
+  - a pigeon flees to the king for refuge
   - a hawk demands its prey
   - the king offers his own flesh instead
-  - the dove outweighs every piece he cuts
+  - the pigeon still outweighs the flesh he cuts
   - he climbs onto the scale himself and the gods reveal themselves
-  synopsis: 'A dove takes refuge in King Shibi''s lap, and the hawk chasing it demands its food. Shibi offers his
-    own flesh, weight for weight, but the dove grows heavier with every cut until the king sits in the scale himself;
-    the birds reveal themselves as Agni and Indra.
+  synopsis: 'A pigeon takes refuge with King Shibi, and the hawk chasing it demands its food. Shibi offers his own
+    flesh, weight for weight, but the pigeon still weighs more than all he cuts, until the king climbs onto the
+    scale himself; the birds reveal themselves as Agni and Indra.
 
     '
+  status: claimed
   priority: 4
 - id: nala-damayanti
   title_en: Nala and Damayanti
@@ -1073,6 +1075,7 @@ stories:
   separate_from:
   - hanuman-ocean-leap
   - hanuman-sanjeevani
+  status: claimed
   priority: 5
 - id: trishanku
   title_en: Trishanku's heaven

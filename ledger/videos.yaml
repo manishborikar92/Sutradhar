@@ -232,3 +232,51 @@ videos:
   - at: '2026-12-12T03:29:32Z'
     status: produced
     why: approved after review
+- slug: aruni-embankment
+  story_id: aruni-embankment
+  status: in_production
+  mode: manual
+  claim:
+    by: manual-creative-identity
+    at: '2026-12-12T08:47:05Z'
+    slug: aruni-embankment
+  topic: Aruni holds back the water
+  history:
+  - at: '2026-12-12T08:47:05Z'
+    status: claimed
+    why: claimed by manual-creative-identity
+  - at: '2026-12-12T08:47:05Z'
+    status: in_production
+    why: made with the new looks and checked; waiting for Manish to review and approve
+- slug: hanuman-sun
+  story_id: hanuman-sun
+  status: in_production
+  mode: manual
+  claim:
+    by: manual-creative-identity
+    at: '2026-12-12T08:47:05Z'
+    slug: hanuman-sun
+  topic: Baby Hanuman leaps for the sun
+  history:
+  - at: '2026-12-12T08:47:05Z'
+    status: claimed
+    why: claimed by manual-creative-identity
+  - at: '2026-12-12T08:47:05Z'
+    status: in_production
+    why: made with the new looks and checked; waiting for Manish to review and approve
+- slug: shibi-dove
+  story_id: shibi-dove
+  status: in_production
+  mode: manual
+  claim:
+    by: manual-creative-identity
+    at: '2026-12-12T08:47:05Z'
+    slug: shibi-dove
+  topic: King Shibi, the pigeon and the hawk
+  history:
+  - at: '2026-12-12T08:47:05Z'
+    status: claimed
+    why: claimed by manual-creative-identity
+  - at: '2026-12-12T08:47:05Z'
+    status: in_production
+    why: made with the new looks and checked; waiting for Manish to review and approve
