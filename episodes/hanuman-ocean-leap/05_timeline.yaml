@@ -1,0 +1,108 @@
+# Editor + Music Director: the single source of time for picture and sound. 120 bpm, one beat =
+# 0.5 s, teental (16): one cycle is exactly 8 s.
+bpm: 120
+beats_per_bar: 16
+offset: 0.0
+sections:
+  - { id: peak, t: 0, mood: "the vanara swelling on the mountain", pace: slow, instruments: [tanpura, bansuri] }
+  - { id: title, t: 4.0, mood: "the giant over the sea", pace: mid, instruments: [tanpura, bansuri, low drum] }
+  - { id: press, t: 7.0, mood: "the mountain shakes under him", pace: mid, instruments: [low drum, manjira] }
+  - { id: leap, t: 10.5, mood: "the leap", pace: fast, instruments: [shankh, low drum, manjira, bansuri] }
+  - { id: flight, t: 12.5, mood: "flying over the churning sea", pace: fast, instruments: [low drum, manjira, bansuri] }
+  - { id: mainaka, t: 15.5, mood: "the mountain rises to offer rest", pace: mid, instruments: [tanpura, bansuri, manjira] }
+  - { id: surasa, t: 23.0, mood: "the serpent mother bars the way", pace: slow, instruments: [tanpura, low drum] }
+  - { id: trick, t: 30.0, mood: "smaller than a thumb, in and out", pace: fast, instruments: [bansuri, manjira] }
+  - { id: blessing, t: 34.0, mood: "she blesses him", pace: mid, instruments: [tanpura, bansuri] }
+  - { id: simhika, t: 38.0, mood: "held by his shadow over the dark sea", pace: slow, instruments: [low drum, tanpura] }
+  - { id: fight, t: 42.5, mood: "he tears her apart", pace: fast, instruments: [low drum, shankh, manjira] }
+  - { id: lanka, t: 47.5, mood: "the far shore, golden Lanka", pace: slow, instruments: [tanpura, bansuri, manjira] }
+cues:
+  grow: 0.5
+  grown: 3.0
+  title_in: 4.0
+  press: 7.0
+  shake: 7.5
+  crouch: 9.5
+  leap: 10.5
+  mainaka_cut: 12.5
+  rise: 15.5
+  risen: 17.5
+  hurry: 19.5
+  touch: 21.0
+  surasa_cut: 23.0
+  surasa_up: 23.5
+  maw: 24.5
+  grow2: 27.0
+  thumb: 30.0
+  inside: 30.5
+  out: 31.5
+  regrow: 32.5
+  bless: 34.5
+  simhika_cut: 38.0
+  rise2: 38.5
+  grab: 40.0
+  dive: 42.5
+  burst: 43.5
+  sink: 44.0
+  lamba: 48.5
+  lanka: 49.5
+events:
+  - { t: 0.5, type: soul, gain: 0.4, sync: beat, who: hanuman }
+  - { t: 2.0, type: wave, gain: 0.3, pan: 0.3, sync: beat }
+  - { t: 7.0, type: thud, gain: 0.6, sync: beat, who: hanuman }
+  - { t: 7.5, type: rumble, gain: 0.55, sync: beat }
+  - { t: 9.0, type: rumble, gain: 0.4, sync: beat }
+  - { t: 10.5, type: whoosh, gain: 0.65, pan: 0.2, sync: beat, who: hanuman }
+  - { t: 12.5, type: paper, gain: 0.5, sync: beat }
+  - { t: 13.0, type: wave, gain: 0.55, pan: -0.2, sync: beat }
+  - { t: 14.0, type: wave, gain: 0.45, pan: 0.25, sync: beat }
+  - { t: 15.5, type: rumble, gain: 0.6, pan: 0.2, sync: beat }
+  - { t: 16.5, type: splash, gain: 0.45, pan: 0.2, sync: beat }
+  - { t: 21.0, type: thud, gain: 0.35, pan: 0.1, sync: beat, who: hanuman }
+  - { t: 22.0, type: whoosh, gain: 0.45, pan: 0.3, sync: beat }
+  - { t: 23.0, type: unroll, gain: 0.55, sync: beat }
+  - { t: 23.5, type: splash, gain: 0.5, sync: beat }
+  - { t: 24.5, type: hiss, gain: 0.6, pan: 0.15, sync: beat, who: surasa }
+  - { t: 27.0, type: soul, gain: 0.4, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 28.0, type: hiss, gain: 0.45, pan: 0.15, sync: beat, who: surasa }
+  - { t: 30.5, type: whoosh, gain: 0.4, pan: 0.1, sync: beat }
+  - { t: 31.5, type: whoosh, gain: 0.45, pan: -0.15, sync: beat }
+  - { t: 32.5, type: soul, gain: 0.35, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 38.0, type: paper, gain: 0.5, sync: beat }
+  - { t: 38.5, type: splash, gain: 0.55, pan: 0.2, sync: beat }
+  - { t: 39.0, type: growl, gain: 0.55, pan: 0.2, sync: beat, who: simhika }
+  - { t: 40.0, type: impact, gain: 0.5, sync: beat }
+  - { t: 41.5, type: growl, gain: 0.45, pan: 0.2, sync: beat, who: simhika }
+  - { t: 42.5, type: whoosh, gain: 0.55, sync: beat, who: hanuman }
+  - { t: 43.5, type: impact, gain: 0.7, sync: beat }
+  - { t: 44.0, type: splash, gain: 0.6, pan: 0.2, sync: beat }
+  - { t: 45.0, type: wave, gain: 0.5, pan: 0.2, sync: beat }
+  - { t: 48.5, type: thud, gain: 0.45, sync: beat, who: hanuman }
+  - { t: 50.0, type: wave, gain: 0.3, pan: -0.3, sync: beat }
+texts:
+  - { id: hook, t0: 0.3, t1: 4.0, text: "हनुमान ने विशाल रूप धरा।", kind: caption }
+  - { id: title, t0: 4.0, t1: 6.8, text: "हनुमान की छलांग", kind: title }
+  - { id: press, t0: 6.9, t1: 12.3, text: "उनके दबाव से पर्वत काँपा, फूल झड़ पड़े।", kind: caption }
+  - { id: churn, t0: 12.6, t1: 16.35, text: "उनके वेग से नीचे सागर मथ उठा।", kind: caption }
+  - { id: mainaka, t0: 16.4, t1: 19.95, text: "सागर के कहने पर मैनाक उठा।", kind: caption }
+  - { id: hurry, t0: 19.95, t1: 23.0, text: "हनुमान: मुझे जल्दी जाना है।", kind: subtitle, who: hanuman }
+  - { id: surasa, t0: 23.4, t1: 26.8, text: "सुरसा ने राह में मुँह फैलाया।", kind: caption }
+  - { id: bigger, t0: 26.8, t1: 30.0, text: "हनुमान ने भी शरीर बढ़ाया।", kind: caption }
+  - { id: thumb, t0: 30.0, t1: 34.25, text: "अंगूठे जितने होकर वे मुँह से निकल आए।", kind: caption }
+  - { id: bless, t0: 34.3, t1: 37.9, text: "सुरसा: जाओ, सीता को राम से मिलाओ।", kind: subtitle, who: surasa }
+  - { id: shadow, t0: 38.8, t1: 42.5, text: "सिंहिका ने उनकी परछाईं पकड़ ली।", kind: caption }
+  - { id: rent, t0: 43.4, t1: 47.15, text: "हनुमान ने उसे भीतर से चीर डाला।", kind: caption }
+  - { id: lanka, t0: 48.6, t1: 53.6, text: "लंबा पर्वत पर उतरकर उन्होंने लंका देखी।", kind: caption }
+silences:
+  - [9.8, 10.4]
+  - [40.1, 40.9]
+bridges:
+  - { t: 12.5, kind: L, sound: "the shankh's long note from the leap rings on as the cloth slides out over the sea" }
+  - { t: 23.0, kind: J, sound: "Surasa's hiss starts under the last of the Mainaka panel before the new panel unrolls" }
+  - { t: 38.0, kind: L, sound: "the tanpura of the blessing hangs on into the dark sea" }
+key_actions:
+  - { name: leap, t0: 9.6, t1: 11.0 }
+  - { name: touch, t0: 20.6, t1: 21.4 }
+  - { name: trick, t0: 30.0, t1: 32.0 }
+  - { name: grab, t0: 39.6, t1: 40.4 }
+  - { name: burst, t0: 42.5, t1: 44.0 }

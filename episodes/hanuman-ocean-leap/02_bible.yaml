@@ -1,0 +1,50 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: scroll
+tone: >
+  A phad cloth unrolled at night, but this one is all sea: an indigo band of curling painted
+  waves with fish in them runs the whole length of the cloth, and Hanuman crosses it from one
+  painted mountain to the next, saffron against the blue, inside the same thick black line and
+  red borders. The bhopa's lamp travels with him. Bold and quick in the leap, playful with
+  Mainaka, sly with Surasa, dark and hard with Simhika, and gold at the far shore.
+references:
+  - work: Phad painting of Rajasthan, the cloth scrolls painted by the Joshi families of Bhilwara and Shahpura
+    learn: flat mineral colours inside heavy black line, a red border, big frontal eyes, figures sized by importance, flowers filling every gap, a story read panel by panel along one cloth
+    avoid: copying any scene or figure from the Pabuji or Devnarayan phads; Hanuman, the mountains, Surasa and Simhika are drawn new for this film
+  - work: the painted sea of the 17th-century Mewar Ramayana (the Jagat Singh Ramayana)
+    learn: water as rows of curling scalloped waves with white foam heads and fish swimming in them, a flat band the figures stand and fly over
+    avoid: copying any folio's layout, its Hanuman or its Lanka; we take only the way the water is drawn
+  - work: the bhopa's night performance, the lamp carried along the cloth
+    learn: the lamp held up to one panel at a time; here it follows the flying figure along the sea
+    avoid: imitating any recorded performance or melody; the music is composed for this film
+palette: ["#F2DFB0", "#EE8028", "#2C5496", "#E2462A", "#E8B432", "#488C4C", "#141010"]
+text_color: "#141010"
+text_bg: "#F6CE4A"
+camera_grammar:
+  - the camera is the bhopa's lamp, and it flies with Hanuman; when he is in the air it stays on him and lets the sea slide past underneath
+  - read every panel left to right, the way he travels, from Mahendra toward Lanka
+  - no tilts and no rolls; a painted cloth is flat, so the camera only slides and leans in
+  - size is the story, so the camera steps back to show how big he is against the mountain or the mouth, and leans in only when he is small
+  - between panels the cloth itself moves (slid along past a painted border, or rolled up on its rod)
+native_move: >
+  Painted on threes like a hand-turned scroll: Hanuman, Mainaka, Surasa and Simhika move in held
+  drawings, three frames each, while the waves drift and the lamp flickers smoothly; in flight
+  his body holds its drawing but glides smoothly across the cloth, as a painted cut-out is
+  carried along by the bhopa's hand.
+signature_shot: surasa
+style_frames: [5.5, 30.4, 52.0]
+identity:
+  medium: Rajasthani phad painting on hand-woven cotton, a painted sea of curling waves and fish, flat colour and heavy black line, lit by a single moving oil lamp
+  motion: held drawings on threes for every figure, carried smoothly through the air in flight; bodies that grow and shrink by whole drawings
+  lettering: Sura letters in a yellow cartouche with a black rule, opening from the middle like a scroll
+  music:
+    ensemble: [bansuri, low drum, manjira, shankh, tanpura]
+    mode: bilawal
+    tonic: D
+    tempo: 120
+    meter: 16 (teental)
+    form: the bansuri calls over a tanpura drone on the mountain, the shankh blows for the leap and the low drum and manjira drive the flight in teental, a held drone and hiss for Surasa, a quick bansuri for the trick, the drum alone for Simhika, and the bansuri and drone again at Lanka
+  sound_world: [sea waves breaking and churning, wind past a flying body, a mountain rumbling up out of the water, a serpent's hiss, a demoness's growl]
+  structure: a leap, a friend who offers rest, a test passed by wit, an enemy torn apart, and the far shore reached
+  opening: a vanara swelling to a giant on a mountaintop over a painted sea
+  signature: a vanara smaller than a thumb darting through the open mouth of a serpent mother
+  ending: the vanara alighting on another mountaintop with golden Lanka across the water

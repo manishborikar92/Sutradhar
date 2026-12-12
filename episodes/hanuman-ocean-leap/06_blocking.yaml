@@ -1,0 +1,140 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js
+# in the scroll look, engine/looks/scroll/kit.js). Metres along the sea (x) and up from its
+# surface (y). Four panels of one phad cloth of sea, each on its own stretch:
+#   Mahendra (0-12.5 s): the mountain at x 0; Hanuman on its flat top grows, presses it till it
+#     shakes and sheds its flowers, crouches and leaps out to the right.
+#   Mainaka (12.5-23 s): he flies in from the left; Mainaka rises out of the sea at x 10.5 with
+#     its god on the peak; he touches the peak with his hand and flies on.
+#   Surasa (23-38 s): Surasa rises out of the sea at x 4.6; he hovers at x 0.6; both grow; he shrinks
+#     to a mote, darts into her mouth and out, takes his own size again, and she blesses him.
+#   Simhika (38-54 s): she rises at x 4.5 and holds his shadow on the water; he dives into her
+#     mouth and bursts out, she sinks, and he flies on and alights on Lamba (x 21.2) facing Lanka
+#     (x 26).
+# scene.js flies him (positions, size, the mote), lifts the mountains' people onto the peaks,
+# raises and sinks Surasa and Simhika, and draws the falling flowers, his shadow and the burst.
+look: scroll
+params:
+  dark: [[0, 0.3], [12.5, 0.25], [23.0, 0.35], [38.0, 0.55], [43.4, 0.6], [45.5, 0.25], [54, 0.2]]
+ground: { kind: sea, rgb: sea }
+backdrop: { flowers: true }
+light:
+  keys: [[0, 0.0, 0.5], [38.0, 0.05, 0.3], [43.5, 0.0, 0.7], [end, 0.0, 0.7]]
+cast:
+  hanuman: { archetype: vanara, name: हनुमान }
+  mainaka:
+    archetype: deity
+    name: मैनाक
+    dress: { cloth: green, border: gold }
+  surasa: { archetype: naga, name: सुरसा }
+  simhika: { archetype: rakshasi, name: सिंहिका }
+set:
+  # Mahendra
+  - { kind: mountain, name: mahendra, x: 0.0, w: 6.5, h: 2.4, top: 2.4, seed: 3, shake: [[7.3, 0], [7.5, 0.05], [9.3, 0.05], [9.5, 0.02], [10.5, 0.09], [11.2, 0]], on: [0, 12.5] }
+  # Mainaka
+  - { kind: mountain, name: mainaka, x: 10.5, w: 7.0, h: 3.0, top: 2.8, seed: 8, gold: true, rise: [[15.5, 0], [17.5, 1]], on: [12.5, 23.0] }
+  # Lamba and Lanka
+  - { kind: mountain, name: lamba, x: 21.2, w: 5.0, h: 2.2, top: 2.2, seed: 12, on: [38.0, 54] }
+  - { kind: fort, x: 26.0, w: 4.0, h: 3.2, seed: 21, on: [38.0, 54] }
+actors:
+  hanuman:
+    x: 0.0
+    face: right
+    z: 2
+    acts:
+      - { t: 0, pose: attend }
+      - { t: grow, pose: stand, head: -0.15, handF: [70, -320], handB: [-70, 150], dur: 2.2, ease: smooth }
+      - { t: 3.4, pose: stand, head: 0.05, handF: [90, 170], handB: [-70, 150], dur: 0.6, ease: smooth }
+      - { t: press, pose: stand, lean: 0.06, footF: [130, 0], footB: [-130, 0], handF: [80, 190], handB: [-60, 190], dur: 0.4, ease: smooth }
+      - { t: crouch, pose: stand, y: 110, lean: 0.4, head: -0.2, footF: [150, 0], footB: [-120, 0], handF: [40, 250], handB: [-50, 250], dur: 0.6, ease: smooth }
+      - { t: leap, pose: stand, lean: 0.2, head: -0.2, handF: [50, -330], handB: [-10, -300], footF: [80, 0], footB: [-80, 0], dur: 0.9, ease: smooth }
+      - { t: 12.0, pose: stand, rot: 1.3, head: -0.25, handF: [50, -330], handB: [-10, -300], footF: [20, 0], footB: [-40, 40], dur: 1.4, ease: smooth }
+      - { t: 20.4, pose: stand, rot: 0.95, head: 0.2, handF: [250, 120], handB: [-10, -300], footF: [20, 0], footB: [-40, 40], dur: 0.5, ease: smooth }
+      - { t: 21.6, pose: stand, rot: 1.3, head: -0.25, handF: [50, -330], handB: [-10, -300], footF: [20, 0], footB: [-40, 40], dur: 0.5, ease: smooth }
+      - { t: 24.6, pose: stand, rot: 0.25, head: 0.0, handF: [230, 70], handB: [-50, 200], footF: [30, 0], footB: [-40, 20], dur: 0.6, ease: smooth }
+      - { t: grow2, pose: stand, rot: 0.15, head: -0.1, handF: [230, -150], handB: [-190, -120], footF: [60, 0], footB: [-60, 20], dur: 1.6, ease: smooth }
+      - { t: regrow, pose: stand, rot: 0.2, head: 0.05, handF: [230, 70], handB: [-50, 200], footF: [30, 0], footB: [-40, 20], dur: 0.6, ease: smooth }
+      - { t: 35.0, pose: namaste, rot: 0.1, dur: 0.6, ease: smooth }
+      - { t: simhika_cut, pose: stand, rot: 1.3, head: -0.25, handF: [50, -330], handB: [-10, -300], footF: [20, 0], footB: [-40, 40], dur: 0.05, ease: smooth }
+      - { t: grab, pose: stand, rot: 0.9, head: 0.3, handF: [160, -200], handB: [-120, -60], footF: [40, 30], footB: [-60, 70], dur: 0.25, ease: smooth }
+      - { t: 41.0, pose: stand, rot: 0.8, head: 0.25, handF: [200, -150], handB: [-140, -120], footF: [20, 60], footB: [-70, 30], dur: 0.5, ease: smooth }
+      - { t: 41.8, pose: stand, rot: 0.9, head: 0.3, handF: [160, -200], handB: [-120, -60], footF: [40, 30], footB: [-60, 70], dur: 0.5, ease: smooth }
+      - { t: 43.5, pose: stand, rot: 1.0, head: -0.3, handF: [60, -330], handB: [-20, -310], footF: [20, 0], footB: [-40, 40], dur: 0.2, ease: smooth }
+      - { t: 47.6, pose: stand, rot: 0.2, head: 0.0, handF: [90, 170], handB: [-70, 150], dur: 0.8, ease: smooth }
+      - { t: lamba, pose: stand, footF: [70, 0], footB: [-60, 0], dur: 0.3, ease: smooth }
+      - { t: lanka, pose: attend, head: -0.05, handF: [150, -10], handB: [-60, 150], dur: 0.7, ease: smooth }
+    feel: [[0, resolve], [4.6, content, 0.5], [press, effort, 0.4], [leap, joy, 0.4], [13.4, resolve, 0.5], [16.0, surprise, 0.3], [17.8, content, 0.5], [20.4, joy, 0.5], [23.5, surprise, 0.3], [24.8, stern, 0.4], [grow2, anger, 0.4], [28.6, effort, 0.4], [thumb, sly, 0.3], [32.6, joy, 0.4], [34.6, content, 0.5], [38.6, surprise, 0.3], [grab, effort, 0.3], [42.0, anger, 0.3], [44.2, resolve, 0.4], [lamba, content, 0.5], [50.4, joy, 0.6]]
+  mainaka:
+    x: 11.6
+    face: left
+    z: 1
+    on: [16.6, 23.0]
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 17.8, pose: plead, dur: 0.6, ease: smooth }
+      - { t: 19.4, pose: attend, dur: 0.6, ease: smooth }
+      - { t: 21.4, pose: bless, dur: 0.6, ease: smooth }
+    feel: [[0, tender], [21.2, content, 0.6]]
+  surasa:
+    x: 4.6
+    face: left
+    z: 1
+    on: [23.0, 38.0]
+    acts:
+      - { t: 0, pose: stand, handF: [90, 170], handB: [-70, 150] }
+      - { t: surasa_up, pose: command, dur: 0.8, ease: smooth }
+      - { t: maw, pose: stand, head: -0.15, handF: [160, 60], handB: [-80, 120], maw: 1.0, dur: 0.8, ease: smooth }
+      - { t: grow2, pose: stand, head: -0.2, handF: [150, -110], handB: [-120, 70], maw: 1.6, dur: 1.6, ease: smooth }
+      - { t: 29.4, pose: stand, head: -0.25, handF: [190, -60], handB: [-140, 40], maw: 2.1, dur: 0.6, ease: smooth }
+      - { t: out, pose: stand, head: 0.0, handF: [160, 60], handB: [-80, 120], maw: 0.0, dur: 0.6, ease: smooth }
+      - { t: bless, pose: bless, dur: 0.6, ease: smooth }
+    feel: [[0, sly], [thumb, surprise, 0.3], [33.4, content, 0.5], [34.2, tender, 0.5]]
+  simhika:
+    x: 5.2
+    face: left
+    z: 1
+    on: [38.0, 45.6]
+    acts:
+      - { t: 0, pose: stand, handF: [90, 170], handB: [-70, 150] }
+      - { t: 39.4, pose: stand, lean: 0.25, head: 0.3, handF: [260, 330], handB: [-60, 160], dur: 0.6, ease: smooth }
+      - { t: dive, pose: stand, lean: 0.1, head: -0.25, handF: [200, 120], handB: [-60, 160], maw: 1.3, dur: 0.5, ease: smooth }
+      - { t: burst, pose: reel, maw: 0.2, dur: 0.3, ease: smooth }
+    feel: [[0, anger], [burst, pain, 0.2]]
+camera:
+  seed: 12
+  takes:
+    mahendra:
+      - { t: 0.0, on: [0.0, 3.0], metres: 6.2 }
+      - { t: 2.8, on: [0.3, 3.8], metres: 9.0 }
+      - { t: 3.7, on: [0.3, 5.0], metres: 12.0 }
+      - { t: 6.8, on: [0.3, 5.0], metres: 12.0 }
+      - { t: 7.6, on: [0.3, 3.8], metres: 9.2 }
+      - { t: 9.6, on: [0.6, 3.8], metres: 9.2 }
+      - { t: 10.6, on: [1.8, 4.2], metres: 8.8 }
+      - { t: 11.9, on: { actor: hanuman, level: 3.6, dx: 1.2 }, metres: 9.6 }
+      - { t: 12.5, on: { actor: hanuman, level: 3.4, dx: 1.4 }, metres: 10.0 }
+    mainaka:
+      - { t: 12.5, on: { actor: hanuman, level: 3.2, dx: 1.4 }, metres: 10.5 }
+      - { t: 14.2, on: { actor: hanuman, level: 3.2, dx: 1.4 }, metres: 10.5 }
+      - { t: 16.0, on: [7.0, 5.0], metres: 14.0 }
+      - { t: 18.0, on: [8.4, 4.6], metres: 12.5 }
+      - { t: 20.0, on: [9.4, 4.4], metres: 9.0 }
+      - { t: 21.6, on: [10.0, 4.4], metres: 9.0 }
+      - { t: 23.0, on: [12.4, 4.8], metres: 9.6 }
+    surasa:
+      - { t: 23.0, on: [2.8, 4.2], metres: 11.5 }
+      - { t: 26.6, on: [3.0, 4.4], metres: 11.5 }
+      - { t: 29.0, on: [3.0, 4.8], metres: 13.5 }
+      - { t: 29.6, on: [3.4, 5.0], metres: 13.0 }
+      - { t: 31.3, on: [3.0, 6.4], metres: 10.5 }
+      - { t: 32.4, on: [2.6, 5.0], metres: 11.5 }
+      - { t: 34.2, on: [2.8, 5.0], metres: 12.0 }
+      - { t: 38.0, on: [2.8, 5.0], metres: 12.2 }
+    simhika:
+      - { t: 38.0, on: [1.6, 3.0], metres: 11.0 }
+      - { t: 40.0, on: [2.4, 2.8], metres: 11.0 }
+      - { t: 42.4, on: [2.8, 3.0], metres: 11.0 }
+      - { t: 44.6, on: [8.0, 4.4], metres: 10.4 }
+      - { t: 46.6, on: [14.0, 4.0], metres: 10.0 }
+      - { t: 48.6, on: [21.0, 3.4], metres: 7.0 }
+      - { t: 50.8, on: [24.0, 5.6], metres: 16.0, hold: true }
+      - { t: 54.0, on: [24.0, 5.6], metres: 16.2 }

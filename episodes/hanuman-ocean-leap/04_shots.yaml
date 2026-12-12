@@ -1,0 +1,59 @@
+# Cinematographer: four panels along one phad cloth of sea: Mahendra, Mainaka, Surasa, Simhika
+# and the far shore. The camera slides inside each panel (06_blocking.yaml camera takes), the
+# way the bhopa's lamp does, and follows Hanuman when he flies.
+shots:
+  - id: mahendra
+    start: 0.0
+    end: 12.5
+    framing: ws
+    angle: eye
+    move: track
+    subject: hanuman
+    why: "the hook: Hanuman swelling to a giant on Mahendra's peak, the title over him, the mountain shaking and shedding flowers under his feet, and the leap out over the sea"
+    path:
+      - { t: 0.0, framing: fs, on: "Hanuman on the peak, the sea beyond" }
+      - { t: 3.0, framing: ws, on: "the giant on the mountain" }
+      - { t: 7.0, framing: ws, on: "the mountain shaking, flowers falling" }
+      - { t: 10.5, framing: ws, on: "the leap" }
+  - id: mainaka
+    start: 12.5
+    end: 23.0
+    framing: ws
+    move: track
+    transition: panel
+    subject: hanuman
+    cut_reason: "the cloth slides on past a painted border, carrying him out over the open sea"
+    why: "the flight over the churning sea, Mainaka rising gold out of the water in his path, and Hanuman touching its peak and flying on"
+    path:
+      - { t: 12.5, framing: ws, on: "Hanuman flying, the sea churning below" }
+      - { t: 15.5, framing: ews, on: "Mainaka rising out of the water" }
+      - { t: 19.5, framing: ws, on: "Hanuman's hand on Mainaka's peak" }
+  - id: surasa
+    start: 23.0
+    end: 38.0
+    framing: ws
+    move: track
+    transition: unroll
+    subject: surasa
+    key: true
+    cut_reason: "the cloth rolls up on its rod and a new panel unrolls: a green serpent mother rising out of the sea across his path"
+    why: "signature: the mouth opening wider than he is, both of them growing, then Hanuman smaller than a thumb darting in and out of her mouth, and her blessing"
+    path:
+      - { t: 23.0, framing: ws, on: "Surasa rising across his path" }
+      - { t: 27.0, framing: ews, on: "the two of them growing" }
+      - { t: 30.0, framing: cu, on: "her open mouth and the tiny Hanuman" }
+      - { t: 34.0, framing: fs, on: "Surasa blessing him" }
+  - id: simhika
+    start: 38.0
+    end: 54.0
+    framing: ws
+    move: track
+    transition: panel
+    subject: hanuman
+    cut_reason: "the cloth slides on into a darker stretch of sea, where Simhika waits under the water"
+    why: "Simhika catching his shadow and holding him, the burst as he tears free, and the landing on Lamba's peak with Lanka across the water"
+    path:
+      - { t: 38.0, framing: ws, on: "Hanuman held over the dark sea" }
+      - { t: 42.5, framing: ws, on: "Simhika's mouth and the burst" }
+      - { t: 47.5, framing: ws, on: "Hanuman flying to Lamba" }
+      - { t: 49.5, framing: ews, on: "Hanuman on Lamba's peak, Lanka across the water" }

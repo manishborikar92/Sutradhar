@@ -1,0 +1,20 @@
+# हनुमान की छलांग: Hanuman's leap across the ocean to Lanka, and the three he met on the way.
+# Valmiki Ramayana, Sundara Kanda, Sarga 1.
+slug: hanuman-ocean-leap
+title:
+  hi: हनुमान की छलांग
+  en: Hanuman's Leap
+duration: 54.0
+fps: 30
+seed: 20261212
+fonts: ["Sura"]
+cues: {}
+audio:
+  voice: null      # captioned film: no narration
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Sources are in 01_research/dossier.yaml (Valmiki Ramayana, Sundara Kanda 1, in the
+  valmikiramayan.net prose translation and Griffith's verse, Book V Canto I). Every caption
+  cites a dossier fact in 01_story/script.yaml.
