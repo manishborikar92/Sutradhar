@@ -267,6 +267,7 @@ class Script(BaseModel):
     title: str = ""
     lines: list[Line]
     ending: str = ""  # how the last line closes the story
+    voices: dict[str, str] = {}  # who -> ElevenLabs voice id; unlisted speakers use config elevenlabs.voice_id
 
 
 FILES = {

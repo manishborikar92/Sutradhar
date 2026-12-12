@@ -1,0 +1,82 @@
+"""`python -m sutradhar voice ...`: the narration commands.
+
+voice status                      the account: tier, characters left, licensed to publish (spends nothing)
+voice plan <slug>                 which lines need a take and how many characters that costs
+voice make <slug> --spend         make the missing takes (spends characters, within what is left)
+voice import <slug> <line> <file> use a take made elsewhere for one line (--made made.json: how)
+voice times <slug>                a first timeline (t0, t1) for every spoken line, from its take
+voice restore <slug>              check every committed take; fetch a lost one from the ElevenLabs
+                                  history (free), never generate
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from ..documents import load_doc
+from ..paths import episode_dir
+from . import ElevenLabs, VoiceError, status
+from . import takes as T
+from .assemble import suggest_times
+
+
+def main(root: Path, action: str, args: list[str], *, spend: bool = False, made: str | None = None) -> int:
+    def script(slug: str):
+        return load_doc(episode_dir(root, slug), "script")
+
+    def need(n: int, usage: str) -> None:
+        if len(args) < n:
+            raise ValueError(f"usage: python -m sutradhar voice {usage}")
+
+    if action == "status":
+        print(json.dumps(status(root).as_dict(), indent=2))
+        return 0
+    if action == "plan":
+        need(1, "plan <slug>")
+        p = T.plan(root, args[0], script(args[0]))
+        print(json.dumps({"reuse": [r.id for r in p.reuse], "make": [r.id for r in p.make], "chars": p.chars}, indent=2, ensure_ascii=False))
+        return 0
+    if action == "make":
+        need(1, "make <slug> --spend")
+        sc = script(args[0])
+        p = T.plan(root, args[0], sc)
+        if not p.make:
+            print(json.dumps({"made": [], "chars_spent": 0, "note": "every take is current"}))
+            return 0
+        if not spend:
+            print(f"{len(p.make)} lines need takes ({p.chars} characters). Add --spend to make them.", file=sys.stderr)
+            return 2
+        r = status(root, needed_chars=p.chars)
+        if not r.ok:
+            print(f"sutradhar: narration cannot be made: {r.reason}", file=sys.stderr)
+            return 2
+        res = T.synthesize(root, args[0], sc, ElevenLabs.from_env(root), budget=r.usage.left)
+        print(json.dumps({"made": res.made, "reused": res.reused, "chars_spent": res.chars_spent, "problems": res.problems}, indent=2, ensure_ascii=False))
+        return 2 if res.problems else 0
+    if action == "import":
+        need(3, "import <slug> <line id> <audio file>")
+        how = json.loads(Path(made).read_text(encoding="utf-8")) if made else None
+        info = T.import_take(root, args[0], script(args[0]), args[1], Path(args[2]), made=how)
+        bad = T.check(info, root)
+        print(json.dumps({"line": info.id, "file": info.file, "speech_s": round(info.speech, 2), "problems": bad}, indent=2, ensure_ascii=False))
+        return 2 if bad else 0
+    if action == "times":
+        need(1, "times <slug>")
+        out = suggest_times(script(args[0]), T.load_manifest(root, args[0]))
+        print(json.dumps(out, indent=2))
+        return 0
+    if action == "restore":
+        need(1, "restore <slug>")
+        from ..env import secret
+        from .eleven import KEY_NAME
+
+        client = ElevenLabs.from_env(root) if secret(root, KEY_NAME) else None
+        r = T.restore(root, args[0], client)
+        print(json.dumps(vars(r), indent=2, ensure_ascii=False))
+        return 2 if r.missing else 0
+    raise ValueError(f"unknown voice action {action!r}")
+
+
+__all__ = ["main", "VoiceError"]

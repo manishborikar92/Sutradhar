@@ -1,9 +1,10 @@
 """Pre-flight: everything a run needs, checked before it starts so it never stops halfway for
 a missing tool, a full disk, a paused channel or a voice budget it cannot pay.
 
-The voice check reads a usage record the agent writes just before a run that needs voice
-(`python -m sutradhar preflight --voice-left N`), from the voice provider's own usage page.
-A record older than voice.usage_max_age_minutes no longer counts.
+The voice check reads the ElevenLabs account live when ELEVENLABS_API_KEY is set (tier,
+characters left; nothing is spent). Without a key it falls back to a usage record the agent
+writes just before the run (`python -m sutradhar preflight --voice-left N`); a record older than
+voice.usage_max_age_minutes no longer counts.
 """
 
 from __future__ import annotations
@@ -37,7 +38,15 @@ def voice_usage(root: Path) -> dict | None:
 
 
 def voice_budget(root: Path, needed_chars: int) -> tuple[bool, str]:
-    """Is there a fresh usage record with room for `needed_chars` times the safety margin?"""
+    """Can the voice account pay for `needed_chars` times the safety margin? With an API key the
+    account is read live (nothing spent); without one, a fresh usage record written with
+    `preflight --voice-left N` is used."""
+    from ..env import secret
+    from ..voice import KEY_NAME, status
+
+    if secret(root, KEY_NAME):
+        r = status(root, needed_chars=needed_chars)
+        return r.ok, r.reason
     cfg = config(root)["voice"]
     rec = voice_usage(root)
     if not rec:
@@ -53,14 +62,14 @@ def voice_budget(root: Path, needed_chars: int) -> tuple[bool, str]:
 
 def _version(cmd: list[str]) -> str:
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout.strip()
+        return subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=20).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
 
 def _git(root: Path, *args: str) -> str:
     try:
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=20).stdout.strip()
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, encoding="utf-8", errors="replace", timeout=20).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 

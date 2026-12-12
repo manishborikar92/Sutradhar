@@ -30,15 +30,31 @@ class CompositionError(RuntimeError):
     pass
 
 
-def lip_tracks(tl) -> dict[str, list]:
-    """Mouth tracks per speaking character, from the timeline's spoken lines."""
+def lip_tracks(tl, words: dict[str, list] | None = None) -> dict[str, list]:
+    """Mouth tracks per speaking character, from the timeline's spoken lines. `words` gives
+    {text id: [[word, start, end], ...]} in film time from the narration takes; a line
+    without them is timed to its caption span by reading speed."""
     lips: dict[str, list] = {}
+    words = words or {}
     for x in tl.texts:
         if x.who:
-            lips.setdefault(x.who, []).extend(lipsync.track(x.text.split(":", 1)[-1], x.t0 + 0.15, x.t1 - 0.3))
+            line = x.text.split(":", 1)[-1]
+            w = words.get(x.id)
+            lips.setdefault(x.who, []).extend(lipsync.track(line, w[0][1], words=[tuple(a) for a in w]) if w else lipsync.track(line, x.t0 + 0.15, x.t1 - 0.3))
     for k in lips:
         lips[k].sort(key=lambda p: p[0])
     return lips
+
+
+def _film_words(root: Path, slug: str, tl) -> dict[str, list]:
+    """Word times of the narration takes, when the film has them."""
+    edir = episode_dir(root, slug)
+    if not (edir / "voice" / "manifest.json").exists() or not (edir / "01_story" / "script.yaml").exists():
+        return {}
+    from .voice.assemble import film_words
+    from .voice.takes import load_manifest
+
+    return film_words(load_doc(edir, "script"), tl, load_manifest(root, slug))
 
 
 def cues_js(root: Path, spec: EpisodeSpec) -> str:
@@ -54,7 +70,7 @@ def cues_js(root: Path, spec: EpisodeSpec) -> str:
         f"export const TIMELINE = Object.freeze({dump(tl.model_dump())});\n"
         f"export const SHOTS = Object.freeze({dump([x.model_dump() for x in sl.shots])});\n"
         f"export const CAPTIONS = Object.freeze({dump(captions.cues(tl))});\n"
-        f"export const LIPSYNC = Object.freeze({json.dumps(lip_tracks(tl))});\n"
+        f"export const LIPSYNC = Object.freeze({json.dumps(lip_tracks(tl, _film_words(root, spec.slug, tl)))});\n"
     )
 
 

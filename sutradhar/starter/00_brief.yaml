@@ -5,10 +5,10 @@ topic: ""                 # one line in plain words; checked against every film 
 language: hi
 duration: 45.0
 fps: 30
-voice: false              # true only with a recorded or approved voiceover file
+voice: false              # true: narrated in the ElevenLabs voice of config.yaml (a run sets it when the account can pay and publish)
 audience: ""
 must_have: []
 limits:
-  - no AI images, video or audio; everything drawn and synthesized in code
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
   - no 3D
   - 9:16, under 60 s

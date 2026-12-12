@@ -9,8 +9,11 @@ the run with its reasons. Outputs (gitignored) go to build/<slug>/:
     review/         REVIEW.md, gates, shot sheet, action strips, faces, timeline
 
 Needs Python (see pyproject.toml), Node 22 with the repo's HyperFrames and its headless
-Chrome, and FFmpeg. No database and no API keys. Narration is optional: point episode.yaml
-audio.voice at a WAV and it is ducked under the score.
+Chrome, and FFmpeg. No database. Narration is optional: a narrated film (00_brief.yaml voice:
+true) uses the takes in episodes/<slug>/voice/ (made by the run's voice stage, see
+sutradhar/voice), laid at their timeline texts and ducked under the score. A captioned film
+with one spoken line names its committed take in episode.yaml audio.voice_from, and the
+pipeline places it; audio.voice can still point at one finished WAV.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 import soundfile as sf
@@ -63,8 +67,9 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     extra = []
     if d["research"] or (b and b.story_id):  # a catalog story is researched before it is written
         extra.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
-    if d["script"] or (b and b.voice):  # a narrated film needs its script
-        extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if d["script"] else missing("script", "01_story/script.yaml"))
+    written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
+    if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
+        extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
     return [
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,
@@ -73,7 +78,32 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
         G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
+        *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
     ]
+
+
+def narrated(root: Path, slug: str, d: dict | None = None) -> bool:
+    """Does this film speak from takes (brief voice: true and no single WAV in episode.yaml)?"""
+    d = d if d is not None else load_all(episode_dir(root, slug))
+    b = d.get("brief")
+    if not (b and b.voice):
+        return False
+    try:
+        a = load_episode(root, slug).audio
+        return not (a.voice or a.voice_from)
+    except FileNotFoundError:
+        return True
+
+
+def voice_gate(root: Path, slug: str, d: dict, duration: float) -> G.GateResult:
+    from .voice.assemble import gate_voice_fit
+    from .voice.takes import load_manifest
+
+    if not (d.get("script") and d.get("timeline")):
+        g = G.GateResult("voice")
+        g.add("documents_exist", False, "a narrated film needs 01_story/script.yaml and 05_timeline.yaml")
+        return g
+    return gate_voice_fit(d["script"], d["timeline"], load_manifest(root, slug), duration, root)
 
 
 def _ledger(root: Path):
@@ -113,10 +143,46 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
     return G.gate_sound(load_doc(episode_dir(root, spec.slug), "timeline"), score_report, pre, SR, music=music)
 
 
+def place_take(root: Path, spec: EpisodeSpec, out: Path) -> Path:
+    """episode.yaml audio.voice_from: the committed take, paced and placed on the film's
+    timeline as a 48 kHz stereo WAV as long as the film. The same FFmpeg step every time."""
+    from .voice.takes import file_sha256, load_manifest, voice_dir
+
+    vf = spec.audio.voice_from
+    t = load_manifest(root, spec.slug).get(vf.take)
+    if t is None:
+        raise FileNotFoundError(f"audio.voice_from names take {vf.take!r}, which is not in voice/manifest.json")
+    src = voice_dir(root, spec.slug) / t.file
+    if not src.exists():
+        raise FileNotFoundError(f"take {src.name} is missing: `python -m sutradhar voice restore {spec.slug}` fetches it again")
+    if t.sha256 and file_sha256(src) != t.sha256:
+        raise RuntimeError(f"take {src.name} is not the approved file: `python -m sutradhar voice restore {spec.slug}` fetches it again")
+    ms = round(vf.at * 1000)
+    chain = ([f"atempo={vf.tempo:g}"] if vf.tempo != 1.0 else []) + [f"adelay={ms}|{ms}", "apad"]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", ",".join(chain)]
+    cmd += ["-t", f"{spec.duration:g}", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out)]
+    r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise RuntimeError(f"placing take {vf.take} failed: {r.stderr.strip()[-300:]}")
+    return out
+
+
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
     adir = build_dir(root, spec.slug) / "audio"
     src = adir / "score_pre.wav"
-    if spec.audio.voice:
+    if not spec.audio.voice and narrated(root, spec.slug):
+        from .voice.assemble import render_track
+
+        d = load_all(episode_dir(root, spec.slug))
+        track = render_track(root, spec.slug, d["script"], d["timeline"], spec.duration, adir / "voice.wav")
+        premix_voice(src, track, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
+        src = adir / "with_voice.wav"
+    elif spec.audio.voice_from:
+        voice = place_take(root, spec, adir / "voice_from.wav")
+        premix_voice(src, voice, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
+        src = adir / "with_voice.wav"
+    elif spec.audio.voice:
         voice = (episode_dir(root, spec.slug) / spec.audio.voice).resolve()
         if not voice.exists():
             raise FileNotFoundError(f"voice file not found: {voice}")

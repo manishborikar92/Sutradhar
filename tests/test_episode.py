@@ -105,3 +105,20 @@ def test_no_nondeterminism_in_engine():
         src = re.sub(r"/\*.*?\*/|//[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S)
         assert "Math.random" not in src, f
         assert "Date.now" not in src, f
+
+
+def test_an_untouched_starter_script_does_not_fail_a_captioned_film(tmp_path):
+    """A run copies the starter's empty script.yaml into every episode; a film without narration
+    must not then fail the script gate at make (found when re-running Savitri in auto mode)."""
+    from sutradhar.pipeline import check
+
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    ep = tmp_path / "episodes" / "savitri"
+    shutil.copytree(ROOT / "episodes" / "savitri", ep, ignore=shutil.ignore_patterns("__pycache__"))
+    (ep / "01_story" / "script.yaml").write_text((STARTER / "01_story" / "script.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    names = [g.stage for g in check(tmp_path, "savitri", load_episode(ROOT, "savitri").duration)]
+    assert "script" not in names
+    (ep / "00_brief.yaml").write_text((ep / "00_brief.yaml").read_text(encoding="utf-8").replace("voice: false", "voice: true"), encoding="utf-8")
+    gates = {g.stage: g for g in check(tmp_path, "savitri", load_episode(ROOT, "savitri").duration)}
+    assert not gates["script"].passed, "a narrated film still needs its script"

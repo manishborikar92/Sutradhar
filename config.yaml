@@ -41,3 +41,62 @@ script:
 research:
   min_sources: 2
   min_quote_chars: 40         # a passage must quote enough of the text to be checked
+
+# ---------------------------------------------------------------- voice (phase 4)
+# ElevenLabs over its REST API (ELEVENLABS_API_KEY in .env.local). Pinned so every line of every
+# film sounds the same: model, voice, settings and seed. Pre-flight checks that voice_id exists
+# in the account rather than picking a voice by name.
+elevenlabs:
+  model_id: eleven_v4
+  voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj", the channel's narrator on main
+  voice_name: Viraj
+  output_format: mp3_44100_128
+  settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
+  seed: 20261211
+  stitch: true                     # pass the previous line's request id so tone carries over
+  commercial_tiers_only: true      # free-tier audio may not be used commercially: auto runs make a captioned film instead
+  timeout_s: 120
+
+voice_qa:
+  max_lead_silence_s: 0.6
+  max_tail_silence_s: 0.9
+  max_peak_dbfs: -0.3              # clipping
+  min_aksharas_per_second: 3.0     # slower sounds dragged
+  max_aksharas_per_second: 9.0     # faster is hard to follow
+  fit_tolerance: 1.35              # a take may run at most this many times the script's estimate
+  retakes: 1                       # at most one paid retake per line, only when QA fails
+
+# ---------------------------------------------------------------- channel and release (phases 6, 7)
+# Decided by Manish on 2026-12-12: not made for kids; Hinglish titles and descriptions;
+# public every day at the slot in ledger/control.yaml (18:30 Asia/Kolkata).
+channel:
+  made_for_kids: false
+  category_id: "27"                # Education
+  audio_language: hi
+  metadata_language: hi            # Hinglish is Hindi written in Latin letters
+  playlist: "Sutradhar: Kathayein"
+  playlist_description: "Hindi animated Shorts from the Indian epics, Puranas and Upanishads, every story told from its sources."
+  create_playlist: false           # true: make the playlist (public) when the channel has none by that title
+
+release:
+  title_min: 20
+  title_max: 100
+  description_max: 4800
+  tags_max_chars: 450
+  hashtags_min: 2
+  hashtags_max: 5
+  cover_max_bytes: 2000000
+  max_devanagari_share_title: 0.5  # Hinglish: mostly Latin letters; a Devanagari name is fine
+
+publish:
+  lead_minutes: 90                 # a slot closer than this goes to the next day
+  processing_wait_minutes: 20
+  chunk_mb: 8
+  thumbnail: true                  # custom cover; needs a verified channel, so a refusal is a warning
+  max_retries: 5
+
+# Unattended runs commit and push the ledger and the episode here, never to main.
+git:
+  branch: studio-pipeline
+  author_name: Manish Borikar      # pre-flight checks the repository's user.name; the email is read from git config
+  remote: origin
