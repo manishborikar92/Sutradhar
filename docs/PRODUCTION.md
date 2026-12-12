@@ -13,6 +13,7 @@ python -m sutradhar art <slug>       03_art/: colour script, model sheet, style 
 python -m sutradhar board <slug>     03_art/storyboard.png, one panel per take
 python -m sutradhar score <slug>     make and master the sound only
 python -m sutradhar preview <slug>   sound, composition and a contact sheet
+python -m sutradhar animatic <slug>  the film as held frames (every 0.5 s and each shot) over the finished sound
 python -m sutradhar make <slug>      gates, score, sound gate, master, art, picture gate, render, QA, review pack
 python -m sutradhar qa <slug>        re-check build/<slug>/output/<slug>.mp4
 python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
@@ -292,7 +293,15 @@ line of `01_story/script.yaml` (docs/INTEGRATIONS.md#elevenlabs), the voice gate
 its timeline text's `t0`, and `make` renders the narration track, ducks the score under it
 (6.5:1) and masters them together. The take's own word times drive the captions' check and
 the puppets' mouths. `audio.voice_duck_ratio` in `episode.yaml` sets how far the score ducks.
-Captions come from the timeline's texts (`output/captions.srt`).
+Captions come from the timeline's texts (`output/captions.srt`). A spoken line longer than one
+glance (16 aksharas) is shown as phrases: the cartouche is painted on once and its words change
+as each phrase is heard, timed by the take's word times; the .srt gets one entry a phrase.
+
+Before `make`, `python -m sutradhar animatic <slug>` draws a frame every half second and one at
+the start of each take, holds each over the mastered sound with the narration, and writes
+`build/<slug>/animatic/animatic.mp4` (540x960) and a contact sheet. Watch it for the story,
+the pacing, the voices and the framing: a change there is a minute's work, after the render an
+hour's.
 
 ## Adding a look
 

@@ -30,10 +30,11 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     score.py               Score: buses, cue-sheet verbs, hushes, bridges, foley, render
     master.py              FFmpeg mastering and the optional voice premix
   composition.py           mounts build/<slug>/composition/ and writes cues.js
-  render.py                HyperFrames preview and render, and the frame probe
+  render.py                HyperFrames snapshots, preview and render, and the frame probe
+  animatic.py              held frames over the finished sound, to judge a film before make
   probe.mjs                headless Chrome probe: frames plus what the scene registered
   art.py                   03_art: colour script, model sheet, style frames, storyboard
-  captions.py, lipsync.py  captions.srt and jaw tracks from the timeline's texts
+  captions.py, lipsync.py  captions (phrase by phrase on the word times) and jaw tracks from the timeline's texts
   qa.py                    format, loudness, motion and size checks on the MP4
   review.py                the review pack, REVIEW.md and sign-off
   starter/                 the episode `new` copies
@@ -50,7 +51,8 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     assemble.py            takes on the timeline: the voice gate, the narration track, word times
     cli.py                 voice status | plan | make --spend | import | times
   publish/                 release and YouTube
-    release.py             07_release.yaml, the release gate, build/<slug>/release/
+    release.py             07_release.yaml, the release gate, metadata.md, build/<slug>/release/
+    thumbnail.py           the three thumbnail options drawn by the film (engine/kit/poster.js) and their gate
     youtube.py             the YouTube Data API client: resumable upload, playlists, read-back
     schedule.py            the daily 6:30 PM IST slot
     publisher.py           plan (dry run), publish (private + scheduled, never twice), sync

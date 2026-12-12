@@ -123,6 +123,9 @@ film captioned otherwise.
    `python -m sutradhar voice times <slug>` suggests times from the take lengths. The voice
    gate checks that every line has a take and a slot, that no two lines overlap, that speech
    ends inside the film and that captions stay up about as long as their lines.
+5. Long lines are shown phrase by phrase on the take's word times; nothing to write for that.
+   Keep a film's narration within `elevenlabs.film_credit_budget`: narrow the story to one incident
+   with a beginning, middle and end rather than speeding the telling up.
 
 ## plan
 
@@ -138,6 +141,11 @@ Block the film in `06_blocking.yaml` and write `score.py` from the timeline (doc
 runs the blocking gate. Keep the starter `scene.js` (it stages the blocking with the kit) unless
 the film has a signature moment the kit cannot stage: draw that in a hook (`behind`, `front`,
 `over`, `actors`, `light`). A film whose own `scene.js` draws everything needs no blocking.
+
+Then `python -m sutradhar animatic <slug>` and watch `build/<slug>/animatic/animatic.mp4` with
+sound: is every line heard over the picture it describes, is each character in frame when it
+speaks or acts, does each beat get time to land? Fix the timing, blocking or camera before
+`make`. When a person is directing the film, show them the animatic and wait for their go-ahead.
 
 ## make
 
@@ -164,12 +172,19 @@ Write `episodes/<slug>/07_release.yaml` (the run copies a starter with the rules
   story is and where it comes from. Do not add sources, the AI disclosure or hashtags: code
   appends them.
 - `tags`: a few names and topics people search for; `hashtags`: 2 to 5, `#Shorts` first.
-- `cover_t`: the second of the film whose frame makes the thumbnail: a clear face or the
-  signature moment, never a fade.
+- `title_options`: three different titles, the pick among them; `keywords`: the names a viewer
+  searches, one in the title's first 40 characters; `pinned_comment`: one question about the
+  story a viewer would want to answer.
+- `thumbnail`: a Devanagari `headline` of 2 to 4 words (the story's promise, not its summary),
+  an optional `kicker`, three `options` at least a second apart (a clear face, the turn, the
+  payoff; each may carry its own headline) and the `pick`. The film itself draws them, captions
+  off: `python -m sutradhar thumbnail <slug>` writes 9:16 and 16:9 files and checks that the
+  headline is legible and the subject big and clear.
 
-The run checks it (`release_written`, `title_*`, `description_*`, `sources_cited`, `hashtags_*`,
-`tags_length`, `cover_inside_film`) and builds `build/<slug>/release/`. By hand:
-`python -m sutradhar package <slug>`.
+`python -m sutradhar metadata <slug>` checks it all and writes `episodes/<slug>/metadata.md`,
+everything ready to copy. The run checks it (`release_written`, `title_*`, `keywords_*`,
+`description_*`, `sources_cited`, `hashtags_*`, `tags_length`, the thumbnail checks) and builds
+`build/<slug>/release/`. By hand: `python -m sutradhar package <slug>`.
 
 ## publish
 

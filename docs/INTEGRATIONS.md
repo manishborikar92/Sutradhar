@@ -19,16 +19,38 @@ branch works unchanged.
 
 ## ElevenLabs
 
-Narration is the only AI-made part of a film. Music, effects and pictures never are.
+Voices are the only AI-made part of a film. Music, effects and pictures never are. A film
+has a narrator and, where the story has dialogue, its characters speak in their own voices.
 
 ### Setup
 
-1. Put the API key in `.env.local` as `ELEVENLABS_API_KEY`.
-2. `python -m sutradhar voice status` reads the plan, the characters left and whether the
-   plan allows commercial use.
+Takes can be made two ways, and both end in the same committed takes:
 
-The voice, model, settings and seed are pinned in `config.yaml` under `elevenlabs` (the
-voice is "Viraj", `uuyFQegRan8rpIQCGu9K`, as on `main`). Change them there, never in code.
+1. **API key** (on a computer with `.env.local`): put the key there as `ELEVENLABS_API_KEY`;
+   `python -m sutradhar voice status` reads the plan, the characters left and whether the
+   plan allows commercial use, and `voice make <slug> --spend` makes the takes.
+2. **ElevenLabs connector** (in Claude, no key needed): `python -m sutradhar voice requests
+   <slug>` prints, for each missing line, the voice, model and prompt (the line's direction
+   tags, then its words). Each is voiced through the connector with one take, the audio and
+   the connector's word timings are saved, and `voice import <slug> <line> <file> --words
+   words.json --made made.json` brings it in.
+
+The narrator, model, settings and seed are pinned in `config.yaml` under `elevenlabs` (the
+narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Characters are cast in the script's `voices`
+(who -> voice id). Change them there, never in code.
+
+### Budget
+
+Until the channel earns, a film may spend at most `elevenlabs.film_credit_budget` credits
+(1,200) on voice, retakes included. `voice plan <slug>` prices the missing takes at
+`elevenlabs.credits_per_char` and fails when they would cost more. The way to fit the budget
+is a smaller story (one incident, told whole), never faster speech.
+
+### Performance
+
+A spoken line can carry a `direction` in `01_story/script.yaml`: ElevenLabs v4 audio tags without the
+brackets, such as `warmly` or `whispering, awed`. It is voiced ahead of the words, counts
+toward the take's key, and is never shown on screen.
 
 ### Licence
 
