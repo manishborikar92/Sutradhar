@@ -19,22 +19,24 @@
  * Everything that has a time comes from the production documents through cues.js.
  */
 import { TIMELINE, SHOTS, LIPSYNC } from "./cues.js";
-import { clamp01, lerp, smooth, smoother, easeOut, easeIn, ramp, win, prng } from "./engine/core.js";
+import { clamp01, lerp, smooth, smoother, easeOut, easeIn, ramp, prng } from "./engine/core.js";
 import { createFilm } from "./engine/film.js";
-import { applyCamera, toScreen, pathCamera } from "./engine/camera.js";
-import { resolve, blend, act, solve, tremor, visemeAt, withFeel } from "./engine/puppet.js";
+import { applyCamera, toScreen } from "./engine/camera.js";
+import { resolve, blend, act, solve, tremor, withFeel } from "./engine/puppet.js";
 import { UNIT, m, registerGround, registerContact, registerSky, skyPath, viewOf } from "./engine/world.js";
-import { look, screen, leather, pressOn, liftOff, piece, plate, titlePlate, flicker } from "./engine/looks/tholu/look.js";
+import { look, caption, screen, leather, pressOn, liftOff, piece, plate, flicker } from "./engine/looks/tholu/look.js";
 import { drawPuppet, CAST, noose, nooseLoop, axe, axeEdge, AXE_REACH, place, reach, upmOf, scaleOf } from "./engine/looks/tholu/puppets.js";
 import { tree, groundStrip, sun, hut, emblem, farHills, hillHeight } from "./engine/looks/tholu/scenery.js";
+import { stepper as kitStepper } from "./engine/kit/walk.js";
+import { eventsOf, hit, jawFrom, lightTrack } from "./engine/kit/tracks.js";
+import { takes, captions } from "./engine/kit/takes.js";
 
 const T = TIMELINE, cue = T.cues;
-const ev = (type, who) => T.events.filter((e) => e.type === type && (!who || e.who === who)).map((e) => e.t);
+const ev = eventsOf(T);
 const GROUND = 0;              // world y of the ground line
 const LAMP = [540, 700];       // the lamp behind the cloth, fixed on the screen: it lights the frame
 const SAT = CAST.satyavan, SAV = CAST.savitri, YAMA = CAST.yama;
-const hit = (t, at, d = 0.25) => (t >= at && t < at + d ? 1 - (t - at) / d : 0);
-const jawOf = (who, t) => visemeAt(LIPSYNC[who], t);
+const jawOf = jawFrom(LIPSYNC);
 
 // ------------------------------------------------------------------ the world, in metres
 const HUT_X = m(-5.2);                 // far enough that its eaves stay out of the lap frames
@@ -45,49 +47,9 @@ const FOREST = [[-8.6, 11, 4], [-7.4, 3.0, 8], [9.0, 9, 14], [10.6, 3.2, 17], [1
 const YAMA_X = m(1.9), YAMA_X2 = m(5.2);  // where Yama takes the soul, where he turns on the road
 const SAV_ROAD = m(3.8);                 // where Savitri stops behind him
 
-// ------------------------------------------------------------------ planted-foot walking
-/**
- * A walk whose feet stay planted. strikes: the heel-strike times (the step sounds on the
- * timeline); the root travels x0 -> x1 (world px). Each strike puts the swinging foot down
- * one step ahead; the other foot does not move until its own swing. Returns
- * pose(t) -> { x, footF, footB (local), y (hip drop so the legs still reach the ground) }.
- */
-function stepper(spec, strikes, x0, x1, o = {}) {
-  const n = strikes.length, dir = Math.sign(x1 - x0) || 1, sc = scaleOf(spec);
-  const s0 = m(o.stance ?? 0.1), L = (Math.abs(x1 - x0) - 2 * s0) / Math.max(1, n - 1);
-  const F = [x0 - dir * s0, x0 + dir * s0];
-  for (let k = 1; k < n; k++) F.push(F[k] + dir * L);
-  F.push(F[n] + dir * 2 * s0);
-  const iv = n > 1 ? strikes[1] - strikes[0] : 0.75;
-  const S = [strikes[0] - iv, ...strikes];
-  const leg = 470, liftH = m(o.lift ?? 0.09), mid = (a, b) => (a + b) / 2;
-  const f = (v) => v * v * (2 - v);               // starts at rest, leaves at walking speed
-  const local = (rootX, fF, fB) => {
-    const lf = [((fF[0] - rootX) * dir) / sc, fF[1] / sc], lb = [((fB[0] - rootX) * dir) / sc, fB[1] / sc];
-    const half = Math.max(Math.abs(lf[0]), Math.abs(lb[0]));
-    return { x: rootX, footF: lf, footB: lb, y: leg - Math.sqrt(Math.max(0, leg * leg - half * half)) + 4 };
-  };
-  const walk = (t) => {
-    if (t <= S[0] || t >= S[n]) {
-      const i = t <= S[0] ? 0 : n; // footfall i is the back foot when i is even
-      const a = [F[i], 0], b = [F[i + 1], 0];
-      return i % 2 === 0 ? local(mid(F[i], F[i + 1]), b, a) : local(mid(F[i], F[i + 1]), a, b);
-    }
-    let k = 0;
-    while (k < n - 1 && t > S[k + 1]) k++;
-    // step k: footfall k swings to k + 2 over the planted footfall k + 1
-    const u = clamp01((t - S[k]) / (S[k + 1] - S[k]));
-    let e = u;
-    if (n === 1) e = smoother(u);
-    else if (k === 0) e = f(u);
-    else if (k === n - 1) e = 1 - f(1 - u);
-    const rootX = lerp(mid(F[k], F[k + 1]), mid(F[k + 1], F[k + 2]), e);
-    const swing = [lerp(F[k], F[k + 2], smoother(u)), -Math.sin(Math.PI * u) * liftH], planted = [F[k + 1], 0];
-    return k % 2 === 0 ? local(rootX, planted, swing) : local(rootX, swing, planted);
-  };
-  walk.start = S[0]; walk.end = S[n];
-  return walk;
-}
+// ------------------------------------------------------------------ planted-foot walking (kit/walk.js)
+// this film's walkers stand a little wider and lift their feet a little higher than the kit's default
+const stepper = (spec, strikes, x0, x1, o = {}) => kitStepper(spec, strikes, x0, x1, { stance: 0.1, lift: 0.09, ...o });
 
 // ------------------------------------------------------------------ Satyavan
 const SX = m(-0.1);                                   // where he stands to chop
@@ -176,11 +138,6 @@ const YAMA_TURN = cue.yama_turn, YAMA_GONE = ev("stamp", "yama").filter((x) => x
 const RUN_END = vw3.end, RELAP0 = RUN_END + 0.05, RELAP1 = RUN_END + 0.75; // kneeling short of him, she lifts his head and slides under it
 const slideIn = (t) => SHUFFLE * smoother(ramp(t, RUN_END + 0.3, RUN_END + 0.95));
 /** When a walk reaches world x (bisection on its travel). */
-function whenAt(walk, x, a = walk.start, b = walk.end) {
-  const dir = Math.sign(walk(b).x - walk(a).x);
-  for (let i = 0; i < 40; i++) { const mid = (a + b) / 2; if ((walk(mid).x - x) * dir < 0) a = mid; else b = mid; }
-  return (a + b) / 2;
-}
 // running home she passes upstage of his body: from the turn on she is drawn behind him
 // (cut away where he covers her), so she never steps over his head and both stay sharp.
 // (Lifting her toward the lamp to pass behind blurred and swelled the heroine for 1.5 s in
@@ -403,14 +360,8 @@ function soulAt(t) {
 // [t, dim, warm]: night, morning, the fall, the vigil, Yama, the road, the boons, release, dawn
 const LIGHT = [[0, 0.34, 0], [4.2, 0.3, 0.1], [5.6, 0, 0.6], [14.8, 0.02, 0.45], [16.4, 0.1, 0.25], [17.6, 0.36, 0.05], [21.8, 0.4, 0], [24, 0.3, 0],
   [31.5, 0.22, 0.1], [40.5, 0.12, 0.25], [45, 0.1, 0.3], [48.5, 0.04, 0.45], [51.5, 0, 0.75], [56, 0, 1]];
-function light(t) {
-  let i = 0;
-  while (i < LIGHT.length - 2 && t > LIGHT[i + 1][0]) i++;
-  const [t0, d0, w0] = LIGHT[i], [t1, d1, w1] = LIGHT[i + 1], k = smooth(ramp(t, t0, t1));
-  // the lamp gutters: it dims over a few frames and recovers slowly, never in one frame
-  const flutter = ev("lamp").reduce((a, x) => a + 0.25 * smooth(ramp(t, x, x + 0.25)) * (1 - smooth(ramp(t, x + 0.25, x + 0.95))), 0);
-  return { dim: lerp(d0, d1, k) + flutter, warm: lerp(w0, w1, k) };
-}
+// the lamp gutters: it dims over a few frames and recovers slowly, never in one frame
+const light = lightTrack(LIGHT, ev("lamp"), { amount: 0.25, rise: [0, 0.25], fall: [0.25, 0.95] });
 
 // ------------------------------------------------------------------ drawing
 /** The thumb-sized soul: light, not leather, so it is added on top of the cloth. */
@@ -441,14 +392,6 @@ function chips(L, t, at, p, seed) {
   }
 }
 /** Every text on the timeline, carved: titles high, subtitles low on the lit cloth. */
-function texts(c, t) {
-  for (const x of T.texts) {
-    if (t < x.t0 - 0.05 || t > x.t1 + 0.05) continue;
-    const a = win(t, x.t0, x.t1, 0.28, 0.3);
-    if (x.kind === "title") titlePlate(c, x.text, 420, a, { id: x.id });
-    else plate(c, x.text, 1600, a, { id: x.id, kind: x.kind });
-  }
-}
 /** The moon and sun are far away, so they keep their place on the screen as the camera moves,
  *  and they come and go only by rising and setting behind the far hills (or the hut), never by
  *  fading: the night's moon sets on the right as the sun rises behind the hut; the sun crosses
@@ -552,7 +495,7 @@ function drawWorld(c, t, cam) {
   if (t > 53.8) drawPuppet(c, { ...resolve("bless"), turn: 1, mouth: 0.6, lid: 0.3 }, SAV, { t, x: KX - m(0.5), y: GROUND, lamp: LAMP, depth: 0.6, grow: 1.7, alpha: 2.0 * ramp(t, 54.0, 55.4), id: "savitri_shadow", key: false });
   c.restore();
   soul(c, cam, soulAt(t), t, ramp(t, ROPE1, ROPE1 + 0.3) * (1 - ramp(t, SOUL_HOME, SOUL_HOME + 0.2)));
-  texts(c, t);
+  captions(c, t, T.texts, caption);
 }
 
 // ------------------------------------------------------------------ the camera: three long takes
@@ -617,16 +560,9 @@ export const PATHS = {
     { t: 56.0, on: at(-1.3, 1.2), metres: 5.0, eyeline: 960 },
   ],
 };
-const ENTER = { cut: { kind: "cut", dur: 0 }, dissolve: { kind: "dissolve", dur: 0.7 }, lamp: { kind: "lamp", dur: 0.9 }, cloth: { kind: "cloth", dur: 0.8 }, flash: { kind: "flash", dur: 0.3, color: [255, 236, 190] }, dip: { kind: "dip", dur: 0.6 } };
-const camFor = (id, t) => pathCamera(PATHS[id], t, { breathe: 1, seed: 3 });
-export function cameraAt(t) {
-  const s = SHOTS.find((x) => t >= x.start && t < x.end) || SHOTS[SHOTS.length - 1];
-  return camFor(s.id, t);
-}
-const shots = SHOTS.map((s) => ({
-  id: s.id, start: s.start, end: s.end, enter: ENTER[s.transition] || ENTER.cut,
-  draw(c, lt, t) { drawWorld(c, t, camFor(s.id, t)); },
-}));
+const { cameraAt: camAt, shotsFor } = takes(SHOTS, PATHS, { breathe: 1, seed: 3 });
+export const cameraAt = camAt;
+const shots = shotsFor(drawWorld);
 
 // ------------------------------------------------------------------ model sheet (the cast at one scale)
 function modelSheet(c) {

@@ -10,34 +10,29 @@
  * Every time comes from the production documents through cues.js.
  */
 import { TIMELINE, SHOTS, LIPSYNC } from "./cues.js";
-import { clamp01, lerp, smooth, smoother, easeOut, ramp, win, prng } from "./engine/core.js";
+import { lerp, smoother, easeOut, ramp, prng } from "./engine/core.js";
 import { createFilm } from "./engine/film.js";
-import { applyCamera, pathCamera } from "./engine/camera.js";
-import { resolve, blend, act, tremor, visemeAt, withFeel } from "./engine/puppet.js";
-import { UNIT, m, registerGround, registerScale, viewOf } from "./engine/world.js";
-import { look, screen, leather, pressOn, liftOff, piece, perforate, rosette, carve, plate, titlePlate, DYE } from "./engine/looks/tholu/look.js";
-import { drawPuppet, CAST, scaleOf, upmOf } from "./engine/looks/tholu/puppets.js";
+import { applyCamera } from "./engine/camera.js";
+import { resolve, blend, act, tremor, withFeel } from "./engine/puppet.js";
+import { UNIT, m, registerGround, viewOf } from "./engine/world.js";
+import { look, caption, screen, leather, pressOn, liftOff, plate } from "./engine/looks/tholu/look.js";
+import { drawPuppet, CAST, upmOf } from "./engine/looks/tholu/puppets.js";
 import { tree, groundStrip, flame, emblem, farHills } from "./engine/looks/tholu/scenery.js";
+import { cow, altar, gate, gift } from "./engine/looks/tholu/props.js";
+import { castOf } from "./engine/looks/tholu/cast.js";
+import { stepper, armSwing } from "./engine/kit/walk.js";
+import { eventsOf, hit, turnTo, jawFrom, lightTrack } from "./engine/kit/tracks.js";
+import { takes, captions } from "./engine/kit/takes.js";
 
 const T = TIMELINE, cue = T.cues;
-const ev = (type, who) => T.events.filter((e) => e.type === type && (!who || e.who === who)).map((e) => e.t);
+const ev = eventsOf(T);
 const GROUND = 0;
 const LAMP = [540, 720];
-const hit = (t, at, d = 0.25) => (t >= at && t < at + d ? 1 - (t - at) / d : 0);
-const jawOf = (who, t) => (LIPSYNC[who] ? visemeAt(LIPSYNC[who], t) : 0);
-const turnTo = (v) => (Math.abs(v) < 0.05 ? 0.05 * Math.sign(v || 1) : v);
+const jawOf = jawFrom(LIPSYNC);
 
 // ------------------------------------------------------------------ the cast (real heights)
-const BOY = {
-  skin: [222, 170, 104], cloth: DYE.turmeric, border: DYE.lac, crown: "knot", moustache: false, height: 1.25, kind: "child",
-  top: (L0) => [[-36, L0 * 0.52], [-22, L0 * 0.98], [6, L0 * 0.98], [40, L0 * 0.5]], topDye: DYE.leaf,
-  bones: { headR: 104 },
-};
-const FATHER = {
-  skin: [200, 150, 96], cloth: DYE.pale, border: DYE.lac, crown: "bun", moustache: true, height: 1.72, kind: "person",
-  top: (L0) => [[-42, L0 * 0.48], [-24, L0 * 0.98], [12, L0 * 0.98], [50, L0 * 0.42]], topDye: DYE.lac,
-  bones: {},
-};
+const BOY = castOf("child");
+const FATHER = castOf("brahmin");
 const YAMA = CAST.yama;
 
 // ------------------------------------------------------------------ the world, in metres
@@ -45,7 +40,7 @@ const YAMA = CAST.yama;
 const ALTAR_X = m(-2.15), FATHER_X = m(-1.0);
 const BOY0 = m(1.9), BOY1 = m(0.45), BOY2 = m(2.4);
 const COWS = [{ x0: -0.5, seed: 3, dye: [196, 172, 140] }, { x0: 0.65, seed: 7, dye: [172, 150, 124] }];
-const COW_V = 1.22; // metres a second, limping
+const COW_V = 1.22; // metres a second, limping (props.js cow)
 const TREES1 = [[-6.2, 9, 4], [-4.6, 3.2, 8], [3.9, 8, 14], [5.6, 11, 17]];
 // Death's door (takes 2 and 3), far away in the same world
 const NX = m(20.0);           // the boy before the gate
@@ -53,45 +48,6 @@ const YAMA_X = m(21.25);      // Yama, come out of his house
 const GATE_X = m(23.3);
 const FIRE_X = m(20.75);      // the fire Yama teaches him, between them
 const TREES2 = [[17.2, 10, 21], [18.4, 3.4, 23], [24.6, 12, 25]];
-
-// ------------------------------------------------------------------ planted-foot walking
-/** A walk whose feet stay planted (see episodes/savitri/scene.js). strikes: heel-strike times;
- *  the root travels x0 -> x1 (world px). Returns pose(t) -> { x, footF, footB, y }. */
-function stepper(spec, strikes, x0, x1, o = {}) {
-  const n = strikes.length, dir = Math.sign(x1 - x0) || 1, sc = scaleOf(spec);
-  const s0 = m(o.stance ?? 0.08), L = (Math.abs(x1 - x0) - 2 * s0) / Math.max(1, n - 1);
-  const F = [x0 - dir * s0, x0 + dir * s0];
-  for (let k = 1; k < n; k++) F.push(F[k] + dir * L);
-  F.push(F[n] + dir * 2 * s0);
-  const iv = n > 1 ? strikes[1] - strikes[0] : 0.75;
-  const S = [strikes[0] - iv, ...strikes];
-  const leg = 470, liftH = m(o.lift ?? 0.07), mid = (a, b) => (a + b) / 2;
-  const f = (v) => v * v * (2 - v);
-  const local = (rootX, fF, fB) => {
-    const lf = [((fF[0] - rootX) * dir) / sc, fF[1] / sc], lb = [((fB[0] - rootX) * dir) / sc, fB[1] / sc];
-    const half = Math.max(Math.abs(lf[0]), Math.abs(lb[0]));
-    return { x: rootX, footF: lf, footB: lb, y: leg - Math.sqrt(Math.max(0, leg * leg - half * half)) + 4 };
-  };
-  const walk = (t) => {
-    if (t <= S[0] || t >= S[n]) {
-      const i = t <= S[0] ? 0 : n;
-      const a = [F[i], 0], b = [F[i + 1], 0];
-      return i % 2 === 0 ? local(mid(F[i], F[i + 1]), b, a) : local(mid(F[i], F[i + 1]), a, b);
-    }
-    let k = 0;
-    while (k < n - 1 && t > S[k + 1]) k++;
-    const u = clamp01((t - S[k]) / (S[k + 1] - S[k]));
-    let e = u;
-    if (n === 1) e = smoother(u);
-    else if (k === 0) e = f(u);
-    else if (k === n - 1) e = 1 - f(1 - u);
-    const rootX = lerp(mid(F[k], F[k + 1]), mid(F[k + 1], F[k + 2]), e);
-    const swing = [lerp(F[k], F[k + 2], smoother(u)), -Math.sin(Math.PI * u) * liftH], planted = [F[k + 1], 0];
-    return k % 2 === 0 ? local(rootX, planted, swing) : local(rootX, swing, planted);
-  };
-  walk.start = S[0]; walk.end = S[n];
-  return walk;
-}
 
 const boySteps = ev("step", "nachiketa");
 const walkIn = stepper(BOY, boySteps.filter((x) => x < 9), BOY0, BOY1);
@@ -141,7 +97,7 @@ function boyBody(t) {
       else if (t < walkOut.start) feet(walkOut(walkOut.start - 0.01));
       else {
         const w = walkOut(t); x = w.x; feet(w);
-        const sw = Math.sin(((t - walkOut.start) * Math.PI) / 0.75) * ramp(t, walkOut.start, walkOut.start + 0.3) * (1 - ramp(t, walkOut.end - 0.3, walkOut.end));
+        const sw = armSwing(walkOut, t);
         p.handF = [p.handF[0] + 40 * sw, p.handF[1]]; p.handB = [p.handB[0] - 40 * sw, p.handB[1]];
       }
     }
@@ -234,81 +190,6 @@ function yama(t) {
   return { pose: withFeel(p, FEEL.yama, t), x: YAMA_X, depth: pressOn(t, YAMA_PRESS, 0.4), alpha: ramp(t, 22.85, 23.15) };
 }
 
-// ------------------------------------------------------------------ props, drawn in cm (1 unit = 1 cm)
-const CM = UNIT / 100;
-/** A bony old cow walking toward -x (left): ribs and hips showing, one hind leg dragging. */
-function cow(L, x, t, o) {
-  const ph = t * COW_V * 2.6 + o.seed;                 // stride phase
-  const limp = Math.max(0, Math.sin(ph * 0.5 + 1.2));  // the bad hind leg's stance dips the rump
-  L.save(); L.translate(x, GROUND - limp * 3 * CM); L.scale(-CM, CM); // drawn facing +x, flipped to walk left
-  registerScale(L, `cow${o.seed}`, "cow", [0, 0], [0, -125], 1.25);
-  const leg = (hx, phase, len, back) => {
-    const a = 0.32 * Math.sin(ph + phase) * len, knee = [hx + Math.sin(a) * 36, -70 + Math.cos(a) * 36];
-    const fa = a * (back ? 0.4 : 1.4), foot = [knee[0] + Math.sin(fa) * 34, Math.min(0, knee[1] + Math.cos(fa) * 34)];
-    const dye = back ? o.dye.map((v) => v * 0.82) : o.dye;
-    piece(L, [[hx - 7, -76], [hx + 7, -76], [knee[0] + 5, knee[1]], [foot[0] + 4, foot[1] - 2], [foot[0] + 8, 0], [foot[0] - 6, 0], [knee[0] - 5, knee[1]]], dye, { smooth: false, edge: 2.2 });
-  };
-  leg(-56, Math.PI, 0.45, true); leg(52, 0, 1, true);
-  piece(L, [[-86, -102], [-74, -122], [-58, -116], [-20, -110], [30, -114], [52, -128], [70, -122], [78, -96], [64, -72],
-    [26, -70], [-10, -76], [-46, -70], [-74, -74]], o.dye, { smooth: false, edge: 2.6 });
-  for (let i = 0; i < 5; i++) perforate(L, [[-24 + i * 13, -106], [-30 + i * 13, -80]], 6, 1.4); // ribs
-  rosette(L, -64, -110, 8, 6);                                                                   // the hip bone
-  piece(L, [[62, -120], [90, -114], [108, -104], [124, -92], [126, -82], [116, -76], [100, -82], [80, -86], [66, -84]], o.dye, { smooth: false, edge: 2.4 });
-  piece(L, [[100, -110], [112, -126], [118, -124], [108, -106]], DYE.ash, { smooth: false, edge: 1.6 }); // a horn
-  carve(L, (g) => { g.beginPath(); g.ellipse(108, -98, 3.4, 1.6, 0.3, 0, 7); });
-  L.save(); L.translate(-84, -106); L.rotate(0.15 + 0.25 * Math.sin(t * 2.1 + o.seed));
-  piece(L, [[-2, 0], [2, 0], [3, 60], [-5, 70], [-3, 60]], o.dye, { smooth: false, edge: 1.6 }); L.restore();
-  leg(-48, Math.PI * 0.2, 0.45, false); leg(60, Math.PI * 1.1, 1, false);
-  L.restore();
-}
-
-/** A stepped brick altar (vedi) with its fire. h, w in metres; fire 0..1+; s the flame scale. */
-function altar(L, x, t, o) {
-  const h = o.h * 100, w = o.w * 100;
-  L.save(); L.translate(x, GROUND); L.scale(CM, CM);
-  piece(L, [[-w / 2, 0], [-w / 2, -h * 0.5], [-w * 0.4, -h * 0.5], [-w * 0.4, -h], [w * 0.4, -h], [w * 0.4, -h * 0.5], [w / 2, -h * 0.5], [w / 2, 0]],
-    [150, 74, 40], { smooth: false, edge: 3, holes: [[[[-w * 0.44, -h * 0.25], [w * 0.44, -h * 0.25]], 10, 1.8], [[[-w * 0.34, -h * 0.75], [w * 0.34, -h * 0.75]], 10, 1.8]] });
-  L.restore();
-  if (o.fire > 0.01) for (let i = -1; i <= 1; i++) flame(L, x + i * m(o.w * 0.22), GROUND - m(o.h) + 4, o.s * o.fire * (i === 0 ? 1 : 0.72), t + i * 0.37, o.seed + i);
-}
-
-/** Yama's gate: two carved pillars and an arch with a lion face; the opening is 2.3 m high. */
-function gate(L, x) {
-  L.save(); L.translate(x, GROUND); L.scale(CM, CM);
-  registerScale(L, "yama_gate", "door", [0, 0], [0, -230], 2.3);
-  for (const s of [-1, 1]) {
-    piece(L, [[s * 70, 0], [s * 70, -250], [s * 98, -250], [s * 98, 0]], DYE.indigo, { smooth: false, edge: 3, holes: [[[[s * 84, -20], [s * 84, -235]], 14, 2.4]] });
-    piece(L, [[s * 62, -250], [s * 106, -250], [s * 100, -262], [s * 68, -262]], DYE.turmeric, { smooth: false, edge: 2.4 });
-  }
-  piece(L, [[-110, -262], [-70, -300], [0, -318], [70, -300], [110, -262], [82, -268], [0, -286], [-82, -268]], DYE.lac, { edge: 3, holes: [[[[-80, -276], [0, -298], [80, -276]], 12, 2.2]] });
-  piece(L, [[-18, -300], [-22, -330], [0, -344], [22, -330], [18, -300]], DYE.turmeric, { edge: 2.4 });
-  carve(L, (g) => { g.beginPath(); g.ellipse(-7, -322, 3, 2, 0, 0, 7); g.ellipse(7, -322, 3, 2, 0, 0, 7); });
-  L.restore();
-}
-
-/** A carved gift disc pressed onto the cloth: gold, a horse, an elephant (sons: the child emblem). */
-function gift(L, x, y, r, kind) {
-  if (kind === "child") { emblem(L, x, y, r, "child"); return; }
-  L.save(); L.translate(x, y);
-  const circle = (rr) => Array.from({ length: 20 }, (_, i) => [Math.cos((i / 20) * Math.PI * 2) * rr, Math.sin((i / 20) * Math.PI * 2) * rr]);
-  piece(L, circle(r), DYE.turmeric, { edge: 6 });
-  perforate(L, circle(r * 0.86).concat([circle(r * 0.86)[0]]), 16, 3.5);
-  const k = r / 100;
-  L.scale(k, k);
-  if (kind === "gold") {
-    piece(L, [[-38, 40], [-46, 0], [-30, -24], [30, -24], [46, 0], [38, 40]], DYE.lac, { edge: 4 });
-    for (const [cx, cy] of [[-22, -40], [4, -48], [26, -38]]) piece(L, circle(15).map(([a, b]) => [cx + a, cy + b * 0.6]), [250, 214, 120], { edge: 3 });
-    rosette(L, 0, 10, 18, 6);
-  } else if (kind === "horse") {
-    piece(L, [[-50, 10], [-44, -16], [-10, -20], [24, -22], [40, -50], [56, -54], [62, -40], [44, -22], [40, 6], [34, 46], [26, 46], [24, 14], [-24, 14], [-30, 46], [-38, 46], [-40, 16]], DYE.soot, { smooth: false, edge: 2 });
-    carve(L, (g) => { g.beginPath(); g.arc(50, -46, 3, 0, 7); });
-  } else if (kind === "elephant") {
-    piece(L, [[-54, 30], [-58, -10], [-30, -38], [14, -40], [40, -26], [56, -4], [60, 30], [52, 46], [46, 20], [36, 10], [30, 46], [18, 46], [16, 16], [-30, 16], [-32, 46], [-44, 46]], DYE.soot, { smooth: false, edge: 2 });
-    piece(L, [[18, -30], [-4, -8], [12, 10], [30, -10]], DYE.lac, { edge: 2 });
-    carve(L, (g) => { g.beginPath(); g.arc(36, -20, 3, 0, 7); });
-  }
-  L.restore();
-}
 const GIFTS = [{ kind: "gold", at: [19.48, 1.62] }, { kind: "horse", at: [20.52, 1.78] }, { kind: "elephant", at: [19.42, 0.82] }, { kind: "child", at: [20.56, 1.16] }];
 
 // ------------------------------------------------------------------ light over the whole film
@@ -317,27 +198,12 @@ const GIFTS = [{ kind: "gold", at: [19.48, 1.62] }, { kind: "horse", at: [20.52,
 const LIGHT = [[0, 0.04, 0.55], [11.5, 0.06, 0.45], [12.3, 0.16, 0.2], [15.0, 0.12, 0.25], [18.0, 0.34, 0.0], [23.0, 0.32, 0.0],
   [24.2, 0.24, 0.12], [30.2, 0.14, 0.35], [32.25, 0.2, 0.2], [36.5, 0.22, 0.15], [38.6, 0.1, 0.5], [44.6, 0.12, 0.45],
   [45.6, 0.24, 0.15], [48.0, 0.16, 0.3], [50.6, 0.02, 0.75], [54.0, 0.0, 0.9]];
-function light(t) {
-  let i = 0;
-  while (i < LIGHT.length - 2 && t > LIGHT[i + 1][0]) i++;
-  const [t0, d0, w0] = LIGHT[i], [t1, d1, w1] = LIGHT[i + 1], k = smooth(ramp(t, t0, t1));
-  // each night the lamp gutters low and slowly comes back
-  const flutter = NIGHTS.reduce((a, x) => a + 0.3 * smooth(ramp(t, x - 0.2, x + 0.25)) * (1 - smooth(ramp(t, x + 0.4, x + 1.2))), 0);
-  return { dim: lerp(d0, d1, k) + flutter, warm: lerp(w0, w1, k) };
-}
+const light = lightTrack(LIGHT, NIGHTS);
 
 /** The fire Yama kindles (boon two) and its rise at the end. */
 const fireAmount = (t) => (t < 32.25 ? smoother(ramp(t, FIRE_LIT - 0.3, FIRE_LIT + 0.6)) : 1) * (1 + 0.55 * smoother(ramp(t, ARISE, ARISE + 2.5)));
 
 // ------------------------------------------------------------------ drawing
-function texts(c, t) {
-  for (const x of T.texts) {
-    if (t < x.t0 - 0.05 || t > x.t1 + 0.05) continue;
-    const a = win(t, x.t0, x.t1, 0.28, 0.3);
-    if (x.kind === "title") titlePlate(c, x.text, 420, a, { id: x.id });
-    else plate(c, x.text, 1600, a, { id: x.id, kind: x.kind });
-  }
-}
 /** Sparks rising from the fire at the end (light, added over the cloth). */
 function sparks(c, t) {
   if (t < ARISE - 0.2) return;
@@ -401,7 +267,7 @@ function drawWorld(c, t, cam) {
     leather(c, (L) => flame(L, FIRE_X, GROUND - m(0.3), 6.5 * smoother(ramp(t, ARISE + 0.5, 54)), t, 9), { depth: 0.7, lamp: LAMP, alpha: 0.9 * ramp(t, ARISE + 0.5, ARISE + 2.0), grow: 1.4 });
   }
   c.restore();
-  texts(c, t);
+  captions(c, t, T.texts, caption);
 }
 
 // ------------------------------------------------------------------ the camera: three long takes
@@ -438,16 +304,9 @@ export const PATHS = {
     { t: 54.0, on: at(20.7, 3.0), metres: 8, eyeline: 960 },
   ],
 };
-const ENTER = { cut: { kind: "cut", dur: 0 }, dissolve: { kind: "dissolve", dur: 0.7 }, lamp: { kind: "lamp", dur: 0.9 }, cloth: { kind: "cloth", dur: 0.8 }, flash: { kind: "flash", dur: 0.3, color: [255, 236, 190] }, dip: { kind: "dip", dur: 0.6 } };
-const camFor = (id, t) => pathCamera(PATHS[id], t, { breathe: 1, seed: 5 });
-export function cameraAt(t) {
-  const s = SHOTS.find((x) => t >= x.start && t < x.end) || SHOTS[SHOTS.length - 1];
-  return camFor(s.id, t);
-}
-const shots = SHOTS.map((s) => ({
-  id: s.id, start: s.start, end: s.end, enter: ENTER[s.transition] || ENTER.cut,
-  draw(c, lt, t) { drawWorld(c, t, camFor(s.id, t)); },
-}));
+const { cameraAt: camAt, shotsFor } = takes(SHOTS, PATHS, { breathe: 1, seed: 5 });
+export const cameraAt = camAt;
+const shots = shotsFor(drawWorld);
 
 // ------------------------------------------------------------------ model sheet (the cast at one scale)
 function modelSheet(c) {
