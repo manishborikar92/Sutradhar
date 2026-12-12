@@ -7,7 +7,7 @@ from collections import Counter
 from types import SimpleNamespace
 
 import pytest
-from conftest import SAMPLE, SAMPLE_DIR
+from conftest import SAMPLE, SAMPLE_DIR, fresh_ledger
 
 from sutradhar import cli
 from sutradhar.gates import GateResult
@@ -21,6 +21,7 @@ from sutradhar.run.state import LOCK_FILE, STAGES, load_state
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    fresh_ledger(tmp_path)  # before the catalog swap: the shipped films' stories are not epics
     # the run is tested on Sutradhar's epic catalog (stories the tests name: kaliya, nachiketa ...)
     shutil.copy(ROOT / "tests" / "fixtures" / "epics" / "catalog.yaml", tmp_path / "ledger" / "catalog.yaml")
     cfg = (ROOT / "config.yaml").read_text(encoding="utf-8").replace("min_wordless: 4", "min_wordless: 0")

@@ -20,11 +20,11 @@ def root(tmp_path):
     """A ledger with Sutradhar's 42 epic and Purana stories: the duplicate check is tested on
     stories that share sources, casts and events, which the Silent Stories catalog rarely does."""
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    fresh_ledger(tmp_path)  # before the catalog swap: the shipped films' stories are not epics
     shutil.copy(EPICS, tmp_path / "ledger" / "catalog.yaml")
     # the epics are not scored for playing without words; that filter is tested on its own below
     cfg = (ROOT / "config.yaml").read_text(encoding="utf-8").replace("min_wordless: 4", "min_wordless: 0")
     (tmp_path / "config.yaml").write_text(cfg, encoding="utf-8")
-    fresh_ledger(tmp_path)
     return tmp_path
 
 
