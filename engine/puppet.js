@@ -134,6 +134,8 @@ export const POSES = {
   grief: { y: 240, lean: 0.55, head: 0.5, handF: [120, 110], handB: [90, 120], footF: [140, 0], footB: [-200, 0] },
   laugh: { lean: -0.18, head: -0.3, handF: [80, 200], handB: [-90, 120] },
   stride: { lean: 0.1, head: 0.0, handF: [90, 300], handB: [-80, 300], footF: [110, 0], footB: [-110, 0] },
+  // seated on a seat the height of the shin: thighs level, shins straight down to the ground
+  sit: { y: 235, lean: -0.03, head: 0.02, handF: [130, 300], handB: [70, 310], footF: [250, 0], footB: [215, 0] },
   lie: { rot: -Math.PI / 2, y: 0, handF: [40, 300], handB: [-20, 310], footF: [20, 0], footB: [-20, 0], head: 0.1 },
 };
 
