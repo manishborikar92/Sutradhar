@@ -8,7 +8,7 @@
  * Blocking params: { sky (day, dusk, night, dawn, or [[t, name, fade s], ...]) }.
  * backdrop: { hills ([r, g, b] or a colour name), rise (screen px) }. ground: { rgb, path }.
  */
-import { m } from "../../world.js";
+import { m, keyed } from "../../world.js";
 import { upmOf } from "../../figure.js";
 import { look, caption, plate, sky } from "./look.js";
 import { drawToon } from "./figures.js";
@@ -47,7 +47,7 @@ export const SET = {
   bush: { half: (p) => m((p.w ?? 1.4) / 2 + 0.3), draw: bush },
   fence: { half: (p) => m((p.w ?? 4) / 2), draw: fence },
   pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot },
-  chest: { half: (p) => m((p.w ?? 0.7) / 2 + 2), draw: chest },
+  chest: { half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest },
   pillar: { half: () => m(0.6), draw: pillar },
   throne: { half: (p) => m((p.w ?? 1.4) * 0.8), draw: throne },
   curtain: { half: (p) => m((p.w ?? 10) / 2), draw: curtain },

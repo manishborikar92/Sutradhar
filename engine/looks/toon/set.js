@@ -14,7 +14,8 @@ const sharp = { smooth: false };
 
 /**
  * Tenali's house: lime-washed mud walls, a red tiled roof, a wooden door and a window that
- * lights up at night. p: { h (metres to the ridge, 3.6), w (metres wide, 5), wall, roof, door (keyed 0..1 open) }.
+ * lights up at night. p: { h (metres to the ridge, 3.6), w (metres wide, 5), wall, roof, door (keyed 0..1 open),
+ * lamp (keyed 0..1: the lamp inside, lit after dark while above 0.5; 1) }.
  */
 export function house(P, p, x, y, t, env) {
   const h = M(p.h ?? 3.6), w = M(p.w ?? 5), wh = h * 0.6, n = nightOf(env);
@@ -30,7 +31,7 @@ export function house(P, p, x, y, t, env) {
   line(P, [[dx - dw / 2 + dw * (1 - 0.8 * open) * 0.5, y - dh * 0.1], [dx - dw / 2 + dw * (1 - 0.8 * open) * 0.5, y - dh * 0.9]], LW * 0.6, { alpha: 0.5 });
   // the window: barred, lamplight in it after dark
   const wx = x + w * 0.24, wy = y - wh * 0.62, ww = M(0.9), whh = M(0.7);
-  shape(P, rect(wx - ww / 2, wy - whh / 2, wx + ww / 2, wy + whh / 2), n > 0.3 ? [255, 210, 110] : [70, 56, 70], { ...sharp, shadow: 0, size: ww });
+  shape(P, rect(wx - ww / 2, wy - whh / 2, wx + ww / 2, wy + whh / 2), n > 0.3 && keyed(p.lamp, t, 1) > 0.5 ? [255, 210, 110] : [70, 56, 70], { ...sharp, shadow: 0, size: ww });
   for (let i = 1; i < 4; i++) line(P, [[wx - ww / 2 + ww * i / 4, wy - whh / 2], [wx - ww / 2 + ww * i / 4, wy + whh / 2]], LW * 0.8, { rgb: COL.wood });
   // the roof: a pitched tile roof overhanging the walls
   const ov = M(0.45);
@@ -162,12 +163,16 @@ export function pot(P, p, x, y) {
 }
 
 /**
- * A wooden chest bound in brass. p: { w (metres, 0.7), open (keyed 0..1), y (metres off the
- * ground, keyed), x shift (keyed, metres), stones (true: what is inside is rocks), gold }.
+ * A wooden chest bound in brass. p: { w (metres, 0.7), open (keyed 0..1), lift (metres off the
+ * ground, keyed), shift (keyed, metres), stones (true: what is inside is rocks), gold, rim (keyed
+ * metres: when above 0, only what is higher than this is drawn, so the chest can sink into a well) }.
  */
 export function chest(P, p, x, y, t) {
-  const w = M(p.w ?? 0.7), h = w * 0.62, open = keyed(p.open, t, 0);
-  const yy = y - M(keyed(p.lift, t, 0)), xx = x + M(keyed(p.shift, t, 0));
+  const w = M(p.w ?? 0.7), h = w * 0.62, open = keyed(p.open, t, 0), rim = keyed(p.rim, t, 0);
+  const yy = y - M(keyed(p.lift, t, 0)), xx = x; // the kit's at() has already moved x by p.shift
+  if (rim > 0.01 && yy - h * 1.2 >= y - M(rim)) return;
+  P.save();
+  if (rim > 0.01) { P.beginPath(); P.rect(xx - w * 2, y - M(rim) - M(6), w * 4, M(6)); P.clip(); }
   shape(P, rect(xx - w / 2, yy, xx + w / 2, yy - h * 0.72), COL.wood, { ...sharp, size: w });
   if (open > 0.05) {
     shape(P, rect(xx - w / 2 + M(0.04), yy - h * 0.72, xx + w / 2 - M(0.04), yy - h * 0.62), p.stones ? COL.stone : COL.gold, { ...sharp, shadow: 0, size: w });
@@ -178,6 +183,7 @@ export function chest(P, p, x, y, t) {
   P.restore();
   for (const k of [0.2, 0.8]) line(P, [[xx - w / 2 + w * k, yy], [xx - w / 2 + w * k, yy - h * 0.72]], M(0.04), { rgb: COL.gold });
   disc(P, xx, yy - h * 0.6, M(0.04), COL.gold);
+  P.restore();
 }
 
 /** A palace column, carved. p: { h (metres, 4.5), rgb }. */
