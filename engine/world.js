@@ -118,3 +118,16 @@ export function skyPath(keys, t, setY) {
   const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
   return [0, 1].map((c) => h00 * P[i][c] + h10 * h * m0[c] + h01 * P[i + 1][c] + h11 * h * m1[c]);
 }
+
+/** A keyed amount: a number, or [[t, v], ...] eased between keys. */
+export function keyed(v, t, d = 0) {
+  if (v == null) return d;
+  if (!Array.isArray(v)) return v;
+  let out = v[0][1];
+  for (let i = 1; i < v.length; i++) {
+    const [t0, a] = v[i - 1], [t1, b] = v[i];
+    if (t >= t0) { const u = Math.min(1, Math.max(0, (t - t0) / Math.max(1e-6, t1 - t0))); out = a + (b - a) * u * u * (3 - 2 * u); }
+  }
+  return out;
+}
+

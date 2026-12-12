@@ -6,24 +6,12 @@
  * one hut to say where it is. The set here keeps that economy: a few brush marks for a field,
  * a wash for water, a mound of earth for a bund.
  */
-import { prng, lerp, clamp01 } from "../../core.js";
-import { UNIT, registerScale } from "../../world.js";
+import { prng, lerp } from "../../core.js";
+import { UNIT, registerScale, keyed } from "../../world.js";
 import { INK, PAINT, shade, paint, brush, wash, ticks, setBoil } from "./look.js";
 
 const M = (v) => v * UNIT;
 const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
-
-/** A keyed amount: a number, or [[t, v], ...] eased between keys. */
-export function keyed(v, t, d = 0) {
-  if (v == null) return d;
-  if (!Array.isArray(v)) return v;
-  let out = v[0][1];
-  for (let i = 1; i < v.length; i++) {
-    const [t0, a] = v[i - 1], [t1, b] = v[i];
-    if (t >= t0) { const u = clamp01((t - t0) / Math.max(1e-6, t1 - t0)); out = a + (b - a) * u * u * (3 - 2 * u); }
-  }
-  return out;
-}
 
 /** Ripple marks that drift along a band of water: short curved strokes, moving with t. */
 function ripples(P, x0, x1, yTop, yBot, t, speed, seed, n) {
