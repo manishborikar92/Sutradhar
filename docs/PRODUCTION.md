@@ -24,7 +24,7 @@ Exit code 0 means success, 2 a failed gate or QA check, 1 an error.
 
 - No AI-generated pictures, video or audio, and no samples or recordings: every picture is
   Canvas2D, every sound is synthesized in `sutradhar/audio/`. ElevenLabs is used only for an
-  optional voiceover; a film renders fully without one.
+  optional narration; a film renders fully without one.
 - No 3D libraries, no Blender, no image generation.
 - Every frame is a pure function of time: no `Math.random()`, no `Date.now()`; use
   `prng(seed)`. Every sound is seeded too. The same episode renders the same file.
@@ -43,6 +43,10 @@ episodes/<slug>/
   05_timeline.yaml    Editor and Music Director: tempo, sections, cues, events, texts, hushes, bridges
   scene.js            the picture: the world, the cast, the acting, one pathCamera per take
   score.py            compose(s, cues): music, effects and beds from the timeline
+  01_research/dossier.yaml  Researcher: sources, quoted facts, variants (before any story document)
+  01_story/script.yaml      every line the film says or shows, each citing its facts
+  voice/              narration takes and manifest.json (made by the voice stage; narrated films)
+  07_release.yaml     Hinglish title, description, tags, hashtags, cover frame (before publishing)
 ```
 
 Any other file in the folder (a prop, an image) is copied into the composition as it is.
@@ -220,11 +224,17 @@ deliver an episode that is not approved.
 4. File at most 55 MiB.
 5. No take frozen longer than 2.5 s; no black gaps except the fades at the ends.
 
-## Voiceover (optional)
+## Narration (optional)
 
-Set `audio.voice` in `episode.yaml` to a WAV inside the episode folder: a recorded or approved
-voice (ElevenLabs is for voice only). The score is ducked under it (6.5:1) and mastered with
-it. Captions come from the timeline's texts (`output/captions.srt`).
+A brief with `voice: true` is narrated: the voice stage makes one ElevenLabs take per spoken
+line of `01_story/script.yaml` (docs/INTEGRATIONS.md#elevenlabs), the voice gate places each at
+its timeline text's `t0`, and `make` renders the narration track, ducks the score under it
+(6.5:1) and masters them together. The take's own word times drive the captions' check and
+the puppets' mouths. One committed take can be placed by hand with `audio.voice_from:
+{take: <line>, at: <seconds>, tempo: <0.5..2>}` in `episode.yaml`; `make` rebuilds it from the
+take every time. `audio.voice` (a WAV inside the episode folder) still works, but WAVs are
+not committed, so `repro check` fails a film that uses it. Captions come from the timeline's texts
+(`output/captions.srt`).
 
 ## Adding a look
 
@@ -235,4 +245,7 @@ Draw helpers for its puppets and scenery live beside it and must register what t
 
 ## Publishing
 
-Sutradhar stops at an approved, QA-checked MP4 with its captions. It never uploads anything.
+An approved film is packaged from `07_release.yaml` (`python -m sutradhar package <slug>`) and,
+in `auto` runs with `publishing: on`, uploaded private and scheduled for the next free daily
+slot (6:30 PM IST). docs/RUNBOOK.md (package, publish, sync) and docs/INTEGRATIONS.md#youtube
+have the steps and the checks.

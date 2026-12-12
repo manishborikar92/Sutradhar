@@ -10,20 +10,33 @@ the same command again.
 python -m sutradhar run                       # start: picks the best available story
 python -m sutradhar run --story nachiketa     # start with a named catalog story
 python -m sutradhar run <slug>                # carry on after writing what it asked for
+python -m sutradhar run --mode auto           # the whole way: voice, release, upload, schedule, git
 ```
+
+The one-prompt workflow in Claude Code is `/next-video` (`.claude/commands/next-video.md`), or
+simply "Make the next Sutradhar video.": the agent runs `run --mode auto` and writes whatever it
+asks for until the run ends.
 
 Every call prints one JSON object. Read `status`:
 
 | status | exit | what to do |
 |---|---|---|
 | `needs_author` | 3 | write or fix the files in `write`, using `failures` and the section of this runbook named in `runbook`, then run `next` |
-| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a stage not built yet): fix it or tell the person |
+| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a missing key or sign-in, a used-up quota): fix it or tell the person |
 | `failed` | 2 | the episode is parked in the ledger (dropped by research, or a gate still failing after `run.max_repairs` fixes); tell the person why |
 | `done` | 0 | the film is approved and recorded in the ledger |
 
-Modes: `--mode offline` (default) spends nothing and ends at an approved film. `--mode semi`
-may spend voice characters within the recorded budget and stops before publishing. `--mode
-auto` will also publish once publishing exists (phase 7). No mode uploads anything today.
+Modes:
+
+- `offline` (default) spends nothing, reaches the network for nothing, and ends at an
+  approved film. A narrated brief needs its takes already made.
+- `semi` also writes the release folder, and stops before publishing. Voice takes are bought
+  only with `voice make <slug> --spend`.
+- `auto` does everything: buys the voice takes (paid ElevenLabs plan only), packages,
+  uploads privately and schedules the film for the next free 6:30 PM IST slot (when
+  `publishing: on` in `ledger/control.yaml`; `dry_run` says what it would upload), reads the
+  channel back, then commits the episode and the ledger under the configured author and
+  pushes them to `studio-pipeline`. It never commits on `main` and never force-pushes.
 
 A run keeps its place in `episodes/<slug>/state.json`. A stage is done for the inputs it ran
 on; edit an input and that stage and the ones after it run again, nothing earlier. A run that
@@ -31,20 +44,17 @@ is stopped or killed carries on where it was, and a finished render is never pai
 One run works on an episode at a time (`episodes/<slug>/.run.lock`).
 
 Rules that hold at every step: no AI-generated pictures, music or effects; no 3D; deterministic
-frames; voice only with the person's approval; never commit or publish without the person's
-go-ahead (see AGENTS.md).
+frames; never commit, publish or buy voice outside what the mode allows (see AGENTS.md).
 
 ## preflight
 
 Python 3.11+, Node 22+, FFmpeg, HyperFrames installed, at least `run.min_free_gb` free, a valid
 ledger, the kill switch off (`ledger/control.yaml`), no claim older than `claims.ttl_hours`,
-and not on `main`. A narrated film in semi or auto mode also needs a fresh voice budget:
-
-1. Read the characters left from the voice provider's usage page (for ElevenLabs, the
-   account usage tool).
-2. `python -m sutradhar preflight --voice-left <N>` records it in `build/_voice_usage.json`.
-   It counts for `voice.usage_max_age_minutes`, and the film must fit `voice.margin` times its
-   estimate.
+and not on `main`. A narrated film in semi or auto mode also needs voice characters: with
+`ELEVENLABS_API_KEY` set, the account is read live (`python -m sutradhar voice status`).
+Without a key, a budget can be recorded by hand: `python -m sutradhar preflight --voice-left
+<N>` writes `build/_voice_usage.json`, which counts for `voice.usage_max_age_minutes`. Either
+way the film must fit `voice.margin` times its estimate.
 
 Fix what fails. `python -m sutradhar ledger release --stale` frees old claims; `ledger resume`
 lifts the kill switch, but only when the person who paused it says so.
@@ -99,8 +109,20 @@ question or trailing dots at the end. Hindi lines are written in Devanagari and 
 
 ## voice
 
-Narration arrives in phase 4. Until then a narrated brief stops here: make the film captioned
-(`voice: false`) unless the person asks otherwise.
+Only for a brief with `voice: true` (docs/INTEGRATIONS.md#elevenlabs). An `auto` run with a
+fresh brief chooses narration itself when ElevenLabs is set up on a paid plan, and makes the
+film captioned otherwise.
+
+1. The stage makes a take for every spoken line of `01_story/script.yaml` that has none, in
+   `episodes/<slug>/voice/`, within the characters left. Cached takes cost nothing.
+2. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
+3. If the stage is `blocked` (no key, a free plan, too few characters), either set
+   `voice: false` in the brief to make the film captioned, or tell the person what to fix.
+4. In `05_timeline.yaml`, each spoken line has a text with the script line's id; its `t0` is
+   where the line starts speaking and its caption shows from `t0` to `t1`.
+   `python -m sutradhar voice times <slug>` suggests times from the take lengths. The voice
+   gate checks that every line has a take and a slot, that no two lines overlap, that speech
+   ends inside the film and that captions stay up about as long as their lines.
 
 ## plan
 
@@ -130,15 +152,60 @@ hash and its six distinct traits for the next film's check.
 
 ## package
 
-Title, description and thumbnail: phase 6. Offline runs end before this stage.
+Write `episodes/<slug>/07_release.yaml` (the run copies a starter with the rules in it):
+
+- `title`: natural, engaging Hinglish in Roman script, 20 to 100 characters: the story's hook
+  as a question or a promise, with the main name in it. No all-caps, no clickbait words, never a
+  title used before.
+- `description`: two or three sentences in the same Hinglish that tell the viewer what the
+  story is and where it comes from. Do not add sources, the AI disclosure or hashtags: code
+  appends them.
+- `tags`: a few names and topics people search for; `hashtags`: 2 to 5, `#Shorts` first.
+- `cover_t`: the second of the film whose frame makes the thumbnail: a clear face or the
+  signature moment, never a fade.
+
+The run checks it (`release_written`, `title_*`, `description_*`, `sources_cited`, `hashtags_*`,
+`tags_length`, `cover_inside_film`) and builds `build/<slug>/release/`. By hand:
+`python -m sutradhar package <slug>`.
 
 ## publish
 
-Upload and schedule: phase 7. Nothing is published without the person's explicit approval.
+`auto` runs only (docs/INTEGRATIONS.md#youtube). With `publishing: on` the film is uploaded
+private and scheduled for the next free 6:30 PM IST slot; with `dry_run` the run says what it
+would send and uploads nothing; with `off` it stops at the release folder. A `blocked` publish
+names the cause (sign-in, quota, channel): fix it, then `python -m sutradhar youtube publish
+<slug>` carries on and never uploads twice. `python -m sutradhar youtube plan <slug>` shows
+what would be sent without any network call.
 
 ## sync
 
-Checking the channel against the ledger: phase 7.
+`auto` runs with publishing on read the channel back (`python -m sutradhar youtube sync`):
+films that went public become `published`, then `verified`; deleted ones `withdrawn`. A
+failure here never fails the film. The run then commits the episode and the ledger and pushes
+them to `studio-pipeline`; a push refused because the branch moved on is rebased once and
+retried, never forced. `state.json` stays on the PC (it is in `.gitignore`). When the push
+fails, the result's `git` line says `committed <hash> but not pushed` and why; the commit is
+kept, and the next run's push carries it.
+
+## Making a film again
+
+Any committed film can be made again from a fresh clone:
+
+```
+git clone -b studio-pipeline https://github.com/manishborikar92/Sutradhar.git
+cd Sutradhar
+python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -e ".[dev]" -c constraints.txt
+npm ci && npm run browser
+python -m sutradhar repro check <slug>
+python -m sutradhar make <slug>
+```
+
+`repro check` fails when a source is uncommitted or changed, a voice take is missing or is
+not the approved file, or a font is not shipped. A missing take comes back with
+`python -m sutradhar voice restore <slug>` (needs `ELEVENLABS_API_KEY`, spends nothing).
+Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`. The
+early films are rebuilt with `python legacy/rebuild.py <film>` (`legacy/README.md`).
 
 ## When something goes wrong
 
@@ -147,5 +214,8 @@ Checking the channel against the ledger: phase 7.
 - **The run says another run holds the lock.** Wait for it. A lock left by a process that has
   ended is taken over on the next run.
 - **Start an episode over.** Delete `episodes/<slug>/state.json`; the documents stay.
+- **Publishing stopped.** Read the reason, fix it (docs/INTEGRATIONS.md#youtube), then
+  `python -m sutradhar youtube publish <slug>`. The ledger and the upload marker make a repeat
+  safe.
 - **Stop everything.** `python -m sutradhar ledger pause --why "..."`: no run starts until
   `ledger resume`.

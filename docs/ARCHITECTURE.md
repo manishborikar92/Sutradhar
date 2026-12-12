@@ -43,10 +43,22 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     text.py                one spelling per name across Devanagari, IAST and English
     dedupe.py              is it made already: id, source range, fingerprint, synopsis, judgment
     ideate.py              the next stories, ranked for variety
+  env.py, net.py           secrets from .env.local (never printed); a small HTTPS client with retries
+  voice/                   narration (ElevenLabs)
+    eleven.py              the API client: usage, voice, text to speech with timestamps
+    takes.py               cached takes keyed by text, voice, model, settings and seed; voice QA
+    assemble.py            takes on the timeline: the voice gate, the narration track, word times
+    cli.py                 voice status | plan | make --spend | import | times
+  publish/                 release and YouTube
+    release.py             07_release.yaml, the release gate, build/<slug>/release/
+    youtube.py             the YouTube Data API client: resumable upload, playlists, read-back
+    schedule.py            the daily 6:30 PM IST slot
+    publisher.py           plan (dry run), publish (private + scheduled, never twice), sync
+    auth.py                youtube auth: loopback sign-in with PKCE
   run/                     python -m sutradhar run
     state.py               episodes/<slug>/state.json, input hashes, the run lock
     preflight.py           tools, disk, ledger, kill switch, branch, voice budget
-    orchestrator.py        the stages, needs_author stops, resume, repairs, parking, costs
+    orchestrator.py        the stages, needs_author stops, resume, repairs, parking, costs, git
 engine/                    the picture engine, mounted into every composition as ./engine/
   runtime.js               the paused GSAP timeline HyperFrames seeks
   core.js                  canvas size, easing, ramps, seeded prng, camera noise
@@ -61,7 +73,7 @@ ledger/                    the channel's memory, in git
   catalog.yaml             every story we may make: id, titles, source anchors, cast, events, synopsis
   videos.yaml              every production: story, status, history, hash, distinct traits, costs
   research.yaml            judgments on near matches, and stories researched and dropped
-  control.yaml             the kill switch, publish slot, voice cap
+  control.yaml             the kill switch, publish slot, publishing mode, pinned channel
 config.yaml                thresholds the ledger, runs and gates read
 episodes/
   <slug>/                  one film (see docs/PRODUCTION.md); state.json while a run makes it
@@ -128,6 +140,12 @@ picture gate measures those numbers rather than guessing from pixels.
 No `Math.random()` or `Date.now()` in the engine or a scene: `prng(seed)` from `core.js`. The
 audio generators are seeded from the episode. The tests fail on either call, and a change that
 should not alter the film is checked by probing frames and hashing the stems before and after.
+
+Renders are not bit-identical across computers: Chrome, FFmpeg and the encoders differ. A
+film made again is checked against the original with `python -m sutradhar repro compare`
+(average and worst-frame SSIM, and the sound's difference in dB). Python packages are pinned
+in `constraints.txt` because numpy and scipy decide the score's samples; the tool versions an
+approved film was rendered with are kept in its ledger record (`made_with`).
 
 ## Outputs
 

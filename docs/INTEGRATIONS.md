@@ -1,0 +1,162 @@
+# Integrations: ElevenLabs and YouTube
+
+Setup, credentials, limits and failure handling for the two outside services Sutradhar uses.
+Every other part of a film is made in code on this computer.
+
+Secrets live only in `.env.local` at the repository root (ignored by git) or in the
+environment. Nothing in Sutradhar prints, logs or commits them; error messages replace any
+key or token with `***`. Agents never read `.env.local` (`.claude/settings.json` denies it).
+
+```
+ELEVENLABS_API_KEY="..."        # narration
+YOUTUBE_CLIENT_ID="..."         # the Google Cloud OAuth client ("Desktop app")
+YOUTUBE_CLIENT_SECRET="..."
+YOUTUBE_REFRESH_TOKEN="..."     # written by `python -m sutradhar youtube auth`
+```
+
+These are the same names the `main` branch used, so an existing `.env.local` from that
+branch works unchanged.
+
+## ElevenLabs
+
+Narration is the only AI-made part of a film. Music, effects and pictures never are.
+
+### Setup
+
+1. Put the API key in `.env.local` as `ELEVENLABS_API_KEY`.
+2. `python -m sutradhar voice status` reads the plan, the characters left and whether the
+   plan allows commercial use.
+
+The voice, model, settings and seed are pinned in `config.yaml` under `elevenlabs` (the
+voice is "Viraj", `uuyFQegRan8rpIQCGu9K`, as on `main`). Change them there, never in code.
+
+### Licence
+
+The free plan does not include a commercial licence, and a monetised channel needs a paid
+plan: the commercial right covers takes made while subscribed. With `elevenlabs.commercial_tiers_only: true` (the
+default) a free plan never narrates a film: the voice stage stops with that reason, and the
+film can be made captioned instead (`voice: false` in the brief).
+
+### How narration is made
+
+- `01_story/script.yaml` holds every spoken line. `python -m sutradhar voice plan <slug>`
+  shows which lines need a take and how many characters they cost.
+- Each take is cached in `episodes/<slug>/voice/` under a key made from its text, voice,
+  model, settings and seed. A take is never bought twice, and editing one line buys only
+  that line. The manifest is saved after every paid take, so a run killed halfway keeps
+  what it paid for.
+- Spending happens only in `auto` runs or with `python -m sutradhar voice make <slug>
+  --spend`, and only when the characters left cover the film with the margin in
+  `voice.margin`. Each take is checked (leading and trailing silence, clipping, speaking
+  rate) and retaken once with the next seed if it fails.
+- The API returns each character's timing. Those times place the lines on the timeline
+  (`python -m sutradhar voice times <slug>` suggests start times), drive the captions and
+  the puppets' mouths, and the voice gate checks that no line overlaps another or runs past
+  the film.
+- A take made elsewhere (the ElevenLabs website, for example) can be brought in with
+  `python -m sutradhar voice import <slug> <line> <file>`; it is checked the same way.
+  `--made made.json` records how it was made: `voice_id`, `model_id`, `settings`, `seed`,
+  `history_item_id`, `request_id`, `language` and a `note` in words.
+
+### Keeping takes
+
+Takes are paid for once and kept for good: the MP3s and `voice/manifest.json` are committed
+with the episode. The manifest records each take's text, voice, model, settings, seed,
+neighbouring text, the ElevenLabs request and history ids, and the file's SHA-256.
+
+- `python -m sutradhar voice restore <slug>` checks every take against its checksum. A take
+  that is missing or changed is fetched again from the account's history (free: no
+  characters) by its history id, or found there by its request id or exact text. It never
+  generates a new take. Audio that does not match the checksum is saved beside the take as
+  `<take>.history.mp3` to compare, and never replaces it.
+- Git is the backup that does not depend on ElevenLabs: history items can be deleted from the
+  account, so a take with no history id says so in `python -m sutradhar repro check <slug>`.
+- A single take placed by hand goes in `episode.yaml` as `audio.voice_from: {take, at,
+  tempo}`. `make` paces it with FFmpeg's `atempo` and places it at `at` seconds every time,
+  so no hand-made WAV is needed (`episodes/nachiketa/` does this).
+
+### When it fails
+
+| Symptom | Cause | What happens |
+|---|---|---|
+| `ELEVENLABS_API_KEY is not set` | no key | the voice stage stops; nothing is spent |
+| `quota` or `not enough characters` | the month's characters are used | the stage stops before any call |
+| `free plan` | no commercial licence | the stage stops; make the film captioned or upgrade |
+| `401` | wrong or revoked key | the stage stops; replace the key |
+| a line fails voice QA twice | the take sounds wrong | the run asks for the line to be rewritten |
+| `take ... is missing` or `is not the approved file` | a take was deleted or edited | `make` stops; `voice restore <slug>` fetches it |
+
+## YouTube
+
+Uploads go to the channel the `main` branch used, through the same Google Cloud project and
+OAuth client.
+
+### Setup (once, on the computer that publishes)
+
+1. In Google Cloud Console, in the project the `main` branch used, check that **YouTube Data
+   API v3** is enabled and that the OAuth client is a **Desktop app**. Put its id and secret in
+   `.env.local` (they may already be there).
+2. **Move the OAuth consent screen to "In production".** While it is in "Testing", Google
+   expires the refresh token after 7 days and unattended publishing stops working. Google may
+   show an "unverified app" warning during sign-in; that is expected for your own project.
+3. `python -m sutradhar youtube auth` opens Google's sign-in page. Sign in with the account
+   that owns the channel and allow every permission. The refresh token is written to
+   `.env.local`; nothing is printed.
+4. `python -m sutradhar youtube check` signs in, reads the channel and pins its id and title
+   in `ledger/control.yaml`. Every later upload refuses any other channel.
+5. `python -m sutradhar youtube check --enable` turns publishing on (`publishing: on`). Until
+   then it is `dry_run`: runs check everything and say what they would upload.
+
+Custom thumbnails need a verified channel (YouTube Studio, Settings, Channel, Feature
+eligibility). Without it the film still publishes and keeps YouTube's own thumbnail.
+
+### What an upload is
+
+`python -m sutradhar package <slug>` builds `build/<slug>/release/` from the approved film and
+`episodes/<slug>/07_release.yaml`; the release gate checks it first.
+
+- Title and description in natural Hinglish (Roman script), written by the agent. The
+  description gets the sources (from the dossier), the disclosure and the hashtags appended
+  by code, so they are never forgotten.
+- Not made for kids (`channel.made_for_kids: false`).
+- Altered or synthetic content is declared when the film has AI narration.
+- Category, languages and the playlist come from `config.yaml` `channel`. The video joins
+  the playlist named there if the channel has one; a new one is made only with
+  `channel.create_playlist: true`.
+
+`python -m sutradhar youtube publish <slug>` (and `auto` runs with `publishing: on`):
+
+1. Picks the next free daily slot: 6:30 PM in Asia/Kolkata (`ledger/control.yaml`
+   `publish_slot` and `timezone`), one film per day, at least `publish.lead_minutes` away.
+2. Marks the film `uploading` in the ledger, then uploads it **private** with `publishAt` set
+   to the slot, in resumable chunks. A dropped connection resumes where the upload stood.
+3. Sets the thumbnail and the playlist, waits for YouTube to process the video, reads it back
+   and checks that it is private, scheduled for the slot, not made for kids and has the
+   release's title. Only then is the film `scheduled` in the ledger.
+
+YouTube makes the video public at the slot. Until then it can be changed or deleted in
+YouTube Studio. `python -m sutradhar youtube sync` (and every `auto` run) moves films that
+went public to `published` and then `verified`, marks deleted ones `withdrawn`, and reports
+any Sutradhar upload the ledger does not know.
+
+### Never twice
+
+Each release has a marker tag (`sutradhar-r` and 12 hex digits from the film's hash). A run
+that dies after the ledger says `uploading` finds its upload again by the saved upload
+session or by that tag among the channel's recent uploads, and never uploads a second copy.
+
+### Quota
+
+The project has 10,000 units a day, and uploads have their own limit. One film costs one
+upload plus about 150 units, so one film a day is far inside it.
+
+### When it fails
+
+| Symptom | Cause | What happens |
+|---|---|---|
+| `YOUTUBE_REFRESH_TOKEN not set` | not signed in | publish stops; run `youtube auth` |
+| `Google refused the saved sign-in (invalid_grant)` | token expired (consent screen in Testing) or revoked | run `youtube auth` again; move the consent screen to production |
+| `signed in to channel ... but the ledger publishes to ...` | another account | sign in with the channel's owner |
+| `quotaExceeded` or `uploadLimitExceeded` | the day's quota is used | the run stops as `blocked`; run `youtube publish <slug>` the next day |
+| `the upload does not read back as scheduled` | YouTube changed a setting | fix it in YouTube Studio, then `youtube publish <slug>` again (it does not upload again) |
+| `thumbnail not set` | channel not verified | the film publishes with YouTube's thumbnail |

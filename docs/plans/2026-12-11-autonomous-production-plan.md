@@ -2,7 +2,9 @@
 
 Review and implementation plan, 11 December 2026. Checked against the code at commit `d7537b0`
 on `studio-pipeline`, the removed code at `7837c15`, and the current YouTube and ElevenLabs
-documentation. Nothing in this plan is built yet.
+documentation. Status on 12 December 2026: P1 to P4 and P6 to P9 are built and tested; P5 and
+the paid or credentialed parts of P4, P7 and P10 are open. The phase table in section 5 says
+exactly what is verified and what waits on credits or credentials.
 
 ## 1. Verdict
 
@@ -232,7 +234,7 @@ Port the legacy client into `sutradhar/publish/` with these changes and checks:
   -> VERIFIED`, with `FAILED` carrying a reason. `videos.list` confirms privacy, `publishAt`, the
   audience setting and processing state after upload.
 - **Scheduling.** Upload as private with `publishAt` set to the next free daily slot from
-  `ledger/control.yaml` (legacy default: 18:00 IST). This doubles as a **veto window**: you can
+  `ledger/control.yaml` (approved: 18:30 IST). This doubles as a **veto window**: you can
   delete or keep the video before it goes public.
 - **Metadata.** Generated from the dossier and script, then checked by policy code: title up to
   100 characters and in the language you choose; description with the story summary, source
@@ -241,7 +243,7 @@ Port the legacy client into `sutradhar/publish/` with these changes and checks:
 - **Audience and disclosure.** Each upload must set `selfDeclaredMadeForKids` and may set
   `containsSyntheticMedia`. YouTube's guidance lists "animated content that appeals to
   everyone" as general audience, but "stories for children" as a made-for-kids factor, so the
-  setting is your decision (section 11).
+  setting is your decision (section 7: not made for kids).
 
 ### 3.6 Making animation authorable without a human in the loop
 
@@ -266,13 +268,15 @@ regression test for the kit.
 
 ### 3.7 Run modes
 
-| | Fully autonomous | Semi-autonomous (Claude) | Offline |
+| | Fully autonomous (`auto`) | Semi-autonomous (`semi`) | Offline |
 |---|---|---|---|
-| Where | Claude Code headless on your PC (Task Scheduler) or GitHub Actions, on a schedule | Claude Code on your PC, or this app | anywhere |
-| Voice | ElevenLabs API key | ElevenLabs connector, checked first; stops if missing or short of credits | none (silent film) |
-| Questions to you | none; failures park the episode and notify you | none by default; asks only when a run would spend beyond the per-video budget | none |
-| Publishing | upload private + scheduled slot (veto window) | **skipped**; ends with a ready-to-publish release folder | skipped |
-| History | ledger committed and pushed at each stage change | ledger committed at the end, under your standing rules on commits | not recorded |
+| Where | Claude Code on his Windows PC, started by his one prompt (no schedule) | Claude Code on his PC or this app | anywhere |
+| Voice | ElevenLabs API key on a paid plan; without one the film is made captioned | takes made only with `voice make --spend`, or imported | none (captioned film) |
+| Questions to you | none; a failure parks the episode with the reason | none by default | none |
+| Publishing | upload private, scheduled for the next free 6:30 PM IST slot (`publishing: on`); `dry_run` says what it would send | **skipped**; ends with a ready-to-publish release folder | skipped |
+| History | episode and ledger committed under his name and pushed to `studio-pipeline` | committed only with `--commit` | not recorded |
+
+(Updated 12 December 2026 for the approved decisions in section 7.)
 
 Semi-autonomous pre-flight order, which fails fast and costs nothing:
 
@@ -353,22 +357,31 @@ Items your brief did not list that the plan covers:
 
 Each phase ends with tests and a demonstrable result. Sizes are rough.
 
-| Phase | What | Done when |
-|---|---|---|
-| P0 | Your decisions (section 11); accounts and keys | decisions recorded in `config.yaml` |
-| P1 | Ledger, story catalog, dedupe engine; migrate the 5 existing films; `sutradhar ideate`, `claim`, `sync` | known duplicate pairs are blocked and known distinct pairs pass, in tests |
-| P2 | Orchestrator `run --mode auto|semi|offline`, state file, pre-flight, resume, cost tracking | a run killed at any stage resumes without repeating paid work |
-| P3 | Research dossier and script documents, with gates | a script with an unquoted fact or a cliffhanger fails |
-| P4 | Voice: provider interface, API and connector backends, cache, budget, voice QA, audio-first timeline, captions and lip sync from timings | one narrated test segment end to end; cached re-run costs zero |
-| P5 | Scene kit and blocking compiler; Savitri rebuilt on it; one new look | Savitri matches; a new story renders from blocking with signature code only |
-| P6 | Packaging: metadata generator and policy checks, cover image, release manifest | release folder passes a schema check |
-| P7 | Publishing: port the YouTube client, OAuth setup script, marker-based duplicate guard, scheduling, playlists, verification, channel sync | private test upload verified; a forced crash mid-upload does not create a second video |
-| P8 | Autonomous runner: headless invocation, schedule, notifications, kill switch, veto window | a scheduled dry run with publishing disabled completes unattended |
-| P9 | Documentation rewrite (section 9) with doc tests | every command and path named in the docs exists |
-| P10 | Trials: offline run, semi run with voice, private upload, then a week on schedule | five unique films, zero duplicates, zero manual fixes |
+| Phase | What | Done when | Status (12 December 2026) |
+|---|---|---|---|
+| P0 | Your decisions (section 7); accounts and keys | decisions recorded in `config.yaml` | **Done.** Decisions in section 7, `config.yaml` and `ledger/control.yaml`. Keys stay on his PC in `.env.local`. |
+| P1 | Ledger, story catalog, dedupe engine; migrate the 5 existing films; `sutradhar ideate`, `claim`, `sync` | known duplicate pairs are blocked and known distinct pairs pass, in tests | **Done and re-verified.** Tests pass. Nachiketa is recorded as produced (his answer 3A), so it is never made twice. |
+| P2 | Orchestrator `run --mode auto|semi|offline`, state file, pre-flight, resume, cost tracking | a run killed at any stage resumes without repeating paid work | **Done and re-verified.** Windows fixes (process check, console encoding, Chrome path). A real `auto` run of Savitri in a scratch copy went claim to sync. |
+| P3 | Research dossier and script documents, with gates | a script with an unquoted fact or a cliffhanger fails | **Done.** Fixed: the starter's empty `script.yaml`, copied into every episode, failed every captioned film at make and hid the sources from the description. |
+| P4 | Voice: provider interface, API backend and `voice import`, cache, budget, voice QA, audio-first timeline, captions and lip sync from timings | one narrated test segment end to end; cached re-run costs zero | **Built, tested with a fake ElevenLabs.** The live narrated segment waits on a paid ElevenLabs plan (decision 1). |
+| P5 | Scene kit and blocking compiler; Savitri rebuilt on it; one new look | Savitri matches; a new story renders from blocking with signature code only | **Open, a task of its own** (his answer 2A). Small engine fixes only (cow scale, long title plates). Until it is built, the agent writes each film's `scene.js` and `score.py` itself, as Savitri was made. |
+| P6 | Packaging: metadata generator and policy checks, cover image, release manifest | release folder passes a schema check | **Done.** Real Savitri release folder built and checked. |
+| P7 | Publishing: YouTube client, OAuth setup, marker-based duplicate guard, scheduling, playlists, verification, channel sync | private test upload verified; a forced crash mid-upload does not create a second video | **Built, tested against a fake YouTube** (crash mid-upload, crash after upload, dropped connection, quota). The private test upload waits on his credentials and his yes. |
+| P8 | Autonomous runner: one prompt in Claude Code on his PC, kill switch, veto window | a dry run with publishing disabled completes unattended | **Done.** `/next-video`, `.claude/settings.json`, `ledger/control.yaml` kill switch; publishing `dry_run` by default; private until 6:30 PM IST is the veto window. No schedule (decision 2). |
+| P9 | Documentation rewrite (section 6) with doc tests | every command and path named in the docs exists | **Done.** `tests/test_docs.py` parses every documented command and checks every path. |
+| P10 | Trials: offline run, auto dry run, narrated run, private upload | five unique films, zero duplicates, zero manual fixes | **Partly.** Offline and `auto` dry runs pass on Savitri. A new film, a narrated run and a private upload wait on his PC, credits and credentials. |
 
-P1, P2, P3 and P6 need no credits or accounts and can start immediately. P4 needs voice
-credits, P7 needs the Google Cloud project, and P8 needs your choice of where it runs.
+What is left needs either more engineering (P5) or something only Manish can give: a paid
+ElevenLabs plan for P4's live segment, the YouTube credentials on his PC and his yes for P7's
+private test upload, and his PC for P10's first new film. `docs/INTEGRATIONS.md` has the
+setup steps.
+
+Reproducibility (his request of 12 December): every film's sources, voice takes (with their
+ElevenLabs history ids and checksums) and the Python versions are committed, and
+`python -m sutradhar repro check <slug>` proves it per film. Lost takes come back from the
+ElevenLabs history with `voice restore`, never regenerated. The four early films are in
+`legacy/` with the commit that renders each. Nachiketa was made again from a fresh clone of
+GitHub and compared with the approved film (`repro compare`).
 
 ## 6. Documentation plan
 
@@ -388,24 +401,30 @@ Rules that keep it honest: every rule that matters is enforced by a gate and nam
 a test fails if a doc mentions a command, flag, file or config key that does not exist; no
 platform-specific shell syntax; each procedure says what to do on failure.
 
-## 7. Decisions only you can make
+## 7. Approved decisions (12 December 2026)
 
-1. **Voice plan.** Upgrade ElevenLabs to a paid tier for commercial use, or keep making silent
-   films until you decide. With the free tier, narrated videos must carry "elevenlabs.io" in the
-   title and can't be monetized.
-2. **Where the fully autonomous mode runs.** Your Windows PC (Claude Code on a schedule, uses
-   your Claude plan, PC must be on) or GitHub Actions (always on, needs an Anthropic API key
-   billed per use, plus secrets).
-3. **Which YouTube channel** Sutradhar publishes to, and the Google Cloud project to use.
-4. **Audience setting.** Not made for kids (general audience; comments and recommendations work
-   normally) or made for kids.
-5. **Language of titles and descriptions.** English (legacy rule) or Hindi.
-6. **Publishing policy.** Daily slot (legacy: 18:00 IST), and whether every upload waits as a
-   scheduled private video you can veto.
-7. **Commits from unattended runs.** Whether a scheduled run may commit and push the ledger
-   under your name, and to which branch.
-8. **Order.** My suggestion: start P1 to P3 now (no cost), P5 next because it decides quality,
-   then voice and YouTube once decisions 1 and 3 are made.
+Manish answered the open questions. Each answer and where the code applies it:
+
+| # | Decision | Applied in |
+|---|---|---|
+| 1 | **ElevenLabs:** he will move to a paid plan for commercial use later. Everything that needs no paid credits is built now. | `config.yaml` `elevenlabs.commercial_tiers_only: true`: a free plan never narrates a published film; the voice stage blocks with a clear reason and the run can go on as a captioned film (`voice: false`). Paid credits are spent only in `auto` runs or by `voice make --spend`. |
+| 2 | **Autonomous mode** runs on his Windows PC through Claude Code. No scheduled production: he starts each video with one prompt, and the whole workflow then runs on its own. | `.claude/commands/next-video.md` and `docs/RUNBOOK.md`; `python -m sutradhar run --mode auto`. No Task Scheduler, cron or GitHub Actions job. |
+| 3 | **YouTube and Google Cloud:** the same channel and Google Cloud project as the `main` branch. | The legacy credential names are kept (`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` in `.env.local`). `youtube check` pins the signed-in channel in `ledger/control.yaml`, and every upload refuses any other channel. |
+| 4 | **Audience:** not made for kids. | `channel.made_for_kids: false`; checked again on the uploaded video. |
+| 5 | **Metadata:** natural, engaging, professionally optimised Hinglish titles and descriptions. | `episodes/<slug>/07_release.yaml` written by the agent; the release gate checks Roman-script Hinglish, length, no clickbait, unique title, sources cited, hashtags. |
+| 6 | **Publishing:** each video is scheduled to go public daily at 6:30 PM IST. Scheduled publishing, not scheduled production. | `ledger/control.yaml` `publish_slot: '18:30'`, `timezone: Asia/Kolkata`; one film per day on the first free day at least `publish.lead_minutes` away; uploaded private with `publishAt`. |
+| 7 | **Git:** autonomous runs may commit and push ledger updates under his name to `studio-pipeline`. Never `main`. | `config.yaml` `git`; `commit_episode` and `push` refuse `main`, any other branch and any other author name, and never force-push. |
+| 8 | **Progress:** P1 to P3 were believed done; audit them independently and fix gaps first. | Audit done on 12 December: they work as described; fixed Windows bugs (process check, console encoding, Chrome path) and the empty starter script that blocked new captioned films. |
+
+Changes to the original design that follow from these answers:
+
+- The connector voice backend (section 3.4) is replaced by the API backend plus `voice import`:
+  Claude Code on his PC calls the ElevenLabs API directly, which also returns word timings.
+- The duplicate-upload marker is a video tag (`sutradhar-r` + 12 hex), not a description line,
+  so it stays out of what viewers read.
+- `ledger/control.yaml` `publishing` (`on`, `dry_run`, `off`) replaces the veto question:
+  `dry_run` is the default until `youtube check --enable`; every upload is still private until
+  its slot, so a film can be cancelled in YouTube Studio before it goes public.
 
 ## 8. Sources
 
