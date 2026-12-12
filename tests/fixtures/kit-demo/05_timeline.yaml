@@ -1,0 +1,24 @@
+bpm: 80
+sections:
+  - { id: dawn, t: 0.0, pace: slow, instruments: [shruti, veena] }
+  - { id: walk, t: 3.0, pace: mid, instruments: [shruti, mridangam] }
+  - { id: blessing, t: 11.0, pace: still, instruments: [shruti, bell] }
+cues: { bow: 9.0, bless: 12.75 }
+events:
+  - { t: 3.0, type: step, who: king }
+  - { t: 3.75, type: step, who: king }
+  - { t: 4.5, type: step, who: king }
+  - { t: 5.25, type: step, who: king }
+  - { t: 6.0, type: step, who: king }
+  - { t: 6.75, type: step, who: king }
+  - { t: 7.5, type: step, who: king }
+  - { t: 3.375, type: step, who: guard }
+  - { t: 4.125, type: step, who: guard }
+  - { t: 4.875, type: step, who: guard }
+  - { t: 5.625, type: step, who: guard }
+  - { t: 6.375, type: step, who: guard }
+  - { t: 9.0, type: press, who: king }
+  - { t: 12.75, type: clack, who: sage }
+texts:
+  - { id: title, t0: 0.6, t1: 3.6, text: "राजा और ऋषि", kind: title }
+  - { id: blessed, t0: 13.5, t1: 17.0, text: "आशीर्वाद", kind: subtitle }

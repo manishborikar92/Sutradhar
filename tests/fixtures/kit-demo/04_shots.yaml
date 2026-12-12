@@ -1,0 +1,23 @@
+shots:
+  - id: arrive
+    start: 0.0
+    end: 11.0
+    framing: ws
+    move: track
+    subject: king
+    why: the king and his guard walk through the forest to the sage at dawn
+    path:
+      - { t: 0.0, framing: ws, on: the forest }
+      - { t: 7.5, framing: fs, on: king }
+  - id: blessing
+    start: 11.0
+    end: 24.0
+    framing: mcu
+    move: pull
+    subject: sage
+    key: true
+    why: the sage's blessing, then the whole clearing as the sun clears the hills
+    cut_reason: a cut to the sage's face lands the blessing on the beat
+    path:
+      - { t: 11.0, framing: mcu, on: sage }
+      - { t: 24.0, framing: ws, on: the clearing }

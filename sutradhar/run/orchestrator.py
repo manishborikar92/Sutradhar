@@ -240,10 +240,17 @@ def _plan(c: Ctx) -> Outcome:
 
 
 def _animate(c: Ctx) -> Outcome:
-    todo = [n for n in ("scene.js", "score.py") if _is_starter(c, n)]
+    # a film is blocked in 06_blocking.yaml and drawn by the scene kit (the starter scene.js);
+    # a film whose scene.js draws everything itself needs no blocking
+    todo = [n for n in ("06_blocking.yaml", "score.py") if _is_starter(c, n)]
+    if "06_blocking.yaml" in todo and not _is_starter(c, "scene.js"):
+        todo.remove("06_blocking.yaml")
     if todo:
-        return Outcome("needs_author", "write the scene and the score for this film", write=[c.rel(n) for n in todo])
-    return Outcome("done", "scene.js and score.py written")
+        return Outcome("needs_author", "block the scene (06_blocking.yaml) and write the score for this film", write=[c.rel(n) for n in todo])
+    bad = [r for r in P.check(c.root, c.slug, load_episode(c.root, c.slug).duration) if r.stage == "blocking" and not r.passed]
+    if bad:
+        return Outcome("needs_author", "fix the blocking", [c.rel("06_blocking.yaml")], report_text(bad).splitlines(), repair=True)
+    return Outcome("done", "the blocking, scene and score are written")
 
 
 def _make(c: Ctx) -> Outcome:
@@ -251,13 +258,15 @@ def _make(c: Ctx) -> Outcome:
     try:
         res = P.make(c.root, c.slug, workers=c.workers, log=lambda *a: None)
     except P.GateFailed as e:
-        return Outcome("needs_author", "a production gate failed", [c.rel("scene.js"), c.rel("score.py")], str(e).splitlines()[1:], repair=True)
+        return Outcome(
+            "needs_author", "a production gate failed", [c.rel("06_blocking.yaml"), c.rel("scene.js"), c.rel("score.py")], str(e).splitlines()[1:], repair=True
+        )
     c.state.add_cost("renders", 1)
     c.state.add_cost("render_seconds", time.monotonic() - t0)
     qa = res.get("qa", {})
     if not qa.get("passed"):
         fails = [k for k, ok in qa.get("checks", {}).items() if not ok]
-        return Outcome("needs_author", "QA failed on the render", [c.rel("scene.js")], fails, repair=True)
+        return Outcome("needs_author", "QA failed on the render", [c.rel("06_blocking.yaml"), c.rel("scene.js")], fails, repair=True)
     return Outcome("done", "rendered, QA passed, review pack built", outputs={"video": str(_mp4(c).relative_to(c.root))})
 
 
@@ -364,7 +373,7 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
         "script": [e / "01_story/script.yaml", e / "01_research/dossier.yaml", e / "00_brief.yaml"],
         "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
         "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
-        "animate": [e / "scene.js", e / "score.py"],
+        "animate": [e / "06_blocking.yaml", e / "scene.js", e / "score.py"],
         "make": _episode_files(c) + ([c.root / "engine"] if (c.root / "engine").exists() else []),
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
         "package": [e / "07_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],

@@ -1,8 +1,8 @@
-# A Sutradhar episode. Fill the production documents (00_brief to 05_timeline), then:
+# A Sutradhar episode. Fill the production documents (00_brief to 06_blocking), then:
 #   python -m sutradhar check <slug>     the pre-production gates
 #   python -m sutradhar preview <slug>   a contact sheet of the picture
 #   python -m sutradhar make <slug>      the finished, QA-checked MP4 and its review pack
-# Every time lives in 05_timeline.yaml; scene.js and score.py read it, so picture and sound
+# Every time lives in 05_timeline.yaml; the blocking, scene.js and score.py read it, so picture and sound
 # always move together. cues here are extra named times shared by both (optional).
 slug: starter
 title:

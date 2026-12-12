@@ -8,6 +8,7 @@
 Thresholds live next to the checks that use them, each with its reason.
 """
 
+from .blocking import gate_blocking  # noqa: F401, E402
 from .common import (  # noqa: F401
     FRAME,
     SAFE,

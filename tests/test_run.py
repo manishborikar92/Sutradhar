@@ -306,3 +306,33 @@ def test_a_refused_push_still_reports_the_commit(repo):
     c = SimpleNamespace(root=root, slug="kaliya", state=SimpleNamespace(story_id="kaliya", stages={}))
     out = O._save_to_git(c, {"status": "done", "stage": "sync"}, push_too=True)
     assert out["commit"] and out["git"].startswith(f"committed {out['commit']} but not pushed: ")
+
+
+def test_animate_waits_for_the_blocking_and_the_score(tmp_path):
+    """A film is blocked for the scene kit: the run waits for 06_blocking.yaml and score.py to
+    differ from the starter, then runs the blocking gate. A film with its own scene.js needs no
+    blocking."""
+    from sutradhar.paths import STARTER
+
+    (tmp_path / "episodes").mkdir()
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    edir = tmp_path / "episodes" / "kit-demo"
+    shutil.copytree(STARTER, edir)
+    for f in ("episode.yaml", "04_shots.yaml", "05_timeline.yaml"):
+        shutil.copy(ROOT / "tests" / "fixtures" / "kit-demo" / f, edir / f)
+    c = O.Ctx(tmp_path, "kit-demo", state=None, mode="offline")
+    out = O._animate(c)
+    assert out.status == "needs_author" and out.write == ["episodes/kit-demo/06_blocking.yaml", "episodes/kit-demo/score.py"]
+
+    shutil.copy(ROOT / "tests" / "fixtures" / "kit-demo" / "06_blocking.yaml", edir / "06_blocking.yaml")
+    (edir / "score.py").write_text((edir / "score.py").read_text(encoding="utf-8") + "\n# the film's own score\n", encoding="utf-8")
+    assert O._animate(c).status == "done"
+
+    b = edir / "06_blocking.yaml"
+    b.write_text(b.read_text(encoding="utf-8").replace("archetype: king", "archetype: emperor"), encoding="utf-8")
+    out = O._animate(c)
+    assert out.status == "needs_author" and out.repair and any("cast_from_library" in f for f in out.failures)
+
+    b.unlink()
+    (edir / "scene.js").write_text("// this film draws itself\n", encoding="utf-8")
+    assert O._animate(c).status == "done"

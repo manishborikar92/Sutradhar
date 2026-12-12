@@ -1,0 +1,38 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js).
+# Positions are metres along the ground (x) and up from it (y). A time is seconds, a cue
+# ("greet"), a cue and an offset ("greet+0.4"), an event ("step:sage#2", "stamp#0-0.1"),
+# "shot:<take id>" or "end". `python -m sutradhar check <slug>` runs the blocking gate.
+#
+# cast:    archetypes from engine/looks/<look>/cast.js ARCHETYPES (sage, king, queen, maiden,
+#          youth, warrior, child, brahmin, deity, demon ...), dressed with `dress`
+#          (cloth, border, skin, crown, height ...; dyes by name: lac, turmeric, leaf, indigo ...)
+# set:     tree, hut, altar, gate, cow, emblem, flame (engine/looks/<look>/kit.js SET)
+# actors:  x, face (left|right), on [t0, t1], press (pressed onto the cloth), z (draw order),
+#          walks [{ to, steps: "step:<who>" or [times], between, lift, stance, swing }],
+#          turns [{ t, to, dur }], acts [{ t, pose, dur, ease, ...pose fields }],
+#          feel [[t, emotion, blend]], hits [{ t, px, dur }], tremor, lag
+#          poses: engine/puppet.js POSES; emotions: EMOTIONS; pose fields: STAND
+# camera:  takes { <take id in 04_shots.yaml>: [{ t, on, framing | metres, eyeline, hold }] };
+#          on: an actor, [x, y], { actor, y } or { mid: [a, b], y }. A take with no keys here
+#          follows its 04_shots.yaml path (an actor named in `on`, else the whole cast).
+lamp: [540, 700]
+sky:
+  - { body: sun, r: 80, path: [[0, 860, set], [8, 850, 420], [end, 840, 340]] }
+light:
+  keys: [[0, 0.3, 0.0], [27, 0.0, 1.0], [end, 0.0, 1.0]]
+cast:
+  sage: { archetype: sage, name: ऋषि }
+set:
+  - { kind: tree, x: 1.6, h: 7, seed: 4 }
+actors:
+  sage:
+    x: -3.2
+    face: right
+    walks:
+      # heel strikes: replace with "step:sage" once the timeline has the sage's step events
+      - { to: 0.6, steps: [1.4, 2.15, 2.9, 3.65, 4.4, 5.15] }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 5.4, pose: attend, dur: 0.5 }
+      - { t: 7.0, pose: namaste, browUp: 0.4, mouth: 0.3, dur: 0.8, ease: smooth }
+    feel: [[0, content], [7.0, joy, 0.8]]

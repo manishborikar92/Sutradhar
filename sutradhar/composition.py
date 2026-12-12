@@ -17,7 +17,7 @@ from pathlib import Path
 
 from jinja2 import Template
 
-from . import captions, lipsync
+from . import blocking, captions, lipsync
 from .documents import load_doc
 from .episode import EpisodeSpec
 from .paths import ENGINE, build_dir, episode_dir
@@ -63,6 +63,8 @@ def cues_js(root: Path, spec: EpisodeSpec) -> str:
     sl = load_doc(edir, "shots")
     meta = {"slug": spec.slug, "duration": spec.duration, "fps": spec.fps, "title": spec.title.model_dump(), "seed": spec.seed}
     dump = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
+    b = blocking.load(edir)
+    staged = blocking.resolve(b, tl, sl, spec.duration, spec.cues) if b else None
     return (
         "// Generated from the episode's documents by `python -m sutradhar`. Do not edit.\n"
         f"export const CUES = Object.freeze({json.dumps(spec.cues)});\n"
@@ -71,6 +73,7 @@ def cues_js(root: Path, spec: EpisodeSpec) -> str:
         f"export const SHOTS = Object.freeze({dump([x.model_dump() for x in sl.shots])});\n"
         f"export const CAPTIONS = Object.freeze({dump(captions.cues(tl))});\n"
         f"export const LIPSYNC = Object.freeze({json.dumps(lip_tracks(tl, _film_words(root, spec.slug, tl)))});\n"
+        f"export const BLOCKING = {dump(staged) if staged else 'null'};\n"
     )
 
 

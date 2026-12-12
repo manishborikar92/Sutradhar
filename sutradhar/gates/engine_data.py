@@ -29,3 +29,28 @@ def world_kinds(path: Path = WORLD_JS) -> dict[str, tuple[float, float]]:
     block = text[text.index("export const KINDS") :]
     block = block[: block.index("};")]
     return {k: (float(a), float(b)) for k, a, b in re.findall(r"^\s*(\w+):\s*\[([\d.e+]+),\s*([\d.e+]+)\]", block, re.M)}
+
+
+def pose_names(path: Path = PUPPET_JS) -> set[str]:
+    """The named poses (puppet.js POSES) a blocking file may act with."""
+    text = path.read_text(encoding="utf-8")
+    block = text[text.index("export const POSES") :]
+    block = block[: block.index("\n};")]
+    return set(re.findall(r"^\s*(\w+):\s*\{", block, re.M))
+
+
+def pose_fields(path: Path = PUPPET_JS) -> set[str]:
+    """The fields of a pose (puppet.js STAND): what a blocking act may set besides the pose."""
+    text = path.read_text(encoding="utf-8")
+    block = text[text.index("export const STAND") :]
+    block = block[: block.index("\n};")]
+    return set(re.findall(r"(\w+):", block))
+
+
+def archetypes(path: Path = ENGINE / "looks" / "tholu" / "cast.js") -> set[str]:
+    """The cast library's archetypes (looks/<look>/cast.js ARCHETYPES)."""
+    text = path.read_text(encoding="utf-8")
+    block = text[text.index("export const ARCHETYPES") :]
+    block = block[: block.index("\n};")]
+    names = set(re.findall(r"^  (\w+):", block, re.M))
+    return names | set(re.findall(r"ARCHETYPES\.(\w+) =", text))

@@ -11,6 +11,7 @@ Every episode folder has, next to episode.yaml, scene.js and score.py:
     03_art/              Art Director      color_script.png, model_sheet.png, style frames (generated)
     04_shots.yaml        Cinematographer   shot list with framing, angle, move and why
     05_timeline.yaml     Music Director    tempo grid, sections, cues, events, texts, silences, bridges
+    06_blocking.yaml     Animation Director cast, set, walks, acting, sky, light, camera for the scene kit (sutradhar/blocking.py)
 
 The timeline is the single source of truth for time: scene.js receives it through the
 generated cues.js (CUES, TIMELINE) and score.py receives the same object.
@@ -18,6 +19,7 @@ generated cues.js (CUES, TIMELINE) and score.py receives the same object.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -213,6 +215,20 @@ class Timeline(BaseModel):
 
 
 # ---------------------------------------------------------------- loading
+class _Loader(yaml.SafeLoader):
+    """YAML 1.2 booleans: only true and false. YAML 1.1 also reads on, off, yes and no as
+    booleans, which turned every camera key's `on:` into the key True and lost what it held."""
+
+
+_Loader.yaml_implicit_resolvers = {k: [r for r in v if r[0] != "tag:yaml.org,2002:bool"] for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+_Loader.add_implicit_resolver("tag:yaml.org,2002:bool", re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"), list("tTfF"))
+
+
+def read_yaml(text: str):
+    """Parse a production document (YAML with only true/false as booleans)."""
+    return yaml.load(text, Loader=_Loader)
+
+
 # ---------------------------------------------------------------- research and script
 class Source(BaseModel):
     id: str
@@ -287,7 +303,7 @@ def load_doc(edir: Path, name: str):
     p = edir / FILES[name]
     if not p.exists():
         raise FileNotFoundError(f"{FILES[name]} is missing")
-    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    data = read_yaml(p.read_text(encoding="utf-8")) or {}
     try:
         return MODELS[name](**data)
     except Exception as e:  # pydantic ValidationError -> readable ValueError

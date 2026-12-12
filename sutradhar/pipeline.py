@@ -79,7 +79,25 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
         G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
         *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
+        *_blocking_gate(root, slug, edir, d, duration),
     ]
+
+
+def _blocking_gate(root: Path, slug: str, edir: Path, d: dict, duration: float) -> list:
+    """The blocking gate, for a film built on the scene kit (one with 06_blocking.yaml)."""
+    from . import blocking
+
+    try:
+        b = blocking.load(edir)
+    except ValueError as e:
+        g = G.GateResult("blocking")
+        g.add("document_valid", False, str(e))
+        return [g]
+    if b is None:
+        return []
+    if not d["timeline"]:
+        return []  # the timeline gate already fails
+    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues)]
 
 
 def narrated(root: Path, slug: str, d: dict | None = None) -> bool:

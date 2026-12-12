@@ -1,0 +1,62 @@
+# The King and the Sage: a demonstration of the scene kit. Nothing here is code.
+lamp: [540, 720]
+sky:
+  - { body: sun, r: 80, path: [[0, 860, set], [12, 850, 430], [end, 840, 360]] }
+light:
+  keys: [[0, 0.3, 0.05], [6, 0.12, 0.4], [end, 0.0, 0.8]]
+cast:
+  king: { archetype: king, name: राजा }
+  guard: { archetype: warrior, name: सैनिक }
+  sage: { archetype: sage, name: ऋषि, dress: { height: 1.66 } }
+set:
+  - { kind: tree, x: -9.0, h: 10, seed: 4 }
+  - { kind: tree, x: -4.6, h: 3.4, seed: 8 }
+  - { kind: tree, x: 2.3, h: 8, seed: 14 }
+  - { kind: hut, x: 5.4, h: 3.9 }
+  - { kind: altar, x: 0.05, h: 0.4, w: 0.7, flame: 1.7, seed: 5, fire: [[0, 0.6], [12.75, 0.6], [13.5, 1.3]] }
+  - { kind: cow, x: 11.0, speed: 0.6, seed: 3, on: [0, 11] }
+actors:
+  sage:
+    x: 1.1
+    face: left
+    acts:
+      - { t: 0, pose: kneel, head: 0.2, lid: 0.8 }
+      - { t: 7.0, pose: kneel, head: 0.0, lid: 0.1, dur: 0.8, ease: smooth }
+      - { t: bless-0.3, pose: bless, y: 240, footF: [150, 0], footB: [-200, 0], dur: 0.4 }
+      - { t: 17.0, pose: kneel, head: -0.05, handF: [150, 60], dur: 0.8, ease: smooth }
+    feel: [[0, content], [bless, joy, 0.6]]
+  king:
+    x: -6.2
+    face: right
+    z: 1
+    walks:
+      - { to: -0.9, steps: "step:king" }
+    acts:
+      - { t: 0, pose: attend, head: -0.04 }
+      - { t: 8.0, pose: attend, head: 0.06, dur: 0.6, ease: smooth }
+      - { t: bow, pose: bow, dur: 0.6, ease: smooth }
+      - { t: bless+0.2, pose: namaste, head: -0.08, dur: 0.5 }
+      - { t: 18.5, pose: attend, head: -0.12, dur: 0.8, ease: smooth }
+    feel: [[0, resolve], [bow, tender, 0.6], [bless, joy, 0.6]]
+    hits: [{ t: "press:king#0", px: 10 }]
+  guard:
+    x: -7.4
+    face: right
+    walks:
+      - { to: -3.0, steps: "step:guard" }
+    acts:
+      - { t: 0, pose: attend }
+      - { t: bow+0.3, pose: namaste, dur: 0.6, ease: smooth }
+camera:
+  seed: 7
+  takes:
+    arrive:
+      - { t: 0, on: [-5.6, 2.6], metres: 8 }
+      - { t: 3.5, on: { mid: [king, guard], y: 1.4 }, metres: 6 }
+      - { t: 7.5, on: { mid: [king, sage], y: 1.2 }, metres: 5.2 }
+      - { t: 11.0, on: { mid: [king, sage], y: 1.1 }, metres: 4.8, hold: true }
+    blessing:
+      - { t: 11.0, on: { actor: sage, y: 1.0 }, framing: ms, eyeline: 900 }
+      - { t: 15.0, on: { actor: sage, y: 1.05 }, framing: ms, eyeline: 900 }
+      - { t: 18.0, on: { mid: [king, sage], y: 1.1 }, metres: 3.6 }
+      - { t: 24.0, on: [0.4, 3.0], metres: 9 }
