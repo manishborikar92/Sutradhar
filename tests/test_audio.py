@@ -120,7 +120,25 @@ def test_room_tone_can_be_turned_off(tmp_path):
 
 
 # ---------------------------------------------------------------- cartoon comedy and hero themes
-CARTOON = ("boing", "slide_up", "slide_down", "bonk", "pop", "zip", "ratchet", "gulp", "ding", "tiptoe", "clank", "pour", "dig", "snore", "crash", "rustle")
+CARTOON = (
+    "boing",
+    "slide_up",
+    "slide_down",
+    "bonk",
+    "pop",
+    "zip",
+    "ratchet",
+    "gulp",
+    "ding",
+    "tiptoe",
+    "clank",
+    "pour",
+    "dig",
+    "snore",
+    "crash",
+    "rustle",
+    "rub",
+)
 
 
 def test_every_cartoon_effect_is_a_foley_sound_that_is_heard_and_never_clips():

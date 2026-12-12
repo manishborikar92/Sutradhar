@@ -561,6 +561,21 @@ def leaf_rustle(dur: float = 0.9, g: float = 1.0) -> np.ndarray:
     return y / max(float(np.abs(y).max()), 1e-9) * g * 0.6
 
 
+def hand_rub(strokes: int = 6, rate: float = 7.0, g: float = 1.0) -> np.ndarray:
+    """Palms rubbed together in glee: quick dry swishes, back and forth, a little brighter on
+    every other stroke so the to and fro is heard."""
+    dur = strokes / rate + 0.1
+    n = samples(dur)
+    t = tt(n)
+    env = np.zeros(n)
+    for k in range(strokes):
+        c = (k + 0.5) / rate
+        env += (1.0 if k % 2 else 0.8) * np.exp(-(((t - c) / (0.32 / rate)) ** 2))
+    dry = bp(noise(n), 1500, 6500, 2) * 0.8 + bp(noise(n), 400, 1500, 2) * 0.3
+    y = dry * env
+    return y / max(float(np.abs(y).max()), 1e-9) * g * 0.5
+
+
 def crash(g: float = 1.0) -> np.ndarray:
     """Pots and things falling over: a clatter of clanks and knocks."""
     n = samples(1.4)
@@ -614,4 +629,5 @@ FOLEY = {
     "snore": lambda g: snore(g),
     "crash": lambda g: crash(g),
     "rustle": lambda g: leaf_rustle(0.9, g),
+    "rub": lambda g: hand_rub(6, 7.0, g),
 }
