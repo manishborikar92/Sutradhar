@@ -188,7 +188,7 @@ function cartouche(c, text, y, a, o = {}) {
   if (tw > 840) { size *= 840 / tw; c.font = `700 ${size}px "Sura"`; tw = c.measureText(text).width; }
   const h = size * 1.75, w = Math.min(990, tw + size * 1.5), x0 = 540 - w / 2, y0 = y - h / 2;
   // painted on: it opens from the middle outward, as a brush would fill it
-  const open = smoother(clamp01(a / 0.4));
+  const open = o.held ? 1 : smoother(clamp01(a / 0.4));
   c.beginPath(); c.rect(540 - (w / 2 + 20) * open, y0 - 20, (w + 40) * open, h + 40); c.clip();
   c.fillStyle = css(COLORS.vermilion); c.fillRect(x0 - 12, y0 - 12, w + 24, h + 24);
   c.fillStyle = css(COLORS.white); c.fillRect(x0, y0, w, h);
@@ -232,7 +232,7 @@ function titleCard(c, text, a, id) {
 /** A timeline text: the title on its arch, anything else in a cartouche low down. */
 export function caption(c, x, a) {
   if (x.kind === "title") titleCard(c, x.text, a, x.id);
-  else cartouche(c, x.text, 1600, a, { id: x.id, kind: x.kind });
+  else cartouche(c, x.text, 1600, a, { id: x.id, kind: x.kind, held: x.held });
 }
 export function plate(c, text, y, a, o = {}) { cartouche(c, text, y, a, { size: o.size ?? 48, id: o.id, kind: o.kind ?? "label" }); }
 

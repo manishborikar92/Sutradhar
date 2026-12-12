@@ -1,4 +1,4 @@
-"""Lip sync from Devanagari text, and the captions file."""
+"""Lip sync from Devanagari text, and the captions: the file and the phrases on screen."""
 
 from sutradhar import captions, lipsync
 from sutradhar.documents import Timeline
@@ -31,3 +31,36 @@ def test_srt_format():
     tl = Timeline(bpm=90, sections=[], texts=[{"id": "a", "t0": 1.5, "t1": 4.25, "text": "आज वह दिन है।", "kind": "caption"}])
     s = captions.srt(tl)
     assert s.startswith("1\n00:00:01,500 --> 00:00:04,250\nआज वह दिन है।")
+
+
+def test_a_long_line_splits_into_phrases_at_its_punctuation():
+    from sutradhar.gates import aksharas
+
+    text = "सागर के ऊपर, हवा से भी तेज़, हनुमान उड़ रहे थे। लंका की ओर, सीता माता की खोज में।"
+    parts = captions.split_phrases(text)
+    assert len(parts) > 1 and " ".join(parts) == text
+    assert all(aksharas(p) <= captions.PHRASE_AKSHARAS for p in parts)
+    # a phrase never runs across the end of a sentence
+    assert all("। " not in p for p in parts)
+
+
+def test_phrases_follow_the_spoken_words_and_cover_the_line():
+    tl = Timeline(bpm=90, sections=[], texts=[{"id": "a", "t0": 1.0, "t1": 7.0, "text": "पहला वाक्य यहाँ है। दूसरा वाक्य भी यहाँ है।", "kind": "caption"}])
+    x = tl.texts[0]
+    words = [
+        ["पहला", 1.2, 1.5],
+        ["वाक्य", 1.5, 1.9],
+        ["यहाँ", 1.9, 2.2],
+        ["है।", 2.2, 2.5],
+        ["दूसरा", 4.0, 4.4],
+        ["वाक्य", 4.4, 4.8],
+        ["भी", 4.8, 5.0],
+        ["यहाँ", 5.0, 5.3],
+        ["है।", 5.3, 5.6],
+    ]
+    ph = captions.phrases(x, words)
+    assert [p[0] for p in ph] == ["पहला वाक्य यहाँ है।", "दूसरा वाक्य भी यहाँ है।"]
+    assert ph[0][1] == 1.0 and ph[-1][2] == 7.0
+    assert abs(ph[1][1] - (4.0 - 0.08)) < 1e-6 and ph[0][2] == ph[1][1]
+    # the subtitles file gets one entry a phrase
+    assert captions.srt(tl, words={"a": words}).count(" --> ") == 2

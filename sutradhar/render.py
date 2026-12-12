@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -35,41 +36,50 @@ def _hyperframes(root: Path) -> list[str]:
     return [_node(), str(cli)]
 
 
+def snapshot(root: Path, comp: Path, times: list[float], out: Path, batch: int = 60) -> list[Path]:
+    """Render the frames at `times` into `out` with HyperFrames, in batches; returns the PNGs
+    in the order of `times`."""
+    out.mkdir(parents=True, exist_ok=True)
+    frames: list[Path] = []
+    for i in range(0, len(times), batch):
+        part = times[i : i + batch]
+        before = set(out.glob("*.png"))
+        p = subprocess.run(
+            [*_hyperframes(root), "snapshot", str(comp), "--at", ",".join(f"{t:.3f}" for t in part), "--no-end", "--keep", "--output", str(out)]
+            + ["--no-browser-gpu", "--json"],
+            cwd=root,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=300 + 20 * len(part),
+        )
+        if p.returncode:
+            raise RenderError("hyperframes snapshot failed: " + (p.stderr or p.stdout)[-800:])
+        new = sorted(set(out.glob("*.png")) - before, key=_shot_time)
+        if len(new) != len(part):
+            raise RenderError(f"hyperframes saved {len(new)} snapshots for {len(part)} times")
+        frames += new
+    return frames
+
+
+def _shot_time(f: Path) -> float:
+    """HyperFrames names a snapshot after its time: at-6s.png, at-12.5s.png."""
+    m = re.fullmatch(r"at-([0-9.]+)s", f.stem)
+    return float(m.group(1)) if m else float("inf")
+
+
 def preview(root: Path, spec: EpisodeSpec, count: int = 12) -> Path:
     """Snapshot `count` evenly spread frames (and just after each cue) into a contact sheet."""
     comp = build_dir(root, spec.slug) / "composition"
     out = build_dir(root, spec.slug) / "preview"
     if out.exists():
         shutil.rmtree(out)
-    out.mkdir(parents=True)
     times = sorted(
         {round(min(spec.duration - 0.2, max(0.4, t + 0.6)), 2) for t in spec.cues.values()}
         | {round(spec.duration * (i + 0.5) / count, 2) for i in range(count)}
     )
-    p = subprocess.run(
-        [
-            *_hyperframes(root),
-            "snapshot",
-            str(comp),
-            "--at",
-            ",".join(f"{t:.3f}" for t in times),
-            "--no-end",
-            "--keep",
-            "--output",
-            str(out),
-            "--no-browser-gpu",
-            "--json",
-        ],
-        cwd=root,
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=600,
-    )
-    if p.returncode:
-        raise RenderError("hyperframes snapshot failed: " + (p.stderr or p.stdout)[-800:])
-    frames = sorted(out.glob("*.png"), key=lambda f: f.stat().st_mtime)
-    sheet = contact_sheet([Image.open(f) for f in frames], [f"{t:.1f}s" for t in times][: len(frames)])
+    frames = snapshot(root, comp, times, out)
+    sheet = contact_sheet([Image.open(f) for f in frames], [f"{t:.1f}s" for t in times])
     sheet.save(out / "contact_sheet.jpg", quality=88)
     return out / "contact_sheet.jpg"
 

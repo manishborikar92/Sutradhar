@@ -195,7 +195,19 @@ def picture_gate(root: Path, spec: EpisodeSpec, comp: Path, step: float = 0.2) -
     for fr, png in zip(data_k["frames"], sorted(tmp.glob("f_*.png")), strict=True):
         frames[f"{fr['t']:.4f}"] = Image.open(png).convert("RGB")
         pr.setdefault(f"{fr['t']:.4f}", fr)
-    g = G.gate_picture(pr, frames, sl, tl, camera_track=data_f.get("cameraTrack") or [], story=d.get("story"), look=d["bible"].look if d.get("bible") else None)
+    from .blocking import load as load_blocking
+
+    bk = load_blocking(episode_dir(root, spec.slug))
+    g = G.gate_picture(
+        pr,
+        frames,
+        sl,
+        tl,
+        camera_track=data_f.get("cameraTrack") or [],
+        story=d.get("story"),
+        look=d["bible"].look if d.get("bible") else None,
+        step=bk.motion.step if bk else None,
+    )
     shutil.rmtree(tmp)
     # where every visible face is, so the review pack can show the acting up close
     faces = {
@@ -224,7 +236,10 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     log(f"      {mr['lufs']} LUFS, {mr['true_peak_dbtp']} dBTP")
     log("[4/9] composition")
     comp = mount(root, spec)
-    captions.write(load_doc(edir, "timeline"), build_dir(root, slug) / "output")
+    from .composition import _film_words
+
+    tl_doc = load_doc(edir, "timeline")
+    captions.write(tl_doc, build_dir(root, slug) / "output", words=_film_words(root, slug, tl_doc))
     log("[5/9] art (colour script, model sheet, style frames) and storyboard")
     art = make_art(root, spec, comp)
     board = storyboard(root, spec, comp)

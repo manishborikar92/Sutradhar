@@ -38,10 +38,16 @@ export function takes(shots, paths, o = {}) {
   return { camFor, cameraAt, shotsFor };
 }
 
-/** Draw the timeline's texts that are up at t with the look's caption(c, text, alpha). */
+/** Draw the timeline's texts that are up at t with the look's caption(c, text, alpha). A long
+ *  spoken line carries `phrases` [[text, t0, t1], ...]: each is shown while its words are
+ *  heard, the first opening in, the next ones swapping in place without a gap. */
 export function captions(c, t, texts, caption) {
   for (const x of texts) {
     if (t < x.t0 - 0.05 || t > x.t1 + 0.05) continue;
-    caption(c, x, win(t, x.t0, x.t1, 0.28, 0.3));
+    if (!x.phrases) { caption(c, x, win(t, x.t0, x.t1, 0.28, 0.3)); continue; }
+    // one phrase at a time, the words swapped as they are heard; the cartouche itself is
+    // painted on once, at the line's start, and fades once, at its end
+    const i = x.phrases.findIndex(([, , b], k) => t < b || k === x.phrases.length - 1);
+    caption(c, { ...x, text: x.phrases[i][0], phrases: undefined, held: i > 0 && t < x.t1 - 0.3 }, win(t, x.t0, x.t1, 0.28, 0.3));
   }
 }

@@ -23,7 +23,7 @@ from .episode import EpisodeSpec
 from .paths import ENGINE, build_dir, episode_dir
 
 # episode files that are inputs to the pipeline, not to the page
-NOT_MOUNTED = {"episode.yaml", "score.py", "__pycache__", "01_research", "01_story", "03_art"}
+NOT_MOUNTED = {"metadata.json", "episode.yaml", "score.py", "__pycache__", "01_research", "01_story", "03_art"}
 
 
 class CompositionError(RuntimeError):
@@ -65,14 +65,22 @@ def cues_js(root: Path, spec: EpisodeSpec) -> str:
     dump = lambda x: json.dumps(x, ensure_ascii=False)  # noqa: E731
     b = blocking.load(edir)
     staged = blocking.resolve(b, tl, sl, spec.duration, spec.cues) if b else None
+    words = _film_words(root, spec.slug, tl)
+    cue_list = captions.cues(tl, words=words)
+    timeline = tl.model_dump()
+    # a long spoken caption is drawn phrase by phrase, each up while its words are heard
+    split = {c["id"]: c["phrases"] for c in cue_list if c.get("phrases")}
+    for x in timeline["texts"]:
+        if x["id"] in split:
+            x["phrases"] = split[x["id"]]
     return (
         "// Generated from the episode's documents by `python -m sutradhar`. Do not edit.\n"
         f"export const CUES = Object.freeze({json.dumps(spec.cues)});\n"
         f"export const META = Object.freeze({dump(meta)});\n"
-        f"export const TIMELINE = Object.freeze({dump(tl.model_dump())});\n"
+        f"export const TIMELINE = Object.freeze({dump(timeline)});\n"
         f"export const SHOTS = Object.freeze({dump([x.model_dump() for x in sl.shots])});\n"
-        f"export const CAPTIONS = Object.freeze({dump(captions.cues(tl))});\n"
-        f"export const LIPSYNC = Object.freeze({json.dumps(lip_tracks(tl, _film_words(root, spec.slug, tl)))});\n"
+        f"export const CAPTIONS = Object.freeze({dump(cue_list)});\n"
+        f"export const LIPSYNC = Object.freeze({json.dumps(lip_tracks(tl, words))});\n"
         f"export const BLOCKING = {dump(staged) if staged else 'null'};\n"
     )
 
