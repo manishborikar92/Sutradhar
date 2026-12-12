@@ -41,7 +41,8 @@ export const backdrop = (c, env) => hills(c, env);
 export const SET = {
   // a house is 4 m deep and drawn at its front wall (front: metres in front of its centre)
   house: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: house, front: () => 2, box: (p) => ({ w: p.w ?? 5, d: 4, h: p.h ?? 3.6 }) },
-  well: { half: (p) => m((p.w ?? 1.7) / 2 + 0.4), draw: well, box: (p) => ({ w: p.w ?? 1.7, d: p.w ?? 1.7, h: p.h ?? 0.9 }) },
+  // ropeTop: metres above its ground where a rope pulled by an actor's hands starts (the pulley)
+  well: { half: (p) => m((p.w ?? 1.7) / 2 + 0.4), draw: well, box: (p) => ({ w: p.w ?? 1.7, d: p.w ?? 1.7, h: p.h ?? 0.9 }), ropeTop: (p) => (p.posts === false ? null : 1.98) },
   garden: { half: (p) => m((p.w ?? 4) / 2), draw: garden, box: (p) => ({ w: p.w ?? 4, d: 2, h: 0.4, solid: false }) },
   tree: { half: (p) => m((p.h ?? 6) * 0.45), draw: tree, box: (p) => ({ w: 0.6, d: 0.6, h: p.h ?? 6 }) },
   palm: { half: (p) => m((p.h ?? 8) * 0.4), draw: palm, box: (p) => ({ w: 0.4, d: 0.4, h: p.h ?? 8 }) },
@@ -51,8 +52,12 @@ export const SET = {
   pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot, box: (p) => ({ w: 2 * (p.r ?? 0.25), d: 2 * (p.r ?? 0.25), h: 2.4 * (p.r ?? 0.25) }) },
   chest: {
     half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest,
-    // a chest sinking into a well shows only what is above its rim
-    box: (p, t) => { const w = p.w ?? 0.7, rim = keyed(p.rim, t, 0), lift = keyed(p.lift, t, 0); return { w, d: w * 0.6, h: Math.max(0, w * 0.62 - rim), lift: lift + rim }; },
+    // a chest in a well shows only what is above its rim: from the higher of its bottom and the
+    // rim up to its top (all of it while it hangs above the rim)
+    box: (p, t) => {
+      const w = p.w ?? 0.7, rim = keyed(p.rim, t, 0), lift = keyed(p.lift, t, 0), lo = rim > 0.01 ? Math.max(lift, rim) : lift;
+      return { w, d: w * 0.6, h: Math.max(0, lift + w * 0.62 - lo), lift: lo };
+    },
   },
   pillar: { half: () => m(0.6), draw: pillar, box: (p) => ({ w: 0.6, d: 0.6, h: p.h ?? 4.5 }) },
   throne: { half: (p) => m((p.w ?? 1.4) * 0.8), draw: throne, box: (p) => ({ w: p.w ?? 1.4, d: 1, h: 1.9 }) },

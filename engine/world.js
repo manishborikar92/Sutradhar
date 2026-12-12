@@ -59,7 +59,16 @@ export function registerScale(ctx, id, kind, a, b, metres, o = {}) {
   const fr = probeFrame();
   if (!fr) return;
   const M = ctx.getTransform(), A = apply(M, a), B = apply(M, b);
-  (fr.scale ||= []).push({ id, kind, metres, px: Math.hypot(B[0] - A[0], B[1] - A[1]), soft: !!o.soft });
+  const e = { id, kind, metres, px: Math.hypot(B[0] - A[0], B[1] - A[1]), soft: !!o.soft };
+  if (fr.here) e.ppm = fr.here.ppm; // drawn at a depth: its own ruler there
+  (fr.scale ||= []).push(e);
+}
+
+/** The ground line (world y) and pixels per metre under the current transform, for a thing
+ *  drawn at a depth: the stage sets it as the probe frame's `here` while it draws there. */
+export function depthGround(ctx, y) {
+  const M = ctx.getTransform();
+  return { a: apply(M, [-1e5, y]), b: apply(M, [1e5, y]), ppm: Math.hypot(M.a, M.b) * UNIT };
 }
 
 /** Report the ground line (world y under the current transform) for this frame. */
@@ -94,6 +103,14 @@ export function registerSky(ctx, id, centre, r, o = {}) {
 export function viewOf(cam, pad = 200) {
   const hw = 540 / cam.zoom + pad, hh = 960 / cam.zoom + pad;
   return [cam.x - hw, cam.y - hh, cam.x + hw, cam.y + hh];
+}
+
+/** The share of a sky disc (screen centre sx, sy, radius r) that shows: above the line it sets
+ *  behind (screen y `hide`) and inside the 1080 x 1920 frame. A body that sets or leaves the frame
+ *  reaches 0 before its path ends, so the picture gate can tell setting from vanishing. */
+export function discShown(sx, sy, r, hide) {
+  const c = (v) => Math.min(1, Math.max(0, v));
+  return +Math.min(c((hide - sy) / (2 * r) + 0.5), c((sx + r) / (2 * r)), c((1080 - sx + r) / (2 * r)), c((sy + r) / (2 * r))).toFixed(2);
 }
 
 /** Where a sky body is on the screen at time t: keys [{ t, x, y }] in screen px, where y may be

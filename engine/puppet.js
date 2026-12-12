@@ -31,8 +31,10 @@ export const STAND = {
   browUp: 0, browTilt: 0, lid: 0, mouth: 0, gaze: 0, gazeY: 0, tear: 0,
   // cartoon extras a look may draw (the toon look does; the others ignore them):
   // squash -1..1 (stretched tall .. squashed flat), blush and sweat 0..1, and mark, a symbol
-  // over the head ("!", "?", "anger", "sweat", "zzz", "stars", "bulb", "steam", "hearts", "shock")
-  squash: 0, blush: 0, sweat: 0, mark: "",
+  // over the head ("!", "?", "anger", "sweat", "zzz", "stars", "bulb", "steam", "hearts", "shock"),
+  // and holds, a thing carried in the front hand ("stone", "bucket", "pot"; "" for none), so a
+  // character who picks something up, carries it or pours from it is seen to have it in hand
+  squash: 0, blush: 0, sweat: 0, mark: "", holds: "",
 };
 
 /**
@@ -158,6 +160,8 @@ export const POSES = {
   point: { lean: 0.03, head: -0.05, handF: [310, -70], handB: [-30, 300] },
   shrug: { head: 0.1, handF: [180, 190], handB: [-140, 180] },
   akimbo: { lean: -0.06, head: -0.08, handF: [80, 280], handB: [-90, 280] },
+  // down out of sight behind cover: one knee down and the trunk folded low, the head up to watch
+  hide: { y: 240, lean: 1.05, head: -0.8, handF: [170, 250], handB: [120, 260], footF: [150, 0], footB: [-200, 0] },
   cower: { y: 150, lean: 0.16, head: 0.36, handF: [70, -120], handB: [50, -100], footF: [90, 0], footB: [-110, 0] },
   scratch: { head: 0.12, handF: [30, -240], handB: [-30, 300] },
   peek: { lean: 0.24, head: -0.06, handF: [160, 140], handB: [90, 200] },
@@ -299,10 +303,14 @@ export function registerSubject(ctx, id, j, extra = {}) {
     box: [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad],
     low, headC: hc, headR: B.headR * k, face: extra.face ?? 1,
     expr: Object.fromEntries(FACE.map((f) => [f, +(j.pose[f] ?? 0)])), blink: extra.blink ?? null,
+    // eyes on a thing it is watching (blocking looks): the gaze says where, not how it feels
+    watching: !!j.pose.watching,
     // how far the figure is lifted off the cloth (0 = pressed sharp on it) and how solid it is:
     // the sharpness gate fails a key figure that goes soft in the middle of its own action
     depth: extra.depth ?? 0, alpha: extra.alpha ?? 1, behind: extra.behind ?? [],
     bare: extra.bare ?? 0, cloth: extra.cloth ? extra.cloth.map((q) => S(q).map((v) => +v.toFixed(1))) : null,
+    // drawn at a depth: the ground line under its own feet there (the frame's ground is the front line)
+    ...(window.__probeFrame.here ? { ground: window.__probeFrame.here } : {}),
   });
   const tag = (name, p) => { window.__probeFrame.joints[`${id}.${name}`] = S(p); };
   tag("handF", j.armF.end); tag("handB", j.armB.end); tag("head", j.headC); tag("footF", j.legF.end); tag("footB", j.legB.end);

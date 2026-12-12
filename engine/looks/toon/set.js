@@ -5,7 +5,7 @@
  * down, a garden gets wet, a window lights up at night.
  */
 import { prng, lerp, clamp01, smoother } from "../../core.js";
-import { UNIT, registerScale, keyed, registerSky, skyPath } from "../../world.js";
+import { UNIT, registerScale, keyed, registerSky, skyPath, discShown } from "../../world.js";
 import { COL, LINE, css, shade, tint, col, shape, blob, line, disc, oval, LW, nightOf, skyAt } from "./look.js";
 
 const M = (v) => v * UNIT;
@@ -42,7 +42,8 @@ export function house(P, p, x, y, t, env) {
 /**
  * A village well: a round stone parapet, two wooden posts and a crossbar with a pulley, a rope
  * down to a bucket. p: { h (parapet metres, 0.9), w (metres across, 1.7), bucket (keyed 0..1:
- * 0 at the pulley, 1 down in the water), splash (keyed 0..1: water thrown up), posts (true) }.
+ * 0 at the pulley, 1 down in the water), splash (keyed 0..1: water thrown up), level (keyed 0..1:
+ * the water, 1 at the brim, 0 low down the shaft, the dark inner wall showing above it), posts (true) }.
  * env.well[id] gets the rope's top point so a film can put hands on the rope.
  */
 export function well(P, p, x, y, t, env) {
@@ -52,7 +53,13 @@ export function well(P, p, x, y, t, env) {
   // the far half of the rim, the water's dark mouth, then the near wall
   if (p.posts !== false) for (const s of [-1, 1]) shape(P, rect(x + s * (w / 2 + M(0.05)) - M(0.07), y - h * 0.6, x + s * (w / 2 + M(0.05)) + M(0.07), top), COL.wood, { ...sharp, size: M(0.4) });
   oval(P, x, y - h, w / 2, ry, COL.stone, { size: w });
-  oval(P, x, y - h, w / 2 - M(0.12), ry * 0.62, [30, 36, 70], { shadow: 0, size: w });
+  const level = Math.min(1, Math.max(0, keyed(p.level, t, 1))), low = 1 - level;
+  oval(P, x, y - h, w / 2 - M(0.12), ry * 0.62, low > 0.02 ? [22, 20, 26] : [30, 36, 70], { shadow: 0, size: w });
+  if (low > 0.02) {
+    // the water sinks down the shaft: a smaller, darker pool, the inner wall above it
+    const k = 1 - 0.55 * low;
+    oval(P, x, y - h + ry * 0.25 * low, (w / 2 - M(0.12)) * k, ry * 0.62 * k, [30 - 12 * low, 36 - 14 * low, 70 - 30 * low], { shadow: 0, size: w });
+  }
   // the rope runs from the pulley into the mouth; the bucket rides on it
   const by = lerp(pulley[1] + M(0.5), y - h + M(0.3), bucket);
   line(P, [pulley, [x, by - M(0.18)]], LW * 0.8, { rgb: [200, 170, 110] });
@@ -260,8 +267,12 @@ export function backdrop(P, env) {
   const at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k], groundY = 960 + (g - cam.y) * k;
   // stars
   if (n > 0.05) { const r = prng(77); for (let i = 0; i < 60; i++) { const [sx, sy] = at(r() * 1080, r() * groundY * 0.7); const tw = 0.6 + 0.4 * Math.sin(t * 3 + i); P.fillStyle = css(COL.white, n * tw); P.beginPath(); P.arc(sx, sy, (2 + r() * 2.5) / k, 0, 7); P.fill(); } }
+  // the hills' top at a screen x: the two bands drawn below, so a body can set behind them
+  const rise = env.backdrop?.rise ?? 200;
+  const hill = (sx, rs, freq, phase) => rs * (0.6 + 0.25 * Math.sin(sx * freq + phase) + 0.15 * Math.sin(sx * freq * 2.7 + 1));
+  const hillTop = (sx) => groundY - Math.max(hill(sx, rise * 1.3, 0.006, 1.3), hill(sx, rise, 0.011, 4.1));
   for (const [i, b] of bodies.entries()) {
-    const r = b.r ?? 70, p = skyPath(b.path, t, () => groundY - 120);
+    const r = b.r ?? 70, p = skyPath(b.path, t, (sx) => hillTop(sx) + r * 1.1);
     if (!p) continue;
     const [x, y] = at(p[0], p[1]), moon = b.body === "moon";
     P.save(); P.beginPath(); P.rect(cam.x - 1e5, g - 1e5, 2e5, 1e5); P.clip();
@@ -269,7 +280,7 @@ export function backdrop(P, env) {
     disc(P, x, y, r / k, moon ? [250, 244, 210] : [255, 214, 90], { shadow: 0, line: LW / k });
     if (moon) for (const [dx, dy, rr] of [[-0.3, -0.2, 0.18], [0.25, 0.2, 0.12], [0.1, -0.35, 0.08]]) disc(P, x + (dx * r) / k, y + (dy * r) / k, (rr * r) / k, [226, 218, 180], { shadow: 0, line: 0 });
     P.restore();
-    registerSky(P, `${b.body}${i || ""}`, [x, y], r / k, { vis: 1 });
+    registerSky(P, `${b.body}${i || ""}`, [x, y], r / k, { vis: discShown(p[0], p[1], r, hillTop(p[0])) });
   }
   // clouds by day, drifting
   if (n < 0.6) for (let i = 0; i < 3; i++) {
@@ -284,7 +295,6 @@ export function backdrop(P, env) {
     pts.push(at(1140, groundY + 30));
     shape(P, pts, c, { line: LW / k, shadow: 0, size: 400 });
   };
-  const rise = env.backdrop?.rise ?? 200;
   band(rise * 1.3, 0.006, 1.3, 0.55);
   band(rise, 0.011, 4.1, 0.25);
   void top;

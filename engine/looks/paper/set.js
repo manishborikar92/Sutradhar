@@ -7,7 +7,7 @@
  * clouds bob, birds' wings beat. At 0 every piece hangs dead still.
  */
 import { prng, lerp } from "../../core.js";
-import { UNIT, registerScale, registerSky, skyPath, keyed } from "../../world.js";
+import { UNIT, registerScale, registerSky, skyPath, keyed, discShown } from "../../world.js";
 import { PAPERS, paper, shade, tint, piece, cut, punch, diamonds, rosette, ring } from "./look.js";
 
 const M = (v) => v * UNIT;
@@ -196,11 +196,12 @@ export function backdrop(c, env) {
   const at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k];
   const groundY = 960 + (g - cam.y) * k, b = env.backdrop ?? {};
   for (const [i, body] of bodies.entries()) {
-    const r = body.r ?? 120, pth = skyPath(body.path, t, () => groundY - (b.rise ?? 160) * 0.5 + r);
+    const hide = groundY - (b.rise ?? 160) * 0.5; // the hills it sets behind
+    const r = body.r ?? 120, pth = skyPath(body.path, t, () => hide + r);
     if (!pth) continue;
     const [x, y] = at(pth[0], pth[1]);
     sunEmblem(c, x, y, r / k, t, { lift: 6 });
-    registerSky(c, `${body.body}${i || ""}`, [x, y], r / k, { vis: 1 });
+    registerSky(c, `${body.body}${i || ""}`, [x, y], r / k, { vis: discShown(pth[0], pth[1], r, hide) });
   }
   const hills = (b.hills ?? ["dawn", "saffron", "moss"]).map(paper), rise = b.rise ?? 160;
   hills.forEach((rgb, i) => {

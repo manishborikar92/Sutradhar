@@ -8,7 +8,7 @@
  * Blocking params: { paper } (the sheet's colour). backdrop: { rgb, rise } (the far trees).
  * ground: { rgb } (the earth's wash). light: dim lays a grey wash over the sheet, warm yellows it.
  */
-import { m, registerSky, skyPath } from "../../world.js";
+import { m, registerSky, skyPath, discShown } from "../../world.js";
 import { smoother } from "../../core.js";
 import { upmOf } from "../../figure.js";
 import { look, caption, plate, paper, painted, setBoil, brush, wash, PAINT, paint } from "./look.js";
@@ -65,13 +65,14 @@ export function backdrop(P, env) {
   const k = cam.zoom, at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k];
   const groundY = 960 + (g - cam.y) * k;
   for (const [i, b] of bodies.entries()) {
-    const r = b.r ?? 70, p = skyPath(b.path, t, () => groundY - (env.backdrop?.rise ?? 90) * 0.5 + r);
+    const hide = groundY - (env.backdrop?.rise ?? 90) * 0.5; // the far trees it sets behind
+    const r = b.r ?? 70, p = skyPath(b.path, t, () => hide + r);
     if (!p) continue;
     const [x, y] = at(p[0], p[1]);
     P.save(); P.beginPath(); P.rect(cam.x - 1e5, g - 1e5, 2e5, 1e5); P.clip();
     P.beginPath(); P.arc(x, y, r / k, 0, 7); P.fillStyle = `rgb(${PAINT.vermilion})`; P.fill();
     P.restore();
-    registerSky(P, `${b.body}${i || ""}`, [x, y], r / k, { vis: 1 });
+    registerSky(P, `${b.body}${i || ""}`, [x, y], r / k, { vis: discShown(p[0], p[1], r, hide) });
   }
   horizon(P, env, at, groundY, k);
 }

@@ -8,7 +8,8 @@
  * thick even outline. The face is played by the pose's face fields (puppet.js FACE) and goes
  * further than a realistic face would: lid below 0 opens the eyes into saucers with small
  * pupils, jaw opens the mouth into a big shape. The cartoon extras: squash (-1 stretched tall,
- * 1 squashed flat), blush, sweat and mark, the symbol over the head (MARKS).
+ * 1 squashed flat), blush, sweat and mark, the symbol over the head (MARKS), and holds, a thing in
+ * the front hand (HELD): drawn between the body and the front arm, so the fingers close over it.
  */
 import { clamp01, lerp } from "../../core.js";
 import { solve, blinkAt } from "../../puppet.js";
@@ -40,6 +41,27 @@ function hand(P, p, ang, rgb, grip = 0) {
   oval(P, 18, -26, 13, 18, rgb, { rot: -0.6, shadow: 0 });
   P.restore();
 }
+/** Things a hand can hold, drawn at the front wrist p with the forearm's angle ang (local units:
+ * a figure is about 1100 units tall). A bucket hangs from its handle; a stone sits in the palm. */
+export const HELD = {
+  stone: (P, p, ang) => {
+    const [x, y] = [p[0] + Math.cos(ang) * 40, p[1] + Math.sin(ang) * 40];
+    oval(P, x, y + 8, 46, 36, COL.stone, { size: 92 });
+  },
+  bucket: (P, p) => {
+    const [x, y] = p, w = 74, h = 120, top = y + 34;
+    line(P, [[x - w, top], [x, y - 6], [x + w, top]], 9);
+    shape(P, [[x - w, top], [x + w, top], [x + w * 0.8, top + h], [x - w * 0.8, top + h]], COL.wood, { size: 150, smooth: false });
+    for (const k of [0.3, 0.75]) line(P, [[x - w * (1 - 0.2 * k), top + h * k], [x + w * (1 - 0.2 * k), top + h * k]], 7, { alpha: 0.5 });
+    oval(P, x, top, w, 14, [70, 110, 170], { shadow: 0, size: 150 });
+  },
+  pot: (P, p) => {
+    const [x, y] = p;
+    disc(P, x, y + 70, 70, [196, 112, 70], { size: 140 });
+    oval(P, x, y + 6, 44, 14, shade([196, 112, 70], 0.7), { shadow: 0, size: 90 });
+  },
+};
+
 /** A bare foot, or a slipper (spec.feet: "bare" or a colour). */
 function foot(P, p, rgb, spec) {
   P.save(); P.translate(p[0], p[1]);
@@ -255,6 +277,7 @@ export function drawToon(c, pose, spec, o = {}) {
   head(c, j, spec, { blink: bl ? bl.lid : 0 });
   if (spec.prop) spec.prop(c, j, info);
   if (o.prop) o.prop(c, j, info);
+  if (pose.holds && HELD[pose.holds]) HELD[pose.holds](c, j.armF.end, j.armF.a2);
   tube(c, j.shF, j.armF.mid, 62, 54, spec.sleeve ? col(spec.sleeve) : skin);
   tube(c, j.armF.mid, j.armF.end, 54, 46, spec.sleeve && spec.longSleeve ? col(spec.sleeve) : skin);
   hand(c, j.armF.end, j.armF.a2, skin, pose.gripF ?? 0);
