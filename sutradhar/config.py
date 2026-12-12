@@ -28,6 +28,18 @@ DEFAULTS: dict = {
         "min_devanagari_share": 0.85,
     },
     "research": {"min_sources": 2, "min_quote_chars": 40},
+    "story_edit": {
+        "min_note_chars": 20,
+        "questions": {
+            "hook": "Does the first spoken line make a newcomer want to know what happens next?",
+            "names": "Is every person, place and word a newcomer may not know made clear the first time it is heard?",
+            "followable": "Could someone who never heard the story follow it from the words alone, without the pictures?",
+            "turns": "Does every scene end with something changed?",
+            "one_incident": "Is it one incident told whole (beginning, middle, end) without rushing to fit the length?",
+            "who_speaks": "Is it always clear who is speaking?",
+            "ending": "Does the last line close the story rather than trail off?",
+        },
+    },
     "elevenlabs": {
         "model_id": "eleven_v4",
         "voice_id": "uuyFQegRan8rpIQCGu9K",

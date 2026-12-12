@@ -320,16 +320,53 @@ class Script(BaseModel):
     voices: dict[str, str] = {}  # who -> ElevenLabs voice id; unlisted speakers use config elevenlabs.voice_id
 
 
+class Answer(BaseModel):
+    ok: bool | None = None  # yes, the script does this; None until the editor has answered
+    note: str = ""  # why: what in the script shows it, or what was changed so it does
+
+
+class ReadThrough(BaseModel):
+    """01_story/read_through.yaml: the story editor's read of the script before any voice is
+    recorded, as a newcomer would hear it. `script` is the digest of the script it was read
+    on (`python -m sutradhar check` prints the current one), so a changed script is read
+    again. `answers` answers each question in config.yaml story_edit.questions; a film may add
+    questions of its own. `changes` says what the read changed in the script."""
+
+    script: str = ""
+    reader: str = "story editor"
+    answers: dict[str, Answer] = {}
+    changes: str = ""
+
+
+def script_digest(s: Script) -> str:
+    """What a read-through was done on: the words and who says them (not voice directions)."""
+    import hashlib
+    import json
+
+    body = json.dumps([[ln.id, ln.kind, ln.who, ln.text] for ln in s.lines], ensure_ascii=False)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
+
+
 FILES = {
     "brief": "00_brief.yaml",
     "research": "01_research/dossier.yaml",
     "script": "01_story/script.yaml",
     "story": "01_story/beats.yaml",
+    "read_through": "01_story/read_through.yaml",
     "bible": "02_bible.yaml",
     "shots": "04_shots.yaml",
     "timeline": "05_timeline.yaml",
 }
-MODELS = {"brief": Brief, "research": Dossier, "script": Script, "story": Story, "bible": Bible, "shots": ShotList, "timeline": Timeline}
+MODELS = {
+    "brief": Brief,
+    "research": Dossier,
+    "script": Script,
+    "story": Story,
+    "read_through": ReadThrough,
+    "bible": Bible,
+    "shots": ShotList,
+    "timeline": Timeline,
+}
 
 
 def load_doc(edir: Path, name: str):

@@ -1,0 +1,17 @@
+# Story Editor: read the script through before any voice is recorded, as someone who has never
+# heard the story would hear it, aloud, without the pictures. Answer each question in config.yaml
+# story_edit.questions yes or no, with what in the script shows it. A no means change the script
+# and read it again. Add questions of your own where this story needs them.
+# `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,
+# and a changed script must be read again.
+script: ""
+reader: story editor
+answers:
+  hook: { ok: null, note: "" }
+  names: { ok: null, note: "" }
+  followable: { ok: null, note: "" }
+  turns: { ok: null, note: "" }
+  one_incident: { ok: null, note: "" }
+  who_speaks: { ok: null, note: "" }
+  ending: { ok: null, note: "" }
+changes: ""             # what this read changed in the script

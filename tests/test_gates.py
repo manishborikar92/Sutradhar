@@ -718,3 +718,40 @@ def test_a_flare_a_hover_a_fall_and_a_cut_are_not_flight_problems():
         if float(k) >= 1.0:
             fr["joints"] = {n: [p[0] + 400, p[1]] for n, p in fr["joints"].items()}
     assert not G.flight_problems(jumpy, cuts=[1.0]), "a cut is meant to jump: no way is measured across it"
+
+
+def _rt_script():
+    from sutradhar.documents import Line, Script
+
+    return Script(lines=[Line(id="a", text="एक बार की बात है।", facts=["f"]), Line(id="b", text="सब खुश हुए।", facts=["f"])])
+
+
+def test_a_narrated_script_is_read_through_on_its_own_words_before_voices():
+    from sutradhar.config import config
+    from sutradhar.documents import Answer, ReadThrough, script_digest
+    from sutradhar.gates import gate_read_through
+
+    s = _rt_script()
+    assert not gate_read_through(None, s).passed
+    why = "the first line says who and where, enough to follow"
+    full = {q: Answer(ok=True, note=why) for q in config()["story_edit"]["questions"]}
+    good = ReadThrough(script=script_digest(s), answers=full)
+    assert gate_read_through(good, s).passed
+    # the script changed since: read it again
+    s2 = _rt_script()
+    s2.lines[1].text = "सब बहुत खुश हुए।"
+    assert not gate_read_through(good, s2).checks["read_on_this_script"][0]
+    # a voice direction is not the words: no new read needed
+    s3 = _rt_script()
+    s3.lines[0].direction = "warmly"
+    assert gate_read_through(good, s3).passed
+    # a no, a missing answer and a bare tick each hold it back
+    no = good.model_copy(update={"answers": {**full, "hook": Answer(ok=False, note="opens on a date, nobody wants to know more")}})
+    assert not gate_read_through(no, s).checks["nothing_left_open"][0]
+    some = good.model_copy(update={"answers": {k: v for k, v in full.items() if k != "ending"}})
+    assert not gate_read_through(some, s).checks["every_question_answered"][0]
+    bare = good.model_copy(update={"answers": {**full, "turns": Answer(ok=True, note="yes")}})
+    assert not gate_read_through(bare, s).checks["answers_say_why"][0]
+    # the editor may ask questions of their own
+    extra = good.model_copy(update={"answers": {**full, "pun": Answer(ok=True, note="the pun on 'yojan' lands in Hindi")}})
+    assert gate_read_through(extra, s).passed

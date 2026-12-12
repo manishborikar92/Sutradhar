@@ -70,6 +70,8 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
     if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
         extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
+    if written and b and b.voice:  # read through before any voice is recorded
+        extra.append(G.gate_read_through(d["read_through"], d["script"], root))
     return [
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,

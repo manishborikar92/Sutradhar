@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 
 from ..config import config
-from ..documents import Brief, Dossier, Script
+from ..documents import Brief, Dossier, ReadThrough, Script, script_digest
 from .common import GateResult
 from .preproduction import aksharas
 
@@ -126,4 +126,24 @@ def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: flo
         share = spoken / duration if duration else 0
         lo, hi = cfg["min_speech_share"], cfg["max_speech_share"]
         g.add("speech_fits_length", lo <= share <= hi, f"about {spoken:.0f} s of speech in {duration:.0f} s ({share:.0%}), want {lo:.0%}..{hi:.0%}")
+    return g
+
+
+def gate_read_through(rt: ReadThrough | None, s: Script, root=None) -> GateResult:
+    """The story editor has read this very script through and every question has a yes with
+    its reason. The questions are a reader's, not rules: the editor decides, and says why."""
+    cfg = (config(root) if root else config())["story_edit"]
+    g = GateResult("read_through")
+    digest = script_digest(s)
+    g.add("read_through_exists", rt is not None, f"read the script through as its editor first: 01_story/read_through.yaml (script: {digest})")
+    if rt is None:
+        return g
+    g.add("read_on_this_script", rt.script == digest, f"the script changed since it was read ({rt.script or 'none'}): read it again and set script: {digest}")
+    asked = list(cfg["questions"])
+    unanswered = [q for q in asked if q not in rt.answers or rt.answers[q].ok is None]
+    g.add("every_question_answered", not unanswered, f"answer: {unanswered}")
+    noes = [f"{q}: {a.note[:60]}" for q, a in rt.answers.items() if a.ok is False]
+    g.add("nothing_left_open", not noes, f"change the script so these read yes, then read it again: {noes}")
+    bare = [q for q, a in rt.answers.items() if a.ok is not None and len(a.note.strip()) < int(cfg["min_note_chars"])]
+    g.add("answers_say_why", not bare, f"say what in the script shows it: {bare}")
     return g

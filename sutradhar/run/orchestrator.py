@@ -177,7 +177,18 @@ def _script(c: Ctx) -> Outcome:
     from ..gates import gate_script
 
     g = gate_script(sc, d.get("research"), brief, brief.duration if brief else 0, c.root)
-    return Outcome("done", "script gate passed") if g.passed else Outcome("needs_author", "fix the script", [f], g.failures(), repair=True)
+    if not g.passed:
+        return Outcome("needs_author", "fix the script", [f], g.failures(), repair=True)
+    if not (brief and brief.voice):
+        return Outcome("done", "script gate passed")
+    from ..gates import gate_read_through
+
+    rt = c.rel("01_story/read_through.yaml")
+    r = gate_read_through(d.get("read_through"), sc, c.root)
+    if r.passed:
+        return Outcome("done", "script gate and read-through passed")
+    why = "read the script through as its story editor, as a newcomer would hear it, before any voice is recorded; change the script where a question reads no"
+    return Outcome("needs_author", why, [rt, f], r.failures(), repair=d.get("read_through") is not None)
 
 
 def _voice(c: Ctx) -> Outcome:

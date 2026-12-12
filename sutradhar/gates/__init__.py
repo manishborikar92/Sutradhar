@@ -83,7 +83,7 @@ from .preproduction import (  # noqa: F401
     gate_timeline,
     read_time_needed,
 )
-from .research import CLIFFHANGERS, gate_research, gate_script  # noqa: F401, E402
+from .research import CLIFFHANGERS, gate_read_through, gate_research, gate_script  # noqa: F401, E402
 from .sound import (  # noqa: F401
     BED_GAP_DB,
     BED_GAP_S,

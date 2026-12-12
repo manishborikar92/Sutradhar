@@ -38,6 +38,20 @@ script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
 
+# The story editor's read-through (01_story/read_through.yaml), before any voice is recorded.
+# Each question is answered yes or no with a note saying why; a no fails the gate until the
+# script is changed and read again. A film may answer questions of its own besides these.
+story_edit:
+  min_note_chars: 20          # a tick without a reason is not a read
+  questions:
+    hook: Does the first spoken line make a newcomer want to know what happens next?
+    names: Is every person, place and word a newcomer may not know made clear the first time it is heard?
+    followable: Could someone who never heard the story follow it from the words alone, without the pictures?
+    turns: Does every scene end with something changed?
+    one_incident: Is it one incident told whole (beginning, middle, end) without rushing to fit the length?
+    who_speaks: Is it always clear who is speaking?
+    ending: Does the last line close the story rather than trail off?
+
 research:
   min_sources: 2
   min_quote_chars: 40         # a passage must quote enough of the text to be checked
