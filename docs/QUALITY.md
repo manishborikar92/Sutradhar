@@ -69,6 +69,15 @@ measured check names only things in the model, that every moment is checked, tha
 event is checked (one kept secret from someone, one that shows something untrue, a reaction, or
 an action resting on a belief), and that the list was challenged and every change reviewed.
 
+Two of its checks keep measurable failures from being left to judgement alone:
+
+- `measurable_kinds_measured`: each kind of failure the engine can measure (viewing, perception,
+  readability, continuity, sound) that applies to the film has at least one measured requirement.
+  Measure what can be measured; the critics judge the rest.
+- `senses_measured`: when the story rests on what someone sees or hears (an event kept from
+  them, or one they must take in by sight or sound because it shows them something or they
+  react to it), a measured requirement checks that sense for that character while it happens.
+
 ### Writing requirements
 
 Read the model, not the gag map, and ask of each event: who must see this, who must not, what
@@ -192,6 +201,24 @@ Every gate check is in one of three groups (`sutradhar/quality/defaults.py`):
 
 A film with no story model (a narrated film) keeps every check as before. `departures` naming
 anything but a default fails the requirements gate.
+
+## Seeded faults and held-back stories
+
+`python -m sutradhar selftest` tests the whole approach on made-up scenes of many kinds in
+`tests/fixtures/scenes/` (a chase, mistaken identity, a battle of wits, a devotional moment, a
+theft, a rescue). For each scene it plants one fault of each measurable kind into the measured
+facts of a clean render, built from the story model alone and never from the requirements: a
+character who must not see an event can see everything, one who must see or hear it cannot,
+everything is drawn too small, the camera looks away while events happen, or an object never
+shows the change an event makes. A scene passes when its clean facts pass every measured
+requirement and every fault that applies breaks at least one `must` requirement. Time and place
+and physical truth are left to the critics and the blind viewer.
+
+`tests/fixtures/held-back/` holds stories kept out of development. Run them only to check the
+system on stories it has not seen (`python -m sutradhar selftest --held-back`, or pytest with
+`SUTRADHAR_HELD_BACK=1`), never to tune it. A gap one of them shows is fixed in the system in
+general terms; that story then counts as seen, moves to `tests/fixtures/scenes/`, and a new
+held-back story of another kind takes its place.
 
 ## Adding a kind of failure
 

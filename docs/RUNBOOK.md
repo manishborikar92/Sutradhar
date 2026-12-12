@@ -148,6 +148,8 @@ A wordless film adds two documents after the gag map and before the bible (docs/
 
 Never write a requirement that names something not in this film's model, and never copy one from
 another film: each film finds its own.
+The gate also asks for a measured requirement for every measurable kind that applies, and for
+every sight or sound the story rests on (see docs/QUALITY.md).
 
 ## animate
 
