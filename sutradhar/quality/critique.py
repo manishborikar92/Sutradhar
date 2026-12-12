@@ -267,7 +267,8 @@ def gate_critique(
     bad = []
     for c in last.critics:
         for f in c.findings:
-            sp = _spans(m, [f.about], shots)
+            # a camera critic judges takes, which may share a name with an event of the story
+            sp = [shots[f.about]] if c.role == "camera" and f.about in shots else _spans(m, [f.about], shots)
             if not sp:
                 bad.append(f"{c.role}:{f.about}: not a moment, event or take")
             elif not f.evidence or not all(0 <= t <= duration and _inside(t, sp) for t in f.evidence):

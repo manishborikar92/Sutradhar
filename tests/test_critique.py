@@ -430,3 +430,21 @@ def test_stage_asks_for_a_new_round_after_a_new_render(tmp_path):
     _write(edir, [build(m, r, _sample_shots(edir))])
     out = O._critique(_ctx(root))
     assert out.status == "needs_author" and "round 2" in out.message
+
+
+@pytest.mark.parametrize("d", SCENE_DIRS, ids=NAMES)
+def test_a_take_may_share_its_name_with_an_event(d):
+    """A camera critic judges the take, so its evidence may fall anywhere in the take, even when
+    an event of the story has the same name and lasts only a moment."""
+    m, r, dur = _scene(d)
+    if not m.events:
+        pytest.skip("no events")
+    ev = m.events[0]
+    shots = {ev.id: (0.0, dur)}
+    if ev.t + 1.5 >= dur - 0.1:
+        pytest.skip("the event lasts to the end")
+    doc = {"rounds": [build(m, r, shots)]}
+    cam = next(c for c in _round(doc)["critics"] if c["role"] == "camera")
+    cam["findings"][0]["evidence"] = [round(dur - 0.1, 3)]
+    g = _gate(doc, m, r, shots, dur)
+    assert "complete_evidence_in_frames" not in _failed(g), g.checks["complete_evidence_in_frames"]
