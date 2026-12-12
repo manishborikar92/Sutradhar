@@ -1,0 +1,78 @@
+# What this film must get right, found by asking every question in sutradhar/quality/questions.yaml
+# of this story's model (model.yaml). Measured checks are run on the staged film; the rest go to the
+# critics as questions.
+questions:
+  viewing: { applies: true, why: "the trick plays in one yard and behind the house; the viewer must follow the chest from the backyard to the well without losing either camp" }
+  perception: { applies: true, why: "the whole joke rests on the thieves seeing the chest go into the well but never seeing it filled with stones" }
+  belief: { applies: true, why: "the thieves believe the chest holds treasure and that Tenali is asleep; Tenali knows they are there" }
+  motivation: { applies: true, why: "every move the thieves make rests on a false belief, and Tenali must act innocent while he carries the chest" }
+  readability: { applies: true, why: "the stones in the chest, the rustling bush and the faces at the reveal must read on a phone at night" }
+  causality: { applies: true, why: "the garden blooms only because the thieves poured the well water on it, and the ending depends on that" }
+  time-place: { applies: true, why: "a whole night passes in a few seconds, and the filling happens in a different spot behind the house" }
+  physics: { applies: true, why: "a chest of stones is heavy to carry and to haul up; buckets of water have weight" }
+  continuity: { applies: true, why: "the chest's contents, the lamp, the chest in the well and the wet garden must stay as the story left them" }
+  sound: { applies: true, why: "Tenali first notices the thieves by the sound of the bush, and the splash tells the thieves where the chest went" }
+requirements:
+  # who notices what
+  - { id: r1, says: "Tenali and his wife neither see nor hear the thieves creep in and settle", serves: [creep, m1], kinds: [perception, belief, sound], kind: measure, check: { test: "not sees(tenali, thief1) and not sees(tenali, thief2) and not sees(wife, thief1) and not sees(wife, thief2) and not hears(tenali, thief1) and not hears(tenali, thief2)", when: [0.5, 5.4] } }
+  - { id: r2, says: "Tenali is close enough to hear the bush rustle", serves: [rustle, m2], kinds: [sound, perception], kind: measure, check: { test: "hears(tenali, bush)", when: rustle, mode: ever } }
+  - { id: r3, says: "Tenali sees the thief's head pop up over the bush", serves: [popup, spot], kinds: [perception], kind: measure, check: { test: "sees(tenali, thief1)", when: popup, mode: ever } }
+  - { id: r4, says: "The thieves do not see Tenali freeze when he spots them", serves: [spot], kinds: [perception, belief], kind: measure, check: { test: "not sees(thief1, tenali) and not sees(thief2, tenali)", when: spot } }
+  - { id: r5, says: "The wife sees Tenali beckon", serves: [beckon, m3], kinds: [perception, belief], kind: measure, check: { test: "sees(wife, tenali)", when: beckon, mode: ever } }
+  - { id: r6, says: "Nothing gives the thieves a line to Tenali, his wife, the chest or the stones from the beckon until the chest is shut", serves: [beckon, fill, m3], kinds: [perception, belief], kind: measure, check: { test: "not line_of_sight(thief1, chest) and not line_of_sight(thief2, chest) and not line_of_sight(thief1, tenali) and not line_of_sight(thief2, tenali) and not line_of_sight(thief1, wife) and not line_of_sight(thief2, wife) and not line_of_sight(thief1, stones) and not line_of_sight(thief2, stones)", when: [10.5, 16.4] } }
+  - { id: r7, says: "Tenali and his wife both see the chest as they fill it", serves: [fill], kinds: [perception], kind: measure, check: { test: "sees(tenali, chest) and sees(wife, chest)", when: fill, mode: ever } }
+  - { id: r8, says: "The thieves watch the chest carried to the well", serves: [carry, m4], kinds: [perception, belief], kind: measure, check: { test: "sees(thief1, chest) and sees(thief2, chest)", when: carry, mode: ever } }
+  - { id: r9, says: "The thieves watch the chest go into the well", serves: [drop], kinds: [perception, belief], kind: measure, check: { test: "sees(thief1, chest) and sees(thief2, chest)", when: drop, mode: ever } }
+  - { id: r10, says: "The thieves hear the splash", serves: [drop], kinds: [sound], kind: measure, check: { test: "hears(thief1, well) and hears(thief2, well)", when: drop, mode: ever } }
+  - { id: r11, says: "The thieves see the lamp go out", serves: [lampout, m5], kinds: [perception, belief], kind: measure, check: { test: "sees(thief1, house) and sees(thief2, house)", when: lampout, mode: ever } }
+  - { id: r12, says: "Both thieves see the stones when the chest opens", serves: [open, m7], kinds: [perception], kind: measure, check: { test: "sees(thief1, chest) and sees(thief2, chest)", when: open, mode: ever } }
+  - { id: r13, says: "The thieves and the wife see Tenali thank them", serves: [thank, m8], kinds: [perception], kind: measure, check: { test: "sees(thief1, tenali) and sees(thief2, tenali) and sees(wife, tenali)", when: thank, mode: ever } }
+  # what the viewer can read
+  - { id: r14, says: "The viewer sees both thieves arrive", serves: [m1], kinds: [viewing, readability], kind: measure, check: { test: "visible(thief1) and visible(thief2)", when: m1, mode: ever } }
+  - { id: r15, says: "The camera never breaks from the creep to the lamp going out", serves: [m2, m3, m4, m5], kinds: [viewing], kind: measure, check: { test: "not cut()", when: { from: m1, to: m5 } } }
+  - { id: r16, says: "The viewer sees the stones and the chest while it is filled", serves: [fill, m3], kinds: [readability, belief], kind: measure, check: { test: "visible(chest) and visible(stones) and size(chest) >= 0.08", when: [12.5, 15.5], mode: ever } }
+  - { id: r17, says: "The stones in the open chest fill the frame at the reveal", serves: [open, m7], kinds: [readability], kind: measure, check: { test: "visible(chest) and size(chest) >= 0.15", when: open, mode: ever } }
+  - { id: r18, says: "The thieves' faces read at the reveal", serves: [m7], kinds: [readability], kind: measure, check: { test: "visible(thief1) and size(thief1) >= 0.3", when: m7, mode: ever } }
+  - { id: r19, says: "The rustling bush is in view when it rustles", serves: [rustle], kinds: [readability, viewing], kind: measure, check: { test: "visible(bush)", when: rustle, mode: ever } }
+  # what stays as the story left it
+  - { id: r20, says: "The chest is full of stones once it is filled", serves: [fill, m4], kinds: [continuity], kind: measure, check: { test: "state(chest, 'fill') >= 0.9", when: [15.5, 38.0] } }
+  - { id: r21, says: "The garden is dry before the thieves pour water on it", serves: [m1, m5], kinds: [continuity, causality], kind: measure, check: { test: "state(garden, 'wet') <= 0.1", when: [0.0, 27.5] } }
+  - { id: r22, says: "The garden is wet and blooming at the end", serves: [m8, pour], kinds: [continuity, causality], kind: measure, check: { test: "state(garden, 'wet') >= 0.9", when: m8 } }
+  - { id: r23, says: "The lamp stays out all night", serves: [m6], kinds: [continuity], kind: measure, check: { test: "state(house, 'lamp') < 0.5", when: [24.0, 40.0] } }
+  - { id: r24, says: "The chest stays down the well until it is raised", serves: [m6, haul], kinds: [continuity], kind: measure, check: { test: "state(chest, 'lift') <= -0.5", when: [21.5, 34.0] } }
+  # judged by the critics
+  - { id: r25, says: "The bush rustles with no wind", serves: [rustle], kinds: [readability, causality], kind: judge, question: "Does the bush shake on its own while the tree and plants around it stay still, so it is clearly someone hiding?" }
+  - { id: r26, says: "The wife understands the plan", serves: [beckon, m3], kinds: [belief, motivation], kind: judge, question: "Does the wife go from puzzled to delighted as she sees what Tenali is doing, without a word?" }
+  - { id: r27, says: "The house hides the filling", serves: [fill, m3], kinds: [perception, viewing], kind: judge, question: "Can the viewer see that the house stands between the bush and the filling, so the thieves cannot have seen it?" }
+  - { id: r28, says: "Carrying the chest looks like hiding treasure", serves: [carry, m4], kinds: [motivation, physics], kind: judge, question: "Do Tenali and his wife stagger under the chest and glance about as if guarding gold, and does the chest look heavy?" }
+  - { id: r29, says: "The thieves' glee is a reaction they could have", serves: [m4, m5], kinds: [motivation], kind: judge, question: "Do the thieves rub their hands only after they have seen the chest go in and the lamp go out?" }
+  - { id: r30, says: "A whole night passes", serves: [m6], kinds: [time-place], kind: judge, question: "Can the viewer tell that hours pass while the thieves haul water, from the moon, the sky and their tiredness?" }
+  - { id: r31, says: "The hauling is hard work", serves: [haul, m6], kinds: [physics, motivation], kind: judge, question: "Do the buckets look heavy and the thieves grow more tired with each one?" }
+  - { id: r32, says: "The viewer knows the backyard is behind the house", serves: [m3], kinds: [time-place, viewing], kind: judge, question: "When the camera moves to the filling, can the viewer tell it is just round the side of the same house, out of the thieves' sight?" }
+  - { id: r33, says: "The reveal lands", serves: [open, m7], kinds: [readability, belief], kind: judge, question: "At dawn, is it plain to a viewer that the chest holds only stones, and do both thieves react in shock?" }
+  - { id: r34, says: "The thank-you explains the garden", serves: [thank, m8], kinds: [causality, motivation], kind: judge, question: "Does Tenali's bow and sweep toward the flowering garden make it clear the thieves did his watering for him?" }
+  - { id: r35, says: "The thieves flee because they are found out", serves: [flee], kinds: [motivation, belief], kind: judge, question: "Do the thieves run only after they see Tenali has known all along?" }
+  - { id: r36, says: "Tenali turns toward the bush after hearing it", serves: [look], kinds: [perception, motivation], kind: measure, check: { test: "faces(tenali, bush)", when: look, mode: ever } }
+  - { id: r37, says: "The thieves watch the chest come up out of the well", serves: [raise], kinds: [perception], kind: measure, check: { test: "sees(thief1, chest) and sees(thief2, chest)", when: raise, mode: ever } }
+  - { id: r39, says: "The chest stays shut from the fill until it is opened at dawn", serves: [carry, drop, raise], kinds: [continuity, belief], kind: measure, check: { test: "state(chest, 'open') < 0.5", when: [16.0, 35.9] } }
+  - { id: r40, says: "The chest starts empty, so the filling is seen", serves: [fill], kinds: [continuity, causality], kind: measure, check: { test: "state(chest, 'fill') <= 0.1", when: fill, mode: start } }
+  - { id: r41, says: "The lamp is lit until Tenali puts it out", serves: [m1, m4], kinds: [continuity, time-place], kind: measure, check: { test: "state(house, 'lamp') >= 0.5", when: [0.0, 22.9] } }
+  - { id: r42, says: "Nothing in the house shows itself to the thieves during the night", serves: [m6, m7], kinds: [perception, belief], kind: measure, check: { test: "not sees(thief1, tenali) and not sees(thief2, tenali) and not sees(thief1, wife) and not sees(thief2, wife)", when: [24.5, 39.5] } }
+  - { id: r43, says: "The garden gets wet bucket by bucket during the night", serves: [pour, m6], kinds: [causality, continuity], kind: measure, check: { test: "state(garden, 'wet') >= 0.3 and state(garden, 'wet') <= 0.7", when: m6, mode: ever } }
+  - { id: r44, says: "The viewer sees the head pop up and Tenali freeze", serves: [popup, spot, m2], kinds: [readability, viewing], kind: measure, check: { test: "visible(thief1) and visible(tenali)", when: [7.5, 9.0], mode: ever } }
+  - { id: r45, says: "The thief hears the door open before he pops up", serves: [look, popup], kinds: [sound, motivation], kind: measure, check: { test: "hears(thief1, tenali)", when: look, mode: ever } }
+  - { id: r46, says: "The stones go in quietly", serves: [fill], kinds: [sound, belief], kind: judge, question: "Do Tenali and his wife lay the stones in gently, and is the sound of it kept soft, so it is believable the thieves heard nothing?" }
+challenge:
+  by: challenger (a fresh agent that read only the model, this list and docs/QUALITY.md)
+  done: true
+  notes:
+    - { about: r6, says: "the window missed the beckon and the end of the fill, and did not cover the wife or the stones", outcome: accepted, why: "r6 now runs from the beckon until the chest is shut and covers the wife and the stones" }
+    - { about: fill, says: "the thieves could hear stones going into the chest", outcome: accepted, why: "the query layer measures hearing by distance only, not loudness; r46 asks the critics whether the stones go in gently and softly" }
+    - { about: r20, says: "nothing kept the chest shut until dawn, and the drop to 24 s was not checked", outcome: accepted, why: "r39 keeps it shut, r20 runs to the reveal and r24 starts at 21.5 s" }
+    - { about: r1, says: "r1 only checked one second and not hearing", outcome: accepted, why: "r1 now runs until the rustle and checks hearing too" }
+    - { about: r5, says: "mode ever with a negative passes on a single frame", outcome: accepted, why: "r5 keeps the positive with ever; the negatives are in r6 with always" }
+    - { about: r16, says: "the filling itself was not measured", outcome: accepted, why: "r40 checks the chest starts empty, r20 that it ends full, r16 that the stones are in view" }
+    - { about: r23, says: "the lamp could come back on, and was not checked lit before", outcome: accepted, why: "r41 checks it lit until lampout and r23 out until the thank-you" }
+    - { about: lampout, says: "the thieves could see Tenali or the wife in the night", outcome: accepted, why: "r42 checks it over the night" }
+    - { about: r22, says: "the garden could flip wet at the end with no tie to the buckets; the well level and bloom were not checked", outcome: accepted, why: "r21 now runs to the pour and r43 checks it is half wet partway through the night; the kit draws flowers whenever wet is above 0.6, so r22 covers the bloom; the well has no water level to measure, so r31 asks the critics" }
+    - { about: popup, says: "the popup was not checked visible, and the thieves' fear had no noticed cause", outcome: accepted, why: "r44 checks both are in view; the model now has the thieves hear the door, the popup react to it, and r45 measures it" }

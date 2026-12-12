@@ -1,0 +1,109 @@
+# Story Writer: logline, three structures considered, the arc and the beat sheet.
+logline: >
+  Two thieves hiding by Tenali Rama's house watch him drop a heavy chest into his well, never
+  seeing that he filled it with stones behind the house, and spend the whole night hauling up
+  water to reach it, watering his dry garden for him.
+structures:
+  - name: the trick the audience is in on
+    summary: the thieves hide, a rustle gives them away, Tenali fills a chest with stones where they cannot see and drops it where they can, then the night of hauling and the stones at dawn.
+  - name: the thieves' side only
+    summary: stay with the thieves from the bush to the stones and keep the filling a surprise. Loses the laugh of every bucket, because the audience does not know yet.
+  - name: Tenali's night indoors
+    summary: stay with Tenali and his wife and only hear the hauling through the window. Loses the hauling, which is the comedy.
+chosen: the trick the audience is in on
+why: >
+  With no words, the audience laughs most when it knows what the thieves do not: it sees the
+  stones go in behind the house, out of the thieves' sight, so every bucket they haul is funnier.
+hook:
+  t: 0.5
+  what: two thieves creep up in the moonlight and duck behind a bush by a sleeping house
+turn_at: 35.0
+ending_echo: >
+  It opens on the moonlit yard, a dry garden and two thieves creeping in from the left; it closes
+  on the same yard at dawn, the garden in flower and the two thieves running out to the left.
+characters:
+  - id: tenali
+    want: to keep his house safe without a fight
+    change: from a man woken by a rustle to the winner of the night, his garden watered for free
+  - id: wife
+    want: to keep their things safe
+    change: from puzzled by his plan to laughing with him at dawn
+  - id: thief1
+    want: Tenali's treasure
+    change: from greedy and sneaky to running for his life
+  - id: thief2
+    want: Tenali's treasure
+    change: from eager to exhausted and fleeing
+beats:
+  - t: 0.0
+    end: 5.0
+    beat: the thieves creep in and hide behind the bush
+    emotion: -0.1
+    intensity: 0.35
+    colors: ["#1E2A4A", "#3B4F7A", "#C9B27A"]
+    feel: { thief1: sneaky, thief2: [sneaky, fear] }
+  - t: 5.0
+    end: 10.0
+    beat: a bush rustles with no wind and Tenali spots a head
+    emotion: 0.0
+    intensity: 0.5
+    colors: ["#1E2A4A", "#FFD27A", "#3B6B3A"]
+    feel: { tenali: [confused, surprise, realise], thief1: [fear, terrified], thief2: [fear, terrified] }
+  - t: 10.0
+    end: 16.0
+    beat: behind the house, Tenali and his wife fill a chest with stones
+    emotion: 0.3
+    intensity: 0.45
+    colors: ["#2A3558", "#8C8C8C", "#B07A44"]
+    feel: { tenali: [sly, smug], wife: [confused, joy], thief1: sneaky, thief2: sneaky }
+  - t: 16.0
+    end: 22.0
+    beat: in plain view they lug the heavy chest to the well and drop it in
+    emotion: 0.3
+    intensity: 0.6
+    colors: ["#2A3558", "#B07A44", "#6FA8DC"]
+    feel: { tenali: [effort, innocent], wife: [effort, innocent], thief1: [sneaky, triumph], thief2: [sneaky, joy] }
+  - t: 22.0
+    end: 25.0
+    beat: the lamp goes out and the thieves rub their hands
+    emotion: 0.2
+    intensity: 0.3
+    colors: ["#141C33", "#3B4F7A", "#C9B27A"]
+    feel: { tenali: [smug, asleep], wife: asleep, thief1: triumph, thief2: [triumph, joy] }
+  - t: 25.0
+    end: 35.0
+    beat: all night they haul water and pour it on the garden
+    emotion: 0.1
+    intensity: 0.55
+    colors: ["#141C33", "#6FA8DC", "#5B8C3A"]
+    feel: { thief1: [effort, tired], thief2: [effort, tired] }
+  - t: 35.0
+    end: 36.3
+    beat: at dawn the chest comes up and they set it down, sure they have won
+    emotion: 0.4
+    intensity: 0.7
+    colors: ["#F2B07A", "#B07A44", "#5B8C3A"]
+    feel: { thief1: [effort, joy], thief2: joy }
+  - t: 36.3
+    end: 39.5
+    beat: they throw the lid open on a chest full of stones
+    emotion: -0.5
+    intensity: 0.9
+    colors: ["#F2B07A", "#8C8C8C", "#5B8C3A"]
+    feel: { thief1: [shocked, confused, furious], thief2: [shocked, confused, terrified] }
+  - t: 39.5
+    end: 45.0
+    beat: Tenali thanks them for watering his garden and they run
+    emotion: 0.8
+    intensity: 1.0
+    colors: ["#FFD9A0", "#E0567A", "#5B8C3A"]
+    feel: { tenali: [smug, joy], wife: joy, thief1: terrified, thief2: terrified }
+facts:
+  - { claim: "Tenali hears leaves rustling behind the house at night", source: "dossier: night" }
+  - { claim: "there was no breeze to explain the rustle", source: "dossier: nobreeze" }
+  - { claim: "two thieves hide behind the bushes", source: "dossier: bushes" }
+  - { claim: "the box is filled with worthless weight", source: "dossier: bricks" }
+  - { claim: "the thieves are made to watch the box dropped into the well", source: "dossier: watched" }
+  - { claim: "they draw water all night and pour it on the garden", source: "dossier: water, allnight" }
+  - { claim: "at dawn the chest holds only stones", source: "dossier: stones" }
+  - { claim: "Tenali thanks them for watering his plants and they run", source: "dossier: thanks, fled" }

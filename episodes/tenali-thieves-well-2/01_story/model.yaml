@@ -1,0 +1,50 @@
+# The story as who knows what and when (docs/QUALITY.md). Written from the dossier and the gag map.
+effect: laughter at two greedy thieves who work all night for the man they came to rob
+entities:
+  - { id: tenali, kind: character, is: "Tenali Rama, a quick-witted man at home with his wife" }
+  - { id: wife, kind: character, is: "Tenali's wife" }
+  - { id: thief1, kind: character, is: "the bolder of two thieves" }
+  - { id: thief2, kind: character, is: "the more nervous of two thieves" }
+  - { id: chest, kind: object, is: "a wooden chest bound in brass" }
+  - { id: stones, kind: object, is: "a heap of stones from behind the house" }
+  - { id: well, kind: object, is: "the stone well in the yard, with a bucket" }
+  - { id: garden, kind: object, is: "Tenali's dry garden beside the well" }
+  - { id: bush, kind: object, is: "a broad bush at the edge of the yard" }
+  - { id: house, kind: object, is: "Tenali's house, a lamp in its window" }
+places:
+  - { id: yard, is: "the front yard with the well and the garden", contains: [well, garden, house], near: [hiding, backyard] }
+  - { id: hiding, is: "behind the bush at the left edge of the yard", contains: [bush], near: [yard] }
+  - { id: backyard, is: "behind the far side of the house, out of sight of the bush", contains: [stones], near: [yard] }
+propositions:
+  - { id: tenali_knows, says: "Tenali knows the thieves are there", holds: true }
+  - { id: treasure_in_chest, says: "the chest holds the family's treasure", holds: false }
+  - { id: chest_in_well, says: "the chest is at the bottom of the well", holds: false }
+  - { id: tenali_asleep, says: "Tenali is asleep and the yard is unwatched", holds: false }
+  - { id: garden_watered, says: "the garden has been watered", holds: false }
+events:
+  - { id: creep, t: 0.5, who: [thief1, thief2], does: "creep up in the moonlight and crouch behind the bush", where: hiding, secret_from: [tenali, wife], state: { thief1: { place: hiding }, thief2: { place: hiding } } }
+  - { id: rustle, t: 5.5, who: [thief2], does: "brushes the bush, which shakes while the tree above stands still", where: hiding, noticed_by: [{ who: tenali, by: sound }], secret_from: [] }
+  - { id: look, t: 6.5, who: [tenali], does: "opens the door and peers toward the bush", where: yard, reacts_to: rustle, noticed_by: [{ who: thief1, by: sound }, { who: thief2, by: sound }] }
+  - { id: popup, t: 7.5, who: [thief1], does: "pokes his head up over the bush to see who opened the door, and ducks straight back", where: hiding, reacts_to: look, noticed_by: [tenali] }
+  - { id: spot, t: 8.0, who: [tenali], does: "freezes at the door: he has seen the head", where: yard, reacts_to: popup, makes: { tenali_knows: true }, shows: { tenali_knows: true }, secret_from: [thief1, thief2] }
+  - { id: beckon, t: 10.5, who: [tenali], does: "beckons his wife round to the back of the house and points toward the bush", where: backyard, reacts_to: spot, because: { tenali_knows: true }, shows: { tenali_knows: true }, noticed_by: [wife], secret_from: [thief1, thief2] }
+  - { id: fill, t: 12.0, who: [tenali, wife], does: "fill the open chest with stones, where the house hides them from the bush", where: backyard, shows: { treasure_in_chest: false }, noticed_by: [wife, tenali], secret_from: [thief1, thief2], state: { chest: { contents: stones } }, because: { tenali_knows: true } }
+  - { id: carry, t: 16.5, who: [tenali, wife], does: "lug the shut chest round the house to the well, staggering as if it were full of gold", where: yard, shows: { treasure_in_chest: true }, shown_to: [thief1, thief2], noticed_by: [thief1, thief2], because: { tenali_knows: true }, state: { chest: { place: yard } } }
+  - { id: drop, t: 20.5, who: [tenali, wife], does: "tip the chest into the well with a splash, glancing round as if unseen", where: yard, makes: { chest_in_well: true }, shows: { chest_in_well: true }, noticed_by: [thief1, thief2], because: { tenali_knows: true }, state: { chest: { place: well } } }
+  - { id: lampout, t: 23.0, who: [tenali, wife], does: "go in and put out the lamp", where: yard, shows: { tenali_asleep: true }, shown_to: [thief1, thief2], noticed_by: [thief1, thief2], state: { house: { lamp: out } } }
+  - { id: haul, t: 26.0, who: [thief1, thief2], does: "creep to the well and haul up bucket after bucket", where: yard, reacts_to: drop, because: { treasure_in_chest: true, chest_in_well: true, tenali_asleep: true } }
+  - { id: pour, t: 27.5, who: [thief1, thief2], does: "pour every bucket onto the garden beside the well", where: yard, makes: { garden_watered: true }, because: { chest_in_well: true }, state: { garden: { soil: wet } } }
+  - { id: raise, t: 35.0, who: [thief1, thief2], does: "pull the chest up out of the near-empty well at dawn", where: yard, makes: { chest_in_well: false }, because: { treasure_in_chest: true }, noticed_by: [thief1, thief2, { who: tenali, by: sound }, { who: wife, by: sound }], state: { chest: { place: ground } } }
+  - { id: open, t: 36.3, who: [thief1], does: "throws open the chest and finds only stones", where: yard, shows: { treasure_in_chest: false }, noticed_by: [thief1, thief2], state: { chest: { open: "yes" } } }
+  - { id: thank, t: 40.0, who: [tenali], does: "steps out, bows and sweeps a hand over the flowering garden in thanks", where: yard, shows: { tenali_knows: true, garden_watered: true }, noticed_by: [thief1, thief2, wife] }
+  - { id: flee, t: 42.5, who: [thief1, thief2], does: "run for their lives out of the yard", where: yard, reacts_to: thank, because: { tenali_knows: true }, state: { thief1: { place: gone }, thief2: { place: gone } } }
+moments:
+  - { id: m1, t: 0, end: 5, where: yard, what: "two thieves creep in by moonlight and hide behind the bush", effect: "suspense with a smile", minds: { thief1: { feels: sneaky, wants: "the treasure" }, thief2: { feels: [sneaky, fear] } } }
+  - { id: m2, t: 5, end: 10, where: yard, what: "the bush rustles with no wind; Tenali looks and catches a head bobbing up", effect: "the first laugh", minds: { tenali: { feels: [surprise, realise], believes: { tenali_knows: true } }, thief1: { feels: [fear, terrified] }, thief2: { feels: fear } } }
+  - { id: m3, t: 10, end: 16, where: backyard, what: "behind the house Tenali and his wife fill the chest with stones", effect: "being let in on the trick", minds: { tenali: { feels: [sly, smug], wants: "to fool them", believes: { treasure_in_chest: false } }, wife: { feels: [confused, joy], believes: { treasure_in_chest: false } }, thief1: { feels: sneaky }, thief2: { feels: sneaky } } }
+  - { id: m4, t: 16, end: 22, where: yard, what: "they lug the chest to the well in full view of the bush and drop it in", effect: "glee at the trap", minds: { tenali: { feels: [effort, innocent], shows: "a man hiding his gold", believes: { treasure_in_chest: false } }, wife: { feels: [effort, innocent] }, thief1: { feels: [sneaky, triumph], believes: { treasure_in_chest: true, chest_in_well: true } }, thief2: { feels: [sneaky, joy], believes: { treasure_in_chest: true, chest_in_well: true } } } }
+  - { id: m5, t: 22, end: 25, where: yard, what: "the lamp goes out and the thieves rub their hands", effect: "anticipation", minds: { tenali: { feels: [smug, asleep], shows: "asleep" }, wife: { feels: asleep }, thief1: { feels: triumph, believes: { tenali_asleep: true } }, thief2: { feels: [triumph, joy], believes: { tenali_asleep: true } } } }
+  - { id: m6, t: 25, end: 35, where: yard, what: "all night they haul water and pour it on the garden, which comes to life", effect: "comic exhaustion", minds: { thief1: { feels: [effort, tired], wants: "the chest", believes: { treasure_in_chest: true } }, thief2: { feels: [effort, tired], believes: { treasure_in_chest: true } } } }
+  - { id: m7, t: 35, end: 39.5, where: yard, what: "at dawn the chest comes up and holds only stones", effect: "the big laugh", minds: { thief1: { feels: [shocked, furious], believes: { treasure_in_chest: false } }, thief2: { feels: [shocked, terrified], believes: { treasure_in_chest: false } } } }
+  - { id: m8, t: 39.5, end: 45, where: yard, what: "Tenali thanks them for the watering and they run", effect: "triumph and warmth", minds: { tenali: { feels: [smug, joy] }, wife: { feels: joy }, thief1: { feels: terrified, believes: { tenali_knows: true } }, thief2: { feels: terrified, believes: { tenali_knows: true } } } }
+audience_must_end_believing: { treasure_in_chest: false, garden_watered: true }

@@ -1,0 +1,929 @@
+# Director: the cast, the set with its depth, every move and the camera. engine/kit/stage.js draws it in the toon look.
+look: toon
+params:
+  sky:
+  - [0, night]
+  - [33.9, dawn, 2.05]
+backdrop: {}
+ground: {}
+sky:
+- body: moon
+  r: 70
+  path:
+  - [0, 720, 330]
+  - [25, 860, 440]
+  - [28.59, 880, 470]
+  - [28.6, 980, 640]
+  - [31.79, 1000, 680]
+  - [31.8, 1080, set]
+light:
+  keys:
+  - [0, 0.42, 0.2]
+  - [31.79, 0.42, 0.2]
+  - [31.8, 0.32, 0.3]
+  - [34.6, 0.16, 0.5]
+  - [36.5, 0.0, 0.55]
+  - [end, 0.0, 0.5]
+cast:
+  tenali: {archetype: tenali, name: तेनालीराम}
+  wife: {archetype: wife, name: कमला}
+  thief1: {archetype: thief, name: चोर}
+  thief2:
+    archetype: thief
+    name: दूसरा चोर
+    dress:
+      capRgb: [196, 70, 58]
+      height: 1.56
+      skin: [150, 98, 64]
+set:
+- {kind: palm, x: -11.0, back: 7.0, h: 8, seed: 3}
+- {kind: tree, x: -7.6, back: 3.6, h: 6, seed: 9}
+- {kind: palm, x: 9.8, back: 7.5, h: 7, seed: 5}
+- kind: house
+  id: house
+  x: 1.5
+  w: 5
+  back: 5.0
+  door:
+  - [0, 0.0]
+  - [5.6, 0.0]
+  - [5.8, 1.0]
+  - [9.3, 1.0]
+  - [9.4, 0.0]
+  - [21.95, 0.0]
+  - [22.15, 1.0]
+  - [22.7, 1.0]
+  - [22.8, 0.0]
+  - [39.35, 0.0]
+  - [39.5, 1.0]
+  lamp:
+  - [0, 1.0]
+  - [22.98, 1.0]
+  - [23.0, 0.0]
+- kind: rocks
+  id: stones
+  x: 6.65
+  back: 5.85
+  w: 0.7
+  left:
+  - [0, 1.0]
+  - [11.9, 1.0]
+  - [12.0, 0.5]
+  - [13.1, 0.5]
+  - [13.2, 0.0]
+- kind: rocks
+  id: stones_b
+  x: 4.2
+  back: 5.8
+  w: 0.45
+  left:
+  - [0, 1.0]
+  - [12.5, 1.0]
+  - [12.6, 0.5]
+  - [13.7, 0.5]
+  - [13.8, 0.0]
+- kind: chest
+  id: chest
+  x: 5.3
+  stones: true
+  back:
+  - [0, 5.6]
+  - [15.3, 5.6]
+  - [16.3, 3.5500000000000003]
+  - [16.45, 3.5500000000000003]
+  - [17.05, 2.0]
+  - [20.25, 2.0]
+  - [20.45, 0.8]
+  - [35.62, 0.8]
+  - [35.92, -0.7]
+  shift:
+  - [0, 0.0]
+  - [17.2, 0.0]
+  - [19.8, -6.3]
+  - [35.62, -6.3]
+  - [35.92, -6.699999999999999]
+  open:
+  - [0, 1.0]
+  - [14.3, 1.0]
+  - [14.42, 0.0]
+  - [36.4, 0.0]
+  - [36.62, 1.0]
+  fill:
+  - [0, 0.0]
+  - [12.38, 0.0]
+  - [12.45, 0.25]
+  - [12.98, 0.25]
+  - [13.05, 0.5]
+  - [13.58, 0.5]
+  - [13.65, 0.75]
+  - [14.18, 0.75]
+  - [14.25, 1.0]
+  lift:
+  - [0, 0.0]
+  - [14.75, 0.0]
+  - [15.1, 0.8]
+  - [19.9, 0.8]
+  - [20.25, 1.25]
+  - [20.55, 1.25]
+  - [20.7, -2.6]
+  - [34.7, -2.6]
+  - [35.5, 1.1]
+  - [35.65, 1.1]
+  - [35.92, 0.0]
+  rim:
+  - [0, 0.0]
+  - [20.38, 0.0]
+  - [20.4, 0.9]
+  - [35.45, 0.9]
+  - [35.47, 0.0]
+  carried:
+  - - 15.1
+    - 19.85
+    - [tenali, wife]
+- kind: garden
+  id: garden
+  x: 0.9
+  back: 0.5
+  w: 1.9
+  rows: 3
+  wet:
+  - [0, 0.0]
+  - [28.1, 0.0]
+  - [28.6, 0.2]
+  - [28.59, 0.2]
+  - [28.6, 0.5]
+  - [31.2, 0.5]
+  - [31.7, 0.62]
+  - [31.79, 0.62]
+  - [31.8, 0.85]
+  - [34.2, 0.85]
+  - [34.7, 1.0]
+- kind: well
+  id: well
+  x: -1.0
+  back: 0.8
+  bucket:
+  - [0, 1.0]
+  - [25.9, 1.0]
+  - [27.1, 0.0]
+  - [27.2, 0.0]
+  - [27.25, 1.0]
+  - [29.0, 1.0]
+  - [30.2, 0.0]
+  - [30.3, 0.0]
+  - [30.35, 1.0]
+  - [32.0, 1.0]
+  - [33.2, 0.0]
+  - [33.3, 0.0]
+  - [33.35, 1.0]
+  level:
+  - [0, 1.0]
+  - [26.9, 1.0]
+  - [27.1, 0.9]
+  - [28.59, 0.9]
+  - [28.6, 0.55]
+  - [30.0, 0.55]
+  - [30.2, 0.45]
+  - [31.79, 0.45]
+  - [31.8, 0.15]
+  - [33.0, 0.15]
+  - [33.2, 0.08]
+  splash:
+  - [0, 0.0]
+  - [20.6, 0.0]
+  - [20.7, 1.0]
+  - [21.4, 0.0]
+  pulled:
+  - [25.8, 27.05, thief1]
+  - [28.9, 30.15, thief1]
+  - [31.9, 33.15, thief1]
+  - [34.65, 35.55, thief1]
+  - [34.65, 35.55, thief2]
+- kind: bush
+  id: bush
+  x: -2.9
+  back: 1.75
+  w: 1.8
+  h: 1.25
+  seed: 7
+  rustle:
+  - [0, 0.0]
+  - [5.4, 0.0]
+  - [5.5, 1.0]
+  - [6.4, 1.0]
+  - [6.7, 0.0]
+  - [7.45, 0.0]
+  - [7.5, 0.6]
+  - [7.9, 0.6]
+  - [8.1, 0.0]
+  - [16.55, 0.0]
+  - [16.6, 0.4]
+  - [16.9, 0.0]
+  - [20.9, 0.0]
+  - [20.95, 0.4]
+  - [21.2, 0.0]
+actors:
+  tenali:
+    x: 0.6
+    back: 2.8
+    face: left
+    z: 2
+    walks:
+    - to: 0.85
+      steps: [5.95, 6.2, 6.45]
+      back: 2.15
+    - to: 0.6
+      steps: [9.05, 9.225, 9.4]
+      back: 2.8
+    - to: 5.95
+      steps: [9.45, 9.775, 10.1]
+      back: 5.7
+    - to: 5.85
+      steps: [15.3, 15.633, 15.967, 16.3]
+      back: 3.6
+    - to: 5.85
+      steps: [16.45, 16.75, 17.05]
+      back: 2.0
+    - to: -0.45
+      steps: [17.2, 17.525, 17.85, 18.175, 18.5, 18.825, 19.15, 19.475, 19.8]
+      back: 2.05
+    - to: 0.7
+      steps: [21.6, 21.75, 21.9, 22.05, 22.2]
+      back: 2.8
+    - to: 1.45
+      steps: [39.6, 39.8, 40.0, 40.2, 40.4]
+      back: 1.75
+    turns:
+    - {t: 8.95, to: right, dur: 0.2}
+    - {t: 10.15, to: left, dur: 0.1}
+    - {t: 11.75, to: right, dur: 0.12}
+    - {t: 12.12, to: left, dur: 0.12}
+    - {t: 12.95, to: right, dur: 0.12}
+    - {t: 13.32, to: left, dur: 0.12}
+    - {t: 14.55, to: left, dur: 0.1}
+    - {t: 17.1, to: left, dur: 0.15}
+    - {t: 17.95, to: right, dur: 0.15}
+    - {t: 18.3, to: left, dur: 0.15}
+    - {t: 18.95, to: right, dur: 0.15}
+    - {t: 19.25, to: left, dur: 0.15}
+    - {t: 20.7, to: right, dur: 0.2}
+    - {t: 21.0, to: left, dur: 0.2}
+    - {t: 21.6, to: right, dur: 0.2}
+    - {t: 39.5, to: right, dur: 0.1}
+    - {t: 40.95, to: left, dur: 0.2}
+    acts:
+    - {t: 0, pose: stand}
+    - {t: 5.85, pose: stand, lid: 0.3, dur: 0.3}
+    - {t: 6.5, pose: peek, dur: 0.35, ease: smooth}
+    - {t: 8.0, pose: attend, mark: '!', lid: -0.4, dur: 0.18}
+    - {t: 8.7, pose: scratch, mark: bulb, dur: 0.3}
+    - {t: 10.3, pose: command, dur: 0.25}
+    - {t: 10.6, pose: stand, dur: 0.2}
+    - {t: 10.9, pose: point, mark: '!', dur: 0.3}
+    - {t: 11.4, pose: forbid, dur: 0.3}
+    - {t: 11.9, pose: bow, dur: 0.15}
+    - {t: 12.08, pose: carry, holds: stone, dur: 0.12}
+    - {t: 12.12, pose: bow, holds: stone, dur: 0.26, ease: smooth}
+    - {t: 12.42, pose: bow, dur: 0.05}
+    - {t: 12.65, pose: stand, dur: 0.2}
+    - {t: 13.1, pose: bow, dur: 0.15}
+    - {t: 13.28, pose: carry, holds: stone, dur: 0.12}
+    - {t: 13.32, pose: bow, holds: stone, dur: 0.26, ease: smooth}
+    - {t: 13.62, pose: bow, dur: 0.05}
+    - {t: 13.85, pose: stand, dur: 0.2}
+    - {t: 14.4, pose: stand, dur: 0.2}
+    - {t: 14.65, pose: bow, dur: 0.2}
+    - {t: 15.0, pose: carry, squash: 0.25, mark: sweat, dur: 0.25}
+    - {t: 15.4, pose: carry, squash: 0.05, dur: 0.2}
+    - {t: 17.2, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 17.525, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 17.85, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 18.175, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 18.5, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 18.825, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 19.15, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 19.475, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 19.8, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 19.9, pose: haulUp, dur: 0.25}
+    - {t: 20.3, pose: haulDown, dur: 0.2}
+    - {t: 20.75, pose: stand, dur: 0.25}
+    - {t: 21.2, pose: yawn, dur: 0.45, ease: smooth}
+    - {t: 21.65, pose: stand, dur: 0.3}
+    - {t: 39.55, pose: stand, dur: 0.2}
+    - t: 41.2
+      pose: bow
+      handF: [300, 230]
+      dur: 0.3
+      ease: smooth
+    - {t: 41.6, pose: namaste, dur: 0.25, ease: smooth}
+    - t: 41.9
+      pose: bow
+      handF: [118, 120]
+      handB: [104, 128]
+      dur: 0.35
+      ease: smooth
+    - {t: 42.4, pose: namaste, dur: 0.3, ease: smooth}
+    - {t: 42.9, pose: laugh, dur: 0.3}
+    - {t: 43.9, pose: akimbo, dur: 0.3}
+    - {t: 44.4, pose: namaste, dur: 0.4, ease: smooth}
+    feel:
+    - [0, content]
+    - [5.7, confused, 0.3]
+    - [8.0, surprise, 0.15]
+    - [8.7, realise, 0.2]
+    - [9.0, sly, 0.3]
+    - [11.5, sly, 0.3]
+    - [12.0, smug, 0.4]
+    - [14.65, effort, 0.3]
+    - [20.75, innocent, 0.3]
+    - [22.0, smug, 0.3]
+    - [39.6, smug, 0.3]
+    - [40.2, joy, 0.3]
+    looks:
+    - [6.2, bush]
+    - [7.5, thief1]
+    - [8.4, bush]
+    - [9.0, '']
+    - [10.2, wife]
+    - [10.85, '']
+    - [11.4, wife]
+    - [11.75, stones]
+    - [12.12, chest]
+    - [12.95, stones]
+    - [13.32, chest]
+    - [14.2, wife]
+    - [14.6, chest]
+    - [17.0, '']
+    - [19.85, well]
+    - [20.75, house]
+    - [21.0, bush]
+    - [21.5, '']
+    - [39.6, thief1]
+    - [41.15, garden]
+    - [41.55, thief1]
+    - [42.6, '']
+  wife:
+    x: 4.15
+    back: 6.1
+    face: right
+    z: 1
+    walks:
+    - to: 4.75
+      steps: [10.75, 10.975, 11.2]
+      back: 5.85
+    - to: 4.75
+      steps: [15.3, 15.633, 15.967, 16.3]
+      back: 3.65
+    - to: 4.75
+      steps: [16.45, 16.75, 17.05]
+      back: 2.05
+    - to: -1.55
+      steps: [17.2, 17.525, 17.85, 18.175, 18.5, 18.825, 19.15, 19.475, 19.8]
+      back: 2.05
+    - to: 0.45
+      steps: [21.9, 22.075, 22.25, 22.425, 22.6]
+      back: 2.8
+    - to: 0.2
+      steps: [40.3, 40.487, 40.675, 40.862, 41.05]
+      back: 2.0
+    turns:
+    - {t: 12.35, to: left, dur: 0.12}
+    - {t: 12.72, to: right, dur: 0.12}
+    - {t: 13.55, to: left, dur: 0.12}
+    - {t: 13.92, to: right, dur: 0.12}
+    - {t: 17.1, to: left, dur: 0.15}
+    - {t: 18.0, to: right, dur: 0.15}
+    - {t: 18.35, to: left, dur: 0.15}
+    - {t: 20.7, to: right, dur: 0.2}
+    - {t: 21.0, to: left, dur: 0.2}
+    - {t: 21.55, to: right, dur: 0.2}
+    - {t: 40.25, to: left, dur: 0.1}
+    acts:
+    - {t: 0, pose: stand}
+    - {t: 10.6, pose: attend, dur: 0.25}
+    - {t: 11.0, pose: shrug, mark: '?', dur: 0.25}
+    - {t: 11.5, pose: attend, dur: 0.3}
+    - {t: 12.5, pose: bow, dur: 0.15}
+    - {t: 12.68, pose: carry, holds: stone, dur: 0.12}
+    - {t: 12.72, pose: bow, holds: stone, dur: 0.26, ease: smooth}
+    - {t: 13.02, pose: bow, dur: 0.05}
+    - {t: 13.25, pose: stand, dur: 0.2}
+    - {t: 13.7, pose: bow, dur: 0.15}
+    - {t: 13.88, pose: carry, holds: stone, dur: 0.12}
+    - {t: 13.92, pose: bow, holds: stone, dur: 0.26, ease: smooth}
+    - {t: 14.22, pose: bow, dur: 0.05}
+    - {t: 14.45, pose: laugh, dur: 0.2}
+    - {t: 14.65, pose: bow, dur: 0.2}
+    - {t: 15.0, pose: carry, squash: 0.25, mark: sweat, dur: 0.25}
+    - {t: 15.4, pose: carry, squash: 0.05, dur: 0.2}
+    - {t: 17.2, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 17.525, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 17.85, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 18.175, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 18.5, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 18.825, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 19.15, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 19.475, pose: carry, squash: 0.28, dur: 0.14}
+    - {t: 19.8, pose: carry, squash: 0.0, dur: 0.14}
+    - {t: 19.9, pose: haulUp, dur: 0.25}
+    - {t: 20.3, pose: haulDown, dur: 0.2}
+    - {t: 20.75, pose: stand, dur: 0.3}
+    - {t: 21.3, pose: yawn, dur: 0.45, ease: smooth}
+    - {t: 21.75, pose: stand, dur: 0.3}
+    - {t: 41.2, pose: laugh, dur: 0.25}
+    - t: 41.95
+      pose: bow
+      handF: [118, 120]
+      handB: [104, 128]
+      dur: 0.4
+      ease: smooth
+    - {t: 42.45, pose: namaste, dur: 0.3, ease: smooth}
+    - {t: 43.1, pose: laugh, dur: 0.3}
+    - {t: 44.4, pose: namaste, dur: 0.4, ease: smooth}
+    feel:
+    - [0, content]
+    - [10.6, surprise, 0.2]
+    - [11.0, confused, 0.3]
+    - [12.5, smug, 0.3]
+    - [13.0, joy, 0.3]
+    - [14.65, effort, 0.3]
+    - [20.75, innocent, 0.3]
+    - [39.8, smug, 0.3]
+    - [40.3, joy, 0.3]
+    looks:
+    - [10.55, tenali]
+    - [12.35, stones_b]
+    - [12.72, chest]
+    - [13.55, stones_b]
+    - [13.92, chest]
+    - [14.6, chest]
+    - [17.0, '']
+    - [19.85, well]
+    - [20.75, house]
+    - [21.0, bush]
+    - [21.5, '']
+    - [40.3, garden]
+    - [41.1, thief2]
+    - [42.6, '']
+  thief1:
+    x: -12.0
+    back: 2.6
+    face: right
+    z: 0
+    walks:
+    - to: -3.35
+      steps: [0.9, 1.222, 1.544, 1.867, 2.189, 2.511, 2.833, 3.156, 3.478, 3.8]
+      back: 2.6
+    - to: -4.2
+      steps: [23.3, 23.5, 23.7]
+      back: 2.55
+    - to: -2.2
+      steps: [24.85, 24.979, 25.107, 25.236, 25.364, 25.493, 25.621, 25.75]
+      back: 1.1
+    - to: -1.85
+      steps: [35.62, 35.77, 35.92]
+      back: -0.7
+    - to: -7.0
+      steps: [42.9, 43.1, 43.3, 43.5, 43.7, 43.9, 44.1, 44.3, 44.5, 44.7, 44.9]
+      back: -0.1
+    turns:
+    - {t: 7.9, to: left, dur: 0.15}
+    - {t: 9.35, to: right, dur: 0.2}
+    - {t: 25.75, to: right, dur: 0.15}
+    - {t: 35.9, to: right, dur: 0.1}
+    - {t: 39.55, to: right, dur: 0.15}
+    - {t: 42.65, to: left, dur: 0.12}
+    acts:
+    - {t: 0, pose: tiptoe}
+    - {t: 3.8, pose: sneak, dur: 0.2}
+    - {t: 4.15, pose: hide, dur: 0.3}
+    - t: 4.3
+      pose: hide
+      handF: [120, -40]
+      dur: 0.2
+    - {t: 4.7, pose: hide, dur: 0.2}
+    - {t: 5.7, pose: hide, mark: sweat, dur: 0.2}
+    - {t: 7.5, pose: peek, mark: '?', dur: 0.15}
+    - {t: 7.85, pose: hide, dur: 0.12}
+    - {t: 7.95, pose: hide, lid: 1.0, dur: 0.15}
+    - {t: 9.2, pose: hide, dur: 0.3}
+    - {t: 16.6, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: '!', dur: 0.2}
+    - {t: 17.9, pose: hide, dur: 0.22}
+    - {t: 18.45, pose: kneel, y: 130, lean: 0.0, head: -0.14, dur: 0.2}
+    - {t: 18.9, pose: hide, dur: 0.22}
+    - {t: 19.4, pose: kneel, y: 130, lean: 0.0, head: -0.14, dur: 0.2}
+    - {t: 20.7, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: '!', dur: 0.15}
+    - {t: 20.95, pose: hide, dur: 0.28}
+    - {t: 23.1, pose: stand, dur: 0.25}
+    - t: 23.75
+      pose: stand
+      handF: [70, 45]
+      handB: [100, 50]
+      dur: 0.12
+    - t: 23.9
+      pose: stand
+      handF: [110, 45]
+      handB: [60, 50]
+      dur: 0.12
+    - t: 24.05
+      pose: stand
+      handF: [70, 45]
+      handB: [100, 50]
+      dur: 0.12
+    - t: 24.2
+      pose: stand
+      handF: [110, 45]
+      handB: [60, 50]
+      dur: 0.12
+    - t: 24.35
+      pose: stand
+      handF: [70, 45]
+      handB: [100, 50]
+      dur: 0.12
+    - t: 24.5
+      pose: stand
+      handF: [110, 45]
+      handB: [60, 50]
+      dur: 0.12
+    - {t: 24.75, pose: tiptoe, dur: 0.2}
+    - {t: 25.7, pose: stand, dur: 0.2}
+    - {t: 25.9, pose: haulUp, squash: 0.0, dur: 0.2}
+    - {t: 26.2, pose: haulDown, squash: 0.0, dur: 0.2}
+    - {t: 26.5, pose: haulUp, squash: 0.0, dur: 0.2}
+    - {t: 26.8, pose: haulDown, squash: 0.0, dur: 0.2}
+    - {t: 27.15, pose: stand, dur: 0.3}
+    - {t: 29.0, pose: haulUp, squash: 0.1, dur: 0.2, mark: sweat}
+    - {t: 29.3, pose: haulDown, squash: 0.1, dur: 0.2, mark: sweat}
+    - {t: 29.6, pose: haulUp, squash: 0.1, dur: 0.2, mark: sweat}
+    - {t: 29.9, pose: haulDown, squash: 0.1, dur: 0.2, mark: sweat}
+    - {t: 30.25, pose: slump, dur: 0.3, mark: sweat}
+    - {t: 32.0, pose: haulUp, squash: 0.2, dur: 0.2, mark: sweat}
+    - {t: 32.3, pose: haulDown, squash: 0.2, dur: 0.2, mark: sweat}
+    - {t: 32.6, pose: haulUp, squash: 0.2, dur: 0.2, mark: sweat}
+    - {t: 32.9, pose: haulDown, squash: 0.2, dur: 0.2, mark: sweat}
+    - {t: 33.25, pose: slump, dur: 0.3, mark: sweat}
+    - {t: 28.6, pose: slump, mark: sweat, dur: 0.01}
+    - {t: 31.8, pose: slump, mark: sweat, lid: 0.5, dur: 0.01}
+    - {t: 34.7, pose: haulUp, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 34.95, pose: haulDown, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 35.2, pose: haulUp, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 35.45, pose: haulDown, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 35.65, pose: stand, mark: '!', dur: 0.15}
+    - {t: 35.8, pose: carry, dur: 0.12}
+    - {t: 35.95, pose: kneel, dur: 0.3, ease: smooth}
+    - t: 36.25
+      pose: kneel
+      handF: [170, 60]
+      handB: [110, 70]
+      dur: 0.45
+      ease: smooth
+    - {t: 36.72, pose: recoil, mark: shock, dur: 0.6, ease: smooth}
+    - t: 37.35
+      pose: kneel
+      handF: [170, -60]
+      dur: 0.3
+      ease: smooth
+    - t: 37.7
+      pose: kneel
+      handF: [230, -20]
+      holds: stone
+      dur: 0.25
+    - t: 38.05
+      pose: kneel
+      handF: [170, -60]
+      dur: 0.2
+    - {t: 38.4, pose: kneel, mark: anger, dur: 0.2}
+    - {t: 39.6, pose: cower, mark: '!', dur: 0.2}
+    - {t: 40.8, pose: cower, mark: sweat, dur: 0.3}
+    - {t: 42.75, pose: run, dur: 0.15}
+    feel:
+    - [0, sneaky]
+    - [4.3, sneaky, 0.3]
+    - [5.7, fear, 0.2]
+    - [7.5, confused, 0.15]
+    - [7.85, terrified, 0.15]
+    - [9.2, sneaky, 0.4]
+    - [16.6, surprise, 0.2]
+    - [17.2, sneaky, 0.3]
+    - [20.7, triumph, 0.2]
+    - [24.75, sneaky, 0.3]
+    - [25.9, effort, 0.4]
+    - [28.6, tired, 0.01]
+    - [34.7, effort, 0.3]
+    - [35.65, joy, 0.3]
+    - [36.65, shocked, 0.15]
+    - [37.1, confused, 0.4]
+    - [38.4, furious, 0.3]
+    - [39.6, terrified, 0.2]
+    looks:
+    - [3.0, house]
+    - [4.2, thief2]
+    - [4.8, house]
+    - [5.55, thief2]
+    - [6.05, house]
+    - [7.5, tenali]
+    - [9.4, house]
+    - [16.5, chest]
+    - [17.9, '']
+    - [18.45, chest]
+    - [18.9, '']
+    - [19.4, chest]
+    - [20.95, '']
+    - [23.0, house]
+    - [23.7, thief2]
+    - [24.6, well]
+    - [25.7, well]
+    - [34.6, chest]
+    - [36.0, chest]
+    - [38.4, thief2]
+    - [39.5, tenali]
+    - [42.7, '']
+  thief2:
+    x: -11.0
+    back: 2.95
+    face: right
+    z: 0
+    walks:
+    - to: -2.3
+      steps: [0.5, 0.822, 1.144, 1.467, 1.789, 2.111, 2.433, 2.756, 3.078, 3.4]
+      back: 2.95
+    - to: -0.05
+      steps: [24.95, 25.09, 25.23, 25.37, 25.51, 25.65]
+      back: 1.0
+    - to: 0.6
+      steps: [27.3, 27.5, 27.7, 27.9]
+      back: 0.9
+    - to: -0.05
+      steps: [28.65, 28.85, 29.05]
+      back: 1.0
+    - to: 0.6
+      steps: [30.4, 30.6, 30.8, 31.0]
+      back: 0.9
+    - to: -0.05
+      steps: [31.75, 31.95, 32.15]
+      back: 1.0
+    - to: 0.6
+      steps: [33.4, 33.6, 33.8, 34.0]
+      back: 0.9
+    - to: -0.05
+      steps: [34.75, 34.95, 35.15]
+      back: 1.0
+    - to: -0.95
+      steps: [35.62, 35.77, 35.92]
+      back: -0.7
+    - to: -6.4
+      steps: [43.0, 43.195, 43.39, 43.585, 43.78, 43.975, 44.17, 44.365, 44.56, 44.755, 44.95]
+      back: 0.2
+    turns:
+    - {t: 7.9, to: left, dur: 0.15}
+    - {t: 9.5, to: right, dur: 0.2}
+    - {t: 25.65, to: left, dur: 0.15}
+    - {t: 27.2, to: right, dur: 0.15}
+    - {t: 28.55, to: left, dur: 0.15}
+    - {t: 30.3, to: right, dur: 0.15}
+    - {t: 31.65, to: left, dur: 0.15}
+    - {t: 33.3, to: right, dur: 0.15}
+    - {t: 34.65, to: left, dur: 0.15}
+    - {t: 34.6, to: left, dur: 0.1}
+    - {t: 35.9, to: left, dur: 0.1}
+    - {t: 39.58, to: right, dur: 0.15}
+    - {t: 42.7, to: left, dur: 0.12}
+    acts:
+    - {t: 0, pose: tiptoe}
+    - {t: 3.4, pose: sneak, dur: 0.2}
+    - {t: 3.75, pose: hide, dur: 0.3}
+    - {t: 5.4, pose: scratch, dur: 0.15}
+    - {t: 5.9, pose: hide, dur: 0.2}
+    - {t: 6.0, pose: hide, lid: 0.6, mark: sweat, dur: 0.2}
+    - {t: 9.5, pose: hide, dur: 0.3}
+    - {t: 16.72, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: '!', dur: 0.2}
+    - {t: 18.02, pose: hide, dur: 0.22}
+    - {t: 19.52, pose: kneel, y: 130, lean: 0.0, head: -0.14, dur: 0.2}
+    - {t: 20.82, pose: kneel, y: 130, lean: 0.0, head: -0.14, mark: hearts, dur: 0.15}
+    - {t: 21.07, pose: hide, dur: 0.28}
+    - {t: 23.22, pose: stand, dur: 0.25}
+    - t: 23.87
+      pose: stand
+      handF: [70, 45]
+      handB: [100, 50]
+      dur: 0.12
+    - t: 24.02
+      pose: stand
+      handF: [110, 45]
+      handB: [60, 50]
+      dur: 0.12
+    - t: 24.17
+      pose: stand
+      handF: [70, 45]
+      handB: [100, 50]
+      dur: 0.12
+    - t: 24.32
+      pose: stand
+      handF: [110, 45]
+      handB: [60, 50]
+      dur: 0.12
+    - t: 24.47
+      pose: stand
+      handF: [70, 45]
+      handB: [100, 50]
+      dur: 0.12
+    - t: 24.62
+      pose: stand
+      handF: [110, 45]
+      handB: [60, 50]
+      dur: 0.12
+    - {t: 24.87, pose: tiptoe, dur: 0.2}
+    - {t: 25.7, pose: stand, dur: 0.2}
+    - {t: 27.1, pose: carry, holds: bucket, squash: 0.15, dur: 0.2}
+    - {t: 27.9, pose: carry, holds: bucket, dur: 0.15}
+    - {t: 28.6, pose: stand, dur: 0.2}
+    - {t: 29.1, pose: stand, dur: 0.3}
+    - {t: 30.2, pose: carry, holds: bucket, squash: 0.25, dur: 0.2, mark: sweat}
+    - {t: 31.0, pose: carry, holds: bucket, dur: 0.15, mark: sweat}
+    - {t: 31.7, pose: stand, dur: 0.2, mark: sweat}
+    - {t: 32.2, pose: slump, dur: 0.3, mark: sweat}
+    - {t: 33.2, pose: carry, holds: bucket, squash: 0.35, dur: 0.2, mark: sweat}
+    - {t: 34.0, pose: carry, holds: bucket, dur: 0.15, mark: sweat}
+    - {t: 34.7, pose: stand, dur: 0.2, mark: sweat}
+    - {t: 35.2, pose: slump, dur: 0.3, mark: sweat}
+    - {t: 28.6, pose: sit, mark: sweat, dur: 0.01}
+    - {t: 28.85, pose: stand, mark: sweat, dur: 0.3}
+    - {t: 31.8, pose: slump, mark: sweat, lid: 0.5, dur: 0.01}
+    - {t: 34.7, pose: haulUp, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 34.95, pose: haulDown, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 35.2, pose: haulUp, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 35.45, pose: haulDown, squash: 0.2, mark: sweat, dur: 0.15}
+    - {t: 35.7, pose: stand, mark: '!', dur: 0.15}
+    - {t: 35.8, pose: carry, dur: 0.12}
+    - {t: 35.95, pose: kneel, dur: 0.3, ease: smooth}
+    - {t: 36.75, pose: recoil, mark: shock, dur: 0.6, ease: smooth}
+    - {t: 37.4, pose: shrug, mark: '?', dur: 0.3}
+    - {t: 38.5, pose: kneel, dur: 0.3}
+    - {t: 39.62, pose: cower, mark: '!', dur: 0.2}
+    - {t: 40.85, pose: cower, mark: sweat, dur: 0.3}
+    - {t: 42.8, pose: run, dur: 0.15}
+    feel:
+    - [0, fear]
+    - [5.4, sneaky, 0.2]
+    - [6.0, terrified, 0.2]
+    - [9.5, fear, 0.4]
+    - [16.72, surprise, 0.2]
+    - [17.3, joy, 0.3]
+    - [20.82, joy, 0.2]
+    - [24.85, sneaky, 0.3]
+    - [27.1, effort, 0.4]
+    - [28.6, tired, 0.01]
+    - [34.7, effort, 0.3]
+    - [35.7, joy, 0.2]
+    - [36.73, shocked, 0.15]
+    - [37.4, confused, 0.4]
+    - [39.62, terrified, 0.2]
+    looks:
+    - [3.4, house]
+    - [9.5, house]
+    - [16.5, chest]
+    - [18.02, '']
+    - [18.57, chest]
+    - [19.02, '']
+    - [19.52, chest]
+    - [21.07, '']
+    - [23.0, house]
+    - [23.7, thief1]
+    - [24.6, well]
+    - [25.7, well]
+    - [27.2, garden]
+    - [28.6, well]
+    - [30.3, garden]
+    - [31.7, well]
+    - [33.3, garden]
+    - [34.7, well]
+    - [34.6, chest]
+    - [36.0, chest]
+    - [38.4, thief1]
+    - [39.5, tenali]
+    - [42.7, '']
+camera:
+  seed: 11
+  takes:
+    creep:
+    - t: 0.0
+      'on': [-11.507, 0.967]
+      metres: 4.354
+    - t: 2.2
+      'on': [-7.888, 0.967]
+      metres: 5.744
+    - t: 4.4
+      'on': [-1.395, 1.21]
+      metres: 7.069
+    rustle:
+    - t: 5.6
+      'on': [-1.395, 1.21]
+      metres: 6.943
+    - t: 7.0
+      'on': [-1.2, 0.998]
+      metres: 7.092
+    - t: 8.3
+      'on': [-1.2, 0.998]
+      metres: 6.82
+      hold: true
+    fill:
+    - t: 10.0
+      'on': [2.283, 1.729]
+      metres: 6.07
+    - t: 11.6
+      'on': [5.16, 1.11]
+      metres: 4.751
+    - t: 14.6
+      'on': [5.354, 1.183]
+      metres: 2.896
+      hold: true
+    carry:
+    - t: 16.4
+      'on': [4.898, 1.18]
+      metres: 4.176
+    - t: 17.6
+      'on': [4.352, 1.017]
+      metres: 4.142
+    - t: 19.6
+      'on': [-1.853, 1.196]
+      metres: 5.535
+      hold: true
+    - t: 21.6
+      'on': [-0.839, 1.132]
+      metres: 5.389
+    lampout:
+    - t: 22.7
+      'on': [1.837, 1.589]
+      metres: 4.913
+      hold: true
+    - t: 23.1
+      'on': [1.837, 1.589]
+      metres: 4.913
+      hold: true
+    - t: 24.5
+      'on': [-2.439, 1.017]
+      metres: 6.302
+    night:
+    - t: 25.6
+      'on': [-0.123, 0.988]
+      metres: 8.77
+    - t: 26.4
+      'on': [-0.123, 0.988]
+      metres: 8.389
+      hold: true
+    night2:
+    - t: 28.6
+      'on': [-0.123, 0.988]
+      metres: 8.389
+      hold: true
+    night3:
+    - t: 31.8
+      'on': [-0.123, 0.988]
+      metres: 8.389
+      hold: true
+    stones:
+    - t: 34.6
+      'on': [-1.118, 1.017]
+      metres: 5.253
+    - t: 35.4
+      'on': [-1.4, 0.846]
+      metres: 3.324
+    - t: 36.2
+      'on': [-1.4, 0.628]
+      metres: 2.844
+    - t: 36.55
+      'on': [-1.4, 0.628]
+      metres: 2.844
+      hold: true
+    - t: 37.0
+      'on': [-1.4, 0.85]
+      metres: 3.378
+    - t: 37.5
+      'on': [-1.4, 0.85]
+      metres: 3.378
+    - t: 38.4
+      'on': {actor: thief1, y: 0.7}
+      metres: 2.0
+    - t: 38.9
+      'on': {actor: thief1, y: 0.7}
+      metres: 1.9
+    thanks:
+    - t: 39.85
+      'on': [-1.4, 0.85]
+      metres: 3.378
+    - t: 40.9
+      'on': [0.834, 0.893]
+      metres: 3.896
+    - t: 42.4
+      'on': [0.834, 0.893]
+      metres: 3.896
+      hold: true
+    - t: 43.9
+      'on': [-1.597, 0.839]
+      metres: 10.407
+    - t: 44.6
+      'on': [-1.597, 0.839]
+      metres: 10.407
+      hold: true
+post: {fadeIn: 0.4, fadeOut: 1.2}
+depth: {focal: 7.0, eye: 1.6}

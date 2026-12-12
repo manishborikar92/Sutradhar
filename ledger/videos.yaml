@@ -97,3 +97,29 @@ videos:
   - at: '2026-12-12T13:42:31Z'
     status: packaged
     why: release folder built
+- slug: tenali-thieves-well-2
+  story_id: tenali-thieves-well
+  status: in_production
+  mode: semi
+  claim:
+    by: semi-20261212T165718
+    at: '2026-12-12T16:57:18Z'
+    slug: tenali-thieves-well-2
+  topic: Tenali Rama and the thieves who watered his garden
+  replaces: tenali-thieves-well
+  history:
+  - at: '2026-12-12T15:14:32Z'
+    status: claimed
+    why: claimed by semi-20261212T151432, to replace tenali-thieves-well
+  - at: '2026-12-12T15:14:32Z'
+    status: in_production
+    why: run semi-20261212T151432
+  - at: '2026-12-12T16:33:38Z'
+    status: failed
+    why: 'parked: make failed 3 fixes in run semi-20261212T151432'
+  - at: '2026-12-12T16:57:18Z'
+    status: claimed
+    why: claimed by semi-20261212T165718, to replace tenali-thieves-well
+  - at: '2026-12-12T16:57:18Z'
+    status: in_production
+    why: run semi-20261212T165718

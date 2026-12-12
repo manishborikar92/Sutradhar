@@ -1,0 +1,2610 @@
+rounds:
+- round: 1
+  video: a66b2bffd13befbc25c95a07ec7fd350d965ba72d84bddee23dcd1442b557d93
+  critics:
+  - role: story
+    by: story critic (fresh agent)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.75
+      - 1.75
+      - 2.75
+      - 3.75
+      - 4.75
+      says: 'Two thieves tiptoe in from the left by moonlight, past the tree, and crouch behind the bush
+        near the house; cause, place and time are clear. Minor: their whole heads stay above the bush,
+        and the lamplit window and the dry garden are never established in this moment.'
+    - about: m2
+      kind: perception
+      verdict: fail
+      evidence:
+      - 6.25
+      - 6.75
+      - 7.25
+      - 7.6
+      - 8.0
+      says: Both thieves' heads are plainly above the bush the whole time Tenali stands in the open doorway
+        (6.25-7.4), staring straight at him, so the 'head pops up' at 7.6 is not a new event; it doesn't
+        read why he only now notices, or why the thieves stay put when they can see him looking. At 8.0
+        his '!' freeze has him looking up and to the right, away from the bush.
+    - about: m2
+      kind: readability
+      verdict: fail
+      evidence:
+      - 5.45
+      - 5.55
+      - 5.65
+      - 7.6
+      says: The rustle is just a few tiny leaf flecks at phone size; the bush itself barely moves, and
+        Tenali and the popped head are each a few percent of the frame in this very wide shot, so the
+        first laugh is small and hard to read.
+    - about: m3
+      kind: time-place
+      verdict: fail
+      evidence:
+      - 10.25
+      - 10.75
+      - 11.25
+      - 15.75
+      says: The camera only tracks right past the well; the filling happens beside the well and garden
+        in the front yard, not behind the house. Nothing shows the house standing between the bush and
+        the chest, and the later wide shots (18-21 s) confirm the fill spot is in open view of the bush,
+        which breaks the premise that the thieves could not see it.
+    - about: m3
+      kind: causality
+      verdict: fail
+      evidence:
+      - 12.25
+      - 12.75
+      - 13.25
+      - 14.25
+      - 14.75
+      says: 'Nobody puts a stone in: Tenali stands with empty arms out and eyes half-closed, the wife
+        stands still, and stones simply accumulate in the chest in time with loud thuds.'
+    - about: m3
+      kind: belief
+      verdict: fail
+      evidence:
+      - 11.0
+      - 12.6
+      - 13.4
+      - 14.6
+      - 15.2
+      says: The wife peeks in with a '?' at 11.0, then keeps a blank face through the whole fill; she
+        never shifts from puzzled to amused, so her grasp of the plan is never shown.
+    - about: m4
+      kind: physics
+      verdict: fail
+      evidence:
+      - 16.25
+      - 16.6
+      - 17.0
+      - 17.75
+      - 18.0
+      says: The 'lug round the house' is a couple of upright steps with a small chest from the garden
+        spot to the well right beside it; no stagger, strain or glancing about, so the chest doesn't read
+        as heavy with gold.
+    - about: m4
+      kind: readability
+      verdict: fail
+      evidence:
+      - 20.2
+      - 20.4
+      - 20.6
+      - 20.8
+      - 21.0
+      says: The drop is shown in an extreme wide with the well half off the right frame edge and the couple
+        tiny; the chest going in and the splash are barely visible, though it is the one image the thieves'
+        whole night rests on.
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.25
+      - 22.75
+      - 23.25
+      - 23.5
+      - 24.1
+      says: The couple go in, the window goes dark at about 23.0, and only then do the thieves grin and
+        clasp or rub their hands, with snore z's following. Cause and reaction are clear.
+    - about: m6
+      kind: time-place
+      verdict: pass
+      evidence:
+      - 26.25
+      - 29.75
+      - 30.75
+      - 31.75
+      - 33.25
+      says: The moon arcs and sets, the sky goes from night to dawn, sweat drops and slumps build, and
+        the garden greens and blooms. Hours of hauling clearly pass, and the garden is visibly caused
+        by the pouring.
+    - about: m6
+      kind: physics
+      verdict: fail
+      evidence:
+      - 27.0
+      - 30.0
+      - 33.0
+      - 34.6
+      says: The well stays dark and brimming to the top all night; the hauling never visibly lowers it
+        toward the chest, and the small bucket dangles as if weightless.
+    - about: m6
+      kind: continuity
+      verdict: fail
+      evidence:
+      - 26.0
+      - 27.0
+      - 28.0
+      says: A heap of grey stones, identical to those in the chest, still lies at the garden edge where
+        the thieves pour all night. It is a giveaway they'd be standing next to, and it repeats the m3
+        staging error.
+    - about: m7
+      kind: physics
+      verdict: fail
+      evidence:
+      - 35.0
+      - 35.4
+      - 35.6
+      - 35.75
+      says: 'The chest coming up out of the well is never shown: at 35.4 the thieves crouch at an empty
+        rope, and by 35.6 the chest is sitting on the rim. A stone-filled chest appears with no visible
+        haul or strain.'
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 36.6
+      - 36.8
+      - 37.0
+      - 37.75
+      - 39.25
+      says: The lid flies open on a chest heaped with stones, both thieves jolt with shock lines, the
+        second shows a '?', and the push-in lands on the first thief's furious face. The reveal reads.
+    - about: m7
+      kind: readability
+      verdict: fail
+      evidence:
+      - 38.75
+      - 39.25
+      says: During the push-in, translucent grey cloud circles float in front of the house wall beside
+        the thief's face, a layering glitch a viewer will notice at the key close-up.
+    - about: m8
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 40.6
+      - 41.0
+      - 41.5
+      - 42.0
+      - 43.5
+      says: 'No bow or sweep toward the garden: Tenali stretches an arm toward the thieves while the garden
+        is off-frame, then stands stiff with a blank face for three seconds, so the ''thank you for the
+        watering'' payoff and his smug joy don''t land.'
+    - about: m8
+      kind: continuity
+      verdict: fail
+      evidence:
+      - 40.0
+      - 40.2
+      - 40.4
+      - 42.6
+      - 43.5
+      says: Tenali's head first appears floating at window height behind the well (40.0-40.4) before he
+        is standing on the ground; the wife, who should share the joy, is absent from the ending entirely;
+        the thieves run off right rather than exiting left as the ending echo planned.
+  - role: character
+    of: thief1
+    by: character critic (fresh agent)
+    findings:
+    - about: m1
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 4.0
+      - 5.0
+      says: From about 4.0 s a red '!' hangs over thief1 though nothing has happened yet (the rustle comes
+        at 5.5 s, the door at 5.75 s) and his half-lidded face shows no alarm; he squats at the house-side
+        edge of the bush so his head and shoulders show in the open, and he walks in upright with swinging
+        arms rather than creeping.
+    - about: m2
+      kind: perception
+      verdict: fail
+      evidence:
+      - 6.0
+      - 9.5
+      says: His head is already above the bush from 6.0-7.0 s in full view of the open door, so the pop-up
+        at 7.5 s reveals nothing new; afterwards he does not duck back but stays up with a hand over his
+        face in Tenali's line of sight (8.2-9.5 s), and at 6.5-7.0 s he shows an anger mark rather than
+        fear.
+    - about: m3
+      kind: perception
+      verdict: fail
+      evidence:
+      - 10.5
+      - 15.5
+      says: The camera pans without a cut from the front door past the well to the stones, and the filling
+        happens beside the well and garden in the front yard, not behind the house; from the bush thief1
+        could see the stones go in, so his later trust in the chest doesn't follow.
+    - about: m4
+      kind: perception
+      verdict: fail
+      evidence:
+      - 19.75
+      - 21.75
+      says: His grin and '!' at the splash (20.6-20.8 s) read as triumph, which is right, but his head
+        and shoulders stay clear of the bush on the yard side the whole time the couple look round 'as
+        if unseen', so he is not hidden when he believes he is.
+    - about: m5
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 22.0
+      - 24.5
+      says: When the lamp goes out at 23.0 s, thief1's eyes are rolled up at the sky, not at the window,
+        and he never rubs his hands (they stay clasped under his chin); nothing ties his move off at 24.3
+        s to seeing the light go out.
+    - about: m6
+      kind: physics
+      verdict: fail
+      evidence:
+      - 25.8
+      - 27.5
+      says: The bucket rises and drops by itself while thief1 stands a step from the well with hands at
+        his chin or sides; he never touches the rope, so 'hauling bucket after bucket' doesn't read. His
+        slump and sweat from about 29 s sell tiredness.
+    - about: m7
+      kind: causality
+      verdict: fail
+      evidence:
+      - 35.0
+      - 38.2
+      says: 'No one hauls the chest up: thief1 stands idle at 35.4 s and the chest is simply on the ground
+        at 35.6 s. At the reveal his eyes roll up away from the stones, and from 37.2-38.2 s he holds
+        his nose and looks up, which reads as a bad smell or puzzlement rather than shock; his fury only
+        lands in the close-up 38.4-39.3 s.'
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.4
+      - 42.9
+      says: He snaps to an '!' at the door creak (39.4 s), cowers by the well while Tenali gestures, and
+        bolts away at 42.6 s with an open-mouthed, wide-eyed look of terror; the fear follows from being
+        caught. His hand-over-nose cower is the same pose he has used for every emotion since 8.2 s.
+  - role: character
+    of: thief2
+    by: character critic (fresh agent)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 1.75
+      - 5.0
+      says: He follows his partner in with wide, nervous eyes and arms clutched to his chest, then crouches
+        fully behind the bush with only his red head-cloth showing; sneaky and fear both read.
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.5
+      - 9.5
+      says: At the rustle (5.5 s) he throws an arm over his face as leaves fly, the clear culprit; afterwards
+        he peeps only his eyes over the bush with sweat drops, so fear reads and he stays mostly hidden.
+    - about: m3
+      kind: perception
+      verdict: fail
+      evidence:
+      - 10.5
+      - 15.5
+      says: The stones go into the chest beside the well and garden in the same front yard, reached by
+        a continuous pan from the front door, not behind the house; from the bush thief2 could have seen
+        the trick, which undermines his belief in the treasure.
+    - about: m4
+      kind: ''
+      verdict: pass
+      evidence:
+      - 19.75
+      - 21.5
+      says: He stays low behind the bush and pink hearts pop over him at the splash (20.6-21.2 s), a clear
+        read of joy at seeing the chest go into the well.
+    - about: m5
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 22.0
+      - 24.5
+      says: His eyes are shut at about 23.0 s exactly as the lamp goes out, so he looks dozing rather
+        than watching the window; no hand-rubbing or triumph before he is squeezed behind thief1 at 24.3
+        s.
+    - about: m6
+      kind: physics
+      verdict: fail
+      evidence:
+      - 26.0
+      - 28.5
+      says: 'He never takes the bucket from the well: he pours from a tiny cup or an empty fist, the stream
+        appearing out of his hand at 28.2 s; he also stands all night beside a leftover heap of the same
+        grey stones at the garden edge, a clue he would plausibly notice.'
+    - about: m7
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 36.6
+      - 39.5
+      says: His shock lines at 36.6-37.0 s come with eyes turned up, away from the stones; from 37.2-38.2
+        s a '?' and a pointing hand at thief1 read as confusion or suspicion of his partner, never terror,
+        and he leaves the frame at 38.3 s for the rest of the moment.
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 41.6
+      - 43.0
+      says: He crouches beside thief1 with hands over his face as Tenali stands over them, then runs mouth
+        open at 42.6 s, reading as terror. His reaction to Tenali's entrance (39.5-41.5 s) is never shown
+        because he was off frame.
+  - role: character
+    of: tenali
+    by: character critic (fresh agent)
+    findings:
+    - about: m2
+      kind: perception
+      verdict: fail
+      evidence:
+      - 6.1
+      - 7.6
+      - 7.85
+      - 8.6
+      says: From 6.1-7.6 s Tenali peers straight at the bush while both thieves' heads sit plainly above
+        it, yet shows no reaction until the pop-up; at discovery (7.85-8.1 s) his '!' take turns him up
+        and to the right, off the bush, so it reads as a random start rather than 'I saw that head'. The
+        lightbulb and point at 8.6 s are fine.
+    - about: m3
+      kind: perception
+      verdict: fail
+      evidence:
+      - 10.25
+      - 11.25
+      - 14.25
+      - 15.75
+      says: His plan only works out of the thieves' sight, but the camera pans from the house straight
+        to the well and the stones get loaded right beside it in the same open yard the bush looks onto.
+        His face is mostly half-lidded and drowsy rather than sly, and he bends toward the stone pile
+        on his right while stones pile up in the chest on his left, so he never visibly puts a stone in.
+    - about: m4
+      kind: readability
+      verdict: fail
+      evidence:
+      - 16.25
+      - 17.25
+      - 19.75
+      - 20.0
+      - 20.5
+      says: 'The carry is about one step in a close shot with no bush in frame; he stays upright with
+        a mild frown and no stagger. The drop happens at the far right edge of the wide with him about
+        40 px tall: the chest vanishes behind the well and pops on the rim at 20.0 s, and he never glances
+        round as if unseen.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.0
+      - 22.75
+      - 23.0
+      - 24.25
+      says: He walks calmly back in front of the house, goes indoors, the door shuts, the lamp goes out
+        and z's follow; right for someone staging 'asleep' for watchers, and he is out of sight when he
+        should be.
+    - about: m8
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 40.25
+      - 41.0
+      - 42.5
+      - 43.75
+      says: He steps out with a flat, faintly frowning face and stiffly holds an arm toward the thieves;
+        no warm bow and no sweep over the flowering garden, so the thanks reads as a scolding or a halt,
+        and nothing in his face is smug or joyful though this is his triumph.
+  - role: character
+    of: wife
+    by: character critic (fresh agent)
+    findings:
+    - about: m3
+      kind: continuity
+      verdict: fail
+      evidence:
+      - 10.25
+      - 10.75
+      - 12.25
+      - 14.75
+      says: She is already standing outside by the well with a '?' when Tenali arrives; she was never
+        beckoned from the house. Through the fill she stands rigid and blank-eyed and never handles a
+        stone, so she neither helps nor moves from confusion to joy.
+    - about: m4
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 16.25
+      - 18.75
+      - 20.0
+      - 20.5
+      says: She holds her end of the chest upright with a neutral face and no strain, then stands behind
+        the well, apart from the chest, while it tips in; she shows neither effort nor a play-acted 'innocent'
+        look for the watchers.
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 21.75
+      - 22.25
+      - 22.75
+      - 23.0
+      says: She walks back to the door with Tenali, goes in, and the lamp goes out, matching 'asleep'
+        and keeping her out of sight.
+    - about: m8
+      kind: continuity
+      verdict: fail
+      evidence:
+      - 39.75
+      - 41.25
+      - 43.25
+      - 44.75
+      says: 'She never appears in the finale: only Tenali steps out, and the shot fades with her absent,
+        though the model has her noticing the thanks and the beats promise her laughing with him at dawn.'
+  - role: camera
+    by: camera critic (fresh agent)
+    findings:
+    - about: creep
+      kind: viewing
+      verdict: pass
+      evidence:
+      - 0.5
+      - 4.75
+      says: 'The track carries the two thieves in from the left and lands them behind the bush as the
+        house slides in; purposeful, and the join into rustle is seamless. Minor: the tree trunk wipes
+        across thief2 near 1.75 s, the canopy fills the top third, and the lamplit window is off the right
+        edge the whole take.'
+    - about: rustle
+      kind: readability
+      verdict: pass
+      evidence:
+      - 5.5
+      - 9.0
+      says: 'The bush, the opening door and Tenali share one held picture and the head pop at about 7.6
+        s reads, but the gag is small: heads about 3% of frame height, the bush cut by the left edge and
+        the bottom quarter empty grass.'
+    - about: fill
+      kind: perception
+      verdict: fail
+      evidence:
+      - 10.0
+      - 14.75
+      says: The ride along the house runs straight past the well and garden, so the 'backyard' reads as
+        the same front yard the thieves are watching; nothing shows the house screening the bush. The
+        well's foreground mass covers the beckon (10.75-11.25 s), and the wife is half cut by the left
+        edge through the filling, with the chest low behind the garden plants.
+    - about: carry
+      kind: readability
+      verdict: fail
+      evidence:
+      - 17.0
+      - 21.0
+      says: 'The pull-out widens exactly when the chest matters: the carriers and chest pass behind the
+        well, then shrink to the extreme right edge; the tip into the well at 20.4-20.8 s happens half
+        outside frame with the well cut by the edge and only a speck of splash.'
+    - about: lampout
+      kind: readability
+      verdict: pass
+      evidence:
+      - 22.0
+      - 24.75
+      says: 'In the held wide the couple going in and the window going dark at 23.0 s both read, and the
+        push right at 24.4 s is motivated by the thieves heading for the well. Weak points: everyone is
+        tiny, the well is cut by the right edge, and the thieves enter partly cropped at the left edge.'
+    - about: night
+      kind: readability
+      verdict: fail
+      evidence:
+      - 26.25
+      - 28.6
+      says: The held frame puts all action in a thin band two-thirds down; the lower 40% is empty grass,
+        the garden is cut off by the right edge, and the thieves are about a tenth of frame height, so
+        the tired faces and pouring can't be read on a phone.
+    - about: night2
+      kind: time-place
+      verdict: fail
+      evidence:
+      - 28.5
+      - 29.6
+      says: 'Nothing changes at the 28.6 s lapse: frames before and after are effectively identical; the
+        jump shows up around 29.2-29.4 s as a crossfade with doubled thieves and a double moon, which
+        reads more like a render glitch than hours passing.'
+    - about: night3
+      kind: time-place
+      verdict: pass
+      evidence:
+      - 31.8
+      - 34.25
+      says: 'Time passing reads: the moon sinks, the sky goes from night to pink dawn, and the garden
+        fills with flowers in the same locked frame. The sky change starts inside night2 rather than on
+        the cut, the garden is still cropped by the right edge, and ghost doubles reappear near 32.25
+        s.'
+    - about: stones
+      kind: readability
+      verdict: pass
+      evidence:
+      - 34.9
+      - 37.6
+      says: 'The fast push gives the dawn reveal energy, and the lid opening on a heap of stones between
+        two shocked faces at 36.6-37.3 s is the clearest frame in the film. Minor: both thieves are clipped
+        by the edges and the haul up isn''t shown.'
+    - about: stones
+      kind: readability
+      verdict: fail
+      evidence:
+      - 38.5
+      - 39.5
+      says: In the push to thief1's close shot, semi-transparent cloud circles from the sky layer float
+        over the house wall around his head, a depth-layering glitch that only the close framing exposes;
+        the close shot also drops thief2 and the stones.
+    - about: thanks
+      kind: causality
+      verdict: fail
+      evidence:
+      - 40.0
+      - 43.5
+      says: Tenali slides in as a half head at the left edge (40.0-40.4 s); his gesture (40.6-41.5 s)
+        points right at a garden that is off frame while thief1 fills the right half. The flowers come
+        into view only at about 42.4 s, after the gesture, so 'thanks for watering my garden' is never
+        in one picture; the thieves flee past the right edge within half a second and the final hold leaves
+        Tenali tiny at left.
+  judgments:
+  - requirement: r25
+    verdict: pass
+    evidence:
+    - 5.45
+    - 5.55
+    - 5.65
+    - 5.8
+    says: 'Leaves flick off the bush while the tree at the left edge stays still and a rustle sound plays,
+      so it is someone in the bush. The cue is weak: the bush body hardly shakes and the flecks are tiny
+      on a phone.'
+    by: story critic (fresh agent)
+  - requirement: r26
+    verdict: fail
+    evidence:
+    - 11.0
+    - 12.6
+    - 13.4
+    - 14.6
+    - 15.2
+    says: The wife shows '?' at 11.0 and then a neutral face throughout; no move to delight, so her understanding
+      is never shown.
+    by: story critic (fresh agent)
+  - requirement: r27
+    verdict: fail
+    evidence:
+    - 10.75
+    - 11.25
+    - 12.25
+    - 15.75
+    says: The fill happens next to the well and garden in the front yard; no shot puts the house between
+      the bush and the chest, and the following wides show a clear line from bush to that spot.
+    by: story critic (fresh agent)
+  - requirement: r28
+    verdict: fail
+    evidence:
+    - 16.25
+    - 16.6
+    - 17.0
+    - 18.0
+    - 19.0
+    says: They walk upright holding a small chest for a few steps; no stagger, no wary glances, nothing
+      that sells weight.
+    by: story critic (fresh agent)
+  - requirement: r29
+    verdict: pass
+    evidence:
+    - 20.6
+    - 23.2
+    - 23.5
+    - 23.8
+    - 24.1
+    says: The thieves only react with '!' at the drop; their gleeful grins and hand-rubbing come after
+      the window goes dark at about 23.0.
+    by: story critic (fresh agent)
+  - requirement: r30
+    verdict: pass
+    evidence:
+    - 26.25
+    - 29.75
+    - 30.75
+    - 31.75
+    - 32.75
+    - 33.25
+    says: The moon crosses and sets, the sky turns from deep blue to dawn pink, and the thieves gain sweat
+      drops and slump. Hours clearly pass.
+    by: story critic (fresh agent)
+  - requirement: r31
+    verdict: fail
+    evidence:
+    - 27.0
+    - 28.25
+    - 30.0
+    - 33.0
+    - 34.6
+    says: Tiredness grows (sweat, slumping by 31-34 s), but the buckets look light, the rope-pulling shows
+      no strain and the well never visibly empties, so the work doesn't read as hard.
+    by: story critic (fresh agent)
+  - requirement: r32
+    verdict: fail
+    evidence:
+    - 10.25
+    - 10.6
+    - 10.75
+    - 11.25
+    says: The camera tracks past the front of the house to the well; it never goes round the side, and
+      the fill spot includes the well and garden, so it reads as the front yard, not behind the house.
+    by: story critic (fresh agent)
+  - requirement: r33
+    verdict: pass
+    evidence:
+    - 36.6
+    - 36.8
+    - 37.0
+    - 37.25
+    - 38.25
+    says: The open chest is plainly full of stones, both thieves jolt with shock lines, and the first
+      thief's face turns furious in the push-in.
+    by: story critic (fresh agent)
+  - requirement: r34
+    verdict: fail
+    evidence:
+    - 40.6
+    - 41.0
+    - 41.5
+    - 42.0
+    - 43.0
+    says: 'No bow and no sweep toward the flowers: his arm points at the thieves while the garden is off-frame,
+      then he stands still. The garden only comes into view after his gesture ends, so the ''you did my
+      watering'' point isn''t made.'
+    by: story critic (fresh agent)
+  - requirement: r35
+    verdict: pass
+    evidence:
+    - 42.0
+    - 42.55
+    - 43.0
+    says: The thieves bolt at 42.55, only after Tenali has appeared and gestured at them, so they flee
+      because they're found out; the 'he knew all along' read is weak without the thank-you gesture.
+    by: story critic (fresh agent)
+  - requirement: r46
+    verdict: fail
+    evidence:
+    - 12.55
+    - 13.2
+    says: No one lays stones in gently; they appear in the chest, each landing with a 'thud' sound every
+      0.65 s, which suggests noise the thieves would hear rather than a quiet fill.
+    by: story critic (fresh agent)
+  blind:
+    by: blind viewer (fresh agent, saw no documents)
+    saw:
+    - video
+    - frames
+    - contact_sheet
+    - sound_list
+    retelling: 'It is a moonlit night in a village. Two skinny thieves creep along a dirt path, one in
+      a black head-cloth and one in a red one. They tiptoe past a big tree and duck behind a round bush
+      near a small white house with a red roof. The black-cloth thief sees something and gulps. The house
+      door creaks open and a bald man with a little topknot and an orange dhoti looks out. He seems to
+      be the hero, a clever householder. The thieves crouch, but the black-cloth one pops his head up
+      over the bush with a puzzled "?" and drops back down. The man in the doorway scratches his head,
+      gets a "!", then a light bulb. He has spotted them and thought of a plan.
+
+
+      He goes around to his well, beside a vegetable patch. His wife peeks out from behind the well post,
+      confused ("?"). He shows her a wooden chest with gold bands, then whispers to her behind his hand
+      with a sly look. Then, with a thud for each one, he drops the round grey stones lying by the patch
+      into the chest until it is full. So I, the viewer, know the box holds only stones. The couple close
+      it and carry it together toward the well, making a show of how heavy and precious it is. The thieves
+      watch from the bush with excited "!" marks as the chest goes over the rim with a splash. The couple
+      go back inside, the lamp in the window goes out, and snoring follows.
+
+
+      The thieves sneak to the well, sure the couple have just hidden their treasure there. They draw
+      bucket after bucket and throw the water onto the vegetable patch to empty the well, sweating and
+      exhausted, all night long. The sky turns to dawn. The patch they keep soaking grows from plain green
+      plants into a bed of flowers with puddles between the rows. At last they haul the chest up, sit
+      down, and open it. It is full of stones. Wide-eyed with shock, they stare at the stones and then
+      at each other, puzzled and then furious. Then the man in the orange dhoti strolls out and stretches
+      his arm toward them. I took it as a cheerful "thanks for the help" or "off you go". The thieves
+      bolt. He watches them run, and the film fades on the well, the open box of stones and the freshly
+      watered garden.
+
+
+      The joke as I understood it: the thieves believed they were digging out hidden riches, but the clever
+      man tricked them into doing his night''s watering for nothing. The only things I could not tell
+      were whether the wife knew the whole plan or simply played along, and exactly what his final gesture
+      meant.'
+  understood:
+  - point: moment:m1
+    found: true
+    quote: Two skinny thieves creep along a dirt path
+  - point: moment:m2
+    found: true
+    quote: pops his head up over the bush
+  - point: moment:m3
+    found: true
+    quote: drops the round grey stones lying by the patch into the chest until it is full
+  - point: moment:m4
+    found: true
+    quote: the chest goes over the rim with a splash
+  - point: moment:m5
+    found: true
+    quote: the lamp in the window goes out, and snoring follows
+  - point: moment:m6
+    found: true
+    quote: They draw bucket after bucket and throw the water onto the vegetable patch
+  - point: moment:m7
+    found: true
+    quote: At last they haul the chest up, sit down, and open it. It is full of stones
+  - point: moment:m8
+    found: false
+  - point: belief:thief1:treasure_in_chest
+    found: true
+    quote: sure the couple have just hidden their treasure there
+  - point: belief:thief2:treasure_in_chest
+    found: true
+    quote: sure the couple have just hidden their treasure there
+  - point: belief:tenali:chest_in_well
+    found: false
+  - point: belief:wife:chest_in_well
+    found: false
+  - point: end:treasure_in_chest
+    found: true
+    quote: It is full of stones
+  - point: end:garden_watered
+    found: true
+    quote: grows from plain green plants into a bed of flowers
+- round: 2
+  video: cd9b99a40024a7343ec57890bf80a95880def8fff9da983661b6fe5efebfedb1
+  critics:
+  - role: story
+    by: story critic (fresh agent, round 2)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.75
+      - 4.25
+      says: 'Two bandana''d thieves stride on tiptoe under a full moon past the trees (tiptoe foley, thief
+        theme) and drop to a crouch at the bush by 4.25 s, with a gulp at 4.3 s. Suspense-with-a-smile
+        reads. Nitpick: they crouch on the camera side of the bush, so on screen they look fully exposed
+        rather than hidden; it only works because the house is to the right.'
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.6
+      - 8.8
+      says: 'The red-bandana thief pops up shaking leaves off the bush at 5.6 s while the tree stays still.
+        Tenali opens the door (creak 5.75 s) and peeks. The black-bandana thief stands bolt upright with
+        a ''?'' at 7.6 s, Tenali gets a ''!'' at 8.0 s and a lightbulb at 8.8 s. Cause and effect are
+        clear. Nitpicks: the first head pop comes before Tenali is at the door, so he only catches the
+        second one. Tenali is a small figure at the frame edge, and his ''!'' and bulb are tiny at phone
+        size. The thief who stands looks straight toward the open door, which hints that the thieves see
+        him too.'
+    - about: m3
+      kind: sound
+      verdict: fail
+      evidence:
+      - 12.4
+      - 14.4
+      says: 'The pan right along the house to the yard on its far side works, and the beckon, the wife''s
+        ''?'' and the stones filling the chest read. But every stone lands on a hard ''clack'' (12.4,
+        13.0, 13.6, 14.2, 14.4 s) that is about as loud as the door clack at 22.4 s and sits on top of
+        the music. Nothing visual says ''quietly'' either: no shush, no slow lowering, no glance toward
+        the bush. A secret fill that makes this much noise breaks the logic of who can hear what. The
+        chest also slides to the bottom edge of the frame from about 13.8 s, so the last stones are half
+        cropped.'
+    - about: m4
+      kind: ''
+      verdict: pass
+      evidence:
+      - 16.5
+      - 20.8
+      says: 'Tenali and his wife carry a gold-banded chest with stern sideways looks, walk past the front
+        of the house to the well and drop it in (splash 20.65 s). The thieves watch from the bush and
+        react with a ''!'' and little hearts at 20.8 s. Glee at the trap reads. Nitpicks: Tenali carries
+        the stone-filled chest alone on one shoulder from 17.4 s with no strain, which undercuts its weight.
+        The thieves stand fully upright beside the bush at 19.4-20.6 s while Tenali faces their way, so
+        they look careless rather than hidden.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.4
+      - 24.4
+      says: 'The door shuts (clack 22.4 s). The lit window, only a sliver at the right edge of frame,
+        goes dark at about 23.0 s (lamp cue), and a snore follows at 24.4 s. The thieves stand and stroke
+        their chins with sly eyes from 23.3 s. ''They''ve gone to bed'' lands through the door and the
+        snore. Nitpick: the lamp going out is almost invisible at phone size because the window is cut
+        off by the frame edge, and the thieves stroke their chins rather than rub their hands.'
+    - about: m6
+      kind: ''
+      verdict: pass
+      evidence:
+      - 26.0
+      - 34.4
+      says: 'One thief hauls buckets up the well and the other pours them on the bed. Two dissolves mark
+        the hours, sweat drops and drooping heads build up, the bed goes from limp pale shoots to green
+        leaves to flowers, and the well''s water ring visibly shrinks. The sky turns from starry night
+        to pink dawn at about 32.5 s. Comic exhaustion lands. Nitpick: the rope-pulling itself is hidden
+        behind the well rim, so the bucket seems to float up. The effort shows in faces and sweat, not
+        in the pull.'
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.6
+      - 38.75
+      says: At dawn the chest rises on the rope (35.6 s). The thieves grab it with a '!', kneel grinning
+        (36.0 s), and the lid flies open on a heap of stones (36.5 s). Shock lines at 37.0 s, a '?' at
+        37.5 s and an anger mark at 38.75 s follow, all in close-up. The big laugh is clear and readable.
+    - about: m8
+      kind: readability
+      verdict: fail
+      evidence:
+      - 40.4
+      - 42.4
+      says: A door creak and the thieves' '!' and covered faces set up being caught, and they bolt left
+        at 42.6 s. But the thank-you does not read. Tenali stands in the doorway with a flat, half-lidded
+        face and holds one arm out toward the thieves. He makes no gesture toward the flowering bed, there
+        is no smile, bow or folded hands, and the wife only peeks. A viewer reads 'Tenali confronts them'
+        or 'go on', not 'thanks for watering my garden', so the warmth and the punchline of the ending
+        are lost.
+  - role: camera
+    by: camera critic (fresh agent, round 2)
+    findings:
+    - about: creep
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.5
+      - 1.75
+      - 3.25
+      - 4.75
+      says: 'Tracking move with the thieves is smooth and motivated. They are big and readable early (0.5-2.75
+        s), and the tree trunk crossing in front of the red-band thief at 1.75 s reads as foreground parallax,
+        not a glitch. By 4.25 s they are crouched behind the bush at about 10% of frame height. Minor:
+        from about 2 s on, the lower 40% of the portrait frame is empty grass and the action sits in a
+        thin band about a third of the way down. That composition carries into every yard wide.'
+    - about: rustle
+      kind: viewing
+      verdict: fail
+      evidence:
+      - 5.75
+      - 6.25
+      - 7.75
+      - 9.0
+      says: 'Locked wide for the whole take, and the first laugh lives in two tiny details. The bush rustle
+        and the red-band head bob (5.75, 7.75 s) are readable but small, at about 10% of frame height.
+        Tenali''s look, the catch itself, happens at the far right edge in a dark doorway. His head is
+        about 50 px wide on a 1080-wide frame, half hidden by the well post and door jamb (6.25-9.0 s),
+        and the lightbulb at 8.7-9.1 s is a few pixels. On a phone the viewer will hardly see that Tenali
+        noticed. Meanwhile the bottom ~45% of the frame is empty grass. A push-in or a cut to Tenali in
+        the doorway is needed. Minor: Tenali fades out semi-transparently in the doorway at about 9.3
+        s instead of exiting.'
+    - about: fill
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.25
+      - 11.25
+      - 12.75
+      - 13.75
+      - 15.25
+      says: 'Pan right past the house into the backyard (9.75-11.25 s), then a gentle push-in. The stones
+        going into the chest are clear at 12.25-13.75 s, and the whispered heads-together beat at 14.25-14.75
+        s is well framed. Minor: the pan reads as ''beside the house'' more than ''behind'' it. By 12.75
+        s only a sliver of roof is left at the left edge, so the house''s cover is hard to keep in mind
+        mid-take. The bottom third of the frame is stacked grass and dirt stripes with nothing in them.'
+    - about: carry
+      kind: ''
+      verdict: pass
+      evidence:
+      - 16.75
+      - 17.75
+      - 18.75
+      - 19.75
+      - 20.7
+      says: 'The camera follows the pair round the house to the well in one smooth pan (17.75-19.25 s),
+        and the thieves enter frame left as the well arrives. The joins are clean. The chest held up at
+        the well and the splash (20.3-20.9 s) are readable in the wide. The thieves'' ''!'' and their
+        lunge are small but visible. Minor: Tenali and the wife are mostly hidden behind the well wall
+        at the drop, and the chest is only about 8% of frame width. A slightly tighter frame would sell
+        the drop more.'
+    - about: lampout
+      kind: viewing
+      verdict: fail
+      evidence:
+      - 22.25
+      - 22.75
+      - 23.25
+      - 23.75
+      says: Static wide, the same framing as rustle. The lamp going out, the cue for the whole night section,
+        is only a small doorway at the right edge turning dark (22.25 -> 22.75 s). No light change spreads
+        across the yard or the house, so a phone viewer will not register 'lamp out'. The thieves standing
+        and rubbing their hands (23.25-23.75 s) are about 190 px tall, with their hands a few pixels.
+        The anticipation beat is too small to read. Also, the pan at 24.3-25.0 s that carries the thieves
+        past the bush to the well is fast, almost a whip, though it is motivated by their dash.
+    - about: night
+      kind: ''
+      verdict: pass
+      evidence:
+      - 25.25
+      - 25.75
+      - 26.25
+      - 27.75
+      - 28.25
+      says: 'A good medium on the well, door and garden bed, so hauling and pouring both share the frame.
+        The bucket rising and the water pour (28.25 s) are readable. Minor: the well wall crops both thieves
+        to heads and shoulders at 25.75-26.75 s, so the strain of the hauling is carried by faces only.
+        The top of the moon is cut by the roof at 25.25 s.'
+    - about: night2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 29.25
+      - 29.75
+      - 30.75
+      - 31.25
+      says: Locked frame with time-lapse dissolves. The ghosted double exposure at 29.25 s reads as passing
+        time, not as a glitch. The garden visibly greens and grows through the take, and puddles appear.
+        The framing holds the garden bed well.
+    - about: night3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 32.25
+      - 32.75
+      - 33.25
+      - 34.25
+      says: 'The night-to-dawn dissolve works, and the push-in toward the well (33.25-34.25 s) sets up
+        the reveal. Minor glitch: the camera moves during the dissolve, so the two exposures don''t line
+        up. A faint offset ghost door and window sit beside the real ones at about 32.5-33.0 s. It is
+        soft and brief, so it passes, but a locked camera through the dissolve would be cleaner.'
+    - about: stones
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.25
+      - 36.0
+      - 36.5
+      - 37.25
+      - 38.75
+      says: 'This is the strongest camera work in the film. The push-in to a close two-shot puts the chest
+        coming up at 35.6 s and the lid flipping open on stones at 36.5 s squarely in the centre, and
+        the stones are big and unmistakable. The double take and the push to a tight anger close-up at
+        38.25-39.25 s are motivated. Minor: the jump from the well wide at 35.25 s to the chest coming
+        up at 35.6 s is quick, and the red-band thief is cropped off the right edge in the tightest frames.'
+    - about: thanks
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.75
+      - 40.25
+      - 41.0
+      - 42.75
+      - 43.25
+      says: 'A smooth pull-out from the thieves'' close-up reveals Tenali at the door gesturing at the
+        bloomed garden (40.25-41.5 s). The cause and effect is all in one frame and readable. Minor: for
+        the flee (42.75-43.5 s) the camera widens instead of following, so the running thieves are about
+        8% of frame height and the black-band thief is already clipping the left edge at 43.0 s. The fade
+        to black at 44.25-45.0 s is clean.'
+  - role: character
+    of: thief1
+    by: thieves critic (fresh agent, round 2)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 1.5
+      - 4.5
+      says: Creeps in hunched with arms tucked, a smug closed-eye frown at 1.5 that suits the leader,
+        then drops into a crouch behind the bush and peeks right toward the house with hand at mouth (4.25-4.75),
+        timed with the gulp at 4.30. Reads as sneaky and slightly comic, as intended.
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.4
+      - 7.6
+      - 8.4
+      says: 'At 5.4-5.6 he looks up in alarm at thief2, who has stood up behind the bush. At 7.6 he pops
+        up himself with a ''?'' and looks right toward the house. That comes about 2 s after the door
+        creak at 5.75, so it is late but can still be read as checking the noise. At 8.0-9.0 he is crouched
+        again, open-mouthed and worried, eyes up-right toward the door where Tenali stands. His gaze follows
+        what he could hear and see. Minor: the ''?'' pop-up is a second exposure in the same beat, which
+        slightly blurs who ''Tenali catches''.'
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 12.0
+      - 14.5
+      says: 'Not on screen during the backyard filling (10.0-16.4), which is correct: the house hides
+        the trick from him. Nothing later suggests he knew about the stones, since his shock at 36.6-37.2
+        depends on his not knowing.'
+    - about: m4
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 19.6
+      - 20.4
+      - 20.8
+      says: 'Over 19.4-20.6 he stands fully upright beside the bush. His head and whole torso are above
+        it, in plain view of Tenali and the wife a few steps away at the well (Tenali faces left toward
+        him at 19.8). His eyes are half-lidded and sleepy rather than alert and peering. A thief who thinks
+        he is hidden would not do this, and a viewer will ask why the couple doesn''t see him. The glee
+        itself works: a red ''!'' and an open grin right on the splash at 20.65 (20.8-21.6), aimed at
+        the well. That reaction is earned. The stand-up beforehand is not; it should be a crouched peek
+        over the bush.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.6
+      - 23.2
+      - 24.0
+      says: 'Still grinning at 22.6-22.9. After the lamp goes out (23.0) he stands only once the house
+        is dark, which fits. He glances up-right at the house with hand to chin, a sly, scheming look,
+        then leads off toward the well at 24.4-24.9 with the snore at 24.4 as his cue. Note: the story''s
+        ''rub their hands'' is not there, and his mouth goes neutral. Anticipation comes across as plotting
+        rather than relish, which is weaker but not contradictory.'
+    - about: m6
+      kind: physics
+      verdict: fail
+      evidence:
+      - 25.9
+      - 26.5
+      - 27.1
+      - 30.2
+      says: He is the one at the well, but the bucket comes up by itself. On the rope sounds (25.9, 26.5)
+        he stands with one hand rubbing his brow and then both hands at his chin. The rope runs straight
+        from the pulley into the well, with no free end in his hands. The bucket rises to head height
+        (26.5-27.1) while his eyes stay down on the water, not on the load. The same happens in the 29.0-30.2
+        and 32.0-33.0 cycles. This undercuts 'the hauling is hard work'. His sweat drops and sagging head
+        at 30.6-34.2 sell exhaustion well, but he never visibly hauls.
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.7
+      - 36.9
+      - 38.7
+      says: 'He gets a ''!'' as the chest breaks the rim (35.7). On the open he does a big wide-eyed,
+        hand-to-mouth take (36.6-37.2), looking down, then up at the stones. Then disbelief (37.5-38.1)
+        and an angry glare with a vein mark, aimed right toward the house (38.4-39.3), the right conclusion:
+        he has been tricked by the owner. Note: at 35.9-36.4, as the chest he hauled for all night lands,
+        his face is flat and heavy-lidded with no greedy spark before the reveal. Exhaustion excuses it,
+        but the payoff would land harder with a beat of greed first.'
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.7
+      - 41.0
+      - 42.6
+      says: 'The ''!'' at 39.7 follows the door creak at 39.45, so it reacts to a real sound. His eyes
+        go right to Tenali at the door and stay on him through the thank-you (40.4-42.2), fist pressed
+        to his face as if caught. He bolts left with a terrified face at 42.5-42.8, so he flees because
+        he is found out. Note: he holds the same frozen pose for about 2.5 s, and his eyes never follow
+        Tenali''s gesture to the flowering garden, so the connection between ''our night''s work'' and
+        ''his garden'' happens only on Tenali''s side.'
+  - role: character
+    of: thief2
+    by: thieves critic (fresh agent, round 2)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.5
+      - 3.5
+      - 4.5
+      says: Wide-eyed and jittery while creeping (0.25-2.75), the nervous sidekick beside thief1's scowl.
+        He tucks in behind the bush (3.75-4.75) and peeks right. Fits 'suspense with a smile'.
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.4
+      - 5.6
+      - 6.2
+      says: He is the head that bobs up. He stands at the rustle (5.5) swatting a leaf from his eye, with
+        leaves flying, then ducks back at 5.9 when thief1 reacts. That is a clear, self-caused blunder.
+        Afterward (6.2-9.0) he crouches wide-eyed looking right toward the house, so his attention is
+        where the danger is.
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 12.0
+      - 14.5
+      says: Correctly absent from the backyard filling. Nothing implies he saw the stones.
+    - about: m4
+      kind: motivation
+      verdict: fail
+      evidence:
+      - 19.6
+      - 20.4
+      - 20.8
+      says: 'Like thief1, he straightens to full height beside the bush at 19.4-20.6, in plain view of
+        the couple at the well, while gazing up and away rather than peering carefully. A hiding thief
+        standing up in the open reads as wrong. His glee is right and well timed: pink hearts and a goofy
+        smile on the splash at 20.8, directed at the well, a reaction he could have since he watched the
+        chest go in.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 23.2
+      - 23.8
+      - 24.7
+      says: 'A smug closed-eye beat at 23.2 right after the lamp goes out, then hand to chin with eyes
+        up-right at the dark house (23.6-24.2), then he follows thief1 to the well. Reads as a waiting
+        accomplice. Note: no hand-rubbing and no smile, so the anticipation is muted.'
+    - about: m6
+      kind: ''
+      verdict: pass
+      evidence:
+      - 27.7
+      - 28.3
+      - 31.4
+      - 33.4
+      says: 'He carries a pail to the garden and pours with drooping lids, a downturned mouth and sweat
+        drops (28.3, 31.4). He gets more slumped across the cycles (33.4), which is good comic exhaustion.
+        His eyes are on the pail and stream, which fits the action. Minor: his small pail is never seen
+        being filled from the well bucket, and he pours right in front of Tenali''s door without a glance
+        at it.'
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 36.6
+      - 37.2
+      - 37.5
+      says: 'Big wide-eyed shock with hand to mouth when the stones show (36.6-37.2), looking down into
+        the chest. Then a ''?'' as he turns to thief1 (37.5), and a glum look down at the stones (39.3).
+        All of it fits what he sees. Note: at 35.9 his eyes are shut as the chest lands, a blink or doze
+        that misses the arrival of the prize. Exhaustion makes it forgivable.'
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.7
+      - 40.7
+      - 42.8
+      says: A '!' on the door creak (39.45), with eyes on Tenali through the thank-you, fist to face in
+        a caught pose. He flees with a frightened face at 42.5-43.2, motivated by being found out. As
+        with thief1, his eyes never go to the garden Tenali points at, and the pose stays frozen for about
+        2.5 s.
+  - role: character
+    of: tenali
+    by: couple critic (fresh agent, round 2)
+    findings:
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 6.0
+      - 8.0
+      says: 'Reads cleanly. Door creaks open at 5.75 right after the 5.5 rustle, so he has a reason to
+        look. From 6.0 to 7.75 he peeks round the frame with a suspicious frown, eyes turned left toward
+        the bush. The ''!'' comes at 8.0, just after the head pops at 7.5, and the bulb at 9.0 sets up
+        the plan. His reaction follows what he could hear and see. Minor note: he is small and half hidden
+        by the well post, so the look-off depends on the eye direction alone.'
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.8
+      - 14.6
+      says: He leads the scene. At 10.8 to 11.3 he signals with a '!' and a beckoning arm toward the puzzled
+        wife ('?'), so he knows the plan and she does not yet. From 12.0 to 14.0 he loads stones with
+        a calm, sly face. At 14.6 he leans in head to head with her, which plays as conspiring. Faces
+        and actions fit 'being let in on the trick'.
+    - about: m4
+      kind: physics
+      verdict: fail
+      evidence:
+      - 17.3
+      - 17.9
+      says: 'At 15.0 both of them sweat to lift the chest of stones, and up to 17.0 they carry it between
+        them. At 17.2 the wife lets go. From 17.3 he carries it alone, first held up in front of his face,
+        then from 17.4 to 17.9 floating beside his head with both arms swinging free at his sides. Nothing
+        holds it. A two-person load of stones turns into a hands-free, weightless one-man carry, which
+        works against the effort set up in m3 and against r28 (carrying it like heavy treasure). The rest
+        of the moment fits: the shifty sideways glances while walking (17.0 to 18.0), the drop at 20.4
+        to 20.6, and both peering into the well, hands to brows, at 21.3.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.0
+      - 23.0
+      says: He goes into the house first (22.0 to 22.2, shaded as he passes into the dark doorway). The
+        door shuts by 22.8 and the lamp goes out at 23.0, followed by a snore at 24.4. Calm and unhurried,
+        which suits someone who wants the thieves to think the house has gone to sleep. Nothing contradicts
+        what he knows.
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.5
+      - 39.0
+      says: 'He is off-screen for the whole reveal, which is staged as close-ups on the thieves. That
+        is consistent with him asleep inside (snores at 27.2, 30.3 and 33.3), and the reveal does not
+        need him on screen. Note: nothing in m7 sets up his entrance (no peek from the window or door),
+        so his appearance at 39.45, right on the beat, is pure convention. That is acceptable, but a brief
+        peek at the door during 38 to 39 would earn it.'
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 40.2
+      - 43.6
+      says: 'He comes out at 40.2 with a sly, half-lidded smirk and sweeps his arm toward the flowering,
+        watered garden (40.5 to 40.8). The gesture makes the thank-you readable as being about the watering.
+        At 41.6 to 42.4 he faces the thieves calmly as they flinch, and as they run (42.8 to 44.3) he
+        looks up and away, innocent and smug. That fits triumph. The ''warmth'' half of the intent is
+        thin: his face stays deadpan to smug, with no real smile toward the thieves or his wife.'
+  - role: character
+    of: wife
+    by: couple critic (fresh agent, round 2)
+    findings:
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 11.0
+      - 14.6
+      says: 'Her arc reads. At 11.0 to 11.3 she has a ''?'' while Tenali points, so she does not yet know
+        the plan. She then takes up the chest lid and works beside him (12.0 to 14.0). At 14.3 she breaks
+        into a knowing smile, and at 14.6 they put their heads together. Together that shows she has understood
+        (r26). Minor note: there is no single ''aha'' beat between the ''?'' and the smile, so her understanding
+        is inferred from her joining in rather than shown in one clear look.'
+    - about: m4
+      kind: ''
+      verdict: pass
+      evidence:
+      - 16.2
+      - 21.3
+      says: 'She shares the carry (16.2 to 17.0) with sideways, secretive glances that sell ''hiding treasure''.
+        She walks ahead to the well and peeks over its rim with him (19.5 to 21.3), squinting at the splash
+        at 20.8. Her face and gaze fit throughout. Note: she lets go of the heavy chest at 17.2 and walks
+        on empty-handed while it floats beside Tenali. The fault lies in his carry (see tenali m4), but
+        she is part of the handoff that makes the load look weightless.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.2
+      - 22.8
+      says: 'Behind the well at 22.0, she follows Tenali in with a contented half-lidded look (22.2 to
+        22.6) and is gone before the door shuts at 22.8 and the lamp goes out at 23.0. Fits: she is in
+        on the trick and acting like the house has gone to bed.'
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.5
+      - 39.0
+      says: Off-screen for the whole reveal, consistent with being asleep inside. The reveal plays fine
+        without her. As with Tenali, nothing sets up her reappearance at the door at 40.2.
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 40.2
+      - 44.0
+      says: 'She peeks out behind Tenali at the doorframe (40.2 to 41.6) and stays tucked behind the post,
+        then looks up smugly with him as the thieves run (43.2 to 44.0). That fits a co-conspirator letting
+        her husband do the talking. Minor note: the sweat drops at 40.8 and 42.0, plus her half-hidden
+        stance, read as nervous rather than the triumph and warmth the moment asks for. A viewer will
+        not read it as wrong, but it softens the shared win.'
+  judgments:
+  - requirement: r25
+    verdict: pass
+    evidence:
+    - 5.6
+    - 6.2
+    says: 'Leaves fly off the bush as a thief''s head pops up while the tree beside it is dead still,
+      so the rustle clearly has a cause and no wind. Note: the rustle sound at 5.5 s is almost silent
+      (about -44 dB RMS); only the second rustle at 7.5 s is audible.'
+    by: story critic (fresh agent, round 2)
+  - requirement: r26
+    verdict: pass
+    evidence:
+    - 10.5
+    - 14.6
+    says: Tenali beckons (10.5 s). The wife arrives with a '?' and Tenali answers with a '!' and a pointing
+      gesture (11.0 s). She then holds the lid, smirks as the stones go in (12.8 s), and the two bow their
+      heads together, her eyes closed in a knowing smile (14.6 s). Her understanding reads.
+    by: story critic (fresh agent, round 2)
+  - requirement: r27
+    verdict: pass
+    evidence:
+    - 12.0
+    - 13.0
+    says: The fill happens to the right of the house after a continuous pan from the well and bush on
+      the left, so the house body stands between the thieves and the chest. The house's edge is kept at
+      the left of frame during the fill.
+    by: story critic (fresh agent, round 2)
+  - requirement: r28
+    verdict: pass
+    evidence:
+    - 16.5
+    - 17.5
+    says: A gold-banded chest carried by two people with stern sideways looks reads as treasure being
+      moved in secret, and dropping it into the well confirms 'hiding'. The one-shoulder carry from 17.4
+      s makes it look light, but the treasure read survives.
+    by: story critic (fresh agent, round 2)
+  - requirement: r29
+    verdict: pass
+    evidence:
+    - 20.7
+    - 24.0
+    says: The thieves are looking right at the well when the chest drops and splashes, so their '!' and
+      hearts at 20.8 s and the sly chin-stroking at 23.3-24.0 s are reactions they could really have.
+    by: story critic (fresh agent, round 2)
+  - requirement: r30
+    verdict: pass
+    evidence:
+    - 25.4
+    - 33.8
+    says: The moon sinks behind the roof as the snores start (25.4 s), two dissolves step through the
+      hours, and the starry sky turns mauve, then pink with clouds (32.5-33.8 s). A whole night passing
+      reads, though the sky does not change at all between the dissolves.
+    by: story critic (fresh agent, round 2)
+  - requirement: r31
+    verdict: pass
+    evidence:
+    - 26.0
+    - 34.4
+    says: The hauler wipes his brow from the first bucket (26.0 s). Sweat drops appear at about 29.8 s,
+      and by 31-34 s both thieves are slumped with heavy lids. The pull itself is hidden behind the rim,
+      but the cumulative exhaustion carries it.
+    by: story critic (fresh agent, round 2)
+  - requirement: r32
+    verdict: pass
+    evidence:
+    - 10.0
+    - 11.0
+    says: 'One continuous pan runs from the well and bush, past the door and lit window, to open ground
+      beyond the house''s far wall, so the viewer knows the chest is on the far side of the house from
+      the thieves. Note: it reads as a side yard on the same ground line rather than literally behind
+      the house, but that is enough for the trick''s logic.'
+    by: story critic (fresh agent, round 2)
+  - requirement: r33
+    verdict: pass
+    evidence:
+    - 36.5
+    - 37.25
+    says: The lid flies off on a heap of grey stones in close-up, with the thieves' grins snapping to
+      shock lines and dropped jaws. It is unmistakable at phone size.
+    by: story critic (fresh agent, round 2)
+  - requirement: r34
+    verdict: fail
+    evidence:
+    - 40.4
+    - 41.6
+    says: 'The flowering, puddled bed is in the foreground, but Tenali never links it to the thieves.
+      He gives a single outstretched arm toward them with a flat, half-lidded face: no gesture at the
+      garden, no smile, no bow or folded hands. The gesture reads as a confrontation or a dismissal, not
+      as thanks for watering.'
+    by: story critic (fresh agent, round 2)
+  - requirement: r35
+    verdict: pass
+    evidence:
+    - 42.5
+    - 43.5
+    says: The thieves were caught red-handed with the stone chest. They cover their faces when the door
+      creaks and Tenali appears, then sprint off left past the bush (zip at 42.55 s), leaving the chest
+      behind. They flee because they have been found out.
+    by: story critic (fresh agent, round 2)
+  - requirement: r46
+    verdict: fail
+    evidence:
+    - 12.2
+    - 13.0
+    says: 'Each stone lands on a distinct hard ''clack'' (12.4 and 13.0 s), about as loud as the door
+      clack later, and nothing on screen signals care or silence: no shush, no slow lowering, no glance
+      toward the bush. The stones do not go in quietly.'
+    by: story critic (fresh agent, round 2)
+  blind:
+    by: blind viewer (fresh agent, round 2)
+    saw:
+    - video
+    - frames
+    - contact_sheet
+    - sound_list
+    retelling: 'Two thin men creep along a village road at night. One wears a dark head-cloth and the
+      other a red one, and they tiptoe. They look like thieves. They hide behind a bush near a house that
+      has a well and a small vegetable patch in front of it. The door creaks, and the homeowner (bald,
+      orange dhoti) peeks out when a thief rustles the leaves. I think he sees them. A small light seems
+      to come on above his head, as if he has an idea, but I''m not sure of that mark.
+
+
+      Next he and his wife are behind the house. They fill a wooden chest with stones, frown at each other,
+      and carry the chest out front together. They drop it into the well with a splash. The thieves see
+      this and are startled. The couple go inside, the lamp goes out, and snoring starts.
+
+
+      The thieves clearly believe the couple''s treasure is now in the well. They creep in and start hauling
+      up water, bucket after bucket. Red-cloth carries each bucket over and dumps it on the garden. They
+      work through the night, sweating. By dawn the dry patch is soaked and covered in flowers.
+
+
+      At last they pull up the chest, open it, and find only stones. First they are shocked, then confused,
+      then furious. Then they notice the couple watching from the doorway. The man gestures at them, maybe
+      a thank-you or a scolding. The thieves run off. The chest of stones stays by the well, and the garden
+      is in bloom.
+
+
+      Meaning: the clever homeowner tricked the thieves into watering his garden for free, and their greed
+      did the work for him. I''m unsure exactly what his last gesture means.'
+  understood:
+  - point: moment:m1
+    found: true
+    quote: Two thin men creep along a village road at night
+  - point: moment:m2
+    found: true
+    quote: peeks out when a thief rustles the leaves. I think he sees them
+  - point: moment:m3
+    found: true
+    quote: They fill a wooden chest with stones
+  - point: moment:m4
+    found: true
+    quote: carry the chest out front together. They drop it into the well with a splash
+  - point: moment:m5
+    found: false
+    quote: ''
+  - point: moment:m6
+    found: true
+    quote: They work through the night, sweating. By dawn the dry patch is soaked and covered in flowers
+  - point: moment:m7
+    found: true
+    quote: they pull up the chest, open it, and find only stones
+  - point: moment:m8
+    found: false
+    quote: ''
+  - point: belief:thief1:treasure_in_chest
+    found: true
+    quote: The thieves clearly believe the couple's treasure is now in the well
+  - point: belief:thief2:treasure_in_chest
+    found: true
+    quote: The thieves clearly believe the couple's treasure is now in the well
+  - point: end:treasure_in_chest
+    found: true
+    quote: open it, and find only stones
+  - point: end:garden_watered
+    found: true
+    quote: tricked the thieves into watering his garden for free
+  fixes:
+  - failure: story:m2
+    level: staging
+    change: the thieves hide in a deep crouch behind a taller bush, so no head shows while Tenali stands
+      at the door; only thief1 pops up at the rustle; the bush shakes visibly and the rustle take frames
+      the bush, the door and Tenali together
+  - failure: story:m3
+    level: staging
+    change: the fill moved behind the house, out of the bush's line of sight; Tenali and his wife each
+      pick a stone from a heap and lay it in the chest in turn; the wife goes from puzzled to a sly grin
+  - failure: story:m4
+    level: staging
+    change: the carry is a heavy two-person lift with a stagger, round the house corner to the well, the
+      thieves peeking over the bush on their knees; the drop is framed with the well whole in frame and
+      the chest sinks in below the rim
+  - failure: story:m6
+    level: staging
+    change: thief1 works the rope, thief2 carries the bucket and pours it; the water level drops at each
+      lapse and no stone heap is left in the yard
+  - failure: story:m7
+    level: staging
+    change: the chest is hauled up on the rope by the thieves before the reveal; the sky clouds are no
+      longer drawn over the house wall in close shots
+  - failure: story:m8
+    level: staging
+    change: Tenali steps out of the door with his wife, bows and sweeps his hand over the flowering garden,
+      then laughs; the thieves cower and run off the way they came
+  - failure: character:thief1:m1
+    level: staging
+    change: no mark before anything happens; he hushes thief2 and hides in a deep crouch fully behind
+      the bush
+  - failure: character:thief1:m2
+    level: staging
+    change: he stays hidden until the rustle, pops up once to look at the door, sees Tenali and ducks
+      straight back
+  - failure: character:thief1:m3
+    level: staging
+    change: the fill is behind the house, so he cannot see the stones go in
+  - failure: character:thief1:m4
+    level: staging
+    change: he watches from his knees over the bush and ducks when the couple glance his way
+  - failure: character:thief1:m5
+    level: staging
+    change: his eyes are on the window when the lamp goes out; he stands and rubs his hands before moving
+      off
+  - failure: character:thief1:m6
+    level: staging
+    change: he hauls the rope at the well all night, sagging and sweating more after each lapse
+  - failure: character:thief1:m7
+    level: staging
+    change: he hauls the chest up, kneels at it and his eyes are on the stones at the open; his shock
+      then turns to anger at thief2
+  - failure: character:thief2:m3
+    level: staging
+    change: the fill is behind the house, so he cannot see the stones go in
+  - failure: character:thief2:m5
+    level: staging
+    change: his eyes are on the window when the lamp goes out; he rubs his hands with thief1
+  - failure: character:thief2:m6
+    level: staging
+    change: he carries a bucket in his hand and pours it on the garden; no stone heap stands near him
+  - failure: character:thief2:m7
+    level: staging
+    change: his eyes are on the stones at the open, with a shocked take before he turns on thief1
+  - failure: character:tenali:m2
+    level: staging
+    change: the thieves are hidden while he looks, so his surprise comes when the head pops up; his take
+      faces the bush
+  - failure: character:tenali:m3
+    level: staging
+    change: the stones go in behind the house; he picks and lays them in himself and shares a grin with
+      his wife
+  - failure: character:tenali:m4
+    level: staging
+    change: he strains under the weight on the carry and the drop is framed whole
+  - failure: character:tenali:m8
+    level: staging
+    change: he bows, sweeps his hand over the garden and laughs, his face smug and happy
+  - failure: character:wife:m3
+    level: staging
+    change: she is indoors until Tenali beckons her from the door; she lays stones in and moves from puzzled
+      to a sly grin
+  - failure: character:wife:m4
+    level: staging
+    change: she takes one end of the heavy chest and plays innocent at the well
+  - failure: character:wife:m8
+    level: staging
+    change: she comes out with Tenali at dawn, looks at the garden and laughs
+  - failure: camera:fill
+    level: camera
+    change: the move goes in through the house and out at the back, so the house stands between the bush
+      and the fill; the beckon is at the door, clear of the well
+  - failure: camera:carry
+    level: camera
+    change: the frames are fitted to the carriers, the well and the bush together, so the drop is in frame
+      and readable
+  - failure: camera:night
+    level: camera
+    change: the night frames are fitted to the thieves, the well and the garden, so the pouring and the
+      tired faces read
+  - failure: camera:night2
+    level: timing
+    change: 'each lapse lands on a changed moment: the garden wetter, the well lower, the moon further
+      over, the thieves in new places'
+  - failure: camera:stones
+    level: camera
+    change: the close shot keeps both thieves and the chest in frame; the sky's clouds are only drawn
+      in the sky
+  - failure: camera:thanks
+    level: camera
+    change: Tenali walks out of the door in frame; the garden is in frame when he sweeps his hand over
+      it
+  - failure: judge:r26
+    level: staging
+    change: the wife's face moves from a puzzled look to a sly grin once she sees the stones go in, and
+      she shares a look with Tenali
+  - failure: judge:r27
+    level: staging
+    change: 'the fill is behind the house: the camera goes through the house and the bush is out of sight
+      of the fill'
+  - failure: judge:r28
+    level: staging
+    change: the carry is a heavy lift with a stagger and glances round, the couple shuffling under the
+      chest's weight
+  - failure: judge:r31
+    level: staging
+    change: thief1 works the rope with haul poses; the bucket is in thief2's hand; the well level drops
+      and both sag and sweat more after each lapse
+  - failure: judge:r32
+    level: camera
+    change: the camera goes in through the front door and out at the back of the house, so the backyard
+      reads as behind it
+  - failure: judge:r34
+    level: staging
+    change: Tenali bows and sweeps his hand over the flowering garden, which is in frame, before he laughs
+  - failure: judge:r46
+    level: sound
+    change: each stone is laid in by hand with a soft clack, not dropped with a thud
+  - failure: moment:m8
+    level: staging
+    change: the thanks is a bow and a sweep over the garden, with the wife beside him laughing and the
+      thieves running off
+  - failure: belief:tenali:chest_in_well
+    level: model
+    change: the story model says Tenali and his wife hear the chest come up at dawn, so they do not still
+      believe it is in the well
+  - failure: belief:wife:chest_in_well
+    level: model
+    change: the story model says Tenali and his wife hear the chest come up at dawn, so they do not still
+      believe it is in the well
+- round: 3
+  video: ab88761950812558accd2e8e8822874642f5d2fc9faecc4b5411c7b9a2887726
+  critics:
+  - role: story
+    by: story critic (fresh agent, round 3)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.25
+      - 2.25
+      - 3.25
+      - 4.25
+      says: Two thieves (black and red bandanas) tiptoe in by moonlight in exaggerated sneaking poses
+        (0.25-2.75 s); the red-bandana one presses flat behind the tree trunk at 2.25 s, and by 3.75-4.25
+        s both crouch behind the bush beside the well. Tiptoe foley plus the thief theme, and a gulp at
+        4.3 s, give suspense with a smile. Clear on a phone.
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.5
+      - 5.9
+      - 7.6
+      - 7.9
+      - 8.1
+      - 8.75
+      says: 'At 5.5-6.1 s the red-bandana thief ducks and small leaves fly off the bush with shake lines
+        and a rustle; nothing else in the yard moves. The door creaks and Tenali appears in the doorway
+        (5.9-6.3 s). At 7.6-7.9 s the black-bandana head pops up over the bush with a ''?'' and slides
+        down with a boing; Tenali gets a ''!'' at 8.1 s and a lightbulb at 8.75 s. The head bob is a clear
+        first laugh. Nitpick: Tenali fades in semi-transparent at 5.9 s instead of stepping out, and the
+        flying leaves are tiny on a phone.'
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.4
+      - 10.9
+      - 11.1
+      - 12.4
+      - 13.6
+      - 14.6
+      - 15.6
+      says: 'The camera pans right past the house (10.0-10.9 s) to a bare dirt patch with the chest and
+        two piles of stones. The wife has a ''?'' and Tenali points with a ''!'' (10.9-11.3 s); then she
+        loads stones into the chest while he fetches more (12.1-13.8 s). They shut the lid and lean heads
+        together with sly half-smiles (14.6 s), then lift the chest (15.6 s). The viewer is let in on
+        the trick. Nitpicks: the wife fades in semi-transparent at 10.6 s, and her change from ''?'' to
+        understanding shows through what she does, not on her face. The loud stone thuds are judged under
+        r46.'
+    - about: m4
+      kind: ''
+      verdict: pass
+      evidence:
+      - 16.6
+      - 17.4
+      - 19.6
+      - 20.3
+      - 20.7
+      - 20.9
+      says: 'They carry the gold-trimmed chest past the front of the house (16.6-18.0 s), glancing sideways.
+        At 19.6 s both thieves are peeking over the bush in the same frame as the chest. The chest hangs
+        on the rope over the well (20.3-20.5 s) and drops in with a splash (20.65 s). The black-bandana
+        thief gets a ''!'' and the red one small hearts (20.7-20.9 s): glee at the trap reads. Nitpick:
+        at 20.7-20.8 s Tenali and the wife flatten to thin edge-on slivers for a frame or two, and the
+        hearts are very small on a phone.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.25
+      - 22.9
+      - 23.1
+      - 24.1
+      - 24.5
+      says: Tenali goes indoors (22.25 s); the lit window goes dark with a lamp sound at 23.0-23.1 s,
+        and a snore follows at 24.4 s. At 24.1-24.5 s the thieves rise beside the bush, hands clasped
+        and rubbing at the chest, with sly grins, and the thief theme plays. Anticipation reads. The figures
+        are mid-size but the hand rub is still visible.
+    - about: m6
+      kind: ''
+      verdict: pass
+      evidence:
+      - 26.2
+      - 26.7
+      - 28.2
+      - 30.0
+      - 32.25
+      - 33.0
+      - 34.5
+      says: 'The black-bandana thief hauls the bucket up by rope (26.2-26.7 s); the red one pours it on
+        the garden (28.2 s). The cycle repeats three times to a steady morsing beat with snores from the
+        house. Meanwhile the moon sinks behind the roof (30-31 s), the sky turns from violet to dawn pink
+        (32.75-33.5 s), and the bed sprouts and blooms (31.25-32.25 s). By 33.0-34.5 s both are hunched,
+        with sweat drops. The comic exhaustion lands. Nitpicks: the black-bandana thief is half cut off
+        at the left edge in this wide shot, and a faded duplicate of the red thief ghosts by the door
+        around 29.25 s (dissolve between cycles).'
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.6
+      - 36.0
+      - 36.5
+      - 37.0
+      - 37.5
+      - 38.75
+      says: In a close two-shot the chest comes up and lands between the thieves (35.6-36.0 s); the lid
+        flips open on a heap of grey stones (36.5 s), with shock lines and hands to mouths (36.5-37.0
+        s), a '?' (37.5 s), clanks and a bonk, then an anger mark (38.75 s). Big, readable, and funny
+        on a phone.
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.8
+      - 40.4
+      - 41.0
+      - 41.8
+      - 42.9
+      - 43.5
+      - 44.5
+      says: 'Both thieves get a ''!'' while looking toward the house (39.8 s). Cut to Tenali and the wife
+        smiling beside the blooming, watered bed (40.4 s). Tenali gestures down at the flowers (41.0 s),
+        then both press palms together and bow toward screen left, where the thieves are (41.4-42.6 s),
+        to the Tenali theme. A zip at 42.85 s and the thieves bolt left as the camera pulls back and fades
+        (43.0-45.0 s). Triumph and warmth read. Nitpicks: the thieves are never in frame during the thank-you,
+        and only the red-bandana thief is seen running (43.2-44.0 s); the black-bandana one has vanished.'
+  - role: camera
+    by: camera critic (fresh agent, round 3)
+    findings:
+    - about: creep
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.5
+      - 2.0
+      - 3.5
+      - 4.75
+      says: 'Smooth tracking pan right with the two tiptoeing thieves; it eases in from 0.1 s, holds about
+        0.8 frame-widths per second, and eases out to a stop at about 4.8 s on the bush and well. At 0.5
+        s the thieves are a good size, about 28% of frame height. By 4.75 s they have ducked behind the
+        bush with a red bandana peeking out, which reads. Nitpicks: from 1.75 to 2.75 s the red-bandana
+        thief leads at the right frame edge and is half cut off, because the camera trails him instead
+        of giving him room ahead. As in every wide shot, the bottom third of the frame is empty grass.'
+    - about: rustle
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.6
+      - 6.5
+      - 7.7
+      - 8.2
+      - 8.8
+      - 9.6
+      says: 'A locked wide shot from 4.8 to 8.3 s is right for the gag. The bush shakes with flying leaves
+        at 5.6-5.9 s. A head pops up with a ''?'' at 7.7 s. Tenali shows a red ''!'' at 8.2 s and a lightbulb
+        at 8.8 s. At phone size all three beats read, helped by the bold symbols. Tenali is small (about
+        12% of frame height) and pinned against the right edge at x about 86%, so the platform''s right-hand
+        buttons could partly cover him. The pan left that starts at 8.4 s is motivated: it follows him
+        as he moves toward the house.'
+    - about: fill
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.2
+      - 10.6
+      - 11.2
+      - 12.5
+      - 13.4
+      - 14.5
+      - 15.5
+      says: 'The pan carries on past the house''s side wall to the dark back yard (10.0-11.5 s), so the
+        continuous move itself shows that the filling happens behind the house. It settles at 11.6 s,
+        then pushes in slowly (12.5-14.5 s) until Tenali, the wife and the chest fill about 30% of frame
+        height. The stones dropping into the open chest are clear at 12.5-14.0 s. From 15.2 s a gentle
+        drift right begins as they lift the chest. Nitpick: at 10.5-10.7 s the wife fades in semi-transparent
+        by the house corner, which a sharp eye may catch.'
+    - about: carry
+      kind: ''
+      verdict: pass
+      evidence:
+      - 16.6
+      - 17.6
+      - 18.6
+      - 19.4
+      - 20.4
+      - 20.8
+      - 21.5
+      says: 'From 16.4 to 17.6 s the couple carry the chest at a good medium size, about 30% of frame
+        height. At 18.1-19.5 s a fast pan to the well follows them; it peaks at about 1.5 frame-widths
+        per second but eases in and out, and they stay framed. At 19.9-20.4 s the framing holds the bush,
+        with both thieves'' heads peeking out, and the well where the chest is raised over the rim. So
+        the thieves watching and the drop are in one frame, and the splash at 20.8 s reads. Nitpicks:
+        the well hides Tenali''s and the wife''s bodies during the drop (only their heads show), and the
+        thieves'' ''!'' at 20.8 s is small.'
+    - about: lampout
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.1
+      - 22.9
+      - 23.2
+      - 23.6
+      - 24.4
+      - 24.8
+      says: 'A short follow pan into the house (21.7-22.7 s) settles on a clean, static front of the house.
+        The lit window goes dark at about 23.0 s, which is big and clear. A fast pan back left (23.2-24.6
+        s) finds the two thieves standing up from the bush, grinning with their hands clasped at the chest.
+        Weak spot: they are on screen only about 24.1-25.0 s, small (about 15% of frame height), with
+        thief1 at the left edge, and the pan is still settling when the zoom-out into the night take begins
+        at about 24.8 s. The hand-rub itself is tiny on a phone, but their getting up and grinning toward
+        the well still reads as anticipation.'
+    - about: night
+      kind: ''
+      verdict: pass
+      evidence:
+      - 25.6
+      - 26.4
+      - 27.4
+      - 28.2
+      says: 'A zoom-out settles at about 25.7 s into a locked wide of the bush, well, house and garden.
+        Thief1 hauls the rope at the far left (26.4 s): the long diagonal rope and the bucket read. Thief2
+        carries the bucket (27.4 s) and pours a visible blue stream on the wilted garden (28.2 s). The
+        figures are only about 17% of frame height and the bottom third is empty grass, so faces and sweat
+        are not readable here. The actions themselves (haul, carry, pour) are clear from their silhouettes.'
+    - about: night2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 29.0
+      - 29.4
+      - 30.4
+      - 31.3
+      says: 'The same locked wide, joined by a dissolve with ghosted double figures at about 29.0-29.5
+        s, which reads as time passing rather than as a glitch. The repeated haul and pour, and the garden
+        greening from wilted (29.4 s) to leafy (31.3 s), sit in a plot big enough to follow. Same size
+        limits as the night take: the figures are small and the faces can''t be read. Repeating the exact
+        framing is the right call for a time-lapse.'
+    - about: night3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 32.2
+      - 33.0
+      - 33.9
+      - 34.3
+      says: A dissolve at about 32.0-32.3 s shows the flowers blooming. A slow push-in from about 32.7
+        s rides through the sky turning to dawn. By 33.9-34.3 s the thieves are about 25% of frame height,
+        slumped, with sweat drops visible, so the exhaustion lands here, where the earlier wides could
+        not show it. The push is smooth, with no jerks.
+    - about: stones
+      kind: ''
+      verdict: pass
+      evidence:
+      - 34.8
+      - 35.6
+      - 36.4
+      - 36.8
+      - 37.4
+      - 38.6
+      - 39.3
+      says: 'The push-in continues to a medium two-shot as the thieves haul the chest up (34.8-35.6 s)
+        and crouch over it (35.9-36.3 s); the chest''s fast arc is character motion, not a camera jump.
+        At 36.4-37.4 s the open chest full of grey stones sits low-centre between them and is clearly
+        readable, with their shocked faces above. The camera then pushes onto thief1''s angry face (38.0-39.3
+        s). The stones stay visible at the bottom edge, and thief2 is cropped at the right, which is acceptable
+        for the reaction. Nitpick: their crossed legs mask the lid for about 0.3 s just before the open.'
+    - about: thanks
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.8
+      - 40.5
+      - 41.5
+      - 42.6
+      - 43.1
+      - 43.4
+      - 44.3
+      says: 'A whip pan right (39.4-41.2 s, eased in and out) goes from the thieves to Tenali and the
+        wife at the flowering garden, at a good medium size (about 35% of frame height). The pan itself
+        links the two parties, and Tenali''s gesture over the flowers at 41.5-42.3 s reads. A fast pull-back
+        from 42.5 s reveals the red-bandana thief running off left past the stone-filled chest (43.1-43.4
+        s), clear at a crop and still readable at phone size. Weak spots: the thieves are out of frame
+        for the whole thank-you (40.5-42.5 s); thief1''s exit is barely seen; and the flee runs only about
+        1 s at small size before the fade starts (from about 43.8 s, black by 45 s). The flight still
+        reads.'
+  - role: character
+    of: thief1
+    by: thieves critic (fresh agent, round 3)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.3
+      - 1.0
+      - 2.0
+      - 3.6
+      - 4.4
+      says: Thief1 (dark head-cloth) leads the creep from 0.3 s, arms tucked, long tiptoe strides, half-lidded
+        sly look, matching the tiptoe foley. He ducks behind the bush at about 3.6 s and is fully hidden
+        by 4.4 s. He reads as the bolder, sneaky one, which fits 'sneaky, wants the treasure'.
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.5
+      - 6.6
+      - 7.6
+      - 7.8
+      - 8.2
+      says: 'Thief1 stays hidden through the rustle and the door opening (5.5-7.4 s). At 7.6 s his whole
+        head pops above the bush with a ''?'' and he looks right toward the door, the ''who opened the
+        door?'' peek. He ducks at 7.8 s (slide_down) and at 8.2 s only his eyes show at the bush''s left
+        edge. He hears the door and checks it, and he cannot know Tenali saw him, so no panic is needed.
+        Nitpick: the peek reads as curious more than afraid, and the model asks for fear, but it is plausible
+        for the bold thief.'
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.75
+      - 11.25
+      - 13.75
+      - 15.25
+      says: 'Thief1 is never in frame while Tenali and his wife fill the chest behind the house (10.0-16.0
+        s). That fits: the backyard is out of the bush''s sight, so he cannot see the stones, and nothing
+        he does later suggests he knows.'
+    - about: m4
+      kind: ''
+      verdict: pass
+      evidence:
+      - 19.3
+      - 19.7
+      - 20.1
+      - 20.5
+      - 21.2
+      says: 'Thief1 is first seen at about 19.3 s and watches the chest arrive with a narrow, scheming
+        look, his head over the bush. At the splash (20.65 s) a red ''!'' pops over him, then he ducks
+        by about 21.2 s. Seeing the chest go into the well earns his excitement. Nitpick: from 19.7 to
+        21.0 s his whole head sits above the bush barely two body-lengths from Tenali and the wife. Real
+        cover would show only his eyes, but cartoon peeking convention carries it. His triumph also reads
+        more as alert surprise (''!'') than smugness.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 23.9
+      - 24.1
+      - 24.3
+      - 24.7
+      says: 'The lamp goes out at 23.0 s and a snore sounds at 24.4 s. By 24.1 s thief1 has stood up beside
+        the bush, hands clasped and rubbing at his chest, grinning open-mouthed and looking up-right toward
+        the house, then he turns sly by 24.7 s. Standing up once the house is dark and snoring is the
+        right belief (''Tenali is asleep''). Nitpick: the hand-rub is small at phone size.'
+    - about: m6
+      kind: ''
+      verdict: pass
+      evidence:
+      - 25.8
+      - 26.5
+      - 30.0
+      - 31.2
+      - 34.0
+      says: 'Thief1 works the rope at the well all night: upright and determined at 25.8-26.5 s, hunched
+        by 30.0 s, bent double over the rim with sweat drops by 31.2-34.0 s as the sky turns to dawn.
+        The exhaustion builds believably and he keeps at it, as a man who thinks gold is at the bottom
+        would. The dissolves at about 29.2 and 32.2 s briefly double his figure, but they read as passing
+        time, not a character fault.'
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.3
+      - 35.7
+      - 36.1
+      - 36.5
+      - 37.0
+      - 38.0
+      - 38.4
+      says: He pulls the last haul (35.3 s), gets a '!' as the chest comes up (35.7 s), squats eagerly
+        over it rubbing his hands (36.1 s), the lid flies open on stones (36.5 s), and he jerks upright
+        with his hands to his mouth, eyes wide (36.7-37.0 s). Then he kneels and stares into the chest
+        (37.6-38.0 s) and turns furious, with gritted teeth and an anger mark (38.4-39.25 s). Shock then
+        fury, as the model asks, and fully earned by what he sees.
+    - about: m8
+      kind: continuity
+      verdict: fail
+      evidence:
+      - 39.8
+      - 40.0
+      - 42.5
+      - 43.0
+      - 43.5
+      - 44.0
+      says: 'At 39.6-40.0 s thief1 gets a ''!'', hands to his face and eyes wide toward the creaking door,
+        a good alarmed reaction. After that he vanishes. He is not in the thanks shot (40.3-42.8 s), and
+        in the flee (42.8-44.9 s) only thief2 (red cloth) runs out past the well and the chest. Thief1
+        is never seen leaving, although the doubled footsteps from 42.9 s suggest two runners. A viewer
+        loses the bolder thief at the climax: the story says both run, and one simply disappears.'
+  - role: character
+    of: thief2
+    by: thieves critic (fresh agent, round 3)
+    findings:
+    - about: m1
+      kind: ''
+      verdict: pass
+      evidence:
+      - 0.3
+      - 1.0
+      - 2.0
+      - 3.6
+      - 4.4
+      says: Thief2 (red head-cloth) trails thief1 with round, staring, frightened eyes from 0.3 s, a clear
+        nervous partner. He tucks in at the right edge of the bush by 3.6-4.4 s, and the gulp at 4.3 s
+        fits him. Sneaky plus fear, as intended.
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.5
+      - 6.0
+      - 6.6
+      - 7.6
+      - 8.2
+      says: 'At 5.5 s thief2 stands half out of the bush''s right edge and brushes it, and leaves fly:
+        the nervous one causes the rustle, which fits. From 6.0 to 8.6 s he peeks wide-eyed from the bush''s
+        right edge toward the open door, a fearful reaction to the door he heard. Nitpick: at 5.5 s he
+        stands almost upright beside the bush, and his red cloth and eyes stay visible to the door the
+        whole time Tenali looks. Tenali''s discovery is pinned on thief1''s head pop, which slightly undercuts
+        the ''caught a head bobbing up'' beat, but it does not break the character.'
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.75
+      - 11.25
+      - 13.75
+      - 15.25
+      says: Thief2 is never in frame during the filling behind the house (10.0-16.0 s). That fits his
+        being unable to see the backyard, and nothing later shows he knows about the stones.
+    - about: m4
+      kind: belief
+      verdict: fail
+      evidence:
+      - 19.7
+      - 20.1
+      - 20.5
+      - 20.9
+      says: During the drop, from about 19.6 to 21.0 s, thief2 is not behind the bush at all. He stands
+        in the open gap between the bush and the well, head and shoulders fully exposed, level with the
+        wife's head and only a step or two from her and Tenali as they heave the chest over the rim. A
+        thief who believes he is hidden would never stand up in plain sight at arm's length from the householders.
+        A phone viewer sees it and wonders why the couple don't see him, which breaks the 'secretly watching'
+        premise of the beat. His glee itself, half-lidded eyes and a heart over him at 20.9 s after the
+        splash, is the right reaction to seeing the chest go in.
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 23.9
+      - 24.1
+      - 24.3
+      - 24.7
+      says: 'After the lamp goes out at 23.0 s, thief2 rises at the bush''s right edge (23.9-24.7 s) with
+        hands clasped and rubbing, and a sly half-lidded smirk; the snore at 24.4 s backs his belief that
+        the house is asleep. Triumph and joy read, if quietly. Nitpick: the hand-rub is small at phone
+        size.'
+    - about: m6
+      kind: ''
+      verdict: pass
+      evidence:
+      - 25.8
+      - 28.2
+      - 31.2
+      - 33.0
+      - 34.0
+      says: Thief2 ferries buckets from the well and pours them on the garden by the door (28.2 s, 31.2
+        s, 34.0 s), as pour sounds mark each trip. His face goes from a grim frown to drooping lids with
+        sweat drops (31.2-34.0 s) as night turns to dawn. Effort and tiredness build, and pouring next
+        to the 'sleeping' house is consistent with his belief that Tenali is asleep. The dissolves at
+        about 29.2 and 32.2 s ghost his figure briefly, which reads as time passing.
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.7
+      - 36.1
+      - 36.5
+      - 37.0
+      - 37.6
+      says: 'Thief2 squats over the chest with thief1, rubbing his hands (36.1 s). When the lid flies
+        up on stones (36.5 s) he jumps back with his hands to his mouth and eyes wide (36.7-37.0 s), then
+        stares at the stones with a ''?'' (37.6-37.75 s). Shock is clear and earned. Nitpick: the ''?''
+        reads as baffled rather than the ''terrified'' the model names, and he drifts out of frame while
+        thief1 gets the anger close-up.'
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 39.8
+      - 40.2
+      - 43.0
+      - 43.5
+      - 44.0
+      says: 'At the door creak (39.45 s), thief2 gets a red ''!'' and claps his hands to his face, staring
+        at the door (39.6-40.3 s): he knows he is caught. After Tenali''s thanks (40.3-42.8 s) he bolts
+        left past the well and the stone chest (42.8-44.5 s), wide-eyed and glancing back in terror. The
+        run is earned. Nitpick: neither thief is in frame during the thanks itself, so his flight reads
+        as a reaction to being found rather than to the bow, which is enough.'
+  - role: character
+    of: tenali
+    by: couple critic (fresh agent, round 3)
+    findings:
+    - about: m2
+      kind: ''
+      verdict: pass
+      evidence:
+      - 5.6
+      - 6.2
+      - 7.6
+      - 8.1
+      - 8.6
+      - 9.2
+      says: 'The rustle (5.5 s) is followed by the creak and Tenali in the doorway by 6.0 s, so he comes
+        out because of a sound he could hear. From 6.2 to 7.6 s he leans out half-lidded and suspicious,
+        eyes turned left toward the bush. The head pops up with a ''?'' at 7.5-7.7 s and ducks by 7.9
+        s. Tenali''s red ''!'' with wide eyes and open mouth lands at 8.1 s, then a lightbulb with his
+        hand to his chin at 8.6-8.8 s, and he goes back in by 9.2 s. The sequence reads as ''heard something,
+        looked, caught him, got an idea''. Nitpick: the ''!'' comes about 0.3 s after the head has already
+        ducked. That still reads as a delayed take, not as a missed sighting.'
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.7
+      - 11.1
+      - 11.5
+      - 12.3
+      - 13.55
+      - 14.8
+      - 15.6
+      says: 'Behind the house, Tenali waves his wife over (10.5-10.9 s) and points back toward her side,
+        where the house and the yard are (11.1 s, red ''!''). Then he makes a hush or think gesture with
+        his hand to his head (11.35-11.8 s). With stones in hand he fills the chest (12.3, 13.55 s), shuts
+        it, and leans in head to head with her, sly-eyed, at 14.8 s, which gives the smug ''we are fooling
+        them'' beat. Nitpicks: his point does not clearly aim at the bush. He mostly stands about a body-length
+        from the chest holding a stone at waist height, so the stones seem to arrive in the chest rather
+        than be placed there. A loud thud plays on each stone (12.4-14.2 s), which is odd for a man hiding
+        a trick from thieves close by.'
+    - about: m4
+      kind: physics
+      verdict: fail
+      evidence:
+      - 16.6
+      - 17.5
+      - 17.8
+      - 18.1
+      - 20.3
+      - 20.45
+      says: 'The chest is supposed to look like it is full of gold (and it is really full of stones),
+        but Tenali carries it like an empty box. He walks upright at an easy stride with the chest at
+        head height (16.6-17.8 s): no stagger, no bent knees, no strained face. From 17.5 to 18.1 s his
+        hands are at chest level and not touching the chest, which floats between the two heads. At 20.3-20.45
+        s it rises above the well rim with no one clearly holding it, then vanishes with the splash. A
+        viewer cannot see ''a man struggling with his treasure'', so the trap the thieves fall for is
+        not sold by his body. His mock look-round after the drop (hand shading his eyes, 21.0-21.3 s)
+        is good.'
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 21.95
+      - 22.1
+      - 22.4
+      - 23.0
+      - 24.4
+      says: Tenali walks back to the door, sleepy and unbothered (21.95 s), and goes in first (22.1 s).
+        The door shuts and the lit window goes dark at 23.0 s, on the lamp sound, and a snore plays at
+        24.4 s. Seen from the bush, this plainly shows 'the household has gone to bed', which is what
+        he means the thieves to believe.
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.3
+      - 37.5
+      - 39.0
+      - 39.4
+      says: Tenali does not appear during the raise and the reveal (35.3-39.4 s); only the thieves are
+        on screen. That fits him being indoors, supposedly asleep, while the ratchet and the clanking
+        stones (35.3, 37.5-38.2 s) give him something to hear before he comes out in m8. His not appearing
+        does not contradict anything he could know.
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 40.55
+      - 40.65
+      - 41.3
+      - 41.5
+      - 42.3
+      - 43.2
+      says: 'Tenali stands smug and half-lidded beside the blooming garden (40.65 s). He bows and sweeps
+        his arm low over the flowers (41.3-41.5 s), then brings his hands together facing left toward
+        the thieves (42.3 s). Arms folded with a satisfied upward look as they flee (43.2 s), he is triumph
+        without malice. The bow over the flowers reads as ''thank you for watering''. Nitpick: he slides
+        in from the right edge of frame (40.45-40.65 s) instead of stepping out of the door as his wife
+        does, and the thieves are off-frame while he gestures, so where he is looking has to be inferred
+        from his facing direction.'
+  - role: character
+    of: wife
+    by: couple critic (fresh agent, round 3)
+    findings:
+    - about: m3
+      kind: ''
+      verdict: pass
+      evidence:
+      - 10.7
+      - 11.1
+      - 11.35
+      - 12.45
+      - 12.6
+      - 14.4
+      - 14.8
+      says: 'She comes round the corner of the house at his wave (10.7 s), puzzled, with a yellow ''?''
+        (11.1 s). She gives a small closed-eye nod while he gestures (11.35 s), then fills the chest with
+        a quiet, pleased smile (12.45-12.6 s). Smiling at the lid (14.4 s), she leans in head to head
+        with him (14.8 s). Confused turning to joy is clear enough for a viewer to see that she is in
+        on the trick. Nitpicks: there is no clear ''aha'' beat between the ''?'' and the smile. She half
+        fades in at 10.6 s. The upright chest lid is drawn over her body from 11.1 to 14.0 s, so for most
+        of the shot she looks as if she is clutching a plank.'
+    - about: m4
+      kind: physics
+      verdict: fail
+      evidence:
+      - 16.6
+      - 17.5
+      - 17.8
+      - 18.1
+      - 20.3
+      - 20.45
+      says: Like Tenali, she carries a chest full of stones as if it weighed nothing. Her posture is upright
+        and her stride easy, with the chest at head height (16.6-17.8 s). From 17.5 to 18.1 s her hands
+        are at her chest and below the chest, not holding it, while it floats between their heads. At
+        the well it rises (20.3-20.45 s) with no visible lift from her. The story needs both of them to
+        stagger as though hauling gold; nothing in her body shows weight. Her eyes-closed 'nothing to
+        see here' face (19.9 s) and her hand-shaded look-round (21.3 s) after the splash are good.
+    - about: m5
+      kind: ''
+      verdict: pass
+      evidence:
+      - 22.25
+      - 22.4
+      - 22.55
+      - 23.0
+      says: She follows Tenali to the door, calm and drowsy-eyed (22.25-22.55 s), and goes in just before
+        the door shuts and the lamp goes out (23.0 s). Going to bed reads naturally and stays in step
+        with him.
+    - about: m7
+      kind: ''
+      verdict: pass
+      evidence:
+      - 35.3
+      - 37.5
+      - 39.0
+      - 39.4
+      says: She is not shown while the chest comes up and is opened (35.3-39.4 s), consistent with being
+        indoors. The ratchet and the clanking stones give her a reason to come out, and the door creak
+        at 39.45 s brings her out at the start of m8.
+    - about: m8
+      kind: ''
+      verdict: pass
+      evidence:
+      - 40.2
+      - 40.4
+      - 41.3
+      - 41.9
+      - 43.2
+      says: She steps out of the doorway on the creak (40.2-40.4 s) with a small, knowing smile. She watches
+        Tenali's bow with a pleased, sidelong look (41.3 s) and leans forward with him, eyes closed and
+        smiling (41.9 s). With hands clasped, she looks up contentedly as the thieves run (43.2 s). This
+        is warm joy, consistent with her knowing the trick.
+  judgments:
+  - requirement: r25
+    verdict: pass
+    evidence:
+    - 5.5
+    - 5.8
+    - 6.1
+    says: At 5.5-6.1 s small leaves fly off the bush with shake lines as the hidden thief ducks, with
+      a rustle on a near-silent track (about -32 dB, music has dropped away). No tree, sky or grass moves,
+      so it reads as a person, not wind. The leaves are small on a phone but Tenali's appearance at the
+      door (5.9 s) points to it.
+    by: story critic (fresh agent, round 3)
+  - requirement: r26
+    verdict: pass
+    evidence:
+    - 10.9
+    - 11.1
+    - 11.3
+    - 12.4
+    - 14.6
+    says: The wife arrives with a '?' while Tenali points at the chest and stones with a '!' (10.9-11.3
+      s). By 12.1-13.6 s she is loading stones herself, and at 14.6 s they touch heads with matching sly
+      smiles. Her understanding is shown by joining in and the shared smirk rather than a clear aha on
+      her face, but it reads.
+    by: story critic (fresh agent, round 3)
+  - requirement: r27
+    verdict: pass
+    evidence:
+    - 10.4
+    - 10.9
+    - 12.4
+    - 13.6
+    says: The pan from the front yard runs right past the whole house before the filling spot appears
+      (10.0-10.9 s), so the house stands between the bush and the chest. The filling shots (12.0-14.8
+      s) show only a sliver of roof at the left edge, with no bush or well in sight, so the thieves plainly
+      cannot see it.
+    by: story critic (fresh agent, round 3)
+  - requirement: r28
+    verdict: pass
+    evidence:
+    - 16.6
+    - 17.0
+    - 17.4
+    - 19.6
+    - 20.3
+    says: A brass-trimmed treasure chest is carried carefully between the two (16.6-18.0 s), both glancing
+      sideways, past the house front at night. At 20.0-20.3 s they shade their eyes and look about before
+      lowering it into the well. It reads as hiding treasure.
+    by: story critic (fresh agent, round 3)
+  - requirement: r29
+    verdict: pass
+    evidence:
+    - 19.6
+    - 20.3
+    - 20.7
+    - 20.9
+    - 24.5
+    says: The thieves peek over the bush in the same frame as the chest on the rope (19.6-20.5 s), so
+      they can see the drop. They react on the splash ('!' and small hearts, 20.7-20.9 s) and rub their
+      hands after the lamp goes out (24.5 s). The glee comes from what they saw.
+    by: story critic (fresh agent, round 3)
+  - requirement: r30
+    verdict: pass
+    evidence:
+    - 26.2
+    - 30.0
+    - 31.25
+    - 32.75
+    - 33.5
+    - 34.5
+    says: Three haul-and-pour cycles run under the moon (25-31 s) with snores. The moon sinks behind the
+      roof (30-31.25 s), the sky shifts to violet at 32.75 s and dawn pink with clouds by 33.5 s, and
+      the garden grows from sprouts to flowers. A whole night clearly passes.
+    by: story critic (fresh agent, round 3)
+  - requirement: r31
+    verdict: pass
+    evidence:
+    - 26.2
+    - 26.7
+    - 33.0
+    - 34.5
+    says: 'At 26.2-26.7 s the rope pull is a plain arm tug with a sleepy, blank face, and the figures
+      are small in the wide shot, so the first haul looks easy. The effort builds through the repeats:
+      by 33.0-34.5 s both thieves are bent over, with sweat drops, dragging themselves to the well. The
+      cycle as a whole reads as hard, tiring work.'
+    by: story critic (fresh agent, round 3)
+  - requirement: r32
+    verdict: pass
+    evidence:
+    - 10.0
+    - 10.4
+    - 10.9
+    - 12.4
+    says: The camera tracks right along the house (10.0-10.9 s) and the ground changes from the front
+      grass to a bare dirt yard past the house. It reads as round the side or back of the house, out of
+      the front yard, and the house clearly separates it from the bush. It never shows the house's rear
+      wall, so 'behind' comes across as 'round past the house', which is enough for the story.
+    by: story critic (fresh agent, round 3)
+  - requirement: r33
+    verdict: pass
+    evidence:
+    - 36.5
+    - 37.0
+    - 37.5
+    - 38.75
+    says: 'Close two-shot: the lid flips at 36.5 s onto a pile of grey stones filling the chest, with
+      shock lines and both thieves'' hands to their mouths (36.5-37.0 s), then a ''?'' (37.5 s), clanks,
+      and an anger mark (38.75 s). The stones are big and clear on a phone, and the reveal lands.'
+    by: story critic (fresh agent, round 3)
+  - requirement: r34
+    verdict: pass
+    evidence:
+    - 40.4
+    - 41.0
+    - 41.8
+    - 42.6
+    says: 'Tenali stands beside the newly watered, blooming bed (puddles visible), gestures down at it
+      (41.0 s), then he and the wife put their palms together and bow toward the thieves'' side (41.4-42.6
+      s). The thieves'' alarmed look toward the house just before (39.8 s) sets up the shot/reverse-shot.
+      The thanks ties to the garden. Weakness: the thieves are off screen during the gesture, so the viewer
+      has to infer who is being thanked.'
+    by: story critic (fresh agent, round 3)
+  - requirement: r35
+    verdict: pass
+    evidence:
+    - 42.6
+    - 42.9
+    - 43.2
+    - 43.5
+    says: 'Right after the bow (to 42.6 s) a zip at 42.85 s and the red-bandana thief bolts with a scared
+      face (43.2-43.5 s). Following the ''!'' when they spot Tenali watching (39.8 s), it reads as fleeing
+      because they are found out. Nitpick: only one thief is seen running; the black-bandana thief is
+      missing from the flee.'
+    by: story critic (fresh agent, round 3)
+  - requirement: r46
+    verdict: fail
+    evidence:
+    - 12.4
+    - 12.6
+    - 13.0
+    says: The stones go in with a loud thud each time (12.4, 13.0, 13.6, 14.2 s). They peak around -7
+      dB, as loud as the splash at 20.65 s and about 5 dB over the music bed, and far louder than the
+      bush rustle (-32 dB). There is no hushing gesture or careful, slow placing. A viewer hears noisy
+      stone-dropping, which contradicts keeping the trick secret and makes it odd that the thieves near
+      by notice nothing.
+    by: story critic (fresh agent, round 3)
+  blind:
+    by: blind viewer (fresh agent, round 3)
+    saw:
+    - video
+    - frames
+    - contact_sheet
+    - sound_list
+    retelling: 'It is a moonlit night. Two skinny burglars, one in a black head-scarf and one in a red
+      one, tiptoe along a village path. They duck behind a bush next to a house with a well in front and
+      a small patch of droopy, unwatered plants by the door. They seem to be casing the place, waiting
+      for the people inside to go to sleep.
+
+
+      The man of the house, bald with a tuft of hair, steps out yawning. A leaf falls, one thief bobs
+      up from the bush with a puzzled "?", and the man notices them with a "!". He doesn''t let on. Instead
+      a lightbulb pops over his head and he slips back inside. Next we see him and his wife behind the
+      house, putting grey stones into a wooden chest. They swap a quick knowing look as they close it.
+      They carry the chest round the front, past the dry garden, and in full view of the bush they drop
+      it into the well with a splash. The thieves peek out, eyes wide, with little hearts over them, because
+      they think the family''s treasure has just been hidden. The couple yawn, go indoors, and the lamp
+      goes out. Soon there are snores.
+
+
+      The thieves creep up and start drawing bucket after bucket from the well. The red-scarf one tips
+      each bucket onto the garden bed, I suppose just to get rid of the water so they can empty the well.
+      All night they sweat and slump while the plants slowly perk up and burst into pink, red and yellow
+      flowers. By dawn they have finally hauled the chest out. They open it eagerly and find nothing but
+      stones. The black-scarf one gets furious, then both clap hands to their faces with a "!" as they
+      look across and realise what they have actually been doing.
+
+
+      The couple come out into the morning, admire their freshly watered, flowering garden, and seem to
+      thank the thieves with palms together and a wave. The thieves run off empty-handed.
+
+
+      What I wasn''t sure of: whether the man knew from the start that the thieves would water the plants,
+      or only wanted to trick them into a pointless night''s work. I also couldn''t tell whether the "thank
+      you" at the end is meant for the thieves, because the couple barely face them. The "?" at the bush
+      flashes by very fast.'
+  understood:
+  - point: moment:m1
+    found: true
+    quote: Two skinny burglars, one in a black head-scarf and one in a red one, tiptoe along a village
+      path
+  - point: moment:m2
+    found: true
+    quote: one thief bobs up from the bush
+  - point: moment:m3
+    found: true
+    quote: putting grey stones into a wooden chest
+  - point: moment:m4
+    found: true
+    quote: in full view of the bush they drop it into the well with a splash
+  - point: moment:m5
+    found: false
+    quote: ''
+  - point: moment:m6
+    found: true
+    quote: All night they sweat and slump while the plants slowly perk up and burst into pink, red and
+      yellow flowers
+  - point: moment:m7
+    found: true
+    quote: They open it eagerly and find nothing but stones
+  - point: moment:m8
+    found: true
+    quote: seem to thank the thieves with palms together and a wave. The thieves run off empty-handed
+  - point: belief:thief1:treasure_in_chest
+    found: true
+    quote: they think the family's treasure has just been hidden
+  - point: belief:thief2:treasure_in_chest
+    found: true
+    quote: they think the family's treasure has just been hidden
+  - point: end:treasure_in_chest
+    found: true
+    quote: find nothing but stones
+  - point: end:garden_watered
+    found: true
+    quote: admire their freshly watered, flowering garden
+  fixes:
+  - failure: camera:lampout
+    level: camera
+    change: the camera holds on the door and the lit window as the lamp goes out, then moves to the thieves;
+      one steps clear of the bush to rub his hands at chest height
+  - failure: camera:rustle
+    level: camera
+    change: Tenali steps out of the doorway to peer at the bush and the camera pushes in on the bush and
+      on him, so his catch reads at phone size
+  - failure: character:tenali:m4
+    level: staging
+    change: the chest rides between Tenali and his wife for the whole carry instead of lagging behind
+      them
+  - failure: character:thief1:m4
+    level: staging
+    change: the thieves hide deeper behind the bush and turn their backs to the house when they duck,
+      so nobody at the door or well could see them
+  - failure: character:thief1:m6
+    level: staging
+    change: thief1 stands beside the well with the rope drawn from the pulley into his hands on every
+      haul
+  - failure: character:thief2:m4
+    level: staging
+    change: the thieves hide deeper behind the bush and turn their backs to the house when they duck,
+      so nobody at the door or well could see them
+  - failure: judge:r34
+    level: staging
+    change: the thank-you is a bow together with folded hands, the flowering garden in frame, then a laugh
+  - failure: judge:r46
+    level: sound
+    change: the stones are set down with a soft thud and a slow lowering; on the effects track each is
+      about 17 dB below the splash
+  - failure: moment:m5
+    level: camera
+    change: the lamp going out is framed on the lit window, and a thief steps out of hiding to rub his
+      hands in view
+  - failure: moment:m8
+    level: staging
+    change: the thank-you is staged with the garden in frame, a bow together, and the thieves' flight
+      in view
+  - failure: story:m3
+    level: sound
+    change: each stone is lowered slowly into the chest and set down with a soft thud far below the music,
+      not a clack
+  - failure: story:m8
+    level: staging
+    change: the couple come out at dawn and stand with the flowering garden in frame, bow together with
+      folded hands toward the thieves, laugh, and the thieves turn and run off the way they came

@@ -1,0 +1,13 @@
+# Story Writer: every picture beat of a wordless film, each resting on dossier facts. Nothing is
+# said or written on screen.
+language: hi
+title: "Tenali Rama and the thieves who watered his garden"
+lines:
+  - { id: a1, kind: action, who: thieves, text: "Two thieves creep up to Tenali's house in the moonlight and hide behind a bush.", facts: [hid, bushes] }
+  - { id: a2, kind: action, who: tenali, text: "The bush rustles though no leaf on the tree moves; Tenali looks and sees a head pop up.", facts: [night, nobreeze, bushes] }
+  - { id: a3, kind: action, who: tenali, text: "Behind the house, where the thieves cannot see, Tenali and his wife fill a chest with stones.", facts: [bricks] }
+  - { id: a4, kind: action, who: tenali, text: "In plain view of the bush they carry the heavy chest to the well and drop it in.", facts: [plan, watched] }
+  - { id: a5, kind: action, who: thieves, text: "All night the thieves draw water and pour it on the garden.", facts: [water, allnight] }
+  - { id: a6, kind: action, who: thieves, text: "At dawn they pull up the chest and find only stones.", facts: [stones, stones2] }
+  - { id: a7, kind: action, who: tenali, text: "Tenali bows his thanks for the watered garden, and the thieves run.", facts: [thanks, fled] }
+ending: "Tenali's thanks over a garden in flower, and the thieves running away."

@@ -1,0 +1,160 @@
+# Cinematographer: one camera path from the creep to the lamp going out, a held frame for the night, a push in to the stones.
+shots:
+- id: creep
+  start: 0.0
+  end: 5.0
+  framing: ws
+  move: track
+  subject: the thieves
+  why: two thieves tiptoe in by moonlight and crouch beside the bush, on its far side from the lamplit house
+  path:
+  - t: 0.0
+    framing: ws
+    'on': the thieves coming in
+  - t: 4.4
+    framing: ws
+    'on': the bush and the house
+- id: rustle
+  start: 5.0
+  end: 10.0
+  framing: ws
+  move: push
+  transition: through
+  subject: the bush and tenali
+  why: the bush shakes, Tenali steps out to peer and catches the head bobbing up; the camera closes in on the bush and on him, both in one picture
+  path:
+  - t: 5.6
+    framing: ws
+    'on': the bush and the door
+  - t: 7.0
+    framing: ws
+    'on': the bush and Tenali peering
+  - t: 8.3
+    framing: ms
+    'on': the bush and Tenali peering
+- id: fill
+  start: 10.0
+  end: 16.4
+  framing: fs
+  move: track
+  transition: through
+  subject: tenali
+  why: the camera glides along the house front and round its far corner to the backyard, where the house stands between the bush and the filling
+  path:
+  - t: 10.0
+    framing: ws
+    'on': along the house
+  - t: 11.3
+    framing: fs
+    'on': the chest behind the house, the corner in frame
+- id: carry
+  start: 16.4
+  end: 22.0
+  framing: ws
+  move: pull
+  transition: through
+  subject: the chest
+  why: the chest is lugged round the corner and along the house to the well, the bush and the watching thieves coming into frame for the drop
+  path:
+  - t: 16.4
+    framing: fs
+    'on': the chest at the corner
+  - t: 19.3
+    framing: ws
+    'on': the well and the bush
+- id: lampout
+  start: 22.0
+  end: 25.0
+  framing: ws
+  move: push
+  transition: through
+  subject: the house
+  why: the couple go in; the camera holds on the lit window as the lamp goes out, then turns to the thieves stepping out to rub their hands
+  path:
+  - t: 22.7
+    framing: ms
+    'on': the door and the lit window
+  - t: 24.5
+    framing: ws
+    'on': the thieves gloating by the bush
+- id: night
+  start: 25.0
+  end: 28.6
+  framing: ws
+  move: push
+  transition: through
+  subject: the thieves at the well
+  why: 'the night''s work in one held frame: the rope, the bucket, the garden'
+  path:
+  - t: 25.0
+    framing: ws
+    'on': the well
+  - t: 26.4
+    framing: ws
+    'on': the well and the garden
+    hold: true
+- id: night2
+  start: 28.6
+  end: 31.8
+  framing: ws
+  move: static
+  transition: lapse
+  subject: the thieves at the well
+  why: 'later in the night, the same frame: the moon lower, the garden wetter, the well lower, the thieves slower'
+  cut_reason: hours pass in a held frame; the cut is the night going by, not a new place
+  path:
+  - t: 28.6
+    framing: ws
+    'on': the well and the garden
+    hold: true
+- id: night3
+  start: 31.8
+  end: 34.6
+  framing: ws
+  move: static
+  transition: lapse
+  subject: the thieves at the well
+  why: 'the last hour before dawn: the moon down, the sky paling, the garden soaked and in flower'
+  cut_reason: hours pass in a held frame again, so the night feels long without showing all of it
+  path:
+  - t: 31.8
+    framing: ws
+    'on': the well and the garden
+    hold: true
+- id: stones
+  start: 34.6
+  end: 39.5
+  framing: fs
+  move: push
+  transition: through
+  key: true
+  subject: the chest
+  why: the chest comes up at dawn and the camera pushes in so the stones and two faces fill the frame
+  path:
+  - t: 34.6
+    framing: ws
+    'on': the well
+  - t: 36.2
+    framing: fs
+    'on': the open chest and the thieves
+    hold: true
+  - t: 38.3
+    framing: mcu
+    'on': the first thief's face
+    hold: true
+- id: thanks
+  start: 39.5
+  end: 45.0
+  framing: ws
+  move: pull
+  transition: through
+  subject: tenali
+  why: the camera pulls back for Tenali's bow over the flowering garden, his wife laughing, and the thieves running off past the bush
+  path:
+  - t: 39.6
+    framing: fs
+    'on': the thieves turning to the door
+  - t: 42.6
+    framing: ws
+    'on': the yard at dawn
+    hold: true
