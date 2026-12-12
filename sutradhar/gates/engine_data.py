@@ -83,6 +83,15 @@ def look_transitions(look: str = "tholu") -> dict[str, float]:
     return {k: float(v) for k, v in re.findall(r"(\w+):\s*([\d.]+)", block.split("{", 1)[1])}
 
 
+def motion_step(look: str | None) -> int:
+    """How many frames a look holds each drawing (looks/<look>/kit.js MOTION.step): 1 on ones,
+    2 on twos, 3 on threes."""
+    if not look or not (LOOKS_DIR / look / "kit.js").exists():
+        return 1
+    m = re.search(r"export const MOTION = \{[^}]*\bstep:\s*(\d+)", (LOOKS_DIR / look / "kit.js").read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else 1
+
+
 def base_transitions(path: Path = ENGINE / "kit" / "takes.js") -> dict[str, float]:
     """The transitions every look has and their lengths (kit/takes.js BASE)."""
     block = _block(path.read_text(encoding="utf-8"), "export const BASE")

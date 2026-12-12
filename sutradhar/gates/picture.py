@@ -12,7 +12,7 @@ import numpy as np
 
 from ..documents import ShotList, Story, Timeline
 from .common import FRAME, SAFE, GateResult, H
-from .engine_data import emotion_faces, transitions, world_kinds
+from .engine_data import emotion_faces, motion_step, transitions, world_kinds
 
 
 def luma(img) -> np.ndarray:
@@ -234,7 +234,7 @@ def gate_picture(
     blur = sharpness_problems(probe, cuts)
     g.add("key_figures_sharp", not blur, f"a key figure may blur or fade only as it enters or leaves, never mid-action: {blur[:6]}")
     contacts = [(e.who, e.t) for e in tl.events if e.type in CONTACT_TYPES and e.who]
-    pops = joint_pops(probe, cuts=cuts, contacts=contacts)
+    pops = joint_pops(probe, cuts=cuts, contacts=contacts, step=motion_step(look))
     g.add("no_pose_pops", not pops, f"joint jumps: {pops[:6]}")
     # real-world proportions: one ruler for characters, scenery and props
     reg = sum(1 for d in probe.values() if d.get("scale"))
@@ -490,13 +490,16 @@ def camera_problems(track: list, cuts) -> list[str]:
 CONTACT_TYPES = ("chop", "stamp", "impact", "clack")
 
 
-def joint_pops(probe: dict, jump: float = 60.0, cuts=(), contacts=()) -> list[str]:
+def joint_pops(probe: dict, jump: float = 60.0, cuts=(), contacts=(), step: int = 1) -> list[str]:
     """A joint that moves far more in one frame than in the frames either side of it.
+    A look drawn on twos or threes (step) holds each drawing and moves a whole drawing's worth
+    at once, so its jump allowance is that many frames' worth.
     Frames that straddle a cut are skipped: a cut is meant to jump. So are a character's
     joints within 0.1 s of one of their contacts (an axe meeting wood, a stamp): a hit is
     meant to stop dead. And a character who flips to face the other way across those frames:
     a flip mirrors the figure on purpose, the way a puppeteer turns a hide."""
     times = sorted(float(t) for t, d in probe.items() if d.get("joints"))
+    jump *= max(1, step)
 
     def faces(d):
         return {s["id"]: s.get("face", 1) for s in d.get("subjects", [])}
