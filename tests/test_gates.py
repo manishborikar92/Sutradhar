@@ -670,3 +670,51 @@ def test_a_flash_never_hides_a_key_action():
     assert ok.checks["key_actions_seen"][0]  # the kneel at 14 s is clear of the 0.3 s flash
     hidden = G.gate_timeline(timeline(key_actions=[{"name": "kneel", "t0": 11.9, "t1": 12.4}, {"name": "rise", "t0": 30, "t1": 31}]), DUR, s)
     assert not hidden.checks["key_actions_seen"][0]
+
+
+def _flier(t, x, y, body, cam_x=0.0, air=True):
+    """One probe frame of a flier whose chest is at world (x, y) and whose body (feet to head,
+    world units, y down) is `body`; the camera follows it at zoom 0.1."""
+    cam = {"x": cam_x, "y": 0.0, "zoom": 0.1, "rot": 0.0, "metres": 10}
+    scr = lambda p: [540 + (p[0] - cam["x"]) * 0.1, 960 + (p[1] - cam["y"]) * 0.1]  # noqa: E731
+    head = (x + body[0] / 2, y + body[1] / 2)
+    feet = (x - body[0] / 2, y - body[1] / 2)
+    box = [400, 800, 700, 1100]
+    sub = {"id": "hero", "air": air, "box": box, "alpha": 1, "depth": 0}
+    return {"subjects": [sub], "camera": cam, "joints": {"hero.head": scr(head), "hero.footF": scr(feet), "hero.footB": scr(feet)}}
+
+
+def _flight(body_at, speed=1500.0, until=2.0, follow=True, air=True):
+    probe = {}
+    for i in range(int(until / 0.1) + 1):
+        t = round(i * 0.1, 4)
+        x = speed * t
+        probe[f"{t:.4f}"] = _flier(t, x, 0.0, body_at(t), cam_x=x if follow else 0.0, air=air)
+    return probe
+
+
+def test_a_flier_must_fly_with_its_body_along_its_way():
+    along = _flight(lambda t: (650, 0))
+    upright = _flight(lambda t: (0, -650))
+    hunched = _flight(lambda t: (380, -520))  # bent at the hips, legs hanging: about 54 degrees off
+    assert not G.flight_problems(along), "lying along its way is flight"
+    assert G.flight_problems(upright), "standing upright while it races sideways is not"
+    assert G.flight_problems(hunched), "nor is bending forward with its legs hanging"
+    assert not G.flight_problems(_flight(lambda t: (0, -650), air=False)), "a figure on the ground is judged elsewhere"
+
+
+def test_a_flare_a_hover_a_fall_and_a_cut_are_not_flight_problems():
+    flare = _flight(lambda t: (0, -650) if 1.0 <= t < 1.25 else (650, 0))
+    assert not G.flight_problems(flare), "swinging upright for a moment (a flare, a turn) passes"
+    hover = _flight(lambda t: (0, -650), speed=200.0)
+    assert not G.flight_problems(hover), "slower than its own length a second, it hovers however it holds itself"
+    fall = {}
+    for i in range(21):
+        t = round(i * 0.1, 4)
+        fall[f"{t:.4f}"] = _flier(t, 0.0, 1500.0 * t, (0, -650))
+    assert not G.flight_problems(fall), "dropping feet first is a fall or a descent, not flight"
+    jumpy = _flight(lambda t: (0, -650) if t < 1.0 else (650, 0), speed=0.0)
+    for k, fr in jumpy.items():
+        if float(k) >= 1.0:
+            fr["joints"] = {n: [p[0] + 400, p[1]] for n, p in fr["joints"].items()}
+    assert not G.flight_problems(jumpy, cuts=[1.0]), "a cut is meant to jump: no way is measured across it"

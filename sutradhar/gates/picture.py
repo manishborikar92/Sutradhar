@@ -256,6 +256,8 @@ def gate_picture(
     contacts = [(e.who, e.t) for e in tl.events if e.type in CONTACT_TYPES and e.who]
     pops = joint_pops(probe, cuts=cuts, contacts=contacts, step=step or motion_step(look))
     g.add("no_pose_pops", not pops, f"joint jumps: {pops[:6]}")
+    across = flight_problems(probe, cuts)
+    g.add("flies_along_its_way", not across, f"{across[:4]}")
     # real-world proportions: one ruler for characters, scenery and props
     reg = sum(1 for d in probe.values() if d.get("scale"))
     g.add(
@@ -584,6 +586,77 @@ def joint_pops(probe: dict, jump: float = 60.0, cuts=(), contacts=(), step: int 
                 d2 = math.dist(B[name], C[name])
                 if max(d1, d2) > jump and min(d1, d2) < jump * 0.25:
                     out.append(f"{name}@{b:.2f}s")
+    return out
+
+
+FLIGHT_SPEED = 1.0  # body lengths a second above which a figure in the air is flying, not hovering
+FLIGHT_ANGLE = 40.0  # degrees a flier's body (feet to head) may sit off its way before it reads as wrong
+FLIGHT_HOLD_S = 0.35  # how long it may sit so: a flare into a hover or a turn passes through briefly
+FLIGHT_SPAN_S = 0.2  # seconds either side a flier's way is measured over
+
+
+def _world(cam: dict, p) -> tuple[float, float]:
+    """Screen px back to world units under the probe's camera (the inverse of toScreen)."""
+    c, s = math.cos(cam.get("rot") or 0), math.sin(cam.get("rot") or 0)
+    d0, d1 = p[0] - 540, p[1] - 960
+    return cam["x"] + (c * d0 + s * d1) / cam["zoom"], cam["y"] + (-s * d0 + c * d1) / cam["zoom"]
+
+
+def flight_problems(
+    probe: dict, cuts=(), speed: float = FLIGHT_SPEED, angle: float = FLIGHT_ANGLE, hold: float = FLIGHT_HOLD_S, span: float = FLIGHT_SPAN_S
+) -> list[str]:
+    """A figure in the air that travels with its body set across its way: flying forward while
+    standing upright, or bent at the hips with its legs hanging, reads as falling or being
+    carried, not flying. The body (its feet to its head, in the world, so a rolling camera does
+    not count) must lie within `angle` of the way it moves whenever it covers more than `speed`
+    of its own lengths a second, for longer than `hold` seconds at a stretch. How a flier holds
+    itself is otherwise the film's own: a dive, a climb, a sweep, a flare upright into a hover all
+    pass, and so does a drop with its feet first (a fall or a descent is not flight).
+    The way is measured across `span` seconds either side, never across a cut."""
+    times = sorted(float(t) for t, d in probe.items() if d.get("joints") and d.get("camera"))
+    where: dict[str, dict[float, tuple]] = {}
+    for t in times:
+        d = probe[_k(probe, t)]
+        J, cam = d["joints"], d["camera"]
+        for sub in d.get("subjects", []):
+            who = sub["id"]
+            keys = [f"{who}.{n}" for n in ("head", "footF", "footB")]
+            if not sub.get("air") or sub.get("soft") or not visible(sub) or on_screen_fraction(sub["box"]) < 0.35:
+                continue
+            if not all(k in J for k in keys):
+                continue
+            h = _world(cam, J[keys[0]])
+            fa, fb = _world(cam, J[keys[1]]), _world(cam, J[keys[2]])
+            f = ((fa[0] + fb[0]) / 2, (fa[1] + fb[1]) / 2)
+            where.setdefault(who, {})[t] = (h, f)
+    out = []
+    for who, at in where.items():
+        ts = sorted(at)
+        bad: list[float] = []
+        for t in ts:
+            a = min((x for x in ts if t - 1.5 * span <= x <= t - 0.5 * span), key=lambda x: abs(t - span - x), default=None)
+            b = min((x for x in ts if t + 0.5 * span <= x <= t + 1.5 * span), key=lambda x: abs(t + span - x), default=None)
+            if a is None or b is None or any(a < c <= b for c in cuts):
+                continue
+            (ha, fa), (hb, fb), (h, f) = at[a], at[b], at[t]
+            ca, cb = ((ha[0] + fa[0]) / 2, (ha[1] + fa[1]) / 2), ((hb[0] + fb[0]) / 2, (hb[1] + fb[1]) / 2)
+            v = ((cb[0] - ca[0]) / (b - a), (cb[1] - ca[1]) / (b - a))
+            body = (h[0] - f[0], h[1] - f[1])
+            n, L = math.hypot(*v), math.hypot(*body)
+            if L < 1e-6 or n < speed * L:
+                continue
+            if v[1] > 0.7 * n and body[1] < 0:  # dropping, feet first: a fall or a descent
+                continue
+            off = math.degrees(math.acos(max(-1.0, min(1.0, (v[0] * body[0] + v[1] * body[1]) / (n * L)))))
+            if off > angle:
+                bad.append(t)
+        start = None
+        for i, t in enumerate(bad):
+            if start is None or t - bad[i - 1] > 0.25 + 1e-6:
+                start = t
+            if t - start >= hold - 1e-6:
+                out.append(f"{who} {start:.1f}-{t:.1f}s flies with its body across its way")
+                break
     return out
 
 

@@ -35,7 +35,7 @@ REVIEW_ITEMS = [
     ("Costume", "clothes cover the legs and body in every pose, kneeling, striding and running included; no head sits inside another character's clothes"),
     ("Sky", "the sun and moon rise and set behind the hills or scenery, or leave the frame; they never fade, pop, jump or sit on a figure or a title"),
     ("Sharpness", "key characters stay crisp on the cloth while they act; blur, swelling or see-through only as they enter or leave"),
-    ("Motion", "no pops, snaps or frozen poses; turns, falls and rising read as one movement"),
+    ("Motion", "no pops, snaps or frozen poses; turns, falls and rising read as one movement; a figure in the air flies with its body along its way and swings upright as it slows"),
     ("Camera", "the camera moves smoothly, keeps the action in frame, and every cut earns its place"),
     (
         "Sound",
