@@ -334,6 +334,28 @@ def test_the_metadata_sheet_is_kept_with_the_episode(root):
         assert part in text
 
 
+def test_every_field_on_the_metadata_sheet_copies_whole_and_alone(root):
+    d = load_all(root / "episodes" / SAMPLE)
+    s = R.sheet(R.Release(**RELEASE), d, "Kathayein")
+    s["pinned_comment"] = "Use ``` to fence code?"  # a field that holds backticks still copies whole
+    text = R.sheet_markdown(SAMPLE, s)
+    blocks, fence, body = [], None, []
+    for line in text.splitlines():
+        if fence is None and line.startswith("```"):
+            fence, body = line[: len(line) - len(line.lstrip("`"))], []
+        elif fence is not None and line == fence:
+            blocks.append("\n".join(body))
+            fence = None
+        elif fence is not None:
+            body.append(line)
+    assert fence is None, "every fence is closed"
+    fields = [s["title"], *[o for o in s["title_options"] if o != s["title"]], s["description"], ", ".join(s["tags"])]
+    fields += [" ".join(s["hashtags"]), s["pinned_comment"], s["thumbnail"]["headline"]]
+    for f in fields:
+        assert f in blocks, f"{f[:40]!r} is not a block of its own"
+    assert R.copy_block("a ```` b")[0] == "`````text"
+
+
 @pytest.mark.parametrize(
     "change, report, check",
     [

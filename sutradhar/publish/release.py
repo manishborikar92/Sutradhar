@@ -254,18 +254,37 @@ def sheet(r: Release, d: dict, playlist: str) -> dict:
     }  # fmt: skip
 
 
+def copy_block(text: str) -> list[str]:
+    """One field as its own fenced block, so a reader copies it whole in one tap. The fence is
+    longer than any run of backticks inside the text, so nothing in the text can close it."""
+    run, longest = 0, 0
+    for ch in text:
+        run = run + 1 if ch == "`" else 0
+        longest = max(longest, run)
+    fence = "`" * max(3, longest + 1)
+    return [fence + "text", text, fence, ""]
+
+
 def sheet_markdown(slug: str, s: dict) -> str:
-    """The metadata sheet as Markdown: each field ready to copy."""
+    """The metadata sheet as Markdown. Every field a person pastes into YouTube Studio (the
+    title, each other title, the description, tags, hashtags, the pinned comment and the
+    thumbnail headline) sits in its own fenced block, so each copies whole and alone; notes
+    and settings stay plain text. Show metadata the same way wherever it is shared."""
     out = [f"# {s['title']}", "", f"Metadata for `{slug}`, written by `python -m sutradhar metadata {slug}` from 07_release.yaml.", ""]
-    out += ["## Title", "", s["title"], ""]
-    if len(s["title_options"]) > 1:
-        out += ["Other titles considered:", ""] + [f"- {o}" for o in s["title_options"] if o != s["title"]] + [""]
-    out += ["## Description", "", "```text", s["description"], "```", ""]
-    out += ["## Tags", "", ", ".join(s["tags"]), "", "## Hashtags", "", " ".join(s["hashtags"]), ""]
-    out += ["## Pinned comment", "", s["pinned_comment"], ""]
+    out += ["## Title", "", *copy_block(s["title"])]
+    others = [o for o in s["title_options"] if o != s["title"]]
+    if others:
+        out += ["Other titles considered:", ""]
+        for o in others:
+            out += copy_block(o)
+    out += ["## Description", "", *copy_block(s["description"])]
+    out += ["## Tags", "", *copy_block(", ".join(s["tags"])), "## Hashtags", "", *copy_block(" ".join(s["hashtags"]))]
+    out += ["## Pinned comment", "", *copy_block(s["pinned_comment"])]
     if s["thumbnail"]:
         th = s["thumbnail"]
-        out += ["## Thumbnail", "", f"Headline: {th['headline']}" + (f" ({th['kicker']})" if th["kicker"] else ""), ""]
+        out += ["## Thumbnail", "", "Headline:", "", *copy_block(th["headline"])]
+        if th["kicker"]:
+            out += ["Kicker:", "", *copy_block(th["kicker"])]
         out += [f"- Option {o['option']}: frame at {o['t']:.1f} s" + (" (picked)" if o["option"] == th["pick"] else "") for o in th["options"]]
         out += ["", f"Files: build/{slug}/thumbnails/{th['files'][0]} (Shorts, 1080x1920) and {th['files'][1]} (1280x720).", ""]
     out += ["## Settings", "", f"- Playlist: {s['playlist']}", "- Made for kids: no",
