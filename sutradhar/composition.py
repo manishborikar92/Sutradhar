@@ -23,7 +23,7 @@ from .episode import EpisodeSpec
 from .paths import ENGINE, build_dir, episode_dir
 
 # episode files that are inputs to the pipeline, not to the page
-NOT_MOUNTED = {"episode.yaml", "score.py", "__pycache__", "01_story", "03_art"}
+NOT_MOUNTED = {"episode.yaml", "score.py", "__pycache__", "01_research", "01_story", "03_art"}
 
 
 class CompositionError(RuntimeError):
