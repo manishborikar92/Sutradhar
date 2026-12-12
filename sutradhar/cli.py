@@ -231,6 +231,17 @@ def sheets_cmd(a) -> int:
     return r.returncode
 
 
+def selftest_cmd(a) -> int:
+    """Plant every kind of fault in each test scene and check that the scene's own requirements
+    catch it (sutradhar/quality/seeded.py). With --held-back, run only the held-back stories."""
+    from .quality.seeded import report, run_scene, scene_dirs
+
+    root = ROOT / "tests" / "fixtures" / ("held-back" if a.held_back else "scenes")
+    results = [run_scene(d) for d in scene_dirs(root)]
+    print(report(results))
+    return 0 if results and all(r.passed for r in results) else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m sutradhar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True, metavar="command")
@@ -268,6 +279,8 @@ def build_parser() -> argparse.ArgumentParser:
     sh.add_argument("look")
     sh.add_argument("who", nargs="*", help="characters to draw sheets for")
     sh.add_argument("--out", help="folder for the PNGs (default build/sheets/<look>)")
+    st = sub.add_parser("selftest", help="plant faults in the test scenes and check each one is caught")
+    st.add_argument("--held-back", action="store_true", help="run the held-back stories instead (never tune against them)")
     lg = sub.add_parser("ledger", help="the channel's history")
     lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
     lg.add_argument("args", nargs="*")
@@ -305,6 +318,8 @@ def main(argv=None) -> int:
             return repro_cmd(a)
         if a.command == "sheets":
             return sheets_cmd(a)
+        if a.command == "selftest":
+            return selftest_cmd(a)
         if a.command == "voice":
             from .voice.cli import main as voice_main
 
