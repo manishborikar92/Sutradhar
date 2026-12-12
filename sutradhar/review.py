@@ -1,6 +1,7 @@
 """The review pack and sign-off. After QA, build/<slug>/review/ holds a sheet of every shot,
-a 0.2 s strip through each key action, the faces in every beat, the film every 2 s, every
-gate's report and REVIEW.md: the checklist a person ticks after watching the film.
+a 0.2 s strip through each key action, the faces in every beat, the film every 2 s, the motion
+pack (each shot at half speed, an onion skin through each key action), every gate's report and
+REVIEW.md: the checklist a person ticks after watching the film.
 `approve` refuses until every line is ticked, every gate passed and the video is unchanged."""
 
 from __future__ import annotations
@@ -8,8 +9,10 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from .documents import load_all
@@ -38,7 +41,8 @@ REVIEW_ITEMS = [
     (
         "Motion",
         "no pops, snaps or frozen poses; turns, falls and rising read as one movement; "
-        "a figure in the air flies with its body along its way and swings upright as it slows",
+        "a figure in the air flies with its body along its way and swings upright as it slows; "
+        "tails, ribbons and hems trail a move and settle after it (motion/: the half-speed shots and onion skins)",
     ),
     ("Camera", "the camera moves smoothly, keeps the action in frame, and every cut earns its place"),
     (
@@ -72,6 +76,7 @@ def review(root: Path, spec: EpisodeSpec, mp4: Path, gate_results: list[GateResu
             ims = [grab(t, f"{a.name}_{k:02d}") for k, t in enumerate(ts)]
             contact_sheet(ims, [f"{t:.1f}s" for t in ts], cols=6).save(out / f"strip_{a.name}.jpg", quality=88)
     faces_sheet(out, mp4.parent.parent / "faces.json", d.get("story"), grab)
+    motion_pack(out / "motion", mp4, d["shots"].shots if d["shots"] else [], d["timeline"].key_actions if d["timeline"] else [])
     ts = [t + 0.5 for t in range(0, int(spec.duration), 2)]
     ims = [grab(t, f"tl_{k:03d}") for k, t in enumerate(ts)]
     contact_sheet(ims, [f"{t:.1f}s" for t in ts], cols=7).save(out / "timeline.jpg", quality=86)
@@ -80,6 +85,71 @@ def review(root: Path, spec: EpisodeSpec, mp4: Path, gate_results: list[GateResu
     (out / "gates.txt").write_text(report_text(gate_results) + "\n", encoding="utf-8")
     (out / "REVIEW.md").write_text(review_checklist(spec.slug, mp4, gate_results), encoding="utf-8")
     return out
+
+
+HALF_SPEED_W = 540  # the half-speed shots are made at half size: they are for judging motion, not detail
+ONION_MAX = 12  # ghosts in one onion skin; more blur into a smear
+ONION_MOVED = 36  # summed RGB difference from the still background at which a pixel counts as moving
+
+
+def motion_pack(out: Path, mp4: Path, shots, actions) -> None:
+    """review/motion/: every shot at half speed (shot_NN_<id>.mp4, no sound), where a pop, a
+    dead start or a slide that passes unseen at speed shows; and an onion skin through each key
+    action (onion_<name>.jpg): its drawings laid over one another, older ones fainter, so the
+    arcs, the spacing and the follow-through of tails and cloth read in one picture."""
+    out.mkdir(parents=True, exist_ok=True)
+    for i, s in enumerate(shots):
+        cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{s.start:.3f}", "-t", f"{s.end - s.start:.3f}", "-i", str(mp4), "-an"]
+        cmd += ["-vf", f"setpts=2*PTS,scale={HALF_SPEED_W}:-2", "-c:v", "libx264", "-crf", "26", "-preset", "veryfast", "-pix_fmt", "yuv420p"]
+        subprocess.run([*cmd, str(out / f"shot_{i:02d}_{s.id}.mp4")], check=True)
+    for a in actions:
+        frames = _frames(mp4, a.t0, a.t1)
+        if len(frames) >= 2:
+            pick = frames[:: max(1, -(-len(frames) // ONION_MAX))]
+            Image.fromarray(onion_skin(pick)).save(out / f"onion_{a.name}.jpg", quality=88)
+
+
+def _frames(mp4: Path, t0: float, t1: float, w: int = HALF_SPEED_W, h: int = 960) -> list[np.ndarray]:
+    p = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-ss",
+            f"{t0:.3f}",
+            "-t",
+            f"{t1 - t0:.3f}",
+            "-i",
+            str(mp4),
+            "-vf",
+            f"scale={w}:{h}",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-",
+        ],
+        capture_output=True,
+        check=True,
+    )
+    raw = np.frombuffer(p.stdout, np.uint8)
+    n = raw.size // (w * h * 3)
+    return [raw[k * w * h * 3 : (k + 1) * w * h * 3].reshape(h, w, 3) for k in range(n)]
+
+
+def onion_skin(frames: list[np.ndarray], moved: int = ONION_MOVED) -> np.ndarray:
+    """The drawings of an action over one another: what stays still is the median of them all;
+    what moves is painted in from each drawing in turn, the oldest faintest and the last whole.
+    Under a moving camera the background smears too, and the sheet says less."""
+    st = np.stack([f.astype(np.int16) for f in frames])
+    still = np.median(st, axis=0)
+    canvas = still * 0.85 + 255 * 0.15  # the still world a little faded, so the ghosts stand out
+    n = len(frames)
+    for k, f in enumerate(st):
+        mask = np.abs(f - still).sum(axis=2) > moved
+        alpha = 0.3 + 0.7 * (k / (n - 1)) if n > 1 else 1.0
+        canvas[mask] = canvas[mask] * (1 - alpha) + f[mask] * alpha
+    return np.clip(canvas, 0, 255).astype(np.uint8)
 
 
 def faces_sheet(out: Path, faces_json: Path, story, grab) -> None:
