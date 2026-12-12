@@ -1,0 +1,26 @@
+questions:
+  viewing: { applies: true, why: "the joke needs the monkey and the pot's surface in the same view" }
+  perception: { applies: true, why: "the monkey must see the reflection; the boy must hear the clang" }
+  belief: { applies: true, why: "the monkey believes in a rival the audience knows is a reflection" }
+  motivation: { applies: true, why: "every lunge follows from the false rival" }
+  readability: { applies: true, why: "a reflection in a small pot must read on a phone" }
+  causality: { applies: true, why: "the lunge drops the mango, the clang brings the boy" }
+  time-place: { applies: true, why: "a bright river morning on the steps" }
+  physics: { applies: true, why: "the mango sinks and the water ripples and breaks the reflection" }
+  continuity: { applies: true, why: "the mango moves from hand to pot to the boy and is halved" }
+  sound: { applies: true, why: "the clang is what turns the boy round" }
+requirements:
+  - { id: r1, says: "The monkey looks straight into the pot", serves: [look], kinds: [perception, belief], kind: measure, check: { test: "sees(monkey, pot) and faces(monkey, pot)", when: look, mode: ever } }
+  - { id: r2, says: "The reflection is big enough to read", serves: [look, m1], kinds: [readability, belief], kind: measure, check: { test: "size(pot) >= 0.1", when: look } }
+  - { id: r3, says: "The viewer sees the mango go into the pot", serves: [grab], kinds: [viewing, causality], kind: measure, check: { test: "visible(mango) and visible(pot)", when: grab } }
+  - { id: r4, says: "The boy hears the clang", serves: [grab], kinds: [sound, motivation], kind: measure, check: { test: "hears(boy, pot)", when: grab, mode: ever } }
+  - { id: r5, says: "The mango ends with the boy, then halved", serves: [fish, share], kinds: [continuity, causality], kind: measure, check: { test: "state(mango, 'place') == 'boy'", when: m3 } }
+  - { id: r6, says: "The viewer knows it is a reflection all along", serves: [look], kinds: [belief], kind: judge, question: "Does the viewer see that the other monkey is the reflection, while the monkey does not?" }
+  - { id: r7, says: "The water behaves like water", serves: [grab], kinds: [physics], kind: judge, question: "Does the mango splash and sink, and does the reflection break into ripples?" }
+  - { id: r8, says: "It reads as one morning on the same steps", serves: [m1, m3], kinds: [time-place], kind: judge, question: "Do the light and the steps stay the same morning from start to end?" }
+  - { id: r9, says: "The threat is aimed at the pot", serves: [bare], kinds: [motivation, belief], kind: measure, check: { test: "faces(monkey, pot)", when: bare } }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: r2, says: "the reflection could be judged, but the pot's size on screen bounds it, so measure that", outcome: accepted, why: "r2 measures the pot" }

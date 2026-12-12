@@ -1,0 +1,24 @@
+effect: laughter at a greedy monkey fooled by its own reflection, then kindness
+entities:
+  - { id: monkey, kind: animal, is: "a greedy young monkey" }
+  - { id: boy, kind: character, is: "a boy washing pots at the ghat" }
+  - { id: pot, kind: object, is: "a polished brass pot full of water" }
+  - { id: mango, kind: object, is: "a ripe mango" }
+places:
+  - { id: ghat, is: "river steps with pots set out to dry", contains: [monkey, boy, pot, mango] }
+propositions:
+  - { id: rival_in_pot, says: "another monkey with a mango is in the pot", holds: false }
+  - { id: mango_in_pot, says: "the mango has fallen into the pot", holds: false }
+events:
+  - { id: find, t: 0.5, who: [monkey], does: "snatches a mango from the steps", state: { mango: { place: hand } } }
+  - { id: look, t: 2.5, who: [monkey], does: "leans over the shining pot and sees a monkey with a mango", shows: { rival_in_pot: true }, shown_to: [monkey], noticed_by: [monkey] }
+  - { id: bare, t: 4.5, who: [monkey], does: "bares its teeth at the monkey in the pot", reacts_to: look, because: { rival_in_pot: true } }
+  - { id: grab, t: 7.0, who: [monkey], does: "lunges for the other mango and drops its own in with a clang", reacts_to: bare, because: { rival_in_pot: true }, makes: { mango_in_pot: true }, shows: { mango_in_pot: true }, noticed_by: [{ who: boy, by: sound }], state: { mango: { place: pot } } }
+  - { id: fish, t: 9.5, who: [boy], does: "fishes the mango out of the pot", reacts_to: grab, because: { mango_in_pot: true }, makes: { mango_in_pot: false }, state: { mango: { place: boy } }, noticed_by: [monkey] }
+  - { id: share, t: 11.5, who: [boy], does: "breaks the mango and hands half to the monkey", state: { mango: { shape: halved } }, noticed_by: [monkey] }
+moments:
+  - { id: m1, t: 0, end: 4.5, where: ghat, what: "the monkey steals a mango and meets its reflection", effect: "amusement", minds: { monkey: { feels: [greedy, startled], believes: { rival_in_pot: true } }, boy: { feels: calm } } }
+  - { id: m2, t: 4.5, end: 9.5, where: ghat, what: "it fights the reflection and loses its mango", effect: "laughter", minds: { monkey: { feels: [angry, dismayed], wants: "both mangoes", believes: { rival_in_pot: true } }, boy: { feels: amused, believes: { mango_in_pot: true } } } }
+  - { id: m3, t: 9.5, end: 13, where: ghat, what: "the boy rescues the mango and shares it", effect: "warmth", minds: { boy: { feels: kind }, monkey: { feels: [sheepish, grateful] } } }
+audience_believes: { rival_in_pot: false }
+audience_must_end_believing: { rival_in_pot: false }

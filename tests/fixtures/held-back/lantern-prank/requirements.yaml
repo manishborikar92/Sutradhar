@@ -1,0 +1,29 @@
+questions:
+  viewing: { applies: true, why: "one courtyard, but the viewer must keep the lantern, the boy and the porch in mind together" }
+  perception: { applies: true, why: "the girl must not see the tear or the mending, and the grandfather must see the tear" }
+  belief: { applies: true, why: "the girl believes the lantern was never harmed" }
+  motivation: { applies: true, why: "the mending answers the grandfather's silent offer, not a change of heart from nowhere" }
+  readability: { applies: true, why: "a small hole in a paper lantern carries the turn" }
+  causality: { applies: true, why: "the grandfather's look causes the repair" }
+  time-place: { applies: true, why: "evening falling before a festival" }
+  physics: { applies: true, why: "paper tears and patches like paper" }
+  continuity: { applies: true, why: "the hole appears, then the patch, and the patch stays" }
+  sound: { applies: false, why: "no sound tells anyone in the story anything; music carries the mood" }
+requirements:
+  - { id: r1, says: "The girl is inside when the boy tears it", serves: [poke], kinds: [perception, belief], kind: measure, check: { test: "not sees(girl, rival) and not line_of_sight(girl, lantern)", when: poke } }
+  - { id: r2, says: "The grandfather sees the tear happen", serves: [poke], kinds: [perception, motivation], kind: measure, check: { test: "sees(grandfather, rival)", when: poke, mode: ever } }
+  - { id: r3, says: "The boy sees the paste held out to him", serves: [hand], kinds: [perception, motivation], kind: measure, check: { test: "sees(rival, grandfather)", when: hand, mode: ever } }
+  - { id: r4, says: "The girl is still inside while he mends it", serves: [mend], kinds: [perception, belief], kind: measure, check: { test: "not sees(girl, rival)", when: mend } }
+  - { id: r5, says: "The hole reads on a phone", serves: [poke, m2], kinds: [readability], kind: measure, check: { test: "visible(lantern) and size(lantern) >= 0.08", when: m2 } }
+  - { id: r6, says: "The lantern shows torn, then patched", serves: [poke, mend], kinds: [continuity, causality], kind: measure, check: { test: "state(lantern, 'shape') == 'patched'", when: m3 } }
+  - { id: r7, says: "The grandfather's offer reads as a silent judgement, not a scolding", serves: [hand], kinds: [motivation, causality], kind: judge, question: "Does the grandfather's gesture read as quiet and firm, and does the boy's shame follow from it?" }
+  - { id: r8, says: "The light falls from evening to lamp light", serves: [m1, m3], kinds: [time-place], kind: judge, question: "Does the courtyard read as one evening getting darker until the lamp is lit?" }
+  - { id: r9, says: "The tear and the patch behave like paper", serves: [poke, mend], kinds: [physics], kind: judge, question: "Does the stick go through the paper as paper tears, and does the patch sit flat?" }
+  - { id: r10, says: "The boy stays in view while he does it", serves: [poke, mend], kinds: [viewing], kind: measure, check: { test: "in_frame(rival) and in_frame(lantern)", when: m2 } }
+  - { id: r11, says: "She comes back and sees a whole lantern", serves: [return], kinds: [perception, belief], kind: measure, check: { test: "sees(girl, lantern)", when: return, mode: ever } }
+  - { id: r12, says: "The boy watches her joy from the gate", serves: [return], kinds: [perception, motivation], kind: measure, check: { test: "sees(rival, girl)", when: return, mode: ever } }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: r1, says: "seeing the boy is not the same as seeing the lantern; check both", outcome: accepted, why: "r1 tests the lantern line of sight as well" }

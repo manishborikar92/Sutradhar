@@ -1,0 +1,22 @@
+effect: warmth as a jealous prank is quietly undone before anyone is hurt
+entities:
+  - { id: girl, kind: character, is: "a girl who made a paper lantern" }
+  - { id: rival, kind: character, is: "a jealous boy from next door" }
+  - { id: grandfather, kind: character, is: "the girl's grandfather on the porch" }
+  - { id: lantern, kind: object, is: "a paper lantern for the festival" }
+places:
+  - { id: courtyard, is: "a courtyard with a hook by the door", contains: [girl, rival, grandfather, lantern] }
+propositions:
+  - { id: lantern_torn, says: "the lantern has a hole in it", holds: false }
+events:
+  - { id: hang, t: 0.5, who: [girl], does: "hangs her lantern on the hook", state: { lantern: { place: hook } } }
+  - { id: leave, t: 2.0, who: [girl], does: "goes inside for a lamp", noticed_by: [rival] }
+  - { id: poke, t: 3.5, who: [rival], does: "pokes a hole in the lantern with a stick", makes: { lantern_torn: true }, shows: { lantern_torn: true }, secret_from: [girl], noticed_by: [grandfather], state: { lantern: { shape: torn } } }
+  - { id: hand, t: 6.0, who: [grandfather], does: "silently holds out paper and paste to the boy", reacts_to: poke, because: { lantern_torn: true }, noticed_by: [rival] }
+  - { id: mend, t: 8.0, who: [rival], does: "patches the hole himself, ashamed", reacts_to: hand, because: { lantern_torn: true }, makes: { lantern_torn: false }, secret_from: [girl], noticed_by: [grandfather], state: { lantern: { shape: patched } } }
+  - { id: return, t: 10.5, who: [girl], does: "comes back with the lamp and lights the lantern, delighted", shows: { lantern_torn: false }, noticed_by: [girl, rival] }
+moments:
+  - { id: m1, t: 0, end: 3.5, where: courtyard, what: "she hangs her lantern and goes in; the boy is left alone with it", effect: "unease", minds: { girl: { feels: proud }, rival: { feels: jealous, wants: "her lantern spoiled" }, grandfather: { feels: calm } } }
+  - { id: m2, t: 3.5, end: 8, where: courtyard, what: "the boy tears it and the grandfather saw", effect: "tension", minds: { rival: { feels: [spiteful, caught], believes: { lantern_torn: true } }, grandfather: { feels: disappointed, believes: { lantern_torn: true } } } }
+  - { id: m3, t: 8, end: 12, where: courtyard, what: "the boy mends it and the girl never knows", effect: "warmth", minds: { rival: { feels: [ashamed, relieved], believes: { lantern_torn: false } }, grandfather: { feels: approving }, girl: { feels: joy, believes: { lantern_torn: false } } } }
+audience_must_end_believing: { lantern_torn: false }

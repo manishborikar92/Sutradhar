@@ -1,0 +1,10 @@
+duration: 13
+step: 0.1
+values:
+  "sees(monkey, pot)": [[0, 13, true]]
+  "faces(monkey, pot)": [[2, 9, true]]
+  "size(pot)": [[0, 13, 0.18]]
+  "visible(mango)": [[0, 13, true]]
+  "visible(pot)": [[0, 13, true]]
+  "hears(boy, pot)": [[6.9, 8, true]]
+  "state(mango, 'place')": [[0, 7, "hand"], [7, 9.5, "pot"], [9.5, 13, "boy"]]

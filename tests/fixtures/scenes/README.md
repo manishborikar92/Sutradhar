@@ -12,6 +12,9 @@ is a film the channel makes. Each folder has:
 
 tests/test_quality.py plants faults of every kind in every scene with general mutation
 operators and checks that the gates and checks find each one and pass the clean scene.
+`python -m sutradhar selftest` (tests/test_seeded.py) plants faults into each scene's measured
+facts and checks that the scene's own requirements catch every one. Stories kept out of
+development are in `../held-back/`.
 
 | Scene | Kind of story |
 | --- | --- |
