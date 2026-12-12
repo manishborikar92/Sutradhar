@@ -1,2 +1,109 @@
 # Every production and where it stands. Written by the orchestrator, `approve` and publishing.
-videos: []
+videos:
+- slug: hanuman-ocean-leap
+  story_id: hanuman-ocean-leap
+  status: packaged
+  mode: offline
+  claim:
+    by: offline-20261212T114035
+    at: '2026-12-12T11:40:35Z'
+    slug: hanuman-ocean-leap
+  topic: Hanuman grows huge on Mount Mahendra and leaps across the ocean to Lanka; on the way Mainaka rises to offer
+    him rest, Surasa blocks his path with a vast mouth and he slips through it smaller than a thumb, and the demoness
+    Simhika seizes his shadow until he tears free
+  identity:
+    medium: Rajasthani phad painting on hand-woven cotton, a painted sea of curling waves and fish, flat colour
+      and heavy black line, lit by a single moving oil lamp
+    motion: held drawings on threes for every figure, carried smoothly through the air in flight; bodies that grow
+      and shrink by whole drawings
+    lettering: Sura letters in a yellow cartouche with a black rule, opening from the middle like a scroll
+    music:
+      ensemble:
+      - bansuri
+      - low drum
+      - manjira
+      - shankh
+      - tanpura
+      mode: bilawal
+      tonic: D
+      tempo: 120
+      meter: 16 (teental)
+      form: the bansuri calls over a tanpura drone on the mountain, the shankh blows for the leap and the low drum
+        and manjira drive the flight in teental, a held drone and hiss for Surasa, a quick bansuri for the trick,
+        the drum alone for Simhika, and the bansuri and drone again at Lanka
+    sound_world:
+    - sea waves breaking and churning
+    - wind past a flying body
+    - a mountain rumbling up out of the water
+    - a serpent's hiss
+    - a demoness's growl
+    structure: a leap, a friend who offers rest, a test passed by wit, an enemy torn apart, and the far shore reached
+    opening: a vanara swelling to a giant on a mountaintop over a painted sea
+    signature: a vanara smaller than a thumb darting through the open mouth of a serpent mother
+    ending: the vanara alighting on another mountaintop with golden Lanka across the water
+    look: scroll
+    palette:
+    - '#F2DFB0'
+    - '#EE8028'
+    - '#2C5496'
+    - '#E2462A'
+    - '#E8B432'
+    - '#488C4C'
+    - '#141010'
+    camera:
+    - the camera is the bhopa's lamp, and it flies with Hanuman; when he is in the air it stays on him and lets
+      the sea slide past underneath
+    - read every panel left to right, the way he travels, from Mahendra toward Lanka
+    - no tilts and no rolls; a painted cloth is flat, so the camera only slides and leans in
+    - size is the story, so the camera steps back to show how big he is against the mountain or the mouth, and leans
+      in only when he is small
+    - between panels the cloth itself moves (slid along past a painted border, or rolled up on its rod)
+    transitions:
+    - cut
+    - panel
+    - unroll
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 0.0, 0.00334, 0.00548, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00164, 0.0095, 0.00023, 9.0e-05,
+        0.0, 0.0, 0.0, 0.00012, 0.00561, 0.00273, 0.0003, 0.00021, 2.0e-05, 0.00023, 0.0021, 0.03077, 0.00867, 0.06171,
+        0.00155, 0.00066, 0.00033, 0.01884, 0.00256, 0.01513, 0.0301, 0.64461, 0.01826, 0.01466, 0.0086, 8.0e-05,
+        0.00058, 0.00081, 0.00089, 0.00689, 0.01019, 0.02857, 0.01181, 0.0, 0.0, 9.0e-05, 0.00587, 0.005, 0.00284,
+        0.00863, 0.00081, 0.0, 0.0, 0.0, 0.0, 0.00141, 0.0174, 0.00749, 0.00263, 0.00364, 0.0214, 0.03238, 0.04364,
+        0.06333, 0.09035, 0.18574, 0.05952]
+      edges: 4.609
+      texture: 2.076
+      motion: 3.83
+      chroma: 35.509
+    sound:
+      chroma: [0.1267, 0.169, 0.0665, 0.0699, 0.06, 0.1741, 0.0258, 0.0907, 0.0509, 0.0887, 0.043, 0.0347]
+      shape: [0.1741, 0.0258, 0.0907, 0.0509, 0.0887, 0.043, 0.0347, 0.1267, 0.169, 0.0665, 0.0699, 0.06]
+      centroid: 2147.5
+      centroid_spread: 1179.0
+      onsets: 0.37
+      spectrum: [0.0, -1.65, -4.08, -7.3, -10.03, -11.11, -12.63, -7.26, -8.36, -5.08, -8.94, -13.02, -20.48, -20.58,
+        -24.02, -24.02, -24.89, -24.28, -25.39, -24.16, -26.03, -26.66, -27.56, -29.44]
+  approved_at: '2026-12-12T12:35:23Z'
+  sha256: ee1f71aa49cbd0f776c9e6b3472bfc270b5f65f429ff1ec879366c881b9a35ce
+  made_with:
+    python: 3.13.18
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Linux x86_64
+    node: 22.23.5
+    ffmpeg: 6.1.1-3ubuntu5
+    hyperframes: 0.9.70
+  youtube:
+    title: Hanuman ki Chhalaang | Sagar paar Lanka tak | Valmiki Ramayan Sundara Kanda
+  history:
+  - at: '2026-12-12T11:40:35Z'
+    status: claimed
+    why: claimed by offline-20261212T114035
+  - at: '2026-12-12T11:40:35Z'
+    status: in_production
+    why: run offline-20261212T114035
+  - at: '2026-12-12T12:35:23Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-12T12:35:27Z'
+    status: packaged
+    why: release folder built

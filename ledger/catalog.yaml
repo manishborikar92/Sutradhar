@@ -1006,6 +1006,7 @@ stories:
   separate_from:
   - hanuman-sanjeevani
   - hanuman-sun
+  status: produced
   priority: 5
 - id: hanuman-sanjeevani
   title_en: Hanuman carries the mountain of herbs
