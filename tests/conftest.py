@@ -27,14 +27,26 @@ SAMPLE_STORY = Story(
 )
 
 
+def fresh_ledger(root: Path) -> Ledger:
+    """The ledger copied into `root` as a fresh project starts it: the films the repository
+    ships are not part of it, and every story is free. Saved, and returned for more changes."""
+    led = Ledger.load(root)
+    led.videos = []
+    for st in led.stories.values():
+        st.status = "available"
+    led.save()
+    return led
+
+
 def sample_root(root: Path, *, made: bool = False) -> Path:
-    """Copy the ledger, config and the sample film into `root`. made=True records the film as
+    """Copy the ledger (with no films recorded and every story free), config and the sample film
+    into `root`. made=True records the film as
     approved, with its declared identity and a measured fingerprint, as `approve` would."""
     shutil.copytree(ROOT / "ledger", root / "ledger", dirs_exist_ok=True)
     if not (root / "config.yaml").exists():
         shutil.copy(ROOT / "config.yaml", root / "config.yaml")
     shutil.copytree(SAMPLE_DIR, root / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("__pycache__"))
-    led = Ledger.load(root)
+    led = fresh_ledger(root)
     led.stories[SAMPLE_STORY.id] = SAMPLE_STORY.model_copy(deep=True)
     if made:
         from sutradhar.documents import load_all

@@ -68,18 +68,19 @@ def _write(p: Path, header: str, data: dict) -> None:
 
 HEADERS = {
     "catalog": (
-        "# Story catalog: every story the channel could tell, one entry per canonical story.\n"
-        "# Anchors are starting points until a research dossier quotes them (verified: true).\n"
+        "# Silent Stories catalog: every story this channel could tell, one entry per canonical story.\n"
+        "# The films are wordless, so each story is scored on how well it plays with no words at all\n"
+        "# (`wordless`, 1..5): 5 when the whole trick can be seen, 1 when it turns on a pun or a riddle.\n"
+        "# `python -m sutradhar ideate` offers only stories at or above `ideate.min_wordless` (config.yaml).\n"
+        "# Synopses are starting points until a research dossier quotes a written source (verified: true).\n"
         "# Edit with care: ids never change; `python -m sutradhar ledger validate` checks the file.\n"
         "#\n"
-        "# Fields: id, title_en, title_hi, aliases (other titles, any script), kind (scripture, epic,\n"
-        "# purana, folk), anchors (text, start, end, edition), characters ('Name|Alias|नाम' spellings),\n"
-        "# events (key events, short phrases), synopsis, separate_from (different tales that share an\n"
-        "# anchor range), status, priority (1 low .. 5 high), notes. Missing fields take their defaults\n"
-        "# (status available, priority 3, verified false).\n"
-        "#\n"
-        "# Numbering: Mahabharata and Valmiki Ramayana by the critical editions (BORI, Baroda) unless an\n"
-        "# anchor says otherwise; Bhagavata Purana by skandha.adhyaya. Research verifies every anchor.\n"
+        "# Fields: id, title_en, title_hi, aliases, kind (folk, epic, purana, scripture), anchors (only for\n"
+        "# numbered texts: panchatantra book.story, jataka number, valmiki-ramayana kanda.sarga),\n"
+        "# collection (tenali, birbal, panchatantra, jataka, hitopadesha, ramayana, purana, folk),\n"
+        "# wordless (1..5), tone (comedy, wonder, devotion), sacred (deities or holy figures: never\n"
+        "# comedy, never slapstick), characters ('Name|Alias|नाम'), events, synopsis, status, priority\n"
+        "# (1 low .. 5 high), notes.\n"
     ),
     "videos": "# Every production and where it stands. Written by the orchestrator, `approve` and publishing.\n",
     "research": "# Duplicate judgments and stories researched and dropped. Never re-research a dropped story.\n",

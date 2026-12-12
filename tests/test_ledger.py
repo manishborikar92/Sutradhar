@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from conftest import fresh_ledger
 
 from sutradhar import cli
 from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, load_registry, rank, resolve
@@ -23,6 +24,7 @@ def root(tmp_path):
     # the epics are not scored for playing without words; that filter is tested on its own below
     cfg = (ROOT / "config.yaml").read_text(encoding="utf-8").replace("min_wordless: 4", "min_wordless: 0")
     (tmp_path / "config.yaml").write_text(cfg, encoding="utf-8")
+    fresh_ledger(tmp_path)
     return tmp_path
 
 
@@ -167,10 +169,14 @@ def test_progress_moves_the_story(led):
     assert "nachiketa" not in [p.id for p in rank(led, 40)]
 
 
-def test_the_shipped_ledger_starts_clean():
+def test_the_shipped_ledger_agrees_with_itself():
+    """Every story a recorded film was made from is marked made, every other story is free,
+    and the registry the identity gate compares against holds only recorded films."""
     led = Ledger.load(ROOT)
-    assert led.videos == [] and load_registry(ROOT) == []
-    assert {s.status for s in led.stories.values()} == {"available"}
+    made = {v.story_id for v in led.videos if v.status != "withdrawn"}
+    for st in led.stories.values():
+        assert (st.status != "available") == (st.id in made), st.id
+    assert {e["slug"] for e in load_registry(ROOT)} <= {v.slug for v in led.videos}
 
 
 def test_withdrawing_a_film_frees_its_story(led):
