@@ -115,6 +115,22 @@ Join them with `and`, `or`, `not` and comparisons. `when` is a moment id, an eve
 after it), `{from: a, to: b}`, `[t0, t1]` or `film`. `mode` is `always` (the default), `ever`,
 `start` or `end`. A value the engine could not measure fails the check rather than passing it.
 
+## On the stage
+
+The blocking puts the model on the stage (docs/PRODUCTION.md, "The scene kit": depth and what
+the stage reports). Every name a measured requirement uses must be on the stage: an actor, a set
+piece's `id`, a model id the blocking `binds` to one, or a model group in `groups`. The
+`binding` gate (with the blocking) checks this, and that every `state(x, 'key')` names something
+the stage keys over time. A thing that should hide something from someone has to hide it in the
+stage's own geometry: behind a solid piece, out of their view or out of earshot.
+
+`make` then asks the stage where everything is every 0.1 s and measures every requirement
+(`build/<slug>/measured.json`). A `must` that fails stops the film like any other gate; a
+`should` that fails is reported. The scene query layer is `sutradhar/quality/space.py`: sight
+is a field of view around where a character faces and a clear line from their eyes past every
+solid piece; the camera shows a thing when at least a third of it is in frame and not behind a
+nearer solid piece; hearing reaches `hearing` metres and halves behind each solid piece.
+
 ## Defaults and departures
 
 Some good practice holds for nearly every film: a key face is big enough to read, the camera

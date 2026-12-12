@@ -98,6 +98,19 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
   `puppet.js` `POSES` with their fields, hits on events, feelings from `EMOTIONS`, jaw from
   `LIPSYNC`. Characters are drawn at the look's held time (on twos, the pose changes every second
   frame) while the camera moves on every frame.
+- **Depth.** Actors and set pieces stand `back` metres from the camera's front line (0 by
+  default). A walk may take a `back` too, so a character walks toward or away from the camera.
+  Further back is drawn smaller and nearer the eye line, behind what is nearer, and moves less
+  as the camera pans; `depth: {focal, eye}` tunes the lens. A set piece's `back` may be keyed.
+  A blocking with no depth draws exactly as before. Each kit's `SET` entry may give `box(p, t)`:
+  the solid part of the piece in metres (`w`, `d`, `h`, `lift`, `solid: false` for what does not
+  block sight, such as a fence), which the scene query layer uses for sight and hiding.
+- **What the stage reports** (`window.__scene(t)`, for docs/QUALITY.md): every actor and every
+  set piece (by its `id`, or `kind#index`) with where it stands, its size, which way it faces,
+  whether its eyes are open, its box on screen, its keyed details, and an actor's act, feel and
+  any keyed story `state` (`state: {carrying: [[0, nothing], [3, pot]]}`). `binds` maps the
+  film's model ids to stage names where they differ, `groups` names actors as one model group,
+  and `hearing` is how far a voice carries in open air.
 - **Times** are always the timeline's names: a number, a cue, `cue+off`, an event as
   `type:who#n` or `type#n`, `shot:<id>`, or `end`. The blocking gate checks them.
 - **Shared pieces** (`engine/kit/walk.js`, `tracks.js`, `takes.js`): the stepper, event lookup,
