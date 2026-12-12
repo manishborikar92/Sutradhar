@@ -2,7 +2,8 @@
 
 Spot effects: whoosh, riser, reverse_swell, impact, thunder, splash_hit, sparkle,
 chirp, fire_whoosh, metal_shing, gong, heartbeat, footstep, rumble.
-Beds (full-length, shaped with Score.ambience): wind, rain, roar, babble, fire, river_flow.
+Beds (full-length, shaped with Score.ambience): wind, rain, roar, babble, fire, river_flow, sea.
+The sea's creatures: wave_crash, serpent_hiss, rock_rumble, demon_growl.
 """
 
 from __future__ import annotations
@@ -409,6 +410,62 @@ def cloth_unroll(dur: float = 1.0, g: float = 1.0) -> np.ndarray:
     return (slide + knock) * g * 0.8
 
 
+# ---------------------------------------------------------------- the sea and its creatures
+def wave_crash(g: float = 1.0) -> np.ndarray:
+    """A sea wave rising and breaking: a swelling low roar, the crash, then the hiss of foam."""
+    n = samples(2.4)
+    t = tt(n)
+    swell = lp(noise(n, 2), 380, 2) * (np.clip(t / 0.5, 0, 1) ** 2 * np.exp(-np.clip(t - 0.5, 0, None) / 0.5))[:, None] * 3.0
+    crash = bp(noise(n, 2), 500, 3500, 2) * (np.exp(-np.clip(t - 0.45, 0, None) / 0.25) * (t > 0.45))[:, None] * 1.4
+    foam = hp(noise(n, 2), 2500) * (np.exp(-np.clip(t - 0.6, 0, None) / 0.9) * (t > 0.5))[:, None] * 0.45
+    return (swell + crash + foam) * g * 0.5
+
+
+def serpent_hiss(g: float = 1.0, dur: float = 1.1) -> np.ndarray:
+    """A great serpent's hiss: breathy high noise that swells and trails off, a little throaty."""
+    n = samples(dur)
+    t = tt(n)
+    e = np.clip(t / 0.15, 0, 1) * np.exp(-np.clip(t - 0.3, 0, None) / (dur * 0.4))
+    y = bp(noise(n, 2), 3500, 9000, 2) * 0.9 + bp(noise(n, 2), 900, 1800, 2) * 0.25
+    return y * e[:, None] * g * 0.7
+
+
+def rock_rumble(g: float = 1.0, dur: float = 2.2) -> np.ndarray:
+    """A mountain shifting or rising: deep grinding rumble with stones cracking in it."""
+    n = samples(dur)
+    t = tt(n)
+    e = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.7
+    grind = lp(noise(n, 2), 140, 3) * 7 + bp(noise(n, 2), 200, 700, 2) * 0.8
+    r = rng()
+    cracks = np.zeros((n, 2))
+    for _ in range(9):
+        s0, m = samples(r.uniform(0.1, dur - 0.2)), samples(0.04)
+        cracks[s0 : s0 + m] += bp(noise(m, 2), 800, 4000, 2) * np.exp(-tt(m) / 0.008)[:, None] * r.uniform(0.6, 1.4)
+    return (grind * e[:, None] + cracks) * g * 0.45
+
+
+def demon_growl(g: float = 1.0, dur: float = 1.3) -> np.ndarray:
+    """A demoness's growl from deep in the throat: a low buzzing tone through a rough formant."""
+    n = samples(dur)
+    t = tt(n)
+    f = 70 + 25 * np.sin(2 * np.pi * 3.5 * t) + 15 * t
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    buzz = sum(np.sin(h * ph) / h for h in range(1, 18)) * (1 + 0.5 * np.sin(2 * np.pi * 29 * t))
+    y = bp(buzz, 180, 900, 2) * 1.2 + bp(noise(n), 300, 1500) * 0.15
+    return pan(y * env_adsr(n, 0.12, 0.2, 0.8, dur * 0.4) * g * 0.6, 0)
+
+
+def sea_bed(n: int, ts: np.ndarray) -> np.ndarray:
+    """The open sea: a low wash that swells and falls with the waves, foam hissing on each crest."""
+    swell = 0.55 + 0.45 * np.sin(ts * 0.9) * np.sin(ts * 0.31 + 0.7)
+    wash = lp(noise(n, 2), 420, 2) * 2.2 * swell[:, None]
+    foam = hp(noise(n, 2), 3000) * 0.25 * (swell**3)[:, None]
+    return wash + foam
+
+
+BEDS["sea"] = sea_bed
+
+
 FOLEY = {
     "splash": lambda g: splash(g),
     "squelch": lambda g: squelch(g),
@@ -432,4 +489,8 @@ FOLEY = {
     "soul": lambda g: sparkle(10, 1.2, 2400) * g,
     "impact": lambda g: impact(g),
     "whoosh": lambda g: whoosh(0.8, 300, 3500, 0.6) * g,
+    "wave": lambda g: wave_crash(g),
+    "hiss": lambda g: serpent_hiss(g),
+    "rumble": lambda g: rock_rumble(g),
+    "growl": lambda g: demon_growl(g),
 }
