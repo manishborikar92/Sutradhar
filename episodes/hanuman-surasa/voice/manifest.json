@@ -1,0 +1,1488 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-3ba38d0d2246.mp3",
+   "key": "3ba38d0d224673c2eb5f0baa2dc7e7b88d92e52b45aa3b5de849ac97a1c79b22",
+   "text": "सागर के ऊपर, हवा से भी तेज़, हनुमान उड़ रहे थे। लंका की ओर, सीता माता की खोज में।",
+   "chars": 81,
+   "duration": 8.56,
+   "lead": 0.1,
+   "tail": 0.34,
+   "peak_dbfs": -3.01,
+   "rate": 4.31,
+   "words": [
+    [
+     "सागर",
+     0.24,
+     0.56
+    ],
+    [
+     "के",
+     0.64,
+     0.72
+    ],
+    [
+     "ऊपर",
+     0.8,
+     1.6
+    ],
+    [
+     "हवा",
+     1.68,
+     1.92
+    ],
+    [
+     "से",
+     2.08,
+     2.16
+    ],
+    [
+     "भी",
+     2.24,
+     2.4
+    ],
+    [
+     "तेज़",
+     2.44,
+     3.28
+    ],
+    [
+     "हनुमान",
+     3.32,
+     4.0
+    ],
+    [
+     "उड़",
+     4.08,
+     4.213
+    ],
+    [
+     "रहे",
+     4.24,
+     4.48
+    ],
+    [
+     "थे",
+     4.56,
+     5.2
+    ],
+    [
+     "लंका",
+     5.36,
+     5.68
+    ],
+    [
+     "की",
+     5.76,
+     5.92
+    ],
+    [
+     "ओर",
+     6.0,
+     6.64
+    ],
+    [
+     "सीता",
+     6.8,
+     7.08
+    ],
+    [
+     "माता",
+     7.12,
+     7.44
+    ],
+    [
+     "की",
+     7.52,
+     7.68
+    ],
+    [
+     "खोज",
+     7.76,
+     8.0
+    ],
+    [
+     "में",
+     8.08,
+     8.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "08En2rRUdfG07iLgGaw7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fa9a91b822958968dcf7f40bec894e6e90d3fff3fcf0e417bf18a95eb328a812",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation yat1YMQmtcdh3yFEUSq3, one take",
+   "direction": "warm"
+  },
+  "title": {
+   "id": "title",
+   "file": "title-50ac8500965f.mp3",
+   "key": "50ac8500965f4ff5e10077700647db53669543f914e578bca67679f475adb732",
+   "text": "हनुमान और सुरसा",
+   "chars": 15,
+   "duration": 2.16,
+   "lead": 0.06,
+   "tail": 0.28,
+   "peak_dbfs": -1.6,
+   "rate": 4.95,
+   "words": [
+    [
+     "हनुमान",
+     0.16,
+     0.88
+    ],
+    [
+     "और",
+     0.96,
+     1.12
+    ],
+    [
+     "सुरसा",
+     1.28,
+     2.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "b1hNaTbccF72BxDUtZl7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "99776b328e96e14d939bb2662682d1c67c4c3e613138fe835dc43ac52fccb784",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation F4b2PURhusBRRxT8xeXz, one take",
+   "direction": "dramatic"
+  },
+  "gods": {
+   "id": "gods",
+   "file": "gods-3f35e66ef8ac.mp3",
+   "key": "3f35e66ef8ac4fbf69eef25c2a4ac6b8e35b16ab3215b0b3cdb064645ef1509c",
+   "text": "पर देवता जानना चाहते थे, यह वानर बल से जीतेगा, या बुद्धि से। उन्होंने नागों की माता सुरसा से कहा, इसका रास्ता रोको।",
+   "chars": 115,
+   "duration": 9.52,
+   "lead": 0.12,
+   "tail": 0.36,
+   "peak_dbfs": -2.48,
+   "rate": 5.31,
+   "words": [
+    [
+     "पर",
+     0.081,
+     0.241
+    ],
+    [
+     "देवता",
+     0.321,
+     0.721
+    ],
+    [
+     "जानना",
+     0.801,
+     1.121
+    ],
+    [
+     "चाहते",
+     1.201,
+     1.521
+    ],
+    [
+     "थे",
+     1.601,
+     1.841
+    ],
+    [
+     "यह",
+     2.321,
+     2.481
+    ],
+    [
+     "वानर",
+     2.521,
+     2.881
+    ],
+    [
+     "बल",
+     2.961,
+     3.121
+    ],
+    [
+     "से",
+     3.201,
+     3.321
+    ],
+    [
+     "जीतेगा",
+     3.361,
+     4.081
+    ],
+    [
+     "या",
+     4.321,
+     4.401
+    ],
+    [
+     "बुद्धि",
+     4.481,
+     4.801
+    ],
+    [
+     "से",
+     4.881,
+     5.121
+    ],
+    [
+     "उन्होंने",
+     5.601,
+     6.001
+    ],
+    [
+     "नागों",
+     6.041,
+     6.361
+    ],
+    [
+     "की",
+     6.401,
+     6.521
+    ],
+    [
+     "माता",
+     6.561,
+     6.801
+    ],
+    [
+     "सुरसा",
+     6.961,
+     7.281
+    ],
+    [
+     "से",
+     7.361,
+     7.441
+    ],
+    [
+     "कहा",
+     7.481,
+     7.761
+    ],
+    [
+     "इसका",
+     8.161,
+     8.441
+    ],
+    [
+     "रास्ता",
+     8.481,
+     8.801
+    ],
+    [
+     "रोको",
+     8.881,
+     9.601
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Bm6VokSgbIXU12lhLhG0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "45b20914df59c3460a779141b5d74a4871ee4d9edf0aee19cf455de555a9a152",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation UJX3iEddJtnZPdTuXkmw, one take",
+   "direction": "softly, mysterious"
+  },
+  "rise": {
+   "id": "rise",
+   "file": "rise-39b2d7d1db87.mp3",
+   "key": "39b2d7d1db877455595c369984fbd8935adec2d77b8115439b615430c825f354",
+   "text": "सुरसा ने भयानक रूप धरा, और बीच सागर में हनुमान का रास्ता रोक लिया।",
+   "chars": 66,
+   "duration": 5.52,
+   "lead": 0.16,
+   "tail": 0.32,
+   "peak_dbfs": -3.21,
+   "rate": 6.15,
+   "words": [
+    [
+     "सुरसा",
+     0.24,
+     0.64
+    ],
+    [
+     "ने",
+     0.72,
+     0.88
+    ],
+    [
+     "भयानक",
+     0.96,
+     1.36
+    ],
+    [
+     "रूप",
+     1.44,
+     1.6
+    ],
+    [
+     "धरा",
+     1.64,
+     2.4
+    ],
+    [
+     "और",
+     2.44,
+     2.64
+    ],
+    [
+     "बीच",
+     2.68,
+     2.96
+    ],
+    [
+     "सागर",
+     3.0,
+     3.28
+    ],
+    [
+     "में",
+     3.36,
+     3.52
+    ],
+    [
+     "हनुमान",
+     3.56,
+     3.92
+    ],
+    [
+     "का",
+     4.0,
+     4.08
+    ],
+    [
+     "रास्ता",
+     4.16,
+     4.48
+    ],
+    [
+     "रोक",
+     4.64,
+     4.88
+    ],
+    [
+     "लिया",
+     4.92,
+     5.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "f48Klhre5tHLFHjxamhF",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b48fa7c82252d551f567c4a9aac5f68759efa894797ec582c220cbe414b1eaaf",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation QTWFbp7r0SRAuFXHSbzk, one take",
+   "direction": "tense"
+  },
+  "food": {
+   "id": "food",
+   "file": "food-bf31bc1a45c0.mp3",
+   "key": "bf31bc1a45c0dd703032aec43773f552510219fb13a405e6a7ee70fbb36c5687",
+   "text": "देवताओं ने तुम्हें मेरा भोजन बनाया है। मेरे मुँह में आओ!",
+   "chars": 56,
+   "duration": 4.56,
+   "lead": 0.04,
+   "tail": 0.36,
+   "peak_dbfs": -0.77,
+   "rate": 5.53,
+   "words": [
+    [
+     "देवताओं",
+     0.231,
+     0.76
+    ],
+    [
+     "ने",
+     0.8,
+     0.96
+    ],
+    [
+     "तुम्हें",
+     0.987,
+     1.28
+    ],
+    [
+     "मेरा",
+     1.32,
+     1.6
+    ],
+    [
+     "भोजन",
+     1.68,
+     2.0
+    ],
+    [
+     "बनाया",
+     2.08,
+     2.4
+    ],
+    [
+     "है",
+     2.48,
+     3.04
+    ],
+    [
+     "मेरे",
+     3.2,
+     3.44
+    ],
+    [
+     "मुँह",
+     3.6,
+     3.76
+    ],
+    [
+     "में",
+     3.8,
+     3.92
+    ],
+    [
+     "आओ",
+     4.0,
+     4.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "n0MOLNKA3iF53bhcIQ8y",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "bQUciZclug205cx1aI4q",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b74182bff2fd37a6490290fddda28961f97846c5ff00fbca4007ede3ba16c342",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation JmBfVaeHJXrLVl7MXf22, one take",
+   "direction": "menacing, loud"
+  },
+  "folded": {
+   "id": "folded",
+   "file": "folded-34892954c302.mp3",
+   "key": "34892954c302c854f7ce70081667d80f6ef1c56b985fd1e1308f5714119b0298",
+   "text": "हनुमान ने मुस्कुराकर हाथ जोड़े।",
+   "chars": 31,
+   "duration": 2.4,
+   "lead": 0.1,
+   "tail": 0.2,
+   "peak_dbfs": -2.92,
+   "rate": 6.67,
+   "words": [
+    [
+     "हनुमान",
+     0.16,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     0.8
+    ],
+    [
+     "मुस्कुराकर",
+     0.88,
+     1.52
+    ],
+    [
+     "हाथ",
+     1.6,
+     1.84
+    ],
+    [
+     "जोड़े",
+     1.88,
+     2.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "bPRFOADuCnY6nH4oq9Wd",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1d108eb58a7496c59a6723508116a26bcf37c1d92ca2df2d4b931e00a480df33",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation 3LvG6kxbmRPvoON1GkA1, one take",
+   "direction": "calm"
+  },
+  "plea": {
+   "id": "plea",
+   "file": "plea-110073cee035.mp3",
+   "key": "110073cee035dbc5fd35cca63aa1ebbf4b461d3216ddac3841f3396368b45324",
+   "text": "माता, मैं श्रीराम का दूत हूँ, सीता माता को खोजने जा रहा हूँ। लौटकर मैं स्वयं आपके मुँह में आऊँगा, वचन देता हूँ।",
+   "chars": 111,
+   "duration": 8.0,
+   "lead": 0.12,
+   "tail": 0.18,
+   "peak_dbfs": -7.15,
+   "rate": 5.71,
+   "words": [
+    [
+     "माता",
+     0.16,
+     0.72
+    ],
+    [
+     "मैं",
+     0.96,
+     1.08
+    ],
+    [
+     "श्रीराम",
+     1.12,
+     1.6
+    ],
+    [
+     "का",
+     1.64,
+     1.76
+    ],
+    [
+     "दूत",
+     1.8,
+     2.0
+    ],
+    [
+     "हूँ",
+     2.08,
+     2.52
+    ],
+    [
+     "सीता",
+     2.64,
+     2.88
+    ],
+    [
+     "माता",
+     2.96,
+     3.2
+    ],
+    [
+     "को",
+     3.24,
+     3.36
+    ],
+    [
+     "खोजने",
+     3.44,
+     3.76
+    ],
+    [
+     "जा",
+     3.8,
+     3.88
+    ],
+    [
+     "रहा",
+     3.92,
+     4.16
+    ],
+    [
+     "हूँ",
+     4.2,
+     4.72
+    ],
+    [
+     "लौटकर",
+     4.8,
+     5.16
+    ],
+    [
+     "मैं",
+     5.2,
+     5.36
+    ],
+    [
+     "स्वयं",
+     5.4,
+     5.76
+    ],
+    [
+     "आपके",
+     5.84,
+     6.12
+    ],
+    [
+     "मुँह",
+     6.16,
+     6.28
+    ],
+    [
+     "में",
+     6.32,
+     6.4
+    ],
+    [
+     "आऊँगा",
+     6.44,
+     7.04
+    ],
+    [
+     "वचन",
+     7.12,
+     7.36
+    ],
+    [
+     "देता",
+     7.44,
+     7.64
+    ],
+    [
+     "हूँ",
+     7.68,
+     8.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "V5edweUl22SRhFZeRyuH",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "I6HtaO24zDKIQ4XCUaNz",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "aed7122271cabf4265baf9da38a07296375a98a7a458a935edae9efbfd400e23",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation RUOCcaxB0GRysF7EIdu3, one take",
+   "direction": "respectful, sincere"
+  },
+  "boon": {
+   "id": "boon",
+   "file": "boon-92e88d3b87a3.mp3",
+   "key": "92e88d3b87a3287090b3954298aa8ba8a4111dd5b3d65464c722d188bf3035d1",
+   "text": "नहीं! ब्रह्मा का वरदान है, मेरे मुँह में गए बिना कोई आगे नहीं जाएगा।",
+   "chars": 68,
+   "duration": 5.12,
+   "lead": 0.02,
+   "tail": 0.18,
+   "peak_dbfs": -2.55,
+   "rate": 5.69,
+   "words": [
+    [
+     "नहीं",
+     0.16,
+     0.76
+    ],
+    [
+     "ब्रह्मा",
+     1.04,
+     1.36
+    ],
+    [
+     "का",
+     1.44,
+     1.56
+    ],
+    [
+     "वरदान",
+     1.6,
+     2.0
+    ],
+    [
+     "है",
+     2.04,
+     2.56
+    ],
+    [
+     "मेरे",
+     2.64,
+     2.88
+    ],
+    [
+     "मुँह",
+     2.96,
+     3.08
+    ],
+    [
+     "में",
+     3.12,
+     3.2
+    ],
+    [
+     "गए",
+     3.28,
+     3.44
+    ],
+    [
+     "बिना",
+     3.48,
+     3.84
+    ],
+    [
+     "कोई",
+     3.893,
+     4.08
+    ],
+    [
+     "आगे",
+     4.16,
+     4.32
+    ],
+    [
+     "नहीं",
+     4.36,
+     4.56
+    ],
+    [
+     "जाएगा",
+     4.6,
+     5.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "n0MOLNKA3iF53bhcIQ8y",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Jp6024tmX3cJaEbcMZ8o",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "acff3455eea28240fdd2036ff45793cd1ab78a28c65800c9823c233a0dbb41cd",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation Xph1bRTIsEhJSNeSZqar, one take",
+   "direction": "angry, firm"
+  },
+  "grow": {
+   "id": "grow",
+   "file": "grow-78a4bd2529dd.mp3",
+   "key": "78a4bd2529dd5600166d1cfc7b32c3747098a5f35bbb5361fb700316a5073691",
+   "text": "सुरसा ने मुँह खोला। हनुमान ने शरीर बढ़ाया, दस योजन। सुरसा का मुँह, बीस योजन।",
+   "chars": 76,
+   "duration": 7.68,
+   "lead": 0.16,
+   "tail": 0.3,
+   "peak_dbfs": -2.59,
+   "rate": 4.85,
+   "words": [
+    [
+     "सुरसा",
+     0.24,
+     0.64
+    ],
+    [
+     "ने",
+     0.68,
+     0.8
+    ],
+    [
+     "मुँह",
+     0.88,
+     1.04
+    ],
+    [
+     "खोला",
+     1.12,
+     1.52
+    ],
+    [
+     "हनुमान",
+     2.08,
+     2.48
+    ],
+    [
+     "ने",
+     2.56,
+     2.72
+    ],
+    [
+     "शरीर",
+     2.8,
+     3.12
+    ],
+    [
+     "बढ़ाया",
+     3.16,
+     3.92
+    ],
+    [
+     "दस",
+     4.08,
+     4.32
+    ],
+    [
+     "योजन",
+     4.36,
+     4.8
+    ],
+    [
+     "सुरसा",
+     5.28,
+     5.64
+    ],
+    [
+     "का",
+     5.68,
+     5.84
+    ],
+    [
+     "मुँह",
+     5.88,
+     6.16
+    ],
+    [
+     "बीस",
+     6.64,
+     6.96
+    ],
+    [
+     "योजन",
+     7.0,
+     7.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "6cuKw6LIogyAbAnWDqoS",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8cc73dc599fdaf848aff7a1aef93bcbcda3d8403c5571b788890e9d25e601c7e",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation GmWvo8mjBWFGnNgTbbXP, one take",
+   "direction": "tense"
+  },
+  "ninety": {
+   "id": "ninety",
+   "file": "ninety-8accdbc12a66.mp3",
+   "key": "8accdbc12a66ea51a078d137ea921fd839bad6eefe3815a88efbeebd292d5d08",
+   "text": "वे बढ़ते गए, वह मुँह फैलाती गई, नब्बे योजन तक।",
+   "chars": 46,
+   "duration": 3.84,
+   "lead": 0.04,
+   "tail": 0.0,
+   "peak_dbfs": -2.55,
+   "rate": 5.79,
+   "words": [
+    [
+     "वे",
+     0.08,
+     0.24
+    ],
+    [
+     "बढ़ते",
+     0.28,
+     0.52
+    ],
+    [
+     "गए",
+     0.56,
+     1.12
+    ],
+    [
+     "वह",
+     1.16,
+     1.28
+    ],
+    [
+     "मुँह",
+     1.36,
+     1.52
+    ],
+    [
+     "फैलाती",
+     1.56,
+     1.96
+    ],
+    [
+     "गई",
+     2.0,
+     2.48
+    ],
+    [
+     "नब्बे",
+     2.64,
+     2.96
+    ],
+    [
+     "योजन",
+     3.04,
+     3.28
+    ],
+    [
+     "तक",
+     3.36,
+     3.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dE1qVSU6jg7PbOiDmse9",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d1193a38deb643f7742926e62582e93cddea2259bad31e2c1e8c420508396854",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation 3t9seSkaKIrMZyOvRwuX, one take",
+   "direction": "urgent"
+  },
+  "turn": {
+   "id": "turn",
+   "file": "turn-c7e4faf62a7b.mp3",
+   "key": "c7e4faf62a7b51aab2feb671e96fc8ccc58f1b653736fb4480051997bf108c9d",
+   "text": "तब हनुमान समझ गए, यह बल से नहीं जीता जाएगा। पल भर में, वे अँगूठे जितने छोटे हो गए।",
+   "chars": 82,
+   "duration": 7.36,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -3.38,
+   "rate": 5.68,
+   "words": [
+    [
+     "तब",
+     0.08,
+     0.24
+    ],
+    [
+     "हनुमान",
+     0.32,
+     0.8
+    ],
+    [
+     "समझ",
+     0.88,
+     1.2
+    ],
+    [
+     "गए",
+     1.28,
+     1.8
+    ],
+    [
+     "यह",
+     2.08,
+     2.32
+    ],
+    [
+     "बल",
+     2.4,
+     2.56
+    ],
+    [
+     "से",
+     2.64,
+     2.76
+    ],
+    [
+     "नहीं",
+     2.8,
+     2.96
+    ],
+    [
+     "जीता",
+     3.04,
+     3.28
+    ],
+    [
+     "जाएगा",
+     3.32,
+     4.0
+    ],
+    [
+     "पल",
+     4.32,
+     4.48
+    ],
+    [
+     "भर",
+     4.56,
+     4.72
+    ],
+    [
+     "में",
+     4.76,
+     5.12
+    ],
+    [
+     "वे",
+     5.28,
+     5.44
+    ],
+    [
+     "अँगूठे",
+     5.48,
+     5.92
+    ],
+    [
+     "जितने",
+     6.0,
+     6.4
+    ],
+    [
+     "छोटे",
+     6.48,
+     6.8
+    ],
+    [
+     "हो",
+     6.827,
+     6.88
+    ],
+    [
+     "गए",
+     6.96,
+     7.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "4hegu4wmWXEu38Hh277T",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "84ee50f33e9a29376bebdd1a37871225489f7c16c6e35bfdc7f03d6c99b75861",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation wUmArElAPIGzsGkEV4DW, one take",
+   "direction": "thoughtful"
+  },
+  "dart": {
+   "id": "dart",
+   "file": "dart-596304fe73c0.mp3",
+   "key": "596304fe73c0c032a027d8779b48eb973cac0443f05897a060ba75355a2c5b4b",
+   "text": "बिजली की तरह, वे उसके मुँह में गए, और बाहर निकल आए।",
+   "chars": 51,
+   "duration": 4.0,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -2.68,
+   "rate": 6.99,
+   "words": [
+    [
+     "बिजली",
+     0.16,
+     0.48
+    ],
+    [
+     "की",
+     0.56,
+     0.613
+    ],
+    [
+     "तरह",
+     0.64,
+     1.12
+    ],
+    [
+     "वे",
+     1.28,
+     1.4
+    ],
+    [
+     "उसके",
+     1.44,
+     1.76
+    ],
+    [
+     "मुँह",
+     1.8,
+     1.96
+    ],
+    [
+     "में",
+     2.0,
+     2.12
+    ],
+    [
+     "गए",
+     2.16,
+     2.667
+    ],
+    [
+     "और",
+     2.693,
+     2.88
+    ],
+    [
+     "बाहर",
+     2.96,
+     3.24
+    ],
+    [
+     "निकल",
+     3.28,
+     3.52
+    ],
+    [
+     "आए",
+     3.56,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "wBFtQrlPhfLt4FHZQLxa",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d3b3ee89f375ee0c120da91b84df33b24387bf207f51904cc9ade0f68c28eb88",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation Xqvbv1jjjhldT5lrlbW2, one take",
+   "direction": "excited"
+  },
+  "kept": {
+   "id": "kept",
+   "file": "kept-463fe6da8b2e.mp3",
+   "key": "463fe6da8b2e81f0ef68bd69f9b6bc80ab0c181c7d74db254c02d0b500635ce4",
+   "text": "माता, मैं आपके मुँह में जाकर लौट आया। आपका वरदान सच हुआ। प्रणाम।",
+   "chars": 64,
+   "duration": 5.6,
+   "lead": 0.16,
+   "tail": 0.2,
+   "peak_dbfs": -6.51,
+   "rate": 5.73,
+   "words": [
+    [
+     "माता",
+     0.24,
+     0.84
+    ],
+    [
+     "मैं",
+     1.04,
+     1.2
+    ],
+    [
+     "आपके",
+     1.28,
+     1.6
+    ],
+    [
+     "मुँह",
+     1.64,
+     1.8
+    ],
+    [
+     "में",
+     1.84,
+     1.92
+    ],
+    [
+     "जाकर",
+     1.96,
+     2.24
+    ],
+    [
+     "लौट",
+     2.28,
+     2.48
+    ],
+    [
+     "आया",
+     2.52,
+     3.12
+    ],
+    [
+     "आपका",
+     3.2,
+     3.44
+    ],
+    [
+     "वरदान",
+     3.52,
+     3.92
+    ],
+    [
+     "सच",
+     4.0,
+     4.16
+    ],
+    [
+     "हुआ",
+     4.2,
+     4.88
+    ],
+    [
+     "प्रणाम",
+     4.933,
+     5.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "V5edweUl22SRhFZeRyuH",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "WPwrldWHnmcvbIv27yxh",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9d5c920d1acd0f2496067cc2ec4086a759962eecced6092c1da23cc28ff4571b",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation axyHZhIrlK5OjGv95GbQ, one take",
+   "direction": "warm, playful"
+  },
+  "true-form": {
+   "id": "true-form",
+   "file": "true-form-d74e96c73994.mp3",
+   "key": "d74e96c7399411df35e093ab2627425ddc69ec88bedec4158037465c400f17b9",
+   "text": "सुरसा अपने असली रूप में लौट आईं।",
+   "chars": 32,
+   "duration": 2.96,
+   "lead": 0.2,
+   "tail": 0.2,
+   "peak_dbfs": -7.01,
+   "rate": 6.25,
+   "words": [
+    [
+     "सुरसा",
+     0.32,
+     0.8
+    ],
+    [
+     "अपने",
+     1.12,
+     1.52
+    ],
+    [
+     "असली",
+     1.56,
+     1.84
+    ],
+    [
+     "रूप",
+     1.92,
+     2.08
+    ],
+    [
+     "में",
+     2.12,
+     2.24
+    ],
+    [
+     "लौट",
+     2.28,
+     2.48
+    ],
+    [
+     "आईं",
+     2.56,
+     3.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "FJOIdNtcFGgEOBHqrVVC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1d450f56edb8a7dc93dc2c59c3a6a089763a8b8038388dfc06dac598647b9311",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation 0OVlQ2D307ABP6lUOgUV, one take",
+   "direction": "softly"
+  },
+  "bless": {
+   "id": "bless",
+   "file": "bless-71a5c2653b48.mp3",
+   "key": "71a5c2653b48f6e2fb1a046ff6ab6967a6eb3c4d15a8cbddcd79da0e2280c588",
+   "text": "जाओ हनुमान। सीता को श्रीराम से मिलाओ।",
+   "chars": 37,
+   "duration": 3.68,
+   "lead": 0.02,
+   "tail": 0.42,
+   "peak_dbfs": -3.66,
+   "rate": 4.94,
+   "words": [
+    [
+     "जाओ",
+     0.24,
+     0.48
+    ],
+    [
+     "हनुमान",
+     0.56,
+     1.52
+    ],
+    [
+     "सीता",
+     1.6,
+     1.92
+    ],
+    [
+     "को",
+     2.0,
+     2.24
+    ],
+    [
+     "श्रीराम",
+     2.32,
+     2.8
+    ],
+    [
+     "से",
+     2.88,
+     2.96
+    ],
+    [
+     "मिलाओ",
+     3.0,
+     3.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "n0MOLNKA3iF53bhcIQ8y",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "vTtJdANiWJILpT8H92kc",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4f3c6fdb16cfda5b479e73e38f6584502d02b15aa786c1a8c21b98238f1aec93",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation RbRVgIFo605QIK2lLrVJ, one take",
+   "direction": "gentle, proud"
+  },
+  "sadhu": {
+   "id": "sadhu",
+   "file": "sadhu-f230dd20449d.mp3",
+   "key": "f230dd20449dcd745fb4cafd54c14d7a4fb6f4fc4238ca47ed5d5cdfc2adf57a",
+   "text": "सब बोल उठे, साधु! साधु! और हनुमान उड़ चले, लंका की ओर।",
+   "chars": 54,
+   "duration": 6.48,
+   "lead": 0.06,
+   "tail": 0.24,
+   "peak_dbfs": -2.16,
+   "rate": 4.05,
+   "words": [
+    [
+     "सब",
+     0.24,
+     0.48
+    ],
+    [
+     "बोल",
+     0.52,
+     0.72
+    ],
+    [
+     "उठे",
+     0.76,
+     1.44
+    ],
+    [
+     "साधु",
+     1.52,
+     2.4
+    ],
+    [
+     "साधु",
+     2.48,
+     3.6
+    ],
+    [
+     "और",
+     3.68,
+     3.8
+    ],
+    [
+     "हनुमान",
+     3.84,
+     4.48
+    ],
+    [
+     "उड़",
+     4.52,
+     4.693
+    ],
+    [
+     "चले",
+     4.72,
+     5.28
+    ],
+    [
+     "लंका",
+     5.36,
+     5.68
+    ],
+    [
+     "की",
+     5.76,
+     5.92
+    ],
+    [
+     "ओर",
+     6.0,
+     6.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "hAC6VIlZ3Nos2HmveGhH",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "efd825bef3ba98b47fb4d323a72ae6b54d854a972e45ec29db8a3dbc84c33126",
+   "note": "ElevenLabs connector, flow BoXUsvOHgH1nyyhXSSHG, generation JGV35TIyTU4hMQcfxTGH, one take",
+   "direction": "joyful"
+  }
+ }
+}

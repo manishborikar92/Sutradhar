@@ -1,0 +1,21 @@
+# हनुमान और सुरसा: Hanuman meets Surasa over the ocean on his way to Lanka.
+# Valmiki Ramayana, Sundara Kanda, Sarga 1. Narrated, with Hanuman and Surasa voiced.
+slug: hanuman-surasa
+title:
+  hi: हनुमान और सुरसा
+  en: Hanuman and Surasa
+duration: 111.0
+fps: 30
+seed: 20261213
+fonts: ["Sura"]
+cues: {}
+audio:
+  voice_duck_ratio: 6.5   # how far the score ducks under the voices
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Sources are in 01_research/dossier.yaml (Valmiki Ramayana, Sundara Kanda 1, in the
+  valmikiramayan.net prose translation and Griffith's verse, Book V Canto I). Every spoken line
+  cites a dossier fact in 01_story/script.yaml. Voices: narrator Viraj, Hanuman Bunty, Surasa
+  Kamini (ElevenLabs).

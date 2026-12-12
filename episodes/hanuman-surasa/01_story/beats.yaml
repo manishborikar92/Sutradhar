@@ -1,0 +1,60 @@
+# Story Writer: logline, the arc, three structures considered and the beat sheet.
+# Times are first estimates; they are re-timed to the recorded voices.
+logline: >
+  Flying over the ocean toward Lanka, Hanuman is stopped by Surasa, the mother of serpents, sent
+  by the gods to test him; no one may pass without entering her mouth, and every time he grows
+  she opens wider, until he wins not by size but by wit, shrinking to the size of a thumb and
+  darting in and out, so that her boon and his errand are both kept and she blesses him on.
+arc:
+  incident: Over the ocean, the gods send Surasa, mother of serpents, to block Hanuman's flight and test whether he wins by strength or by wit.
+  want: to reach Lanka and find Sita without delay, as Rama's messenger.
+  obstacle: Brahma's boon to Surasa, that no one passes her without entering her mouth, and a mouth that grows wider every time he grows bigger.
+  turn: He sees that growing only widens her mouth, so he makes himself as small as a thumb and darts in and out of it in a blink.
+  resolution: Her boon is kept and so is his word; Surasa takes her own form and blesses his errand, every creature cries "Sadhu", and he flies on toward Lanka, cleverer than any size.
+structures:
+  - name: a riddle in the air
+    summary: tell it as one test in three acts, the charge, the contest and the trick; open on the flight, let the narrator set the riddle (strength or wit?), let the contest climb to ninety yojanas, and answer the riddle with the thumb.
+  - name: Surasa's side
+    summary: tell it from Surasa, sent by the gods, sure no one can pass her, watching the vanara grow and then vanish into her mouth. It gives her a strong part but keeps the hero at a distance from the viewer.
+  - name: the promise first
+    summary: open on Hanuman's word to Surasa, that he will come back after finding Sita, and end with the word kept a different way. It is clever, but it throws away the flight as a hook and starts in the middle of the argument.
+chosen: a riddle in the air
+why: >
+  The gods' question, strength or wit, is the whole story in one line, so the film asks it in
+  the first ten seconds and answers it at the turn; the contest gives the climb, the thumb gives
+  the surprise, and the blessing and the flight give a full ending inside one encounter.
+hook: { t: 0.5, what: "Hanuman streaking low over the painted sea toward Lanka, the narrator's first words over the flight" }
+turn_at: 70.6
+ending_echo: >
+  It opens on Hanuman flying alone over the sea toward Lanka and ends on the same flight with the
+  test behind him, Surasa's blessing on his errand and every creature calling "Sadhu".
+characters:
+  - id: hanuman
+    want: to reach Lanka and find Sita without delay
+    change: from a giant trying to out-grow a mouth to the smallest thing on the sea, winning by wit
+  - id: surasa
+    want: to test the messenger and hold to Brahma's boon
+    change: from the terror across his path to the mother who blesses his task
+beats:   # feel: what each character plays (puppet.js EMOTIONS); the picture gate checks the faces against it
+  - { t: 0.0, end: 10.4, beat: "Hook: Hanuman flies over the sea toward Lanka, in search of Sita", emotion: 0.5, intensity: 0.55, colors: ["#2C5496", "#EE8028", "#F6CE4A"], feel: { hanuman: [resolve, content] } }
+  - { t: 10.4, end: 21.5, beat: "The title; the gods want to know, strength or wit, and send Surasa", emotion: 0.0, intensity: 0.35, colors: ["#F6CE4A", "#2C5496", "#488C4C"], feel: { hanuman: [resolve] } }
+  - { t: 21.5, end: 31.6, beat: "Surasa rises from the sea in a fearful form and blocks his way", emotion: -0.6, intensity: 0.7, colors: ["#488C4C", "#801E1A", "#2C5496"], feel: { hanuman: [surprise, stern], surasa: [anger] } }
+  - { t: 31.6, end: 37.4, beat: "Surasa claims him as her food", emotion: -0.7, intensity: 0.75, colors: ["#801E1A", "#488C4C", "#141010"], feel: { hanuman: [stern], surasa: [sly] } }
+  - { t: 37.4, end: 49.4, beat: "He smiles, folds his hands and gives his word as Rama's messenger", emotion: 0.3, intensity: 0.4, colors: ["#EE8028", "#F6CE4A", "#488C4C"], feel: { hanuman: [content, tender], surasa: [stern] } }
+  - { t: 49.4, end: 56.0, beat: "She refuses: Brahma's boon, no one passes", emotion: -0.6, intensity: 0.7, colors: ["#801E1A", "#488C4C", "#2C5496"], feel: { hanuman: [stern], surasa: [anger] } }
+  - { t: 56.0, end: 64.6, beat: "The contest: he grows to ten yojanas, her mouth to twenty", emotion: -0.5, intensity: 0.8, colors: ["#EE8028", "#801E1A", "#488C4C"], feel: { hanuman: [effort, resolve], surasa: [sly] } }
+  - { t: 64.6, end: 70.6, beat: "Higher and wider until he stands ninety yojanas high, and her mouth is wider still", emotion: -0.7, intensity: 0.85, colors: ["#801E1A", "#EE8028", "#141010"], feel: { hanuman: [effort, anger], surasa: [sly] } }
+  - { t: 70.6, end: 78.9, beat: "Turn: he understands, and in a blink he is the size of a thumb", emotion: 0.4, intensity: 0.7, colors: ["#F6CE4A", "#801E1A", "#2C5496"], feel: { hanuman: [sly], surasa: [surprise] } }
+  - { t: 78.9, end: 84.8, beat: "Like lightning he darts into her mouth, turns, and springs out", emotion: 0.6, intensity: 0.95, colors: ["#F6CE4A", "#801E1A", "#ECF2F6"], feel: { hanuman: [joy, sly], surasa: [surprise] } }
+  - { t: 84.8, end: 91.4, beat: "Your boon came true: he bows to her", emotion: 0.7, intensity: 0.5, colors: ["#EE8028", "#488C4C", "#F2DFB0"], feel: { hanuman: [joy, tender], surasa: [surprise, content] } }
+  - { t: 91.4, end: 99.8, beat: "Surasa takes her own form and blesses his errand", emotion: 0.8, intensity: 0.4, colors: ["#E8B432", "#488C4C", "#F2DFB0"], feel: { hanuman: [content], surasa: [tender, content] } }
+  - { t: 99.8, end: 111.0, beat: "Every creature cries Sadhu; he flies on toward Lanka", emotion: 0.9, intensity: 0.55, colors: ["#F6CE4A", "#2C5496", "#EE8028"], feel: { hanuman: [joy, resolve] } }
+facts:
+  - claim: The gods sent Surasa, mother of the Nagas, in a fearful form to block Hanuman over the ocean and test his strength and intelligence.
+    source: Valmiki Ramayana, Sundara Kanda 1, dossier flying, gods-ask, fearful-form, test, blocks
+  - claim: She claimed him as her food; he folded his hands, said he was Rama's messenger and promised to return; she held to Brahma's boon.
+    source: Valmiki Ramayana, Sundara Kanda 1, dossier food, folded-hands, messenger, promise, boon, must-enter
+  - claim: He grew from ten yojanas up to ninety and her mouth grew wider each time; then he shrank to the size of a thumb and went in and out.
+    source: Valmiki Ramayana, Sundara Kanda 1, dossier opens, ten, twenty, ninety, thumb, thumb-verse, in-and-out, through
+  - claim: He told her her boon had come true; she took her own form, blessed him to bring Sita and Rama together, and all creatures praised him.
+    source: Valmiki Ramayana, Sundara Kanda 1, dossier entered, came-true, own-form, blessing, sita, praise

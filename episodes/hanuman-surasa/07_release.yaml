@@ -1,0 +1,23 @@
+# Publisher: how the film appears on YouTube, in natural Hinglish (Roman-script Hindi with the
+# English a viewer would use), never clickbait. Sources, the AI disclosure and the hashtags line
+# are added to the description by the pipeline.
+title: "Surasa ke mooh se Hanuman kaise nikle? Bal nahi, buddhi"
+title_options:
+  - "Surasa ke mooh se Hanuman kaise nikle? Bal nahi, buddhi"
+  - "Hanuman aur Surasa: jab devtaon ne Hanuman ki pariksha li"
+  - "Hanuman ki chaturai: Surasa ka vardaan bhi poora, rasta bhi saaf"
+keywords: [Hanuman, Surasa]
+description: |
+  Lanka jaate Hanuman ka rasta Surasa ne roka, aur Hanuman ne bal se nahi, buddhi se raasta banaya.
+  Valmiki Ramayan ke Sundar Kand ki kahani: devtaon ne naagon ki mata Surasa ko Hanuman ki pariksha lene bheja. Surasa ka vardaan tha ki koi uske mooh mein gaye bina aage nahi ja sakta. Hanuman bade hote gaye aur Surasa ka mooh aur bada hota gaya, phir Hanuman angoothe jitne chhote hokar mooh mein gaye aur pal bhar mein bahar aa gaye. Vardaan bhi sach hua, aur Surasa ne apne asli roop mein unhe aashirvaad diya.
+pinned_comment: "Aapko kya lagta hai, Hanuman ne Surasa se ladne ki jagah chhota roop kyun chuna?"
+tags: ["Hanuman Surasa", "Hanuman Surasa story", "Sundar Kand", "Ramayan ki kahani", "Hanuman ki kahani"]
+hashtags: ["#Shorts", "#Hanuman", "#Ramayan"]
+thumbnail:
+  headline: "हनुमान की चतुराई"
+  kicker: "सुरसा के मुँह से कैसे निकले?"
+  options:
+    - {t: 66.5}                                         # the contest: Hanuman grown huge, her mouth wider still
+    - {t: 80.6, headline: "अँगूठे जितने हनुमान"}       # the turn: the golden mote at her open mouth
+    - {t: 71.6, headline: "बल नहीं, बुद्धि"}            # his face as he understands
+  pick: 2

@@ -1,0 +1,121 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js
+# in the scroll look). Metres along the sea (x) and up from its surface (y). One stretch of
+# painted sea, read left to right the way Hanuman flies:
+#   the flight (0-24 s): he flies in from far to the left (x -60) toward the place where
+#     Surasa will rise, the camera flying with him.
+#   Surasa (24-37 s): the sea heaves at x 5.2 and Surasa rises out of it, vast and green; he
+#     brakes and hovers at x 0, and she claims him as her food.
+#   the word (37-56 s): he folds his hands and gives his word; she refuses.
+#   the contest (56-70.5 s): he grows to 2.6 and 4.2 times his size, backing off to x -2 as he
+#     grows; her body swells (scene.js) and her mouth opens wider each time (maw 0.8, 1.5, 2.2).
+#   the trick (70.5-85 s): he shrinks to a mote, darts into her mouth and out (scene.js draws
+#     the mote) and takes his own size again.
+#   the blessing (85-111 s): she takes her own gentle form, smaller, in gold, and blesses him;
+#     he flies on to the right toward Lanka, a golden fort on the far horizon (x 25).
+# scene.js flies him (where he is and how big), raises Surasa and sizes her, and draws the mote,
+# her halo, the gold of her true form, the heaving water and the speed lines.
+look: scroll
+params:
+  dark: [[0, 0.15], [16.0, 0.2], [20.0, 0.35], [24.0, 0.45], [37.0, 0.35], [50.5, 0.5], [56.0, 0.5], [68.5, 0.45], [75.0, 0.35], [85.0, 0.25], [92.5, 0.1], [100.0, 0.1], [111, 0.1]]
+ground: { kind: sea, rgb: sea }
+backdrop: { flowers: false }
+light:
+  keys: [[0, 0.0, 0.6], [20.0, 0.1, 0.4], [24.0, 0.15, 0.3], [56.0, 0.18, 0.3], [70.5, 0.25, 0.3], [75.0, 0.1, 0.5], [85.0, 0.05, 0.6], [92.5, 0.0, 0.85], [end, 0.0, 0.7]]
+cast:
+  hanuman: { archetype: vanara, name: हनुमान }
+  surasa: { archetype: naga, name: सुरसा }
+set:
+  # Lanka: a golden city on the far horizon, seen at the end
+  - { kind: fort, x: 25.0, w: 5.0, h: 3.6, seed: 21, on: [100.0, 111] }
+motion:
+  step: 2
+  ones: [[rise_up, risen], [grow1, grown1], [grow2, wide2], [shrink, tiny], [dart, regrown], [gold, own_form], [fly_on, 107.0]]
+actors:
+  hanuman:
+    x: -60.0
+    face: right
+    z: 2
+    acts:
+      - { t: 0, pose: fly }
+      - { t: 28.0, pose: stand, rot: 0.2, head: 0.05, handF: [230, 70], handB: [-50, 200], footF: [30, 0], footB: [-40, 30], dur: 1.6, ease: smooth }
+      - { t: 31.5, pose: stand, rot: 0.1, head: -0.05, handF: [160, 120], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 0.8, ease: smooth }
+      - { t: fold, pose: namaste, rot: 0.08, footF: [30, 0], footB: [-40, 30], dur: 0.8, ease: smooth }
+      - { t: 42.0, pose: namaste, rot: 0.05, head: -0.08, footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: 46.0, pose: stand, rot: 0.08, head: -0.04, handF: [220, -20], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 0.7, ease: smooth }
+      - { t: boon, pose: stand, rot: 0.0, head: -0.12, handF: [160, 120], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 0.4, ease: smooth }
+      - { t: grow1, pose: stand, rot: 0.12, head: -0.1, handF: [230, -150], handB: [-190, -120], footF: [60, 0], footB: [-60, 20], dur: 1.0, ease: smooth }
+      - { t: grow2, pose: stand, rot: 0.15, head: -0.15, handF: [250, -190], handB: [-210, -150], footF: [70, 0], footB: [-70, 20], dur: 1.5, ease: smooth }
+      - { t: think, pose: stand, rot: 0.08, head: 0.15, handF: [120, 40], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 1.0, ease: smooth }
+      - { t: 74.0, pose: stand, rot: 0.1, head: -0.05, handF: [200, 60], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: regrow, pose: stand, rot: 0.15, head: -0.05, handF: [230, 70], handB: [-50, 200], footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: 85.5, pose: stand, rot: 0.08, head: 0.0, handF: [220, -30], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: 88.5, pose: namaste, rot: 0.05, footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: bow, pose: bow, rot: 0.05, footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: 91.5, pose: namaste, rot: 0.05, head: -0.1, footF: [30, 0], footB: [-40, 30], dur: 0.8, ease: smooth }
+      - { t: sadhu, pose: stand, rot: 0.1, head: -0.15, handF: [200, -260], handB: [-60, 200], footF: [30, 0], footB: [-40, 30], dur: 0.6, ease: smooth }
+      - { t: fly_on, pose: fly, dur: 1.2, ease: smooth }
+    feel: [[0, resolve], [3.0, content, 0.6], [14.5, resolve, 0.6], [22.5, surprise, 0.3], [28.0, stern, 0.5], [fold, content, 0.5], [41.0, tender, 0.6], [boon, stern, 0.4], [grow1, effort, 0.4], [grow2, resolve, 0.4], [think, content, 0.8], [74.5, sly, 0.5], [regrown, joy, 0.5], [88.5, tender, 0.6], [sadhu, joy, 0.5], [fly_on, resolve, 0.6]]
+  surasa:
+    x: 5.2
+    face: left
+    z: 1
+    on: [24.0, 111]
+    acts:
+      - { t: 0, pose: stand, handF: [90, 170], handB: [-70, 150] }
+      - { t: rise_up, pose: command, dur: 1.0, ease: smooth }
+      - { t: 31.5, pose: stand, head: -0.1, handF: [200, 40], handB: [-80, 120], dur: 0.8, ease: smooth }
+      - { t: maw_open, pose: stand, head: -0.15, handF: [160, 60], handB: [-80, 120], maw: 0.9, dur: 0.4, ease: smooth }
+      - { t: maw_shut, pose: stand, head: -0.05, handF: [120, 150], handB: [-80, 120], maw: 0.0, dur: 0.4, ease: smooth }
+      - { t: boon, pose: forbid, maw: 0.0, dur: 0.4, ease: smooth }
+      - { t: 54.0, pose: stand, head: -0.08, handF: [120, 150], handB: [-80, 120], dur: 0.8, ease: smooth }
+      - { t: open, pose: stand, head: -0.15, handF: [160, 60], handB: [-80, 120], maw: 0.8, dur: 0.8, ease: smooth }
+      - { t: mouth1, pose: stand, head: -0.2, handF: [150, -110], handB: [-120, 70], maw: 1.5, dur: 1.0, ease: smooth }
+      - { t: mouth2, pose: stand, head: -0.25, handF: [190, -60], handB: [-140, 40], maw: 2.2, dur: 1.5, ease: smooth }
+      - { t: out, pose: stand, head: 0.0, handF: [160, 60], handB: [-80, 120], maw: 0.0, dur: 0.3, ease: smooth }
+      - { t: 86.0, pose: stand, head: 0.05, handF: [120, 150], handB: [-80, 120], dur: 0.8, ease: smooth }
+      - { t: bless, pose: bless, dur: 0.8, ease: smooth }
+      - { t: 104.0, pose: bless, head: -0.15, dur: 0.8, ease: smooth }
+    feel: [[0, anger], [31.5, sly, 0.5], [41.5, stern, 0.6], [boon, anger, 0.3], [open, sly, 0.5], [tiny, surprise, 0.4], [out, surprise, 0.2], [86.5, content, 0.8], [gold, tender, 0.8], [bless, content, 0.6]]
+camera:
+  seed: 13
+  takes:
+    flight:
+      - { t: 0.0, on: { actor: hanuman, level: 2.9, dx: 1.1 }, metres: 7.0 }
+      - { t: 10.0, on: { actor: hanuman, level: 4.0, dx: 1.2 }, metres: 7.5 }
+      - { t: 18.0, on: { actor: hanuman, level: 4.0, dx: 2.4 }, metres: 11.0 }
+      - { t: 24.0, on: { actor: hanuman, level: 4.6, dx: 2.8 }, metres: 13.0 }
+    rise:
+      - { t: 24.0, on: [2.6, 3.6], metres: 15.0 }
+      - { t: 27.0, on: [2.8, 3.6], metres: 15.0 }
+      - { t: 30.0, on: [2.8, 4.4], metres: 14.0 }
+      - { t: 32.0, on: [4.4, 6.4], metres: 9.0 }
+      - { t: 37.0, on: [4.4, 6.4], metres: 9.0 }
+    word:
+      - { t: 37.0, on: [0.6, 2.9], metres: 7.0 }
+      - { t: 41.0, on: [0.6, 2.7], metres: 6.5 }
+      - { t: 49.0, on: [0.6, 2.7], metres: 6.5 }
+      - { t: 50.5, on: [2.6, 5.0], metres: 14.0 }
+      - { t: 56.0, on: [2.6, 5.0], metres: 14.0 }
+    contest:
+      - { t: 56.0, on: [2.6, 5.2], metres: 14.0 }
+      - { t: 59.0, on: [2.0, 5.0], metres: 16.0 }
+      - { t: 63.0, on: [1.6, 5.6], metres: 18.5 }
+      - { t: 66.0, on: [1.4, 6.2], metres: 21.0 }
+      - { t: 70.5, on: [1.4, 6.3], metres: 21.5 }
+    trick:
+      - { t: 70.5, on: { actor: hanuman, level: 6.0, dx: 0.0 }, metres: 9.0 }
+      - { t: 74.5, on: { actor: hanuman, level: 6.0, dx: 0.0 }, metres: 9.5 }
+      - { t: 76.0, on: [2.4, 7.0], metres: 14.0 }
+      - { t: 80.0, on: [2.6, 7.2], metres: 13.0 }
+      - { t: 83.0, on: [2.0, 5.4], metres: 14.0 }
+      - { t: 85.0, on: [2.0, 5.0], metres: 14.0 }
+    blessing:
+      - { t: 85.0, on: [2.2, 5.6], metres: 14.0 }
+      - { t: 91.5, on: [2.4, 5.4], metres: 13.5 }
+      - { t: 94.5, on: [2.2, 3.6], metres: 9.0 }
+      - { t: 100.0, on: [2.2, 3.6], metres: 9.0 }
+    onward:
+      - { t: 100.0, on: [2.2, 3.6], metres: 9.0 }
+      - { t: 104.5, on: [2.6, 3.8], metres: 10.0 }
+      - { t: 107.0, on: { actor: hanuman, level: 4.4, dx: 1.5 }, metres: 12.0 }
+      - { t: 111.0, on: { actor: hanuman, level: 5.4, dx: 3.0 }, metres: 20.0 }

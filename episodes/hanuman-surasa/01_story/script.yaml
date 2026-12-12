@@ -1,0 +1,108 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. Spoken lines carry a direction for the
+# voice (ElevenLabs v4 audio tags, without brackets). The film ends on its own last line.
+language: hi
+title: हनुमान और सुरसा
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K   # Viraj
+  hanuman: V5edweUl22SRhFZeRyuH    # Bunty
+  surasa: n0MOLNKA3iF53bhcIQ8y     # Kamini
+lines:
+  - id: hook
+    kind: narration
+    who: narrator
+    text: "सागर के ऊपर, हवा से भी तेज़, हनुमान उड़ रहे थे। लंका की ओर, सीता माता की खोज में।"
+    facts: [flying, messenger]
+    direction: warm
+  - id: title
+    kind: framing
+    text: "हनुमान और सुरसा"
+    direction: dramatic
+  - id: gods
+    kind: narration
+    who: narrator
+    text: "पर देवता जानना चाहते थे, यह वानर बल से जीतेगा, या बुद्धि से। उन्होंने नागों की माता सुरसा से कहा, इसका रास्ता रोको।"
+    facts: [gods-ask, test]
+    direction: softly, mysterious
+  - id: rise
+    kind: narration
+    who: narrator
+    text: "सुरसा ने भयानक रूप धरा, और बीच सागर में हनुमान का रास्ता रोक लिया।"
+    facts: [fearful-form, blocks]
+    direction: tense
+  - id: food
+    kind: dialogue
+    who: surasa
+    text: "सुरसा: देवताओं ने तुम्हें मेरा भोजन बनाया है। मेरे मुँह में आओ!"
+    facts: [food]
+    direction: menacing, loud
+  - id: folded
+    kind: narration
+    who: narrator
+    text: "हनुमान ने मुस्कुराकर हाथ जोड़े।"
+    facts: [folded-hands]
+    direction: calm
+  - id: plea
+    kind: dialogue
+    who: hanuman
+    text: "हनुमान: माता, मैं श्रीराम का दूत हूँ, सीता माता को खोजने जा रहा हूँ। लौटकर मैं स्वयं आपके मुँह में आऊँगा, वचन देता हूँ।"
+    facts: [messenger, promise]
+    direction: respectful, sincere
+  - id: boon
+    kind: dialogue
+    who: surasa
+    text: "सुरसा: नहीं! ब्रह्मा का वरदान है, मेरे मुँह में गए बिना कोई आगे नहीं जाएगा।"
+    facts: [boon, must-enter]
+    direction: angry, firm
+  - id: grow
+    kind: narration
+    who: narrator
+    text: "सुरसा ने मुँह खोला। हनुमान ने शरीर बढ़ाया, दस योजन। सुरसा का मुँह, बीस योजन।"
+    facts: [opens, ten, twenty]
+    direction: tense
+  - id: ninety
+    kind: narration
+    who: narrator
+    text: "वे बढ़ते गए, वह मुँह फैलाती गई, नब्बे योजन तक।"
+    facts: [ninety]
+    direction: urgent
+  - id: turn
+    kind: narration
+    who: narrator
+    text: "तब हनुमान समझ गए, यह बल से नहीं जीता जाएगा। पल भर में, वे अँगूठे जितने छोटे हो गए।"
+    facts: [thumb, thumb-verse]
+    direction: thoughtful
+  - id: dart
+    kind: narration
+    who: narrator
+    text: "बिजली की तरह, वे उसके मुँह में गए, और बाहर निकल आए।"
+    facts: [in-and-out, through]
+    direction: excited
+  - id: kept
+    kind: dialogue
+    who: hanuman
+    text: "हनुमान: माता, मैं आपके मुँह में जाकर लौट आया। आपका वरदान सच हुआ। प्रणाम।"
+    facts: [entered, came-true]
+    direction: warm, playful
+  - id: true-form
+    kind: narration
+    who: narrator
+    text: "सुरसा अपने असली रूप में लौट आईं।"
+    facts: [own-form]
+    direction: softly
+  - id: bless
+    kind: dialogue
+    who: surasa
+    text: "सुरसा: जाओ हनुमान। सीता को श्रीराम से मिलाओ।"
+    facts: [blessing, sita]
+    direction: gentle, proud
+  - id: sadhu
+    kind: narration
+    who: narrator
+    text: "सब बोल उठे, साधु! साधु! और हनुमान उड़ चले, लंका की ओर।"
+    facts: [praise, flying]
+    direction: joyful
+ending: >
+  The film opens on Hanuman flying alone over the sea toward Lanka and ends on the same flight,
+  the test behind him: Surasa's boon kept, his word kept, her blessing on his errand, and every
+  creature calling "Sadhu" as he flies on toward Lanka.

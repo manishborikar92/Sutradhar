@@ -1,0 +1,162 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check hanuman-surasa` runs the research gate on this file.
+story_id: hanuman-surasa
+question: Over the ocean on his way to Lanka, how did Hanuman get past Surasa, the mother of serpents, who said no one could pass her?
+sources:
+  - id: prose
+    title: Valmiki Ramayana, Sundara Kanda, Sarga 1, in prose
+    kind: translation
+    edition: English prose rendering of Sundara Kanda Sarga 1 from the Valmiki Ramayana project (valmikiramayan.net), as mirrored on sanskritdocuments.org
+    url: https://sanskritdocuments.org/sites/valmikiramayan/sundara/sarga1/sundara_1_prose.htm
+    accessed: "2026-12-12"
+  - id: griffith
+    title: The Ramayan of Valmiki, Book V, Canto I, Hanuman's Leap
+    kind: translation
+    edition: Ralph T. H. Griffith, The Ramayan of Valmiki translated into English verse (1870-1874), as published on ibiblio.org (SriPedia ebooks)
+    url: https://ibiblio.org/sripedia/ebooks/rama/ry344.htm
+    accessed: "2026-12-12"
+facts:
+  - id: flying
+    claim: Hanuman, the son of Vayu, was flying over the ocean.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "This glorious son of Vayu, going by the name of Hanuma is flying over the ocean."
+  - id: gods-ask
+    claim: The gods, with the Gandharvas, Siddhas and great sages, spoke to Surasa, the mother of the Nagas.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Devas together with Gandharvas, Siddhas and great sages spoke thus to Surasa, the mother of Nagas"
+  - id: fearful-form
+    claim: They asked her to take a horrible, mountain-like demon's form with fearful tusks.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "You obtain a horrible mountain like demonic appearance and make a face with fearful tusks"
+  - id: test
+    claim: They wanted to find out whether, by his strength, courage and intelligence, he could win over her.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "We are desiring to find out if by His strength and also courage and intelligence"
+  - id: blocks
+    claim: In a horrible demon's form in the middle of the ocean, she stopped Hanuman as he flew.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "wearing a horrible disfigured appearance of a demon in the middle of the ocean which caused fear to all,"
+  - id: food
+    claim: She told him the gods had given him to her as food and told him to enter her mouth.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "O best among Vanaras! You have been given by Devas as my food. I will eat you. Enter inside my mouth."
+  - id: folded-hands
+    claim: Hanuman answered with a happy face and folded hands.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Thus spoken to by Surasa, the glorious Hanuma, with a happy face and with folded hands, spoke these words to Surasa."
+  - id: messenger
+    claim: He said he was going as Rama's messenger to find Sita.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "I am going for Rama's sake as a messenger to find Her presence."
+  - id: promise
+    claim: He promised that after finding Sita and telling Rama, he would come back and enter her mouth.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Otherwise after seeing Seetha and informing that to Sri Rama who makes Seetha without troubles, I will obtain your mouth."
+  - id: boon
+    claim: Surasa said no one may pass her; Brahma had given her that boon long ago.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "This boon had been given to me long ago by Brahma."
+  - id: must-enter
+    claim: She told him he could go on only after entering her mouth.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "O best among Vanaras! You are bound to go only after entering my mouth."
+  - id: opens
+    claim: Then she quickly opened her wide mouth in front of him.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "speaking thus, with quickness she opened her wide mouth and stood before Hanuma."
+  - id: ten
+    claim: Hanuman made himself ten yojanas long and ten wide.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Then Hanuma speaking thus to Surasa, became angry and became ten yojanas long and ten yojanas wide."
+  - id: twenty
+    claim: Surasa made her mouth twenty yojanas.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Seeing Hanuma, who looked like a cloud, being ten yojanas long, Surasa also made her mouth twenty yojanas long."
+  - id: ninety
+    claim: Each time he grew she opened her mouth wider, until he stood ninety yojanas high.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "The mountain-like Hanuma then became ninety yojanas high."
+  - id: thumb
+    claim: Then he made his body very small, the size of a thumb.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "greatly reduced His own body and became the size of a thumb."
+  - id: thumb-verse
+    claim: By his own power he shrank smaller than a thumb.
+    source: griffith
+    ref: Book V, Canto I
+    quote: "Then smaller than a thumb became, Shrunk by his power, the Vánar's frame."
+  - id: in-and-out
+    claim: Very fast, he went into Surasa's mouth and came out again.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "The glorious Hanuma with great speed, quickly entered Surasa's mouth and came out of it"
+  - id: through
+    claim: He leapt in, turned round and sprang out through her mouth in one bound.
+    source: griffith
+    ref: Book V, Canto I
+    quote: "He leaped within, and turning round Sprang through the portal at a bound."
+  - id: entered
+    claim: He told her he had indeed entered her mouth, and bowed to her.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "O daughter of Daksha! I indeed entered your mouth. My regards to you."
+  - id: came-true
+    claim: He said he would now go to Sita, and that her boon had come true.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "I will now go where Seetha is. Your boon also came true."
+  - id: moon
+    claim: He came free of her mouth like the moon from Rahu's mouth.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Seeing that Vanara being released from her mouth like the moon from the mouth of Rahu,"
+  - id: own-form
+    claim: Surasa took her own form again and spoke to him.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "goddess Surasa spoke these words assuming her normal form."
+  - id: blessing
+    claim: She told him to go and do what he had set out to do.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "O gentle Hanuma! Go according to your comfort to achieve the desired task."
+  - id: sita
+    claim: She told him to bring Sita and Rama together.
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "Bring Seetha together with the great Sri Rama."
+  - id: praise
+    claim: All the creatures praised Hanuman, saying "Good! Good!"
+    source: prose
+    ref: Sundara Kanda 1
+    quote: "all the creatures then praised Hanuma saying \"Good! Good!\"."
+variants:
+  - what: The prose rendering gives the sizes step by step (he ten yojanas, she twenty, up to his ninety); Griffith's verse gives only the mouth's width and his shrinking.
+    sources: [prose, griffith]
+    choice: The film follows the prose's steps and names three of them (ten, twenty, ninety); the picture shows both growing.
+  - what: The prose has him go in and come out; Griffith adds that he turned round inside before springing out.
+    sources: [prose, griffith]
+    choice: The picture shows the turn inside the mouth (Griffith); the narration only says he went in and came out (both).
+not_in_source:
+  - Surasa is drawn as a serpent mother, a crowned woman rising from a serpent's coils, green in her test and gold in her own form; the text calls her the mother of serpents and does not describe her body beyond the demon's form and tusks.
+  - The bhopa's lamp moving over the painted cloth, the painted waves and fish, and Hanuman's gold crown are phad conventions, not details from the text.
+  - The film does not show the gods; their charge to Surasa is told by the narrator over the sea and sky.
+  - The narrator's words that this could not be won by strength are the film's reading of the gods' test (strength, courage and intelligence), not a line from the text.
+verdict: go
+why: Sarga 1 of the Sundara Kanda, in two independent translations, tells the whole encounter; the prose rendering gives every step the film shows, in order, and Griffith confirms the shrinking and the passage through her mouth.

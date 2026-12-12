@@ -1,0 +1,123 @@
+# Editor + Music Director: the one source of time for picture and sound. 120 bpm, one beat =
+# 0.5 s, teental (16): one cycle is exactly 8 s. Every spoken line starts speaking at its
+# text's t0 (the voice takes are laid there); cues sit on the words they illustrate.
+bpm: 120
+beats_per_bar: 16
+offset: 0.0
+sections:
+  - { id: flight, t: 0, mood: "flying fast and alone over the painted sea", pace: fast, instruments: [bansuri, low drum, manjira, tanpura] }
+  - { id: charge, t: 13.5, mood: "the gods' question: strength or wit", pace: slow, instruments: [tanpura, bansuri] }
+  - { id: surasa, t: 24.0, mood: "the serpent mother rises across his way", pace: slow, instruments: [low drum, tanpura, shankh] }
+  - { id: word, t: 37.0, mood: "folded hands and a messenger's promise", pace: mid, instruments: [tanpura, bansuri] }
+  - { id: refusal, t: 50.5, mood: "Brahma's boon: no one passes", pace: slow, instruments: [low drum, tanpura] }
+  - { id: contest, t: 56.5, mood: "he grows, her mouth grows wider", pace: fast, instruments: [low drum, manjira, shankh] }
+  - { id: hush, t: 68.5, mood: "he understands", pace: still, instruments: [tanpura] }
+  - { id: trick, t: 75.0, mood: "smaller than a thumb, in and out like lightning", pace: fast, instruments: [bansuri, manjira] }
+  - { id: blessing, t: 85.0, mood: "her boon kept, her own form, her blessing", pace: mid, instruments: [tanpura, bansuri, swarmandal] }
+  - { id: sadhu, t: 102.0, mood: "every creature cries sadhu, and he flies on", pace: fast, instruments: [low drum, manjira, bansuri, shankh] }
+cues:
+  title_in: 10.5
+  dark: 18.0
+  ripple: 22.5
+  surasa_cut: 24.0
+  rise_up: 25.5
+  risen: 27.0
+  halt: 29.5
+  maw_open: 35.5
+  maw_shut: 37.0
+  fold: 38.5
+  folded: 39.5
+  boon: 50.5
+  open: 57.5
+  grow1: 59.5
+  grown1: 60.5
+  mouth1: 62.0
+  wide1: 63.0
+  grow2: 65.0
+  grown2: 66.5
+  mouth2: 66.0
+  wide2: 67.5
+  think: 71.0
+  shrink: 75.0
+  tiny: 76.0
+  dart: 80.5
+  inside: 81.0
+  out: 82.0
+  home: 82.5
+  regrow: 83.0
+  regrown: 84.0
+  bow: 89.5
+  gold: 92.5
+  own_form: 94.0
+  bless: 96.5
+  sadhu: 102.0
+  fly_on: 105.0
+  lanka: 106.0
+events:
+  - { t: 0.5, type: whoosh, gain: 0.45, pan: -0.3, sync: beat, who: hanuman }
+  - { t: 1.0, type: wave, gain: 0.35, pan: 0.2, sync: beat }
+  - { t: 4.0, type: wave, gain: 0.3, pan: -0.2, sync: beat }
+  - { t: 8.0, type: whoosh, gain: 0.35, pan: 0.2, sync: beat, who: hanuman }
+  - { t: 12.0, type: wave, gain: 0.3, pan: 0.25, sync: beat }
+  - { t: 18.0, type: rumble, gain: 0.25, sync: beat }
+  - { t: 23.0, type: hiss, gain: 0.4, pan: 0.4, sync: beat, who: surasa }
+  - { t: 24.0, type: unroll, gain: 0.5, sync: beat }
+  - { t: 25.5, type: splash, gain: 0.6, pan: 0.3, sync: beat, who: surasa }
+  - { t: 26.0, type: rumble, gain: 0.42, pan: 0.2, sync: beat }
+  - { t: 27.0, type: hiss, gain: 0.55, pan: 0.3, sync: beat, who: surasa }
+  - { t: 29.5, type: whoosh, gain: 0.4, pan: -0.3, sync: beat, who: hanuman }
+  - { t: 35.5, type: hiss, gain: 0.5, pan: 0.3, sync: beat, who: surasa }
+  - { t: 37.0, type: snap, gain: 0.45, pan: 0.3, sync: beat, who: surasa }
+  - { t: 50.5, type: hiss, gain: 0.55, pan: 0.3, sync: beat, who: surasa }
+  - { t: 51.0, type: rumble, gain: 0.28, sync: beat }
+  - { t: 57.5, type: growl, gain: 0.4, pan: 0.3, sync: beat, who: surasa }
+  - { t: 59.5, type: whoosh, gain: 0.5, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 60.5, type: thud, gain: 0.55, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 62.0, type: growl, gain: 0.42, pan: 0.3, sync: beat, who: surasa }
+  - { t: 63.0, type: rumble, gain: 0.34, pan: 0.2, sync: beat }
+  - { t: 65.0, type: whoosh, gain: 0.55, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 66.0, type: growl, gain: 0.45, pan: 0.3, sync: beat, who: surasa }
+  - { t: 67.5, type: impact, gain: 0.38, sync: beat }
+  - { t: 68.0, type: rumble, gain: 0.2, sync: beat }
+  - { t: 75.0, type: whoosh, gain: 0.45, pan: -0.1, sync: beat, who: hanuman }
+  - { t: 76.0, type: soul, gain: 0.35, sync: beat, who: hanuman }
+  - { t: 80.5, type: whoosh, gain: 0.55, pan: 0.2, sync: beat, who: hanuman }
+  - { t: 81.5, type: whoosh, gain: 0.5, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 82.0, type: snap, gain: 0.6, pan: 0.3, sync: beat, who: surasa }
+  - { t: 83.0, type: whoosh, gain: 0.4, pan: -0.2, sync: beat, who: hanuman }
+  - { t: 89.5, type: soul, gain: 0.25, sync: beat, who: hanuman }
+  - { t: 92.5, type: soul, gain: 0.5, pan: 0.2, sync: beat, who: surasa }
+  - { t: 93.0, type: wave, gain: 0.35, pan: 0.2, sync: beat }
+  - { t: 96.5, type: soul, gain: 0.3, pan: 0.2, sync: beat, who: surasa }
+  - { t: 105.0, type: whoosh, gain: 0.5, pan: 0.3, sync: beat, who: hanuman }
+  - { t: 105.5, type: wave, gain: 0.35, pan: -0.2, sync: beat }
+  - { t: 108.0, type: wave, gain: 0.3, pan: 0.2, sync: beat }
+texts:
+  - {id: hook, t0: 0.8, t1: 9.37, text: 'सागर के ऊपर, हवा से भी तेज़, हनुमान उड़ रहे थे। लंका की ओर, सीता माता की खोज में।', kind: caption}
+  - {id: title, t0: 10.6, t1: 13.35, text: हनुमान और सुरसा, kind: title}
+  - {id: gods, t0: 14.2, t1: 23.69, text: 'पर देवता जानना चाहते थे, यह वानर बल से जीतेगा, या बुद्धि से। उन्होंने नागों की माता सुरसा से कहा, इसका रास्ता रोको।', kind: caption}
+  - {id: rise, t0: 25.2, t1: 31.62, text: 'सुरसा ने भयानक रूप धरा, और बीच सागर में हनुमान का रास्ता रोक लिया।', kind: caption}
+  - {id: food, t0: 32.0, t1: 37.55, text: 'सुरसा: देवताओं ने तुम्हें मेरा भोजन बनाया है। मेरे मुँह में आओ!', kind: subtitle, who: surasa}
+  - {id: folded, t0: 37.6, t1: 41.15, text: हनुमान ने मुस्कुराकर हाथ जोड़े।, kind: caption}
+  - {id: plea, t0: 41.2, t1: 50.45, text: 'हनुमान: माता, मैं श्रीराम का दूत हूँ, सीता माता को खोजने जा रहा हूँ। लौटकर मैं स्वयं आपके मुँह में आऊँगा, वचन देता हूँ।', kind: subtitle, who: hanuman}
+  - {id: boon, t0: 50.5, t1: 56.92, text: 'सुरसा: नहीं! ब्रह्मा का वरदान है, मेरे मुँह में गए बिना कोई आगे नहीं जाएगा।', kind: subtitle, who: surasa}
+  - {id: grow, t0: 57.0, t1: 64.67, text: 'सुरसा ने मुँह खोला। हनुमान ने शरीर बढ़ाया, दस योजन। सुरसा का मुँह, बीस योजन।', kind: caption}
+  - {id: ninety, t0: 64.8, t1: 69.72, text: 'वे बढ़ते गए, वह मुँह फैलाती गई, नब्बे योजन तक।', kind: caption}
+  - {id: turn, t0: 70.8, t1: 78.72, text: 'तब हनुमान समझ गए, यह बल से नहीं जीता जाएगा। पल भर में, वे अँगूठे जितने छोटे हो गए।', kind: caption}
+  - {id: dart, t0: 79.2, t1: 84.78, text: 'बिजली की तरह, वे उसके मुँह में गए, और बाहर निकल आए।', kind: caption}
+  - {id: kept, t0: 85.0, t1: 91.92, text: 'हनुमान: माता, मैं आपके मुँह में जाकर लौट आया। आपका वरदान सच हुआ। प्रणाम।', kind: subtitle, who: hanuman}
+  - {id: true-form, t0: 92.0, t1: 95.92, text: सुरसा अपने असली रूप में लौट आईं।, kind: caption}
+  - {id: bless, t0: 96.0, t1: 100.42, text: 'सुरसा: जाओ हनुमान। सीता को श्रीराम से मिलाओ।', kind: subtitle, who: surasa}
+  - {id: sadhu, t0: 100.5, t1: 107.73, text: 'सब बोल उठे, साधु! साधु! और हनुमान उड़ चले, लंका की ओर।', kind: caption}
+silences:
+  - [68.8, 70.4]
+  - [84.0, 84.9]
+bridges:
+  - { t: 24.0, kind: J, sound: "Surasa's hiss starts under the open sea before the cloth rolls up on her" }
+  - { t: 56.0, kind: L, sound: "the low drum of her refusal rings on as the lamp steps back for the contest" }
+  - { t: 85.0, kind: L, sound: "the bansuri run of the dart hangs on as the lamp takes in the two of them" }
+key_actions:
+  - { name: rise, t0: 25.5, t1: 27.0 }
+  - { name: shrink, t0: 75.0, t1: 76.0 }
+  - { name: dart, t0: 80.5, t1: 83.0 }
+  - { name: transform, t0: 92.5, t1: 94.0 }

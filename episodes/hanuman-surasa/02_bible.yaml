@@ -1,0 +1,49 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: scroll
+tone: >
+  A phad cloth unrolled at night, all sea: an indigo band of curling painted waves with fish in
+  them, Hanuman saffron against the blue inside the thick black line and red borders, the
+  bhopa's lamp travelling with him. Wide and calm in the flight, heavy and green when Surasa
+  rises, gentle in his promise, swelling and loud in the contest, hushed at the moment he
+  understands, quick and bright in the trick, and gold when she blesses him.
+references:
+  - work: Phad painting of Rajasthan, the cloth scrolls painted by the Joshi families of Bhilwara and Shahpura
+    learn: flat mineral colours inside heavy black line, a red border, big frontal eyes, figures sized by importance, a story read along one cloth
+    avoid: copying any scene or figure from the Pabuji or Devnarayan phads; Hanuman and Surasa are drawn new for this film
+  - work: the painted sea of the 17th-century Mewar Ramayana (the Jagat Singh Ramayana)
+    learn: water as rows of curling scalloped waves with white foam heads and fish swimming in them, a flat band the figures fly over
+    avoid: copying any folio's layout, its Hanuman or its Surasa; we take only the way the water is drawn
+  - work: the bhopa's night performance, the lamp carried along the cloth
+    learn: the lamp held up to one figure at a time, so the eye always knows who is speaking
+    avoid: imitating any recorded performance or melody; the music is composed for this film
+palette: ["#F2DFB0", "#EE8028", "#2C5496", "#488C4C", "#801E1A", "#E8B432", "#141010"]
+text_color: "#141010"
+text_bg: "#F6CE4A"
+camera_grammar:
+  - the camera is the bhopa's lamp and flies with Hanuman, letting the painted sea slide past underneath
+  - read the cloth left to right, the way he travels toward Lanka; Surasa always stands on the right, in his way
+  - no tilts and no rolls; a painted cloth is flat, so the camera only slides, steps back and leans in
+  - size is the story, so the camera steps back as the two of them grow, and leans in close when he is small
+  - whoever speaks is framed with room in front of the face, and the lamp settles on them
+native_move: >
+  Painted on twos like a hand-turned scroll, smoother than a bhopa's cloth but still held: the
+  two figures grow by whole drawings, the giant against the mouth, and the trick, the thumb-sized
+  Hanuman darting in and out, is drawn on ones so it never stutters.
+signature_shot: trick
+style_frames: [6.0, 63.0, 80.6]
+identity:
+  medium: Rajasthani phad painting on hand-woven cotton, a painted sea of curling waves and fish, flat colour and heavy black line, lit by a single moving oil lamp
+  motion: held drawings on twos for both figures, a flight cycle with kicking legs and a bob, growth by whole drawings, fast action on ones
+  lettering: Sura letters in a yellow cartouche with a black rule, opening from the middle like a scroll
+  music:
+    ensemble: [bansuri, low drum, manjira, shankh, swarmandal, tanpura]
+    mode: bilawal
+    tonic: D
+    tempo: 120
+    meter: 16 (teental)
+    form: the bansuri flies over the drone and a light drum, the drone alone for the gods' charge, a heavy low drum and the shankh when Surasa rises, a soft bansuri for the promise, the drum and manjira building through the contest, a hush, a quick high bansuri for the trick, the swarmandal for her true form, and the full band for the cry of sadhu
+  sound_world: [sea waves breaking under a flying body, wind past him in the air, a serpent's hiss and the rush of water as she rises, the snap of her jaws]
+  structure: one test over the sea, told as a riddle of strength or wit, answered by a trick and ending in a blessing
+  opening: a vanara flying alone over a painted sea toward a distant shore
+  signature: a vanara smaller than a thumb darting through the open mouth of a giant serpent mother
+  ending: the serpent mother, gentle and gold, blessing him as he flies on toward Lanka

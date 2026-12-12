@@ -1,0 +1,22 @@
+# Producer: what we are making and the limits. `python -m sutradhar check hanuman-surasa` runs the gates.
+slug: hanuman-surasa
+story_id: hanuman-surasa  # ledger/catalog.yaml
+topic: Flying over the ocean to Lanka, Hanuman is stopped by Surasa, mother of serpents, who says no one passes without entering her mouth; he grows and she opens wider, so he shrinks to the size of a thumb, darts in and out, keeps her boon and his errand, and she blesses him
+language: hi
+duration: 111.0           # re-timed to the recorded takes
+fps: 30
+voice: true              # narrator Viraj, Hanuman Bunty, Surasa Kamini; within elevenlabs.film_credit_budget
+audience: Hindi-speaking Shorts viewers, families and young adults, who know Hanuman crossed the sea to Lanka but have never seen how he got past Surasa
+must_have:
+  - Hanuman flying over the painted sea toward Lanka in the first seconds
+  - Surasa rising from the sea in her fearful form and blocking his way
+  - Hanuman answering with folded hands, as Rama's messenger, and giving his word
+  - the growing contest, his body against her mouth, ten, twenty, up to ninety yojanas
+  - the turn, Hanuman shrinking to the size of a thumb, darting in and out of her mouth
+  - Surasa in her own form blessing him, and Hanuman flying on toward Lanka
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration and character voices)
+  - no 3D
+  - no gore; the mouth is a painted cave of dark red, never flesh
+  - 9:16, one incident told whole, at a pace the viewer can follow
+  - ElevenLabs within 1,200 credits for the film

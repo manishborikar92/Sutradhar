@@ -1,0 +1,95 @@
+# Cinematographer: one phad cloth of sea. The camera slides with Hanuman in the flight, then
+# holds on the stretch of sea where Surasa rises and travels between the two of them as they
+# speak, grow, and as he darts through her mouth (06_blocking.yaml camera takes).
+shots:
+  - id: flight
+    start: 0.0
+    end: 24.0
+    framing: ws
+    angle: eye
+    move: track
+    subject: hanuman
+    why: "the hook: Hanuman flying over the painted sea toward Lanka, the title over him, and the gods' charge told over the open water"
+    path:
+      - { t: 0.0, framing: ws, on: "Hanuman flying, the sea below" }
+      - { t: 10.5, framing: ws, on: "the title over the flight" }
+      - { t: 18.0, framing: ews, on: "the open sea ahead, darkening" }
+  - id: rise
+    start: 24.0
+    end: 37.0
+    framing: ws
+    move: track
+    transition: unroll
+    subject: surasa
+    cut_reason: "the cloth rolls up on its rod and a new stretch of sea unrolls, where the water heaves and Surasa rises"
+    why: "Surasa rising out of the sea across his way in her fearful form, and claiming him as her food"
+    path:
+      - { t: 24.0, framing: ws, on: "the heaving sea ahead of him" }
+      - { t: 27.0, framing: ews, on: "Surasa risen, Hanuman small before her" }
+      - { t: 32.0, framing: ms, on: "Surasa's face as she speaks" }
+  - id: word
+    start: 37.0
+    end: 56.0
+    framing: fs
+    move: push
+    transition: cut
+    subject: hanuman
+    cut_reason: "her demand is answered: the lamp turns to Hanuman as he folds his hands"
+    why: "his folded hands and his promise as Rama's messenger, and her refusal: Brahma's boon"
+    path:
+      - { t: 37.0, framing: fs, on: "Hanuman, folding his hands" }
+      - { t: 41.0, framing: ms, on: "Hanuman speaking his promise" }
+      - { t: 50.0, framing: ws, on: "Surasa refusing, the two of them" }
+  - id: contest
+    start: 56.0
+    end: 70.5
+    framing: ews
+    move: pull
+    transition: cut
+    subject: surasa
+    cut_reason: "she opens her mouth and the lamp steps back to hold the two of them as they grow"
+    why: "the contest: he grows, her mouth grows wider, until he is ninety yojanas high and her mouth is wider still"
+    path:
+      - { t: 56.0, framing: ws, on: "her mouth opening" }
+      - { t: 60.0, framing: ews, on: "Hanuman grown huge" }
+      - { t: 66.0, framing: ews, on: "both of them giant over the sea" }
+  - id: trick
+    start: 70.5
+    end: 85.0
+    framing: ms
+    move: push
+    transition: cut
+    subject: hanuman
+    key: true
+    cut_reason: "in the hush the lamp moves close on his face as he understands"
+    why: "signature: he understands, shrinks to the size of a thumb, and darts into her mouth and out again like lightning"
+    path:
+      - { t: 70.5, framing: ms, on: "Hanuman's face, thinking" }
+      - { t: 75.5, framing: ws, on: "Hanuman shrinking to a spark" }
+      - { t: 79.5, framing: cu, on: "her open mouth and the tiny Hanuman" }
+  - id: blessing
+    start: 85.0
+    end: 100.0
+    framing: fs
+    move: track
+    transition: cut
+    subject: surasa
+    cut_reason: "out of her mouth, he turns back to her and bows: the lamp takes in both of them"
+    why: "he tells her her boon came true; she takes her own gentle form and blesses his errand"
+    path:
+      - { t: 85.0, framing: fs, on: "Hanuman bowing to her" }
+      - { t: 91.5, framing: ws, on: "Surasa turning gold, her own form" }
+      - { t: 95.0, framing: ms, on: "Surasa blessing him" }
+  - id: onward
+    start: 100.0
+    end: 111.0
+    framing: ws
+    move: track
+    transition: cut
+    subject: hanuman
+    cut_reason: "the cry of sadhu goes up and the lamp follows him into the air again"
+    why: "every creature cries sadhu and he flies on toward Lanka on the horizon, the ending answering the opening flight"
+    path:
+      - { t: 100.0, framing: ws, on: "Hanuman rising, Surasa behind" }
+      - { t: 104.0, framing: ws, on: "Hanuman flying on" }
+      - { t: 107.0, framing: ews, on: "the sea and Lanka far ahead" }
