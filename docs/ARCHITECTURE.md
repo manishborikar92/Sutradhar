@@ -66,7 +66,8 @@ engine/                    the picture engine, mounted into every composition as
   camera.js                pathCamera: smooth long takes through the world
   world.js                 one world in metres: scale, ground, contact and sky registration
   puppet.js                the rig: poses, acting keys, emotions, walk, springs, IK, lip sync
-  looks/tholu/             leather shadow-puppet look: cloth, hides, puppets, scenery
+  kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
+  looks/tholu/             leather shadow-puppet look: cloth, hides, puppets, scenery, cast, props, kit adapter
   fonts/, vendor/          Devanagari fonts and GSAP
   index.html.jinja2        the composition page
 ledger/                    the channel's memory, in git
@@ -123,7 +124,7 @@ against.
 ## One clock
 
 `05_timeline.yaml` is the only place a time is written. `cues.js` gives the scene `TIMELINE`,
-`SHOTS`, `CAPTIONS` and `LIPSYNC`; the score gets the same timeline as `s.timeline`. A step,
+`SHOTS`, `CAPTIONS`, `LIPSYNC` and the resolved `BLOCKING`; the score gets the same timeline as `s.timeline`. A step,
 chop or stamp moves the figure and lays its sound from the same event, so picture and sound
 cannot drift apart.
 

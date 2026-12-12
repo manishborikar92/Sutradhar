@@ -133,8 +133,11 @@ the script. `python -m sutradhar check <slug>` shows every failure at once.
 
 ## animate
 
-Write `scene.js` and `score.py` from the timeline (docs/PRODUCTION.md, craft rules). The run
-waits until both differ from the starter.
+Block the film in `06_blocking.yaml` and write `score.py` from the timeline (docs/PRODUCTION.md,
+"The scene kit" and the craft rules). The run waits until both differ from the starter, then
+runs the blocking gate. Keep the starter `scene.js` (it stages the blocking with the kit) unless
+the film has a signature moment the kit cannot stage: draw that in a hook (`behind`, `front`,
+`over`, `actors`, `light`). A film whose own `scene.js` draws everything needs no blocking.
 
 ## make
 

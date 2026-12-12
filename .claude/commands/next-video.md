@@ -17,7 +17,7 @@ Arguments: $ARGUMENTS
 2. Read the JSON it prints. While `status` is `needs_author`, write or fix the files in `write`
    as the RUNBOOK section named in `runbook` says, using `failures`, then run `next`. Keep going
    on your own: research from pages you actually read and quote them word for word, write the
-   documents, the scene and the score, and the Hinglish release text.
+   documents, the blocking (`06_blocking.yaml`, staged by the scene kit) and the score, and the Hinglish release text.
 3. At the review stage, watch the film and the review sheets yourself (open the frame strips,
    `faces.jpg`, `shots.jpg` and `timeline.jpg`) and tick only what you checked. Fix what fails
    and run again.

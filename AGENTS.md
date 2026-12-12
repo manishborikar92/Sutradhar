@@ -58,8 +58,11 @@ pipeline or the engine.
    the same. Mark folklore and dramatisation as such; never invent a citation or a quote. A film
    ends on its own last beat, never on a "part 2". Hindi on screen should read naturally for the
    audience the brief names.
-3. Write `scene.js` and `score.py` from the timeline; never hard-code a time that belongs in
-   `05_timeline.yaml`.
+3. Block the film in `06_blocking.yaml` (cast from the kit's archetypes, set pieces, walks,
+   acting, feelings, sky, light and camera, every time as a timeline name) and write `score.py`
+   from the timeline; never hard-code a time that belongs in `05_timeline.yaml`. The starter's
+   `scene.js` hands the blocking to the scene kit (`engine/kit/stage.js`); add code to it only
+   for a signature moment the kit cannot stage.
 4. `python -m sutradhar make <slug>`. A failed gate stops the build: fix the cause, not the gate.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
    done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
