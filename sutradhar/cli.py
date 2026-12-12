@@ -18,6 +18,19 @@ Runs (docs/RUNBOOK.md)
     python -m sutradhar preflight [--mode M] [--voice-left N]
     python -m sutradhar ideate [-n 5]    the best available stories for variety
 
+Narration (ElevenLabs; docs/INTEGRATIONS.md)
+    python -m sutradhar voice status | plan <slug> | make <slug> --spend
+    python -m sutradhar voice import <slug> <line> <file> [--made made.json] | times <slug> | restore <slug>
+
+Release and YouTube (docs/INTEGRATIONS.md)
+    python -m sutradhar package <slug>   check 07_release.yaml, build build/<slug>/release
+    python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | sync
+
+Making a film again (docs/RUNBOOK.md, "Making a film again")
+    python -m sutradhar repro check <slug>          is everything the film is made from committed?
+    python -m sutradhar repro compare <a.mp4> <b.mp4>   is a re-render the same film?
+    python -m sutradhar repro tools                 the tool versions renders are made with
+
 The ledger (ledger/*.yaml: stories, films, judgments, the kill switch)
     python -m sutradhar ledger validate | list [--status S] | show <id>
     python -m sutradhar ledger check "<idea or story id>"
@@ -175,6 +188,31 @@ def preflight_cmd(a) -> int:
     return 0 if g.passed else 2
 
 
+def repro_cmd(a) -> int:
+    from pathlib import Path
+
+    from . import repro
+
+    if a.action == "tools":
+        print(json.dumps(repro.toolchain(ROOT), indent=2))
+        return 0
+    if a.action == "check":
+        if len(a.args) != 1:
+            raise ValueError("usage: python -m sutradhar repro check <slug>")
+        r = repro.check(ROOT, a.args[0])
+        print(f"{a.args[0]}: {'can be made again from git' if r.passed else 'cannot be made again from git yet'}")
+        for p in r.problems:
+            print(f"  PROBLEM {p}")
+        for n in r.notes:
+            print(f"  {n}")
+        return 0 if r.passed else 2
+    if len(a.args) != 2:
+        raise ValueError("usage: python -m sutradhar repro compare <original.mp4> <re-render.mp4>")
+    out = repro.compare(Path(a.args[0]), Path(a.args[1]))
+    print(json.dumps(out, indent=2))
+    return 0 if out["same"] else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m sutradhar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True, metavar="command")
@@ -194,6 +232,20 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
     i = sub.add_parser("ideate", help="rank available stories")
     i.add_argument("-n", type=int, default=0)
+    pk = sub.add_parser("package", help="check the release text and build the release folder")
+    pk.add_argument("slug")
+    yt = sub.add_parser("youtube", help="sign in, check the channel, publish, sync")
+    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "sync"))
+    yt.add_argument("args", nargs="*")
+    yt.add_argument("--enable", action="store_true", help="check: turn publishing on for auto runs")
+    vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
+    vc.add_argument("action", choices=("status", "plan", "make", "import", "times", "restore"))
+    vc.add_argument("args", nargs="*")
+    vc.add_argument("--spend", action="store_true", help="allow `voice make` to spend characters")
+    vc.add_argument("--made", help="import: a JSON file saying how the take was made (voice_id, model_id, settings, seed, history_item_id, note)")
+    rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
+    rp.add_argument("action", choices=("check", "compare", "tools"))
+    rp.add_argument("args", nargs="*")
     lg = sub.add_parser("ledger", help="the channel's history")
     lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
     lg.add_argument("args", nargs="*")
@@ -217,10 +269,26 @@ def main(argv=None) -> int:
             return run_cmd(a)
         if a.command == "preflight":
             return preflight_cmd(a)
+        if a.command == "package":
+            from .publish.cli import package
+
+            return package(ROOT, a.slug)
+        if a.command == "youtube":
+            from .publish.cli import youtube
+
+            if a.action in ("plan", "publish") and not a.args:
+                raise ValueError(f"usage: python -m sutradhar youtube {a.action} <slug>")
+            return youtube(ROOT, a.action, a.args, enable=a.enable)
+        if a.command == "repro":
+            return repro_cmd(a)
+        if a.command == "voice":
+            from .voice.cli import main as voice_main
+
+            return voice_main(ROOT, a.action, a.args, spend=a.spend, made=a.made)
         return run(a.command, a.slug, a.workers)
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)
         return 2
-    except (FileNotFoundError, ValueError, RuntimeError, LedgerError) as e:
+    except (FileNotFoundError, ValueError, RuntimeError, LedgerError) as e:  # VoiceError is a RuntimeError
         print(f"sutradhar: {e}", file=sys.stderr)
         return 1

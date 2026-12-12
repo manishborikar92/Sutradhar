@@ -5,14 +5,14 @@
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
     script     01_story/script.yaml passes the script gate (narrated films, or when written)
-    voice      narration (arrives in phase 4)
+    voice      a take per spoken line (ElevenLabs), cached in episodes/<slug>/voice/
     plan       beats, bible, shots and timeline pass their gates
     animate    scene.js and score.py are written
     make       gates, sound, picture, render, QA and the review pack
     review     every line of review/REVIEW.md ticked; approve records the film in the ledger
-    package    title, description, thumbnail (arrives in phase 6)
-    publish    upload and schedule (arrives in phase 7)
-    sync       check the channel against the ledger (arrives in phase 7)
+    package    07_release.yaml passes the release gate; build/<slug>/release is built
+    publish    auto: upload privately, scheduled public at the next free daily slot
+    sync       auto: the ledger is brought in step with the channel
 
 Stages that need writing (the dossier, the script, the scene) do not write themselves: the run
 stops with status "needs_author", names the file to write and the RUNBOOK section, and the
@@ -22,7 +22,9 @@ paid work. A stage whose gate still fails after run.max_repairs fixes parks the 
 failed in the ledger.
 
 Modes: offline never spends and ends at an approved film; semi spends on voice within the
-recorded budget and stops before publishing; auto will publish once phase 7 exists.
+account's budget, packages the film and stops before publishing; auto also publishes (when
+ledger/control.yaml publishing is on; dry_run rehearses it) and commits and pushes the episode
+and the ledger to the studio branch.
 """
 
 from __future__ import annotations
@@ -98,8 +100,27 @@ def _claim(c: Ctx) -> Outcome:
     if v.status == "claimed":
         led.progress(c.slug, "in_production", f"run {c.state.run_id}")
     led.save()
+    fresh = not (c.edir / "00_brief.yaml").exists()
     _scaffold(c, led.stories[c.state.story_id].title_en)
-    return Outcome("done", f"{c.state.story_id} claimed as {c.slug}", outputs={"story": c.state.story_id})
+    msg = f"{c.state.story_id} claimed as {c.slug}"
+    if fresh:
+        narrated, why = _choose_voice(c)
+        msg += f"; {'narrated' if narrated else 'captioned'} ({why})"
+    return Outcome("done", msg, outputs={"story": c.state.story_id})
+
+
+def _choose_voice(c: Ctx) -> tuple[bool, str]:
+    """A new film is narrated when the run may spend and the voice account can pay for it and is
+    licensed for the channel; otherwise it is a captioned film. Reads the account, spends nothing."""
+    if c.mode == "offline":
+        return False, "offline runs spend nothing"
+    from .. import voice as V
+
+    r = V.status(c.root, needed_chars=config(c.root)["voice"]["default_chars_per_video"])
+    if r.ok:
+        f = c.edir / "00_brief.yaml"
+        f.write_text(re.sub(r"^voice: false", "voice: true", f.read_text(encoding="utf-8"), count=1, flags=re.M), encoding="utf-8")
+    return r.ok, r.reason
 
 
 def _scaffold(c: Ctx, title: str) -> None:
@@ -160,10 +181,47 @@ def _script(c: Ctx) -> Outcome:
 
 
 def _voice(c: Ctx) -> Outcome:
-    brief = _docs(c).get("brief")
+    """Make or reuse a take for every spoken line. Offline runs never spend: they pass only
+    when every take already exists (made earlier, or imported)."""
+    from .. import voice as V
+    from ..voice import takes as T
+
+    d = _docs(c)
+    brief, sc = d.get("brief"), d.get("script")
     if not (brief and brief.voice):
         return Outcome("skipped", "no narration")
-    return Outcome("blocked", "narration arrives in phase 4; set voice: false in 00_brief.yaml to make a captioned film")
+    if P.narrated(c.root, c.slug, d) is False:
+        return Outcome("skipped", "episode.yaml audio.voice or voice_from places the narration")
+    if sc is None:
+        return Outcome("needs_author", "a narrated film needs its script", write=[c.rel("01_story/script.yaml")])
+    p = T.plan(c.root, c.slug, sc)
+    if p.make:
+        if c.mode == "offline":
+            return Outcome(
+                "blocked",
+                f"{len(p.make)} lines need takes ({p.chars} characters); offline runs spend nothing: run with --mode semi or auto, "
+                "import takes with `python -m sutradhar voice import`, or set voice: false in 00_brief.yaml for a captioned film",
+            )
+        ready = V.status(c.root, needed_chars=p.chars)
+        if not ready.ok:
+            return Outcome("blocked", f"narration cannot be made: {ready.reason}; set voice: false in 00_brief.yaml for a captioned film")
+        try:
+            res = T.synthesize(c.root, c.slug, sc, V.ElevenLabs.from_env(c.root), budget=ready.usage.left, log=c.log)
+        except V.VoiceError as e:
+            return Outcome("blocked", f"narration failed: {e}")
+        c.state.add_cost("voice_chars", res.chars_spent)
+        save_state(c.edir, c.state)
+        if res.problems:
+            why = "takes fail the voice check after retakes: rewrite the lines or change the voice settings"
+            return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], res.problems, repair=True)
+        takes = res.takes
+    else:
+        takes = T.load_manifest(c.root, c.slug)
+        bad = [x for t in takes.values() for x in T.check(t, c.root)]
+        if bad:
+            return Outcome("needs_author", "a take fails the voice check: replace it or rewrite the line", [c.rel("voice/manifest.json")], bad, repair=True)
+    speech = sum(t.speech for t in takes.values())
+    return Outcome("done", f"{len(takes)} takes, {speech:.1f} s of speech", outputs={"lines": len(takes), "speech_s": round(speech, 2)})
 
 
 PLAN_DOCS = ("00_brief.yaml", "01_story/beats.yaml", "02_bible.yaml", "04_shots.yaml", "05_timeline.yaml")
@@ -171,11 +229,11 @@ PLAN_DOCS = ("00_brief.yaml", "01_story/beats.yaml", "02_bible.yaml", "04_shots.
 
 def _plan(c: Ctx) -> Outcome:
     spec = load_episode(c.root, c.slug)
-    rs = [r for r in P.check(c.root, c.slug, spec.duration) if r.stage in ("brief", "story", "bible", "shots", "timeline")]
+    rs = [r for r in P.check(c.root, c.slug, spec.duration) if r.stage in ("brief", "story", "bible", "shots", "timeline", "voice")]
     if all(r.passed for r in rs):
         return Outcome("done", "brief, story, bible, shots and timeline pass")
     bad = [r for r in rs if not r.passed]
-    files = {"brief": PLAN_DOCS[0], "story": PLAN_DOCS[1], "bible": PLAN_DOCS[2], "shots": PLAN_DOCS[3], "timeline": PLAN_DOCS[4]}
+    files = {"brief": PLAN_DOCS[0], "story": PLAN_DOCS[1], "bible": PLAN_DOCS[2], "shots": PLAN_DOCS[3], "timeline": PLAN_DOCS[4], "voice": PLAN_DOCS[4]}
     write = [c.rel(files[r.stage]) for r in bad]
     authored = any(not _is_starter(c, files[r.stage]) for r in bad)
     return Outcome("needs_author", "write or fix the pre-production documents", write, report_text(bad).splitlines(), repair=authored)
@@ -218,13 +276,66 @@ def _review(c: Ctx) -> Outcome:
     return Outcome("done", "approved and recorded in the ledger", outputs={"sha256": rec["sha256"], "ledger": entry})
 
 
-def _later(phase: int, what: str):
-    def stage(c: Ctx) -> Outcome:
-        if c.mode == "offline":
-            return Outcome("skipped", "offline runs end at an approved film")
-        return Outcome("blocked", f"{what} arrives in phase {phase}; the film is approved and waiting")
+def _package(c: Ctx) -> Outcome:
+    """Check 07_release.yaml and build the release folder (no network, nothing spent)."""
+    if c.mode == "offline":
+        return Outcome("skipped", "offline runs end at an approved film")
+    from ..publish import release as R
 
-    return stage
+    f = c.rel(R.RELEASE_FILE)
+    if not (c.edir / R.RELEASE_FILE).exists():
+        src = STARTER / R.RELEASE_FILE
+        (c.edir / R.RELEASE_FILE).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    try:
+        man = R.build(c.root, c.slug, load_episode(c.root, c.slug).duration)
+    except R.ReleaseError as e:
+        lines = str(e).splitlines()
+        fresh = _is_starter(c, R.RELEASE_FILE)
+        why = "write the release text (Hinglish title, description, tags, hashtags, cover frame)"
+        return Outcome("needs_author", why, [f], lines[1:] or lines, repair=not fresh)
+    except ValueError as e:
+        return Outcome("needs_author", "fix the release text", [f], [str(e)], repair=True)
+    return Outcome("done", "release folder built", outputs={"marker": man["marker"]})
+
+
+def _publish(c: Ctx) -> Outcome:
+    """auto runs upload privately and schedule at the next free daily slot; a dry run (control
+    publishing: dry_run) checks everything that needs no upload and says what it would send."""
+    if c.mode != "auto":
+        return Outcome("skipped", f"{c.mode} runs stop before publishing: `python -m sutradhar youtube publish {c.slug}` publishes it")
+    from ..publish import publisher as PB
+    from ..publish.youtube import AuthError, QuotaError, YouTube, YouTubeError
+
+    led = Ledger.load(c.root)
+    mode = PB.publishing_mode(led)
+    if mode == "off":
+        return Outcome("skipped", "publishing is off in ledger/control.yaml")
+    try:
+        if mode == "dry_run":
+            p = PB.plan(c.root, c.slug)
+            return Outcome("done", f"dry run: would upload {p['title']!r} privately, public at {p['publish_at']}", outputs={"dry_run": p})
+        rec = PB.publish(c.root, c.slug, YouTube.from_env(c.root), log=c.log)
+    except (AuthError, QuotaError) as e:
+        return Outcome("blocked", str(e))
+    except (PB.PublishError, YouTubeError) as e:
+        return Outcome("blocked", f"publishing stopped: {e}")
+    return Outcome("done", f"scheduled: {rec.get('url')} goes public at {rec.get('publish_at')}", outputs={"youtube": rec})
+
+
+def _sync(c: Ctx) -> Outcome:
+    """Bring the ledger in step with the channel (reads only). A failure here never fails the film."""
+    if c.mode != "auto":
+        return Outcome("skipped", "only auto runs read the channel")
+    from ..publish import publisher as PB
+    from ..publish.youtube import YouTube, YouTubeError
+
+    if PB.publishing_mode(Ledger.load(c.root)) != "on":
+        return Outcome("skipped", "publishing is not on")
+    try:
+        rep = PB.sync(c.root, YouTube.from_env(c.root))
+    except (PB.PublishError, YouTubeError) as e:
+        return Outcome("done", f"channel not checked: {e}")
+    return Outcome("done", "; ".join(rep["changes"]) or "the ledger matches the channel", outputs=rep)
 
 
 STAGE_FUNCS = {
@@ -237,9 +348,9 @@ STAGE_FUNCS = {
     "animate": _animate,
     "make": _make,
     "review": _review,
-    "package": _later(6, "packaging (title, description, thumbnail)"),
-    "publish": _later(7, "publishing"),
-    "sync": _later(7, "the channel check"),
+    "package": _package,
+    "publish": _publish,
+    "sync": _sync,
 }
 
 
@@ -251,17 +362,35 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
     files = {
         "research": [e / "01_research/dossier.yaml", e / "00_brief.yaml"],
         "script": [e / "01_story/script.yaml", e / "01_research/dossier.yaml", e / "00_brief.yaml"],
-        "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml"],
+        "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
         "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
         "animate": [e / "scene.js", e / "score.py"],
         "make": _episode_files(c) + ([c.root / "engine"] if (c.root / "engine").exists() else []),
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
+        "package": [e / "07_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],
+        "publish": [c.root / "ledger" / "control.yaml", build_dir(c.root, c.slug) / "release" / "manifest.json"],
     }.get(name)
-    return hash_inputs(files) if files is not None else None
+    if files is None:
+        return None
+    h = hash_inputs(files)
+    return _voice_keys(c, h) if name == "voice" else h
+
+
+def _voice_keys(c: Ctx, h: str) -> str:
+    """The voice stage also depends on the voice settings in config.yaml, through each line's
+    request key: a changed voice or model makes the stage run again (and only the changed
+    takes are paid for)."""
+    import hashlib
+
+    from ..voice.takes import requests
+
+    sc = _docs(c).get("script")
+    keys = ",".join(r.key for r in requests(sc, c.root)) if sc else ""
+    return hashlib.sha256(f"{h}|{keys}".encode()).hexdigest()[:16]
 
 
 def _episode_files(c: Ctx) -> list[Path]:
-    skip = {"state.json", ".run.lock", "03_art", "__pycache__"}
+    skip = {"state.json", ".run.lock", "03_art", "__pycache__", "07_release.yaml"}
     return sorted(p for p in c.edir.iterdir() if p.name not in skip and not p.name.startswith(".state.")) if c.edir.exists() else []
 
 
@@ -337,9 +466,38 @@ def run(root: Path, slug: str | None = None, *, story: str | None = None, mode: 
         res = _loop(c)
         if res["status"] == "done":
             _finish(c)
-            if commit:
-                res["commit"] = commit_episode(root, c.slug, st.story_id)
+        keep = res["status"] in ("done", "failed") or res["stage"] in ("publish", "sync")
+        if (commit and res["status"] == "done") or (mode == "auto" and keep and _ledger_touched(c)):
+            res.update(_save_to_git(c, res, push_too=mode == "auto"))
         return res
+
+
+def _ledger_touched(c: Ctx) -> bool:
+    """Did this run change the ledger or the episode since the last commit?"""
+    return bool(_git(c.root, "status", "--porcelain", "--", "ledger", f"episodes/{c.slug}").stdout.strip())
+
+
+def _save_to_git(c: Ctx, res: dict, push_too: bool) -> dict:
+    """auto runs keep the channel's memory in git: commit the episode and the ledger, then push."""
+    what = {
+        "done": f"feat(episode): add {c.slug} ({c.state.story_id})",
+        "failed": f"chore(ledger): park {c.slug} after {res['stage']} failed",
+    }.get(res["status"], f"chore(ledger): record {c.slug} upload state")
+    if res["status"] == "done" and (res.get("stage") == "sync" and c.state.stages.get("publish") and c.state.stages["publish"].status == "done"):
+        yt = (c.state.stages["publish"].outputs or {}).get("youtube")
+        if yt:
+            what = f"feat(episode): publish {c.slug} ({c.state.story_id})"
+    try:
+        h = commit_episode(c.root, c.slug, c.state.story_id, what)
+    except RuntimeError as e:
+        return {"git": f"not saved to git: {e}"}
+    out = {"commit": h}
+    if push_too and h:
+        try:
+            out["push"] = push(c.root)
+        except RuntimeError as e:
+            out["git"] = f"committed {h} but not pushed: {e}"
+    return out
 
 
 def _stop(stage: str, message: str, failures: list[str] | None = None) -> dict:
@@ -418,22 +576,63 @@ def _finish(c: Ctx) -> None:
         led.save()
 
 
-# ------------------------------------------------------------------ commit (opt-in)
-def commit_episode(root: Path, slug: str, story_id: str) -> str:
-    """Commit the episode folder and the ledger on the current branch, under the repository's
-    configured git identity. Refuses main and an unset identity; never pushes."""
+# ------------------------------------------------------------------ commit and push
+def _git(root: Path, *a: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(root), *a], capture_output=True, encoding="utf-8", errors="replace")
 
-    def git(*a: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True)
 
-    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+def check_git_identity(root: Path) -> str:
+    """The branch a run may commit on, after checking it is not main and the identity is the
+    configured author's. Returns the branch; raises RuntimeError otherwise."""
+    cfg = config(root)["git"]
+    branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     if branch in ("main", "master"):
         raise RuntimeError(f"refusing to commit on {branch}")
-    name, email = git("config", "user.name").stdout.strip(), git("config", "user.email").stdout.strip()
+    if cfg["branch"] and branch != cfg["branch"]:
+        raise RuntimeError(f"on branch {branch}, but runs commit only to {cfg['branch']} (config.yaml git.branch)")
+    name, email = _git(root, "config", "user.name").stdout.strip(), _git(root, "config", "user.email").stdout.strip()
     if not (name and email):
         raise RuntimeError("git user.name and user.email are not set for this repository")
-    git("add", f"episodes/{slug}", "ledger")
-    r = git("commit", "-m", f"Add episode {slug} ({story_id})")
+    if cfg["author_name"] and name != cfg["author_name"]:
+        raise RuntimeError(f"git user.name is {name!r}, but commits are made as {cfg['author_name']!r} (config.yaml git.author_name)")
+    return branch
+
+
+LOCAL_FILES = ("state.json", ".run.lock", ".state.*.tmp", "03_art", "__pycache__")
+
+
+def commit_episode(root: Path, slug: str, story_id: str, message: str = "") -> str:
+    """Commit the episode folder and the ledger on the studio branch, under the configured git
+    identity. Refuses main, another branch and another identity; returns the short hash, or ""
+    when there was nothing to commit."""
+    check_git_identity(root)
+    paths = [p for p in (f"episodes/{slug}", "ledger") if (root / p).exists()]
+    local = [f":(exclude)episodes/{slug}/{n}" for n in LOCAL_FILES]  # a run's own bookkeeping stays on the PC
+    r = _git(root, "add", "-A", "--", *paths, *local) if paths else None
+    if r is not None and r.returncode != 0:
+        raise RuntimeError(f"git add failed: {r.stderr.strip()[-300:]}")
+    if _git(root, "diff", "--cached", "--quiet").returncode == 0:
+        return ""
+    r = _git(root, "commit", "-m", message or f"feat(episode): add {slug} ({story_id})")
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or r.stdout.strip())
-    return git("rev-parse", "--short", "HEAD").stdout.strip()
+    return _git(root, "rev-parse", "--short", "HEAD").stdout.strip()
+
+
+def push(root: Path) -> str:
+    """Push the studio branch; when the remote moved on, rebase on it once and push again.
+    Never forces. Returns a short note."""
+    branch = check_git_identity(root)
+    remote = config(root)["git"]["remote"]
+    if _git(root, "remote", "get-url", remote).returncode != 0:
+        raise RuntimeError(f"this repository has no remote named {remote!r} (config.yaml git.remote)")
+    r = _git(root, "push", remote, f"HEAD:refs/heads/{branch}")
+    if r.returncode == 0:
+        return f"pushed to {remote}/{branch}"
+    if _git(root, "pull", "--rebase", remote, branch).returncode != 0:
+        _git(root, "rebase", "--abort")
+        raise RuntimeError(f"push to {remote}/{branch} was refused and the rebase on it failed: resolve it by hand")
+    r = _git(root, "push", remote, f"HEAD:refs/heads/{branch}")
+    if r.returncode != 0:
+        raise RuntimeError(f"push to {remote}/{branch} failed: {r.stderr.strip()[-300:]}")
+    return f"rebased on {remote}/{branch} and pushed"

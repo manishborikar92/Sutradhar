@@ -4,6 +4,7 @@ after a stop or a kill without repeating paid work."""
 import json
 import shutil
 from collections import Counter
+from types import SimpleNamespace
 
 import pytest
 
@@ -98,9 +99,33 @@ def test_an_offline_run_ends_at_an_approved_film(root, fake):
     assert calls["make"] == 1, "a finished film is not rendered again"
 
 
-def test_a_semi_run_stops_before_publishing(root, fake):
+def test_a_semi_run_packages_and_stops_before_publishing(root, fake, monkeypatch):
     res = O.run(root, story="kaliya", mode="semi")
-    assert res["status"] == "blocked" and res["stage"] == "package" and "phase 6" in res["message"]
+    assert res["status"] == "needs_author" and res["stage"] == "package"
+    assert res["write"] == ["episodes/kaliya/07_release.yaml"] and (root / "episodes/kaliya/07_release.yaml").exists()
+    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    res = O.run(root, "kaliya", mode="semi")
+    st = load_state(root / "episodes" / "kaliya", "kaliya")
+    assert res["status"] == "done" and st.stages["publish"].status == "skipped"
+    assert "semi runs stop before publishing" in st.stages["publish"].detail
+
+
+def test_an_auto_run_in_dry_run_publishing_completes_without_uploading(root, fake, monkeypatch):
+    from sutradhar.publish import publisher as PB
+
+    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    monkeypatch.setattr(PB, "plan", lambda root, slug, at=None: {"title": "Kaliya Daman", "publish_at": "2026-12-13T13:00:00Z"})
+
+    def no_upload(*a, **k):
+        raise AssertionError("a dry run must not upload")
+
+    monkeypatch.setattr(PB, "publish", no_upload)
+    assert Ledger.load(root).control.publishing == "dry_run"
+    res = O.run(root, story="kaliya", mode="auto")
+    st = load_state(root / "episodes" / "kaliya", "kaliya")
+    assert res["status"] == "done", res
+    assert st.stages["publish"].status == "done" and "dry run" in st.stages["publish"].detail
+    assert st.stages["sync"].status == "skipped"
 
 
 @pytest.mark.parametrize("stage", ["claim", "research", "plan", "animate", "make", "review"])
@@ -193,3 +218,90 @@ def test_preflight_stops_a_paused_channel(tmp_path):
     g = preflight(tmp_path, needs_render=False)
     assert not g.checks["not_paused"][0] and "exams" in g.checks["not_paused"][1]
     assert not preflight(tmp_path, mode="semi", needs_render=False, voice_chars=900).checks["voice_budget"][0]
+
+
+# ------------------------------------------------------------------ commit and push
+def _git(cwd, *a):
+    import subprocess
+
+    return subprocess.run(["git", "-C", str(cwd), *a], capture_output=True, text=True, check=True).stdout.strip()
+
+
+@pytest.fixture
+def repo(root, tmp_path_factory):
+    """The test root as a clone of a bare 'origin', on studio-pipeline, as Manish Borikar."""
+    origin = tmp_path_factory.mktemp("origin") / "sutradhar.git"
+    _git(tmp_path_factory.getbasetemp(), "init", "--bare", "-b", "studio-pipeline", str(origin))
+    _git(root, "init", "-b", "studio-pipeline")
+    _git(root, "config", "user.name", "Manish Borikar")
+    _git(root, "config", "user.email", "manish@example.com")
+    _git(root, "config", "commit.gpgsign", "false")
+    _git(root, "remote", "add", "origin", str(origin))
+    _git(root, "add", "-A")
+    _git(root, "commit", "-m", "chore: start")
+    _git(root, "push", "origin", "HEAD:refs/heads/studio-pipeline")
+    return root, origin
+
+
+def test_a_run_commits_its_episode_and_ledger_as_the_configured_author(repo):
+    root, origin = repo
+    (root / "episodes" / "kaliya").mkdir()
+    (root / "episodes" / "kaliya" / "00_brief.yaml").write_text("slug: kaliya\n", encoding="utf-8")
+    (root / "episodes" / "kaliya" / "state.json").write_text("{}\n", encoding="utf-8")
+    (root / "notes.txt").write_text("not part of the episode\n", encoding="utf-8")
+    h = O.commit_episode(root, "kaliya", "kaliya")
+    assert h and _git(root, "log", "-1", "--format=%an|%s") == "Manish Borikar|feat(episode): add kaliya (kaliya)"
+    assert "Co-Authored-By" not in _git(root, "log", "-1", "--format=%B")
+    assert "state.json" not in _git(root, "show", "--stat", "HEAD")  # the run's bookkeeping stays local
+    assert _git(root, "status", "--porcelain") == "?? episodes/kaliya/state.json\n?? notes.txt"
+    assert O.commit_episode(root, "kaliya", "kaliya") == ""  # nothing new
+    assert O.push(root) == "pushed to origin/studio-pipeline"
+    assert _git(origin, "rev-parse", "--short", "studio-pipeline") == h
+
+
+def test_a_run_never_commits_on_main_or_as_someone_else(repo):
+    root, _ = repo
+    _git(root, "config", "user.name", "Claude")
+    with pytest.raises(RuntimeError, match="Manish Borikar"):
+        O.check_git_identity(root)
+    _git(root, "config", "user.name", "Manish Borikar")
+    _git(root, "checkout", "-b", "main")
+    with pytest.raises(RuntimeError, match="refusing to commit on main"):
+        O.commit_episode(root, "kaliya", "kaliya")
+    _git(root, "checkout", "-b", "feature")
+    with pytest.raises(RuntimeError, match="studio-pipeline"):
+        O.check_git_identity(root)
+
+
+def test_a_push_after_the_remote_moved_on_rebases_and_never_forces(repo, tmp_path_factory):
+    root, origin = repo
+    other = tmp_path_factory.mktemp("other") / "clone"
+    _git(tmp_path_factory.getbasetemp(), "clone", "-b", "studio-pipeline", str(origin), str(other))
+    _git(other, "config", "user.name", "Manish Borikar")
+    _git(other, "config", "user.email", "manish@example.com")
+    (other / "README-other.md").write_text("from another computer\n", encoding="utf-8")
+    _git(other, "add", "-A")
+    _git(other, "commit", "-m", "docs: note")
+    _git(other, "push", "origin", "studio-pipeline")
+    (root / "ledger" / "control.yaml").write_text((root / "ledger" / "control.yaml").read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    assert O.commit_episode(root, "kaliya", "kaliya", "chore(ledger): record kaliya upload state")
+    assert O.push(root) == "rebased on origin/studio-pipeline and pushed"
+    log = _git(origin, "log", "--format=%s", "studio-pipeline").splitlines()
+    assert log[:3] == ["chore(ledger): record kaliya upload state", "docs: note", "chore: start"]
+
+
+def test_a_push_with_no_remote_keeps_the_commit_and_says_so(repo):
+    root, _ = repo
+    _git(root, "remote", "remove", "origin")
+    with pytest.raises(RuntimeError, match="no remote named 'origin'"):
+        O.push(root)
+
+
+def test_a_refused_push_still_reports_the_commit(repo):
+    root, _ = repo
+    _git(root, "remote", "remove", "origin")
+    (root / "episodes" / "kaliya").mkdir()
+    (root / "episodes" / "kaliya" / "00_brief.yaml").write_text("slug: kaliya\n", encoding="utf-8")
+    c = SimpleNamespace(root=root, slug="kaliya", state=SimpleNamespace(story_id="kaliya", stages={}))
+    out = O._save_to_git(c, {"status": "done", "stage": "sync"}, push_too=True)
+    assert out["commit"] and out["git"].startswith(f"committed {out['commit']} but not pushed: ")
