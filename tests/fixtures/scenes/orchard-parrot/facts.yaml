@@ -1,0 +1,8 @@
+duration: 10
+step: 0.1
+values:
+  "hears(keeper, branch)": [[0, 10, true]]
+  "sees(keeper, parrot)": [[0, 3, false], [3, 6, true], [6, 10, false]]
+  "in_frame(keeper)": [[0, 10, true]]
+  "in_frame(parrot)": [[0, 10, true]]
+  "state(mango, 'held_by')": [[0, 2, ""], [2, 10, "parrot"]]

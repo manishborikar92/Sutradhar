@@ -1,0 +1,23 @@
+effect: suspense and then a laugh when the thief hides in plain sight
+entities:
+  - { id: parrot, kind: animal, is: "a green parrot" }
+  - { id: keeper, kind: character, is: "a dozing orchard keeper", believes: { mango_missing: false } }
+  - { id: mango, kind: object, is: "a ripe mango" }
+  - { id: branch, kind: object, is: "a low mango branch" }
+places:
+  - { id: orchard, is: "a mango orchard at noon", contains: [parrot, keeper, mango, branch] }
+propositions:
+  - { id: mango_missing, says: "a mango has been taken", holds: false }
+  - { id: thief_present, says: "a thief is in the tree", holds: true }
+events:
+  - { id: pluck, t: 2.0, who: [parrot], does: "snaps off a mango", makes: { mango_missing: true }, secret_from: [keeper], state: { mango: { held_by: parrot } } }
+  - { id: snap, t: 2.2, who: [branch], does: "cracks loudly", noticed_by: [{ who: keeper, by: sound }], shows: { thief_present: true } }
+  - { id: wake, t: 3.0, who: [keeper], does: "sits up and looks into the tree", reacts_to: snap, because: { thief_present: true } }
+  - { id: freeze, t: 3.2, who: [parrot], does: "holds still among the leaves with the mango like a fruit", shows: { thief_present: false }, shown_to: [keeper], noticed_by: [keeper] }
+  - { id: sleep, t: 6.0, who: [keeper], does: "lies back down", because: { thief_present: false } }
+  - { id: flyoff, t: 8.0, who: [parrot], does: "flies off with the mango", secret_from: [keeper] }
+moments:
+  - { id: m1, t: 0, end: 3, where: orchard, what: "the theft and the crack", effect: "suspense", minds: { parrot: { feels: sly }, keeper: { feels: tired } } }
+  - { id: m2, t: 3, end: 7, where: orchard, what: "the keeper looks and sees nothing", effect: "held breath then a laugh", minds: { keeper: { feels: [suspicious, sleepy], believes: { thief_present: false } }, parrot: { feels: terrified, shows: still } } }
+  - { id: m3, t: 7, end: 10, where: orchard, what: "the parrot escapes", effect: "the button", minds: { parrot: { feels: joy }, keeper: { feels: sleepy } } }
+audience_must_end_believing: { mango_missing: true }

@@ -1,0 +1,22 @@
+effect: the viewer laughs because they know who is under the shawl and the guard does not
+entities:
+  - { id: merchant, kind: character, is: "a plump merchant" }
+  - { id: guard, kind: character, is: "a palace gate guard", believes: { gold_shawl_means_king: true } }
+  - { id: shawl, kind: object, is: "the king's gold shawl" }
+  - { id: gate, kind: place, is: "the palace gate" }
+places:
+  - { id: gateway, is: "an arched palace gateway at dusk", contains: [guard, gate], near: [lane] }
+  - { id: lane, is: "the lane outside the gate", contains: [merchant, shawl] }
+propositions:
+  - { id: gold_shawl_means_king, says: "whoever wears the gold shawl is the king", holds: false }
+  - { id: wearer_is_king, says: "the person at the gate is the king", holds: false }
+events:
+  - { id: wrap, t: 1.0, who: [merchant], does: "wraps the fallen shawl round himself", shows: { wearer_is_king: false }, where: lane, secret_from: [guard], state: { shawl: { worn_by: merchant } } }
+  - { id: arrive, t: 4.0, who: [merchant], does: "walks up to the gate with his back half turned", shows: { wearer_is_king: true }, shown_to: [guard], noticed_by: [guard], where: gateway }
+  - { id: bow, t: 6.0, who: [guard], does: "bows low and opens the gate", reacts_to: arrive, because: { wearer_is_king: true }, noticed_by: [merchant] }
+  - { id: grin, t: 8.0, who: [merchant], does: "grins at the camera and walks in", reacts_to: bow, audience: true }
+moments:
+  - { id: m1, t: 0, end: 4, where: lane, what: "the merchant finds and puts on the shawl", effect: "mischief", minds: { merchant: { feels: sly, wants: "a free way into the palace" } } }
+  - { id: m2, t: 4, end: 7, where: gateway, what: "the guard bows to the wrong man", effect: "a laugh", minds: { guard: { feels: respectful, believes: { wearer_is_king: true } }, merchant: { feels: nervous, shows: proud } } }
+  - { id: m3, t: 7, end: 10, where: gateway, what: "the merchant strolls in", effect: "the button", minds: { merchant: { feels: smug } } }
+audience_must_end_believing: { wearer_is_king: false }

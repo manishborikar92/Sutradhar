@@ -1,0 +1,24 @@
+questions:
+  viewing: { applies: true, why: "the scene moves from the lane to the gate and the viewer must follow the merchant" }
+  perception: { applies: true, why: "the guard must not see the merchant put the shawl on or see his face clearly" }
+  belief: { applies: true, why: "the joke is the guard's false belief that the wearer is the king" }
+  motivation: { applies: true, why: "the guard bows only because he believes it is the king" }
+  readability: { applies: true, why: "the shawl must read as the king's at a glance" }
+  causality: { applies: false, why: "the only result is the bow, caused on screen by the arrival" }
+  time-place: { applies: true, why: "two places, lane then gate, and dusk light" }
+  physics: { applies: false, why: "no weight or reach matters here" }
+  continuity: { applies: true, why: "the shawl must stay on the merchant once worn" }
+  sound: { applies: false, why: "no sound matters to any decision" }
+requirements:
+  - { id: r1, says: "The guard cannot see the merchant put on the shawl", serves: [wrap], kinds: [perception, belief], kind: measure, check: { test: "not sees(guard, merchant)", when: wrap } }
+  - { id: r2, says: "The guard never sees the merchant's face at the gate", serves: [arrive, m2], kinds: [perception, belief], kind: measure, check: { test: "not faces(merchant, guard)", when: { from: arrive, to: bow } } }
+  - { id: r3, says: "The viewer clearly sees who is under the shawl", serves: [m1], kinds: [readability, belief], kind: measure, check: { test: "visible(merchant) and size(merchant) >= 0.25", when: wrap, mode: ever } }
+  - { id: r4, says: "The bow reads as respect for a king", serves: [bow], kinds: [motivation, readability], kind: judge, question: "Does the guard's bow read as deep respect for royalty, not politeness to a stranger?" }
+  - { id: r5, says: "The shawl stays on the merchant", serves: [m2, m3], kinds: [continuity], kind: measure, check: { test: "state(shawl, 'worn_by') == 'merchant'", when: { from: m2, to: m3 } } }
+  - { id: r6, says: "The move from lane to gate is clear", serves: [m2], kinds: [viewing, time-place], kind: judge, question: "Can the viewer tell the merchant has walked from the lane to the palace gate?" }
+  - { id: r7, says: "The grin answers the bow", serves: [grin], kinds: [motivation], kind: judge, question: "Does the merchant's grin come after he sees the bow, and read as relief turned to glee?" }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: r2, says: "the merchant must still be recognisable to the viewer while hidden from the guard", outcome: accepted, why: "r3 covers the viewer side" }

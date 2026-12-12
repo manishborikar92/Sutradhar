@@ -1,0 +1,23 @@
+effect: a quiet warmth as care is passed from the old to the young
+entities:
+  - { id: woman, kind: character, is: "an old woman with a clay lamp" }
+  - { id: child, kind: character, is: "a small child on the steps" }
+  - { id: lamp, kind: object, is: "a small clay oil lamp" }
+  - { id: wind, kind: force, is: "an evening wind off the hills" }
+places:
+  - { id: steps, is: "stone steps up a hill", contains: [child], near: [shrine] }
+  - { id: shrine, is: "a tiny hilltop shrine", contains: [lamp] }
+propositions:
+  - { id: flame_lit, says: "the lamp's flame is burning", holds: false }
+  - { id: hands_shield_flame, says: "cupped hands keep a flame alive in wind", holds: true }
+events:
+  - { id: climb, t: 0.5, who: [woman], does: "climbs the steps slowly with the unlit lamp", where: steps, noticed_by: [child] }
+  - { id: light, t: 4.0, who: [woman], does: "lights the lamp at the shrine", makes: { flame_lit: true }, noticed_by: [child], where: shrine }
+  - { id: gust, t: 5.0, who: [wind], does: "gusts and bends the flame", noticed_by: [woman, child], where: shrine }
+  - { id: shield, t: 5.4, who: [woman], does: "cups her hands round the flame", reacts_to: gust, shows: { hands_shield_flame: true }, noticed_by: [child], where: shrine, state: { lamp: { flame: shielded } } }
+  - { id: copy, t: 8.0, who: [child], does: "cups his own small hands the same way", reacts_to: shield, because: { hands_shield_flame: true }, noticed_by: [woman], where: shrine }
+moments:
+  - { id: m1, t: 0, end: 4, where: steps, what: "the climb", effect: "calm", minds: { woman: { feels: tired, wants: "to light the lamp before dark" }, child: { feels: curious } } }
+  - { id: m2, t: 4, end: 7, where: shrine, what: "the flame nearly dies and is saved", effect: "tension then relief", minds: { woman: { feels: [worried, content] }, child: { feels: [shocked, joy] } } }
+  - { id: m3, t: 7, end: 11, where: shrine, what: "the child copies her", effect: "warmth", minds: { child: { feels: proud, believes: { hands_shield_flame: true } }, woman: { feels: joy } } }
+audience_must_end_believing: { flame_lit: true }

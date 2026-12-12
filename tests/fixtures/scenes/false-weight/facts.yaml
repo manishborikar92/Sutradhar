@@ -1,0 +1,9 @@
+duration: 10
+step: 0.1
+values:
+  "sees(lender, girl)": [[0, 4.4, true], [4.4, 6.2, false], [6.2, 10, true]]
+  "hears(girl, weight)": [[0, 10, true]]
+  "visible(weight)": [[0, 10, true]]
+  "visible(stone)": [[0, 10, true]]
+  "size(stone)": [[0, 10, 0.07]]
+  "state(scale, 'weight')": [[0, 5, "weight"], [5, 10, "stone"]]

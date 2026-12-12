@@ -1,0 +1,24 @@
+questions:
+  viewing: { applies: true, why: "the swap is quick and the viewer must see it" }
+  perception: { applies: true, why: "the lender must be looking away during the swap" }
+  belief: { applies: true, why: "the lender still believes his false weight is on the scale" }
+  motivation: { applies: true, why: "the girl acts on what she heard, the lender on what he believes" }
+  readability: { applies: true, why: "two similar weights must be told apart" }
+  causality: { applies: true, why: "the fair price comes from the swap" }
+  time-place: { applies: false, why: "one stall, a few seconds" }
+  physics: { applies: true, why: "a hollow weight must look lighter in the hand" }
+  continuity: { applies: true, why: "which weight is on the scale must stay clear" }
+  sound: { applies: true, why: "the hollow ring is how she finds out" }
+requirements:
+  - { id: r1, says: "The lender is turned away for the whole swap", serves: [swap, m2], kinds: [perception, belief], kind: measure, check: { test: "not sees(lender, girl)", when: swap } }
+  - { id: r2, says: "The girl hears the hollow ring", serves: [notice], kinds: [sound, motivation], kind: measure, check: { test: "hears(girl, weight)", when: notice, mode: ever } }
+  - { id: r3, says: "The viewer sees the swap clearly", serves: [swap], kinds: [viewing, readability], kind: measure, check: { test: "visible(weight) and visible(stone) and size(stone) >= 0.05", when: swap, mode: ever } }
+  - { id: r4, says: "The honest stone stays on the scale", serves: [weigh, m3], kinds: [continuity, causality], kind: measure, check: { test: "state(scale, 'weight') == 'stone'", when: m3 } }
+  - { id: r5, says: "The two weights look different", serves: [m1], kinds: [readability], kind: judge, question: "Can a viewer tell the hollow weight from the honest stone in a single glance?" }
+  - { id: r6, says: "The lender turns because of the pointing", serves: [look, distract], kinds: [motivation], kind: judge, question: "Does the lender's turn follow the girl's pointing hand, and read as curiosity?" }
+  - { id: r7, says: "The hollow weight moves like a light thing", serves: [notice], kinds: [physics], kind: judge, question: "Does the false weight bounce and tip like something lighter than it looks?" }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: missing, says: "the payment should be seen as fair", outcome: accepted, why: "covered by r4 and the critic's look at m3" }

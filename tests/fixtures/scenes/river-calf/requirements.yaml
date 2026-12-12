@@ -1,0 +1,25 @@
+questions:
+  viewing: { applies: true, why: "three places linked by running and the viewer must keep the calf in mind" }
+  perception: { applies: true, why: "the fisher finds the calf by sound and the village by the drum" }
+  belief: { applies: false, why: "nobody is mistaken about anything here" }
+  motivation: { applies: true, why: "each action answers the danger or the call" }
+  readability: { applies: true, why: "the calf in the reeds is small and the water level carries the danger" }
+  causality: { applies: true, why: "the rescue needs many hands, which is why the drum matters" }
+  time-place: { applies: true, why: "the rising water is the clock and the places change" }
+  physics: { applies: true, why: "mud, current and the pull of the chain must feel heavy" }
+  continuity: { applies: true, why: "the water only ever rises and the calf stays put until pulled" }
+  sound: { applies: true, why: "the bleat and the drum must carry to who hears them" }
+requirements:
+  - { id: r1, says: "The fisher is near enough to hear the calf", serves: [spot], kinds: [sound, perception], kind: measure, check: { test: "hears(fisher, calf)", when: spot, mode: ever } }
+  - { id: r2, says: "The villagers can hear the drum", serves: [beat, come], kinds: [sound, motivation], kind: measure, check: { test: "hears(villagers, drum)", when: beat, mode: ever } }
+  - { id: r3, says: "The water visibly rises through the film", serves: [rise, m1, m2], kinds: [time-place, continuity, readability], kind: judge, question: "Does the water line climb steadily so the viewer feels time running out?" }
+  - { id: r4, says: "The calf stays readable in the reeds", serves: [m1], kinds: [readability], kind: measure, check: { test: "visible(calf) and size(calf) >= 0.12", when: m1, mode: ever } }
+  - { id: r5, says: "His failed try shows why he needs help", serves: [try], kinds: [causality, physics, motivation], kind: judge, question: "Does his slip back show that one person cannot pull the calf out?" }
+  - { id: r6, says: "The chain pulls with weight", serves: [chain, m3], kinds: [physics, causality], kind: judge, question: "Does the chain lean back and strain together, and does the calf come free because of the pull?" }
+  - { id: r7, says: "The calf ends on the bank", serves: [chain], kinds: [continuity], kind: measure, check: { test: "state(calf, 'place') == 'bank'", when: m3, mode: end } }
+  - { id: r8, says: "The run from the huts to the bank keeps the viewer oriented", serves: [come], kinds: [viewing, time-place], kind: judge, question: "Can the viewer tell the villagers are coming from the huts above to the bank below?" }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: r3, says: "rising water could be measured if the engine reports it", outcome: rejected, why: "water level is not a predicate yet so it stays judged" }

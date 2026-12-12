@@ -1,0 +1,7 @@
+duration: 11
+step: 0.1
+values:
+  "visible(lamp)": [[0, 11, true]]
+  "size(lamp)": [[0, 11, 0.1]]
+  "sees(child, woman)": [[0, 11, true]]
+  "state(lamp, 'flame')": [[0, 5.4, "open"], [5.4, 11, "shielded"]]

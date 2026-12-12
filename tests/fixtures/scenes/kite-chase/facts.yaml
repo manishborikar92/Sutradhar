@@ -1,0 +1,9 @@
+duration: 12
+step: 0.1
+values:
+  "visible(monkey)": [[0, 12, true]]
+  "visible(kite)": [[0, 12, true]]
+  "sees(monkey, banana)": [[0, 7.2, false], [7.2, 12, true]]
+  "size(banana)": [[0, 12, 0.06]]
+  "state(kite, 'held_by')": [[0, 2, "boy"], [2, 9, "monkey"], [9, 12, "boy"]]
+  "sees(boy, monkey)": [[0, 12, true]]

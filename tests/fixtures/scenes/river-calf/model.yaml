@@ -1,0 +1,26 @@
+effect: relief and pride as a village works together against rising water
+entities:
+  - { id: fisher, kind: character, is: "a young fisherman" }
+  - { id: villagers, kind: group, is: "four villagers from the bank" }
+  - { id: calf, kind: animal, is: "a calf stuck in reeds" }
+  - { id: drum, kind: object, is: "a village drum on a post" }
+  - { id: water, kind: force, is: "the river rising after rain" }
+places:
+  - { id: reeds, is: "reeds in the shallows", contains: [calf], near: [bank] }
+  - { id: bank, is: "the muddy river bank", contains: [fisher, drum], near: [reeds, village] }
+  - { id: village, is: "huts above the bank", contains: [villagers] }
+propositions:
+  - { id: calf_trapped, says: "the calf is stuck", holds: true }
+  - { id: help_needed, says: "someone needs help at the river", holds: true }
+events:
+  - { id: rise, t: 0.5, who: [water], does: "creeps higher around the reeds", noticed_by: [calf], state: { water: { level: rising } } }
+  - { id: spot, t: 2.0, who: [fisher], does: "hears the calf bleat and turns", noticed_by: [{ who: fisher, by: sound }], shows: { calf_trapped: true } }
+  - { id: try, t: 3.5, who: [fisher], does: "wades in and slips back", because: { calf_trapped: true } }
+  - { id: beat, t: 6.0, who: [fisher], does: "runs to the drum and beats it", because: { calf_trapped: true }, shows: { help_needed: true }, noticed_by: [{ who: villagers, by: sound }] }
+  - { id: come, t: 8.0, who: [villagers], does: "run down from the huts", reacts_to: beat, because: { help_needed: true }, noticed_by: [fisher] }
+  - { id: chain, t: 11.0, who: [fisher, villagers], does: "form a human chain and pull the calf out", makes: { calf_trapped: false }, noticed_by: [calf], state: { calf: { place: bank } } }
+moments:
+  - { id: m1, t: 0, end: 3.5, where: reeds, what: "the water rises and the fisher hears the calf", effect: "worry", minds: { calf: { feels: terrified }, fisher: { feels: [curious, worried] } } }
+  - { id: m2, t: 3.5, end: 8, where: bank, what: "alone he fails, so he calls the village", effect: "urgency", minds: { fisher: { feels: [effort, worried], wants: "the calf safe", believes: { calf_trapped: true } }, calf: { feels: terrified } } }
+  - { id: m3, t: 8, end: 14, where: bank, what: "the village comes and together they pull it free", effect: "relief and pride", minds: { villagers: { feels: [worried, joy], believes: { help_needed: true } }, fisher: { feels: joy }, calf: { feels: relief } } }
+audience_must_end_believing: { calf_trapped: false }

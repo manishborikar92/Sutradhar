@@ -1,0 +1,8 @@
+duration: 10
+step: 0.1
+values:
+  "sees(guard, merchant)": [[0, 4, false], [4, 10, true]]
+  "faces(merchant, guard)": [[0, 7.5, false], [7.5, 10, true]]
+  "visible(merchant)": [[0, 10, true]]
+  "size(merchant)": [[0, 10, 0.4]]
+  "state(shawl, 'worn_by')": [[0, 1, ""], [1, 10, "merchant"]]

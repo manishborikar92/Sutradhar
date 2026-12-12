@@ -1,0 +1,8 @@
+duration: 14
+step: 0.1
+values:
+  "hears(fisher, calf)": [[0, 14, true]]
+  "hears(villagers, drum)": [[0, 14, true]]
+  "visible(calf)": [[0, 14, true]]
+  "size(calf)": [[0, 14, 0.15]]
+  "state(calf, 'place')": [[0, 11, "reeds"], [11, 14, "bank"]]

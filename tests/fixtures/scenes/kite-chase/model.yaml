@@ -1,0 +1,22 @@
+effect: a laugh at the boy outwitting the monkey with a banana
+entities:
+  - { id: boy, kind: character, is: "a boy flying a kite", believes: { monkey_wants_fruit: true } }
+  - { id: monkey, kind: animal, is: "a rooftop monkey" }
+  - { id: kite, kind: object, is: "a paper kite" }
+  - { id: banana, kind: object, is: "a ripe banana" }
+places:
+  - { id: roofs, is: "flat rooftops in a row", contains: [boy, monkey, kite, banana] }
+propositions:
+  - { id: monkey_has_kite, says: "the monkey holds the kite", holds: false }
+  - { id: monkey_wants_fruit, says: "the monkey would swap anything for fruit", holds: true }
+  - { id: banana_offered, says: "the boy holds out a banana", holds: false }
+events:
+  - { id: grab, t: 2.0, who: [monkey], does: "snatches the kite string", makes: { monkey_has_kite: true }, noticed_by: [boy], state: { kite: { held_by: monkey } } }
+  - { id: chase, t: 3.0, who: [boy], does: "runs after the monkey across the roofs", reacts_to: grab }
+  - { id: offer, t: 7.0, who: [boy], does: "holds up the banana", makes: { banana_offered: true }, noticed_by: [monkey], because: { monkey_wants_fruit: true } }
+  - { id: swap, t: 9.0, who: [monkey], does: "drops the kite and takes the banana", makes: { monkey_has_kite: false }, reacts_to: offer, because: { banana_offered: true }, state: { kite: { held_by: boy } } }
+moments:
+  - { id: m1, t: 0, end: 3, where: roofs, what: "the monkey snatches the kite", effect: "surprise", minds: { boy: { feels: [joy, shocked] }, monkey: { feels: sly } } }
+  - { id: m2, t: 3, end: 7, where: roofs, what: "the boy chases and fails", effect: "rising comedy", minds: { boy: { feels: angry, wants: "the kite back", believes: { monkey_has_kite: true } }, monkey: { feels: smug } } }
+  - { id: m3, t: 7, end: 12, where: roofs, what: "the banana trade", effect: "a laugh", minds: { boy: { feels: sly, shows: friendly }, monkey: { feels: joy, believes: { banana_offered: true } } } }
+audience_must_end_believing: { monkey_has_kite: false }

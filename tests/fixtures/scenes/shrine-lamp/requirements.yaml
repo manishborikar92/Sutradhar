@@ -1,0 +1,24 @@
+questions:
+  viewing: { applies: true, why: "the camera climbs with her from the steps to the shrine" }
+  perception: { applies: true, why: "the child must watch her hands to learn the gesture" }
+  belief: { applies: false, why: "nobody is deceived; the child learns something true" }
+  motivation: { applies: true, why: "the shield answers the gust and the copy answers the shield" }
+  readability: { applies: true, why: "a small flame and small hands carry the whole moment" }
+  causality: { applies: true, why: "the flame survives because of the hands" }
+  time-place: { applies: true, why: "evening light fading, from steps to shrine" }
+  physics: { applies: true, why: "the old woman climbs with effort and the wind really pushes the flame" }
+  continuity: { applies: true, why: "the flame must stay lit once saved" }
+  sound: { applies: true, why: "the wind is heard before the flame bends" }
+requirements:
+  - { id: r1, says: "The flame is big enough to read on a phone", serves: [light, m2], kinds: [readability], kind: measure, check: { test: "visible(lamp) and size(lamp) >= 0.08", when: m2 } }
+  - { id: r2, says: "The child is watching when she shields it", serves: [shield], kinds: [perception, motivation], kind: measure, check: { test: "sees(child, woman)", when: shield } }
+  - { id: r3, says: "The wind is heard before the flame bends", serves: [gust], kinds: [sound, causality], kind: judge, question: "Is the gust heard a moment before the flame bends, so the bend reads as caused by it?" }
+  - { id: r4, says: "The flame stays lit to the end", serves: [m3], kinds: [continuity, causality], kind: measure, check: { test: "state(lamp, 'flame') == 'shielded'", when: m3 } }
+  - { id: r5, says: "Her climb shows age and effort", serves: [climb, m1], kinds: [physics], kind: judge, question: "Does the climb look slow and effortful for an old woman, without being comic?" }
+  - { id: r6, says: "The copy mirrors the gesture", serves: [copy], kinds: [motivation, readability], kind: judge, question: "Is the child's gesture clearly the same as hers, and does it follow from watching her?" }
+  - { id: r7, says: "The move up to the shrine and the falling light read as one evening", serves: [m1, m2], kinds: [viewing, time-place], kind: judge, question: "Does the camera carry the viewer from the steps to the shrine without losing the place, as the light falls?" }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: list, says: "the tone is quiet so nothing should push for comic exaggeration", outcome: accepted, why: "r5 now says without being comic" }

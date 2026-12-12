@@ -1,0 +1,22 @@
+effect: satisfaction when the cheat is beaten with his own trick
+entities:
+  - { id: girl, kind: character, is: "a sharp village girl selling grain" }
+  - { id: lender, kind: character, is: "a greedy moneylender", believes: { weight_is_false: true } }
+  - { id: weight, kind: object, is: "the lender's hollow false weight" }
+  - { id: stone, kind: object, is: "an honest stone weight" }
+  - { id: scale, kind: object, is: "a hanging balance" }
+places:
+  - { id: stall, is: "the lender's market stall", contains: [girl, lender, weight, stone, scale] }
+propositions:
+  - { id: weight_is_false, says: "the weight on the scale is the false one", holds: true }
+events:
+  - { id: notice, t: 2.0, who: [girl], does: "taps the weight and hears it ring hollow", shows: { weight_is_false: true }, noticed_by: [{ who: girl, by: sound }] }
+  - { id: distract, t: 4.0, who: [girl], does: "points at a passing cow", noticed_by: [lender], because: { weight_is_false: true } }
+  - { id: look, t: 4.5, who: [lender], does: "turns to look at the cow", reacts_to: distract }
+  - { id: swap, t: 5.0, who: [girl], does: "swaps the false weight for the honest stone", makes: { weight_is_false: false }, secret_from: [lender], state: { scale: { weight: stone } } }
+  - { id: weigh, t: 7.0, who: [lender], does: "weighs her grain and pays the true price", because: { weight_is_false: true }, noticed_by: [girl] }
+moments:
+  - { id: m1, t: 0, end: 4, where: stall, what: "the girl discovers the cheat", effect: "curiosity", minds: { girl: { feels: suspicious, believes: { weight_is_false: true } }, lender: { feels: greedy } } }
+  - { id: m2, t: 4, end: 6, where: stall, what: "the distraction and the swap", effect: "suspense", minds: { girl: { feels: sly, shows: innocent }, lender: { feels: curious } } }
+  - { id: m3, t: 6, end: 10, where: stall, what: "the lender pays fairly without knowing", effect: "satisfaction", minds: { lender: { feels: smug, believes: { weight_is_false: true } }, girl: { feels: content } } }
+audience_must_end_believing: { weight_is_false: false }

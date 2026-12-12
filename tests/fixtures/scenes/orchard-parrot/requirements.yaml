@@ -1,0 +1,25 @@
+questions:
+  viewing: { applies: true, why: "the viewer needs the keeper and the tree in one view while he looks" }
+  perception: { applies: true, why: "the keeper hears the crack but must fail to pick out the parrot" }
+  belief: { applies: true, why: "the keeper wrongly decides nobody is there" }
+  motivation: { applies: true, why: "he wakes because of the sound and sleeps because he saw nothing" }
+  readability: { applies: true, why: "a green parrot among green leaves must still be found by the viewer" }
+  causality: { applies: true, why: "the crack causes the waking" }
+  time-place: { applies: false, why: "one place over a few seconds of noon" }
+  physics: { applies: false, why: "a mango is light for a parrot to carry in this telling" }
+  continuity: { applies: true, why: "the mango stays in the parrot's claws" }
+  sound: { applies: true, why: "the keeper must be near enough to hear the crack" }
+requirements:
+  - { id: r1, says: "The keeper hears the branch crack", serves: [snap, wake], kinds: [sound, causality, motivation], kind: measure, check: { test: "hears(keeper, branch)", when: snap, mode: ever } }
+  - { id: r2, says: "The keeper does not see the pluck", serves: [pluck], kinds: [perception], kind: measure, check: { test: "not sees(keeper, parrot)", when: pluck } }
+  - { id: r3, says: "The viewer can find the parrot while the keeper cannot tell it apart", serves: [freeze, m2], kinds: [readability, belief], kind: judge, question: "Can the viewer find the frozen parrot in the tree while it is believable that the keeper misses it?" }
+  - { id: r4, says: "The keeper and the tree share the frame while he looks", serves: [wake, m2], kinds: [viewing], kind: measure, check: { test: "in_frame(keeper) and in_frame(parrot)", when: { from: wake, to: freeze } } }
+  - { id: r5, says: "He lies back only after looking", serves: [sleep], kinds: [motivation], kind: judge, question: "Does the keeper visibly look into the tree and shrug before lying back?" }
+  - { id: r6, says: "The mango leaves with the parrot", serves: [flyoff, m3], kinds: [continuity], kind: measure, check: { test: "state(mango, 'held_by') == 'parrot'", when: flyoff } }
+  - { id: r7, says: "The keeper does not see the escape", serves: [flyoff], kinds: [perception], kind: measure, check: { test: "not sees(keeper, parrot)", when: flyoff } }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: r3, says: "this cannot be measured because it is about camouflage", outcome: accepted, why: "it stays a judged question" }
+    - { about: missing, says: "the parrot's stillness should be checked", outcome: accepted, why: "covered by r3's question" }

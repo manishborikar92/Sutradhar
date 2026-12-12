@@ -1,0 +1,25 @@
+questions:
+  viewing: { applies: true, why: "the chase crosses several roofs and the viewer must not lose who is where" }
+  perception: { applies: true, why: "the monkey must see the banana for the trade to work" }
+  belief: { applies: false, why: "nobody is fooled; the trade is open and honest" }
+  motivation: { applies: true, why: "the boy's offer rests on knowing monkeys want fruit" }
+  readability: { applies: true, why: "the kite string and the banana are small objects" }
+  causality: { applies: true, why: "the kite comes back only because of the banana" }
+  time-place: { applies: false, why: "one place and one continuous stretch of time" }
+  physics: { applies: true, why: "a kite is light and pulls in the wind" }
+  continuity: { applies: true, why: "the kite changes hands twice" }
+  sound: { applies: false, why: "no sound drives a decision here" }
+requirements:
+  - { id: r1, says: "The viewer sees the monkey take the kite", serves: [grab], kinds: [viewing, readability], kind: measure, check: { test: "visible(monkey) and visible(kite)", when: grab } }
+  - { id: r2, says: "The monkey can see the banana when it is offered", serves: [offer], kinds: [perception, motivation], kind: measure, check: { test: "sees(monkey, banana)", when: offer, mode: ever } }
+  - { id: r3, says: "The banana is large enough to read on a phone", serves: [m3], kinds: [readability], kind: measure, check: { test: "size(banana) >= 0.04", when: offer, mode: ever } }
+  - { id: r4, says: "The chase keeps its direction across the frame", serves: [chase, m2], kinds: [viewing], kind: judge, question: "Does the chase keep one direction of travel across the roofs so the viewer never loses who is chasing whom?" }
+  - { id: r5, says: "The kite ends with the boy", serves: [swap], kinds: [continuity, causality], kind: measure, check: { test: "state(kite, 'held_by') == 'boy'", when: m3, mode: end } }
+  - { id: r6, says: "The kite tugs like something light in the wind", serves: [m1], kinds: [physics], kind: judge, question: "Does the kite move and pull like a light thing in the wind rather than a stiff prop?" }
+  - { id: r7, says: "The boy reacts only after he notices the grab", serves: [chase], kinds: [motivation], kind: measure, check: { test: "sees(boy, monkey)", when: grab, mode: ever } }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: missing, says: "nothing checks that the swap is seen by the viewer", outcome: rejected, why: "r5 and the judged chase cover it and the swap sits inside m3" }
+    - { about: r3, says: "4 percent of the frame may be too small", outcome: accepted, why: "kept as a floor; the critic judges the rest" }
