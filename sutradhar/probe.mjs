@@ -25,15 +25,24 @@ const outFile = opt("--out", null), shotDir = opt("--shots", null), every = pars
 let times = (opt("--times", "") || "").split(",").filter(Boolean).map(Number);
 
 function findChrome() {
+  // render.py passes the path HyperFrames reports (`hyperframes browser path`) in STUDIO_CHROME;
+  // the search below is a fallback for running the probe by hand, on Linux, macOS or Windows.
   if (process.env.STUDIO_CHROME) return process.env.STUDIO_CHROME;
   const base = path.join(os.homedir(), ".cache", "hyperframes", "chrome", "chrome-headless-shell");
+  const names = ["chrome-headless-shell", "chrome-headless-shell.exe"];
   if (fs.existsSync(base)) {
     for (const v of fs.readdirSync(base).sort().reverse()) {
-      const p = path.join(base, v, "chrome-headless-shell-linux64", "chrome-headless-shell");
-      if (fs.existsSync(p)) return p;
+      const vdir = path.join(base, v);
+      if (!fs.statSync(vdir).isDirectory()) continue;
+      for (const plat of fs.readdirSync(vdir)) {
+        for (const n of names) {
+          const p = path.join(vdir, plat, n);
+          if (fs.existsSync(p)) return p;
+        }
+      }
     }
   }
-  throw new Error("headless Chrome not found: run `npx hyperframes browser ensure`");
+  throw new Error("headless Chrome not found: run `npm run browser` in the repository");
 }
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".ttf": "font/ttf", ".png": "image/png", ".svg": "image/svg+xml", ".wav": "audio/wav", ".json": "application/json" };
 const server = http.createServer((req, res) => {

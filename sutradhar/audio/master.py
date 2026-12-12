@@ -17,7 +17,7 @@ LIMIT = "aresample=192000,alimiter=limit={lim}:attack=2:release=80:level=disable
 
 
 def _ff(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *args], capture_output=True, text=True)
+    return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *args], capture_output=True, encoding="utf-8", errors="replace")
 
 
 def measure(path: Path) -> dict:

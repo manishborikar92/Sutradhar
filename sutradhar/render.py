@@ -5,6 +5,7 @@ film registered at each frame. Both use the headless Chrome HyperFrames keeps in
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -61,7 +62,8 @@ def preview(root: Path, spec: EpisodeSpec, count: int = 12) -> Path:
         ],
         cwd=root,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=600,
     )
     if p.returncode:
@@ -100,10 +102,22 @@ def render(root: Path, spec: EpisodeSpec, workers: int = 4, crf: int = 18) -> Pa
         "--quiet",
         "--json",
     ]
-    p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=3600)
+    p = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=3600)
     if p.returncode or not out.exists():
         raise RenderError("hyperframes render failed: " + (p.stderr or p.stdout)[-800:])
     return out
+
+
+def chrome_path(root: Path) -> str:
+    """The headless Chrome HyperFrames uses, on any platform (STUDIO_CHROME overrides)."""
+    if os.environ.get("STUDIO_CHROME"):
+        return os.environ["STUDIO_CHROME"]
+    p = subprocess.run([*_hyperframes(root), "browser", "path"], cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=120)
+    lines = [ln.strip() for ln in (p.stdout or "").splitlines() if ln.strip()]
+    path = lines[-1] if lines else ""
+    if p.returncode or not path or not Path(path).exists():
+        raise RenderError("headless Chrome not found: run `npm run browser` in the repository")
+    return path
 
 
 def probe(root: Path, comp: Path, times: list[float] | None = None, every: float = 0.0, shots_dir: Path | None = None, extra: list[str] | None = None) -> dict:
@@ -115,7 +129,8 @@ def probe(root: Path, comp: Path, times: list[float] | None = None, every: float
     if shots_dir:
         cmd += ["--shots", str(shots_dir)]
     cmd += extra or []
-    p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=3600)
+    env = {**os.environ, "STUDIO_CHROME": chrome_path(root)}
+    p = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=3600, env=env)
     if p.returncode not in (0, 2) or not out.exists():
         raise RenderError("probe failed: " + (p.stderr or p.stdout)[-800:])
     data = json.loads(out.read_text(encoding="utf-8"))

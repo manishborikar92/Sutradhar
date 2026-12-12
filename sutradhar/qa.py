@@ -37,13 +37,17 @@ def grab_frame(mp4: Path, t: float, out: Path) -> Image.Image:
 
 
 def _ffprobe(path: Path) -> dict:
-    p = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], capture_output=True, text=True)
+    p = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], capture_output=True, encoding="utf-8", errors="replace"
+    )
     return json.loads(p.stdout)
 
 
 def _detect(path: Path, filt: str, key: str) -> list[tuple[float, float]]:
     """Spans FFmpeg's freezedetect or blackdetect reports."""
-    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vf", filt, "-an", "-f", "null", "-"], capture_output=True, text=True)
+    p = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vf", filt, "-an", "-f", "null", "-"], capture_output=True, encoding="utf-8", errors="replace"
+    )
     spans, start = [], None
     for line in p.stderr.splitlines():
         if f"{key}_start" in line:
