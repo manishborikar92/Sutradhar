@@ -45,6 +45,9 @@ export const KINDS = {
   rope: [1, 6],
   rock: [0.2, 3],
   cow: [1.0, 1.6],         // height at the hump
+  bird: [0.2, 1.4],         // a pigeon or a hawk, beak to tail or wing tip to wing tip
+  balance: [1.2, 3.5],      // a merchant's or a royal balance: ground to the top of the beam's post
+  embankment: [0.3, 1.5],   // a field's earth bund: ground to its top
   sun: [0, 1e9],            // sky bodies are not on the ground plane: any size
   emblem: [0, 1e9],         // symbols and pictured ideas, not physical things
 };
