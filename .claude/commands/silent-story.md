@@ -26,7 +26,11 @@ Arguments: $ARGUMENTS
    the scene kit, with expressions and comic symbols on every beat) and the score (cartoon
    effects on every contact, the hero's theme, a held silence before the reversal), and the
    English release text. The film has no words: no voice, no captions.
-3. At the review stage, watch the film and the review sheets yourself (open the frame strips,
+3. At the critique stage, judge the render with fresh subagents as docs/RUNBOOK.md (critique)
+   says: one blind viewer that sees only the video, frames, contact sheet and sound list, and
+   separate story, character and camera critics. Fix every failure at the cheapest level and
+   judge the new render as the next round; after three rounds the run stops for me.
+   At the review stage, watch the film and the review sheets yourself (open the frame strips,
    `faces.jpg`, `shots.jpg` and `timeline.jpg`), do the silent test in docs/SILENT.md (retell
    the story from the frames alone, beat by beat), and tick only what you checked. Fix what
    fails and run again, at most three times; then stop and report what still fails.

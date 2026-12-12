@@ -45,6 +45,11 @@ beat of the gag map must be in the retelling: who did what, what they felt, and 
 or moving. A beat the retelling misses is re-staged (bigger pose, clearer face, a symbol, a held
 moment, a camera move to it), not explained.
 
+The run does this test itself at the critique stage: a blind viewer that never saw the documents
+retells the film, and every point of the story model it misses is a failure to fix
+(docs/QUALITY.md, Critics, the blind viewer and fixing). Watching the film yourself at review
+still comes after it.
+
 ## The documents of a wordless film
 
 A wordless film uses the same documents as any Sutradhar film, with three differences the gates

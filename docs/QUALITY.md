@@ -142,6 +142,35 @@ jumps behind it (the **joins** gate), and a `lapse` must hold the frame. Sound p
 (docs/PRODUCTION.md, Sound in space) uses the same snapshots, so a sound's loudness follows the
 same geometry that decides who can hear it.
 
+## Critics, the blind viewer and fixing
+
+What cannot be measured is judged after the render, in `08_review/critique.yaml`
+(`sutradhar/quality/critique.py`, the `critique` run stage). Each round is written down so
+nothing passes on trust, and what a round must cover comes from the film itself:
+
+- a **story critic** asks of every moment whether it makes sense where it falls;
+- a **character critic** for each character walks through the film as that character, moment by
+  moment, asking whether what they do, show and know follows from what they could have noticed;
+- a **camera critic** asks of every take whether each move has a purpose and shows what the
+  moment needs;
+- every requirement of `kind: judge` gets a verdict.
+
+Every finding and verdict gives the seconds of the frames that show it, and those frames must sit
+inside what it is about. A finding may name the kind of failure from `sutradhar/quality/questions.yaml`.
+
+Then a **blind viewer**, an agent that judged nothing and never saw the documents, watches only
+the video, frames, contact sheet and list of sounds and retells the film. The points it must have
+understood come from the story model: every moment, every wrong belief of a character that the
+audience knows is wrong, and what the audience must end up believing. Each point is looked up
+in the retelling, with words copied from it. A point the retelling misses is a failure, however
+well the critics liked the film.
+
+When anything fails, the failures are fixed at the cheapest level that removes the cause: the
+story model, the staging, the camera, the timing or the sound. The film is made again and judged
+as the next round, which records how each failure of the round before was fixed. A requirement
+changes only through a change in `01_story/requirements.yaml` that the challenger accepted. After
+three rounds, what still fails stops the run for a person, with what was tried.
+
 ## Defaults and departures
 
 Some good practice holds for nearly every film: a key face is big enough to read, the camera

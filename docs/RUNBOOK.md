@@ -163,6 +163,28 @@ The run calls `make`: score, master, composition, art, picture gate, render, QA 
 pack. A failed gate stops it with the report in `failures`: fix the cause in the scene, the
 score or the documents, never the gate. Each failed attempt counts toward `run.max_repairs`.
 
+## critique
+
+For a film with a story model (every wordless film), agents judge the render before anyone
+reviews it, in `08_review/critique.yaml` (docs/QUALITY.md, Critics, the blind viewer and fixing).
+`failures` lists what the round must cover, from the film itself: a story critic on every moment,
+a character critic for each character on each of their moments, a camera critic on every take,
+an answer to every judged requirement, and the points the blind viewer must have understood.
+
+1. Start a fresh subagent as the blind viewer. Give it the MP4, the frame strips, the contact
+   sheet and the list of sounds, nothing else, and ask it to retell the film. Copy its retelling
+   word for word.
+2. Start a separate subagent for each critic. Each judges with the frames in hand and gives the
+   seconds of the frames that show what it says.
+3. Look each point up in the retelling: `found: true` only with words copied from it.
+4. When anything fails, fix it at the cheapest level (the story model, the staging, the camera,
+   the timing or the sound) and run `next`; the film is made again. Judge the new render as the
+   next round, and record how each failure of the round before was fixed. A requirement changes
+   only through an accepted change in `01_story/requirements.yaml`.
+
+After three rounds, what still fails stops the run as `blocked`, with what was tried, for a
+person to decide.
+
 ## review
 
 Open `build/<slug>/review/`: watch the MP4 with sound, then the strips, `faces.jpg`,

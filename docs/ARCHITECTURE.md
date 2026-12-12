@@ -22,7 +22,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     sound.py               the rendered sound (hushes, dead air, cuts, music bed, low end)
     picture.py             the probed frames (scale, ground, contact, camera, sky, faces, ...)
     engine_data.py         facts read from the engine (emotions, size ranges)
-  quality/                 each film's story model and its own requirements (docs/QUALITY.md)
+  quality/                 each film's story model, its own requirements and its critique (docs/QUALITY.md)
     questions.yaml         the open list of kinds of failure every film answers
     model.py               01_story/model.yaml: who knows what and when
     requirements.py        01_story/requirements.yaml: questions, requirements, challenge
@@ -129,7 +129,10 @@ which the bible gate and the identity gate compare against (`sutradhar/identity.
    reads what the scene registered (subjects, scale, ground, contacts, sky, texts, camera).
    `gates/picture.py` judges it.
 7. **Preview** contact sheet, then the **render** (HyperFrames, H.264 + AAC).
-8. **QA and review.** `qa.py` checks the MP4; `review.py` writes the review pack and `REVIEW.md`.
+8. **Critique.** For a film with a story model, critics and a blind viewer judge the render in
+   `08_review/critique.yaml`; `quality/critique.py` checks each round is complete and whether
+   the film passed it.
+9. **QA and review.** `qa.py` checks the MP4; `review.py` writes the review pack and `REVIEW.md`.
    `approve` signs off once every line is ticked.
 
 ## One clock

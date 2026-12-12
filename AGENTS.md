@@ -85,6 +85,8 @@ requirements, [docs/RUNBOOK.md](docs/RUNBOOK.md) for the run,
    `scene.js` hands the blocking to the scene kit (`engine/kit/stage.js`); add code to it only
    for a signature moment the kit cannot stage.
 4. `python -m sutradhar make <slug>`. A failed gate stops the build: fix the cause, not the gate.
+   A film with a story model is then judged by critics and a blind viewer (docs/QUALITY.md,
+   Critics, the blind viewer and fixing) before review.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
    done, and retell the story from the frames alone (docs/SILENT.md, The silent test): if a beat
    cannot be read without words, re-stage it. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
