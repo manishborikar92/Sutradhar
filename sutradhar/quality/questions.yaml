@@ -1,0 +1,70 @@
+# The open list of the kinds of failure a film can have. The requirement analyst asks every
+# question here about every film and records, for that film, whether it applies and why
+# (01_story/requirements.yaml, `questions`). Nothing here names a story, a character, a place or
+# a scene: these are questions, not rules. A new kind joins the list only with the owner's
+# approval (docs/QUALITY.md, "Adding a kind of failure").
+- id: viewing
+  name: Viewing continuity
+  ask: Does the camera keep the viewer oriented, and is every break in its path earned by the story?
+  probe:
+    - Where is the viewer's attention meant to be in each moment, and does the camera take it there?
+    - Which breaks in the camera's path (cuts, jumps in time or place) does the story need, and why?
+    - Does a character keep their side of the frame and their direction of travel unless the camera shows the change?
+- id: perception
+  name: Perception
+  ask: Who can see, hear or otherwise notice what, at each moment?
+  probe:
+    - For each event, who is placed to notice it, by which sense, and who must not?
+    - What stands between characters, and what does each one's facing and the light allow them to see?
+    - Is a character's not noticing something believable from where they are?
+- id: belief
+  name: Belief and deception
+  ask: What does each character believe, what made them believe it, and what must they not learn yet?
+  probe:
+    - Which beliefs are false, and which event the character noticed planted each one?
+    - What would undo a false belief too early, and is that kept from the character?
+    - What does the audience know that a character does not, and the other way round?
+- id: motivation
+  name: Motivation and reaction
+  ask: Does every action, glance and expression follow from what that character knows, wants and feels?
+  probe:
+    - What does each character want in each moment, and does their action serve it?
+    - Does every reaction come after the character could have noticed its cause?
+    - When a character hides what they feel, what do they show instead, and can the audience tell?
+- id: readability
+  name: Readability
+  ask: Can a viewer read the important thing in each moment, on the screen it will be watched on?
+  probe:
+    - What is the one thing the viewer must read in each moment, and is it large, lit and clear of clutter?
+    - Is each face that carries a feeling big enough to read on a phone?
+    - Does anything compete for attention at the moment that matters?
+- id: causality
+  name: Cause and effect
+  ask: Is every result the story depends on visibly caused?
+  probe:
+    - Which results does the ending depend on, and where is each one's cause shown?
+    - Could a viewer explain how each result came about from the pictures and sounds alone?
+- id: time-place
+  name: Time and place
+  ask: Can the viewer tell when and where each moment is?
+  probe:
+    - How does the viewer know time has passed, and how much?
+    - When the place changes, how does the viewer know where they are?
+- id: physics
+  name: Physical truth
+  ask: Do weight, size, reach and effort look right?
+  probe:
+    - What is heavy, light, large or small in the story, and does the movement show it?
+    - Do things fit where they go, and can characters reach what they touch?
+- id: continuity
+  name: Object and space continuity
+  ask: Does every object and person stay where and how they were, unless something changed it?
+  probe:
+    - Which objects change state, and is every change caused by an event?
+    - Where is each character when out of frame, and could they have got to where they next appear?
+- id: sound
+  name: Sound perspective
+  ask: Do sounds come from somewhere, and does each character react only to what they could hear?
+  probe:
+    - Where does each sound come from, and how loud should it be where the camera and each character are?
+    - Who is close enough to hear each sound that matters?

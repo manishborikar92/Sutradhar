@@ -1,0 +1,19 @@
+"""Context-aware quality: each film's own checks, written from its own story.
+
+    questions.yaml   the open list of kinds of failure every film is asked about
+    model.py         the story model (01_story/model.yaml): entities, places, propositions,
+                     events with who noticed them, moments with each character's mind;
+                     beliefs follow from what each character noticed
+    requirements.py  the film's own requirements (01_story/requirements.yaml), challenged
+    checks.py        the check language measured requirements are written in
+    facts.py         answers to the check language's predicates
+    gates.py         the model gate and the requirements gate (logic and structure only)
+
+Nothing in this package names a story, a character, a place or a scene. See docs/QUALITY.md.
+"""
+
+from .checks import PREDICATES, CheckError, evaluate, validate  # noqa: F401
+from .facts import TableFacts  # noqa: F401
+from .gates import gate_model, gate_requirements, risky_events  # noqa: F401
+from .model import StoryModel, load_model  # noqa: F401
+from .requirements import Requirements, load_requirements, questions  # noqa: F401
