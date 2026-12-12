@@ -15,7 +15,8 @@
  * feet, turns, acts from the action vocabulary (puppet.js POSES), feels (EMOTIONS), jolts on
  * impacts and speaks with the lip-sync track.
  *
- * A camera key on an actor follows it, its lift into the air included.
+ * A camera key on an actor follows it, its lift into the air included. An actor's `looks` keys
+ * put its eyes on another actor or a set piece (the pupils turn to it), whatever the feeling.
  *
  * Signature moments, the few beats no library move can play, are the second argument:
  *   actors: { name(t, state, rig) -> state }  change an actor's state ({ pose, x, y, depth, alpha, air })
@@ -24,7 +25,7 @@
  *   over(c, t, cam, rig)                  draw in screen space under the captions
  *   light(t, base) -> { dim, warm }       change the light
  * rig gives them the stage: rig.actor(name, t), rig.spec[name], rig.x(name, t), rig.env(t, cam),
- * rig.look (the kit), m, ground.
+ * rig.look (the kit), m, ground, and rig.atDepth(c, back, cam, fn) to draw `back` metres deep.
  *
  * The kit contract (every look's kit.js exports these):
  *   look, FONTS, TRANSITIONS { name: seconds }, MOTION { step, boil }, SET, castOf, upmOf,
@@ -38,7 +39,7 @@ import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
 import { applyCamera } from "../camera.js";
 import { resolve, act, tremor, withFeel, POSES } from "../puppet.js";
-import { m, UNIT, keyed, registerGround, viewOf } from "../world.js";
+import { m, UNIT, keyed, registerGround, depthGround, viewOf } from "../world.js";
 import { toScreen } from "../camera.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
@@ -150,9 +151,44 @@ export function stage(cues, sig = {}) {
   const spec = Object.fromEntries(Object.entries(B.cast).map(([n, c]) => [n, L.castOf(c.archetype, c.dress ?? {}, B.params)]));
   const names = Object.keys(B.actors).sort((a, b) => (B.actors[a].z ?? 0) - (B.actors[b].z ?? 0));
   const tracks = Object.fromEntries(names.map((n, i) => [n, actorTrack(n, B.actors[n], spec[n], { jaw, seed: i + 2 })]));
+  // where a set piece is: its own x, or, while actors carry it (`carried`: [[from, to, [actors]]]),
+  // between its carriers, eased in and out over 0.2 s at the ends of the carry
+  const pieceX = (p, t) => {
+    const kind = L.SET[p.kind], own = m(p.x) + (kind.at ? kind.at(p, t) : 0);
+    for (const [a, b, who] of p.carried ?? []) {
+      if (t < a || t > b) continue;
+      const xs = who.filter((n) => tracks[n]).map((n) => tracks[n](t).x);
+      if (!xs.length) continue;
+      const mid = xs.reduce((sum, v) => sum + v, 0) / xs.length, k = Math.max(0, Math.min(1, (t - a) / 0.2, (b - t) / 0.2));
+      return own + (mid - own) * k * k * (3 - 2 * k);
+    }
+    return own;
+  };
   // where an actor is: smooth, for the camera to follow
+  // the eyes: an actor's `looks` aim the pupils at another actor or a set piece, so what a
+  // character is watching shows (a figure further back reads higher on the screen)
+  const heightOf = (n, s) => 0.92 * bodyHeight(s.pose, spec[n].height ?? 1.7, L.upmOf(spec[n])) + (s.y ?? 0) / UNIT;
+  const gazeAt = (n, s, t) => {
+    let tgt = "";
+    for (const [tk, g] of B.actors[n].looks ?? []) if (tk <= t) tgt = g;
+    if (!tgt) return s;
+    let tx, tb, th;
+    if (B.actors[tgt]) {
+      const o = tracks[tgt](t);
+      [tx, tb, th] = [o.x / UNIT, o.back ?? 0, heightOf(tgt, o)];
+    } else {
+      const p = B.set.find((q) => q.id === tgt), kind = p && L.SET[p.kind];
+      if (!kind) return s;
+      tx = pieceX(p, t) / UNIT;
+      tb = keyed(p.back, t, 0);
+      th = (p.y ?? 0) + 0.4 + (Array.isArray(p.lift) ? keyed(p.lift, t, 0) : 0);
+    }
+    const dx = (tx - s.x / UNIT) * (s.face ?? 1), up = th - heightOf(n, s) + 0.3 * (tb - (s.back ?? 0)), d = Math.hypot(dx, up) || 1;
+    const k = (v) => Math.max(-1, Math.min(1, v));
+    return { ...s, pose: { ...s.pose, gaze: k((dx / d) * 1.2), gazeY: k((-1.4 * up) / d), watching: tgt } };
+  };
   const actor = (n, t) => {
-    let s = tracks[n](t);
+    let s = gazeAt(n, tracks[n](t), t);
     if (s.enter != null) s.depth = L.enter(t, s.enter);
     if (sig.actors?.[n]) s = sig.actors[n](t, s, rig) ?? s;
     return s;
@@ -207,8 +243,16 @@ export function stage(cues, sig = {}) {
   const atDepth = (c, back, cm, fn) => {
     if (!back) return fn();
     const k = shrink(back), hy = GROUND - EYE;
-    c.save(); c.translate(cm.x * (1 - k), hy * (1 - k)); c.scale(k, k); fn(); c.restore();
+    c.save(); c.translate(cm.x * (1 - k), hy * (1 - k)); c.scale(k, k);
+    // the probe's ruler at this depth: what is drawn here is judged against the ground and
+    // the metre at its own depth, not at the front line
+    const fr = typeof window !== "undefined" ? window.__probeFrame : null, was = fr?.here;
+    if (fr) fr.here = depthGround(c, GROUND);
+    fn();
+    if (fr) fr.here = was;
+    c.restore();
   };
+  rig.atDepth = atDepth; // a scene hook draws something `back` metres deep: rig.atDepth(c, back, cm, () => ...)
   const farBack = () => Math.max(0, ...B.set.map((p) => (Array.isArray(p.back) ? Math.max(...p.back.map((k) => k[1])) : p.back ?? 0)),
     ...names.map((n) => Math.max(B.actors[n].back ?? 0, ...B.actors[n].walks.map((w) => w.back ?? 0))));
   const FAR = farBack() + 2;
@@ -235,7 +279,7 @@ export function stage(cues, sig = {}) {
     items.sort((a, b) => b.back - a.back || a.order - b.order || a.i - b.i);
     for (const it of items) {
       if (it.p) {
-        const p = it.p, kind = L.SET[p.kind], x = m(p.x) + (kind.at ? kind.at(p, t) : 0);
+        const p = it.p, kind = L.SET[p.kind], x = pieceX(p, t);
         if (inView(x, kind.half(p), it.back)) L.layer(c, (Ly) => atDepth(Ly, it.back, cm, () => kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E)), E);
       } else {
         const n = it.n, s = drawn(n, t);
@@ -246,11 +290,35 @@ export function stage(cues, sig = {}) {
         }));
       }
     }
+    pulledRopes(c, t, cm, E);
     if (sig.front) sig.front(c, t, cm, rig);
     c.restore();
     if (sig.over) sig.over(c, t, cm, rig);
     if (L.over) L.over(c, E);
     captions(c, t, T.texts, L.caption);
+  }
+
+  // a rope pulled by an actor (`pulled`: [[from, to, actor]] on a piece whose kind has a
+  // ropeTop): from the top of its rope down to the actor's hands, drawn once both are placed
+  function pulledRopes(c, t, cm, E) {
+    for (const p of B.set) {
+      const kind = L.SET[p.kind], top = kind.ropeTop ? kind.ropeTop(p) : null;
+      if (top == null || (p.on && (t < p.on[0] || t > p.on[1]))) continue;
+      for (const [a, b, who] of p.pulled ?? []) {
+        const hand = E.hands?.[who];
+        if (t < a || t > b || !hand) continue;
+        let m0;
+        atDepth(c, deep ? faceBack(p, t) : 0, cm, () => { m0 = c.getTransform(); });
+        const px = pieceX(p, t), py = GROUND - m(p.y ?? 0) - m(top);
+        const from = [m0.a * px + m0.c * py + m0.e, m0.b * px + m0.d * py + m0.f], to = [(hand.F[0] + hand.B[0]) / 2, (hand.F[1] + hand.B[1]) / 2];
+        const w = m(0.035) * Math.hypot(m0.a, m0.b);
+        c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.lineCap = "round";
+        for (const [lw, col] of [[w * 1.9, "rgb(40,30,24)"], [w, "rgb(200,170,110)"]]) {
+          c.beginPath(); c.moveTo(...from); c.lineTo(...to); c.lineWidth = lw; c.strokeStyle = col; c.stroke();
+        }
+        c.restore();
+      }
+    }
   }
 
   function drawWorld(c, t, cm) {
@@ -264,7 +332,7 @@ export function stage(cues, sig = {}) {
       L.backdrop(Ly, E);
       for (const p of B.set) {
         if (p.on && (t < p.on[0] || t > p.on[1])) continue;
-        const kind = L.SET[p.kind], x = m(p.x) + (kind.at ? kind.at(p, t) : 0);
+        const kind = L.SET[p.kind], x = pieceX(p, t);
         if (inView(x, kind.half(p))) kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E);
       }
       L.ground(Ly, GROUND, E);
@@ -278,6 +346,7 @@ export function stage(cues, sig = {}) {
         id: n, prop: s.prop, air: s.air || undefined, env: E,
       });
     }
+    pulledRopes(c, t, cm, E);
     if (sig.front) sig.front(c, t, cm, rig);
     c.restore();
     if (sig.over) sig.over(c, t, cm, rig);
@@ -335,7 +404,7 @@ export function stage(cues, sig = {}) {
     });
     B.set.forEach((p, i) => {
       const kind = L.SET[p.kind], name = p.id || `${p.kind}#${i}`, back = pieceBack(p, t);
-      const x = (m(p.x) + (kind.at ? kind.at(p, t) : 0)) / UNIT, half = kind.half(p) / UNIT;
+      const x = pieceX(p, t) / UNIT, half = kind.half(p) / UNIT;
       const bx = kind.box ? kind.box(p, t) : { w: 2 * half, d: 0.5, h: 1, solid: false };
       const lift = (p.y ?? 0) + (bx.lift ?? 0), solid = bx.solid !== false && bx.h > 0;
       const state = {};

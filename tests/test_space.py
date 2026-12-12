@@ -187,3 +187,49 @@ def test_a_body_crouched_behind_a_bush_is_hidden_and_stands_up_into_view(tmp_pat
     assert low["h"] < tall["h"] - 0.25, "a kneeling body is reported lower than a standing one"
     assert not ask(f, "sees(watcher, hider)", 1.0), "the bush hides the kneeling thief"
     assert ask(f, "sees(watcher, hider)", 4.0), "standing, his head shows over the bush"
+
+
+CARRY = """
+look: toon
+light: {keys: [[0, 0.1, 0.4], [end, 0.1, 0.4]]}
+cast:
+  front: {archetype: guard}
+  rear: {archetype: thief}
+set:
+  - {kind: chest, id: box, x: -3, back: 1, lift: 0.8, carried: [[1, 9, [front, rear]]]}
+actors:
+  front:
+    x: -2.4
+    face: right
+    back: 1
+    walks: [{to: 2.6, steps: [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]}]
+  rear:
+    x: -3.6
+    face: right
+    back: 1
+    walks: [{to: 1.4, steps: [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]}]
+camera:
+  takes:
+    arrive: [{t: 0, on: [0, 1.5], metres: 14}]
+    blessing: [{t: 11, on: [0, 1.5], metres: 14}]
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_a_carried_piece_stays_between_its_carriers_and_rests_where_it_is_put_down(tmp_path):
+    from sutradhar.quality.probe import scene_facts
+    from sutradhar.render import chrome_path
+    from tests.conftest import SAMPLE, sample_root
+
+    root = sample_root(tmp_path)
+    try:
+        chrome_path(root)
+    except Exception:
+        pytest.skip("no headless Chrome")
+    (root / "episodes" / SAMPLE / "06_blocking.yaml").write_text(CARRY, encoding="utf-8")
+    f = scene_facts(root, SAMPLE, step=0.5)
+    for t in (2.0, 3.0, 4.0, 5.0, 7.0):
+        s = f.at(t).things
+        mid = (s["front"]["x"] + s["rear"]["x"]) / 2
+        assert s["box"]["x"] == pytest.approx(mid, abs=0.05), f"the chest is in its carriers' hands at {t} s"
+    assert f.at(10.0).things["box"]["x"] == pytest.approx(-3, abs=0.05), "once put down it is where the set puts it"

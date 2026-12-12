@@ -153,6 +153,12 @@ export function reach(pose, spec, o, target, tool) {
  */
 export function registerFigure(c, at, spec, j, o, { g = null, bl = null, soft = false, face = 1, crown = 120 } = {}) {
   if (!o.id) return;
+  if (o.env && !o.sheetScale) {
+    // where its hands are on the canvas this frame, for a set piece held in them (a pulled rope)
+    c.save(); at(c); const m = c.getTransform(); c.restore();
+    const S = ([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+    (o.env.hands ??= {})[o.id] = { F: S(j.armF.end), B: S(j.armB.end), k: Math.hypot(m.a, m.b) };
+  }
   c.save(); at(c);
   registerSubject(c, o.id, j, { key: o.key ?? true, soft, air: o.air ?? soft, crown, face,
     blink: bl ? +bl.since.toFixed(2) : null, bare: g ? bareCount(g) : 0, cloth: g ? g.poly : null,

@@ -118,3 +118,38 @@ def test_the_starter_is_blocked_on_the_kit(tmp_path):
     assert gs and gs[0].passed, gs[0].failures()
     scene = (STARTER / "scene.js").read_text(encoding="utf-8")
     assert "engine/kit/stage.js" in scene and "stage(CUES" in scene
+
+
+def test_an_actor_watches_another_actor_and_a_look_at_nothing_known_fails_the_gate(demo):
+    root, edir, d, ep = demo
+    _edit(edir, "    feel: [[0, content], [bless, joy, 0.6]]", "    feel: [[0, content], [bless, joy, 0.6]]\n    looks: [[bow, king], [17.0, '']]")
+    assert _gate(edir, d, ep).passed
+    staged = blocking.resolve(blocking.load(edir), d["timeline"], d["shots"], ep.duration, ep.cues)
+    assert staged["actors"]["sage"]["looks"] == [[pytest.approx(9.0), "king"], [17.0, ""]]
+    _edit(edir, "[bow, king]", "[bow, nobody]")
+    g = _gate(edir, d, ep)
+    assert not g.passed and not g.checks["looks_at_someone"][0], g.failures()
+
+
+def test_a_carried_piece_names_actors_and_its_times_resolve(demo):
+    root, edir, d, ep = demo
+    _edit(edir, "seed: 5, fire:", "seed: 5, carried: [[bow, 17.0, [sage, king]]], fire:")
+    assert _gate(edir, d, ep).passed
+    staged = blocking.resolve(blocking.load(edir), d["timeline"], d["shots"], ep.duration, ep.cues)
+    altar = next(p for p in staged["set"] if p["kind"] == "altar")
+    assert altar["carried"] == [[pytest.approx(9.0), 17.0, ["sage", "king"]]]
+    _edit(edir, "[sage, king]", "[sage, nobody]")
+    g = _gate(edir, d, ep)
+    assert not g.passed and not g.checks["held_by_actors"][0], g.failures()
+
+
+def test_a_pulled_piece_names_its_puller_and_its_times_resolve(demo):
+    root, edir, d, ep = demo
+    _edit(edir, "seed: 5, fire:", "seed: 5, pulled: [[bow, 17.0, sage]], fire:")
+    assert _gate(edir, d, ep).passed
+    staged = blocking.resolve(blocking.load(edir), d["timeline"], d["shots"], ep.duration, ep.cues)
+    altar = next(p for p in staged["set"] if p["kind"] == "altar")
+    assert altar["pulled"] == [[pytest.approx(9.0), 17.0, "sage"]]
+    _edit(edir, "17.0, sage]", "17.0, nobody]")
+    g = _gate(edir, d, ep)
+    assert not g.passed and not g.checks["held_by_actors"][0], g.failures()

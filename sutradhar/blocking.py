@@ -93,6 +93,9 @@ class Actor(Strict):
     turns: list[Turn] = []
     acts: list[Act] = []
     feel: list[tuple] = []  # [time, emotion, blend seconds]
+    # where the eyes are from a time on: [time, what] with another actor or a set piece's id, or
+    # "" to let the feeling place them again. What a character is watching is seen in the eyes.
+    looks: list[tuple[Time, str]] = []
     hits: list[Hit] = []
     tremor: float = 0.4  # how much the hide shivers on its sticks
     lag: float = 0.06  # how far the hands trail the body (seconds)
@@ -112,6 +115,11 @@ class Piece(BaseModel):
     y: float = 0.0
     back: float | list = 0.0  # metres back from the camera's front line; keyed [[t, metres], ...] to move
     on: tuple[Time, Time] | None = None
+    # carried by actors: [[from, to, [actor, ...]], ...]. Between those times the piece goes where
+    # its carriers go (between them), so a carried thing never drifts out of the hands holding it.
+    carried: list[tuple[Time, Time, list[str]]] = []
+    # a rope on it pulled by an actor: [[from, to, actor], ...]; the rope runs to that actor's hands
+    pulled: list[tuple[Time, Time, str]] = []
 
 
 class SkyBody(Strict):
@@ -231,6 +239,15 @@ class Times:
         return ts
 
 
+def _seen(b: Blocking, who: str, what: str) -> str:
+    """The target of an actor's look: another actor or a set piece by id (or "" for none)."""
+    if what and what != who and (what in b.actors or any(p.id == what for p in b.set)):
+        return what
+    if what:
+        raise ValueError(f"{who} looks at {what!r}: name another actor or a set piece's id")
+    return ""
+
+
 def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, cues: dict | None = None) -> dict:
     """The blocking with every time in seconds: what the engine reads (cues.js BLOCKING)."""
     T = Times(tl, shots, duration, cues)
@@ -261,6 +278,7 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             "turns": sorted([[T(x.t), 1 if x.to == "right" else -1, x.dur] for x in a.turns]),
             "acts": acts,
             "feel": sorted([[T(f[0]), f[1], *(f[2:3] or [0.5])] for f in a.feel], key=lambda f: f[0]),
+            "looks": sorted([[T(t), _seen(b, name, what)] for t, what in a.looks], key=lambda k: k[0]),
             "hits": [[T(h.t), h.px, h.dur] for h in a.hits],
             "tremor": a.tremor,
             "lag": a.lag,
@@ -275,7 +293,15 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
         "sky": [{"body": s.body, "r": s.r, "path": [{"t": T(p[0]), "x": p[1], "y": p[2]} for p in s.path]} for s in b.sky],
         "light": {"at": list(b.light.at), "keys": [[T(k[0]), k[1], k[2]] for k in b.light.keys], "flutter": [T(x) for x in b.light.flutter]},
         "cast": {n: m.model_dump() for n, m in b.cast.items()},
-        "set": [{**p.model_dump(exclude={"on"}), "on": span(p.on)} for p in b.set],
+        "set": [
+            {
+                **p.model_dump(exclude={"on", "carried", "pulled"}),
+                "on": span(p.on),
+                "carried": [[T(a), T(z), list(w)] for a, z, w in p.carried],
+                "pulled": [[T(a), T(z), w] for a, z, w in p.pulled],
+            }
+            for p in b.set
+        ],
         "actors": actors,
         "camera": {"seed": b.camera.seed, "breathe": b.camera.breathe, "takes": cams},
         "post": b.post,

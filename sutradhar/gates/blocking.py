@@ -39,7 +39,7 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
             outside.append(f"{where}@{t:g}")
         return t
 
-    bad_moves, bad_feel, empty_walks, unseen = [], [], [], []
+    bad_moves, bad_feel, empty_walks, unseen, blind = [], [], [], [], []
     for name, a in b.actors.items():
         for i, k in enumerate(a.acts):
             when(k.t, f"{name}.acts[{i}]")
@@ -56,6 +56,10 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
             when(x.t, f"{name}.turns[{i}]")
         for i, h in enumerate(a.hits):
             when(h.t, f"{name}.hits[{i}]")
+        for i, (t, what) in enumerate(a.looks):
+            when(t, f"{name}.looks[{i}]")
+            if what and (what == name or (what not in b.actors and not any(p.id == what for p in b.set))):
+                blind.append(f"{name} at {what!r}")
         if a.on:
             when(a.on[0], f"{name}.on"), when(a.on[1], f"{name}.on")
         if a.enter is not None:
@@ -83,6 +87,7 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
     g.add("feelings_known", not bad_feel, f"{bad_feel[:4]} (feelings: {sorted(feelings)})")
     g.add("walks_have_steps", not empty_walks, f"no heel strikes for {empty_walks}: add step events by the walker on the timeline")
     g.add("footsteps_are_seen", not unseen, f"step events no walk lands on: {unseen}")
+    g.add("looks_at_someone", not blind, f"a look names no other actor or set piece id: {blind[:4]}")
 
     takes = {s.id: s for s in (shots.shots if shots else [])}
     bad_takes = [tid for tid in b.camera.takes if tid not in takes]
@@ -103,7 +108,15 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
     g.add("camera_holds_the_cast", not lost, f"{lost[:6]}")
     strange = [f"set[{i}]: {p.kind}" for i, p in enumerate(b.set) if p.kind not in kinds]
     g.add("set_from_library", not strange, f"not in the {b.look} set library: {strange} (one of {sorted(kinds)})")
+    loose = []
     for i, p in enumerate(b.set):
         if p.on:
             when(p.on[0], f"set[{i}]"), when(p.on[1], f"set[{i}]")
+        for a, z, who in p.carried:
+            when(a, f"set[{i}].carried"), when(z, f"set[{i}].carried")
+            loose += [f"set[{i}]: {w}" for w in who if w not in b.actors] + ([f"set[{i}]: nobody"] if not who else [])
+        for a, z, who in p.pulled:
+            when(a, f"set[{i}].pulled"), when(z, f"set[{i}].pulled")
+            loose += [] if who in b.actors else [f"set[{i}] pulled by {who!r}"]
+    g.add("held_by_actors", not loose, f"a carried or pulled piece names no actor: {loose[:4]}")
     return g
