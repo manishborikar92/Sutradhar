@@ -4,7 +4,8 @@ Spot effects: whoosh, riser, reverse_swell, impact, thunder, splash_hit, sparkle
 chirp, fire_whoosh, metal_shing, gong, heartbeat, footstep, rumble.
 Beds (full-length, shaped with Score.ambience): wind, rain, roar, babble, fire, river_flow.
 Cartoon effects for wordless comedy (the sound tells the joke the words would have): boing,
-slide_whistle, bonk, pop, zip, ratchet, gulp, ding, tiptoe, clank, pour, dig, snore, crash.
+slide_whistle, bonk, pop, zip, ratchet, gulp, ding, tiptoe, clank, pour, dig, snore, crash,
+rustle.
 """
 
 from __future__ import annotations
@@ -544,6 +545,22 @@ def snore(g: float = 1.0, dur: float = 2.6) -> np.ndarray:
     return (rattle * 1.2 + whistle) * g * 0.6
 
 
+def leaf_rustle(dur: float = 0.9, g: float = 1.0) -> np.ndarray:
+    """Leaves shaken in a bush: soft crackles in uneven bursts over a breathy hiss."""
+    n = samples(dur)
+    t = tt(n)
+    r = rng()
+    shake = np.zeros(n)
+    for _ in range(9):
+        c, w = r.uniform(0.05, 0.85) * dur, r.uniform(0.03, 0.09)
+        shake += r.uniform(0.5, 1.0) * np.exp(-(((t - c) / w) ** 2))
+    shake = shake / max(shake.max(), 1e-9)
+    crackle = bp(noise(n), 2500, 9000, 2) * (r.random(n) < 0.06) * 1.6
+    hiss = bp(noise(n), 900, 5000, 2) * 0.5
+    y = (crackle + hiss) * shake * np.sin(np.pi * t / dur)
+    return y / max(float(np.abs(y).max()), 1e-9) * g * 0.6
+
+
 def crash(g: float = 1.0) -> np.ndarray:
     """Pots and things falling over: a clatter of clanks and knocks."""
     n = samples(1.4)
@@ -596,4 +613,5 @@ FOLEY = {
     "dig": lambda g: dig(g),
     "snore": lambda g: snore(g),
     "crash": lambda g: crash(g),
+    "rustle": lambda g: leaf_rustle(0.9, g),
 }
