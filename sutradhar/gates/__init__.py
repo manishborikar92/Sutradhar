@@ -45,7 +45,6 @@ from .picture import (  # noqa: F401
     SKY_SPEED,
     SOFT_ALPHA,
     SOFT_DEPTH,
-    TRANSITION_S,
     bare_legs,
     camera_problems,
     cloth_overlaps,

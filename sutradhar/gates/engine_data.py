@@ -1,5 +1,7 @@
 """Tables the gates share with the engine, read straight from its JavaScript so the two
-can never disagree: the emotions and their faces (puppet.js) and real-world sizes (world.js)."""
+can never disagree: the emotions and their faces (puppet.js), real-world sizes (world.js), the
+transitions every look has (kit/takes.js) and each look's own kit: its cast library, set
+library and transitions (looks/<look>/kit.js, cast.js), registered in looks/index.js."""
 
 from __future__ import annotations
 
@@ -47,10 +49,47 @@ def pose_fields(path: Path = PUPPET_JS) -> set[str]:
     return set(re.findall(r"(\w+):", block))
 
 
-def archetypes(path: Path = ENGINE / "looks" / "tholu" / "cast.js") -> set[str]:
-    """The cast library's archetypes (looks/<look>/cast.js ARCHETYPES)."""
+LOOKS_DIR = ENGINE / "looks"
+
+
+def _block(text: str, start: str, end: str = "\n};") -> str:
+    block = text[text.index(start) :]
+    return block[: block.index(end)]
+
+
+def look_names(path: Path = LOOKS_DIR / "index.js") -> set[str]:
+    """The looks the stage can draw in (looks/index.js LOOKS)."""
     text = path.read_text(encoding="utf-8")
-    block = text[text.index("export const ARCHETYPES") :]
-    block = block[: block.index("\n};")]
-    names = set(re.findall(r"^  (\w+):", block, re.M))
+    return set(re.findall(r"\b(\w+)\b", _block(text, "export const LOOKS", "};").split("{", 1)[1]))
+
+
+def archetypes(look: str = "tholu") -> set[str]:
+    """A look's cast library (looks/<look>/cast.js ARCHETYPES)."""
+    text = (LOOKS_DIR / look / "cast.js").read_text(encoding="utf-8")
+    names = set(re.findall(r"^  (\w+):", _block(text, "export const ARCHETYPES"), re.M))
     return names | set(re.findall(r"ARCHETYPES\.(\w+) =", text))
+
+
+def set_kinds(look: str = "tholu") -> set[str]:
+    """A look's set library (looks/<look>/kit.js SET): the kinds a blocking may place."""
+    text = (LOOKS_DIR / look / "kit.js").read_text(encoding="utf-8")
+    return set(re.findall(r"^  (\w+): \{", _block(text, "export const SET"), re.M))
+
+
+def look_transitions(look: str = "tholu") -> dict[str, float]:
+    """A look's own transitions and their lengths in seconds (looks/<look>/kit.js TRANSITIONS)."""
+    text = (LOOKS_DIR / look / "kit.js").read_text(encoding="utf-8")
+    block = _block(text, "export const TRANSITIONS", "};")
+    return {k: float(v) for k, v in re.findall(r"(\w+):\s*([\d.]+)", block.split("{", 1)[1])}
+
+
+def base_transitions(path: Path = ENGINE / "kit" / "takes.js") -> dict[str, float]:
+    """The transitions every look has and their lengths (kit/takes.js BASE)."""
+    block = _block(path.read_text(encoding="utf-8"), "export const BASE")
+    return {k: float(v) for k, v in re.findall(r"^\s*(\w+): \{ kind: \"\w+\", dur: ([\d.]+)", block, re.M)}
+
+
+def transitions(look: str | None) -> dict[str, float]:
+    """Every transition a film in this look may enter a take with, and how long it lasts."""
+    own = look_transitions(look) if look and (LOOKS_DIR / look / "kit.js").exists() else {}
+    return {**base_transitions(), **own}

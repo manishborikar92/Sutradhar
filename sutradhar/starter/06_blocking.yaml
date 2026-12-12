@@ -3,22 +3,27 @@
 # ("greet"), a cue and an offset ("greet+0.4"), an event ("step:sage#2", "stamp#0-0.1"),
 # "shot:<take id>" or "end". `python -m sutradhar check <slug>` runs the blocking gate.
 #
-# cast:    archetypes from engine/looks/<look>/cast.js ARCHETYPES (sage, king, queen, maiden,
-#          youth, warrior, child, brahmin, deity, demon ...), dressed with `dress`
-#          (cloth, border, skin, crown, height ...; dyes by name: lac, turmeric, leaf, indigo ...)
-# set:     tree, hut, altar, gate, cow, emblem, flame (engine/looks/<look>/kit.js SET)
-# actors:  x, face (left|right), on [t0, t1], press (pressed onto the cloth), z (draw order),
-#          walks [{ to, steps: "step:<who>" or [times], between, lift, stance, swing }],
-#          turns [{ t, to, dur }], acts [{ t, pose, dur, ease, ...pose fields }],
-#          feel [[t, emotion, blend]], hits [{ t, px, dur }], tremor, lag
-#          poses: engine/puppet.js POSES; emotions: EMOTIONS; pose fields: STAND
-# camera:  takes { <take id in 04_shots.yaml>: [{ t, on, framing | metres, eyeline, hold }] };
-#          on: an actor, [x, y], { actor, y } or { mid: [a, b], y }. A take with no keys here
-#          follows its 04_shots.yaml path (an actor named in `on`, else the whole cast).
-lamp: [540, 700]
+# look:     the bible's look; its kit draws everything (engine/looks/<look>/kit.js). Each kit
+#           documents its params, backdrop and ground fields at the top of kit.js.
+# params:   the look's own settings for this film (paper colours, brush weight ...)
+# backdrop: the far scenery in the look's terms; ground: the ground's
+# light:    at (the key light's point on the screen), keys [[t, dim, warm]], flutter [times]
+# cast:     archetypes from engine/looks/<look>/cast.js ARCHETYPES, dressed with `dress`
+#           (cloth, border, skin, crown, height ...)
+# set:      kinds from the look's kit.js SET
+# actors:   x, face (left|right), on [t0, t1], enter (the look's entrance lands), z (draw order),
+#           walks [{ to, steps: "step:<who>" or [times], between, lift, stance, swing }],
+#           turns [{ t, to, dur }], acts [{ t, pose, dur, ease, ...pose fields }],
+#           feel [[t, emotion, blend]], hits [{ t, px, dur }], tremor, lag
+#           poses: engine/puppet.js POSES; emotions: EMOTIONS; pose fields: STAND
+# camera:   takes { <take id in 04_shots.yaml>: [{ t, on, framing | metres, eyeline, hold }] };
+#           on: an actor, [x, y], { actor, y } or { mid: [a, b], y }. A take with no keys here
+#           follows its 04_shots.yaml path (an actor named in `on`, else the whole cast).
+look: tholu
 sky:
   - { body: sun, r: 80, path: [[0, 860, set], [8, 850, 420], [end, 840, 340]] }
 light:
+  at: [540, 700]
   keys: [[0, 0.3, 0.0], [27, 0.0, 1.0], [end, 0.0, 1.0]]
 cast:
   sage: { archetype: sage, name: ऋषि }

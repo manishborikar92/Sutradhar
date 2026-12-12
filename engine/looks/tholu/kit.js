@@ -1,17 +1,45 @@
 /**
- * What the scene kit (engine/kit/stage.js) needs from the tholu look: its cloth and lamp, its
- * cast library, its set library and its sky. A new look provides the same names in its own
- * looks/<name>/kit.js, and every blocking file works in it unchanged.
+ * The tholu look's kit for the stage (engine/kit/stage.js): leather shadow puppets pressed on a
+ * lamp-lit cloth. The surface is the cloth and its lamp, the set and the cast are dyed hides
+ * multiplied onto it, an entrance presses a hide onto the cloth from the lamp, the far backdrop
+ * is a pale hide of hills, captions are carved into leather plates. The kit contract is in
+ * engine/kit/stage.js.
+ *
+ * Blocking params: none. backdrop: { dye, base, roll, ridge } (the far hills).
+ * ground: { dye }. light.at: the lamp's point on the screen.
  */
 import { clamp01 } from "../../core.js";
 import { m, registerSky, skyPath } from "../../world.js";
 import { DYE, look, caption, plate, screen, leather, pressOn } from "./look.js";
-import { drawPuppet, upmOf } from "./puppets.js";
-import { castOf } from "./cast.js";
+import { drawPuppet } from "./puppets.js";
+import { upmOf } from "../../figure.js";
+import { castOf as castFrom } from "./cast.js";
 import { tree, groundStrip, sun, hut, emblem, flame, farHills, hillHeight } from "./scenery.js";
 import { cow, altar, gate } from "./props.js";
 
-export { look, caption, plate, screen, leather, pressOn, drawPuppet, upmOf, castOf, groundStrip };
+export { look, caption, plate, upmOf };
+
+/** Its own cuts (look.js transitions): the puppeteer cups the lamp, a panel slides behind the cloth. */
+export const TRANSITIONS = { lamp: 0.9, cloth: 0.8 };
+/** Hides move on ones: a puppeteer's hand is continuous. */
+export const MOTION = { step: 1 };
+
+export const castOf = (archetype, dress = {}) => castFrom(archetype, dress);
+
+/** The cloth, lit by the lamp; the hot spot widens as the camera comes close. */
+export function surface(c, env) {
+  if (env.sheet) return screen(c, 0, { warm: 0.4, frame: false });
+  const zoomLight = Math.min(1.9, Math.max(0.95, 0.85 + 0.35 * env.cam.zoom));
+  screen(c, env.t, { lamp: env.light.at, reach: 1250 * zoomLight, warm: env.light.warm, dim: env.light.dim });
+}
+/** The set is one hide layer multiplied onto the cloth. */
+export const layer = (c, fn) => leather(c, fn);
+/** A hide pressed onto the cloth from the lamp. */
+export const enter = (t, t0) => pressOn(t, t0, 0.4);
+export function ground(L, y, env) {
+  groundStrip(L, y, env.t, { view: env.view, dye: env.ground.dye ? dye(env.ground.dye) : undefined });
+}
+export const drawFigure = (c, pose, spec, o = {}) => drawPuppet(c, pose, spec, { ...o, lamp: o.env?.light?.at });
 
 export const FONTS = ['400 64px "Tiro Devanagari Hindi"', '400 112px "Rozha One"'];
 
@@ -21,7 +49,7 @@ const dyed = (p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, k.t
 
 /**
  * The set library. Each piece is drawn in the leather layer L at world px (x, y on the ground)
- * from its blocking fields (metres): one entry per kind in sutradhar/blocking.py SET_KINDS.
+ * from its blocking fields (metres). The blocking gate reads the kinds from this table.
  * half(p): half its width in world px, to skip pieces outside the frame.
  */
 export const SET = {
@@ -44,9 +72,10 @@ function fireAt(f, t) {
 /**
  * The far backdrop, in the leather layer: sky bodies (far away, so fixed on the screen; they rise
  * and set behind the hills, never fade) and then the hills that hide them.
- * bodies: [{ body: "sun" | "moon", r (screen px), path: [{ t, x, y | "set" }] }].
+ * env.sky: [{ body: "sun" | "moon", r (screen px), path: [{ t, x, y | "set" }] }]; env.backdrop: the hills.
  */
-export function backdrop(L, cam, t, ground, bodies = [], hills = {}) {
+export function backdrop(L, env) {
+  const { cam, t, groundY: ground, sky: bodies = [], backdrop: hills = {} } = env;
   const k = cam.zoom, at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k];
   const groundY = 960 + (ground - cam.y) * k; // the horizon on the screen
   const hl = dyed(hills), top = (sx) => groundY - hillHeight(sx, hl);

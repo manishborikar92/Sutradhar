@@ -1,5 +1,9 @@
 /**
- * The stage: turns a blocking (06_blocking.yaml, resolved into cues.js BLOCKING) into a film.
+ * The stage: turns a blocking (06_blocking.yaml, resolved into cues.js BLOCKING) into a film,
+ * in whichever look the blocking names. Nothing here knows how a look draws: the look's kit
+ * (engine/looks/<name>/kit.js, registered in engine/looks/index.js) draws the surface, the
+ * set, the far backdrop, the ground, the cast and the captions, and says how its characters
+ * move in time (on ones, twos or threes).
  *
  *   import * as CUES from "./cues.js";
  *   import { stage } from "./engine/kit/stage.js";
@@ -9,15 +13,23 @@
  * The blocking places the cast (the look's cast library, dressed), the set (the look's set
  * library), the light, the sky and the camera; each actor walks on its step events with planted
  * feet, turns, acts from the action vocabulary (puppet.js POSES), feels (EMOTIONS), jolts on
- * impacts, speaks with the lip-sync track and shivers on its sticks like a real hide.
+ * impacts and speaks with the lip-sync track.
  *
  * Signature moments, the few beats no library move can play, are the second argument:
- *   actors: { name(t, state) -> state }   change an actor's state ({ pose, x, depth, alpha })
- *   behind(L, t, cam, rig)                draw in the set's leather layer, behind the cast
+ *   actors: { name(t, state, rig) -> state }  change an actor's state ({ pose, x, y, depth, alpha, air })
+ *   behind(L, t, cam, rig)                draw in the set layer, behind the cast
  *   front(c, t, cam, rig)                 draw in world space in front of the cast
  *   over(c, t, cam, rig)                  draw in screen space under the captions
  *   light(t, base) -> { dim, warm }       change the light
- * rig gives them the stage: rig.actor(name, t), rig.spec[name], rig.x(name, t), m, ground.
+ * rig gives them the stage: rig.actor(name, t), rig.spec[name], rig.x(name, t), rig.env(t, cam),
+ * rig.look (the kit), m, ground.
+ *
+ * The kit contract (every look's kit.js exports these):
+ *   look, FONTS, TRANSITIONS { name: seconds }, MOTION { step, boil }, SET, castOf, upmOf,
+ *   surface(c, env), layer(c, fn, env), backdrop(L, env), ground(L, y, env),
+ *   drawFigure(c, pose, spec, o), enter(t, t0) -> depth, caption(c, text, a), plate(c, text, y, a, o)
+ * env: { t, cam, light: { at, dim, warm }, params, backdrop, ground, sky, groundY, view, drawing }
+ * (drawing: the index of the drawing on screen at t, which changes every MOTION.step frames).
  */
 import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
@@ -26,11 +38,10 @@ import { resolve, act, tremor, withFeel, POSES } from "../puppet.js";
 import { m, registerGround, viewOf } from "../world.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
-import { takes, captions } from "./takes.js";
-import * as tholu from "../looks/tholu/kit.js";
+import { takes, captions, enterTable } from "./takes.js";
+import { LOOKS } from "../looks/index.js";
 
-export const LOOKS = { tholu };
-const GROUND = 0;
+const GROUND = 0, FPS = 30;
 
 /** Does this key's pose place its own feet (a kneel, a plead) rather than stand on the walk's? */
 const ownFeet = (k) => k.feet;
@@ -89,9 +100,12 @@ export function actorTrack(name, a, spec, o = {}) {
     const [dx, dy] = tremor(t, seed, a.tremor); p.x += dx; p.y += dy;
     p.jaw = Math.max(p.jaw ?? 0, jaw(name, t));
     const alpha = a.on ? ramp(t, a.on[0], a.on[0] + 0.3) * (1 - ramp(t, a.on[1] - 0.3, a.on[1])) : 1;
-    return { pose: feel.length ? withFeel(p, feel, t) : p, x: rx, alpha, depth: 0, press: a.press };
+    return { pose: feel.length ? withFeel(p, feel, t) : p, x: rx, y: 0, alpha, depth: 0, enter: a.enter, air: false };
   };
 }
+
+/** The time a look's characters are drawn at: held for `step` frames (on twos, on threes). */
+export const heldTime = (t, step = 1) => (step > 1 ? (Math.floor(t * FPS / step + 1e-6) * step) / FPS : t);
 
 /** Build the film from cues.js (CUES, META, TIMELINE, SHOTS, LIPSYNC, BLOCKING). */
 export function stage(cues, sig = {}) {
@@ -100,28 +114,35 @@ export function stage(cues, sig = {}) {
   const SHOTS = cues.SHOTS?.length ? cues.SHOTS : [{ id: "take", start: 0, end: META.duration, framing: "ws", transition: "cut", path: [] }];
   if (!B) throw new Error("this episode has no 06_blocking.yaml");
   const L = LOOKS[B.look];
-  if (!L) throw new Error(`no kit for look ${B.look}`);
+  if (!L) throw new Error(`no kit for look ${B.look} (engine/looks/index.js)`);
   const END = SHOTS[SHOTS.length - 1].end;
-  const LAMP = B.lamp;
+  const step = L.MOTION?.step ?? 1;
   const jaw = jawFrom(LIPSYNC ?? {});
 
   // the cast and their tracks
-  const spec = Object.fromEntries(Object.entries(B.cast).map(([n, c]) => [n, L.castOf(c.archetype, c.dress ?? {})]));
+  const spec = Object.fromEntries(Object.entries(B.cast).map(([n, c]) => [n, L.castOf(c.archetype, c.dress ?? {}, B.params)]));
   const names = Object.keys(B.actors).sort((a, b) => (B.actors[a].z ?? 0) - (B.actors[b].z ?? 0));
   const tracks = Object.fromEntries(names.map((n, i) => [n, actorTrack(n, B.actors[n], spec[n], { jaw, seed: i + 2 })]));
+  // where an actor is: smooth, for the camera to follow
   const actor = (n, t) => {
     let s = tracks[n](t);
-    if (s.press != null) s.depth = L.pressOn(t, s.press, 0.4);
+    if (s.enter != null) s.depth = L.enter(t, s.enter);
     if (sig.actors?.[n]) s = sig.actors[n](t, s, rig) ?? s;
     return s;
   };
+  // what is drawn: the actor at the look's held time, so it moves on its own drawings
+  const drawn = (n, t) => actor(n, heldTime(t, step));
   const chest = (n) => m((spec[n].height ?? 1.7) * 0.62);
   const xOf = (n, t) => actor(n, t).x;
-  const rig = { actor, spec, x: xOf, m, ground: GROUND, lamp: LAMP };
 
   // the light
   const baseLight = lightTrack(B.light.keys, B.light.flutter);
   const light = sig.light ? (t) => sig.light(t, baseLight(t)) : baseLight;
+  const env = (t, cam) => ({
+    t, cam, light: { at: B.light.at, ...light(t) }, params: B.params, backdrop: B.backdrop, ground: B.ground, sky: B.sky,
+    groundY: GROUND, view: viewOf(cam, 300), drawing: Math.floor(t * FPS / step + 1e-6),
+  });
+  const rig = { actor, drawn, spec, x: xOf, m, ground: GROUND, env, look: L, light };
 
   // the camera: the blocking's keys for a take, or the shot list's path following the cast
   const onstage = (t) => names.filter((n) => actor(n, t).alpha > 0.5);
@@ -141,30 +162,32 @@ export function stage(cues, sig = {}) {
     const keys = own ?? (s.path?.length ? s.path : [{ t: s.start, framing: s.framing }]);
     PATHS[s.id] = keys.map((k) => ({ t: k.t, on: onOf(k.on), framing: k.framing ?? s.framing, metres: k.metres, eyeline: k.eyeline ?? 960, hold: k.hold, roll: k.roll ?? 0 }));
   }
-  const cam = takes(SHOTS, PATHS, { breathe: B.camera.breathe, seed: B.camera.seed });
+  const cam = takes(SHOTS, PATHS, { breathe: B.camera.breathe, seed: B.camera.seed, enter: enterTable(L.TRANSITIONS) });
 
   // drawing
   function drawWorld(c, t, cm) {
-    const L0 = light(t), zoomLight = Math.min(1.9, Math.max(0.95, 0.85 + 0.35 * cm.zoom));
-    L.screen(c, t, { lamp: LAMP, reach: 1250 * zoomLight, warm: L0.warm, dim: L0.dim });
-    const view = viewOf(cm, 300);
-    const inView = (x, half) => x + half > view[0] && x - half < view[2];
+    const E = env(t, cm);
+    const inView = (x, half) => x + half > E.view[0] && x - half < E.view[2];
+    L.surface(c, E);
     c.save(); applyCamera(c, cm);
-    registerGround(c, GROUND, view[0], view[2]);
-    L.leather(c, (Ly) => {
-      L.backdrop(Ly, cm, t, GROUND, B.sky, B.hills);
+    registerGround(c, GROUND, E.view[0], E.view[2]);
+    L.layer(c, (Ly) => {
+      L.backdrop(Ly, E);
       for (const p of B.set) {
         if (p.on && (t < p.on[0] || t > p.on[1])) continue;
         const kind = L.SET[p.kind], x = m(p.x) + (kind.at ? kind.at(p, t) : 0);
-        if (inView(x, kind.half(p))) kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t);
+        if (inView(x, kind.half(p))) kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E);
       }
-      L.groundStrip(Ly, GROUND, t, { view, dye: B.ground.dye ? tholu.dye(B.ground.dye) : undefined });
+      L.ground(Ly, GROUND, E);
       if (sig.behind) sig.behind(Ly, t, cm, rig);
-    });
+    }, E);
     for (const n of names) {
-      const s = actor(n, t);
+      const s = drawn(n, t);
       if (s.alpha <= 0.001 || s.hidden) continue;
-      L.drawPuppet(c, s.pose, spec[n], { t, x: s.x, y: GROUND, lamp: LAMP, depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined, id: n, prop: s.prop });
+      L.drawFigure(c, s.pose, spec[n], {
+        t: heldTime(t, step), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
+        id: n, prop: s.prop, air: s.air || undefined, env: E,
+      });
     }
     if (sig.front) sig.front(c, t, cm, rig);
     c.restore();
@@ -174,7 +197,8 @@ export function stage(cues, sig = {}) {
 
   // the model sheet: each of the cast in up to three of its poses, at one scale
   function modelSheet(c) {
-    L.screen(c, 0, { warm: 0.4, frame: false });
+    const E = { ...env(0, { x: 0, y: -m(1), zoom: 1, rot: 0 }), sheet: true };
+    L.surface(c, E);
     const tallest = Math.max(...Object.values(spec).map((s) => s.height ?? 1.7));
     const ref = Object.values(spec).find((s) => (s.height ?? 1.7) === tallest);
     const ppm = 0.42 * L.upmOf(ref) * Math.min(1, 1.72 / tallest);
@@ -182,7 +206,7 @@ export function stage(cues, sig = {}) {
     rows.forEach((n, r) => {
       const poses = [...new Set(B.actors[n].acts.map((k) => k[1]))].concat(["stand", "attend", "namaste"]);
       [...new Set(poses)].slice(0, 3).forEach((p, i) => {
-        L.drawPuppet(c, { ...resolve(p), turn: B.actors[n].face }, spec[n], { x: 200 + i * 340, y: 560 + r * 600, sheetScale: ppm / L.upmOf(spec[n]) });
+        L.drawFigure(c, { ...resolve(p), turn: B.actors[n].face }, spec[n], { x: 200 + i * 340, y: 560 + r * 600, sheetScale: ppm / L.upmOf(spec[n]), env: E });
       });
       if (B.cast[n].name) L.plate(c, B.cast[n].name, 610 + r * 600, 1, { size: 44, id: "sheet_" + n });
     });

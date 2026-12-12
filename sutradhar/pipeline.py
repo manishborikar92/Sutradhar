@@ -97,7 +97,8 @@ def _blocking_gate(root: Path, slug: str, edir: Path, d: dict, duration: float) 
         return []
     if not d["timeline"]:
         return []  # the timeline gate already fails
-    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues)]
+    bible = d.get("bible")
+    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues, bible.look if bible else None)]
 
 
 def narrated(root: Path, slug: str, d: dict | None = None) -> bool:
@@ -232,7 +233,7 @@ def picture_gate(root: Path, spec: EpisodeSpec, comp: Path, step: float = 0.2) -
     for fr, png in zip(data_k["frames"], sorted(tmp.glob("f_*.png")), strict=True):
         frames[f"{fr['t']:.4f}"] = Image.open(png).convert("RGB")
         pr.setdefault(f"{fr['t']:.4f}", fr)
-    g = G.gate_picture(pr, frames, sl, tl, camera_track=data_f.get("cameraTrack") or [], story=d.get("story"))
+    g = G.gate_picture(pr, frames, sl, tl, camera_track=data_f.get("cameraTrack") or [], story=d.get("story"), look=d["bible"].look if d.get("bible") else None)
     shutil.rmtree(tmp)
     # where every visible face is, so the review pack can show the acting up close
     faces = {

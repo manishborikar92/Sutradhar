@@ -34,7 +34,6 @@ from .documents import FRAMINGS, ShotList, Timeline, read_yaml
 FILE = "06_blocking.yaml"
 Time = float | str
 EASES = ("back", "in", "out", "smooth")
-SET_KINDS = ("tree", "hut", "altar", "gate", "cow", "emblem", "flame")
 _REF = re.compile(r"^(?P<base>[A-Za-z_][\w:]*(?:#-?\d+)?)\s*(?P<off>[+-]\s*\d+(?:\.\d+)?)?$")
 
 
@@ -86,7 +85,7 @@ class Actor(Strict):
     x: float  # where the actor starts, metres
     face: Literal["left", "right"] = "right"
     on: tuple[Time, Time] | None = None  # on stage only between these (a soft 0.3 s fade at each end)
-    press: Time | None = None  # pressed onto the cloth from the lamp at this time (an entrance)
+    enter: Time | None = None  # the look's entrance lands at this time (tholu: pressed onto the cloth)
     z: int = 0  # drawing order: higher is in front
     walks: list[Walk] = []
     turns: list[Turn] = []
@@ -98,10 +97,11 @@ class Actor(Strict):
 
 
 class Piece(BaseModel):
-    """A set piece from the set library. Extra fields go to the piece (h, w, seed, dye ...)."""
+    """A set piece from the look's set library (its kit's SET; the blocking gate checks the kind).
+    Extra fields go to the piece (h, w, seed, dye ...)."""
 
     model_config = ConfigDict(extra="allow")
-    kind: Literal[SET_KINDS]  # type: ignore[valid-type]
+    kind: str
     x: float = 0.0
     y: float = 0.0
     on: tuple[Time, Time] | None = None
@@ -114,8 +114,9 @@ class SkyBody(Strict):
 
 
 class Light(Strict):
+    at: tuple[float, float] = (540.0, 720.0)  # where the key light is, on the screen (tholu: the lamp)
     keys: list[tuple[Time, float, float]]  # [t, dim, warm]
-    flutter: list[Time] = []  # times the lamp gutters
+    flutter: list[Time] = []  # times the light gutters
 
 
 class CameraKey(Strict):
@@ -135,10 +136,10 @@ class Camera(Strict):
 
 
 class Blocking(Strict):
-    look: str = "tholu"
-    lamp: tuple[float, float] = (540.0, 720.0)
-    hills: dict = {}  # far hills: dye, base, roll, ridge
-    ground: dict = {}  # the ground strip: dye
+    look: str  # the look's kit draws it (engine/looks/<look>/kit.js); the bible's look
+    params: dict = {}  # the look's own settings for this film (each kit documents its own)
+    backdrop: dict = {}  # the far scenery, in the look's terms (tholu: hills dye, base, roll, ridge)
+    ground: dict = {}  # the ground, in the look's terms (dye ...)
     sky: list[SkyBody] = []
     light: Light = Field(default_factory=lambda: Light(keys=[(0.0, 0.1, 0.4), ("end", 0.1, 0.4)]))
     cast: dict[str, Member]
@@ -234,7 +235,7 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             "x": a.x,
             "face": 1 if a.face == "right" else -1,
             "on": span(a.on),
-            "press": T(a.press) if a.press is not None else None,
+            "enter": T(a.enter) if a.enter is not None else None,
             "z": a.z,
             "walks": walks,
             "turns": sorted([[T(x.t), 1 if x.to == "right" else -1, x.dur] for x in a.turns]),
@@ -247,11 +248,11 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
     cams = {tid: [{**k.model_dump(exclude_none=True), "t": T(k.t)} for k in keys] for tid, keys in b.camera.takes.items()}
     return {
         "look": b.look,
-        "lamp": list(b.lamp),
-        "hills": b.hills,
+        "params": b.params,
+        "backdrop": b.backdrop,
         "ground": b.ground,
         "sky": [{"body": s.body, "r": s.r, "path": [{"t": T(p[0]), "x": p[1], "y": p[2]} for p in s.path]} for s in b.sky],
-        "light": {"keys": [[T(k[0]), k[1], k[2]] for k in b.light.keys], "flutter": [T(x) for x in b.light.flutter]},
+        "light": {"at": list(b.light.at), "keys": [[T(k[0]), k[1], k[2]] for k in b.light.keys], "flutter": [T(x) for x in b.light.flutter]},
         "cast": {n: m.model_dump() for n, m in b.cast.items()},
         "set": [{**p.model_dump(exclude={"on"}), "on": span(p.on)} for p in b.set],
         "actors": actors,

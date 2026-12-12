@@ -1,4 +1,5 @@
-"""The blocking gate (06_blocking.yaml): the cast comes from the look's library, every move is
+"""The blocking gate (06_blocking.yaml): the look is the bible's and the stage can draw it, the
+cast and the set come from that look's libraries, every move is
 in the action vocabulary, every time resolves on the timeline, every heard footstep is a seen
 footfall, and the camera's takes are the shot list's."""
 
@@ -7,13 +8,22 @@ from __future__ import annotations
 from ..blocking import Blocking, Times
 from ..documents import ShotList, Timeline
 from .common import GateResult
-from .engine_data import archetypes, emotion_faces, pose_fields, pose_names
+from .engine_data import archetypes, emotion_faces, look_names, pose_fields, pose_names, set_kinds
 
 
-def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, cues: dict | None = None) -> GateResult:
+def gate_blocking(
+    b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, cues: dict | None = None, bible_look: str | None = None
+) -> GateResult:
     g = GateResult("blocking")
     T = Times(tl, shots, duration, cues)
-    known, poses, fields, feelings = archetypes(), pose_names(), pose_fields(), set(emotion_faces())
+    looks = look_names()
+    g.add("look_on_stage", b.look in looks, f"the stage has no kit for {b.look!r} (engine/looks/index.js: {sorted(looks)})")
+    if bible_look is not None:
+        g.add("look_is_the_bibles", b.look == bible_look, f"blocking look {b.look!r} but the bible's is {bible_look!r}")
+    if b.look not in looks:
+        return g
+    known, kinds = archetypes(b.look), set_kinds(b.look)
+    poses, fields, feelings = pose_names(), pose_fields(), set(emotion_faces())
     bad_cast = [f"{n}: {m.archetype}" for n, m in b.cast.items() if m.archetype not in known]
     g.add("cast_from_library", not bad_cast, f"not in the cast library: {bad_cast} (one of {sorted(known)})")
     strangers = [n for n in b.actors if n not in b.cast]
@@ -50,8 +60,8 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
             when(h.t, f"{name}.hits[{i}]")
         if a.on:
             when(a.on[0], f"{name}.on"), when(a.on[1], f"{name}.on")
-        if a.press is not None:
-            when(a.press, f"{name}.press")
+        if a.enter is not None:
+            when(a.enter, f"{name}.enter")
         used = set()
         for i, w in enumerate(a.walks):
             if isinstance(w.steps, list):
@@ -93,6 +103,8 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
                 lost.append(f"{tid}@{k.t}: give framing or metres")
     g.add("camera_keys_inside_takes", not stray, f"keys outside their take: {stray[:6]}")
     g.add("camera_holds_the_cast", not lost, f"{lost[:6]}")
+    strange = [f"set[{i}]: {p.kind}" for i, p in enumerate(b.set) if p.kind not in kinds]
+    g.add("set_from_library", not strange, f"not in the {b.look} set library: {strange} (one of {sorted(kinds)})")
     for i, p in enumerate(b.set):
         if p.on:
             when(p.on[0], f"set[{i}]"), when(p.on[1], f"set[{i}]")

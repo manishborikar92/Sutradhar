@@ -29,8 +29,6 @@ from pydantic import BaseModel, Field, model_validator
 FRAMINGS = ("ews", "ws", "fs", "ms", "mcu", "cu", "ecu", "insert")
 ANGLES = ("eye", "low", "high", "top", "ots", "dutch")
 MOVES = ("static", "push", "pull", "pan", "tilt", "track", "crane", "zoom", "handheld", "rack", "whip", "orbit")
-# "lamp" and "cloth" are the tholu look's own transitions (looks/tholu/look.js transitions)
-TRANSITIONS = ("cut", "dissolve", "flash", "whip", "dip", "look", "lamp", "cloth")
 
 
 class Brief(BaseModel):
@@ -138,7 +136,7 @@ class Shot(BaseModel):
     framing: Literal[FRAMINGS]  # type: ignore[valid-type]
     angle: Literal[ANGLES] = "eye"  # type: ignore[valid-type]
     move: Literal[MOVES] = "static"  # type: ignore[valid-type]
-    transition: Literal[TRANSITIONS] = "cut"  # type: ignore[valid-type]
+    transition: str = "cut"  # cut, dissolve, flash, whip, dip or one of the look's own (its kit's TRANSITIONS)
     subject: str = ""
     key: bool = False
     why: str

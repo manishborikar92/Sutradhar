@@ -12,7 +12,7 @@ import numpy as np
 
 from ..documents import Bible, Brief, ShotList, Story, Timeline
 from .common import FRAME, GateResult
-from .engine_data import emotion_faces
+from .engine_data import emotion_faces, transitions
 
 
 def _norm(s: str) -> str:
@@ -175,6 +175,9 @@ def gate_shots(sl: ShotList, duration: float, bible: Bible | None = None) -> Gat
     g.add("has_close_shot", bool(framings & CLOSE), "no close framing anywhere")
     g.add("key_shots", sum(s.key for s in shots) >= 1, "mark at least one key take (checked for subject size and contrast)")
     g.add("every_shot_has_reason", all(len(s.why.strip()) > 8 for s in shots), "every take needs a why")
+    known = transitions(bible.look if bible else None)
+    odd = [f"{s.id}: {s.transition}" for s in shots if s.transition not in known]
+    g.add("transitions_known", not odd, f"not a transition of this look: {odd} (one of {sorted(known)})")
     if bible:
         g.add("signature_shot_exists", any(s.id == bible.signature_shot for s in shots), f"{bible.signature_shot!r} not in shot list")
     return g

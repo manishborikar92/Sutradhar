@@ -6,25 +6,26 @@
 import { win } from "../core.js";
 import { pathCamera } from "../camera.js";
 
-/** How a take enters: the shot list's transition names and their lengths in seconds.
- *  lamp and cloth are the tholu look's own (film.js asks the look for them). */
-export const ENTER = {
+/** How a take enters: the transitions every look has, and their lengths in seconds.
+ *  A look adds its own (its kit's TRANSITIONS; film.js asks look.transitions to draw them). */
+export const BASE = {
   cut: { kind: "cut", dur: 0 },
   dissolve: { kind: "dissolve", dur: 0.7 },
-  lamp: { kind: "lamp", dur: 0.9 },
-  cloth: { kind: "cloth", dur: 0.8 },
   flash: { kind: "flash", dur: 0.3, color: [255, 236, 190] },
   dip: { kind: "dip", dur: 0.6 },
+  whip: { kind: "whip", dur: 0.45 },
 };
+/** The base transitions and a look's own ({ name: seconds }) in one table. */
+export const enterTable = (own = {}) => ({ ...BASE, ...Object.fromEntries(Object.entries(own).map(([k, d]) => [k, { kind: k, dur: d }])) });
 
 /**
  * shots: cues.js SHOTS; paths: { takeId: [camera keys] } (camera.js pathCamera keys);
- * o: { breathe (1), seed (the camera drift's seed), enter (a different ENTER table) }.
+ * o: { breathe (1), seed (the camera drift's seed), enter (enterTable(kit.TRANSITIONS)) }.
  * Returns { camFor(id, t), cameraAt(t), shotsFor(draw) }: shotsFor makes createFilm's shots,
  * each drawing draw(c, t, camera) through its own take's camera.
  */
 export function takes(shots, paths, o = {}) {
-  const enter = o.enter ?? ENTER, opt = { breathe: o.breathe ?? 1, seed: o.seed ?? 1 };
+  const enter = o.enter ?? BASE, opt = { breathe: o.breathe ?? 1, seed: o.seed ?? 1 };
   const camFor = (id, t) => pathCamera(paths[id], t, opt);
   const cameraAt = (t) => {
     const s = shots.find((x) => t >= x.start && t < x.end) || shots[shots.length - 1];

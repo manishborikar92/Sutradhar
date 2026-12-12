@@ -12,10 +12,7 @@ import numpy as np
 
 from ..documents import ShotList, Story, Timeline
 from .common import FRAME, SAFE, GateResult, H
-from .engine_data import emotion_faces, world_kinds
-
-# how long each entering transition darkens or blends the frame (film.js ENTER)
-TRANSITION_S = {"cut": 0.0, "flash": 0.3, "dip": 0.6, "dissolve": 0.7, "cloth": 0.8, "lamp": 0.9}
+from .engine_data import emotion_faces, transitions, world_kinds
 
 
 def luma(img) -> np.ndarray:
@@ -182,12 +179,20 @@ def subject_visibility(L: np.ndarray, box) -> dict:
 
 
 def gate_picture(
-    probe: dict, frames: dict, shots: ShotList, tl: Timeline, camera_track: list | None = None, kinds: dict | None = None, story: Story | None = None
+    probe: dict,
+    frames: dict,
+    shots: ShotList,
+    tl: Timeline,
+    camera_track: list | None = None,
+    kinds: dict | None = None,
+    story: Story | None = None,
+    look: str | None = None,
 ) -> GateResult:
     """probe: {t: {"subjects": [...], "texts": [...], "joints": {...}, "scale": [...],
     "ground": {...}, "contacts": [...], "camera": {...}}}; frames: {t: PIL image} rendered at
     some of the same times; camera_track: [{t, x, y, zoom, rot}] every frame."""
     g = GateResult("picture")
+    enter_s = transitions(look)  # how long each entering transition darkens or blends the frame
     key_ids = {s.id for s in shots.shots if s.key}
     end = max(s.end for s in shots.shots)
     cuts = [s.start for s in shots.shots if s.start > 0]
@@ -210,7 +215,7 @@ def gate_picture(
             # a subject lifted toward the lamp is a soft shadow on purpose, and the first and
             # last moments sit in the film's fade: neither is judged for contrast
             # ... nor is the moment a lamp flare, dissolve or dip carries us into a take
-            entering = shot is not None and float(t) < shot.start + TRANSITION_S.get(shot.transition or "cut", 0)
+            entering = shot is not None and float(t) < shot.start + enter_s.get(shot.transition or "cut", 0)
             if L is not None and shot and shot.id in key_ids and not sub.get("soft") and not entering and 0.5 <= float(t) <= end - 1.2:
                 v = subject_visibility(L, sub["box"])
                 if not v["visible"]:

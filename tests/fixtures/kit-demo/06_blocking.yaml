@@ -1,8 +1,9 @@
 # The King and the Sage: a demonstration of the scene kit. Nothing here is code.
-lamp: [540, 720]
+look: tholu
 sky:
   - { body: sun, r: 80, path: [[0, 860, set], [12, 850, 430], [end, 840, 360]] }
 light:
+  at: [540, 720]
   keys: [[0, 0.3, 0.05], [6, 0.12, 0.4], [end, 0.0, 0.8]]
 cast:
   king: { archetype: king, name: राजा }

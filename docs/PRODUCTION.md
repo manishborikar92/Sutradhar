@@ -71,23 +71,37 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 
 ## The scene kit
 
-Most of a film is the same few things: a cast, a set, walks, acting, a sky, a lamp and a camera.
+Most of a film is the same few things: a cast, a set, walks, acting, a sky, a light and a camera.
 The kit draws them from `06_blocking.yaml`, so a new film is written as data and only its
-signature moment needs code.
+signature moment needs code. The stage (`engine/kit/stage.js`) knows nothing about how a look
+draws: it hands every drawing to the kit of the look the blocking names, so the same blocking
+grammar plays in any look the engine has (`engine/looks/index.js`).
 
-- **Cast** (`engine/looks/tholu/cast.js`): parameterised puppets by archetype: child, brahmin,
-  sage, king, queen, maiden, youth, warrior, deity, yama, demon. An actor takes an archetype and
-  may change its dress (`dye` names) and bones (`height`).
-- **Set** (`engine/looks/tholu/kit.js` `SET`, props in `props.js`): tree, hut, altar (with fire
-  keys), gate, cow, emblem, flame, plus sky bodies on a sky path and the far hills.
+- **The kit contract.** A look's `kit.js` exports `look` (grade, finish, its own transitions),
+  `FONTS`, `TRANSITIONS` (its own cuts and their lengths), `MOTION` (`step`: characters drawn on
+  ones, twos or threes), `SET` (its set library), `castOf` and `ARCHETYPES` (in `cast.js`, its
+  cast library), `upmOf`, `surface(c, env)`, `layer(c, fn, env)`, `backdrop(L, env)`,
+  `ground(L, y, env)`, `drawFigure(c, pose, spec, o)`, `enter(t, t0)` (its entrance), `caption`
+  and `plate`. `env` carries the time, the camera, the light (`at`, `dim`, `warm`), the film's
+  `params`, `backdrop`, `ground` and `sky` from the blocking, and the drawing number. The gates
+  read the cast, set and transition tables straight from the kit (`gates/engine_data.py`).
+- **Shared rig** (`engine/figure.js`): the garment that drapes around the legs, placement,
+  reach and turning, and the subject and scale registration every figure needs. A look only
+  draws the body its own way on the solved joints.
+- **Cast**: each look's archetypes (tholu: child, brahmin, sage, king, queen, maiden, youth,
+  warrior, deity, yama, demon). An actor takes an archetype and may change its dress (`dye`
+  names) and bones (`height`).
+- **Set**: each look's `SET` (tholu: tree, hut, altar with fire keys, gate, cow, emblem, flame),
+  plus sky bodies on a sky path and the look's far backdrop.
 - **Acting**: walks on step times (planted feet, arm swing, hip drop), turns, poses from
   `puppet.js` `POSES` with their fields, hits on events, feelings from `EMOTIONS`, jaw from
-  `LIPSYNC`. `engine/kit/stage.js` compiles the blocking into rigs, light and one camera per take.
+  `LIPSYNC`. Characters are drawn at the look's held time (on twos, the pose changes every second
+  frame) while the camera moves on every frame.
 - **Times** are always the timeline's names: a number, a cue, `cue+off`, an event as
   `type:who#n` or `type#n`, `shot:<id>`, or `end`. The blocking gate checks them.
 - **Shared pieces** (`engine/kit/walk.js`, `tracks.js`, `takes.js`): the stepper, event lookup,
-  lamp flutter, take transitions and captions. Savitri and Nachiketa use them and render the same
-  frames as before.
+  the light track, the transitions every look has (`cut`, `dissolve`, `flash`, `whip`, `dip`)
+  and captions.
 
 ## The craft rules
 
@@ -98,7 +112,7 @@ aksharas), and gives the same timeline to `score.py` as `s.timeline`. `s.foley(e
 lays one sound per event; the scene moves feet, axes and stamps on the same event times.
 Move an event and both move.
 
-**Looks.** `createFilm({ look })` takes a look module from `engine/looks/<name>/look.js`:
+**Looks.** `createFilm({ look })` takes a look module from `engine/looks/<name>/`:
 its grade, its finish (bloom, vignette, grain) and its own transitions. `tholu` is Andhra leather shadow-puppet theatre: lamp-lit cloth with a breathing
 flicker, translucent dyed hides with carved holes, puppets that go huge and soft when lifted
 toward the lamp and snap sharp when pressed on the cloth (`pressOn`, `liftOff`), words carved out of a leather plate, and `lamp` and `cloth` cuts. A new look is a new
