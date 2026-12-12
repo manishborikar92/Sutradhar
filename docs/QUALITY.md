@@ -131,6 +131,17 @@ is a field of view around where a character faces and a clear line from their ey
 solid piece; the camera shows a thing when at least a third of it is in frame and not behind a
 nearer solid piece; hearing reaches `hearing` metres and halves behind each solid piece.
 
+### The camera and sound on the stage
+
+The stage report also carries what the camera does and where sounds come from, so requirements
+can be written about them with the same predicates: `cut` is true in the first frame of any break
+in the camera's path (every join but `through`), and `hears(audience, x)` asks whether a source
+is on the stage at all. Two things are measured for every film that uses them, because they are
+technical, not a story's choice: a `cover` join's thing must fill the frame before the camera
+jumps behind it (the **joins** gate), and a `lapse` must hold the frame. Sound placement
+(docs/PRODUCTION.md, Sound in space) uses the same snapshots, so a sound's loudness follows the
+same geometry that decides who can hear it.
+
 ## Defaults and departures
 
 Some good practice holds for nearly every film: a key face is big enough to read, the camera

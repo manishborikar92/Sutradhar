@@ -62,7 +62,7 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 | `01_story/beats.yaml` | Story Writer | 3 structures considered and one chosen, hook by 3 s, turn between 35% and 85%, ending echoes the opening, beats cover the film with colours, intensity varies and peaks at or after the turn, every fact has a source, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
 | `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, 4+ camera moves named, 3+ sound materials, a native climax move, and **at least 4 of 6 traits differ from every earlier episode** (look, structure, opening, signature shot, score shape, ending) |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
-| `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute, every take 3 s or longer, a `cut_reason` for every cut, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
+| `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute (a `through` or `cover` join is no cut), every camera run 3 s or longer, a `cut_reason` for every break in the camera's path, a `cover_by` for every `cover` join, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
 | `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
 | `06_blocking.yaml` | Animation Director | every actor is cast from the kit's archetypes and named in the cast, every time resolves (a number, a cue, `cue+0.5`, `step:sage#3`, `shot:arrive`, `end`) and sits inside the film, every move and feeling is in the vocabulary, walks have steps that the camera can see, camera takes are in the shot list and their keys inside their take, and every key holds an actor who is on stage |
 | sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the held part of each hush measures -38 dB or quieter, no dead air (the mix never drops to digital silence), no abrupt cuts (no 30 dB fall within 0.1 s), the music bed never drops out for more than 1.5 s outside a hush, the low end is not heavier than the rest |
@@ -114,8 +114,8 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
 - **Times** are always the timeline's names: a number, a cue, `cue+off`, an event as
   `type:who#n` or `type#n`, `shot:<id>`, or `end`. The blocking gate checks them.
 - **Shared pieces** (`engine/kit/walk.js`, `tracks.js`, `takes.js`): the stepper, event lookup,
-  the light track, the transitions every look has (`cut`, `dissolve`, `flash`, `whip`, `dip`)
-  and captions.
+  the light track, the transitions every look has (`cut`, `dissolve`, `flash`, `whip`, `dip`,
+  and the joins the camera carries in the world: `through`, `cover`, `lapse`) and captions.
 
 ## The craft rules
 
@@ -229,9 +229,39 @@ the camera travels with a character. Framings are metres of world in the frame h
 (`FRAME_M`: ews 16, ws 8, fs 2.6, ms 1.5, mcu 0.95, cu 0.6). The frame is 0.5625 times as wide
 as it is high: two people 2 m apart need about 5 m of height. Pass `cameraAt(t)` to
 `createFilm` so the probe exports the camera track. Prefer a few long takes; cut only when
-the cut does something for the story, and write why in `cut_reason`. A big zoom change
+the cut does something for the story, and write why in `cut_reason`.
+
+**One camera path through the film** (`engine/kit/takes.js`). A take's `transition` says how it
+joins the one before. These joins are tools to choose from; none is required:
+
+- `through`: the camera carries on. Takes joined this way run on one path, so a new take only
+  marks a new story beat; the camera neither stops nor jumps. No `cut_reason` is needed.
+- `cover`: the camera jumps while something fills the frame: it passes behind a thing close to
+  the lens (a set piece with a negative `back`, in front of the camera's front line) or pushes
+  into an opening until the opening fills the frame, and comes out somewhere else. Name the thing
+  as `cover_by`; the **joins** gate asks the stage whether it fills 90% of the frame in the last
+  frame before the jump. It is not counted as a cut.
+- `lapse`: time passes inside a held frame: the world dissolves from one time to the next while
+  the camera holds the same place and size on both sides (the picture gate checks the hold).
+- A quick pan to a reaction is not a join: give the camera key `whip: true` and the move into
+  it becomes a whip pan, faster than a normal move, at most `WHIP_MAX` (0.6 s), starting and
+  landing at rest, streaked as it runs.
+- `cut`, `dissolve`, `flash`, `dip`, `whip` and a look's own transitions still break the path,
+  each with its `cut_reason`.
+
+Which joins a film uses is the film's own choice, from its story: a join that breaks the path
+says why in `cut_reason`, and a film's requirements (docs/QUALITY.md) can ask for more. A big zoom change
 (more than double) needs about 3 s. Follow a smooth point (a walking root, a fixed eyeline),
 not a joint that keyed poses jerk around.
+
+**Sound in space.** A timeline event can name where its sound comes from with `at` (a stage
+thing, or a model id the blocking binds to one); a timeline marked `space: true` takes an event's
+`who` as its source when it has no `at`. Before the score is composed, the stage is asked where
+each source is at its event's time, and the event's gain and pan are set from that
+(`sutradhar/quality/placing.py`): panned to where the source is across the frame, louder the
+larger it appears (nearer, or framed closer), fading once it is off the frame, muffled behind
+something solid in the frame. An event that sets its own pan keeps it. What was placed is written
+to `build/<slug>/audio/placement.json`.
 
 **Sound:** veena (Karplus-Strong with gamakas), nadaswaram, mridangam strokes, talam,
 shruti box; puppet-theatre foley (plank stamp, leather clack, axe chop, step, rope, lamp

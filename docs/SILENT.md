@@ -28,6 +28,15 @@ says who knows what at every moment; the requirements say what the picture and s
 right for this story to be understood with no words. A trick that fools a character has to be
 hidden from that character on screen, not only from the camera.
 
+## The camera and the sound
+
+With no words to carry the viewer from one moment to the next, the camera and the sound do it.
+Plan the camera as one path through the film and choose each join from the story
+(docs/PRODUCTION.md, One camera path through the film): a join that breaks the path says why,
+and nothing about which join to use is fixed in advance. Give sounds their source on the stage
+(`at`, or `space: true` on the timeline) so a sound is heard from where it happens, and a
+character reacts only to what the stage says they could hear.
+
 ## The silent test
 
 Before a film is called done, retell it from the frames alone (the review pack's strips and
