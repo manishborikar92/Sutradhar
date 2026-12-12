@@ -13,6 +13,7 @@ from collections import Counter
 
 from ..gates.common import GateResult
 from .checks import validate
+from .defaults import names
 from .model import AUDIENCE, StoryModel
 from .requirements import Requirements, questions
 
@@ -210,6 +211,8 @@ def gate_requirements(req: Requirements, m: StoryModel, duration: float) -> Gate
 
     dep = [f"{d.default}: {d.review}" for d in req.departures if d.review != "accepted" or len(d.why.strip()) < 10]
     g.add("departures_reviewed", not dep, f"not accepted or no reason: {dep}")
+    odd = [d.default for d in req.departures if d.default not in names()]
+    g.add("departures_name_defaults", not odd, f"not a default: {odd} (one of {names()})")
 
     ch_bad = [f"{c.requirement} {c.change}: {c.review}" for c in req.changes if c.review != "accepted" or len(c.why.strip()) < 10]
     g.add("changes_reviewed", not ch_bad, f"not accepted or no reason: {ch_bad}")
