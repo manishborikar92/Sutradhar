@@ -29,7 +29,7 @@ VIDEO_STATUS = (
     "scheduled",
     "published",
     "verified",
-    "withdrawn",  # taken down or abandoned after upload
+    "withdrawn",  # taken down, or set aside unpublished so its story can be made again
 )
 LIVE = ("claimed", "in_production", "produced", "packaged", "uploading", "uploaded", "scheduled", "published", "verified")
 

@@ -380,8 +380,8 @@ Reproducibility (his request of 12 December): every film's sources, voice takes 
 ElevenLabs history ids and checksums) and the Python versions are committed, and
 `python -m sutradhar repro check <slug>` proves it per film. Lost takes come back from the
 ElevenLabs history with `voice restore`, never regenerated. The four early films made
-with the replaced code stay in the ledger only, so their stories are never made again; their
-code was removed on 12 December so nothing legacy remains. Nachiketa was made again from a fresh clone of
+with the replaced code were never published, so on 12 December their code was removed and the
+ledger marks them withdrawn: their stories can be made again on the current pipeline. Nachiketa was made again from a fresh clone of
 GitHub and compared with the approved film (`repro compare`).
 
 ## 6. Documentation plan

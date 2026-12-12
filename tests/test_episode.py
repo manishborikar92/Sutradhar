@@ -83,7 +83,8 @@ def test_silent_mount_has_engine_scene_and_no_sources(tmp_path):
 
 def test_registry_comes_from_the_ledger_with_the_distinct_choices():
     reg = {e["slug"]: e for e in load_registry(ROOT)}
-    assert {"savitri", "gangavataran", "dhruva", "neelkanth", "kakudmi"} <= set(reg)
+    assert {"savitri", "nachiketa"} <= set(reg)
+    assert not {"gangavataran", "dhruva", "neelkanth", "kakudmi"} & set(reg)
     assert set(reg["savitri"]["distinct"]) == {"look", "structure", "opening", "signature", "score_shape", "ending"}
 
 

@@ -43,7 +43,6 @@ stories:
     does not destroy the world, and she follows Bhagiratha to the ashes and frees them.
 
     '
-  status: produced
 - id: dhruva
   title_en: Dhruva, the child who became the pole star
   title_hi: ध्रुव
@@ -78,7 +77,6 @@ stories:
     the pole star, a place that never moves.
 
     '
-  status: produced
 - id: neelkanth
   title_en: Neelkanth, Shiva drinks the halahala poison
   title_hi: नीलकंठ
@@ -112,7 +110,6 @@ stories:
     '
   separate_from:
   - samudra-manthan-mohini
-  status: produced
 - id: kakudmi
   title_en: Kakudmi and Revati, time passes in Brahmaloka
   title_hi: ककुद्मी और रेवती
@@ -142,7 +139,6 @@ stories:
     changed world, and Revati marries Balarama.
 
     '
-  status: produced
 - id: savitri-satyavan
   title_en: Savitri wins Satyavan back from Yama
   title_hi: सावित्री और सत्यवान

@@ -2,7 +2,7 @@
 videos:
 - slug: gangavataran
   story_id: gangavataran
-  status: produced
+  status: withdrawn
   mode: manual
   topic: Gangavataran, the descent of Ganga
   distinct:
@@ -17,9 +17,12 @@ videos:
   - at: '2026-12-11T00:00:00Z'
     status: produced
     why: test film approved, not uploaded
+  - at: '2026-12-12T04:40:34Z'
+    status: withdrawn
+    why: never published; its code was removed, so the story can be made again on the current pipeline
 - slug: dhruva
   story_id: dhruva
-  status: produced
+  status: withdrawn
   mode: manual
   topic: Dhruva, the child who became the pole star
   distinct:
@@ -34,9 +37,12 @@ videos:
   - at: '2026-12-11T00:00:00Z'
     status: produced
     why: test film approved, not uploaded
+  - at: '2026-12-12T04:40:34Z'
+    status: withdrawn
+    why: never published; its code was removed, so the story can be made again on the current pipeline
 - slug: neelkanth
   story_id: neelkanth
-  status: produced
+  status: withdrawn
   mode: manual
   topic: Neelkanth, Shiva drinks the halahala poison
   distinct:
@@ -51,9 +57,12 @@ videos:
   - at: '2026-12-11T00:00:00Z'
     status: produced
     why: test film approved, not uploaded
+  - at: '2026-12-12T04:40:34Z'
+    status: withdrawn
+    why: never published; its code was removed, so the story can be made again on the current pipeline
 - slug: kakudmi
   story_id: kakudmi
-  status: produced
+  status: withdrawn
   mode: manual
   topic: Kakudmi and Revati, time passes in Brahmaloka
   distinct:
@@ -68,6 +77,9 @@ videos:
   - at: '2026-12-11T00:00:00Z'
     status: produced
     why: test film approved, not uploaded
+  - at: '2026-12-12T04:40:34Z'
+    status: withdrawn
+    why: never published; its code was removed, so the story can be made again on the current pipeline
 - slug: savitri
   story_id: savitri-satyavan
   status: produced

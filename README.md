@@ -69,9 +69,7 @@ python -m sutradhar make my-story
 python -m sutradhar repro compare original.mp4 build/my-story/output/my-story.mp4
 ```
 
-Every film in `episodes/` can be made again this way. The ledger also lists four early films
-made with code that has since been replaced; they are kept there only so their stories are
-never made twice.
+Every film in `episodes/` can be made again this way.
 
 ## How it works
 

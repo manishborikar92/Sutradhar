@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from sutradhar import cli
-from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, rank, resolve
+from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, load_registry, rank, resolve
 from sutradhar.ledger.text import name_key
 from sutradhar.paths import ROOT
 
@@ -76,6 +76,9 @@ def test_an_overlapping_source_range_is_a_duplicate(led):
     ],
 )
 def test_free_text_repeats_are_never_passed(led, idea, made):
+    if led.stories[made].status == "available":
+        led.claim(made, made, by="run-a", mode="offline")
+        led.progress(made, "produced", "approved")
     v = check(Candidate.from_text(idea), led)
     assert v.verdict in ("duplicate", "review") and v.matches[0].other == made
 
@@ -143,10 +146,28 @@ def test_progress_moves_the_story(led):
     assert "nachiketa" not in [p.id for p in rank(led, 40)]
 
 
-def test_the_shipped_ledger_holds_the_five_films():
+def test_the_shipped_ledger_holds_the_made_films():
     led = Ledger.load(ROOT)
-    assert {v.slug for v in led.videos} >= {"gangavataran", "dhruva", "neelkanth", "kakudmi", "savitri"}
+    assert {v.slug for v in led.videos if v.status == "produced"} >= {"savitri", "nachiketa"}
     assert all(v.distinct for v in led.videos if v.status == "produced")
+
+
+def test_the_unpublished_early_films_can_be_made_again():
+    led = Ledger.load(ROOT)
+    for slug in ("gangavataran", "dhruva", "neelkanth", "kakudmi"):
+        assert led.video(slug).status == "withdrawn"
+        assert led.stories[slug].status == "available"
+        assert check(Candidate.from_story(led.stories[slug]), led).verdict == "distinct"
+
+
+def test_withdrawing_a_film_frees_its_story(led):
+    led.claim("hanuman-ocean-leap", "hanuman", by="run-a", mode="offline")
+    led.progress("hanuman", "produced", "approved")
+    assert led.stories["hanuman-ocean-leap"].status == "produced"
+    led.progress("hanuman", "withdrawn", "never published")
+    led.save()
+    assert led.stories["hanuman-ocean-leap"].status == "available"
+    assert "hanuman" not in {e["slug"] for e in load_registry(led.root)}
 
 
 # ------------------------------------------------------------------ ideas and commands
@@ -159,7 +180,7 @@ def test_ideate_prefers_variety(led):
 def test_ledger_commands(monkeypatch, root, capsys):
     monkeypatch.setattr(cli, "ROOT", root)
     assert cli.main(["ledger", "validate"]) == 0
-    assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 2
+    assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 0  # Gangavataran was never published, so it is free again
     assert cli.main(["ledger", "check", "nachiketa"]) == 2  # made on 11-12 Dec 2026
     assert cli.main(["ledger", "check", "hanuman-ocean-leap"]) == 0
     assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "hanuman"]) == 0
