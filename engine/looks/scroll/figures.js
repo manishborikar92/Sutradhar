@@ -1,0 +1,220 @@
+/**
+ * Scroll figures: phad people on the shared skeleton (puppet.js solve).
+ *
+ *   drawPhad(c, pose, spec, o)   o: { x, y (world point of the feet), t, depth (being painted
+ *                                in: faint), alpha, id, key, prop, air, env }
+ *
+ * Painted the way a phad painter paints a figure: every part a flat field of colour closed by
+ * the black line; the face in profile with a single large almond eye looking out, a sharp nose
+ * and, on a man, a moustache that curls up; a king's turban with its plume, a god's tall crown
+ * and the yellow halo behind it; cloth covered in rows of dots with a contrasting border. A
+ * figure with spec.flames has a crown of fire that licks upward; pose.marks paints golden marks
+ * over the thigh and arm.
+ */
+import { clamp01, lerp } from "../../core.js";
+import { solve, blinkAt } from "../../puppet.js";
+import { garment, placement, registerFigure, seedOf, upmOf } from "../../figure.js";
+import { COLORS, color, shade, css, fill, outline, dots, flower } from "./look.js";
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+
+/** A limb: a rounded strip a..b, wa wide at a and wb at b, flat colour in a black line. */
+function limb(P, a, b, wa, wb, rgb) {
+  const d = sub(b, a), len = Math.hypot(...d) || 1, n = [-d[1] / len, d[0] / len], u = [d[0] / len, d[1] / len];
+  const at = (p, s, w, k = 0) => [p[0] + n[0] * s * w / 2 + u[0] * k, p[1] + n[1] * s * w / 2 + u[1] * k];
+  fill(P, [at(a, 1, wa), at(b, 1, wb), at(b, 0.6, wb, wb * 0.45), at(b, -0.6, wb, wb * 0.45), at(b, -1, wb), at(a, -1, wa), at(a, -0.6, wa, -wa * 0.4), at(a, 0.6, wa, -wa * 0.4)], rgb, { line: 5 });
+}
+function hand(P, p, ang, rgb, grip) {
+  P.save(); P.translate(p[0], p[1]); P.rotate(ang);
+  const fl = lerp(52, 30, grip);
+  fill(P, [[-6, -13], [fl * 0.6, -14], [fl, -6], [fl + 2, 6], [fl * 0.6, 13], [0, 12]], rgb, { line: 4 });
+  fill(P, [[10, -10], [22, -26], [30, -20], [22, -6]], rgb, { line: 4 });
+  P.restore();
+}
+/** A foot in a pointed jutti, its toe curling up. */
+function foot(P, p, rgb) {
+  fill(P, [[p[0] - 22, p[1] - 22], [p[0] + 10, p[1] - 22], [p[0] + 40, p[1] - 10], [p[0] + 62, p[1] - 22], [p[0] + 52, p[1] + 2], [p[0] - 24, p[1] + 2]], rgb, { line: 4, sharp: true });
+}
+
+// ------------------------------------------------------------------ heads
+/** The phad eye: a large almond seen from the front though the face is in profile. */
+function eye(P, pose, o, x, y, s) {
+  const lid0 = pose.lid ?? 0, lid = lid0 >= 0.9 ? 1 : Math.min(1, lid0 + (o.blink ?? 0) * (1 - Math.max(0, lid0)));
+  const gaze = pose.gaze ?? 0, gazeY = pose.gazeY ?? 0, open = 1 - Math.max(0, lid);
+  P.save(); P.translate(x, y); P.scale(s, s);
+  if (open > 0.15) {
+    const top = -14 * open;
+    P.beginPath(); P.moveTo(-22, 2); P.quadraticCurveTo(-2, top - 4, 26, -2); P.quadraticCurveTo(4, 12, -22, 2); P.closePath();
+    P.fillStyle = css(COLORS.white); P.fill();
+    P.save(); P.clip();
+    P.fillStyle = css(COLORS.black); P.beginPath(); P.arc(6 + gaze * 7, -1 + gazeY * 3, 7, 0, 7); P.fill();
+    P.restore();
+    P.beginPath(); P.moveTo(-22, 2); P.quadraticCurveTo(-2, top - 4, 26, -2); P.quadraticCurveTo(4, 12, -22, 2); outline(P, 3.5);
+    // the long line drawn out from the eye's corner toward the ear
+    P.beginPath(); P.moveTo(-22, 2); P.lineTo(-38, -2); outline(P, 3);
+  } else {
+    P.beginPath(); P.moveTo(-22, 2); P.quadraticCurveTo(2, 8, 26, -1); P.lineTo(-38, -2); outline(P, 3.5);
+  }
+  // the brow: a thin arch, raised or knitted
+  const up = pose.browUp ?? 0, tilt = pose.browTilt ?? 0;
+  P.save(); P.translate(2, -22 - up * 9); P.rotate(tilt * 0.3);
+  P.beginPath(); P.moveTo(-24, 4); P.quadraticCurveTo(0, -8, 26, 2); outline(P, 4); P.restore();
+  P.restore();
+}
+function mouth(P, pose, x, y, s) {
+  const m = pose.mouth ?? 0, jaw = clamp01(pose.jaw ?? 0);
+  P.save(); P.translate(x, y); P.scale(s, s);
+  P.beginPath(); P.moveTo(-10, -m * 4); P.quadraticCurveTo(0, 3 + m * 3, 9, -m * 2);
+  if (jaw > 0.05) { P.quadraticCurveTo(2, 4 + jaw * 12, -10, -m * 4); P.fillStyle = css(COLORS.maroon); P.fill(); }
+  outline(P, 3); P.restore();
+}
+
+/** A profile head facing +x, the size of the solved head (headR). */
+function head(P, j, spec, o) {
+  const R = j.B.headR, pose = j.pose, skin = color(spec.skin);
+  P.save(); P.translate(j.headC[0], j.headC[1]); P.rotate(j.headA); P.scale(R / 72, R / 72);
+  if (spec.halo) {
+    P.beginPath(); P.arc(-6, -20, 128, 0, 7); P.fillStyle = css(COLORS.yellow); P.fill(); outline(P, 5);
+    P.beginPath(); P.arc(-6, -20, 112, 0, 7); P.strokeStyle = css(COLORS.vermilion); P.lineWidth = 5; P.stroke();
+  }
+  if (spec.flames) flames(P, o.t ?? 0, spec);
+  // neck, then the face: a high round skull, a long sharp nose, a firm chin
+  fill(P, [[-24, 40], [22, 40], [24, 104], [-22, 104]], skin, { line: 5 });
+  fill(P, [[-58, -16], [-40, -62], [10, -76], [50, -56], [58, -24], [64, -6], [86, 14], [66, 18], [66, 30], [60, 40], [54, 58], [26, 70], [-10, 60], [-44, 34]], skin, { line: 5 });
+  eye(P, pose, o, 30, -10, 1.0);
+  mouth(P, pose, 56, 38, 1);
+  if (spec.mustache) {
+    // a moustache that sweeps out and curls up at its end, and the side whisker
+    P.beginPath(); P.moveTo(62, 28); P.quadraticCurveTo(40, 34, 24, 24); P.quadraticCurveTo(14, 12, 22, 4); P.quadraticCurveTo(26, 22, 44, 22); P.closePath();
+    P.fillStyle = css(COLORS.black); P.fill();
+    P.beginPath(); P.moveTo(-12, -6); P.quadraticCurveTo(-4, 30, 18, 52); outline(P, 6);
+  }
+  // the ear and its gold ring
+  fill(P, [[-20, -8], [-6, -10], [-2, 8], [-12, 20], [-24, 10]], shade(skin, 0.92), { line: 4 });
+  if (spec.earring !== false) { P.beginPath(); P.arc(-12, 30, 9, 0, 7); P.fillStyle = css(COLORS.gold); P.fill(); outline(P, 3); }
+  if (spec.headdress === "turban") turban(P, spec);
+  else if (spec.headdress === "crown") crown(P, spec);
+  else if (!spec.flames) fill(P, [[-60, -14], [-44, -64], [0, -80], [40, -64], [54, -46], [8, -52], [-26, -34], [-40, 12], [-60, 14]], COLORS.black, { line: 4 });
+  if (spec.tilak) { P.fillStyle = css(COLORS.vermilion); P.fillRect(44, -60, 6, 20); }
+  P.restore();
+}
+/** A Rajput king's turban: wound bands of red and yellow, a jewel, a plume standing up. */
+function turban(P, spec) {
+  const a = color(spec.turban ?? "vermilion");
+  fill(P, [[-66, -10], [-62, -60], [-30, -92], [18, -98], [56, -76], [62, -46], [50, -30], [-20, -30], [-50, -4]], a, { line: 5 });
+  for (const k of [0.3, 0.55, 0.8]) {
+    P.beginPath(); P.moveTo(-62, -12 - k * 70); P.quadraticCurveTo(0, -30 - k * 80, 58, -40 - k * 40);
+    P.strokeStyle = css(COLORS.yellow); P.lineWidth = 7; P.stroke();
+  }
+  // the plume (kalangi) and the jewel that holds it
+  P.beginPath(); P.moveTo(20, -96); P.quadraticCurveTo(10, -150, 40, -176); P.quadraticCurveTo(30, -138, 34, -98); P.closePath();
+  P.fillStyle = css(COLORS.white); P.fill(); outline(P, 4);
+  P.beginPath(); P.arc(24, -84, 12, 0, 7); P.fillStyle = css(COLORS.green); P.fill(); outline(P, 3);
+}
+/** A god's tall crown (mukut) of gold, set with red jewels, rising to a point. */
+function crown(P, spec) {
+  const g = color(spec.crownRgb ?? "gold");
+  fill(P, [[-62, -22], [-56, -70], [-38, -78], [-28, -132], [-12, -110], [2, -176], [16, -110], [32, -132], [40, -78], [56, -70], [58, -30], [10, -48]], g, { line: 5, sharp: true });
+  dots(P, [[-50, -60], [48, -62]], "vermilion", 16, 5);
+  P.beginPath(); P.arc(2, -122, 10, 0, 7); P.fillStyle = css(COLORS.vermilion); P.fill(); outline(P, 3);
+}
+/** Agni's crown of fire: tongues of flame round the head that lick up and flicker. */
+function flames(P, t, spec) {
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * (0.1 + 0.8 * (i / (n - 1))), h = 120 + 40 * Math.sin(t * 7 + i * 1.7), w = 30;
+    const bx = Math.cos(a) * 60 - 6, by = Math.sin(a) * 60 - 20, tx = Math.cos(a) * h - 6 + Math.sin(t * 9 + i) * 10, ty = Math.sin(a) * h - 20;
+    for (const [rgb, k] of [[color(spec.flameRgb ?? "vermilion"), 1], [COLORS.yellow, 0.55]]) {
+      P.beginPath(); P.moveTo(bx - w * k * Math.sin(a), by + w * k * Math.cos(a));
+      P.quadraticCurveTo(lerp(bx, tx, 0.6) - 18 * k, lerp(by, ty, 0.6), lerp(bx, tx, k), lerp(by, ty, k));
+      P.quadraticCurveTo(lerp(bx, tx, 0.6) + 18 * k, lerp(by, ty, 0.6), bx + w * k * Math.sin(a), by - w * k * Math.cos(a));
+      P.closePath(); P.fillStyle = css(rgb); P.fill(); if (k === 1) outline(P, 4);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ body and cloth
+function torso(P, j, spec) {
+  P.save(); P.translate(j.hip[0], j.hip[1]); P.rotate(j.lean);
+  const L0 = j.B.shoulderY - j.B.hipY, skin = color(spec.skin);
+  fill(P, [[-44, 8], [-38, L0 * 0.45], [-46, L0 * 0.9], [-18, L0 * 1.05], [26, L0 * 1.05], [52, L0 * 0.86], [54, L0 * 0.5], [44, L0 * 0.22], [48, 8]], skin, { line: 5 });
+  if (spec.jacket) {
+    // the angarkha: a fitted coat tied across the chest, its body dotted, its edge bordered
+    const a = color(spec.jacket);
+    fill(P, [[-46, 10], [-42, L0 * 0.5], [-48, L0 * 0.92], [-16, L0 * 1.04], [24, L0 * 1.03], [54, L0 * 0.84], [56, L0 * 0.46], [48, 10]], a, { line: 5 });
+    for (let k = 0.2; k < 0.95; k += 0.16) dots(P, [[-38, L0 * k], [48, L0 * k]], COLORS.white, 20, 3);
+    P.beginPath(); P.moveTo(-16, L0 * 1.03); P.quadraticCurveTo(30, L0 * 0.7, 50, L0 * 0.3); P.strokeStyle = css(color(spec.border ?? "yellow")); P.lineWidth = 8; P.stroke();
+  }
+  if (spec.jewels) {
+    P.beginPath(); P.moveTo(-30, L0 * 0.98); P.quadraticCurveTo(12, L0 * 0.62, 50, L0 * 0.9);
+    P.strokeStyle = css(COLORS.gold); P.lineWidth = 12; P.stroke(); dots(P, [[-24, L0 * 0.92], [44, L0 * 0.86]], COLORS.vermilion, 14, 4);
+  }
+  if (spec.sash) {
+    // the patka: a sash tied at the waist, its end hanging down in front
+    const s = color(spec.sash);
+    fill(P, [[-46, 26], [50, 26], [50, -10], [-46, -10]], s, { line: 4, sharp: true });
+    fill(P, [[30, 0], [46, 0], [52, -150], [24, -150]], s, { line: 4, sharp: true });
+    dots(P, [[-40, 8], [44, 8]], COLORS.yellow, 14, 3);
+  }
+  P.restore();
+}
+/** The dhoti or jama below the waist: flat colour covered in dots, a border at the hem. */
+function cloth(P, j, spec, g) {
+  const rgb = color(spec.cloth);
+  fill(P, g.poly, rgb, { line: 5, sharp: true });
+  const ys = g.poly.map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), xs = g.poly.map((p) => p[0]);
+  P.save(); P.beginPath(); g.poly.forEach(([x, y], i) => (i ? P.lineTo(x, y) : P.moveTo(x, y))); P.closePath(); P.clip();
+  for (let y = y0 + 30; y < y1 - 30; y += 34) dots(P, [[Math.min(...xs), y], [Math.max(...xs), y]], spec.clothDot ?? COLORS.white, 26, 3.5);
+  P.restore();
+  if (spec.border) for (const [a, b] of g.hem) {
+    P.beginPath(); P.moveTo(a[0], a[1] - 10); P.lineTo(b[0], b[1] - 10); P.strokeStyle = css(color(spec.border)); P.lineWidth = 16; P.stroke();
+  }
+}
+
+/** Draw a character as a painted phad figure. Returns its solved joints (local space). */
+export function drawPhad(c, pose, spec, o = {}) {
+  const j = solve(pose, spec.bones);
+  const { sc, face, at } = placement(pose, spec, o), upm = upmOf(spec);
+  const info = { upm, sc, face, t: o.t ?? 0 };
+  const bl = o.blink === false || (pose.lid ?? 0) >= 0.9 ? null : blinkAt(o.t ?? 0, o.blinkSeed ?? seedOf(o.id ?? spec.height));
+  const g = spec.cloth ? garment(j, spec) : null;
+  const skin = color(spec.skin), far = shade(skin, 0.9), shoe = color(spec.shoe ?? "maroon");
+  c.save();
+  c.globalAlpha = (o.alpha ?? 1) * (1 - 0.7 * clamp01(o.depth ?? 0));
+  at(c);
+  const P = c;
+  limb(P, j.shB, j.armB.mid, 34, 28, far);
+  limb(P, j.armB.mid, j.armB.end, 28, 20, far);
+  hand(P, j.armB.end, j.armB.a2, far, pose.gripB ?? 0);
+  limb(P, j.hip, j.legB.mid, 46, 32, far);
+  limb(P, j.legB.mid, j.legB.end, 32, 22, far);
+  foot(P, j.legB.end, shade(shoe, 0.85));
+  if (spec.behind) spec.behind(P, j, o);
+  torso(P, j, spec);
+  limb(P, j.hip, j.legF.mid, 46, 32, skin);
+  limb(P, j.legF.mid, j.legF.end, 32, 22, skin);
+  foot(P, j.legF.end, shoe);
+  if (g) cloth(P, j, spec, g);
+  if (pose.marks) marks(P, j, pose.marks);
+  head(P, j, spec, { blink: bl ? bl.lid : 0, t: o.t ?? 0 });
+  limb(P, j.shF, j.armF.mid, 34, 28, skin);
+  limb(P, j.armF.mid, j.armF.end, 28, 20, skin);
+  hand(P, j.armF.end, j.armF.a2, skin, pose.gripF ?? 0);
+  if (spec.jewels) for (const p of [j.armF.mid, j.armF.end]) { P.beginPath(); P.arc(p[0], p[1], 14, 0, 7); P.strokeStyle = css(COLORS.gold); P.lineWidth = 8; P.stroke(); }
+  if (spec.prop) spec.prop(P, j, info);
+  if (o.prop) o.prop(P, j, info);
+  c.restore();
+  registerFigure(c, at, spec, j, o, { g, bl, soft: (o.depth ?? 0) > 0.35 || (o.alpha ?? 1) < 0.5, face, crown: spec.headdress === "crown" ? 180 : spec.headdress === "turban" ? 180 : spec.flames ? 160 : 110 });
+  return j;
+}
+
+/** Golden marks on the body where flesh was given (pose.marks: 0..1, how bright, set by the film): flowers of
+ *  gold painted over the front thigh and the arms. */
+function marks(P, j, k) {
+  if (k <= 0.01) return;
+  P.save(); P.globalAlpha *= clamp01(k);
+  for (const [a, b] of [[j.hip, j.legF.mid], [j.shF, j.armF.mid]]) {
+    for (const u of [0.35, 0.7]) flower(P, lerp(a[0], b[0], u), lerp(a[1], b[1], u), 16, "gold", "white", 5);
+  }
+  P.restore();
+}
