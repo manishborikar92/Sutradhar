@@ -446,3 +446,49 @@ def test_the_restore_command_fails_while_a_take_is_missing(root, tmp_path, monke
     assert cli.main(root, "restore", ["film"]) == 0
     f.unlink()
     assert cli.main(root, "restore", ["film"]) == 2
+
+
+# ---------------------------------------------------------------- direction, budget, connector takes
+def test_direction_is_voiced_as_tags_and_keyed_but_old_keys_hold():
+    plain = T.Request(id="a", text="नमस्ते", voice_id="v", model_id="m", settings={}, seed=1, output_format="mp3", language="hi")
+    directed = T.Request(**(vars(plain) | {"direction": "warmly, slowly"}))
+    assert directed.prompt == "[warmly] [slowly] नमस्ते"
+    assert plain.prompt == "नमस्ते"
+    assert directed.key != plain.key
+    # a request with no direction hashes exactly as before the field existed
+    body = vars(plain) | {"id": None, "previous_text": None, "next_text": None}
+    body.pop("direction")
+    import hashlib
+
+    assert plain.key == hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def test_requests_carry_the_line_direction_and_cast(root):
+    sc = SCRIPT.model_copy(
+        update={"voices": {"yama": "VOICE_YAMA"}, "lines": [ln.model_copy(update={"direction": "stern"}) if ln.id == "b" else ln for ln in SCRIPT.lines]}
+    )
+    rs = {r.id: r for r in T.requests(sc, root)}
+    assert rs["b"].voice_id == "VOICE_YAMA" and rs["b"].prompt.startswith("[stern] ")
+    assert rs["a"].voice_id == "uuyFQegRan8rpIQCGu9K"  # the narrator from config
+
+
+def test_credits_priced_from_config(root):
+    assert T.credits(1000, root) == 550
+
+
+def test_normalize_words_reads_provider_shapes_and_drops_tags():
+    assert T.normalize_words([["[warmly]", 0, 0.2], ["माता,", 0.2, 0.6]]) == [["माता", 0.2, 0.6]]
+    assert T.normalize_words({"words": [{"text": "जय", "start": 0.1, "end": 0.4}, {"text": " ", "start": 0.4, "end": 0.5, "type": "spacing"}]}) == [
+        ["जय", 0.1, 0.4]
+    ]
+    assert T.normalize_words(None) == []
+
+
+def test_import_keeps_connector_word_timings(root, tmp_path):
+    src = tmp_path / "take.mp3"
+    src.write_bytes(mp3(tmp_path))
+    words = [{"word": "आज", "start": 0.1, "end": 0.5}, {"word": "यम", "start": 0.55, "end": 0.9}, {"word": "आएंगे।", "start": 0.95, "end": 1.4}]
+    info = T.import_take(root, "film", SCRIPT, "a", src, made={"voice_id": "uuyFQegRan8rpIQCGu9K", "model_id": "eleven_v4", "note": "connector"}, words=words)
+    assert info.words == [["आज", 0.1, 0.5], ["यम", 0.55, 0.9], ["आएंगे", 0.95, 1.4]]
+    assert T.load_manifest(root, "film")["a"].words == info.words
+    assert info.source == "import" and info.note == "connector"

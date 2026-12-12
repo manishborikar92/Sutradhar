@@ -3,12 +3,12 @@ slug: starter
 story_id: ""              # from ledger/catalog.yaml (`python -m sutradhar ideate` lists free ones)
 topic: ""                 # one line in plain words; checked against every film already made
 language: hi
-duration: 45.0
+duration: 75.0           # as long as the one incident needs: 60 to 120 s (Shorts run to 3 min)
 fps: 30
-voice: false              # true: narrated in the ElevenLabs voice of config.yaml (a run sets it when the account can pay and publish)
+voice: false              # a run turns this on when the account can pay and publish; true: narrator + character voices within elevenlabs.film_credit_budget
 audience: ""
 must_have: []
 limits:
   - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
   - no 3D
-  - 9:16, under 60 s
+  - 9:16, one incident told whole, at a pace the viewer can follow

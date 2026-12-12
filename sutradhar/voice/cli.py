@@ -1,9 +1,12 @@
 """`python -m sutradhar voice ...`: the narration commands.
 
 voice status                      the account: tier, characters left, licensed to publish (spends nothing)
-voice plan <slug>                 which lines need a take and how many characters that costs
+voice plan <slug>                 which lines need a take, and the characters and credits that costs
+voice requests <slug>             what to voice for each missing line (voice, model, prompt with its
+                                  direction tags), for making takes through the ElevenLabs connector
 voice make <slug> --spend         make the missing takes (spends characters, within what is left)
-voice import <slug> <line> <file> use a take made elsewhere for one line (--made made.json: how)
+voice import <slug> <line> <file> use a take made elsewhere for one line (--made made.json: how;
+                                  --words words.json: the provider's word timings)
 voice times <slug>                a first timeline (t0, t1) for every spoken line, from its take
 voice restore <slug>              check every committed take; fetch a lost one from the ElevenLabs
                                   history (free), never generate
@@ -15,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+from ..config import config
 from ..documents import load_doc
 from ..paths import episode_dir
 from . import ElevenLabs, VoiceError, status
@@ -22,7 +26,7 @@ from . import takes as T
 from .assemble import suggest_times
 
 
-def main(root: Path, action: str, args: list[str], *, spend: bool = False, made: str | None = None) -> int:
+def main(root: Path, action: str, args: list[str], *, spend: bool = False, made: str | None = None, words: str | None = None) -> int:
     def script(slug: str):
         return load_doc(episode_dir(root, slug), "script")
 
@@ -36,7 +40,27 @@ def main(root: Path, action: str, args: list[str], *, spend: bool = False, made:
     if action == "plan":
         need(1, "plan <slug>")
         p = T.plan(root, args[0], script(args[0]))
-        print(json.dumps({"reuse": [r.id for r in p.reuse], "make": [r.id for r in p.make], "chars": p.chars}, indent=2, ensure_ascii=False))
+        cost, cap = T.credits(p.chars, root), int(config(root)["elevenlabs"].get("film_credit_budget", 0))
+        print(
+            json.dumps(
+                {
+                    "reuse": [r.id for r in p.reuse],
+                    "make": [r.id for r in p.make],
+                    "chars": p.chars,
+                    "credits": cost,
+                    "film_credit_budget": cap,
+                    "within_budget": not cap or cost <= cap,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+        return 0 if not cap or cost <= cap else 2
+    if action == "requests":
+        need(1, "requests <slug>")
+        p = T.plan(root, args[0], script(args[0]))
+        out = [{"line": r.id, "voice_id": r.voice_id, "model_id": r.model_id, "language": r.language, "prompt": r.prompt} for r in p.make]
+        print(json.dumps({"credits": T.credits(p.chars, root), "lines": out}, indent=2, ensure_ascii=False))
         return 0
     if action == "make":
         need(1, "make <slug> --spend")
@@ -58,9 +82,14 @@ def main(root: Path, action: str, args: list[str], *, spend: bool = False, made:
     if action == "import":
         need(3, "import <slug> <line id> <audio file>")
         how = json.loads(Path(made).read_text(encoding="utf-8")) if made else None
-        info = T.import_take(root, args[0], script(args[0]), args[1], Path(args[2]), made=how)
+        wt = json.loads(Path(words).read_text(encoding="utf-8")) if words else None
+        info = T.import_take(root, args[0], script(args[0]), args[1], Path(args[2]), made=how, words=wt)
         bad = T.check(info, root)
-        print(json.dumps({"line": info.id, "file": info.file, "speech_s": round(info.speech, 2), "problems": bad}, indent=2, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"line": info.id, "file": info.file, "speech_s": round(info.speech, 2), "words": len(info.words), "problems": bad}, indent=2, ensure_ascii=False
+            )
+        )
         return 2 if bad else 0
     if action == "times":
         need(1, "times <slug>")

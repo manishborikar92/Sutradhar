@@ -1,9 +1,22 @@
 # Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
 # with the English a viewer would use), never clickbait. Sources, the AI disclosure and the
-# hashtags line are added to the description for you. `python -m sutradhar run` checks it.
-title: ""                 # 20-100 characters, e.g. "Raja ne rishi se aashirvaad kaise paaya"
+# hashtags line are added to the description for you. `python -m sutradhar run` checks it,
+# draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
+title: ""                 # 20-100 characters: the pick from title_options
+title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
+keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
 description: |
-  
+
+# ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
+#   before "more". Then two or three sentences on what the story is.
+pinned_comment: ""        # one question about the story that a viewer would want to answer
 tags: []                  # a few search phrases: the story, its characters, its text
 hashtags: ["#Shorts"]     # 2-5, one word each
-cover_t: 0.0              # seconds into the film for the thumbnail: a strong, readable frame
+thumbnail:                # drawn by the film itself, captions off (`python -m sutradhar thumbnail <slug>`)
+  headline: ""            # 2-4 words in Devanagari: the story's promise, not its summary
+  kicker: ""              # optional small line with it
+  options:                # three frames, at least a second apart: a clear face, the turn, the payoff
+    - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), headline (this option's own)
+    - {t: 1.0}
+    - {t: 2.0}
+  pick: 1                 # which option becomes the cover

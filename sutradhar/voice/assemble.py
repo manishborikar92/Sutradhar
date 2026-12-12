@@ -66,6 +66,13 @@ def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], dur
         if (p.end - p.speak) > (p.caption[1] - p.caption[0]) * tol
     ]
     g.add("captions_cover_speech", not long_, f"lengthen these captions (t1) to the line: {long_}")
+    # pacing: the voices leave the film room to breathe, and the ending is heard, then held
+    cfg = config(root)["script"] if root else config()["script"]
+    spoken = sum(p.end - p.speak for p in placed)
+    share = spoken / duration if duration else 0.0
+    g.add("speech_leaves_room", share <= cfg["max_speech_share"], f"voices fill {share:.0%} of the film, want at most {cfg['max_speech_share']:.0%}")
+    last = max((p.end for p in placed), default=0.0)
+    g.add("ending_breathes", not placed or duration - last >= 2.0, f"the last line ends {duration - last:.2f} s before the film does, want 2 s of held ending")
     return g
 
 

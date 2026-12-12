@@ -33,8 +33,8 @@ voice:
 
 script:
   aksharas_per_second: 5.5    # unhurried Hindi storytelling; used to estimate narration length
-  min_speech_share: 0.40      # narration should fill at least this share of the film
-  max_speech_share: 0.85      # and leave this much air for music, effects and silences
+  min_speech_share: 0.45      # voices should fill at least this share of the film
+  max_speech_share: 0.75      # and leave a quarter for music, effects, silences and the held ending
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
 
@@ -48,8 +48,12 @@ research:
 # in the account rather than picking a voice by name.
 elevenlabs:
   model_id: eleven_v4
-  voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj", the channel's narrator on main
+  voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj - Calm Devotional Narrator", the channel's narrator (Manish's pick, 2026-12-12)
   voice_name: Viraj
+  # Characters get their own voices in the script's `voices` (who -> voice id); a voice is cast
+  # once per character in 02_bible.yaml's cast and reused in every film that character is in.
+  credits_per_char: 0.55           # measured through the ElevenLabs connector (REST costs about 1.0)
+  film_credit_budget: 1200         # most a film may spend on voice, retakes included, until the channel earns
   output_format: mp3_44100_128
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
   seed: 20261211
@@ -62,7 +66,7 @@ voice_qa:
   max_tail_silence_s: 0.9
   max_peak_dbfs: -0.3              # clipping
   min_aksharas_per_second: 3.0     # slower sounds dragged
-  max_aksharas_per_second: 9.0     # faster is hard to follow
+  max_aksharas_per_second: 8.0     # faster is hard to follow and feels rushed
   fit_tolerance: 1.35              # a take may run at most this many times the script's estimate
   retakes: 1                       # at most one paid retake per line, only when QA fails
 
@@ -87,6 +91,20 @@ release:
   hashtags_max: 5
   cover_max_bytes: 2000000
   max_devanagari_share_title: 0.5  # Hinglish: mostly Latin letters; a Devanagari name is fine
+  keyword_within: 40       # a keyword (the story's names) in the title's first 40 characters
+  hook_max: 140            # the description's first line: what shows before "more"
+  title_options: 3         # titles to choose from; `title` is the pick
+  pinned_comment_max: 500
+
+thumbnail:                 # 07_release.yaml `thumbnail`; `python -m sutradhar thumbnail <slug>`
+  options: 3               # three frames to choose from, each 1080x1920 and 1280x720
+  headline_max_words: 4    # Devanagari, read in a glance on a phone
+  headline_max_chars: 28
+  min_option_gap: 1.0      # seconds between the options' frames
+  min_text_share_portrait: 0.065   # headline letter size / height: ~21 px on a Shorts shelf
+  min_text_share_landscape: 0.12   # ~24 px when the 16:9 is shown 360 px wide
+  min_contrast: 4.5        # letters against what is behind them (WCAG AA)
+  min_subject_height: 0.33 # the main figure fills a third of the picture
 
 publish:
   lead_minutes: 90                 # a slot closer than this goes to the next day

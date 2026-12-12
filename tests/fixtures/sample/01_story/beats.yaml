@@ -15,6 +15,12 @@ why: >
 hook:
   t: 0.6
   what: the title over the forest at first light, the king already walking
+arc:
+  incident: a young king walks to a forest sage's hut to ask for his blessing
+  want: the king wants the sage's blessing on his reign
+  obstacle: he must come humbly, alone and on foot
+  turn: the sage blesses him and the sacred flame rises
+  resolution: the king stands in the sunlit clearing, blessed, and the viewer feels the calm of it
 turn_at: 12.75
 ending_echo: >
   The film opens on the dark forest and closes on the whole clearing in sunlight, the king blessed.

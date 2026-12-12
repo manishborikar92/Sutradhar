@@ -73,8 +73,20 @@ class Character(BaseModel):
     change: str = ""
 
 
+class Arc(BaseModel):
+    """The one incident a film tells, whole: who wants what, what stands in the way, what turns
+    it, and how it ends. A film is one complete encounter, never a summary of a saga."""
+
+    incident: str  # the single encounter the film is about, in a sentence
+    want: str  # what the hero wants in it
+    obstacle: str  # what stands in the way
+    turn: str  # the moment it changes
+    resolution: str  # how it ends, and what it leaves the viewer with
+
+
 class Story(BaseModel):
     logline: str
+    arc: Arc
     structures: list[Structure]
     chosen: str
     why: str = ""
@@ -293,6 +305,9 @@ class Line(BaseModel):
     who: str = "narrator"
     facts: list[str] = []  # dossier fact ids this line rests on; framing lines state no fact
     t: float | None = None
+    # how a spoken line is performed, as ElevenLabs v4 audio tags without brackets, e.g.
+    # "warmly" or "whispering, awed". Voiced as leading [tags]; never shown on screen.
+    direction: str = ""
 
 
 class Script(BaseModel):

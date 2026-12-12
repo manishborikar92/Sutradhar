@@ -64,6 +64,7 @@ class TakeInfo:
     next_text: str = ""
     sha256: str = ""  # of the take file, so a restored or copied take is known to be the same
     note: str = ""  # how a take made elsewhere was made, in words
+    direction: str = ""  # the performance tags it was voiced with
 
     @property
     def speech(self) -> float:
@@ -106,17 +107,32 @@ class Request:
     language: str
     previous_text: str = ""
     next_text: str = ""
+    direction: str = ""  # performance tags, voiced ahead of the words
+
+    @property
+    def prompt(self) -> str:
+        """What the voice model is given: the line's direction as v4 audio tags, then its words."""
+        return tags(self.direction) + self.text
 
     @property
     def key(self) -> str:
         """What the take is: the words and how they are voiced. The neighbouring lines only
         guide the joins, so changing one line never pays again for the lines around it."""
-        blob = json.dumps(vars(self) | {"id": None, "previous_text": None, "next_text": None}, sort_keys=True, ensure_ascii=False)
+        body = vars(self) | {"id": None, "previous_text": None, "next_text": None}
+        if not self.direction:
+            body.pop("direction")  # keys made before directions existed stay valid
+        blob = json.dumps(body, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
     @property
     def file(self) -> str:
         return f"{self.id}-{self.key[:12]}.mp3"
+
+
+def tags(direction: str) -> str:
+    """ "warmly, slowly" -> "[warmly] [slowly] "; empty stays empty."""
+    parts = [d.strip().strip("[]") for d in (direction or "").split(",")]
+    return "".join(f"[{d}] " for d in parts if d)
 
 
 def spoken_text(text: str) -> str:
@@ -150,6 +166,7 @@ def requests(script: Script, root: Path) -> list[Request]:
                 language=script.language or "hi",
                 previous_text=spoken_text(lines[i - 1].text) if cfg["stitch"] and same(i - 1) else "",
                 next_text=spoken_text(lines[i + 1].text) if cfg["stitch"] and same(i + 1) else "",
+                direction=getattr(ln, "direction", "") or "",
             )
         )
     return out
@@ -162,7 +179,12 @@ class Plan:
 
     @property
     def chars(self) -> int:
-        return sum(len(r.text) for r in self.make)
+        return sum(len(r.prompt) for r in self.make)
+
+
+def credits(chars: int, root: Path) -> int:
+    """What `chars` characters of speech cost in credits, at config elevenlabs.credits_per_char."""
+    return int(round(chars * float(config(root)["elevenlabs"].get("credits_per_char", 1.0))))
 
 
 def plan(root: Path, slug: str, script: Script) -> Plan:
@@ -222,6 +244,30 @@ def words_from_alignment(al: dict) -> list[list]:
         out.append([cur, round(t0, 3), round(t1, 3)])
     strip = "।॥,.!?;:\"'()-–—"
     return [[w.strip(strip), a, b] for w, a, b in out if w.strip(strip)]
+
+
+def normalize_words(raw) -> list[list]:
+    """[[word, start, end], ...] from the shapes providers give: [[w, s, e]], [{"word"|"text",
+    "start", "end"}], or {"words": [...]}. Audio tags ("[warmly]") and bare punctuation are
+    dropped: they are performance, not words on screen."""
+    if isinstance(raw, dict):
+        raw = raw.get("words") or raw.get("alignment") or []
+    strip = "।॥,.!?;:\"'()-–—"
+    out = []
+    for w in raw or []:
+        if isinstance(w, dict):
+            word, a, b = w.get("word") or w.get("text") or "", w.get("start"), w.get("end")
+            if w.get("type") not in (None, "word"):
+                continue
+        else:
+            word, a, b = w[0], w[1], w[2]
+        word = str(word).strip()
+        if not word or word.startswith("[") or a is None or b is None:
+            continue
+        word = word.strip(strip)
+        if word:
+            out.append([word, round(float(a), 3), round(float(b), 3)])
+    return out
 
 
 def check(t: TakeInfo, root: Path) -> list[str]:
@@ -292,12 +338,12 @@ def synthesize(root: Path, slug: str, script: Script, client: ElevenLabs | None,
         info, issues = None, []
         for k in range(retakes + 1):
             seed = r.seed + k
-            if budget is not None and spent + len(r.text) > budget:
+            if budget is not None and spent + len(r.prompt) > budget:
                 issues.append(f"{r.id}: no budget left for a retake")
                 break
-            log(f"      voice {r.id}: {len(r.text)} chars" + (f" (retake {k})" if k else ""))
+            log(f"      voice {r.id}: {len(r.prompt)} chars" + (f" (retake {k})" if k else ""))
             take = client.speak(
-                r.text,
+                r.prompt,
                 voice_id=r.voice_id,
                 model_id=r.model_id,
                 settings=r.settings,
@@ -327,6 +373,7 @@ def synthesize(root: Path, slug: str, script: Script, client: ElevenLabs | None,
                 language=r.language,
                 previous_text=r.previous_text,
                 next_text=r.next_text,
+                direction=r.direction,
             )
             issues = check(info, root)
             if not issues:
@@ -343,11 +390,12 @@ def synthesize(root: Path, slug: str, script: Script, client: ElevenLabs | None,
     return Result(takes, made, [r.id for r in p.reuse], spent, problems)
 
 
-def import_take(root: Path, slug: str, script: Script, line_id: str, src: Path, *, made: dict | None = None) -> TakeInfo:
+def import_take(root: Path, slug: str, script: Script, line_id: str, src: Path, *, made: dict | None = None, words=None) -> TakeInfo:
     """Bring in a take made elsewhere for one spoken line; it is measured and checked like any
     other, keyed to the current request so a later text change marks it stale. `made` records
     how it was made (voice_id, model_id, settings, seed, history_item_id, request_id, note), so
-    the take can be fetched again or remade the same way."""
+    the take can be fetched again or remade the same way. `words` are the provider's word
+    timings for the take (any shape `normalize_words` reads); they drive subtitles and lip-sync."""
     req = next((r for r in requests(script, root) if r.id == line_id), None)
     if req is None:
         raise VoiceError(f"{line_id!r} is not a spoken line of the script")
@@ -357,7 +405,7 @@ def import_take(root: Path, slug: str, script: Script, line_id: str, src: Path, 
     shutil.copyfile(src, dst)
     allowed = {"voice_id", "model_id", "settings", "seed", "history_item_id", "request_id", "output_format", "language", "note"}
     extra = {k: v for k, v in (made or {}).items() if k in allowed and v not in (None, "")}
-    info = _info(line_id, req.text, dst, key=req.key, source="import", **extra)
+    info = _info(line_id, req.text, dst, key=req.key, source="import", words=normalize_words(words), direction=req.direction, **extra)
     takes = load_manifest(root, slug)
     takes[line_id] = info
     save_manifest(root, slug, takes)

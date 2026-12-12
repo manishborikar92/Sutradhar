@@ -1,7 +1,17 @@
-# Story Writer. Gates: 3 structures considered, hook by 3 s, turn between 35% and 85%,
-# beats cover the film, intensity varies, the peak is at or after the turn, facts sourced,
-# every beat says what each character feels.
+# Story Writer. A film tells ONE incident, whole: a single encounter with a beginning, a
+# struggle, a turn and an ending, never a summary of a whole saga. Narrow the scope until the
+# incident fits the length at a pace the viewer can live through.
+# Gates: the arc is named, 3 structures considered, hook by 3 s, turn between 35% and 85%,
+# beats cover the film, one beat every 4.5 to 12 s and none under 2.5 s, the last beat held
+# 3 s or more, intensity varies, the peak is at or after the turn, facts sourced, every beat
+# says what each character feels.
 logline: ""
+arc:
+  incident: ""         # the one encounter, in a sentence
+  want: ""             # what the hero wants in it
+  obstacle: ""         # what stands in the way
+  turn: ""             # the moment it changes
+  resolution: ""       # how it ends, and what it leaves the viewer with
 structures:            # three honest options, then choose one
   - { name: "", summary: "" }
   - { name: "", summary: "" }

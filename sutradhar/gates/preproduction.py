@@ -70,8 +70,19 @@ def gate_story(s: Story, duration: float) -> GateResult:
     gaps = [round(b.t - a.end, 2) for a, b in pairwise(beats) if abs(b.t - a.end) > 0.05]
     cover = bool(beats) and abs(beats[0].t) <= 0.05 and abs(beats[-1].end - duration) <= 0.25
     g.add("beats_cover_film", cover and not gaps, f"gaps/overlaps {gaps}; first {beats[0].t if beats else '-'}, last end {beats[-1].end if beats else '-'}")
-    lo, hi = max(3, int(duration / 9)), max(4, int(math.ceil(duration / 2.5)))
-    g.add("beat_count_fits_length", lo <= len(beats) <= hi, f"{len(beats)} beats, want {lo}..{hi}")
+    # pacing: a beat is a moment the viewer lives through, not a bullet point. Too many beats in
+    # too little time is a summary; each beat gets room, and the ending is held.
+    lo, hi = max(3, int(duration / 12)), max(4, int(math.ceil(duration / 4.5)))
+    g.add("beat_count_fits_length", lo <= len(beats) <= hi, f"{len(beats)} beats, want {lo}..{hi} (about one every 4.5 to 12 s)")
+    rushed = [f"{b.beat[:24]} {b.end - b.t:.1f}s" for b in beats if b.end - b.t < 2.5 - 1e-6]
+    g.add("beats_have_room", not rushed, f"beats shorter than 2.5 s: {rushed[:4]}")
+    g.add("ending_held", bool(beats) and beats[-1].end - beats[-1].t >= 3.0 - 1e-6, "the last beat needs at least 3 s to land")
+    a = s.arc
+    g.add(
+        "one_incident_told_whole",
+        all(len(x.strip()) > 8 for x in (a.incident, a.want, a.obstacle, a.turn, a.resolution)),
+        "name the incident, the want, the obstacle, the turn and the resolution in a sentence each",
+    )
     inten = np.array([b.intensity for b in beats]) if beats else np.zeros(1)
     g.add("emotional_curve_varies", float(inten.std()) >= 0.15, f"intensity std {inten.std():.2f} (flat films fail)")
     peak = beats[int(inten.argmax())] if beats else None
@@ -248,5 +259,17 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) 
         cuts = [s.start for s in shots.shots if s.start > 0]
         bad = [b.t for b in tl.bridges if min((abs(b.t - c) for c in cuts), default=9) > 0.1]
         g.add("bridges_sit_on_cuts", not bad, f"bridges not on a cut: {bad}")
+        # a flash, dip or whip hides the picture while it plays: never over a key action
+        from .engine_data import base_transitions
+
+        hide = {k: v for k, v in base_transitions().items() if k in ("flash", "dip", "whip")}
+        hidden = [
+            f"{a.name} under the {s.transition} into {s.id}"
+            for s in shots.shots
+            if s.transition in hide and s.start > 0
+            for a in tl.key_actions
+            if a.t0 < s.start + hide[s.transition] and a.t1 > s.start - 0.05
+        ]
+        g.add("key_actions_seen", not hidden, f"move the cut or the action: {hidden[:4]}")
     g.add("key_actions_listed", len(tl.key_actions) >= 2, "list 2+ key actions for 0.2 s review strips")
     return g

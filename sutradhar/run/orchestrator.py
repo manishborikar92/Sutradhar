@@ -194,11 +194,16 @@ def _voice(c: Ctx) -> Outcome:
         return Outcome("needs_author", "a narrated film needs its script", write=[c.rel("01_story/script.yaml")])
     p = T.plan(c.root, c.slug, sc)
     if p.make:
+        cost, cap = T.credits(p.chars, c.root), int(config(c.root)["elevenlabs"].get("film_credit_budget", 0))
+        if cap and cost > cap:
+            why = f"the takes would cost about {cost} credits, over the film's {cap}: narrow the story to one incident and cut lines, never speed them up"
+            return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], [why], repair=True)
         if c.mode == "offline":
             return Outcome(
                 "blocked",
-                f"{len(p.make)} lines need takes ({p.chars} characters); offline runs spend nothing: run with --mode semi or auto, "
-                "import takes with `python -m sutradhar voice import`, or set voice: false in 00_brief.yaml for a captioned film",
+                f"{len(p.make)} lines need takes ({p.chars} characters, about {cost} credits); offline runs spend nothing: run with --mode semi or auto, "
+                "make them through the ElevenLabs connector (`python -m sutradhar voice requests` lists them) and bring them in with "
+                "`python -m sutradhar voice import`, or set voice: false in 00_brief.yaml for a captioned film",
             )
         ready = V.status(c.root, needed_chars=p.chars)
         if not ready.ok:
@@ -294,12 +299,21 @@ def _package(c: Ctx) -> Outcome:
         src = STARTER / R.RELEASE_FILE
         (c.edir / R.RELEASE_FILE).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     try:
+        from ..publish import thumbnail as TH
+
+        r = R.load_release(c.root, c.slug)
+        if r is not None and r.thumbnail is not None:
+            rep = TH.load_report(c.root, c.slug)
+            if not rep or rep.get("spec") != TH.spec_hash(r.thumbnail):
+                TH.render(c.root, c.slug, r)
         man = R.build(c.root, c.slug, load_episode(c.root, c.slug).duration)
     except R.ReleaseError as e:
         lines = str(e).splitlines()
         fresh = _is_starter(c, R.RELEASE_FILE)
-        why = "write the release text (Hinglish title, description, tags, hashtags, cover frame)"
+        why = "write the release text (Hinglish titles, description, keywords, pinned comment, tags, hashtags, thumbnail)"
         return Outcome("needs_author", why, [f], lines[1:] or lines, repair=not fresh)
+    except TH.ThumbnailError as e:
+        return Outcome("needs_author", "fix the thumbnail plan", [f], [str(e)], repair=True)
     except ValueError as e:
         return Outcome("needs_author", "fix the release text", [f], [str(e)], repair=True)
     return Outcome("done", "release folder built", outputs={"marker": man["marker"]})
@@ -397,7 +411,7 @@ def _voice_keys(c: Ctx, h: str) -> str:
 
 
 def _episode_files(c: Ctx) -> list[Path]:
-    skip = {"state.json", ".run.lock", "03_art", "__pycache__", "07_release.yaml"}
+    skip = {"state.json", ".run.lock", "03_art", "__pycache__", "07_release.yaml", "metadata.md", "metadata.json"}
     return sorted(p for p in c.edir.iterdir() if p.name not in skip and not p.name.startswith(".state.")) if c.edir.exists() else []
 
 
