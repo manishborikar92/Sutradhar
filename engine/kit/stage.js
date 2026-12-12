@@ -15,6 +15,8 @@
  * feet, turns, acts from the action vocabulary (puppet.js POSES), feels (EMOTIONS), jolts on
  * impacts and speaks with the lip-sync track.
  *
+ * A camera key on an actor follows it, its lift into the air included.
+ *
  * Signature moments, the few beats no library move can play, are the second argument:
  *   actors: { name(t, state, rig) -> state }  change an actor's state ({ pose, x, y, depth, alpha, air })
  *   behind(L, t, cam, rig)                draw in the set layer, behind the cast
@@ -27,7 +29,8 @@
  * The kit contract (every look's kit.js exports these):
  *   look, FONTS, TRANSITIONS { name: seconds }, MOTION { step, boil }, SET, castOf, upmOf,
  *   surface(c, env), layer(c, fn, env), backdrop(L, env), ground(L, y, env),
- *   drawFigure(c, pose, spec, o), enter(t, t0) -> depth, caption(c, text, a), plate(c, text, y, a, o)
+ *   drawFigure(c, pose, spec, o), enter(t, t0) -> depth, caption(c, text, a), plate(c, text, y, a, o),
+ *   and optionally over(c, env): drawn in screen space over the picture, under the captions
  * env: { t, cam, light: { at, dim, warm }, params, backdrop, ground, sky, groundY, view, drawing }
  * (drawing: the index of the drawing on screen at t, which changes every MOTION.step frames).
  */
@@ -147,7 +150,8 @@ export function stage(cues, sig = {}) {
   // the camera: the blocking's keys for a take, or the shot list's path following the cast
   const onstage = (t) => names.filter((n) => actor(n, t).alpha > 0.5);
   const onOf = (on, y) => {
-    if (typeof on === "string" && B.actors[on]) return (t) => [xOf(on, t), GROUND - (y != null ? m(y) : chest(on))];
+    // an actor, followed wherever it is, lifted into the air too (a flight, a fall)
+    if (typeof on === "string" && B.actors[on]) return (t) => [xOf(on, t), GROUND - (actor(on, t).y ?? 0) - (y != null ? m(y) : chest(on))];
     if (Array.isArray(on)) return [m(on[0]), GROUND - m(on[1])];
     if (on && on.actor) return onOf(on.actor, on.y);
     if (on && on.mid) return (t) => [on.mid.reduce((a, n) => a + xOf(n, t), 0) / on.mid.length, GROUND - m(on.y ?? 1.1)];
@@ -192,6 +196,7 @@ export function stage(cues, sig = {}) {
     if (sig.front) sig.front(c, t, cm, rig);
     c.restore();
     if (sig.over) sig.over(c, t, cm, rig);
+    if (L.over) L.over(c, E);
     captions(c, t, T.texts, L.caption);
   }
 
