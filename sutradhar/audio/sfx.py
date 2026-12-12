@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .dsp import SR, bp, env_adsr, hp, lp, noise, pan, rng, samples, tt, tv_bp
+from .dsp import SR, bp, env_adsr, env_ar, hp, lp, noise, pan, rng, samples, tt, tv_bp
 from .instruments import bell
 
 
@@ -193,7 +193,47 @@ def drone_bed(n: int, ts: np.ndarray) -> np.ndarray:
     return lp(noise(n, 2), 70, 2) * 6 + pan(np.sin(2 * np.pi * 36.7 * ts) * 0.15, 0)
 
 
-BEDS = {"wind": wind_bed, "rain": rain_bed, "roar": roar_bed, "babble": babble_bed, "fire": fire_bed, "drone": drone_bed}
+def channel_bed(n: int, ts: np.ndarray) -> np.ndarray:
+    """Water running fast through a breach in a field's bank: a throaty gurgle over a hiss."""
+    gurgle = tv_bp(noise(n, 2), 280 + 160 * np.abs(np.sin(ts * 5.3) * np.sin(ts * 2.2 + 1)), q=3, block=512)
+    return gurgle * 2.2 + bp(noise(n, 2), 1200, 5000) * 0.35 + lp(noise(n, 2), 150, 2) * 1.5
+
+
+def frogs_bed(n: int, ts: np.ndarray) -> np.ndarray:
+    """Frogs in wet paddies after rain: croaks in loose choruses, left and right."""
+    out = np.zeros((n, 2))
+    r = rng()
+    t = 0.0
+    while t < n / SR:
+        f0, rate, m = r.uniform(380, 900), r.uniform(18, 34), samples(r.uniform(0.12, 0.3))
+        x = tt(m)
+        croak = np.sign(np.sin(2 * np.pi * rate * x)) * 0.5 + 0.5
+        call = bp(np.sin(2 * np.pi * f0 * x) * croak, f0 * 0.7, f0 * 2.5, 1) * np.sin(np.pi * x / x[-1])
+        s, side = samples(t), r.uniform(-0.9, 0.9)
+        k = min(m, n - s)
+        out[s : s + k, 0] += call[:k] * (1 - side) * 0.5
+        out[s : s + k, 1] += call[:k] * (1 + side) * 0.5
+        t += r.exponential(0.22)
+    return out * 0.6
+
+
+def crickets_bed(n: int, ts: np.ndarray) -> np.ndarray:
+    """Night insects: a high pulsing trill."""
+    trill = np.sin(2 * np.pi * 4300 * ts) * (np.sin(2 * np.pi * 28 * ts) > 0.2) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * ts))
+    return pan(trill * 0.08, 0.3) + pan(np.roll(trill, samples(0.13)) * 0.06, -0.4)
+
+
+BEDS = {
+    "wind": wind_bed,
+    "rain": rain_bed,
+    "roar": roar_bed,
+    "babble": babble_bed,
+    "fire": fire_bed,
+    "drone": drone_bed,
+    "channel": channel_bed,
+    "frogs": frogs_bed,
+    "crickets": crickets_bed,
+}
 
 
 # ---------------------------------------------------------------- shadow-theatre foley
@@ -250,7 +290,138 @@ def lamp_flutter(dur: float = 1.2, g: float = 1.0) -> np.ndarray:
     return lp(noise(n), 700, 2) * np.sin(np.pi * t / dur) * flick * g * 0.9
 
 
+# ---------------------------------------------------------------- water, paper, wings, wood
+def splash(g: float = 1.0, size: float = 1.0) -> np.ndarray:
+    """A body or a clod dropping into shallow water: a slap, then droplets."""
+    n = samples(0.9)
+    t = tt(n)
+    slap = bp(noise(n), 300, 2500 / size, 2) * np.exp(-t / (0.02 * size)) * 1.4
+    body = lp(noise(n), 500, 2) * np.exp(-t / (0.12 * size))
+    r = rng()
+    drops = np.zeros(n)
+    for _ in range(int(14 * size)):
+        s, f = samples(r.uniform(0.05, 0.6)), r.uniform(900, 2600)
+        m = samples(0.05)
+        drops[s : s + m] += np.sin(2 * np.pi * f * (1 + 2 * tt(m)) * tt(m))[: n - s] * np.exp(-tt(m) / 0.012)[: n - s] * r.uniform(0.2, 0.6)
+    return (slap + body * 0.8 + drops * 0.3) * g * 0.6
+
+
+def squelch(g: float = 1.0) -> np.ndarray:
+    """Wet mud pressed by hand or body: a sucking low squish."""
+    n = samples(0.45)
+    t = tt(n)
+    fc = 200 + 900 * np.exp(-t / 0.08)
+    return tv_bp(noise(n), fc, 4) * env_ar(n, 0.03, 0.3) * g * 2.0
+
+
+def paper_flutter(dur: float = 0.6, g: float = 1.0) -> np.ndarray:
+    """A sheet of stiff paper flapping: crisp crackle in bursts."""
+    n = samples(dur)
+    t = tt(n)
+    flap = (0.5 + 0.5 * np.sin(2 * np.pi * 17 * t)) ** 3
+    return bp(noise(n), 1800, 9000, 2) * flap * np.sin(np.pi * t / dur) * g * 0.5
+
+
+def paper_snap(g: float = 1.0) -> np.ndarray:
+    """A paper layer slapped flat onto another: a dry crack with a little body."""
+    n = samples(0.3)
+    t = tt(n)
+    return (bp(noise(n), 1500, 8000, 2) * np.exp(-t / 0.006) * 1.3 + bp(noise(n), 200, 900, 2) * np.exp(-t / 0.04)) * g * 0.4
+
+
+def wing_flap(g: float = 1.0, beats: int = 3, rate: float = 7.0) -> np.ndarray:
+    """A bird's wingbeats: soft thumping whooshes."""
+    n = samples(beats / rate + 0.2)
+    t = tt(n)
+    env = np.clip(np.sin(2 * np.pi * rate * t), 0, 1) ** 2 * (t < beats / rate)
+    return lp(noise(n), 1400, 2) * env * g * 1.2
+
+
+def hawk_cry(g: float = 1.0) -> np.ndarray:
+    """A hawk's scream: a harsh falling whistle with rasp."""
+    n = samples(1.0)
+    t = tt(n)
+    f = 2600 - 900 * t + 200 * np.sin(2 * np.pi * 9 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
+    rasp = bp(noise(n), 2000, 5000, 1) * 0.4
+    return (tone * 0.5 + rasp) * env_ar(n, 0.04, 0.7) * g * 0.4
+
+
+def dove_coo(g: float = 1.0) -> np.ndarray:
+    """A dove's soft three-part coo."""
+    n = samples(1.3)
+    out = np.zeros(n)
+    for k, (s0, d, f) in enumerate(((0.0, 0.32, 520), (0.42, 0.22, 470), (0.7, 0.5, 440))):
+        m = samples(d)
+        x = tt(m)
+        y = np.sin(2 * np.pi * (f + 60 * np.sin(np.pi * x / d)) * x) * np.sin(np.pi * x / d) ** 1.5
+        s = samples(s0)
+        out[s : s + m] += lp(y, 1200, 2) * (1 - 0.15 * k)
+    return out * g * 0.5
+
+
+def wood_creak(g: float = 1.0, dur: float = 0.8) -> np.ndarray:
+    """A wooden beam taking weight: a slow grinding squeak."""
+    n = samples(dur)
+    t = tt(n)
+    pulses = np.zeros(n)
+    rate = 40 + 90 * t / dur
+    ph = np.cumsum(rate) / SR
+    pulses[np.diff(np.floor(ph), prepend=0) > 0] = 1
+    return bp(lp(pulses, 4000), 400, 1600, 3) * np.sin(np.pi * t / dur) * g * 6
+
+
+def chain_clink(g: float = 1.0) -> np.ndarray:
+    """Brass chains of a balance swinging: a few small bright clinks."""
+    n = samples(0.6)
+    out = np.zeros(n)
+    r = rng()
+    for _ in range(4):
+        s, f = samples(r.uniform(0, 0.25)), r.uniform(2800, 5200)
+        m = samples(0.2)
+        x = tt(m)
+        out[s : s + m] += (np.sin(2 * np.pi * f * x) * np.exp(-x / 0.04))[: n - s] * r.uniform(0.4, 1)
+    return out * g * 0.3
+
+
+def vajra_crack(g: float = 1.0) -> np.ndarray:
+    """A thunderbolt striking close: a blinding crack and a short tearing roll."""
+    return thunder(2.6, crack=1.4).mean(1) * g
+
+
+def thud(g: float = 1.0) -> np.ndarray:
+    """A small body landing on a rock: a dull low hit."""
+    n = samples(0.5)
+    t = tt(n)
+    return (np.sin(2 * np.pi * np.cumsum(70 + 60 * np.exp(-t / 0.02)) / SR) * np.exp(-t / 0.09) + lp(noise(n), 600) * np.exp(-t / 0.02)) * g * 0.8
+
+
+def cloth_unroll(dur: float = 1.0, g: float = 1.0) -> np.ndarray:
+    """A long painted cloth unrolled on a pole: a soft rushing slide with a wooden knock at the end."""
+    n = samples(dur)
+    t = tt(n)
+    slide = bp(noise(n), 600, 4000, 1) * np.sin(np.pi * np.clip(t / dur, 0, 1)) * 0.7
+    knock = np.zeros(n)
+    k = samples(dur * 0.92)
+    m = n - k
+    knock[k:] = bp(noise(m), 300, 1600, 2) * np.exp(-tt(m) / 0.02)
+    return (slide + knock) * g * 0.8
+
+
 FOLEY = {
+    "splash": lambda g: splash(g),
+    "squelch": lambda g: squelch(g),
+    "paper": lambda g: paper_flutter(0.5, g),
+    "snap": lambda g: paper_snap(g),
+    "wing": lambda g: wing_flap(g),
+    "screech": lambda g: hawk_cry(g),
+    "coo": lambda g: dove_coo(g),
+    "creak": lambda g: wood_creak(g),
+    "clink": lambda g: chain_clink(g),
+    "vajra": lambda g: vajra_crack(g),
+    "thud": lambda g: thud(g),
+    "unroll": lambda g: cloth_unroll(1.0, g),
     "stamp": lambda g: plank_stamp(g),
     "clack": lambda g: leather_clack(g),
     "press": lambda g: leather_clack(g * 0.8),
