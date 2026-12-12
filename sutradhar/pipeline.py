@@ -11,9 +11,7 @@ the run with its reasons. Outputs (gitignored) go to build/<slug>/:
 Needs Python (see pyproject.toml), Node 22 with the repo's HyperFrames and its headless
 Chrome, and FFmpeg. No database. Narration is optional: a narrated film (00_brief.yaml voice:
 true) uses the takes in episodes/<slug>/voice/ (made by the run's voice stage, see
-sutradhar/voice), laid at their timeline texts and ducked under the score. A captioned film
-with one spoken line names its committed take in episode.yaml audio.voice_from, and the
-pipeline places it; audio.voice can still point at one finished WAV.
+sutradhar/voice), laid at their timeline texts and ducked under the score.
 """
 
 from __future__ import annotations
@@ -21,7 +19,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 import soundfile as sf
@@ -40,6 +37,7 @@ from .documents import load_all, load_doc
 from .episode import EpisodeSpec, load_episode
 from .gates.picture import visible
 from .identity import fingerprint, measured_clashes
+from .ledger import load_registry
 from .paths import LOOKS, build_dir, episode_dir
 from .qa import qa
 from .render import preview, probe, render
@@ -57,7 +55,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     """Every pre-production gate in order. A missing document is a failed gate."""
     edir = episode_dir(root, slug)
     d = load_all(edir)
-    reg = G.load_registry(root)
+    reg = load_registry(root)
     led = _ledger(root)
 
     def missing(stage: str, f: str) -> G.GateResult:
@@ -104,16 +102,10 @@ def _blocking_gate(root: Path, slug: str, edir: Path, d: dict, duration: float) 
 
 
 def narrated(root: Path, slug: str, d: dict | None = None) -> bool:
-    """Does this film speak from takes (brief voice: true and no single WAV in episode.yaml)?"""
+    """Does this film speak (00_brief.yaml voice: true)?"""
     d = d if d is not None else load_all(episode_dir(root, slug))
     b = d.get("brief")
-    if not (b and b.voice):
-        return False
-    try:
-        a = load_episode(root, slug).audio
-        return not (a.voice or a.voice_from)
-    except FileNotFoundError:
-        return True
+    return bool(b and b.voice)
 
 
 def voice_gate(root: Path, slug: str, d: dict, duration: float) -> G.GateResult:
@@ -167,50 +159,15 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
     return G.gate_sound(load_doc(edir, "timeline"), score_report, pre, SR, music=music, ensemble=ensemble)
 
 
-def place_take(root: Path, spec: EpisodeSpec, out: Path) -> Path:
-    """episode.yaml audio.voice_from: the committed take, paced and placed on the film's
-    timeline as a 48 kHz stereo WAV as long as the film. The same FFmpeg step every time."""
-    from .voice.takes import file_sha256, load_manifest, voice_dir
-
-    vf = spec.audio.voice_from
-    t = load_manifest(root, spec.slug).get(vf.take)
-    if t is None:
-        raise FileNotFoundError(f"audio.voice_from names take {vf.take!r}, which is not in voice/manifest.json")
-    src = voice_dir(root, spec.slug) / t.file
-    if not src.exists():
-        raise FileNotFoundError(f"take {src.name} is missing: `python -m sutradhar voice restore {spec.slug}` fetches it again")
-    if t.sha256 and file_sha256(src) != t.sha256:
-        raise RuntimeError(f"take {src.name} is not the approved file: `python -m sutradhar voice restore {spec.slug}` fetches it again")
-    ms = round(vf.at * 1000)
-    chain = ([f"atempo={vf.tempo:g}"] if vf.tempo != 1.0 else []) + [f"adelay={ms}|{ms}", "apad"]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", ",".join(chain)]
-    cmd += ["-t", f"{spec.duration:g}", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out)]
-    r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        raise RuntimeError(f"placing take {vf.take} failed: {r.stderr.strip()[-300:]}")
-    return out
-
-
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
     adir = build_dir(root, spec.slug) / "audio"
     src = adir / "score_pre.wav"
-    if not spec.audio.voice and narrated(root, spec.slug):
+    if narrated(root, spec.slug):
         from .voice.assemble import render_track
 
         d = load_all(episode_dir(root, spec.slug))
         track = render_track(root, spec.slug, d["script"], d["timeline"], spec.duration, adir / "voice.wav")
         premix_voice(src, track, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
-        src = adir / "with_voice.wav"
-    elif spec.audio.voice_from:
-        voice = place_take(root, spec, adir / "voice_from.wav")
-        premix_voice(src, voice, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
-        src = adir / "with_voice.wav"
-    elif spec.audio.voice:
-        voice = (episode_dir(root, spec.slug) / spec.audio.voice).resolve()
-        if not voice.exists():
-            raise FileNotFoundError(f"voice file not found: {voice}")
-        premix_voice(src, voice, adir / "with_voice.wav", spec.audio.voice_duck_ratio)
         src = adir / "with_voice.wav"
     res = master_audio(src, adir / "master_mix.wav", spec.master.lufs, spec.master.true_peak)
     (adir / "master_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
@@ -309,6 +266,6 @@ def identity_gate(root: Path, spec: EpisodeSpec, mp4: Path) -> tuple[G.GateResul
     fp = fingerprint(mp4, build_dir(root, spec.slug) / "audio" / "score_pre.wav")
     (mp4.parent / "fingerprint.json").write_text(json.dumps(fp), encoding="utf-8")
     g = G.GateResult("identity")
-    clashes = measured_clashes(fp, G.load_registry(root), spec.slug)
+    clashes = measured_clashes(fp, load_registry(root), spec.slug)
     g.add("looks_and_sounds_its_own", not clashes, "; ".join(clashes)[:600])
     return g, fp

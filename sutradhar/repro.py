@@ -74,19 +74,9 @@ def check(root: Path, slug: str) -> Report:
     changed = [p for p in changed if not _local(p, slug)]
     if changed:
         rep.problems.append(f"changed since the last commit: {', '.join(changed)}")
-    ignored = [p for p in _git(root, "ls-files", "--others", "--ignored", "--exclude-standard", "--", ep).splitlines() if not _local(p, slug)]
 
     spec = load_episode(root, slug)
-    if spec.audio.voice:
-        rel = f"{ep}/{spec.audio.voice}"
-        if rel in ignored or not (edir / spec.audio.voice).exists():
-            rep.problems.append(f"episode.yaml audio.voice is {spec.audio.voice}, which is not in git: commit the take and use audio.voice_from")
     _check_takes(root, slug, rep)
-    if spec.audio.voice_from:
-        from .voice.takes import load_manifest
-
-        if spec.audio.voice_from.take not in load_manifest(root, slug):
-            rep.problems.append(f"audio.voice_from names take {spec.audio.voice_from.take!r}, which is not in voice/manifest.json")
     css = (root / "engine" / "fonts" / "fonts.css").read_text(encoding="utf-8") if (root / "engine" / "fonts" / "fonts.css").exists() else ""
     for font in spec.fonts:
         if f"'{font}'" not in css and f'"{font}"' not in css:

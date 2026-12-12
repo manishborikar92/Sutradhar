@@ -24,7 +24,6 @@ from .release import release_dir, verify
 from .schedule import next_slot, parse
 from .youtube import YouTube, YouTubeError
 
-PUBLISHING = ("on", "dry_run", "off")
 SESSION_FILE = "upload_session.json"  # machine-local (build/ is gitignored): the session URL uploads to the channel
 
 

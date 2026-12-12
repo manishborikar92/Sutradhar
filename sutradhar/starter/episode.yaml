@@ -14,7 +14,7 @@ seed: 20261211
 fonts: ["Rozha One", "Tiro Devanagari Hindi"]
 cues: {}
 audio:
-  voice: null      # path to a recorded or approved voiceover WAV, or null for a video-only Short
+  voice_duck_ratio: 6.5   # how far the score ducks under narration when 00_brief.yaml says voice: true
 master:
   lufs: -14.0
   true_peak: -1.5

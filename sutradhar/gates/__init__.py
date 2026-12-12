@@ -15,7 +15,6 @@ from .common import (  # noqa: F401
     GateResult,
     H,
     W,
-    load_registry,
     report_text,
 )
 from .engine_data import (  # noqa: F401

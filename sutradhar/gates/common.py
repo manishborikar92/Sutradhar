@@ -4,7 +4,6 @@ the films already made (read from the ledger)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 
 W, H = 1080, 1920
 SAFE = {"top": 288, "left": 48, "right": 888, "bottom": 1700}
@@ -36,11 +35,3 @@ def report_text(results: list[GateResult]) -> str:
         lines.append(f"{'PASS' if r.passed else 'FAIL'}  {r.stage}")
         lines += [f"      - {f}" for f in r.failures()]
     return "\n".join(lines)
-
-
-def load_registry(root: Path) -> list[dict]:
-    """Films already made, with their identity and fingerprint: a new one must differ from them.
-    Read from the ledger (ledger/videos.yaml)."""
-    from ..ledger import load_registry as from_ledger
-
-    return from_ledger(root)

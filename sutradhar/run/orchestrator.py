@@ -190,8 +190,6 @@ def _voice(c: Ctx) -> Outcome:
     brief, sc = d.get("brief"), d.get("script")
     if not (brief and brief.voice):
         return Outcome("skipped", "no narration")
-    if P.narrated(c.root, c.slug, d) is False:
-        return Outcome("skipped", "episode.yaml audio.voice or voice_from places the narration")
     if sc is None:
         return Outcome("needs_author", "a narrated film needs its script", write=[c.rel("01_story/script.yaml")])
     p = T.plan(c.root, c.slug, sc)

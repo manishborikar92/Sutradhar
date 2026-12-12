@@ -232,9 +232,6 @@ class Timeline(BaseModel):
                 raise ValueError(f"cue name {k!r} must be a plain identifier")
         return self
 
-    def beat_time(self, n: float) -> float:
-        return self.offset + n * 60.0 / self.bpm
-
 
 # ---------------------------------------------------------------- loading
 class _Loader(yaml.SafeLoader):

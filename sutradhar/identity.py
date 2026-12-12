@@ -27,8 +27,8 @@ from pathlib import Path
 import numpy as np
 
 # measured: a new film fails when its picture or its sound is this close to a film already made
-# (0 nothing alike .. 1 the same). Savitri and Nachiketa, two films in the same look over the
-# same tanpura drone, score 0.85 in picture and 0.78 in sound; that is the repetition this
+# (0 nothing alike .. 1 the same). Two films in the same look over the same tanpura drone
+# scored 0.85 in picture and 0.78 in sound when this was tuned; that is the repetition this
 # check exists to stop. Unrelated films score 0.3 to 0.7.
 PICTURE_MAX = 0.75
 SOUND_MAX = 0.75

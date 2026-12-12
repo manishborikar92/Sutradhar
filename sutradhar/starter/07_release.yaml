@@ -1,7 +1,7 @@
 # Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
 # with the English a viewer would use), never clickbait. Sources, the AI disclosure and the
 # hashtags line are added to the description for you. `python -m sutradhar run` checks it.
-title: ""                 # 20-100 characters, e.g. "Savitri ne Yamraj se apne pati ke praan kaise wapas liye"
+title: ""                 # 20-100 characters, e.g. "Raja ne rishi se aashirvaad kaise paaya"
 description: |
   
 tags: []                  # a few search phrases: the story, its characters, its text

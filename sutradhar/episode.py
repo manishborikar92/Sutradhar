@@ -1,15 +1,10 @@
 """Episode spec (episodes/<slug>/episode.yaml): length, frame format, seed and mastering.
 
-    slug: savitri
-    title: { hi: "सावित्री", en: "Savitri and Yama" }
-    duration: 56.0
+    slug: my-story
+    title: { hi: "राजा और ऋषि", en: "The King and the Sage" }
+    duration: 24.0
     seed: 20261211
-    audio:
-      voice: null         # optional narration WAV, ducked under the score
-      voice_from:         # or: one committed take, placed and paced by the pipeline
-        take: arise       #   a line id in voice/manifest.json
-        at: 50.4          #   seconds into the film
-        tempo: 0.9        #   FFmpeg atempo: 0.9 is 10% slower
+    audio: { voice_duck_ratio: 6.5 }   # how far the score ducks under narration, if the film speaks
     master: { lufs: -14.0, true_peak: -1.5 }
 
 Named times live in 05_timeline.yaml; scene.js and score.py both receive them, so every
@@ -33,25 +28,11 @@ class Title(BaseModel):
     en: str = ""
 
 
-class VoiceFrom(BaseModel):
-    """One committed take placed in the film: rebuilt from the take on every make, so the film
-    needs no hand-made WAV."""
-
-    take: str
-    at: float = Field(default=0.0, ge=0.0)
-    tempo: float = Field(default=1.0, ge=0.5, le=2.0)
-
-
 class AudioSpec(BaseModel):
-    voice: str | None = None
-    voice_from: VoiceFrom | None = None
-    voice_duck_ratio: float = 6.5
+    """Narration comes from the takes of a narrated film (00_brief.yaml voice: true); this only
+    says how far the score ducks under it."""
 
-    @model_validator(mode="after")
-    def _one_voice(self):
-        if self.voice and self.voice_from:
-            raise ValueError("audio.voice and audio.voice_from are two voices: keep one")
-        return self
+    voice_duck_ratio: float = 6.5
 
 
 class MasterSpec(BaseModel):
