@@ -178,7 +178,10 @@ When anything fails, the failures are fixed at the cheapest level that removes t
 story model, the staging, the camera, the timing or the sound. The film is made again and judged
 as the next round, which records how each failure of the round before was fixed. A requirement
 changes only through a change in `01_story/requirements.yaml` that the challenger accepted. After
-three rounds, what still fails stops the run for a person, with what was tried.
+three rounds, what still fails stops the run for a person, with what was tried. The person may
+let the film be fixed and judged again (`python -m sutradhar critique allow <slug> --by <who>
+--why <reason>`), which records who decided and why under `granted` and allows one more round;
+the film stops again if that round still fails.
 
 ## Hard limits, defaults and the film's own requirements
 

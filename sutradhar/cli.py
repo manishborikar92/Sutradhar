@@ -242,6 +242,17 @@ def selftest_cmd(a) -> int:
     return 0 if results and all(r.passed for r in results) else 2
 
 
+def critique_cmd(a) -> int:
+    """Record a person's decision to let a film that used its critique rounds be fixed and
+    judged again (08_review/critique.yaml, `granted`)."""
+    from .paths import episode_dir
+    from .quality.critique import grant_rounds
+
+    crit = grant_rounds(episode_dir(ROOT, a.slug), a.by, a.why, a.rounds)
+    print(f"{a.slug}: {a.by} allowed {a.rounds} more round(s); the film may now take {crit.limit}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m sutradhar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True, metavar="command")
@@ -282,6 +293,12 @@ def build_parser() -> argparse.ArgumentParser:
     sh.add_argument("--out", help="folder for the PNGs (default build/sheets/<look>)")
     st = sub.add_parser("selftest", help="plant faults in the test scenes and check each one is caught")
     st.add_argument("--held-back", action="store_true", help="run the held-back stories instead (never tune against them)")
+    cr = sub.add_parser("critique", help="a person's decision on a film that used its critique rounds")
+    cr.add_argument("action", choices=("allow",))
+    cr.add_argument("slug")
+    cr.add_argument("--by", required=True, help="who decided")
+    cr.add_argument("--why", required=True, help="what the extra round is for")
+    cr.add_argument("--rounds", type=int, default=1)
     lg = sub.add_parser("ledger", help="the channel's history")
     lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
     lg.add_argument("args", nargs="*")
@@ -321,6 +338,8 @@ def main(argv=None) -> int:
             return sheets_cmd(a)
         if a.command == "selftest":
             return selftest_cmd(a)
+        if a.command == "critique":
+            return critique_cmd(a)
         if a.command == "voice":
             from .voice.cli import main as voice_main
 

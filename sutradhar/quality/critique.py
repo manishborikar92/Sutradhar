@@ -128,8 +128,29 @@ class Round(_Strict):
     fixes: list[Fix] = []
 
 
+class Grant(_Strict):
+    """A person's decision, once a film has used its rounds, to let it be fixed and judged again."""
+
+    by: str
+    on: str
+    rounds: int = 1
+    why: str
+
+    @model_validator(mode="after")
+    def _said(self):
+        if not self.by.strip() or not self.why.strip() or self.rounds < 1:
+            raise ValueError("a grant of more rounds names who decided, why, and at least one round")
+        return self
+
+
 class Critique(_Strict):
     rounds: list[Round]
+    granted: list[Grant] = []  # more rounds a person allowed after the limit, with who and why
+
+    @property
+    def limit(self) -> int:
+        """The rounds this film may take: MAX_ROUNDS, plus what a person granted."""
+        return MAX_ROUNDS + sum(g.rounds for g in self.granted)
 
 
 def load_critique(edir: Path) -> Critique | None:
@@ -140,6 +161,25 @@ def load_critique(edir: Path) -> Critique | None:
         return Critique(**(read_yaml(p.read_text(encoding="utf-8")) or {}))
     except Exception as e:
         raise ValueError(f"{CRITIQUE_FILE}: {e}") from e
+
+
+def grant_rounds(edir: Path, by: str, why: str, rounds: int = 1, on: str | None = None) -> Critique:
+    """Record a person's decision to let a film that used its rounds be fixed and judged again.
+    Only once the film has used every round it was allowed: before then there is nothing to grant."""
+    import datetime
+
+    import yaml
+
+    crit = load_critique(edir)
+    if crit is None or len(crit.rounds) < crit.limit:
+        have = 0 if crit is None else len(crit.rounds)
+        raise ValueError(f"{have} of {MAX_ROUNDS if crit is None else crit.limit} rounds used: more rounds are granted only once a film has used them all")
+    crit.granted.append(Grant(by=by, on=on or datetime.date.today().isoformat(), rounds=rounds, why=why))
+    p = edir / CRITIQUE_FILE
+    doc = read_yaml(p.read_text(encoding="utf-8")) or {}
+    doc["granted"] = [g.model_dump() for g in crit.granted]
+    p.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=100), encoding="utf-8")
+    return crit
 
 
 # ------------------------------------------------------------------ what must be covered
@@ -237,7 +277,7 @@ def gate_critique(
     rounds = crit.rounds
     nums = [r.round for r in rounds]
     g.add("complete_rounds_in_order", bool(rounds) and nums == list(range(1, len(rounds) + 1)), f"rounds {nums}: number them 1, 2, 3 ...")
-    g.add("complete_within_round_limit", len(rounds) <= MAX_ROUNDS, f"{len(rounds)} rounds: after {MAX_ROUNDS}, what still fails goes to a person")
+    g.add("complete_within_round_limit", len(rounds) <= crit.limit, f"{len(rounds)} rounds: after {crit.limit}, what still fails goes to a person")
     if not rounds:
         return g
     last = rounds[-1]

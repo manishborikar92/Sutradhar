@@ -415,6 +415,45 @@ def test_stage_passes_finishes_fixes_and_stops(tmp_path):
             rd["fixes"] = [{"failure": f, "level": "staging", "change": "tried again"} for f in failures(Critique(rounds=[rounds[-1]]).rounds[0], r)]
         rounds.append(rd)
     _write(edir, rounds)
+    out = O._critique(c)
+    assert out.status == "blocked" and "critique allow" in out.message
+
+
+def test_a_person_may_allow_one_more_round_once_the_rounds_are_used(tmp_path):
+    from sutradhar.quality.critique import grant_rounds, load_critique
+    from sutradhar.run import orchestrator as O
+
+    root, edir, m, r = _with_scene(tmp_path)
+    c = _ctx(root)
+    bad = build(m, r, _sample_shots(edir))
+    bad["critics"][0]["findings"][0]["verdict"] = "fail"
+    rounds = []
+    for i in range(MAX_ROUNDS):
+        rd = copy.deepcopy(bad)
+        rd["round"] = i + 1
+        if i:
+            rd["fixes"] = [{"failure": f, "level": "staging", "change": "tried again"} for f in failures(Critique(rounds=[rounds[-1]]).rounds[0], r)]
+        rounds.append(rd)
+    # before the rounds are used there is nothing to grant
+    _write(edir, rounds[:1])
+    with pytest.raises(ValueError, match="only once a film has used them all"):
+        grant_rounds(edir, "a person", "one more try")
+    _write(edir, rounds)
+    assert O._critique(c).status == "blocked"
+    # a grant names who decided and why
+    with pytest.raises(ValueError):
+        grant_rounds(edir, "", "one more try")
+    crit = grant_rounds(edir, "a person", "fix what is left, then judge it again", on="2026-01-01")
+    assert crit.limit == MAX_ROUNDS + 1 and load_critique(edir).granted[0].by == "a person"
+    out = O._critique(c)
+    assert out.status == "needs_author" and out.repair and f"round {MAX_ROUNDS + 1}" in out.message
+    # the extra round is judged like any other, and the film stops again if it still fails
+    extra = copy.deepcopy(bad)
+    extra["round"] = MAX_ROUNDS + 1
+    extra["fixes"] = [{"failure": f, "level": "staging", "change": "tried again"} for f in failures(Critique(rounds=[rounds[-1]]).rounds[0], r)]
+    doc = yaml.safe_load((edir / "08_review" / "critique.yaml").read_text())
+    doc["rounds"].append(extra)
+    (edir / "08_review" / "critique.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
     assert O._critique(c).status == "blocked"
 
 

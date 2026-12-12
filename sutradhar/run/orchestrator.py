@@ -11,6 +11,7 @@
     make       gates, sound, picture, render, QA and the review pack
     critique   a wordless film with a story model: critics, the blind viewer and the fixing loop
                (08_review/critique.yaml, docs/QUALITY.md); up to MAX_ROUNDS rounds, then a person
+               (who may allow more: `critique allow`)
     review     every line of review/REVIEW.md ticked; approve records the film in the ledger
     package    07_release.yaml passes the release gate; build/<slug>/release is built
     publish    auto: upload privately, scheduled public at the next free daily slot
@@ -279,7 +280,7 @@ def _critique(c: Ctx) -> Outcome:
     """Critics, the blind viewer and the fixing loop, for a film with a story model."""
     from ..documents import load_doc
     from ..quality import load_model, load_requirements
-    from ..quality.critique import CRITIQUE_FILE, MAX_ROUNDS, coverage, failing, gate_critique, incomplete, load_critique
+    from ..quality.critique import CRITIQUE_FILE, coverage, failing, gate_critique, incomplete, load_critique
     from ..review import file_sha256
 
     m = load_model(c.edir)
@@ -298,12 +299,14 @@ def _critique(c: Ctx) -> Outcome:
         return Outcome("done", f"the critics and the blind viewer pass the film (round {crit.rounds[-1].round})")
     gaps = incomplete(g)
     n = crit.rounds[-1].round if crit.rounds else 0
-    if any(x.startswith("complete_judges_this_render") for x in gaps) and n < MAX_ROUNDS:
+    if any(x.startswith("complete_judges_this_render") for x in gaps) and n < crit.limit:
         return Outcome("needs_author", f"judge the new render as round {n + 1}, with the fixes made since round {n}", [c.rel(CRITIQUE_FILE)], need)
     if gaps and not any(k == "complete_within_round_limit" for k in (x.split(":", 1)[0] for x in gaps)):
         return Outcome("needs_author", f"finish round {max(n, 1)} of the critique", [c.rel(CRITIQUE_FILE)], gaps + need)
-    if len(crit.rounds) >= MAX_ROUNDS or gaps:
-        return Outcome("blocked", f"still failing after {len(crit.rounds)} rounds of fixing: a person decides", failures=failing(g) + gaps)
+    if len(crit.rounds) >= crit.limit or gaps:
+        allow = f"python -m sutradhar critique allow {c.slug} --by <who> --why <reason>"
+        msg = f"still failing after {len(crit.rounds)} rounds of fixing: a person decides (to allow one more: {allow})"
+        return Outcome("blocked", msg, failures=failing(g) + gaps)
     write = [c.rel(f) for f in (*QUALITY_DOCS, "06_blocking.yaml", "04_shots.yaml", "05_timeline.yaml", "score.py")]
     msg = f"fix each failure of round {crit.rounds[-1].round} at the cheapest level, then judge the new render as round {crit.rounds[-1].round + 1}"
     return Outcome("needs_author", msg, write, failing(g), repair=True)
