@@ -134,10 +134,24 @@ def _blocking_gate(root: Path, slug: str, edir: Path, d: dict, duration: float) 
         return [g]
     if b is None:
         return []
+    out = _binding_gate(edir, d, b)
     if not d["timeline"]:
-        return []  # the timeline gate already fails
+        return out  # the timeline gate already fails
     bible = d.get("bible")
-    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues, bible.look if bible else None)]
+    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues, bible.look if bible else None), *out]
+
+
+def _binding_gate(edir: Path, d: dict, b) -> list[G.GateResult]:
+    """For a film with its own requirements: every name they measure is on the stage."""
+    from .quality import gate_binding, load_model, load_requirements
+
+    if not (d["brief"] and d["brief"].wordless):
+        return []
+    try:
+        m, r = load_model(edir), load_requirements(edir)
+    except ValueError:
+        return []  # the model and requirements gates already fail
+    return [gate_binding(r, m, b)] if m and r else []
 
 
 def narrated(root: Path, slug: str, d: dict | None = None) -> bool:
@@ -272,9 +286,12 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     log("[6/9] picture gate (probe)")
     pic, pinfo = picture_gate(root, spec, comp)
     log(f"      {pinfo['probed_frames']} frames probed; picture gate {'PASS' if pic.passed else 'FAIL'}")
-    results = [*pre, art_gate, sound, pic]
-    if not (pic.passed and art_gate.passed):
-        raise GateFailed("picture gates failed:\n" + G.report_text([art_gate, pic]))
+    measured = measured_gate(root, spec)
+    if measured:
+        log(f"      the film's own requirements: {'PASS' if measured.passed else 'FAIL'}")
+    results = [*pre, art_gate, sound, pic, *([measured] if measured else [])]
+    if not (pic.passed and art_gate.passed and (measured is None or measured.passed)):
+        raise GateFailed("picture gates failed:\n" + G.report_text([art_gate, pic, *([measured] if measured else [])]))
     log("[7/9] preview")
     sheet = preview(root, spec)
     result = {"score": sr, "master": mr, "preview": str(sheet), "gates": [r.as_dict() for r in results]}
@@ -296,6 +313,21 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     if not ident.passed:
         raise GateFailed("identity gate failed: the film looks or sounds like one already made:\n" + G.report_text([ident]))
     return result
+
+
+def measured_gate(root: Path, spec: EpisodeSpec) -> G.GateResult | None:
+    """The film's own measured requirements (01_story/requirements.yaml), on its stage. None for a
+    film without them."""
+    from .quality import load_model, load_requirements
+    from .quality.probe import measure, scene_facts
+
+    edir = episode_dir(root, spec.slug)
+    m, r = load_model(edir), load_requirements(edir)
+    if not (m and r) or not any(q.kind == "measure" for q in r.requirements):
+        return None
+    out = measure(r, m, scene_facts(root, spec.slug), spec.duration)
+    (build_dir(root, spec.slug) / "measured.json").write_text(json.dumps(out.gate.as_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
+    return out.gate
 
 
 def identity_gate(root: Path, spec: EpisodeSpec, mp4: Path) -> tuple[G.GateResult, dict]:

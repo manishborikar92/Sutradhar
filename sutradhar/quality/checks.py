@@ -36,7 +36,9 @@ import ast
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from .model import StoryModel
+from .model import AUDIENCE, StoryModel
+
+AUDIENCE_ID = AUDIENCE  # sees(audience, x) and hears(audience, x): what the film shows and plays
 
 # predicate -> (number of arguments, which of them are ids from the model)
 PREDICATES: dict[str, tuple[int, tuple[int, ...]]] = {
@@ -145,13 +147,15 @@ def validate(check: dict, model: StoryModel) -> list[str]:
         tree = parse(test)
     except CheckError as e:
         return [str(e)]
-    ids = model.ids()
+    ids = {**model.ids(), AUDIENCE: "audience"}
     for c in calls(tree):
         _, idx = PREDICATES[c.pred]
         for i in idx:
             a = c.args[i]
             if not isinstance(a, str):
                 probs.append(f"{c.key()}: argument {i + 1} must be an id from the story model")
+            elif a == AUDIENCE and not (i == 0 and c.pred in ("sees", "hears")):
+                probs.append(f"{c.key()}: the audience can only be the one who sees or hears")
             elif a not in ids:
                 probs.append(f"{c.key()}: {a!r} is not in the story model")
         if c.pred == "state" and not isinstance(c.args[1], str):

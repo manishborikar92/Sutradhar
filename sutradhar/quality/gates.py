@@ -214,3 +214,41 @@ def gate_requirements(req: Requirements, m: StoryModel, duration: float) -> Gate
     ch_bad = [f"{c.requirement} {c.change}: {c.review}" for c in req.changes if c.review != "accepted" or len(c.why.strip()) < 10]
     g.add("changes_reviewed", not ch_bad, f"not accepted or no reason: {ch_bad}")
     return g
+
+
+STAGE_STATE = ("act", "feel")  # what the stage reports of every actor (space.py)
+
+
+def gate_binding(req: Requirements, m: StoryModel, blocking) -> GateResult:
+    """Every name a measured requirement uses is on the stage: an actor, a set piece's id, or a
+    model id the blocking binds to one or names as a group. A keyed state names a field the piece
+    keys over time (or an actor's act or feel)."""
+    from .checks import calls, parse
+    from .model import AUDIENCE
+
+    g = GateResult("binding")
+    actors = set(blocking.actors)
+    pieces = {p.id: p for p in blocking.set if p.id}
+    stage = actors | set(pieces) | set(blocking.binds) | set(blocking.groups)
+    loose = [f"bind {k!r} to {v!r}, which is not on the stage" for k, v in blocking.binds.items() if v not in actors | set(pieces)]
+    loose += [f"group {k!r} names {x!r}, which is not an actor" for k, xs in blocking.groups.items() for x in xs if x not in actors]
+    g.add("binds_resolve", not loose, "; ".join(loose))
+
+    missing, keys = [], []
+    for r in req.requirements:
+        if r.kind != "measure":
+            continue
+        for c in calls(parse(r.check.test)):
+            for a in c.args[: (1 if c.pred == "state" else 2)]:
+                if isinstance(a, str) and a != AUDIENCE and a not in stage:
+                    missing.append(f"{r.id}: {a!r}")
+            if c.pred == "state" and isinstance(c.args[1], str):
+                name = blocking.binds.get(c.args[0], c.args[0])
+                p = pieces.get(name)
+                keyed = p is not None and isinstance((p.model_extra or {}).get(c.args[1]), list)
+                own = name in actors and (c.args[1] in STAGE_STATE or c.args[1] in blocking.actors[name].state)
+                if not (keyed or own):
+                    keys.append(f"{r.id}: {c.args[0]} has no keyed {c.args[1]!r}")
+    g.add("measured_names_on_stage", not missing, "not on the stage: " + "; ".join(sorted(set(missing))[:12]))
+    g.add("measured_states_keyed", not keys, "; ".join(keys[:10]))
+    return g

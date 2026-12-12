@@ -250,7 +250,7 @@ def _animate(c: Ctx) -> Outcome:
         todo.remove("06_blocking.yaml")
     if todo:
         return Outcome("needs_author", "block the scene (06_blocking.yaml) and write the score for this film", write=[c.rel(n) for n in todo])
-    bad = [r for r in P.check(c.root, c.slug, load_episode(c.root, c.slug).duration) if r.stage == "blocking" and not r.passed]
+    bad = [r for r in P.check(c.root, c.slug, load_episode(c.root, c.slug).duration) if r.stage in ("blocking", "binding") and not r.passed]
     if bad:
         return Outcome("needs_author", "fix the blocking", [c.rel("06_blocking.yaml")], report_text(bad).splitlines(), repair=True)
     return Outcome("done", "the blocking, scene and score are written")

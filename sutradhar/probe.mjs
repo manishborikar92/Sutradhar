@@ -6,10 +6,11 @@
  *
  *   node sutradhar/probe.mjs <composition dir> --times 0,0.5,1 [--shots out_dir] [--out probe.json]
  *   node sutradhar/probe.mjs <composition dir> --every 0.0333 --out probe.json
+ *   node sutradhar/probe.mjs <composition dir> --times 0 --scene-every 0.1 --out probe.json
  *
  * Prints nothing but errors; writes JSON { frames: [{ t, subjects, texts, joints, scale, ground,
  * contacts, camera }], meta, cameraTrack: [{ t, x, y, zoom, rot }] every frame (null if the film
- * passes no cameraAt) }.
+ * passes no cameraAt), scene: [stage snapshots] with --scene-every (null if the film has no stage) }.
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -22,6 +23,7 @@ const dir = path.resolve(args[0] || ".");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const sheetFile = opt("--sheet", null);
 const outFile = opt("--out", null), shotDir = opt("--shots", null), every = parseFloat(opt("--every", "0"));
+const sceneEvery = parseFloat(opt("--scene-every", "0")); // also report the stage (window.__scene) this often
 let times = (opt("--times", "") || "").split(",").filter(Boolean).map(Number);
 
 function findChrome() {
@@ -99,7 +101,17 @@ try {
     for (let i = 0; i * (1 / 30) < dur - 1e-6; i++) { const t = i / 30, c = window.__cameraAt(t); if (c) out.push({ t, ...c }); }
     return out;
   }, meta.duration);
-  const out = JSON.stringify({ meta, frames, errors, cameraTrack });
+  // the stage, for the scene query layer: where everything is, without rendering a frame
+  let scene = null;
+  if (sceneEvery > 0) {
+    scene = await page.evaluate((dur, dt) => {
+      if (typeof window.__scene !== "function") return null;
+      const out = [];
+      for (let i = 0; i * dt < dur - 1e-6; i++) out.push(window.__scene(+(i * dt).toFixed(4)));
+      return out;
+    }, meta.duration, sceneEvery);
+  }
+  const out = JSON.stringify({ meta, frames, errors, cameraTrack, scene });
   if (outFile) fs.writeFileSync(outFile, out); else process.stdout.write(out);
   if (errors.length) { console.error(errors.join("\n")); process.exitCode = 2; }
 } finally {
