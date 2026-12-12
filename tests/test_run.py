@@ -10,7 +10,7 @@ import pytest
 
 from sutradhar import cli
 from sutradhar.gates import GateResult
-from sutradhar.ledger import Ledger
+from sutradhar.ledger import Ledger, rank
 from sutradhar.paths import ROOT
 from sutradhar.run import orchestrator as O
 from sutradhar.run.preflight import preflight, record_voice_usage, voice_budget
@@ -59,15 +59,16 @@ def fake(monkeypatch):
 
 
 def test_a_new_run_claims_the_top_story_and_waits_for_research(root):
+    top = rank(Ledger.load(root), 1)[0].id
     res = O.run(root, mode="offline")
     assert res["status"] == "needs_author" and res["stage"] == "research"
     assert res["write"] == [f"episodes/{res['slug']}/01_research/dossier.yaml"]
     led = Ledger.load(root)
     v = led.video(res["slug"])
-    assert v.story_id == res["story_id"] == "nachiketa" and v.status == "in_production"
-    assert led.stories["nachiketa"].status == "claimed"
+    assert v.story_id == res["story_id"] == top and v.status == "in_production"
+    assert led.stories[top].status == "claimed"
     brief = (root / "episodes" / res["slug"] / "00_brief.yaml").read_text(encoding="utf-8")
-    assert "story_id: nachiketa" in brief and "Nachiketa" in brief
+    assert f"story_id: {top}" in brief and led.stories[top].title_en.split()[0] in brief
     assert O.EXIT[res["status"]] == 3
     again = O.run(root, res["slug"], mode="offline")
     assert again["stage"] == "research" and Ledger.load(root).video(res["slug"]).status == "in_production"

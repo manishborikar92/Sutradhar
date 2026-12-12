@@ -92,8 +92,11 @@ def test_stories_marked_separate_share_a_range_but_pass(led):
     assert v.verdict == "distinct"
 
 
-def test_a_different_story_about_death_passes(led):
-    assert check(Candidate.from_text("Nachiketa asks Yama about death"), led).verdict == "distinct"
+def test_a_different_story_about_death_is_not_taken_for_savitri(led):
+    # Nachiketa is made, so the idea is a duplicate: of Nachiketa, never of Savitri, who also faces Yama
+    r = check(Candidate.from_text("Nachiketa asks Yama about death"), led)
+    assert r.verdict == "duplicate" and [m.other for m in r.matches if m.verdict != "distinct"] == ["nachiketa"]
+    assert next(m for m in r.matches if m.other == "savitri-satyavan").verdict == "distinct"
     assert resolve("Nachiketa asks Yama about death", led)[0][0] == "nachiketa"
 
 
@@ -157,9 +160,10 @@ def test_ledger_commands(monkeypatch, root, capsys):
     monkeypatch.setattr(cli, "ROOT", root)
     assert cli.main(["ledger", "validate"]) == 0
     assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 2
-    assert cli.main(["ledger", "check", "nachiketa"]) == 0
-    assert cli.main(["ledger", "claim", "nachiketa", "nachiketa"]) == 0
-    assert cli.main(["ledger", "claim", "nachiketa", "other"]) == 1
+    assert cli.main(["ledger", "check", "nachiketa"]) == 2  # made on 11-12 Dec 2026
+    assert cli.main(["ledger", "check", "hanuman-ocean-leap"]) == 0
+    assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "hanuman"]) == 0
+    assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "other"]) == 1
     assert cli.main(["ledger", "pause", "--why", "holiday week, nothing goes out"]) == 0
     assert Ledger.load(root).control.paused
     assert cli.main(["ledger", "resume"]) == 0

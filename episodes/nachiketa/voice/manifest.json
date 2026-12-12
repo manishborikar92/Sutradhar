@@ -1,0 +1,31 @@
+{
+ "version": 1,
+ "lines": {
+  "arise": {
+   "id": "arise",
+   "file": "arise-215950aba6f5.mp3",
+   "key": "215950aba6f5a8c04a69cdc35bb313e6edd50f1abd1622f4f2be419824d1741b",
+   "text": "उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत।",
+   "chars": 37,
+   "duration": 2.322,
+   "lead": 0.04,
+   "tail": 0.222,
+   "peak_dbfs": -0.84,
+   "rate": 7.28,
+   "words": [],
+   "source": "import",
+   "voice_id": "zS1HlEe7HLgkypw4Sjbn",
+   "model_id": "eleven_multilingual_v2",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "F07tvQeRcRKMn5ZiiL0o",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e9c548a025501cfbe15842e4a9e2eec347b17ba891ad6e55e1147f924c45702e",
+   "note": "Made 2026-12-11 with the ElevenLabs connector (creative_generate_speech), voice 'Balram - Deep & Divine Hindi Narrator', default settings, 37 credits, one generation. ElevenLabs flow F1PA8mddnNzcMgYWrQiU, session ybC5mFaHrSqY9uivkyAN, generation WpdQpEauR6tGp6iiRQRr. The file is the take exactly as downloaded (55,203 bytes); episode.yaml audio.voice_from slows it 10% and starts it at 50.4 s."
+  }
+ }
+}

@@ -1,0 +1,52 @@
+# Cinematographer: three long takes in one continuous world. The camera travels inside each
+# take (path keys below, matched by PATHS in scene.js); each cut earns its place.
+shots:
+  - id: yajna
+    start: 0.0
+    end: 18.0
+    framing: ws
+    angle: eye
+    move: track
+    subject: nachiketa
+    key: true
+    why: "one unbroken scene at the sacrifice: the old cows cross the cloth, the boy walks to his father and asks, the camera pushes in on the anger and tracks him out toward Death"
+    path:
+      - { t: 0.0, framing: ws, on: "the fire, the father and the cows crossing" }
+      - { t: 4.5, framing: ws, on: "the father at the fire, the boy watching" }
+      - { t: 8.4, framing: fs, on: "the boy asking his father" }
+      - { t: 12.0, framing: ms, on: "the father's angry face" }
+      - { t: 15.0, framing: fs, on: "the boy turning away" }
+      - { t: 18.0, framing: ws, on: "the boy walking out" }
+  - id: door
+    start: 18.0
+    end: 32.25
+    framing: ws
+    move: push
+    transition: lamp
+    subject: nachiketa
+    key: true
+    cut_reason: "the lamp gutters out and comes up on another place: three days' walk to Death's door in one cut"
+    why: "a locked frame holds the boy at the gate through three nights, then opens as Yama presses on and grants two boons"
+    path:
+      - { t: 18.0, framing: ws, on: "the gate and the small boy sitting before it" }
+      - { t: 22.5, framing: fs, on: "the boy waiting", hold: true }
+      - { t: 25.0, framing: ws, on: "Yama bowing to the boy" }
+      - { t: 29.0, framing: fs, on: "the two of them and the new fire" }
+      - { t: 32.25, framing: fs, on: "the two of them" }
+  - id: third
+    start: 32.25
+    end: 54.0
+    framing: mcu
+    move: pull
+    subject: nachiketa
+    key: true
+    cut_reason: "a hard cut in close on the boy as he asks the question even the gods doubted"
+    why: "signature: close on the question, pull back as Yama crowds him with carved riches, push in on the refusal, rise with the fire for the last line"
+    path:
+      - { t: 32.25, framing: mcu, on: "the boy's face" }
+      - { t: 35.0, framing: mcu, on: "the boy's face" }
+      - { t: 38.25, framing: fs, on: "Yama and the boy, riches pressing on" }
+      - { t: 44.0, framing: fs, on: "the boy among the riches" }
+      - { t: 47.0, framing: ms, on: "the refusal" }
+      - { t: 51.0, framing: fs, on: "the two of them and the fire" }
+      - { t: 54.0, framing: ws, on: "the fire rising" }

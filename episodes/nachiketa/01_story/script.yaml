@@ -1,0 +1,20 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. 05_timeline.yaml carries the same words.
+language: hi
+title: नचिकेता
+lines:
+  - { id: hook, kind: caption, text: "पिता दान में बूढ़ी गायें दे रहे थे।", facts: [worn-out-cows, boy-sees-cows, father-gives-all] }
+  - { id: title, kind: framing, text: "नचिकेता" }
+  - { id: ask, kind: dialogue, who: nachiketa, text: "नचिकेता: पिताजी, मुझे किसे देंगे?", facts: [to-whom] }
+  - { id: curse, kind: dialogue, who: father, text: "पिता: तुझे मृत्यु को देता हूँ!", facts: [to-whom, given-to-yama] }
+  - { id: nights, kind: caption, text: "तीन रातें भूखा, यम के द्वार पर।", facts: [waits-unfed, three-boons] }
+  - { id: offer, kind: dialogue, who: yama, text: "यम: तीन रातें भूखे रहे, तीन वर लो।", facts: [three-boons] }
+  - { id: twoboons, kind: caption, text: "दो वर मिले: पिता शांत, अग्नि-विद्या।", facts: [boon-father, boon-fire] }
+  - { id: third, kind: dialogue, who: nachiketa, text: "तीसरा: मरने के बाद क्या रहता है?", facts: [boon-death] }
+  - { id: refuse, kind: dialogue, who: yama, text: "यम: यह मत पूछो, कुछ और माँग लो।", facts: [yama-refuses] }
+  - { id: tempt, kind: caption, text: "सोना, घोड़े, हाथी, सौ बरस के पुत्र।", facts: [offers-riches, offers-maidens] }
+  - { id: keep, kind: dialogue, who: nachiketa, text: "नचिकेता: यह सब आप ही रखिए।", facts: [keep-horses, keep-them, not-wealth] }
+  - { id: arise, kind: narration, who: narrator, text: "उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत।", facts: [arise-awake] }
+ending: >
+  The last line is the Upanishad's own call, spoken once and carved on the cloth as the fire
+  rises: the boy has his answer coming, and the film ends on it, not on a question.

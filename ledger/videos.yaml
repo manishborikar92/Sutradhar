@@ -86,3 +86,44 @@ videos:
   - at: '2026-12-11T00:00:00Z'
     status: produced
     why: test film approved, not uploaded
+- slug: nachiketa
+  story_id: nachiketa
+  status: produced
+  mode: offline
+  claim:
+    by: offline-20261211T170627
+    at: '2026-12-12T03:29:26Z'
+    slug: nachiketa
+  topic: A boy given to Death by his angry father waits three nights at Yama's door and turns down every reward
+    for the truth
+  distinct:
+    look: tholu shadow theatre, cool indigo night with a sacrificial fire
+    structure: a child's question escalates until he refuses every reward for the truth
+    opening: bony old cows limping past a sacrificial fire
+    signature: carved gifts pressed onto the cloth around the boy and handed back
+    score_shape: bansuri for the child over tabla, santoor glitter for riches, bells for three nights
+    ending: the Upanishad's call spoken once as the fire rises between boy and god
+  approved_at: '2026-12-12T03:29:32Z'
+  sha256: 8308d3cd60faae4270fd895406aaa2ffb60cde1f311fa54414601df20322a1b3
+  made_with:
+    python: 3.13.18
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Linux x86_64
+    node: 22.23.5
+    ffmpeg: 6.1.1-3ubuntu5
+    hyperframes: 0.9.70
+  costs:
+    voice_chars: 37
+  notes: Made 11-12 Dec 2026 (offline run). One Hindi line in the ElevenLabs voice Balram (37 characters), placed
+    at 50.4 s at 0.9 tempo from voice/arise-*.mp3.
+  history:
+  - at: '2026-12-12T03:29:26Z'
+    status: claimed
+    why: claimed by offline-20261211T170627
+  - at: '2026-12-12T03:29:26Z'
+    status: in_production
+    why: made by an offline run on 11 Dec 2026; recorded on 12 Dec from its committed sources
+  - at: '2026-12-12T03:29:32Z'
+    status: produced
+    why: approved after review

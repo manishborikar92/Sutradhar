@@ -1,0 +1,83 @@
+# Editor + Music Director: the single source of time for picture and sound. 80 bpm, one beat = 0.75 s.
+bpm: 80
+beats_per_bar: 8
+offset: 0.0
+sections:
+  - { id: sacrifice, t: 0.0, mood: "a sacrifice of worthless gifts", pace: slow, instruments: [shruti, bansuri_low, plank] }
+  - { id: question, t: 6.75, mood: "a child insists", pace: mid, instruments: [bansuri, tabla, shruti] }
+  - { id: anger, t: 12.0, mood: "the father's curse", pace: still, instruments: [plank, shruti_low] }
+  - { id: leaving, t: 15.75, mood: "he goes", pace: slow, instruments: [bansuri, shruti] }
+  - { id: nights, t: 18.0, mood: "three nights, hungry, waiting", pace: still, instruments: [bells, shruti, lamp] }
+  - { id: yama, t: 23.25, mood: "Death comes home and bows", pace: mid, instruments: [nadaswaram, mridangam_low, shruti] }
+  - { id: boons, t: 27.75, mood: "two boons granted", pace: mid, instruments: [nadaswaram, bansuri, talam] }
+  - { id: question3, t: 32.25, mood: "the question", pace: slow, instruments: [shruti, bansuri] }
+  - { id: temptation, t: 36.75, mood: "riches crowd in", pace: fast, instruments: [santoor, tabla_fast, damru, nadaswaram] }
+  - { id: refusal, t: 45.75, mood: "he hands it all back", pace: mid, instruments: [plank, bansuri, shruti] }
+  - { id: arise, t: 50.25, mood: "rise, wake", pace: slow, instruments: [bansuri, veena, bells, shruti] }
+cues:
+  cow_out: 4.5
+  title_in: 4.8
+  father_turn: 12.0
+  cut_door: 18.0
+  yama_press: 23.25
+  fire_lit: 30.0
+  cut_third: 32.25
+  recoil: 36.75
+  refusal: 45.75
+  arise: 50.25
+events:
+  - { t: 0.75, type: step, gain: 0.35, pan: -0.3, sync: beat, who: cow }
+  - { t: 1.5, type: step, gain: 0.35, pan: -0.2, sync: beat, who: cow }
+  - { t: 2.25, type: step, gain: 0.35, pan: -0.1, sync: beat, who: cow }
+  - { t: 3.0, type: step, gain: 0.35, pan: 0.0, sync: beat, who: cow }
+  - { t: 3.75, type: step, gain: 0.35, pan: 0.1, sync: beat, who: cow }
+  - { t: 6.0, type: step, gain: 0.4, pan: 0.2, sync: beat, who: nachiketa }
+  - { t: 6.75, type: step, gain: 0.4, pan: 0.15, sync: beat, who: nachiketa }
+  - { t: 7.5, type: step, gain: 0.4, pan: 0.1, sync: beat, who: nachiketa }
+  - { t: 9.0, type: clack, gain: 0.55, sync: beat, who: nachiketa }
+  - { t: 9.75, type: clack, gain: 0.6, sync: beat, who: nachiketa }
+  - { t: 10.5, type: clack, gain: 0.7, sync: beat, who: nachiketa }
+  - { t: 12.0, type: stamp, gain: 1.0, sync: beat, who: father }
+  - { t: 15.75, type: step, gain: 0.4, pan: 0.2, sync: beat, who: nachiketa }
+  - { t: 16.5, type: step, gain: 0.4, pan: 0.3, sync: beat, who: nachiketa }
+  - { t: 17.25, type: step, gain: 0.4, pan: 0.4, sync: beat, who: nachiketa }
+  - { t: 18.75, type: lamp, gain: 0.45, sync: beat }
+  - { t: 20.25, type: lamp, gain: 0.45, sync: beat }
+  - { t: 21.75, type: lamp, gain: 0.45, sync: beat }
+  - { t: 23.25, type: stamp, gain: 1.0, sync: beat, who: yama }
+  - { t: 25.5, type: press, gain: 0.6, sync: beat, who: nachiketa }
+  - { t: 28.5, type: clack, gain: 0.65, pan: -0.1, sync: beat }
+  - { t: 30.0, type: whoosh, gain: 0.55, sync: beat }
+  - { t: 36.75, type: stamp, gain: 0.9, sync: beat, who: yama }
+  - { t: 38.25, type: clack, gain: 0.6, pan: -0.3, sync: beat }
+  - { t: 39.0, type: clack, gain: 0.62, pan: 0.3, sync: beat }
+  - { t: 39.75, type: clack, gain: 0.64, pan: -0.15, sync: beat }
+  - { t: 40.5, type: clack, gain: 0.66, pan: 0.15, sync: beat }
+  - { t: 45.75, type: stamp, gain: 1.0, sync: beat, who: nachiketa }
+  - { t: 46.5, type: whoosh, gain: 0.5, sync: beat }
+  - { t: 50.25, type: whoosh, gain: 0.5, sync: beat }
+texts:
+  - { id: hook, t0: 0.5, t1: 4.6, text: "पिता दान में बूढ़ी गायें दे रहे थे।", kind: subtitle }
+  - { id: title, t0: 4.8, t1: 7.5, text: "नचिकेता", kind: title }
+  - { id: ask, t0: 8.3, t1: 11.8, text: "नचिकेता: पिताजी, मुझे किसे देंगे?", kind: subtitle, who: nachiketa }
+  - { id: curse, t0: 12.1, t1: 15.0, text: "पिता: तुझे मृत्यु को देता हूँ!", kind: subtitle, who: father }
+  - { id: nights, t0: 18.8, t1: 22.3, text: "तीन रातें भूखा, यम के द्वार पर।", kind: subtitle }
+  - { id: offer, t0: 23.6, t1: 27.6, text: "यम: तीन रातें भूखे रहे, तीन वर लो।", kind: subtitle, who: yama }
+  - { id: twoboons, t0: 27.8, t1: 31.9, text: "दो वर मिले: पिता शांत, अग्नि-विद्या।", kind: subtitle }
+  - { id: third, t0: 32.4, t1: 36.7, text: "तीसरा: मरने के बाद क्या रहता है?", kind: subtitle, who: nachiketa }
+  - { id: refuse, t0: 36.9, t1: 40.7, text: "यम: यह मत पूछो, कुछ और माँग लो।", kind: subtitle, who: yama }
+  - { id: tempt, t0: 40.9, t1: 44.9, text: "सोना, घोड़े, हाथी, सौ बरस के पुत्र।", kind: subtitle }
+  - { id: keep, t0: 45.9, t1: 50.1, text: "नचिकेता: यह सब आप ही रखिए।", kind: subtitle, who: nachiketa }
+  - { id: arise, t0: 50.25, t1: 53.95, text: "उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत।", kind: subtitle }
+silences:
+  - [15.05, 15.7]
+  - [45.05, 45.7]
+bridges:
+  - { t: 18.0, kind: J, sound: "the night bell starts under the boy's last steps, before the lamp cut to Yama's door" }
+  - { t: 32.25, kind: L, sound: "the fire's bansuri note rings on over the cut to the boy's face" }
+key_actions:
+  - { name: cows, t0: 0.4, t1: 4.6 }
+  - { name: curse, t0: 11.6, t1: 13.0 }
+  - { name: yama_bow, t0: 23.0, t1: 26.0 }
+  - { name: riches, t0: 38.0, t1: 41.0 }
+  - { name: refusal, t0: 45.4, t1: 47.6 }

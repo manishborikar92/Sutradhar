@@ -1,0 +1,46 @@
+# Creative Director: the look, references, palette, camera grammar and sound palette.
+look: tholu
+look_params: { lamp: [540, 820] }
+tone: >
+  The same village shadow theatre, but a cooler night: a sacrificial fire on the left of the
+  cloth, Death's indigo court on the right, and a small boy between them who will not be
+  hurried. Hurt, then patient, then unshakeable, then bright.
+references:
+  - work: Tholu bommalata leather shadow theatre of Andhra Pradesh
+    learn: translucent dyed hides lit through, carved perforations, profile acting, plank stamps on every strong gesture
+    avoid: copying any troupe's puppet designs; the boy, the father and the gifts are drawn new for this film
+  - work: Kalamkari temple cloth paintings
+    learn: animals and offerings as flat ornamental shapes with dotted borders, read at a glance
+    avoid: copying any painted panel or its figures; we take only the idea of a gift drawn as an emblem
+  - work: Lotte Reiniger, The Adventures of Prince Achmed (1926)
+    learn: a child and a giant on one plane, size alone telling who holds power
+    avoid: her black paper silhouettes; our hides are coloured and lit through
+palette: ["#141E3C", "#28386E", "#B2261E", "#E0A028", "#2A1206", "#E8B57A", "#FFE0A0"]
+text_color: "#F3C47E"
+text_bg: "#2A1206"
+camera_grammar:
+  - wide stage frame that lets the cows cross the whole cloth
+  - slow push in to the father's face for his anger
+  - track with the boy as he walks away
+  - locked frame held through the three nights, the light alone changing
+  - pull back from the boy's face to show the riches crowding round him
+  - push in on the refusal, then rise with the fire at the end
+sound_palette:
+  - bansuri for the boy
+  - nadaswaram for Yama
+  - santoor glitter for the riches
+  - tabla theka and damru under the temptation
+  - shruti box drone, bells for the nights
+  - plank stamps and leather clacks as foley
+native_move: >
+  The emblem press: each gift Yama offers is a carved leather emblem pressed onto the cloth with
+  a clack around the boy; on his refusal they lift off together toward the lamp and go soft.
+signature_shot: third
+style_frames: [2.6, 26.0, 47.0]
+distinct:
+  look: tholu shadow theatre, cool indigo night with a sacrificial fire
+  structure: a child's question escalates until he refuses every reward for the truth
+  opening: bony old cows limping past a sacrificial fire
+  signature: carved gifts pressed onto the cloth around the boy and handed back
+  score_shape: bansuri for the child over tabla, santoor glitter for riches, bells for three nights
+  ending: the Upanishad's call spoken once as the fire rises between boy and god
