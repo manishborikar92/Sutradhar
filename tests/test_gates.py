@@ -507,7 +507,7 @@ def test_off_frame_subjects_are_not_judged():
 # ---------------------------------------------------------------- acting and costume
 def test_emotions_are_read_from_puppet_js():
     faces = G.emotion_faces()
-    assert len(faces) == 15
+    assert len(faces) == 25  # 15 for drama, 10 more for comedy (smug, shocked, realise, ...)
     assert {"neutral", "joy", "grief", "anger", "fear", "surprise", "asleep"} <= set(faces)
     assert faces["grief"]["tear"] == 1 and faces["joy"]["mouth"] == 1
 

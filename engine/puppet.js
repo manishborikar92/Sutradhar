@@ -29,6 +29,10 @@ export const STAND = {
   gripF: 0, gripB: 0,
   // the face (see FACE): every field is a number, so faces blend between keys like the body
   browUp: 0, browTilt: 0, lid: 0, mouth: 0, gaze: 0, gazeY: 0, tear: 0,
+  // cartoon extras a look may draw (the toon look does; the others ignore them):
+  // squash -1..1 (stretched tall .. squashed flat), blush and sweat 0..1, and mark, a symbol
+  // over the head ("!", "?", "anger", "sweat", "zzz", "stars", "bulb", "steam", "hearts", "shock")
+  squash: 0, blush: 0, sweat: 0, mark: "",
 };
 
 /**
@@ -64,6 +68,17 @@ export const EMOTIONS = {
   surprise: { face: { browUp: 1, browTilt: 0, lid: -0.45, mouth: 0 }, body: { lean: -0.06, head: -0.08, jaw: 0.5 } },
   sly:      { face: { browUp: 0.2, browTilt: 0.25, lid: 0.4, mouth: 0.65, gaze: 0.5 } },
   asleep:   { face: { browUp: 0, browTilt: 0, lid: 1, mouth: 0 } },
+  // the comedy set: big, readable faces for wordless films
+  smug:     { face: { browUp: 0.3, browTilt: 0.15, lid: 0.55, mouth: 0.8, gaze: -0.3 }, body: { head: -0.12, lean: -0.05 } },
+  shocked:  { face: { browUp: 1, browTilt: -0.2, lid: -0.9, mouth: -0.3, gazeY: -0.2 }, body: { lean: -0.12, head: -0.12, jaw: 0.85 } },
+  realise:  { face: { browUp: 0.75, browTilt: 0.1, lid: -0.3, mouth: 0.3, gazeY: -0.6 }, body: { head: -0.1, jaw: 0.3 } },
+  innocent: { face: { browUp: 0.6, browTilt: -0.3, lid: 0.35, mouth: 0.25, gazeY: -0.8, gaze: -0.4 }, body: { head: -0.14 } },
+  furious:  { face: { browUp: -0.8, browTilt: 1, lid: 0.1, mouth: -1, gazeY: 0.1 }, body: { lean: 0.06, head: 0.05, jaw: 0.4 } },
+  terrified:{ face: { browUp: 1, browTilt: -0.9, lid: -0.8, mouth: -0.9 }, body: { lean: -0.14, head: 0.04, jaw: 0.55 } },
+  triumph:  { face: { browUp: 0.5, browTilt: 0.2, lid: 0.2, mouth: 1, gazeY: -0.3 }, body: { head: -0.18, lean: -0.08, jaw: 0.35 } },
+  confused: { face: { browUp: 0.55, browTilt: -0.5, lid: 0.15, mouth: -0.25, gaze: 0.4, gazeY: -0.4 }, body: { head: 0.16 } },
+  sneaky:   { face: { browUp: -0.2, browTilt: 0.45, lid: 0.5, mouth: 0.55, gaze: 0.8 }, body: { lean: 0.1, head: 0.08 } },
+  tired:    { face: { browUp: -0.15, browTilt: -0.55, lid: 0.7, mouth: -0.5, gazeY: 0.5 }, body: { lean: 0.14, head: 0.22, jaw: 0.1 } },
 };
 
 /** A pose playing an emotion: the face blended toward it by `amount`, the body offsets added. */
@@ -134,6 +149,23 @@ export const POSES = {
   // seated on a seat the height of the shin: thighs level, shins straight down to the ground
   sit: { y: 235, lean: -0.03, head: 0.02, handF: [130, 300], handB: [70, 310], footF: [250, 0], footB: [215, 0] },
   lie: { rot: -Math.PI / 2, y: 0, handF: [40, 300], handB: [-20, 310], footF: [20, 0], footB: [-20, 0], head: 0.1 },
+  // the comedy moves: wordless films act with the whole body
+  tiptoe: { y: -30, lean: 0.06, head: -0.06, handF: [70, 110], handB: [-70, 120], footF: [50, 0], footB: [-50, 0] },
+  sneak: { y: 90, lean: 0.3, head: -0.12, handF: [150, 150], handB: [70, 70], footF: [150, 0], footB: [-160, 0] },
+  run: { lean: 0.26, head: -0.06, handF: [170, 110], handB: [-150, 230], footF: [190, 0], footB: [-210, -70] },
+  leap: { y: -150, lean: -0.1, head: -0.12, handF: [120, -210], handB: [-110, -190], footF: [60, -110], footB: [-60, -90] },
+  recoil: { lean: -0.3, head: -0.22, handF: [60, -60], handB: [-90, -30], footF: [70, 0], footB: [-100, 0] },
+  point: { lean: 0.03, head: -0.05, handF: [310, -70], handB: [-30, 300] },
+  shrug: { head: 0.1, handF: [180, 190], handB: [-140, 180] },
+  akimbo: { lean: -0.06, head: -0.08, handF: [80, 280], handB: [-90, 280] },
+  cower: { y: 150, lean: 0.16, head: 0.36, handF: [70, -120], handB: [50, -100], footF: [90, 0], footB: [-110, 0] },
+  scratch: { head: 0.12, handF: [30, -240], handB: [-30, 300] },
+  peek: { lean: 0.24, head: -0.06, handF: [160, 140], handB: [90, 200] },
+  haulUp: { lean: -0.14, head: -0.06, handF: [150, -150], handB: [120, -60], gripF: 1, gripB: 1, footF: [80, 0], footB: [-90, 0] },
+  haulDown: { lean: 0.12, head: 0.06, handF: [140, 200], handB: [110, 250], gripF: 1, gripB: 1, footF: [80, 0], footB: [-90, 0] },
+  carry: { lean: 0.06, head: 0.02, handF: [120, 130], handB: [100, 130], gripF: 1, gripB: 1 },
+  yawn: { lean: -0.08, head: -0.2, handF: [90, -230], handB: [-60, -220] },
+  slump: { y: 60, lean: 0.24, head: 0.3, handF: [50, 330], handB: [-30, 330], footF: [60, 0], footB: [-60, 0] },
 };
 
 /** Standing height in local units, ground to the top of the head (crowns and hair knots not

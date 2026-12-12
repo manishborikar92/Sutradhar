@@ -1,0 +1,54 @@
+/**
+ * The toon look's kit for the stage (engine/kit/stage.js): a modern 2D cartoon for wordless
+ * comedy. The surface is a soft sky gradient; the set and the cast are flat colour with one cel
+ * shadow and a thick even outline; figures move on twos with no line boil, so poses snap and
+ * hold the way a cartoon's do; a figure enters with a quick pop; the cartoon's own cuts are the
+ * iris and the star pop. The kit contract is in engine/kit/stage.js.
+ *
+ * Blocking params: { sky (day, dusk, night, dawn, or [[t, name, fade s], ...]) }.
+ * backdrop: { hills ([r, g, b] or a colour name), rise (screen px) }. ground: { rgb, path }.
+ */
+import { m } from "../../world.js";
+import { upmOf } from "../../figure.js";
+import { look, caption, plate, sky } from "./look.js";
+import { drawToon } from "./figures.js";
+import { castOf as castFrom } from "./cast.js";
+/** The cast library, for the look sheets (engine/sheets). */
+export { ARCHETYPES } from "./cast.js";
+import { house, well, garden, tree, palm, bush, fence, pot, chest, pillar, throne, curtain, backdrop as hills, ground as earth } from "./set.js";
+
+export { look, caption, plate, upmOf };
+
+/** Its own cuts (look.js transitions): the iris closes on the action and opens on the next; a star pop. */
+export const TRANSITIONS = { iris: 1.0, pop: 0.5 };
+/** On twos, no boil: cartoon poses snap and hold. */
+export const MOTION = { step: 2, boil: 0 };
+
+export const castOf = (archetype, dress = {}) => castFrom(archetype, dress);
+
+export const surface = (c, env) => sky(c, env);
+export const layer = (c, fn) => fn(c);
+/** A figure pops in: a few frames see-through, then solid. */
+export const enter = (t, t0) => (t >= t0 ? 0 : Math.min(1, (t0 - t) / 0.25));
+export const drawFigure = (c, pose, spec, o = {}) => drawToon(c, pose, spec, o);
+
+export const FONTS = ['700 64px "Sura"', '400 132px "Yatra One"'];
+
+export const ground = (c, y, env) => earth(c, y, env);
+export const backdrop = (c, env) => hills(c, env);
+
+/** The set library, at world px from blocking fields (metres). half(p): half its width. */
+export const SET = {
+  house: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: house },
+  well: { half: (p) => m((p.w ?? 1.7) / 2 + 0.4), draw: well },
+  garden: { half: (p) => m((p.w ?? 4) / 2), draw: garden },
+  tree: { half: (p) => m((p.h ?? 6) * 0.45), draw: tree },
+  palm: { half: (p) => m((p.h ?? 8) * 0.4), draw: palm },
+  bush: { half: (p) => m((p.w ?? 1.4) / 2 + 0.3), draw: bush },
+  fence: { half: (p) => m((p.w ?? 4) / 2), draw: fence },
+  pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot },
+  chest: { half: (p) => m((p.w ?? 0.7) / 2 + 2), draw: chest },
+  pillar: { half: () => m(0.6), draw: pillar },
+  throne: { half: (p) => m((p.w ?? 1.4) * 0.8), draw: throne },
+  curtain: { half: (p) => m((p.w ?? 10) / 2), draw: curtain },
+};

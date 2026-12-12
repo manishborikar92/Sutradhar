@@ -43,6 +43,8 @@ export const KINDS = {
   bird: [0.2, 1.4],         // beak to tail, or wing tip to wing tip
   balance: [1.2, 3.5],      // a merchant's or a royal balance: ground to the top of the beam's post
   embankment: [0.3, 1.5],   // a field's earth bund: ground to its top
+  well: [0.5, 1.3],         // a well's parapet: ground to the top of its wall
+  pillar: [2.4, 8],         // a palace column, floor to capital
   sun: [0, 1e9],            // sky bodies are not on the ground plane: any size
   emblem: [0, 1e9],         // symbols and pictured ideas, not physical things
 };

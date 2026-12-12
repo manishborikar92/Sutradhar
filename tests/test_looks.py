@@ -52,7 +52,7 @@ def node(code: str):
 def test_every_look_keeps_the_stage_contract():
     looks = (ENGINE / "looks" / "index.js").as_uri()
     got = node(f"import('{looks}').then(m => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.LOOKS).map(([k, v]) => [k, Object.keys(v)])))))")
-    assert set(got) == E.look_names() == {"tholu", "ink", "paper", "scroll"}
+    assert set(got) == E.look_names() == {"tholu", "ink", "paper", "scroll", "toon"}
     for name, keys in got.items():
         missing = [k for k in CONTRACT if k not in keys]
         assert not missing, f"{name} lacks {missing}"
@@ -112,3 +112,30 @@ def test_a_hush_shorter_than_the_effects_fade_still_ends_in_quiet(tmp_path):
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float).reshape(-1, 2) / 32767
     assert not G.abrupt_cuts(x, 48000)
     assert np.abs(x[int(3.0 * 48000) : int(3.3 * 48000)]).max() < np.abs(x[int(2.0 * 48000) : int(2.9 * 48000)]).max()
+
+
+def test_the_toon_look_s_cast_set_and_comedy_acting_are_read_by_the_gates():
+    assert {"tenali", "king", "wife", "thief", "courtier", "guard", "villager", "child"} <= E.archetypes("toon")
+    assert {"house", "well", "garden", "tree", "chest", "throne"} <= E.set_kinds("toon")
+    assert {"iris", "pop"} <= set(E.transitions("toon"))
+    assert {"smug", "shocked", "realise", "innocent", "furious", "terrified", "triumph", "confused", "sneaky", "tired"} <= set(E.emotion_faces())
+    assert {"tiptoe", "sneak", "run", "leap", "recoil", "point", "shrug", "cower", "haulUp", "haulDown", "carry", "yawn"} <= E.pose_names()
+    assert {"squash", "blush", "sweat", "mark"} <= E.pose_fields()
+    assert E.world_kinds()["well"] == (0.5, 1.3)
+
+
+def test_every_toon_character_draws_in_every_emotion_pose_and_symbol():
+    looks = (ENGINE / "looks" / "index.js").as_uri()
+    puppet = (ENGINE / "puppet.js").as_uri()
+    figures = (ENGINE / "looks" / "toon" / "figures.js").as_uri()
+    got = node(
+        f"Promise.all([import('{looks}'), import('{puppet}'), import('{figures}')]).then(([{{ LOOKS }}, P, F]) => {{"
+        " const L = LOOKS.toon, c = document.createElement('canvas').getContext('2d'); let n = 0;"
+        " for (const who of Object.keys(L.ARCHETYPES)) { const sp = L.castOf(who);"
+        "  for (const e of Object.keys(P.EMOTIONS)) { L.drawFigure(c, P.feel(P.resolve('stand'), e, 1), sp, { x: 0, y: 0, t: 1 }); n++; }"
+        "  for (const p of Object.keys(P.POSES)) { L.drawFigure(c, P.resolve(p), sp, { x: 0, y: 0, t: 1 }); n++; } }"
+        " const tenali = L.castOf('tenali');"
+        " for (const mk of Object.keys(F.MARKS)) { L.drawFigure(c, { ...P.resolve('stand'), mark: mk, squash: 0.5 }, tenali, { x: 0, y: 0, t: 2 }); n++; }"
+        " console.log(JSON.stringify(n)); })"
+    )
+    assert got >= 8 * (25 + 35) + 10
