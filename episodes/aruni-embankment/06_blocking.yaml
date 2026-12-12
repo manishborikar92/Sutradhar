@@ -101,6 +101,6 @@ camera:
       - { t: 28.0, on: { mid: [dhaumya, aruni], y: 1.1 }, metres: 6.5 }
       - { t: 31.9, on: [0.55, 0.6], metres: 3.6 }
       - { t: 35.0, on: [0.6, 0.95], metres: 4.2 }
-      - { t: 37.0, on: { mid: [dhaumya, aruni], y: 1.15 }, metres: 3.9 }
-      - { t: 40.4, on: { mid: [dhaumya, aruni], y: 1.15 }, metres: 4.0, hold: true }
+      - { t: 37.0, on: { mid: [dhaumya, aruni], y: 1.15 }, metres: 4.6 }
+      - { t: 40.4, on: { mid: [dhaumya, aruni], y: 1.15 }, metres: 4.7, hold: true }
       - { t: 44.0, on: [0.8, 1.8], metres: 7.5 }
