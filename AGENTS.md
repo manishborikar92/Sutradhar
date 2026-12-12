@@ -1,43 +1,63 @@
-# Agent guide
+# Agent guide: Silent Stories
 
-Rules for coding agents (Claude Code, Codex, Gemini CLI, Antigravity) working in Sutradhar.
-Read [docs/RUNBOOK.md](docs/RUNBOOK.md) before making a video, [docs/PRODUCTION.md](docs/PRODUCTION.md)
-before making or changing an episode, [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) before
-touching voice or YouTube, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the
-pipeline or the engine.
+This is the `silent-stories` branch: **Silent Stories**, a channel of wordless animated Shorts
+from Indian folk tales and epics (Tenali Rama, Akbar and Birbal, the Panchatantra, the Jatakas,
+the Ramayana, folk tales). It is built on Sutradhar's engine but is a separate product: it never
+merges into `studio-pipeline` or `main`, and nothing here changes how Sutradhar's films are made.
+
+Rules for coding agents (Claude Code, Codex, Gemini CLI, Antigravity) working on this branch.
+Read [docs/SILENT.md](docs/SILENT.md) before making a film (what makes a wordless film work and
+how the toon look acts), [docs/RUNBOOK.md](docs/RUNBOOK.md) for the run,
+[docs/PRODUCTION.md](docs/PRODUCTION.md) before making or changing an episode, and
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the pipeline or the engine.
 
 ## When you are asked to
 
 | The request | What to do |
 |---|---|
-| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run --mode auto`, writing what it asks for, without stopping, until it prints `done`, `blocked` or `failed` |
-| "Make it but don't publish", "make a test video" | the same with `--mode semi` (or `offline`: spends nothing) |
-| "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
-| "Carry on with <slug>" | `python -m sutradhar run <slug> --mode auto` (or the mode it was started in) |
-| "Publish <slug>" | `python -m sutradhar youtube publish <slug>` (needs `publishing: on`) |
+| "Make the next silent story", `/silent-story` | follow `.claude/commands/silent-story.md`: `python -m sutradhar run --mode semi`, writing what it asks for, without stopping, until it prints `done`, `blocked` or `failed` |
+| "Make a test film" | the same with `--mode offline`: spends nothing, reaches no network |
+| "Make a film about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
+| "Carry on with <slug>" | `python -m sutradhar run <slug> --mode semi` (or the mode it was started in) |
 | "What should we make next?" | `python -m sutradhar ideate` |
 | "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
+
+## The channel (decided by Manish, 2026-12-12)
+
+- **No words.** No narration, no dialogue, no captions telling the story, no speech bubbles with
+  text. The picture and the sound tell everything: faces, poses, comic symbols (sweat drops, a
+  light bulb, a question mark), timing and music. ElevenLabs is not used at all.
+- **Everything is code.** Pictures are drawn in Canvas2D in the `toon` look (or a folk look for a
+  mythology special); every sound is synthesized in `sutradhar/audio/`. No AI pictures, video,
+  music or effects, and no recorded or sampled sounds.
+- **Tone by source.** Tenali Rama, Birbal, the Panchatantra and folk tales are comedy. A story
+  marked `sacred` in the catalog (deities, Rama, holy figures) is told as wonder or devotion:
+  no slapstick, no bonks, no comic symbols on a deity, ever.
+- **Only stories that play silent.** The catalog scores each story `wordless` 1..5; a story that
+  turns on a pun or a riddle is not made (`ideate.min_wordless`).
+- **Delivery is files.** A run ends with the film, a thumbnail, a title and a description in
+  `build/<slug>/release/`. Publishing stays `off` in `ledger/control.yaml` until Manish turns it
+  on; the channel is a new one, not Sutradhar's and not @cogandcode, and is not made for kids.
 
 ## Non-negotiable
 
 - **No AI-generated pictures, video or audio.** Never call an image or video generator, and
   never use generated or sampled music or effects. Draw everything in Canvas2D, DOM or SVG; make
-  every sound in `sutradhar/audio/`.
+  every sound in `sutradhar/audio/`. Never call ElevenLabs: these films have no voice.
 - **No 3D.** No Three.js, no Blender, no WebGL scenes.
-- **ElevenLabs is for voice only**, never music or effects. Characters are bought only by an
-  `auto` run or `voice make --spend`, only on a paid plan, and only within the characters left.
 - **Deterministic frames.** No `Math.random()` or `Date.now()` in the engine or a scene; use
   `prng(seed)` from `engine/core.js`. Audio generators stay seeded.
-- **Git.** An `auto` run commits its episode and the ledger and pushes them to `studio-pipeline`
-  by itself, under the author in `config.yaml` `git` (the owner approved this). It refuses `main`,
-  other branches and other identities, and never force-pushes. Otherwise never run `git add`,
+- **Git.** Work only on `silent-stories`. An `auto` run commits its episode and the ledger and
+  pushes them to `silent-stories` by itself, under the author in `config.yaml` `git`. It refuses
+  `main`, `studio-pipeline`, other branches and other identities, and never force-pushes. Otherwise never run `git add`,
   `git commit`, `git push`, `git reset` or `git rm` without the user's explicit go-ahead in the
   current conversation. Commit under the user's configured identity, with no AI attribution or
   co-author lines, in the repository's conventional style (`feat: ...`, `fix: ...`). Never commit
   `build/`, `.env*` or secrets, and never touch `main`.
-- **Publishing.** Only `auto` runs and `youtube publish` upload, only with `publishing: on` in
-  `ledger/control.yaml`, always private and scheduled for the daily slot (6:30 PM IST), and only
-  to the channel pinned there. Never make a video public directly.
+- **Publishing.** Off until Manish says otherwise. When he turns it on, only `auto` runs and
+  `youtube publish` upload, only with `publishing: on` in `ledger/control.yaml`, always private and
+  scheduled for the daily slot (6:30 PM IST), and only to the channel pinned there. Never make a
+  video public directly.
 - **Secrets.** Keys and tokens stay in `.env.local`; never read, print, log or commit it.
 
 - **Never make a story twice.** The ledger (`ledger/`) is the channel's memory. Every film starts
@@ -52,12 +72,12 @@ pipeline or the engine.
    <slug>` and `python -m sutradhar new <slug>`; set `story_id` in the brief. Fill the documents
    in order: brief, research dossier, script (narrated films), story, bible, shots, timeline. Run
    `python -m sutradhar check <slug>` after each and fix what it reports.
-2. Ground every story fact in a primary source (Mahabharata, Ramayana, Puranas and the like),
-   quoted word for word in `01_research/dossier.yaml` from a page you read, never from memory.
-   Every line of the script names the facts it rests on, and `01_story/beats.yaml` `facts` cite
-   the same. Mark folklore and dramatisation as such; never invent a citation or a quote. A film
-   ends on its own last beat, never on a "part 2". Hindi on screen should read naturally for the
-   audience the brief names.
+2. Ground every story fact in a written source (a published collection or retelling of the
+   tale, or the text itself for the Panchatantra, Jatakas and epics), quoted word for word in
+   `01_research/dossier.yaml` from a page you read, never from memory. `01_story/beats.yaml`
+   `facts` cite those quotes. Mark folklore and dramatisation as such; never invent a citation
+   or a quote. A film ends on its own last beat, never on a "part 2". There is no script: the
+   brief has no voice, and the timeline has no texts.
 3. Block the film in `06_blocking.yaml` (cast from the kit's archetypes, set pieces, walks,
    acting, feelings, sky, light and camera, every time as a timeline name) and write `score.py`
    from the timeline; never hard-code a time that belongs in `05_timeline.yaml`. The starter's
@@ -65,7 +85,8 @@ pipeline or the engine.
    for a signature moment the kit cannot stage.
 4. `python -m sutradhar make <slug>`. A failed gate stops the build: fix the cause, not the gate.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
-   done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
+   done, and retell the story from the frames alone (docs/SILENT.md, The silent test): if a beat
+   cannot be read without words, re-stage it. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
    film in the ledger.
 6. Commit everything the film is made from (the run's `--commit` does it): `python -m sutradhar
    repro check <slug>` must pass, so the film can be made again from a fresh clone. Voice takes

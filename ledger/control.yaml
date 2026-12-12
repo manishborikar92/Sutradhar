@@ -5,9 +5,9 @@ publish_slot: '18:30'
 timezone: Asia/Kolkata
 # publishing: on uploads and schedules (auto runs and `youtube publish`); dry_run checks everything
 # and says what it would send; off stops at the packaged film. `youtube check --enable` turns it on.
-publishing: dry_run
+publishing: 'off'     # Manish's choice (2026-12-12): the run hands over files; no upload
 channel_id: ''        # pinned by `python -m sutradhar youtube check`; uploads refuse any other channel
 channel_title: ''
 playlist_id: ''       # found or made on the first upload
-voice_chars_per_video: 1500
+voice_chars_per_video: 0   # wordless films: no narration is ever bought
 notes: ''

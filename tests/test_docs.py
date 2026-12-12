@@ -14,7 +14,7 @@ from sutradhar.config import config
 from sutradhar.paths import ROOT
 from sutradhar.run.state import STAGES
 
-DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / ".claude" / "commands" / "next-video.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / ".claude" / "commands" / "silent-story.md", *sorted((ROOT / "docs").glob("*.md"))]
 CMD = re.compile(r"python -m sutradhar ([^`\n#]*)")
 PLACEHOLDER = {"<slug>": "x", "<story>": "x", "<id>": "x", "<other>": "y", "<N>": "1", "<line>": "l1", "<file>": "f.mp3", "<idea or id>": "x"}
 PATH = re.compile(r"`((?:docs|sutradhar|engine|ledger|tests|\.claude)/[\w./-]+|[\w-]+\.(?:md|yaml|toml))`")
@@ -88,10 +88,12 @@ def test_every_stage_has_a_runbook_section_and_integrations_anchors_exist():
 
 
 def test_the_docs_match_the_approved_decisions():
-    """Section 7 of the plan: 6:30 PM IST, not for kids, studio-pipeline only, no schedule for production."""
+    """Manish's decisions: 6:30 PM IST, not made for kids, runs push only to silent-stories,
+    publishing off (files only), no schedule for production."""
     assert yaml.safe_load((ROOT / "ledger" / "control.yaml").read_text(encoding="utf-8"))["publish_slot"] == "18:30"
     cfg = config()
-    assert cfg["channel"]["made_for_kids"] is False and cfg["git"]["branch"] == "studio-pipeline"
+    assert cfg["channel"]["made_for_kids"] is False and cfg["git"]["branch"] == "silent-stories"
+    assert yaml.safe_load((ROOT / "ledger" / "control.yaml").read_text(encoding="utf-8"))["publishing"] == "off"
     text = "\n".join(d.read_text(encoding="utf-8") for d in DOCS)
     assert "6:30 PM IST" in text and "never touch `main`" in text
     assert "Task Scheduler" not in text and "cron" not in text.lower()

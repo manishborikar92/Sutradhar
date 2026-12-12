@@ -16,7 +16,7 @@ from .paths import ROOT
 
 DEFAULTS: dict = {
     "dedupe": {"fingerprint_block": 0.60, "fingerprint_review": 0.35, "synopsis_block": 0.55, "synopsis_review": 0.35, "text_block": 0.70, "text_review": 0.40},
-    "ideate": {"candidates": 5, "recent_window": 6},
+    "ideate": {"candidates": 5, "recent_window": 6, "min_wordless": 4},
     "claims": {"ttl_hours": 48},
     "run": {"max_repairs": 3, "min_free_gb": 5},
     "voice": {"usage_max_age_minutes": 60, "margin": 1.2, "default_chars_per_video": 900},

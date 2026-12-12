@@ -13,8 +13,8 @@ python -m sutradhar run <slug>                # carry on after writing what it a
 python -m sutradhar run --mode auto           # the whole way: voice, release, upload, schedule, git
 ```
 
-The one-prompt workflow in Claude Code is `/next-video` (`.claude/commands/next-video.md`), or
-simply "Make the next Sutradhar video.": the agent runs `run --mode auto` and writes whatever it
+The one-prompt workflow in Claude Code is `/silent-story` (`.claude/commands/silent-story.md`), or
+simply "Make the next silent story.": the agent runs `run --mode semi` and writes whatever it
 asks for until the run ends.
 
 Every call prints one JSON object. Read `status`:

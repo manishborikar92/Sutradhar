@@ -18,6 +18,7 @@ dedupe:
 ideate:
   candidates: 5               # how many ranked stories `ideate` lists
   recent_window: 6            # how many recent films count as "recent" for variety
+  min_wordless: 4             # Silent Stories makes only stories that play with no words (catalog `wordless`, 1..5)
 
 claims:
   ttl_hours: 48               # a claim with no progress for this long is released
@@ -67,15 +68,16 @@ voice_qa:
   retakes: 1                       # at most one paid retake per line, only when QA fails
 
 # ---------------------------------------------------------------- channel and release (phases 6, 7)
-# Decided by Manish on 2026-12-12: not made for kids; Hinglish titles and descriptions;
-# public every day at the slot in ledger/control.yaml (18:30 Asia/Kolkata).
+# Silent Stories, decided by Manish on 2026-12-12: a new channel of its own (not Sutradhar's,
+# not @cogandcode), not made for kids, and files only: no upload until he turns publishing on.
+# The language of titles and descriptions is still open; English until he decides.
 channel:
   made_for_kids: false
-  category_id: "27"                # Education
-  audio_language: hi
-  metadata_language: hi            # Hinglish is Hindi written in Latin letters
-  playlist: "Sutradhar: Kathayein"
-  playlist_description: "Hindi animated Shorts from the Indian epics, Puranas and Upanishads, every story told from its sources."
+  category_id: "1"                 # Film & Animation
+  audio_language: zxx              # no spoken words: the films are wordless
+  metadata_language: en
+  playlist: "Silent Stories"
+  playlist_description: "Wordless animated Shorts from Indian folk tales and epics: Tenali Rama, Birbal, the Panchatantra, the Jatakas and more."
   create_playlist: false           # true: make the playlist (public) when the channel has none by that title
 
 release:
@@ -95,8 +97,9 @@ publish:
   thumbnail: true                  # custom cover; needs a verified channel, so a refusal is a warning
   max_retries: 5
 
-# Unattended runs commit and push the ledger and the episode here, never to main.
+# Unattended runs commit and push the ledger and the episode here, never to main and never to
+# Sutradhar's studio-pipeline: this branch is a separate product.
 git:
-  branch: studio-pipeline
+  branch: silent-stories
   author_name: Manish Borikar      # pre-flight checks the repository's user.name; the email is read from git config
   remote: origin
