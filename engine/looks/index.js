@@ -4,8 +4,10 @@
  *
  *   tholu   Andhra leather shadow puppets on a lamp-lit cloth (on ones)
  *   ink     a Kalighat pat: brush and wash on handmade paper (on twos, the line boils)
+ *   paper   Sanjhi cut paper in a paper theatre: layered pieces throwing shadows (on ones)
  */
 import * as tholu from "./tholu/kit.js";
 import * as ink from "./ink/kit.js";
+import * as paper from "./paper/kit.js";
 
-export const LOOKS = { tholu, ink };
+export const LOOKS = { tholu, ink, paper };
