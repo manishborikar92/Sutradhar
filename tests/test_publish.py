@@ -60,6 +60,7 @@ def root(tmp_path):
     (out / "captions.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nnamaste\n", encoding="utf-8")
     led = Ledger.load(tmp_path)
     led.video(SAMPLE).sha256 = file_sha256(mp4)
+    led.control.publishing = "dry_run"  # the channel ships with publishing off; these tests start one step on
     led.save()
     (ep / R.RELEASE_FILE).write_text(yaml.safe_dump(RELEASE, allow_unicode=True), encoding="utf-8")
     return tmp_path
@@ -78,7 +79,7 @@ class FakeGoogle:
         self.channel, self.title = channel, title
         self.videos: dict[str, dict] = {}
         self.uploads: list[str] = []  # the channel's uploads playlist, newest first
-        self.playlists: dict[str, dict] = {"PLold": {"title": "Sutradhar: Kathayein", "items": []}}
+        self.playlists: dict[str, dict] = {"PLold": {"title": "Silent Stories", "items": []}}
         self.sessions: dict[str, dict] = {}
         self.calls: list[tuple[str, str]] = []
         self.token_error = ""
@@ -227,13 +228,15 @@ def test_the_slot_works_without_a_time_zone_database(monkeypatch):
 # ------------------------------------------------------------------ the release gate
 def test_a_good_release_packages_the_approved_film(packaged):
     rdir = R.release_dir(packaged, SAMPLE)
-    assert sorted(p.name for p in rdir.iterdir()) == ["captions.srt", "cover.jpg", "manifest.json", "metadata.json", "video.mp4"]
+    files = ["captions.srt", "cover.jpg", "description.txt", "manifest.json", "metadata.json", "title.txt", "video.mp4"]
+    assert sorted(p.name for p in rdir.iterdir()) == files
     meta = json.loads((rdir / "metadata.json").read_text(encoding="utf-8"))
     sn, st = meta["snippet"], meta["status"]
     assert st == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False, "license": "youtube", "embeddable": True}
-    assert "Sources:" in sn["description"] and "no AI images or video" in sn["description"]
+    assert "Sources:" in sn["description"] and "no AI images, video or music" in sn["description"]
+    assert (rdir / "title.txt").read_text(encoding="utf-8").strip() == sn["title"]
     assert sn["description"].rstrip().endswith("#Shorts #Kahani #Rishi")
-    assert sn["tags"][-1].startswith("sutradhar-r") and sn["categoryId"] == "27" and meta["playlist"]
+    assert sn["tags"][-1].startswith("sutradhar-r") and sn["categoryId"] == "1" and meta["playlist"]
     v = Ledger.load(packaged).video(SAMPLE)
     assert v.status == "packaged" and v.youtube["title"] == RELEASE["title"]
     assert R.verify(packaged, SAMPLE)["video_sha256"] == v.sha256

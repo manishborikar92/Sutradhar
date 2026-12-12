@@ -7,6 +7,7 @@ cover from the approved video, and writes build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
     cover.jpg        the thumbnail, from the frame at cover_t
+    title.txt, description.txt   the title and the full description, ready to paste
     captions.srt     the film's captions
     metadata.json    exactly what the upload will send (snippet and status, minus publishAt)
     manifest.json    sha256 of every file, the duplicate-guard marker and when it was built
@@ -103,7 +104,7 @@ def narrated(d: dict) -> bool:
 
 
 def disclosure(d: dict) -> str:
-    made = "Animation, music and sound effects are made in code by Sutradhar; no AI images or video."
+    made = "Animation, music and sound effects are made in code; no AI images, video or music."
     return ("Narration: AI voice (ElevenLabs). " + made) if narrated(d) else made
 
 
@@ -212,6 +213,9 @@ def build(root: Path, slug: str, duration: float) -> dict:
     meta = metadata(root, slug, r, d, sha)
     meta["playlist"] = r.playlist or config(root)["channel"]["playlist"]
     (out / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    # the title and description as plain text, ready to paste when uploading by hand
+    (out / "title.txt").write_text(meta["snippet"]["title"] + "\n", encoding="utf-8")
+    (out / "description.txt").write_text(meta["snippet"]["description"] + "\n", encoding="utf-8")
     files = {f.name: file_sha256(f) for f in sorted(out.iterdir()) if f.is_file()}
     man = {"slug": slug, "video_sha256": sha, "marker": marker(slug, sha), "built_at": now(), "files": files}
     (out / "manifest.json").write_text(json.dumps(man, indent=2), encoding="utf-8")
