@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 import pytest
 import yaml
 from conftest import SAMPLE, sample_root
+from PIL import Image
 
 from sutradhar import net
 from sutradhar.documents import load_all
@@ -22,6 +23,7 @@ from sutradhar.publish import auth as A
 from sutradhar.publish import publisher as PB
 from sutradhar.publish import release as R
 from sutradhar.publish import schedule as S
+from sutradhar.publish import thumbnail as TH
 from sutradhar.publish.youtube import AuthError, QuotaError, YouTube, YouTubeError
 from sutradhar.review import file_sha256
 
@@ -30,15 +32,47 @@ SLOT = "2026-12-12T13:00:00Z"
 
 RELEASE = {
     "title": "Raja ne rishi se aashirvaad kaise paaya?",
+    "title_options": [
+        "Raja ne rishi se aashirvaad kaise paaya?",
+        "Raja aur rishi: ek subah ki chhoti katha",
+        "Rishi ki kutiya tak raja ka paidal safar",
+    ],
+    "keywords": ["raja", "rishi"],
     "description": (
+        "Ek raja, ek rishi, aur ek subah ka aashirvaad.\n\n"
         "Subah ki pehli roshni mein raja apne ek sainik ke saath jungle se rishi ki kutiya tak paidal gaye. "
         "Unhone rishi ko pranaam kiya, aur rishi ne haath utha kar aashirvaad diya. Yeh chhoti katha, "
         "chamde ki kathputliyon mein."
     ),
+    "pinned_comment": "Aapke hisaab se raja paidal kyon gaye, rath mein kyon nahi?",
     "tags": ["raja aur rishi", "aashirvaad", "kathputli", "Hindi kahani"],
     "hashtags": ["#Shorts", "#Kahani", "#Rishi"],
-    "cover_t": 1.0,
+    "thumbnail": {"headline": "राजा और ऋषि", "options": [{"t": 0.5}, {"t": 1.5}, {"t": 2.5}], "pick": 2},
 }
+
+
+def fake_thumbnails(root, release=RELEASE, **report):
+    """What `thumbnail` would draw, without a browser: three good pairs and their report."""
+    r = R.Release(**release)
+    out = TH.thumbs_dir(root, SAMPLE)
+    out.mkdir(parents=True, exist_ok=True)
+    posters = []
+    for it in TH.items(r.thumbnail):
+        Image.new("RGB", (it["w"], it["h"]), (120, 60, 30)).save(out / f"{it['name']}.jpg")
+        p = {
+            "name": it["name"],
+            "t": it["t"],
+            "w": it["w"],
+            "h": it["h"],
+            "px_share": 0.1 if it["h"] > it["w"] else 0.18,
+            "contrast": 9.0,
+            "figures": [{"id": "raja", "h": 0.5, "area": 0.2, "face_in": True, "face_clear": True}],
+            "file": f"{it['name']}.jpg",
+        }
+        posters.append(p | report)
+    rep = {"slug": SAMPLE, "spec": TH.spec_hash(r.thumbnail), "pick": r.thumbnail.pick, "posters": posters}
+    (out / "report.json").write_text(json.dumps(rep), encoding="utf-8")
+    return rep
 
 
 # ------------------------------------------------------------------ fixtures
@@ -62,6 +96,7 @@ def root(tmp_path):
     led.video(SAMPLE).sha256 = file_sha256(mp4)
     led.save()
     (ep / R.RELEASE_FILE).write_text(yaml.safe_dump(RELEASE, allow_unicode=True), encoding="utf-8")
+    fake_thumbnails(tmp_path)
     return tmp_path
 
 
@@ -227,7 +262,11 @@ def test_the_slot_works_without_a_time_zone_database(monkeypatch):
 # ------------------------------------------------------------------ the release gate
 def test_a_good_release_packages_the_approved_film(packaged):
     rdir = R.release_dir(packaged, SAMPLE)
-    assert sorted(p.name for p in rdir.iterdir()) == ["captions.srt", "cover.jpg", "manifest.json", "metadata.json", "video.mp4"]
+    names = ["captions.srt", "cover-16x9.jpg", "cover.jpg", "manifest.json", "metadata.json", "metadata.md", "video.mp4"]
+    assert sorted(p.name for p in rdir.iterdir()) == names
+    # the cover is the picked design, not a frame grab
+    assert (rdir / "cover.jpg").read_bytes() == (TH.thumbs_dir(packaged, SAMPLE) / "option-2-9x16.jpg").read_bytes()
+    assert Image.open(rdir / "cover-16x9.jpg").size == (1280, 720)
     meta = json.loads((rdir / "metadata.json").read_text(encoding="utf-8"))
     sn, st = meta["snippet"], meta["status"]
     assert st == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False, "license": "youtube", "embeddable": True}
@@ -266,7 +305,14 @@ def test_a_narrated_film_discloses_the_ai_voice(root):
         ({"tags": ["a <b>"]}, "no_angle_brackets"),
         ({"hashtags": ["#Shorts"]}, "hashtags_count"),
         ({"hashtags": ["#Shorts", "#two words"]}, "hashtags_valid"),
-        ({"cover_t": 9.0}, "cover_inside_film"),
+        ({"thumbnail": None, "cover_t": 9.0}, "cover_inside_film"),
+        ({"thumbnail": None}, "thumbnail_planned"),
+        ({"title_options": []}, "title_options"),
+        ({"title_options": ["Raja aur rishi ki katha hai yeh", "Ek doosri katha jo alag hai", "Teesri katha jo alag hai"]}, "title_options"),
+        ({"keywords": []}, "keywords_given"),
+        ({"title": "Ek subah jungle ki kutiya mein jo hua, raja aur rishi"}, "keyword_up_front"),
+        ({"description": "Subah ki pehli roshni mein ek aadmi jungle ki or chala, kyunki use koi kaam tha. " * 3}, "hook_first"),
+        ({"pinned_comment": ""}, "pinned_comment"),
     ],
 )
 def test_the_release_gate_refuses(root, change, check):
@@ -275,6 +321,47 @@ def test_the_release_gate_refuses(root, change, check):
     r = R.Release(**(RELEASE | change))
     g = R.gate_release(root, SAMPLE, r, load_all(root / "episodes" / SAMPLE), 3.0)
     assert not g.passed and any(f.startswith(check) for f in g.failures()), g.failures()
+
+
+def test_the_metadata_sheet_is_kept_with_the_episode(root):
+    d = load_all(root / "episodes" / SAMPLE)
+    md = R.write_metadata(root, SAMPLE, R.Release(**RELEASE), d)
+    js = json.loads((md.parent / R.METADATA_JSON).read_text(encoding="utf-8"))
+    assert js["title"] == RELEASE["title"] and len(js["title_options"]) == 3 and js["pinned_comment"]
+    assert "Sources:" in js["description"] and js["thumbnail"]["files"] == ["option-2-9x16.jpg", "option-2-16x9.jpg"]
+    text = md.read_text(encoding="utf-8")
+    for part in ("## Title", "## Description", "## Pinned comment", "## Thumbnail", "Option 2: frame at 1.5 s (picked)"):
+        assert part in text
+
+
+@pytest.mark.parametrize(
+    "change, report, check",
+    [
+        ({"headline": "राजा और ऋषि की एक बहुत लंबी कहानी"}, {}, "headline_short"),
+        ({"headline": "Raja aur Rishi"}, {}, "headline_devanagari"),
+        ({"options": [{"t": 0.5}, {"t": 0.9}, {"t": 2.5}]}, {}, "options_to_choose"),
+        ({"options": [{"t": 0.5}, {"t": 1.5}]}, {}, "options_to_choose"),
+        ({"pick": 4}, {}, "pick_valid"),
+        ({}, {"px_share": 0.03}, "headline_legible"),
+        ({}, {"contrast": 2.1}, "headline_contrast"),
+        ({}, {"figures": [{"id": "raja", "h": 0.2, "area": 0.05, "face_in": True, "face_clear": True}]}, "subject_big"),
+        ({}, {"figures": [{"id": "raja", "h": 0.5, "area": 0.2, "face_in": True, "face_clear": False}]}, "face_clear"),
+    ],
+)
+def test_the_thumbnail_gate_refuses(root, change, report, check):
+    rel = RELEASE | {"thumbnail": RELEASE["thumbnail"] | change}
+    fake_thumbnails(root, rel, **report)
+    g = TH.gate_thumbnail(root, SAMPLE, R.Release(**rel), 3.0)
+    assert not g.passed and any(f.startswith(check) for f in g.failures()), g.failures()
+
+
+def test_a_thumbnail_drawn_from_an_older_plan_is_drawn_again(root):
+    rel = RELEASE | {"thumbnail": RELEASE["thumbnail"] | {"headline": "ऋषि का आशीर्वाद"}}
+    g = TH.gate_thumbnail(root, SAMPLE, R.Release(**rel), 3.0)
+    assert any(f.startswith("thumbnails_drawn") for f in g.failures())
+    with pytest.raises(R.ReleaseError, match="thumbnails_drawn"):
+        (root / "episodes" / SAMPLE / R.RELEASE_FILE).write_text(yaml.safe_dump(rel, allow_unicode=True), encoding="utf-8")
+        R.build(root, SAMPLE, 3.0)
 
 
 def test_a_title_is_never_used_twice(root):

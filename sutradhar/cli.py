@@ -8,6 +8,7 @@ Episodes
     python -m sutradhar art <slug>       03_art: colour script, model sheet, style frames
     python -m sutradhar board <slug>     03_art/storyboard.png, one panel per shot
     python -m sutradhar preview <slug>   sound, composition and a contact sheet
+    python -m sutradhar animatic <slug>  held frames over the finished sound, to approve before make
     python -m sutradhar make <slug>      the whole film: gates, sound, picture, render, QA, review
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
@@ -20,9 +21,12 @@ Runs (docs/RUNBOOK.md)
 
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
     python -m sutradhar voice status | plan <slug> | make <slug> --spend
-    python -m sutradhar voice import <slug> <line> <file> [--made made.json] | times <slug> | restore <slug>
+    python -m sutradhar voice requests <slug> | import <slug> <line> <file> [--made made.json] [--words words.json]
+    python -m sutradhar voice times <slug> | restore <slug>
 
 Release and YouTube (docs/INTEGRATIONS.md)
+    python -m sutradhar thumbnail <slug> draw the three thumbnail options and check them
+    python -m sutradhar metadata <slug>  check the release text, write episodes/<slug>/metadata.md
     python -m sutradhar package <slug>   check 07_release.yaml, build build/<slug>/release
     python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | sync
 
@@ -60,7 +64,7 @@ from .qa import qa
 from .render import preview
 from .review import approve, record_approval
 
-COMMANDS = ("new", "status", "check", "score", "art", "board", "preview", "make", "qa", "approve")
+COMMANDS = ("new", "status", "check", "score", "art", "board", "preview", "animatic", "make", "qa", "approve")
 
 
 def new(slug: str) -> int:
@@ -100,9 +104,13 @@ def run(cmd: str, slug: str, workers: int) -> int:
         out = make_art(ROOT, spec, comp) if cmd == "art" else str(storyboard(ROOT, spec, comp))
         print(json.dumps(out, indent=2) if isinstance(out, dict) else out)
         return 0
-    if cmd in ("score", "preview"):
+    if cmd in ("score", "preview", "animatic"):
         P.build_score(ROOT, spec)
         print(json.dumps(P.build_master(ROOT, spec)))
+        if cmd == "animatic":
+            from .animatic import animatic
+
+            print(json.dumps(animatic(ROOT, spec), indent=2))
         if cmd == "preview":
             mount(ROOT, spec)
             print(preview(ROOT, spec))
@@ -234,15 +242,20 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("-n", type=int, default=0)
     pk = sub.add_parser("package", help="check the release text and build the release folder")
     pk.add_argument("slug")
+    tn = sub.add_parser("thumbnail", help="draw the thumbnail options from the built film and check them")
+    tn.add_argument("slug")
+    md = sub.add_parser("metadata", help="check the release text and write the metadata sheet")
+    md.add_argument("slug")
     yt = sub.add_parser("youtube", help="sign in, check the channel, publish, sync")
     yt.add_argument("action", choices=("auth", "check", "plan", "publish", "sync"))
     yt.add_argument("args", nargs="*")
     yt.add_argument("--enable", action="store_true", help="check: turn publishing on for auto runs")
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
-    vc.add_argument("action", choices=("status", "plan", "make", "import", "times", "restore"))
+    vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore"))
     vc.add_argument("args", nargs="*")
     vc.add_argument("--spend", action="store_true", help="allow `voice make` to spend characters")
     vc.add_argument("--made", help="import: a JSON file saying how the take was made (voice_id, model_id, settings, seed, history_item_id, note)")
+    vc.add_argument("--words", help="import: a JSON file of the take's word timings from the provider")
     rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
     rp.add_argument("action", choices=("check", "compare", "tools"))
     rp.add_argument("args", nargs="*")
@@ -273,6 +286,10 @@ def main(argv=None) -> int:
             from .publish.cli import package
 
             return package(ROOT, a.slug)
+        if a.command in ("thumbnail", "metadata"):
+            from .publish import cli as pc
+
+            return getattr(pc, a.command)(ROOT, a.slug)
         if a.command == "youtube":
             from .publish.cli import youtube
 
@@ -284,7 +301,7 @@ def main(argv=None) -> int:
         if a.command == "voice":
             from .voice.cli import main as voice_main
 
-            return voice_main(ROOT, a.action, a.args, spend=a.spend, made=a.made)
+            return voice_main(ROOT, a.action, a.args, spend=a.spend, made=a.made, words=a.words)
         return run(a.command, a.slug, a.workers)
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)

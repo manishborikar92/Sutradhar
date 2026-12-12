@@ -6,7 +6,9 @@ brief, so they are never forgotten or invented. `build` checks it all (gate_rele
 cover from the approved video, and writes build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
-    cover.jpg        the thumbnail, from the frame at cover_t
+    cover.jpg        the thumbnail: the picked 9:16 design (thumbnail.py), or the frame at cover_t
+    cover-16x9.jpg   the picked 16:9 design, for search and suggestions
+    metadata.md      the metadata sheet, also kept in episodes/<slug>/ (metadata.md, metadata.json)
     captions.srt     the film's captions
     metadata.json    exactly what the upload will send (snippet and status, minus publishAt)
     manifest.json    sha256 of every file, the duplicate-guard marker and when it was built
@@ -22,6 +24,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -43,14 +46,37 @@ class ReleaseError(RuntimeError):
     pass
 
 
+class ThumbOption(BaseModel):
+    """One thumbnail to choose from: a frame of the film and where its headline goes."""
+
+    t: float = Field(ge=0)  # seconds into the film
+    headline: str = ""  # default: the thumbnail's headline
+    kicker: str = ""
+    place: Literal["auto", "top", "bottom"] = "auto"  # auto: wherever it covers no face
+    zoom: float = Field(1.0, ge=1.0, le=3.0)  # crop in on the figures
+
+
+class Thumbnail(BaseModel):
+    """A designed thumbnail, not a frame grab: drawn by the film itself with its captions off."""
+
+    headline: str  # 2-4 words in Devanagari, the story's promise (e.g. "हनुमान की चतुराई")
+    kicker: str = ""  # an optional small line with the headline
+    options: list[ThumbOption]  # three frames to choose from
+    pick: int = Field(1, ge=1)  # which option becomes the cover, counted from 1
+
+
 class Release(BaseModel):
     """07_release.yaml, written by the author in natural Hinglish (Roman-script Hindi)."""
 
     title: str
+    title_options: list[str] = []  # the titles considered; `title` is the pick and one of them
+    keywords: list[str] = []  # what a viewer would search: the story's names, first in the title
     description: str  # the story's hook and context; sources, disclosure and hashtags are appended
+    pinned_comment: str = ""  # the channel's first comment: a question about the story
     tags: list[str] = []
     hashtags: list[str] = []  # shown above the title; 2-5, the first is usually #Shorts
-    cover_t: float = Field(ge=0)  # seconds into the film: the thumbnail frame
+    thumbnail: Thumbnail | None = None
+    cover_t: float | None = Field(None, ge=0)  # without a thumbnail: the frame grabbed as the cover
     playlist: str = ""  # default: config channel.playlist
 
 
@@ -148,6 +174,28 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add("title_hinglish", _devanagari_share(t) <= c["max_devanagari_share_title"], "write the title in Hinglish (Roman script)")
     g.add("title_not_shouting", not (t.isupper() and len(t) > 8) and not any(w in t.lower() for w in LOUD), "no all-caps titles or clickbait phrases")
     g.add("title_unique", t.lower() not in {o.lower() for o in others}, "another film already has this title")
+    want = c["title_options"]
+    opts = list(dict.fromkeys(o.strip() for o in r.title_options if o.strip()))
+    g.add("title_options", len(opts) >= want and t in opts, f"write {want} different titles in title_options; `title` is the one chosen")
+    weak = [o for o in opts if not (c["title_min"] <= len(o) <= c["title_max"]) or _devanagari_share(o) > c["max_devanagari_share_title"]]
+    g.add("title_options_fit", not weak, f"every title option fits the title rules: {weak}")
+    keys = [k.strip().lower() for k in r.keywords if k.strip()]
+    g.add("keywords_given", bool(keys), "name the words a viewer would search for (the story's names) in keywords")
+    n = c["keyword_within"]
+    g.add("keyword_up_front", any(k in t.lower()[:n] for k in keys), f"put a keyword in the title's first {n} characters, where a phone shows it")
+    hook = next((ln.strip() for ln in r.description.strip().splitlines() if ln.strip()), "")
+    g.add(
+        "hook_first",
+        len(hook) <= c["hook_max"] and any(k in hook.lower() for k in keys),
+        f"the description's first line is the hook: under {c['hook_max']} characters, with a keyword",
+    )
+    g.add("description_hinglish", _devanagari_share(r.description) <= c["max_devanagari_share_title"], "write the description in Hinglish (Roman script)")
+    pc = r.pinned_comment.strip()
+    g.add(
+        "pinned_comment",
+        20 <= len(pc) <= c["pinned_comment_max"] and not ANGLE.search(pc),
+        "write a pinned comment: one question about the story that invites an answer",
+    )
     full = full_description(r, d)
     g.add("no_angle_brackets", not ANGLE.search(t + full + "".join(r.tags)), "YouTube refuses < and > in titles, descriptions and tags")
     g.add("description_written", len(r.description.strip()) >= 80, "write two or three sentences that tell the viewer what the story is")
@@ -159,7 +207,10 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add("hashtags_count", lo <= len(r.hashtags) <= hi, f"{len(r.hashtags)} hashtags, want {lo}..{hi}")
     tag_chars = sum(len(x) + (2 if " " in x else 0) for x in r.tags) + max(0, len(r.tags) - 1) + 25  # + the marker tag
     g.add("tags_length", tag_chars <= c["tags_max_chars"], f"tags take {tag_chars} characters, want <= {c['tags_max_chars']}")
-    g.add("cover_inside_film", 0 <= r.cover_t < duration - 0.2, f"cover_t {r.cover_t} is outside the {duration:.1f} s film")
+    if r.thumbnail is None:
+        g.add("thumbnail_planned", False, "plan a thumbnail: a Devanagari headline and three frames to choose from (`thumbnail`)")
+        if r.cover_t is not None:
+            g.add("cover_inside_film", 0 <= r.cover_t < duration - 0.2, f"cover_t {r.cover_t} is outside the {duration:.1f} s film")
     return g
 
 
@@ -176,6 +227,59 @@ def cut_cover(mp4: Path, t: float, out: Path, max_bytes: int) -> Path:
         if out.stat().st_size <= max_bytes:
             return out
     raise ReleaseError(f"cover is over {max_bytes} bytes even at low quality")
+
+
+METADATA_MD, METADATA_JSON = "metadata.md", "metadata.json"
+
+
+def sheet(r: Release, d: dict, playlist: str) -> dict:
+    """Everything a person types into YouTube Studio, in the order it asks for it."""
+    th = r.thumbnail
+    return {
+        "title": r.title.strip(),
+        "title_options": [o.strip() for o in r.title_options if o.strip()],
+        "description": full_description(r, d),
+        "tags": [t.strip() for t in r.tags if t.strip()],
+        "hashtags": list(r.hashtags),
+        "keywords": [k.strip() for k in r.keywords if k.strip()],
+        "pinned_comment": r.pinned_comment.strip(),
+        "playlist": playlist,
+        "altered_or_synthetic_content": narrated(d),
+        "made_for_kids": False,
+        "thumbnail": None if th is None else {
+            "headline": th.headline, "kicker": th.kicker, "pick": th.pick,
+            "options": [{"option": i, "t": o.t, "headline": o.headline or th.headline} for i, o in enumerate(th.options, 1)],
+            "files": [f"option-{th.pick}-9x16.jpg", f"option-{th.pick}-16x9.jpg"],
+        },
+    }  # fmt: skip
+
+
+def sheet_markdown(slug: str, s: dict) -> str:
+    """The metadata sheet as Markdown: each field ready to copy."""
+    out = [f"# {s['title']}", "", f"Metadata for `{slug}`, written by `python -m sutradhar metadata {slug}` from 07_release.yaml.", ""]
+    out += ["## Title", "", s["title"], ""]
+    if len(s["title_options"]) > 1:
+        out += ["Other titles considered:", ""] + [f"- {o}" for o in s["title_options"] if o != s["title"]] + [""]
+    out += ["## Description", "", "```text", s["description"], "```", ""]
+    out += ["## Tags", "", ", ".join(s["tags"]), "", "## Hashtags", "", " ".join(s["hashtags"]), ""]
+    out += ["## Pinned comment", "", s["pinned_comment"], ""]
+    if s["thumbnail"]:
+        th = s["thumbnail"]
+        out += ["## Thumbnail", "", f"Headline: {th['headline']}" + (f" ({th['kicker']})" if th["kicker"] else ""), ""]
+        out += [f"- Option {o['option']}: frame at {o['t']:.1f} s" + (" (picked)" if o["option"] == th["pick"] else "") for o in th["options"]]
+        out += ["", f"Files: build/{slug}/thumbnails/{th['files'][0]} (Shorts, 1080x1920) and {th['files'][1]} (1280x720).", ""]
+    out += ["## Settings", "", f"- Playlist: {s['playlist']}", "- Made for kids: no",
+            f"- Altered or synthetic content: {'yes (AI narration)' if s['altered_or_synthetic_content'] else 'no'}", ""]  # fmt: skip
+    return "\n".join(out)
+
+
+def write_metadata(root: Path, slug: str, r: Release, d: dict) -> Path:
+    """episodes/<slug>/metadata.md and metadata.json: the film's metadata, kept with its sources."""
+    s = sheet(r, d, r.playlist or config(root)["channel"]["playlist"])
+    e = episode_dir(root, slug)
+    (e / METADATA_JSON).write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (e / METADATA_MD).write_text(sheet_markdown(slug, s), encoding="utf-8")
+    return e / METADATA_MD
 
 
 def release_dir(root: Path, slug: str) -> Path:
@@ -200,18 +304,31 @@ def build(root: Path, slug: str, duration: float) -> dict:
     g = gate_release(root, slug, r, d, duration, others)
     if not g.passed:
         raise ReleaseError("release gate failed:\n" + "\n".join("  - " + f for f in g.failures()))
+    if r.thumbnail is not None:
+        from . import thumbnail as TH
+
+        tg = TH.gate_thumbnail(root, slug, r, duration)
+        if not tg.passed:
+            raise ReleaseError("thumbnail gate failed:\n" + "\n".join("  - " + f for f in tg.failures()))
     out = release_dir(root, slug)
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     shutil.copyfile(mp4, out / "video.mp4")
-    cut_cover(mp4, r.cover_t, out / "cover.jpg", config(root)["release"]["cover_max_bytes"])
+    if r.thumbnail is not None:
+        tall, wide = TH.picked(root, slug, r)
+        shutil.copyfile(tall, out / "cover.jpg")
+        shutil.copyfile(wide, out / "cover-16x9.jpg")
+    else:
+        cut_cover(mp4, r.cover_t or 0.0, out / "cover.jpg", config(root)["release"]["cover_max_bytes"])
     srt = build_dir(root, slug) / "output" / "captions.srt"
     if srt.exists():
         shutil.copyfile(srt, out / "captions.srt")
     meta = metadata(root, slug, r, d, sha)
     meta["playlist"] = r.playlist or config(root)["channel"]["playlist"]
     (out / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    sheet = write_metadata(root, slug, r, d)
+    shutil.copyfile(sheet, out / "metadata.md")
     files = {f.name: file_sha256(f) for f in sorted(out.iterdir()) if f.is_file()}
     man = {"slug": slug, "video_sha256": sha, "marker": marker(slug, sha), "built_at": now(), "files": files}
     (out / "manifest.json").write_text(json.dumps(man, indent=2), encoding="utf-8")

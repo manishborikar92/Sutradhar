@@ -6,6 +6,7 @@
  *
  *   node sutradhar/probe.mjs <composition dir> --times 0,0.5,1 [--shots out_dir] [--out probe.json]
  *   node sutradhar/probe.mjs <composition dir> --every 0.0333 --out probe.json
+ *   node sutradhar/probe.mjs <composition dir> --times 0 --poster posters.json --out probe.json
  *
  * Prints nothing but errors; writes JSON { frames: [{ t, subjects, texts, joints, scale, ground,
  * contacts, camera }], meta, cameraTrack: [{ t, x, y, zoom, rot }] every frame (null if the film
@@ -21,6 +22,8 @@ const args = process.argv.slice(2);
 const dir = path.resolve(args[0] || ".");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const sheetFile = opt("--sheet", null);
+// --poster spec.json: thumbnails, { dir, items: [{ name, t, w, h, headline, kicker, place, zoom }] }
+const posterFile = opt("--poster", null);
 const outFile = opt("--out", null), shotDir = opt("--shots", null), every = parseFloat(opt("--every", "0"));
 let times = (opt("--times", "") || "").split(",").filter(Boolean).map(Number);
 
@@ -92,6 +95,20 @@ try {
       await el.screenshot({ path: sheetFile });
     }
   }
+  const posters = [];
+  if (posterFile) {
+    const ps = JSON.parse(fs.readFileSync(posterFile, "utf-8"));
+    const has = await page.evaluate("typeof window.__poster === 'function'");
+    if (!has) errors.push("this film draws no thumbnail (window.__poster): build it on the stage kit");
+    else {
+      fs.mkdirSync(ps.dir, { recursive: true });
+      for (const it of ps.items) {
+        const { url, report } = await page.evaluate((x) => window.__poster(x.t, x), it);
+        fs.writeFileSync(path.join(ps.dir, it.name + ".png"), Buffer.from(url.split(",")[1], "base64"));
+        posters.push({ name: it.name, t: it.t, ...report });
+      }
+    }
+  }
   // the camera every frame, for the camera gate (speed, zoom rate, acceleration)
   const cameraTrack = await page.evaluate((dur) => {
     if (typeof window.__cameraAt !== "function") return null;
@@ -99,7 +116,7 @@ try {
     for (let i = 0; i * (1 / 30) < dur - 1e-6; i++) { const t = i / 30, c = window.__cameraAt(t); if (c) out.push({ t, ...c }); }
     return out;
   }, meta.duration);
-  const out = JSON.stringify({ meta, frames, errors, cameraTrack });
+  const out = JSON.stringify({ meta, frames, errors, cameraTrack, posters });
   if (outFile) fs.writeFileSync(outFile, out); else process.stdout.write(out);
   if (errors.length) { console.error(errors.join("\n")); process.exitCode = 2; }
 } finally {

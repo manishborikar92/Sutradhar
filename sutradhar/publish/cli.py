@@ -1,5 +1,7 @@
 """`python -m sutradhar package <slug>` and `python -m sutradhar youtube ...`.
 
+thumbnail <slug>             draw the thumbnail options from the built film; check them
+metadata <slug>              check the release text; write episodes/<slug>/metadata.md and .json
 package <slug>               check 07_release.yaml and build build/<slug>/release (no network)
 youtube auth                 sign in to the channel in the browser; saves the refresh token
 youtube check [--enable]     who is signed in; pins the channel in ledger/control.yaml;
@@ -24,6 +26,37 @@ from .youtube import YouTube
 def package(root: Path, slug: str) -> int:
     man = R.build(root, slug, load_episode(root, slug).duration)
     print(json.dumps(man, indent=2))
+    return 0
+
+
+def thumbnail(root: Path, slug: str) -> int:
+    from . import thumbnail as TH
+
+    r = R.load_release(root, slug)
+    if r is None or r.thumbnail is None:
+        print(f"sutradhar: episodes/{slug}/{R.RELEASE_FILE} has no thumbnail to draw")
+        return 2
+    rep = TH.render(root, slug, r)
+    g = TH.gate_thumbnail(root, slug, r, load_episode(root, slug).duration, rep)
+    print(
+        json.dumps(
+            {"dir": str(TH.thumbs_dir(root, slug)), "pick": r.thumbnail.pick, "passed": g.passed, "failures": g.failures()}, indent=2, ensure_ascii=False
+        )
+    )
+    return 0 if g.passed else 2
+
+
+def metadata(root: Path, slug: str) -> int:
+    from ..documents import load_all
+    from ..paths import episode_dir
+
+    r = R.load_release(root, slug)
+    d = load_all(episode_dir(root, slug))
+    g = R.gate_release(root, slug, r, d, load_episode(root, slug).duration)
+    if r is None or not g.passed:
+        print("release gate failed:\n" + "\n".join("  - " + f for f in g.failures()))
+        return 2
+    print(R.write_metadata(root, slug, r, d))
     return 0
 
 

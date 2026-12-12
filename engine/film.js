@@ -245,6 +245,8 @@ export function createFilm(opts) {
         opts.modelSheet(ctx);
       };
     }
+    // the thumbnail: a clean frame (no captions) with a headline, as a PNG data URL and a report
+    if (opts.poster) window.__poster = (t, spec) => opts.poster(t, spec, { renderAt, canvas });
     window.__filmMeta = { duration, shots: shots.map((s) => ({ start: s.start, end: s.end, id: s.id || null })) };
     if (document.fonts && opts.fonts && opts.fonts.length) {
       Promise.all(opts.fonts.map((f) => document.fonts.load(f, opts.fontSample || "A"))).then(() => window.renderWorld && window.renderWorld(0));
