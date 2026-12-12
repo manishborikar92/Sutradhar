@@ -5,6 +5,14 @@ from __future__ import annotations
 D3 = 146.832  # default tonic (Sa) used across Sutradhar scores
 
 
+NOTES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+
+def tonic_hz(note: str) -> float:
+    """The frequency of a Sa named as a note in octave 3 (D -> 146.83 Hz)."""
+    return D3 * 2 ** ((NOTES.index(note) - 2) / 12)
+
+
 def hz(semi: float, root: float = D3) -> float:
     """Frequency `semi` semitones above (or below) root."""
     return root * 2 ** (semi / 12)
@@ -21,6 +29,8 @@ SCALES: dict[str, list[int]] = {
     "bhairav": [0, 1, 4, 5, 7, 8, 11],  # double harmonic: awe, sacred dawn, Shiva
     "todi": [0, 1, 3, 6, 7, 8, 11],  # tense, mystic
     "marwa": [0, 1, 4, 6, 7, 9, 11],  # restless, dusk, anticipation
+    "shubhapantuvarali": [0, 1, 4, 6, 7, 8, 11],  # Carnatic dark colour: night, death, grief
+    "shivaranjani": [0, 2, 3, 7, 9],  # sorrowful pentatonic: parting, longing
     "pentatonic": [0, 2, 4, 7, 9],  # Bhupali: calm, open, safe for any mood
     "minor_pentatonic": [0, 3, 5, 7, 10],  # Malkauns-like: deep, night, meditation
 }

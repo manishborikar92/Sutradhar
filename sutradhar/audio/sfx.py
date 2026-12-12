@@ -93,7 +93,7 @@ def sparkle(count=14, dur=1.6, base=1800) -> np.ndarray:
     for _ in range(count):
         t0 = rng().uniform(0, dur)
         f = base * 2 ** (rng().integers(0, 14) / 7)
-        b = bell(f, 1.2, 0.6) * 0.5
+        b = bell.raw(f, 1.2, 0.6) * 0.5
         s = samples(t0)
         y[s : s + len(b)] += pan(b, rng().uniform(-0.8, 0.8))[: n - s]
     return y

@@ -37,6 +37,7 @@ class Score:
         self.ts = np.arange(self.n) / SR
         self.tonic = tonic
         seed(seed_value)
+        I.PLAYED.clear()  # the report lists the instruments this score actually plays
         self.bus = {b: np.zeros((self.n, 2)) for b in BUSES}
         self.rev = np.zeros((self.n, 2))
         self.ducks: list[tuple[float, float, float]] = []
@@ -313,6 +314,7 @@ class Score:
             "ducks": len(self.ducks),
             "silences": self.silences,
             "bridges": self.bridges,
+            "instruments": sorted(I.PLAYED),
         }
 
 
