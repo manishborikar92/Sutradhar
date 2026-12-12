@@ -173,7 +173,7 @@ def run_cmd(a) -> int:
     from .run import run as run_film
     from .run.orchestrator import EXIT
 
-    res = run_film(ROOT, a.slug, story=a.story, mode=a.mode, workers=a.workers, commit=a.commit)
+    res = run_film(ROOT, a.slug, story=a.story, mode=a.mode, workers=a.workers, commit=a.commit, remake=a.remake)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return EXIT.get(res["status"], 1)
 
@@ -255,6 +255,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
     r.add_argument("--workers", type=int, default=4)
     r.add_argument("--commit", action="store_true", help="commit the episode and ledger when the film is approved (never on main)")
+    r.add_argument("--remake", action="store_true", help="make --story again; the new film replaces its approved, unpublished one when approved")
     f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
     f.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
     f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")

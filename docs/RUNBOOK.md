@@ -251,6 +251,15 @@ not the approved file, or a font is not shipped. A missing take comes back with
 `python -m sutradhar voice restore <slug>` (needs `ELEVENLABS_API_KEY`, spends nothing).
 Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`.
 
+## Remaking a film before it is published
+
+An approved film that has not been uploaded can be made again from its story:
+`python -m sutradhar run --story <id> --remake`. The remake gets a new slug and starts from the
+story alone (research, gag map, story model and requirements are written fresh). It is not judged
+for looking or sounding like the film it replaces. When the remake is approved, the old film is
+marked `withdrawn` ("replaced by <slug>, never published"); its files stay. A published film is
+never remade this way.
+
 ## When something goes wrong
 
 - **A stage keeps failing.** After `run.max_repairs` fixes the episode is parked (`failed` in

@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 
 from ..config import config
-from .model import LIVE, Claim, Control, Judgment, Story, Video
+from .model import LIVE, REMAKEABLE, Claim, Control, Judgment, Story, Video
 
 FILES = {"catalog": "catalog.yaml", "videos": "videos.yaml", "research": "research.yaml", "control": "control.yaml"}
 
@@ -131,12 +131,16 @@ class Ledger:
             bad = [x for x in s.separate_from if x not in self.stories]
             if bad:
                 raise LedgerError(f"catalog.yaml: {s.id} separate_from unknown ids {bad}")
-        live = {}
+        live: dict[str, list[Video]] = {}
         for v in self.videos:
             if v.status in LIVE:
-                if v.story_id in live:
-                    raise LedgerError(f"story {v.story_id} has two live productions: {live[v.story_id]} and {v.slug}")
-                live[v.story_id] = v.slug
+                live.setdefault(v.story_id, []).append(v)
+        for story, vs in live.items():
+            slugs = {v.slug: v for v in vs}
+            pair = len(vs) == 2 and any(v.replaces in slugs and slugs[v.replaces].status in REMAKEABLE for v in vs)
+            if len(vs) > 1 and not pair:
+                names = [v.slug for v in vs]
+                raise LedgerError(f"story {story} has {len(vs)} live productions: {names} (only a remake may sit beside the approved film it replaces)")
 
     def _data(self) -> dict[str, dict]:
         return {
@@ -162,7 +166,9 @@ class Ledger:
         return next((v for v in self.videos if v.slug == slug), None)
 
     def live_video_for(self, story_id: str) -> Video | None:
-        return next((v for v in self.videos if v.story_id == story_id and v.status in LIVE), None)
+        """The story's live production; for a story being made again, the remake."""
+        live = [v for v in self.videos if v.story_id == story_id and v.status in LIVE]
+        return next((v for v in live if v.replaces), live[0] if live else None)
 
     def made(self) -> list[Story]:
         """Stories that are taken: claimed, in production, produced or published."""
@@ -187,15 +193,27 @@ class Ledger:
         v.status = status
         v.history.append({"at": now(), "status": status, "why": why})
 
-    def claim(self, story_id: str, slug: str, by: str, mode: str) -> Video:
+    def claim(self, story_id: str, slug: str, by: str, mode: str, remake: bool = False) -> Video:
+        """Claim a story for a production. With `remake`, a story whose film is approved but not yet
+        uploaded may be made again under a new slug; the new film replaces the old one when it is
+        approved (the old one is then withdrawn, never deleted)."""
         if story_id not in self.stories:
             raise LedgerError(f"no story {story_id!r} in the catalog")
         st = self.stories[story_id]
         if st.status in ("rejected", "blocked"):
             raise LedgerError(f"story {story_id} is {st.status}: {st.notes or 'see catalog.yaml'}")
         other = self.live_video_for(story_id)
+        replaces = ""
         if other and other.slug != slug:
-            raise LedgerError(f"story {story_id} is already {other.status} as {other.slug}")
+            pending = self.video(other.replaces) if other.replaces else None
+            if remake and pending and pending.status in REMAKEABLE:
+                raise LedgerError(f"story {story_id} is already being made again as {other.slug}")
+            elif remake and other.status in REMAKEABLE:
+                replaces = other.slug
+            elif remake:
+                raise LedgerError(f"story {story_id} is {other.status} as {other.slug}: only an approved film that is not uploaded can be made again")
+            else:
+                raise LedgerError(f"story {story_id} is already {other.status} as {other.slug} (to make it again, start the run with --remake)")
         if self.video(slug) and self.video(slug).story_id != story_id:
             raise LedgerError(f"slug {slug} is already used for {self.video(slug).story_id}")
         v = self.video(slug)
@@ -203,7 +221,8 @@ class Ledger:
             v = Video(slug=slug, story_id=story_id, mode=mode, topic=st.title_en)
             self.videos.append(v)
         v.claim = Claim(by=by, at=now(), slug=slug)
-        self._set_status(v, "claimed", f"claimed by {by}")
+        v.replaces = replaces or v.replaces
+        self._set_status(v, "claimed", f"claimed by {by}" + (f", to replace {replaces}" if replaces else ""))
         st.status = "claimed"
         self.validate()
         return v
@@ -214,6 +233,9 @@ class Ledger:
             raise LedgerError(f"no production {slug} in videos.yaml")
         self._set_status(v, status, why)
         st = self.stories[v.story_id]
+        old = self.video(v.replaces) if v.replaces else None
+        if status == "produced" and old and old.status in REMAKEABLE:
+            self._set_status(old, "withdrawn", f"replaced by {v.slug}, never published")
         if status in ("produced", "packaged"):
             st.status = "produced"
         elif status in ("published", "verified", "scheduled", "uploaded"):
@@ -250,4 +272,8 @@ def load_registry(root: Path) -> list[dict]:
     except (LedgerError, FileNotFoundError):
         return []
     made = sorted((v for v in led.videos if v.status in LIVE and v.identity), key=lambda v: v.approved_at)
-    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id, "identity": v.identity, "fingerprint": v.fingerprint} for v in made]
+    by = {v.replaces: v.slug for v in led.videos if v.replaces and v.status in LIVE}
+    return [
+        {"slug": v.slug, "topic": v.topic, "story_id": v.story_id, "identity": v.identity, "fingerprint": v.fingerprint, "replaced_by": by.get(v.slug, "")}
+        for v in made
+    ]

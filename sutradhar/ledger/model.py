@@ -32,6 +32,7 @@ VIDEO_STATUS = (
     "withdrawn",  # taken down, or set aside unpublished so its story can be made again
 )
 LIVE = ("claimed", "in_production", "produced", "packaged", "uploading", "uploaded", "scheduled", "published", "verified")
+REMAKEABLE = ("produced", "packaged")  # approved, never uploaded: a remake may replace it
 
 
 def _ref_tuple(ref: str) -> tuple[int, ...]:
@@ -127,6 +128,7 @@ class Video(BaseModel):
     youtube: dict = {}  # id, url, privacy, publish_at, playlist (publishing phase)
     costs: dict = {}  # voice_chars, ... per run
     notes: str = ""
+    replaces: str = ""  # the slug of an approved, unpublished film of the same story this one remakes
     history: list[dict] = []  # status changes: {at, status, why}
 
 

@@ -146,6 +146,42 @@ def test_a_story_has_one_live_production(led):
     assert led.stories["nachiketa"].status == "claimed"
 
 
+def test_an_approved_unpublished_film_can_be_made_again(root, led):
+    make(led, "nachiketa")
+    with pytest.raises(LedgerError, match="--remake"):
+        led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline")
+    v = led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline", remake=True)
+    assert v.replaces == "nachiketa" and led.live_video_for("nachiketa").slug == "nachiketa-2"
+    with pytest.raises(LedgerError, match="already being made again"):
+        led.claim("nachiketa", "nachiketa-3", by="run-c", mode="offline", remake=True)
+    led.save()
+    led = Ledger.load(root)  # two live productions are valid only as a film and its remake
+    led.progress("nachiketa-2", "produced", "approved")
+    assert led.video("nachiketa").status == "withdrawn" and "replaced by nachiketa-2" in led.video("nachiketa").history[-1]["why"]
+    assert led.stories["nachiketa"].status == "produced"
+    assert led.claim("nachiketa", "nachiketa-3", by="run-c", mode="offline", remake=True).replaces == "nachiketa-2"
+
+
+def test_a_published_film_is_not_made_again(led):
+    make(led, "nachiketa")
+    led.progress("nachiketa", "published", "public")
+    with pytest.raises(LedgerError, match="not uploaded"):
+        led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline", remake=True)
+
+
+def test_a_remake_is_not_judged_against_the_film_it_replaces(root, led):
+    from sutradhar.identity import rivals
+    from sutradhar.ledger import load_registry
+
+    make(led, "nachiketa", "savitri-satyavan")
+    for v in led.videos:
+        v.identity = {"look": "toon"}
+    led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline", remake=True)
+    led.save()
+    slugs = {e["slug"] for e in rivals(load_registry(root), "nachiketa-2")}
+    assert slugs == {"savitri-satyavan"}
+
+
 def test_stale_claims_are_released(led):
     led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
     led.video("nachiketa").claim.at = (datetime.now(UTC) - timedelta(hours=72)).isoformat(timespec="seconds").replace("+00:00", "Z")

@@ -95,7 +95,7 @@ def _claim(c: Ctx) -> Outcome:
     v = led.video(c.slug)
     if not (v and v.story_id == c.state.story_id and v.status in LIVE):
         try:
-            led.claim(c.state.story_id, c.slug, by=c.state.run_id, mode=c.mode)
+            led.claim(c.state.story_id, c.slug, by=c.state.run_id, mode=c.mode, remake=c.state.remake)
         except LedgerError as e:
             return Outcome("blocked", str(e))
     v = led.video(c.slug)
@@ -496,8 +496,19 @@ def _result(c: Ctx, stage: str, out: Outcome) -> dict:
 
 
 # ------------------------------------------------------------------ the run
-def run(root: Path, slug: str | None = None, *, story: str | None = None, mode: str = "offline", workers: int = 4, commit: bool = False, log=print) -> dict:
-    """Start a film (no slug: pick or take `story`, claim it, scaffold it) or carry one on."""
+def run(
+    root: Path,
+    slug: str | None = None,
+    *,
+    story: str | None = None,
+    mode: str = "offline",
+    workers: int = 4,
+    commit: bool = False,
+    remake: bool = False,
+    log=print,
+) -> dict:
+    """Start a film (no slug: pick or take `story`, claim it, scaffold it) or carry one on. With
+    `remake`, a named story whose approved film is not yet uploaded is made again under a new slug."""
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     if slug and (episode_dir(root, slug) / "state.json").exists():
@@ -507,7 +518,7 @@ def run(root: Path, slug: str | None = None, *, story: str | None = None, mode: 
         if slug and not story:  # an existing episode without run state keeps its own story
             brief = _docs(Ctx(root, slug, RunState(slug=slug), mode)).get("brief")
             story = brief.story_id if brief and brief.story_id else None
-        st = _start(root, slug, story, mode)
+        st = _start(root, slug, story, mode, remake)
         if isinstance(st, dict):
             return st
     c = Ctx(root, st.slug, st, mode, workers, log)
@@ -554,7 +565,7 @@ def _stop(stage: str, message: str, failures: list[str] | None = None) -> dict:
     return {"status": "blocked", "stage": stage, "message": message, "failures": failures or [], "runbook": f"docs/RUNBOOK.md#{stage}"}
 
 
-def _start(root: Path, slug: str | None, story: str | None, mode: str) -> RunState | dict:
+def _start(root: Path, slug: str | None, story: str | None, mode: str, remake: bool = False) -> RunState | dict:
     pf = preflight(root, mode=mode)
     if not pf.passed:
         return _stop("preflight", "pre-flight checks failed", pf.failures())
@@ -569,7 +580,9 @@ def _start(root: Path, slug: str | None, story: str | None, mode: str) -> RunSta
             return _stop("ideate", "no available story: add stories to ledger/catalog.yaml")
         story, why, score = picks[0].id, "; ".join(picks[0].why), picks[0].score
     slug = slug or _free_slug(led, story, root)
-    st = RunState(slug=slug, story_id=story, mode=mode, run_id=f"{mode}-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
+    if remake and not story:
+        return _stop("ideate", "--remake needs the story to make again (--story <id>)")
+    st = RunState(slug=slug, story_id=story, mode=mode, remake=remake, run_id=f"{mode}-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
     ide = st.stage("ideate")
     ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "score": score}
     st.note("ideate", "done", f"{story}: {why}")

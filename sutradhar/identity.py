@@ -235,10 +235,11 @@ def similarity(fa: dict, fb: dict) -> dict:
 def rivals(registry: list[dict], slug: str) -> list[dict]:
     """The films a film must differ from: every film already made, or none when this film is itself
     one of them (an approved film being remade is checked against its own approved hash by
-    `python -m sutradhar repro`, not judged again)."""
+    `python -m sutradhar repro`, not judged again). A remake is not judged against the unpublished
+    film it replaces, which is withdrawn when the remake is approved."""
     if any(e.get("slug") == slug for e in registry):
         return []
-    return list(registry)
+    return [e for e in registry if e.get("replaced_by") != slug]
 
 
 def measured_clashes(fp: dict, registry: list[dict], slug: str) -> list[str]:

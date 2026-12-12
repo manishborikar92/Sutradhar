@@ -38,6 +38,7 @@ class RunState(BaseModel):
     slug: str
     story_id: str = ""
     mode: str = "offline"
+    remake: bool = False  # make again a story whose approved film is not yet uploaded (it replaces it)
     run_id: str = ""
     started_at: str = ""
     updated_at: str = ""
