@@ -182,7 +182,10 @@ Write `episodes/<slug>/07_release.yaml` (the run copies a starter with the rules
   headline is legible and the subject big and clear.
 
 `python -m sutradhar metadata <slug>` checks it all and writes `episodes/<slug>/metadata.md`,
-everything ready to copy. The run checks it (`release_written`, `title_*`, `keywords_*`,
+everything ready to copy. Each field a person pastes into YouTube Studio (title, other titles,
+description, tags, hashtags, pinned comment, thumbnail headline) is in its own fenced block so it
+copies whole. Show metadata the same way wherever you share it (a chat, a report): one fenced
+block per field, with the field's name above it. The run checks it (`release_written`, `title_*`, `keywords_*`,
 `description_*`, `sources_cited`, `hashtags_*`, `tags_length`, the thumbnail checks) and builds
 `build/<slug>/release/`. By hand: `python -m sutradhar package <slug>`.
 

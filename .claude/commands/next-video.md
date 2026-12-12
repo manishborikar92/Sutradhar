@@ -31,4 +31,6 @@ Arguments: $ARGUMENTS
    hand, and never read `.env.local`.
 5. When the run ends, tell me in a few lines: the story, the status, where the MP4 is, the
    YouTube link and the time it goes public (or what the dry run would have sent), the commit,
-   and anything you could not check. On `blocked` or `failed`, say why and what would unblock it.
+   and anything you could not check. When you share the metadata, give the picked thumbnail's file and put
+   the title, description, tags, hashtags and pinned comment each in its own fenced block, named
+   above it, as `episodes/<slug>/metadata.md` does. On `blocked` or `failed`, say why and what would unblock it.
