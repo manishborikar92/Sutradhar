@@ -67,7 +67,11 @@ engine/                    the picture engine, mounted into every composition as
   world.js                 one world in metres: scale, ground, contact and sky registration
   puppet.js                the rig: poses, acting keys, emotions, walk, springs, IK, lip sync
   kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
-  looks/tholu/             leather shadow-puppet look: cloth, hides, puppets, scenery, cast, props, kit adapter
+  looks/index.js           the looks the stage can draw in (LOOKS), each a kit with one contract
+  looks/tholu/             Andhra leather shadow puppets on a lamp-lit cloth, on ones
+  looks/ink/               Kalighat pat: brush line and wash on handmade paper, on twos, the line boils
+  looks/paper/             Sanjhi cut paper in a paper theatre: layered lace pieces throwing shadows, on ones
+  looks/scroll/            Rajasthani phad: flat colour and black line on cloth, the bhopa's moving lamp, on threes
   fonts/, vendor/          Devanagari fonts and GSAP
   index.html.jinja2        the composition page
 ledger/                    the channel's memory, in git

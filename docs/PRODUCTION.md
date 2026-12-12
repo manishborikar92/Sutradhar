@@ -82,17 +82,18 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
   ones, twos or threes), `SET` (its set library), `castOf` and `ARCHETYPES` (in `cast.js`, its
   cast library), `upmOf`, `surface(c, env)`, `layer(c, fn, env)`, `backdrop(L, env)`,
   `ground(L, y, env)`, `drawFigure(c, pose, spec, o)`, `enter(t, t0)` (its entrance), `caption`
-  and `plate`. `env` carries the time, the camera, the light (`at`, `dim`, `warm`), the film's
+  and `plate`, and may export `over(c, env)`, drawn in screen space over the picture and under the
+  captions (the scroll look's lamp and painted borders). `env` carries the time, the camera, the light (`at`, `dim`, `warm`), the film's
   `params`, `backdrop`, `ground` and `sky` from the blocking, and the drawing number. The gates
   read the cast, set and transition tables straight from the kit (`gates/engine_data.py`).
 - **Shared rig** (`engine/figure.js`): the garment that drapes around the legs, placement,
   reach and turning, and the subject and scale registration every figure needs. A look only
   draws the body its own way on the solved joints.
 - **Cast**: each look's archetypes (tholu: child, brahmin, sage, king, queen, maiden, youth,
-  warrior, deity, yama, demon). An actor takes an archetype and may change its dress (`dye`
+  warrior, deity, yama, demon; ink, paper and scroll have their own, read by `gates/engine_data.py`). An actor takes an archetype and may change its dress (`dye`
   names) and bones (`height`).
-- **Set**: each look's `SET` (tholu: tree, hut, altar with fire keys, gate, cow, emblem, flame),
-  plus sky bodies on a sky path and the look's far backdrop.
+- **Set**: each look's `SET` (tholu: tree, hut, altar with fire keys, gate, cow, emblem, flame;
+  scroll: pavilion, throne, balance with a keyed tilt, tree, divider), plus sky bodies on a sky path and the look's far backdrop.
 - **Acting**: walks on step times (planted feet, arm swing, hip drop), turns, poses from
   `puppet.js` `POSES` with their fields, hits on events, feelings from `EMOTIONS`, jaw from
   `LIPSYNC`. Characters are drawn at the look's held time (on twos, the pose changes every second
@@ -115,8 +116,14 @@ Move an event and both move.
 **Looks.** `createFilm({ look })` takes a look module from `engine/looks/<name>/`:
 its grade, its finish (bloom, vignette, grain) and its own transitions. `tholu` is Andhra leather shadow-puppet theatre: lamp-lit cloth with a breathing
 flicker, translucent dyed hides with carved holes, puppets that go huge and soft when lifted
-toward the lamp and snap sharp when pressed on the cloth (`pressOn`, `liftOff`), words carved out of a leather plate, and `lamp` and `cloth` cuts. A new look is a new
-folder; the bible's `look` names it.
+toward the lamp and snap sharp when pressed on the cloth (`pressOn`, `liftOff`), words carved out of a leather plate, and `lamp` and `cloth` cuts.
+`ink` is a Kalighat pat: a brush line that boils (redrawn every second frame) over washes on
+handmade paper, figures on twos. `paper` is Sanjhi cut paper in a paper theatre: every piece cut
+as a lace of holes, layers standing off each other and casting shadows, a `fold` and a `slide`
+cut. `scroll` is a Rajasthani phad: flat colour inside heavy black line on hand-woven cloth, red
+borders, figures on threes, the bhopa's lamp moving over the part being told (`params.lamp`,
+`params.dark`), and `panel` and `unroll` cuts. A new look is a new folder; the bible's `look`
+names it, and the identity check below keeps two films from sharing one look and motion.
 
 **Rig** (`engine/puppet.js`): a pose library, `act(keys, t)` key poses with
 anticipation, overshoot and overlap (hands and head trail the body), `walkCycle`, springs
@@ -294,10 +301,19 @@ not committed, so `repro check` fails a film that uses it. Captions come from th
 
 ## Adding a look
 
-A look is a folder in `engine/looks/<name>/` whose `look.js` exports `look`: its grade, its
-`finish(ctx, t, info)` (bloom, tone, vignette, grain through `info`) and its own transitions.
-Draw helpers for its puppets and scenery live beside it and must register what they draw
-(scale, ground, subjects, sky) so the picture gate can judge it. The bible's `look` names it.
+A look is a kit: a folder `engine/looks/<name>/` with the same contract as the others
+(engine/kit/stage.js documents it), registered in `engine/looks/index.js`.
+
+- `look.js` exports `look`: its grade, its `finish(ctx, t, info)` (bloom, tone, vignette, grain
+  through `info`), its caption plate and its own transitions.
+- `kit.js` exports `TRANSITIONS` (name: seconds), `MOTION` (`step`: 1 on ones, 2 on twos, 3 on
+  threes; `boil`), `SET` (the set kinds a blocking may place) and the draw hooks the stage calls.
+- `cast.js` exports `ARCHETYPES`, the characters a blocking may cast, each dressed per film.
+- Everything it draws registers itself (scale, ground, subjects, sky) so the picture gate can
+  judge it. The gates read the look's names, archetypes, set kinds, transitions and step from
+  these files (sutradhar/gates/engine_data.py), so a new look needs no Python change.
+- tests/test_looks.py checks every registered look keeps the contract. A bible names the look;
+  a new look is what makes a film's medium its own, so the identity gate counts it.
 
 ## Publishing
 
