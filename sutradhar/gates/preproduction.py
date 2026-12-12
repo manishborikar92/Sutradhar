@@ -154,18 +154,34 @@ MIN_TAKE = 3.0  # nothing shorter than 3 s: shorter reads as choppy
 CLOSE = {"mcu", "cu", "ecu", "insert"}
 
 
+def camera_runs(shots: list) -> list[list]:
+    """The takes in runs that share one camera path: a new run starts at every break."""
+    runs: list[list] = []
+    for i, s in enumerate(shots):
+        if i == 0 or s.transition != "through":
+            runs.append([])
+        runs[-1].append(s)
+    return runs
+
+
 def gate_shots(sl: ShotList, duration: float, bible: Bible | None = None) -> GateResult:
     g = GateResult("shots")
     shots = sorted(sl.shots, key=lambda s: s.start)
     gaps = [s.id for a, s in pairwise(shots) if abs(s.start - a.end) > 0.02]
     g.add("shots_cover_film", shots and abs(shots[0].start) < 0.02 and abs(shots[-1].end - duration) < 0.1 and not gaps, f"gaps before {gaps}")
-    cuts = len(shots) - 1
+    # a join marked `through` is no break: the camera carries on (engine/kit/takes.js). A `cover`
+    # jump is hidden while something fills the frame, so the viewer does not see a cut there.
+    breaks = [s for s in shots[1:] if s.transition != "through"]
+    cuts = sum(1 for s in breaks if s.transition != "cover")
     budget = int(MAX_CUTS_PER_MIN * duration / 60.0)
     g.add("cut_budget", cuts <= budget, f"{cuts} cuts in {duration:.0f} s, at most {budget}: move the camera inside a take instead")
-    shorts = [s.id for s in shots if s.end - s.start < MIN_TAKE]
+    runs = camera_runs(shots)
+    shorts = [r[0].id for r in runs if r[-1].end - r[0].start < MIN_TAKE]
     g.add("take_lengths", not shorts, f"shorter than {MIN_TAKE} s: {shorts}")
-    unexplained = [s.id for s in shots[1:] if len(s.cut_reason.strip()) < 8]
-    g.add("every_cut_has_reason", not unexplained, f"say why each cut is needed (cut_reason): {unexplained}")
+    unexplained = [s.id for s in breaks if len(s.cut_reason.strip()) < 8]
+    g.add("every_cut_has_reason", not unexplained, f"say why the camera's path breaks here (cut_reason): {unexplained}")
+    unnamed = [s.id for s in shots if s.transition == "cover" and not s.cover_by.strip()]
+    g.add("covers_name_their_cover", not unnamed, f"a cover join names the thing that fills the frame (cover_by): {unnamed}")
     bad_paths = []
     for s in shots:
         ts = [k.t for k in s.path]

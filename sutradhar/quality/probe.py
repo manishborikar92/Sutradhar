@@ -38,6 +38,22 @@ def scene_facts(root: Path, slug: str, step: float = STEP) -> ProbeFacts:
     return ProbeFacts(frames, b.binds if b else {}, b.groups if b else {}, step=step)
 
 
+def scene_at(root: Path, slug: str, times: list[float]) -> list[dict]:
+    """The stage's report (window.__scene) at exactly these times."""
+    from ..composition import mount
+    from ..episode import load_episode
+    from ..render import probe
+
+    if not times:
+        return []
+    comp = mount(root, load_episode(root, slug), audio=False)
+    data = probe(root, comp, times=[0.0], extra=["--scene-at", ",".join(f"{t:.4f}" for t in times)])
+    frames = data.get("scene")
+    if not frames:
+        raise ValueError("the film has no stage to ask (it is not built on the scene kit)")
+    return frames
+
+
 @dataclass
 class Measured:
     gate: GateResult

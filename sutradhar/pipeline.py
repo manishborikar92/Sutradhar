@@ -196,11 +196,29 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
     tl = load_doc(edir, "timeline")
     bible = load_doc(edir, "bible")
     s = Score(spec.duration, spec.seed, tonic=tonic_hz(bible.identity.music.tonic))
-    s.timeline = tl.model_dump()
+    s.timeline = {**tl.model_dump(), "events": place_sounds(root, spec, tl, adir)}
     mod.compose(s, {**tl.cues, **spec.cues})
     report = s.render(adir / "score_pre.wav", adir / "stems")
     (adir / "score_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
+
+
+def place_sounds(root: Path, spec: EpisodeSpec, tl, adir: Path) -> list[dict]:
+    """The timeline's events with each sourced sound's gain and pan set from where its source is on
+    the stage (sutradhar/quality/placing.py); writes audio/placement.json when any is placed."""
+    from . import blocking
+    from .quality.placing import place_events, to_place
+    from .quality.probe import scene_at
+
+    events = [e.model_dump() for e in tl.events]
+    times = to_place(events, tl.space)
+    if not times:
+        return events
+    b = blocking.load(episode_dir(root, spec.slug))
+    placed, report = place_events(events, tl.space, scene_at(root, spec.slug, times), b.binds if b else {}, b.groups if b else {})
+    adir.mkdir(parents=True, exist_ok=True)
+    (adir / "placement.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    return placed
 
 
 def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
@@ -289,9 +307,13 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     measured = measured_gate(root, spec)
     if measured:
         log(f"      the film's own requirements: {'PASS' if measured.passed else 'FAIL'}")
-    results = [*pre, art_gate, sound, pic, *([measured] if measured else [])]
-    if not (pic.passed and art_gate.passed and (measured is None or measured.passed)):
-        raise GateFailed("picture gates failed:\n" + G.report_text([art_gate, pic, *([measured] if measured else [])]))
+    joins = joins_gate(root, spec)
+    if joins:
+        log(f"      hidden joins: {'PASS' if joins.passed else 'FAIL'}")
+    extra = [x for x in (measured, joins) if x]
+    results = [*pre, art_gate, sound, pic, *extra]
+    if not (pic.passed and art_gate.passed and all(x.passed for x in extra)):
+        raise GateFailed("picture gates failed:\n" + G.report_text([art_gate, pic, *extra]))
     log("[7/9] preview")
     sheet = preview(root, spec)
     result = {"score": sr, "master": mr, "preview": str(sheet), "gates": [r.as_dict() for r in results]}
@@ -328,6 +350,25 @@ def measured_gate(root: Path, spec: EpisodeSpec) -> G.GateResult | None:
     out = measure(r, m, scene_facts(root, spec.slug), spec.duration)
     (build_dir(root, spec.slug) / "measured.json").write_text(json.dumps(out.gate.as_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
     return out.gate
+
+
+def joins_gate(root: Path, spec: EpisodeSpec) -> G.GateResult | None:
+    """Joins the camera hides in the world (`cover`): the thing named must fill the frame in the
+    last frame before the jump. None for a film without one."""
+    from . import blocking
+    from .quality.joins import cover_problems, cover_times
+    from .quality.probe import scene_at
+
+    edir = episode_dir(root, spec.slug)
+    shots = sorted(load_doc(edir, "shots").shots, key=lambda s: s.start)
+    times = cover_times(shots)
+    if not times:
+        return None
+    b = blocking.load(edir)
+    bad = cover_problems(shots, scene_at(root, spec.slug, times), b.binds if b else {}, b.groups if b else {})
+    g = G.GateResult("joins")
+    g.add("covers_fill_the_frame", not bad, "; ".join(bad[:4]))
+    return g
 
 
 def identity_gate(root: Path, spec: EpisodeSpec, mp4: Path) -> tuple[G.GateResult, dict]:

@@ -102,3 +102,9 @@ def transitions(look: str | None) -> dict[str, float]:
     """Every transition a film in this look may enter a take with, and how long it lasts."""
     own = look_transitions(look) if look and (LOOKS_DIR / look / "kit.js").exists() else {}
     return {**base_transitions(), **own}
+
+
+def whip_max(path: Path = ENGINE / "camera.js") -> float:
+    """The longest a whip pan inside a take may run, in seconds (camera.js WHIP_MAX)."""
+    m = re.search(r"export const WHIP_MAX = ([\d.]+)", path.read_text(encoding="utf-8"))
+    return float(m.group(1)) if m else 0.6

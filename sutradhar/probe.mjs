@@ -7,10 +7,12 @@
  *   node sutradhar/probe.mjs <composition dir> --times 0,0.5,1 [--shots out_dir] [--out probe.json]
  *   node sutradhar/probe.mjs <composition dir> --every 0.0333 --out probe.json
  *   node sutradhar/probe.mjs <composition dir> --times 0 --scene-every 0.1 --out probe.json
+ *   node sutradhar/probe.mjs <composition dir> --times 0 --scene-at 4.97,12.3 --out probe.json
  *
  * Prints nothing but errors; writes JSON { frames: [{ t, subjects, texts, joints, scale, ground,
  * contacts, camera }], meta, cameraTrack: [{ t, x, y, zoom, rot }] every frame (null if the film
- * passes no cameraAt), scene: [stage snapshots] with --scene-every (null if the film has no stage) }.
+ * passes no cameraAt), scene: [stage snapshots] with --scene-every or at the --scene-at times (null
+ * if the film has no stage) }.
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -24,6 +26,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const sheetFile = opt("--sheet", null);
 const outFile = opt("--out", null), shotDir = opt("--shots", null), every = parseFloat(opt("--every", "0"));
 const sceneEvery = parseFloat(opt("--scene-every", "0")); // also report the stage (window.__scene) this often
+const sceneAt = (opt("--scene-at", "") || "").split(",").filter(Boolean).map(Number); // or at these times
 let times = (opt("--times", "") || "").split(",").filter(Boolean).map(Number);
 
 function findChrome() {
@@ -110,6 +113,8 @@ try {
       for (let i = 0; i * dt < dur - 1e-6; i++) out.push(window.__scene(+(i * dt).toFixed(4)));
       return out;
     }, meta.duration, sceneEvery);
+  } else if (sceneAt.length) {
+    scene = await page.evaluate((ts) => (typeof window.__scene === "function" ? ts.map((t) => window.__scene(t)) : null), sceneAt);
   }
   const out = JSON.stringify({ meta, frames, errors, cameraTrack, scene });
   if (outFile) fs.writeFileSync(outFile, out); else process.stdout.write(out);

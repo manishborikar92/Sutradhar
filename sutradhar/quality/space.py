@@ -29,6 +29,14 @@ LIT = 0.75  # a scene darker than this (light dim) hides what is not lit by a la
 MOVING = 0.05  # metres a second
 VISIBLE_SHARE = 0.3  # the share of a thing that must show for the camera to show it
 SAMPLES = (0.15, 0.4, 0.65, 0.9)  # heights on a thing that sight lines are drawn to
+COVER_SHARE = 0.9  # the share of the frame a thing must fill to hide a jump of the camera behind it
+# sound in space: where a sound's source is on the stage sets its pan and how loud it is
+PAN_WIDTH = 0.8  # the pan of a source at the frame's edge (beyond it, the pan stays there)
+REF_PPM = 1920 / 2.6  # screen pixels per metre at a full-figure framing: a source there plays at its own gain
+NEAR_EXP = 0.35  # how fast loudness follows apparent size (nearer or closer framing is louder)
+NEAR_RANGE = (0.35, 1.35)  # the quietest and loudest a source gets from its distance alone
+OFF_FALL = 1.5  # how fast a source off the frame fades, per frame width it is outside
+MUFFLE = 0.7  # a source behind something solid, in frame, is heard through it
 
 
 def _seg_box(p0, p1, box) -> bool:
@@ -113,6 +121,38 @@ class Snapshot:
                 if 0 <= px <= W and 0 <= py <= H and not any(c[0] <= px <= c[2] and c[1] <= py <= c[3] for c in covers):
                     shown += 1
         return shown / n
+
+    def frame_share(self, th: dict) -> float:
+        """How much of the frame th fills (its solid part for a set piece): a hidden jump of the
+        camera needs it to fill nearly all of it."""
+        b = th.get("solid_box") or th.get("box")
+        if not th.get("on") or b is None:
+            return 0.0
+        n = inside = 0
+        for i in range(12):
+            for j in range(20):
+                px, py = W * (i + 0.5) / 12, H * (j + 0.5) / 20
+                n += 1
+                inside += b[0] <= px <= b[2] and b[1] <= py <= b[3]
+        return inside / n
+
+    def sound_from(self, th: dict) -> tuple[float, float]:
+        """(gain factor, pan) for a sound that comes from th, heard where the camera is: panned to
+        where th is across the frame, louder the larger it appears (nearer, or framed closer),
+        fading once it is off the frame, and muffled behind something solid."""
+        x0, y0, x1, y1 = th["box"]
+        pan = max(-1.0, min(1.0, ((x0 + x1) / 2 - W / 2) / (W / 2))) * PAN_WIDTH
+        ppm = (y1 - y0) / max(th.get("h", 1.0), 0.05)
+        k = min(NEAR_RANGE[1], max(NEAR_RANGE[0], (ppm / REF_PPM) ** NEAR_EXP))
+        off = max(0.0, -x1, x0 - W, -y1, y0 - H) / W
+        k /= 1 + OFF_FALL * off
+        if (
+            self.in_frame(th)
+            and self.shown_share(th) < 0.5
+            and any(o.get("solid") and o.get("on") and o["back"] < th["back"] for o in self.things.values() if o is not th)
+        ):
+            k *= MUFFLE
+        return k, pan
 
     def visible(self, th: dict) -> bool:
         if self.light.get("dim", 0) > LIT and not th.get("lit_by_lamp"):

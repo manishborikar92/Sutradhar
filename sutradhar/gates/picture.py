@@ -12,7 +12,7 @@ import numpy as np
 
 from ..documents import ShotList, Story, Timeline
 from .common import FRAME, SAFE, GateResult, H
-from .engine_data import emotion_faces, motion_step, transitions, world_kinds
+from .engine_data import emotion_faces, motion_step, transitions, whip_max, world_kinds
 
 
 def luma(img) -> np.ndarray:
@@ -195,7 +195,8 @@ def gate_picture(
     enter_s = transitions(look)  # how long each entering transition darkens or blends the frame
     key_ids = {s.id for s in shots.shots if s.key}
     end = max(s.end for s in shots.shots)
-    cuts = [s.start for s in shots.shots if s.start > 0]
+    # breaks in the camera's path: a join marked `through` is no break, the camera carries on
+    cuts = [s.start for s in shots.shots if s.start > 0 and s.transition != "through"]
     small, hidden, unsafe = [], [], []
     covered = text_cover_problems(probe)
     behind = sky_problems(probe)
@@ -266,6 +267,10 @@ def gate_picture(
         g.add("camera_track_exported", len(camera_track) > 10, "the film must pass cameraAt(t) to createFilm so the camera can be checked")
         bad = camera_problems(camera_track, cuts)
         g.add("camera_moves_smoothly", not bad, "; ".join(bad[:4]))
+        lapses = [s.start for s in shots.shots if s.transition == "lapse"]
+        if lapses:
+            moved = lapse_problems(camera_track, lapses)
+            g.add("lapses_hold_the_frame", not moved, "; ".join(moved[:4]))
     return g
 
 
@@ -461,12 +466,14 @@ def contact_problems(probe: dict, tl: Timeline) -> list[str]:
 
 def camera_problems(track: list, cuts) -> list[str]:
     """Speed, zoom rate, roll rate and acceleration of the camera, frame to frame, inside
-    takes (a cut is meant to jump). Speeds are in frame heights per second on screen."""
+    takes (a cut is meant to jump). Speeds are in frame heights per second on screen. A whip pan
+    (frames the camera marks whip) may go faster, for at most camera.js WHIP_MAX seconds."""
     worst = {"speed": (0.0, 0.0), "zoom": (0.0, 0.0), "roll": (0.0, 0.0), "accel": (0.0, 0.0)}
+    out = whip_problems(track)
     pv = None
     for a, b in pairwise(track):
         dt = b["t"] - a["t"]
-        if dt <= 0 or any(a["t"] < c <= b["t"] for c in cuts):
+        if dt <= 0 or any(a["t"] < c <= b["t"] for c in cuts) or a.get("whip") or b.get("whip"):
             pv = None
             continue
         z = (a["zoom"] + b["zoom"]) / 2
@@ -484,7 +491,44 @@ def camera_problems(track: list, cuts) -> list[str]:
         pv = v
     lim = {"speed": CAM_SPEED, "zoom": CAM_ZOOM, "roll": CAM_ROT, "accel": CAM_ACCEL}
     unit = {"speed": "frame/s", "zoom": "ln/s", "roll": "rad/s", "accel": "frame/s2"}
-    return [f"{k} {v:.2f} {unit[k]} at {t:.2f}s (max {lim[k]})" for k, (v, t) in worst.items() if v > lim[k]]
+    return out + [f"{k} {v:.2f} {unit[k]} at {t:.2f}s (max {lim[k]})" for k, (v, t) in worst.items() if v > lim[k]]
+
+
+def whip_problems(track: list) -> list[str]:
+    """Whip pans that run longer than camera.js WHIP_MAX: past that a quick pan is a slow blur."""
+    limit, out, start, prev = whip_max(), [], None, None
+    for f in track:
+        if f.get("whip") and start is None:
+            start = f["t"]
+        elif not f.get("whip") and start is not None:
+            if prev - start + FRAME > limit + 1e-6:
+                out.append(f"whip pan {start:.2f}-{prev:.2f}s is longer than {limit} s")
+            start = None
+        prev = f["t"]
+    if start is not None and prev - start + FRAME > limit + 1e-6:
+        out.append(f"whip pan {start:.2f}-{prev:.2f}s is longer than {limit} s")
+    return out
+
+
+LAPSE_MOVE = 0.02  # share of the frame height the camera may drift across a lapse
+LAPSE_ZOOM = 0.03  # natural-log zoom change across a lapse
+
+
+def lapse_problems(track: list, joins: list[float]) -> list[str]:
+    """A lapse dissolves time inside one held frame: the camera on either side of the join must
+    hold the same place and size (the operator's tiny drift aside)."""
+    out = []
+    for j in joins:
+        before = [f for f in track if f["t"] < j - 1e-6]
+        after = [f for f in track if f["t"] >= j - 1e-6]
+        if not before or not after:
+            continue
+        a, b = before[-1], after[0]
+        z = (a["zoom"] + b["zoom"]) / 2
+        move = math.hypot(b["x"] - a["x"], b["y"] - a["y"]) * z / H
+        if move > LAPSE_MOVE or abs(math.log(b["zoom"] / a["zoom"])) > LAPSE_ZOOM:
+            out.append(f"lapse at {j:.2f}s: the camera moves {move:.2f} frame across it (hold the frame)")
+    return out
 
 
 CONTACT_TYPES = ("chop", "stamp", "impact", "clack", "vajra")
