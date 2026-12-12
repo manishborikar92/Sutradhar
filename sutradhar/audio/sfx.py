@@ -487,7 +487,7 @@ def gulp(g: float = 1.0) -> np.ndarray:
 
 def ding(g: float = 1.0, f: float = 1568.0) -> np.ndarray:
     """A bright little bell: the idea arrives."""
-    return bell(f, 1.6, 1.2) * g * 0.55
+    return bell.raw(f, 1.6, 1.2) * g * 0.55  # an effect, not the band: unrecorded
 
 
 def tiptoe(g: float = 1.0, f: float = 392.0) -> np.ndarray:
