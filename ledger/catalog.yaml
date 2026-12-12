@@ -172,7 +172,6 @@ stories:
     binds Yama to give her husband back.
 
     '
-  status: produced
 - id: nachiketa
   title_en: Nachiketa at the door of death
   title_hi: नचिकेता
@@ -204,7 +203,6 @@ stories:
     boons, and refuses wealth and long life to learn what lies beyond death.
 
     '
-  status: produced
   priority: 5
 - id: satyakama-jabala
   title_en: Satyakama, the boy who told the truth
@@ -617,7 +615,6 @@ stories:
     '
   separate_from:
   - upamanyu
-  status: claimed
 - id: upamanyu
   title_en: Upamanyu in the well
   title_hi: उपमन्यु
@@ -672,7 +669,6 @@ stories:
     scale himself; the birds reveal themselves as Agni and Indra.
 
     '
-  status: claimed
   priority: 4
 - id: nala-damayanti
   title_en: Nala and Damayanti
@@ -1075,7 +1071,6 @@ stories:
   separate_from:
   - hanuman-ocean-leap
   - hanuman-sanjeevani
-  status: claimed
   priority: 5
 - id: trishanku
   title_en: Trishanku's heaven
