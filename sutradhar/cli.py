@@ -213,6 +213,24 @@ def repro_cmd(a) -> int:
     return 0 if out["same"] else 2
 
 
+def sheets_cmd(a) -> int:
+    """Render a look's model sheets (cast lineup, turnarounds, faces, moves, symbols) to PNG."""
+    import os
+    import subprocess
+    from pathlib import Path
+
+    from .render import _node, chrome_path
+
+    out = Path(a.out or ROOT / "build" / "sheets" / a.look)
+    who = a.who or []
+    jobs = ["cast", "marks:" + (who[0] if who else "")] + [f"{s}:{w}" for w in who for s in ("model", "faces", "moves")]
+    if not who:
+        raise ValueError("usage: python -m sutradhar sheets <look> <character> [<character> ...]")
+    env = {**os.environ, "STUDIO_CHROME": chrome_path(ROOT)}
+    r = subprocess.run([_node(), str(ROOT / "sutradhar" / "sheets.mjs"), a.look, str(out), *jobs], env=env, cwd=ROOT)
+    return r.returncode
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m sutradhar", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True, metavar="command")
@@ -246,6 +264,10 @@ def build_parser() -> argparse.ArgumentParser:
     rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
     rp.add_argument("action", choices=("check", "compare", "tools"))
     rp.add_argument("args", nargs="*")
+    sh = sub.add_parser("sheets", help="render a look's model sheets (cast, turnarounds, faces, moves, symbols)")
+    sh.add_argument("look")
+    sh.add_argument("who", nargs="*", help="characters to draw sheets for")
+    sh.add_argument("--out", help="folder for the PNGs (default build/sheets/<look>)")
     lg = sub.add_parser("ledger", help="the channel's history")
     lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
     lg.add_argument("args", nargs="*")
@@ -281,6 +303,8 @@ def main(argv=None) -> int:
             return youtube(ROOT, a.action, a.args, enable=a.enable)
         if a.command == "repro":
             return repro_cmd(a)
+        if a.command == "sheets":
+            return sheets_cmd(a)
         if a.command == "voice":
             from .voice.cli import main as voice_main
 

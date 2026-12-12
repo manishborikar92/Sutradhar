@@ -34,3 +34,31 @@ moment, a camera move to it), not explained.
 Tenali Rama, Akbar and Birbal, the Panchatantra and folk tales are comedy. Stories marked
 `sacred` in the catalog are told as wonder or devotion: no slapstick, no bonks, no comic symbols
 on a deity, and music in a devotional register.
+
+## The toon look
+
+Every Silent Stories film uses the `toon` look (`engine/looks/toon/`): flat colour, a thick
+dark outline, one hard cel shadow and big heads, so a face reads on a phone without a word.
+
+- **Faces.** The 25 emotions in `engine/puppet.js` include ten made for comedy: smug, shocked,
+  realise, innocent, furious, terrified, triumph, confused, sneaky and tired. They use the same
+  face fields as before, so the picture gate still checks that each beat's `feel` is on screen.
+- **Moves.** 35 poses, with comedy moves such as tiptoe, sneak, run, leap, recoil, point, shrug,
+  cower, scratch, peek, haulUp, haulDown, carry, yawn and slump.
+- **Squash, blush, sweat.** Numeric pose fields: `squash` (-1 stretched to 1 squashed, the
+  volume kept), `blush` and `sweat` (0 to 1).
+- **Symbols.** A pose's `mark` puts a cartoon symbol over the head: `!`, `?`, `anger`, `sweat`,
+  `zzz`, `stars`, `bulb`, `steam`, `hearts`, `shock`. Key it in a blocking act like any field.
+- **Cast.** Recurring characters in `cast.js`: tenali, king, courtier, wife, thief, guard,
+  villager, child. A film's bible picks from these so a character looks the same in every film.
+- **Set.** house, well (keyed bucket and splash), garden (keyed `wet`), tree, palm, bush, fence,
+  pot, chest (keyed `open`, `lift`), pillar, throne, curtain. `params.sky` is a sky name or a
+  list of `[time, name]` changes (day, dusk, dark, dawn).
+
+Model sheets show every character, face, move and symbol before a film is made:
+
+```
+python -m sutradhar sheets toon tenali king
+```
+
+They land in `build/sheets/toon/` (cast lineup, turnarounds, faces, moves, symbols).
