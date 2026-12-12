@@ -10,6 +10,9 @@
     space.py         the scene query layer: answers from the stage's report, by geometry
     probe.py         asks a mounted film's stage and measures the film's requirements on it
     gates.py         the model, requirements and binding gates (logic and structure only)
+    joins.py         hidden joins: a cover must fill the frame before the camera jumps
+    placing.py       each sound's loudness and pan from where its source is on the stage
+    critique.py      critics, the blind viewer and the fixing loop (08_review/critique.yaml)
 
 Nothing in this package names a story, a character, a place or a scene. See docs/QUALITY.md.
 """
