@@ -1,0 +1,90 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# Tenali Rama's tales are told aloud in Telugu, Kannada and Tamil country and have no fixed text,
+# so three independent published retellings stand in for one (oral: true).
+story_id: tenali-thieves-well
+question: How do the thieves learn of the box, what is in it, how long do they draw water, and how does it end?
+oral: true
+sources:
+  - id: momjunction
+    title: The Story Of Tenali Rama And Two Thieves
+    kind: secondary
+    edition: MomJunction, stories for kids
+    url: https://www.momjunction.com/articles/story-of-tenali-rama-and-two-thieves_00578671/
+    accessed: "2026-12-12"
+  - id: advance
+    title: Tenali Rama and the Thieves
+    kind: secondary
+    edition: Advance Africa, Tenali Rama stories
+    url: https://www.advance-africa.com/tenali-rama-and-the-thieves.html
+    accessed: "2026-12-12"
+  - id: firstcry
+    title: 10 Fun and Interesting Tenali Rama Stories for Kids
+    kind: secondary
+    edition: FirstCry Parenting
+    url: https://parenting.firstcry.com/articles/10-fun-and-interesting-tenali-rama-stories-for-kids/
+    accessed: "2026-12-12"
+facts:
+  - id: night
+    claim: It happens at night, as Tenali and his wife go to bed and he hears a rustle outside.
+    source: momjunction
+    ref: opening paragraph
+    quote: "One night, when Tenali Rama and his wife were retiring to sleep, he heard leaves rustling in their backyard."
+  - id: bushes
+    claim: Tenali sees two thieves hiding in the bushes in the dark.
+    source: advance
+    ref: opening paragraph
+    quote: "He could see two shadowy figures in the dark, hiding themselves behind the bushes."
+  - id: plan
+    claim: Tenali makes a show of hiding the household's wealth in a box in the well.
+    source: momjunction
+    ref: Tenali's plan
+    quote: "Let's put all our wealth in a big box and drop it in the well."
+  - id: bricks
+    claim: The box Tenali and his wife fill holds nothing of value, only bricks.
+    source: advance
+    ref: Tenali's plan
+    quote: "He asked her to bring some bricks and put them in the metal box."
+  - id: water
+    claim: The thieves draw the water out bucket by bucket and pour it on the garden beside the well.
+    source: advance
+    ref: the thieves at the well
+    quote: "So, they drew water with a bucket from the well and poured it into the nearby garden."
+  - id: allnight
+    claim: They are at it all night.
+    source: firstcry
+    ref: Tenali Rama and the thieves
+    quote: "They kept drawing water the entire night."
+  - id: stones
+    claim: Near dawn they get the trunk out and find it full of stones.
+    source: firstcry
+    ref: Tenali Rama and the thieves
+    quote: "Almost at dawn, they managed to pull out the trunk but were shocked to see stones in it."
+  - id: thanks
+    claim: In the morning Tenali thanks the thieves for watering his plants.
+    source: advance
+    ref: the ending
+    quote: "Dear Brothers! Thank you so much for watering my plants all through the night!"
+  - id: fled
+    claim: The thieves are shocked and run away.
+    source: advance
+    ref: the ending
+    quote: "The thieves were terribly shocked and ran away from the house of Tenali Rama."
+variants:
+  - what: how the thieves learn of the box
+    sources: [momjunction, advance, firstcry]
+    choice: >
+      In the tellings Tenali says the plan out loud so the thieves overhear. A wordless film shows
+      it instead: Tenali sees them, and lets them watch the chest go into the well.
+  - what: what is in the box
+    sources: [momjunction, advance, firstcry]
+    choice: Stones (FirstCry and MomJunction); Advance Africa's bricks read as the same trick on screen.
+  - what: the ending
+    sources: [momjunction, advance, firstcry]
+    choice: >
+      The thieves run away (Advance Africa). MomJunction has guards take them and FirstCry has
+      Tenali let them go; running off is the clearest wordless ending.
+not_in_source:
+  - no telling says the garden was dry or that there was a drought
+  - the comic business (a twig that snaps, the light bulb, the snoring window, the wink) is the film's own; no telling has it
+verdict: go
+why: Three retellings from different publishers agree on every step the film shows; they differ only on the ending and the box's filling, decided above.

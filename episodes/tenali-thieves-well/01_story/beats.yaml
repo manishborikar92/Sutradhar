@@ -1,0 +1,51 @@
+# Story Writer: logline, three structures considered, the arc and the beat sheet.
+logline: >
+  Two thieves watch Tenali Rama drop his "treasure" into the well and spend the whole night
+  drawing it dry, only to find stones, and a garden they have watered for him.
+structures:
+  - name: the trick in plain view
+    summary: start with the thieves, let Tenali see them and stage the chest for their eyes, then the long night at the well and the stones at dawn.
+  - name: Tenali's side
+    summary: stay with Tenali indoors and only hear the thieves at work all night. Loses the hauling, which is the comedy.
+  - name: the thieves' night
+    summary: tell it all from the thieves, from the bush to the stones, and keep Tenali's plan a surprise. Hides the trick the audience should be in on.
+chosen: the trick in plain view
+why: >
+  With no words, the audience laughs most when it is in on the joke: it sees the stones go in,
+  so every bucket the thieves haul is funnier.
+hook:
+  t: 0.3
+  what: two thieves tiptoeing up to a lit house at night
+turn_at: 36.5
+ending_echo: >
+  It opens on the dark yard with two thieves creeping in and closes on the same yard at dawn,
+  the thieves gone and the garden in flower.
+characters:
+  - id: tenali
+    want: to keep his house safe without a fight
+    change: from a sleepy man at his door to the winner of the night, his garden watered for free
+  - id: thief
+    want: Tenali's treasure
+    change: from greedy and sneaky to running for his life
+  - id: thief2
+    want: Tenali's treasure
+    change: from greedy and sneaky to running for his life
+  - id: wife
+    want: to help her husband's trick
+    change: from puzzled to laughing at the thieves
+beats:
+  - { t: 0.0, end: 3.3, beat: "Hook: two thieves tiptoe up to the house and hide behind a bush", emotion: -0.1, intensity: 0.35, colors: ["#222C5C", "#FFD26E", "#B0AAA2"], feel: { thief: sneaky, thief2: sneaky, tenali: tired } }
+  - { t: 3.3, end: 8.6, beat: "A twig snaps; Tenali sees them and gets an idea", emotion: 0.2, intensity: 0.55, colors: ["#222C5C", "#FFD26E", "#F6A42A"], feel: { tenali: [surprise, sly, realise], thief: sneaky, thief2: sneaky } }
+  - { t: 8.6, end: 17.3, beat: "Tenali and his wife fill the chest with stones and drop it in the well", emotion: 0.3, intensity: 0.5, colors: ["#222C5C", "#F6A42A", "#B0AAA2"], feel: { tenali: [smug, effort], wife: [confused, sly, effort], thief: sneaky, thief2: sneaky } }
+  - { t: 17.3, end: 21.0, beat: "The thieves see it go in; the house goes dark", emotion: 0.1, intensity: 0.4, colors: ["#222C5C", "#B0AAA2", "#FFD26E"], feel: { thief: [smug, sneaky], thief2: [smug, sneaky], tenali: sly, wife: smug } }
+  - { t: 21.0, end: 29.4, beat: "Bucket after bucket, all night", emotion: -0.2, intensity: 0.6, colors: ["#222C5C", "#5AAAE2", "#5EB050"], feel: { thief: [effort, tired], thief2: [effort, tired] } }
+  - { t: 29.4, end: 36.5, beat: "Dawn: worn out, they haul up the chest", emotion: 0.1, intensity: 0.75, colors: ["#FABEA0", "#5EB050", "#B0AAA2"], feel: { thief: [tired, effort, joy, smug], thief2: [tired, joy, smug] } }
+  - { t: 36.5, end: 42.6, beat: "Turn: stones, and Tenali thanks them for the watering", emotion: 0.6, intensity: 1.0, colors: ["#FABEA0", "#B0AAA2", "#F6A42A"], feel: { thief: [shocked, confused, terrified], thief2: [shocked, confused, terrified], tenali: [triumph, content], wife: smug } }
+  - { t: 42.6, end: 48.0, beat: "They bolt; the garden in flower", emotion: 0.8, intensity: 0.45, colors: ["#FABEA0", "#5EB050", "#F6A42A"], feel: { tenali: [content, joy, tired], wife: [smug, joy] } }
+facts:
+  - claim: Tenali saw two thieves hiding in the bushes at night.
+    source: dossier night, bushes
+  - claim: He put stones in the box and dropped it in the well where they could see.
+    source: dossier plan, bricks
+  - claim: They drew water all night onto the garden, found stones at dawn, were thanked and ran.
+    source: dossier water, allnight, stones, thanks, fled

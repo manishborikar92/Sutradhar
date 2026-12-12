@@ -1,0 +1,41 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: toon
+tone: >
+  A bright modern 2D cartoon with no words: big faces, snappy poses on twos, a gag on every
+  beat, and a warm Indian village yard that goes from lamplit night to pink dawn.
+references:
+  - work: classic Hollywood shorts of the 1940s and 50s (Tex Avery, Chuck Jones)
+    learn: a clear silhouette in every pose, the take held a beat before the reaction, and sound that lands every gag
+    avoid: their characters, their gags as staged there and any of their designs
+  - work: modern wordless shorts (Pixar's short films, Simon's Cat)
+    learn: telling a whole story with faces and timing alone, nothing said
+    avoid: their characters, their 3D look and their stories
+palette: ["#222C5C", "#FFD26E", "#F6A42A", "#5EB050", "#5AAAE2", "#FABEA0", "#B0AAA2"]
+text_color: "#FFFFFF"
+text_bg: "#222C5C"
+camera_grammar:
+  - open on the thieves creeping in, then find Tenali at his door between them and the bush
+  - a medium on Tenali for the idea, so the light bulb reads
+  - wide on the yard for the hauling, the window, the well and the garden in one frame
+  - close on the chest for the stones, then wide again for Tenali's morning
+native_move: >
+  The garden coming alive: with each bucket the earth darkens, puddles shine, the leaves lift and
+  the flowers open, while the sky turns from night to dawn behind the tired thieves.
+signature_shot: stones
+style_frames: [6.6, 27.0, 37.0]
+identity:
+  medium: flat cel colour with one shadow tone and a thick even outline, a modern TV cartoon
+  motion: snappy poses on twos with squash and stretch, held a beat before each reaction
+  lettering: none, the film has no words
+  music:
+    ensemble: [bansuri, veena, morsing, mridangam, talam]
+    mode: khamaj
+    tonic: D
+    tempo: 120
+    meter: "4 (adi, brisk)"
+    form: each character has a theme on its own instrument; the thieves' morsing creeps at night and drives the hauling, Tenali's bansuri wins the morning
+  sound_world: [a village yard at night with crickets, a stone well with a rope and a wooden bucket, water poured on garden earth, cartoon boings, slides and dings]
+  structure: a trick played in plain view, then the long payoff and a reversal at dawn
+  opening: two thieves tiptoeing up to a lamplit house at night
+  signature: the chest opened at dawn, full of stones, two shocked faces over it
+  ending: the yard at dawn, the thieves gone and the garden in flower

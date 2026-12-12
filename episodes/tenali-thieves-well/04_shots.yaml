@@ -1,0 +1,48 @@
+# Cinematographer: four long takes, the camera moving inside each.
+shots:
+  - id: night
+    start: 0.0
+    end: 9.0
+    framing: ws
+    move: track
+    subject: the thieves, then Tenali
+    why: the thieves creep in and hide, and Tenali hears them, sees them and gets his idea
+    path:
+      - { t: 0.0, framing: ws, on: the thieves }
+      - { t: 5.6, framing: ms, on: tenali }
+  - id: trick
+    start: 9.0
+    end: 21.0
+    framing: fs
+    move: track
+    transition: pop
+    subject: tenali
+    why: the chest is filled with stones and carried to the well where the thieves can see it go in
+    cut_reason: a quick pop cut jumps from the idea straight to the plan in action
+    path:
+      - { t: 9.0, framing: fs, on: tenali and his wife }
+      - { t: 18.2, framing: ws, on: the yard }
+  - id: haul
+    start: 21.0
+    end: 35.0
+    framing: ws
+    move: push
+    transition: iris
+    subject: the thieves
+    why: the whole night at the well in one take, the sky turning to dawn and the garden filling with water
+    cut_reason: the iris closes on the dark house and opens hours later, the cartoon's own way to pass time
+    path:
+      - { t: 21.0, framing: ws, on: the yard }
+      - { t: 29.4, framing: fs, on: the thieves at the well }
+  - id: stones
+    start: 35.0
+    end: 48.0
+    framing: cu
+    move: pull
+    key: true
+    subject: the chest
+    why: the stones in the chest, the thieves' faces, then Tenali's thanks and the thieves running off
+    cut_reason: cut close to the chest so the stones are the first thing anyone sees when the lid opens
+    path:
+      - { t: 35.0, framing: cu, on: the chest }
+      - { t: 38.6, framing: ws, on: the yard }

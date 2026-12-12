@@ -1,2 +1,99 @@
 # Every production and where it stands. Written by the orchestrator, `approve` and publishing.
-videos: []
+videos:
+- slug: tenali-thieves-well
+  story_id: tenali-thieves-well
+  status: packaged
+  mode: manual
+  claim:
+    by: approve
+    at: '2026-12-12T13:42:25Z'
+    slug: tenali-thieves-well
+  topic: Two thieves spend a whole night drawing water from Tenali Rama's well to reach a chest of stones, and water
+    his garden
+  identity:
+    medium: flat cel colour with one shadow tone and a thick even outline, a modern TV cartoon
+    motion: snappy poses on twos with squash and stretch, held a beat before each reaction
+    lettering: none, the film has no words
+    music:
+      ensemble:
+      - bansuri
+      - veena
+      - morsing
+      - mridangam
+      - talam
+      mode: khamaj
+      tonic: D
+      tempo: 120
+      meter: 4 (adi, brisk)
+      form: each character has a theme on its own instrument; the thieves' morsing creeps at night and drives the
+        hauling, Tenali's bansuri wins the morning
+    sound_world:
+    - a village yard at night with crickets
+    - a stone well with a rope and a wooden bucket
+    - water poured on garden earth
+    - cartoon boings
+    - slides and dings
+    structure: a trick played in plain view, then the long payoff and a reversal at dawn
+    opening: two thieves tiptoeing up to a lamplit house at night
+    signature: the chest opened at dawn, full of stones, two shocked faces over it
+    ending: the yard at dawn, the thieves gone and the garden in flower
+    look: toon
+    palette:
+    - '#222C5C'
+    - '#FFD26E'
+    - '#F6A42A'
+    - '#5EB050'
+    - '#5AAAE2'
+    - '#FABEA0'
+    - '#B0AAA2'
+    camera:
+    - open on the thieves creeping in, then find Tenali at his door between them and the bush
+    - a medium on Tenali for the idea, so the light bulb reads
+    - wide on the yard for the hauling, the window, the well and the garden in one frame
+    - close on the chest for the stones, then wide again for Tenali's morning
+    transitions:
+    - cut
+    - iris
+    - pop
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 0.0, 0.00489, 0.01938, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00035, 0.18949, 0.04082, 0.0, 0.0,
+        0.0, 0.0, 0.00068, 0.0089, 0.0057, 1.0e-05, 0.0, 1.0e-05, 7.0e-05, 0.00121, 0.03113, 0.07575, 0.00046, 0.0002,
+        8.0e-05, 5.0e-05, 0.06079, 0.04632, 0.06333, 0.12411, 0.06717, 0.01243, 0.00467, 0.00035, 0.00047, 0.00033,
+        0.00391, 0.08868, 0.03838, 0.02471, 0.00073, 0.00043, 4.0e-05, 7.0e-05, 0.0002, 0.00139, 0.01263, 0.00016,
+        4.0e-05, 0.00016, 1.0e-05, 6.0e-05, 9.0e-05, 8.0e-05, 0.03893, 0.03009, 4.0e-05, 2.0e-05, 0.03218, 0.08738,
+        0.07374, 0.09499, 0.07873, 0.03628, 0.04898, 0.04771]
+      edges: 2.561
+      texture: 1.203
+      motion: 4.431
+      chroma: 30.129
+    sound:
+      chroma: [0.1449, 0.0395, 0.0453, 0.0737, 0.0562, 0.1681, 0.0283, 0.0975, 0.0749, 0.1027, 0.111, 0.058]
+      shape: [0.1681, 0.0283, 0.0975, 0.0749, 0.1027, 0.111, 0.058, 0.1449, 0.0395, 0.0453, 0.0737, 0.0562]
+      centroid: 2037.7
+      centroid_spread: 928.4
+      onsets: 0.667
+      spectrum: [-5.99, 0.0, -2.48, -6.72, -12.23, -10.69, -10.26, -6.41, -7.92, -9.73, -10.72, -12.55, -14.18,
+        -13.9, -15.92, -15.49, -17.9, -17.47, -19.04, -21.77, -23.16, -28.53, -31.65, -35.07]
+  approved_at: '2026-12-12T13:42:25Z'
+  sha256: 2a3ef1c0e5ae33384f11e2f5a0a88e4cc3b81ce1b4a2e7b1d710cb87544a11d2
+  made_with:
+    python: 3.13.18
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Linux x86_64
+    node: 22.23.5
+    ffmpeg: 6.1.1-3ubuntu5
+    hyperframes: 0.9.70
+  youtube:
+    title: Chor raat bhar kuan khaali karte rahe | Tenali Rama ki chaalaki
+  history:
+  - at: '2026-12-12T13:42:25Z'
+    status: claimed
+    why: claimed by approve
+  - at: '2026-12-12T13:42:26Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-12T13:42:31Z'
+    status: packaged
+    why: release folder built

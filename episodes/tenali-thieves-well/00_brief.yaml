@@ -1,0 +1,20 @@
+# Producer: what we are making and the limits. The first Silent Stories pilot.
+slug: tenali-thieves-well
+story_id: tenali-thieves-well
+topic: Two thieves spend a whole night drawing water from Tenali Rama's well to reach a chest of stones, and water his garden
+language: hi
+duration: 48.0
+fps: 30
+voice: false
+wordless: true   # Silent Stories: no narration, no dialogue, no text; the faces, the moves and the sound tell it
+audience: anyone scrolling Shorts with the sound on or off, children and adults alike, in India and outside it
+must_have:
+  - the thieves hiding behind the bush at night
+  - Tenali's idea, then the chest of stones going into the well in plain view
+  - the thieves drawing bucket after bucket into the garden until dawn
+  - the chest coming up full of stones, and Tenali thanking them for the watering
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code
+  - no words anywhere in the film, spoken or written
+  - no 3D
+  - 9:16, under 60 s

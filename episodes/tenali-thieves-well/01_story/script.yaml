@@ -1,0 +1,14 @@
+# Writer: a wordless film's script is its action: what the audience sees, beat by beat. Nothing
+# here is said or shown as text; every line rests on quoted facts in the dossier.
+language: hi
+title: तेनालीराम और चोर
+lines:
+  - { id: a1, kind: action, who: thieves, text: "Night. Two thieves tiptoe up to Tenali's house and duck behind a bush; one steps on a twig.", facts: [night, bushes] }
+  - { id: a2, kind: action, who: tenali, text: "Tenali, yawning at his door, hears the snap, spots the two heads behind the bush, and gets an idea.", facts: [night, bushes] }
+  - { id: a3, kind: action, who: tenali, text: "He and his wife fill the chest with stones, carry it to the well in plain view and drop it in.", facts: [plan, bricks] }
+  - { id: a4, kind: action, who: tenali, text: "They go in; the lamp goes out; the house snores.", facts: [plan] }
+  - { id: a5, kind: action, who: thieves, text: "The thieves haul bucket after bucket and pour it on the garden, while the night turns to dawn and they wear out.", facts: [water, allnight] }
+  - { id: a6, kind: action, who: thieves, text: "At dawn the chest comes up. They open it: stones.", facts: [stones] }
+  - { id: a7, kind: action, who: tenali, text: "Tenali steps out, beams at his watered garden and bows his thanks to them.", facts: [thanks] }
+  - { id: a8, kind: action, who: thieves, text: "The thieves bolt, and Tenali and his wife admire the flowers in the morning sun.", facts: [fled] }
+ending: The thieves flee empty-handed and the last image is Tenali's garden in bloom in the morning sun, the trick complete.
