@@ -39,16 +39,20 @@ export const backdrop = (c, env) => hills(c, env);
 
 /** The set library, at world px from blocking fields (metres). half(p): half its width. */
 export const SET = {
-  house: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: house },
-  well: { half: (p) => m((p.w ?? 1.7) / 2 + 0.4), draw: well },
-  garden: { half: (p) => m((p.w ?? 4) / 2), draw: garden },
-  tree: { half: (p) => m((p.h ?? 6) * 0.45), draw: tree },
-  palm: { half: (p) => m((p.h ?? 8) * 0.4), draw: palm },
-  bush: { half: (p) => m((p.w ?? 1.4) / 2 + 0.3), draw: bush },
-  fence: { half: (p) => m((p.w ?? 4) / 2), draw: fence },
-  pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot },
-  chest: { half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest },
-  pillar: { half: () => m(0.6), draw: pillar },
-  throne: { half: (p) => m((p.w ?? 1.4) * 0.8), draw: throne },
-  curtain: { half: (p) => m((p.w ?? 10) / 2), draw: curtain },
+  house: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: house, box: (p) => ({ w: p.w ?? 5, d: 4, h: p.h ?? 3.6 }) },
+  well: { half: (p) => m((p.w ?? 1.7) / 2 + 0.4), draw: well, box: (p) => ({ w: p.w ?? 1.7, d: p.w ?? 1.7, h: p.h ?? 0.9 }) },
+  garden: { half: (p) => m((p.w ?? 4) / 2), draw: garden, box: (p) => ({ w: p.w ?? 4, d: 2, h: 0.4, solid: false }) },
+  tree: { half: (p) => m((p.h ?? 6) * 0.45), draw: tree, box: (p) => ({ w: 0.6, d: 0.6, h: p.h ?? 6 }) },
+  palm: { half: (p) => m((p.h ?? 8) * 0.4), draw: palm, box: (p) => ({ w: 0.4, d: 0.4, h: p.h ?? 8 }) },
+  bush: { half: (p) => m((p.w ?? 1.4) / 2 + 0.3), draw: bush, box: (p) => ({ w: p.w ?? 1.4, d: (p.w ?? 1.4) * 0.8, h: p.h ?? 1.3 }) },
+  fence: { half: (p) => m((p.w ?? 4) / 2), draw: fence, box: (p) => ({ w: p.w ?? 4, d: 0.1, h: 1.0, solid: false }) },
+  pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot, box: (p) => ({ w: 2 * (p.r ?? 0.25), d: 2 * (p.r ?? 0.25), h: 2.4 * (p.r ?? 0.25) }) },
+  chest: {
+    half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest,
+    // a chest sinking into a well shows only what is above its rim
+    box: (p, t) => { const w = p.w ?? 0.7, rim = keyed(p.rim, t, 0), lift = keyed(p.lift, t, 0); return { w, d: w * 0.6, h: Math.max(0, w * 0.62 - rim), lift: lift + rim }; },
+  },
+  pillar: { half: () => m(0.6), draw: pillar, box: (p) => ({ w: 0.6, d: 0.6, h: p.h ?? 4.5 }) },
+  throne: { half: (p) => m((p.w ?? 1.4) * 0.8), draw: throne, box: (p) => ({ w: p.w ?? 1.4, d: 1, h: 1.9 }) },
+  curtain: { half: (p) => m((p.w ?? 10) / 2), draw: curtain, box: (p) => ({ w: p.w ?? 10, d: 0.2, h: p.h ?? 4 }) },
 };

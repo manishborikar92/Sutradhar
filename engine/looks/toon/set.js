@@ -256,7 +256,9 @@ export function ground(P, y, env) {
   const v = env.view, n = nightOf(env), dark = 1 - 0.45 * n;
   const g = col(env.ground?.rgb ?? COL.grass).map((c) => c * dark), path = col(env.ground?.path ?? COL.earth).map((c) => c * dark);
   const x0 = v[0] - 200, x1 = v[2] + 200;
-  shape(P, rect(x0, y - M(0.02), x1, y + M(4)), g, { ...sharp, shadow: 0, size: M(4) });
+  // a stage with depth may frame more ground than four metres: then the grass reaches the frame's foot
+  const foot = env.deep ? Math.max(y + M(4), v[3] + 200) : y + M(4);
+  shape(P, rect(x0, y - M(0.02), x1, foot), g, { ...sharp, shadow: 0, size: M(4) });
   shape(P, rect(x0, y - M(0.02), x1, y + M(0.45)), path, { ...sharp, shadow: 0, size: M(1) });
   line(P, [[x0, y + M(0.45)], [x1, y + M(0.45)]], LW, { alpha: 0.5 });
   for (let x = Math.floor(x0 / 160) * 160; x < x1; x += 160) line(P, [[x + 40, y + M(0.7) + (x % 480) * 0.2], [x + 52, y + M(0.6) + (x % 480) * 0.2]], LW * 0.7, { rgb: shade(g, 0.7) });

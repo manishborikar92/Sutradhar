@@ -56,6 +56,7 @@ class Walk(Strict):
     lift: float = 0.07  # metres a swinging foot rises
     stance: float = 0.08  # metres from the root to each foot when standing
     swing: bool = True  # arms swing with the stride
+    back: float | None = None  # metres from the camera's front line at the walk's end (toward or away)
 
 
 class Turn(Strict):
@@ -86,7 +87,8 @@ class Actor(Strict):
     face: Literal["left", "right"] = "right"
     on: tuple[Time, Time] | None = None  # on stage only between these (a soft 0.3 s fade at each end)
     enter: Time | None = None  # the look's entrance lands at this time (tholu: pressed onto the cloth)
-    z: int = 0  # drawing order: higher is in front
+    z: int = 0  # drawing order among actors at the same depth: higher is in front
+    back: float = 0.0  # metres back from the camera's front line (further back: smaller, behind)
     walks: list[Walk] = []
     turns: list[Turn] = []
     acts: list[Act] = []
@@ -94,6 +96,9 @@ class Actor(Strict):
     hits: list[Hit] = []
     tremor: float = 0.4  # how much the hide shivers on its sticks
     lag: float = 0.06  # how far the hands trail the body (seconds)
+    # story state the stage reports for the film's measured requirements, keyed over time:
+    # {name: [[time, value], ...]} (a number eases between keys; anything else holds until the next)
+    state: dict[str, list[tuple[Time, float | str | bool]]] = {}
 
 
 class Piece(BaseModel):
@@ -102,8 +107,10 @@ class Piece(BaseModel):
 
     model_config = ConfigDict(extra="allow")
     kind: str
+    id: str = ""  # the name the film's story model knows it by (bind it in `binds` if it differs)
     x: float = 0.0
     y: float = 0.0
+    back: float | list = 0.0  # metres back from the camera's front line; keyed [[t, metres], ...] to move
     on: tuple[Time, Time] | None = None
 
 
@@ -135,6 +142,11 @@ class Camera(Strict):
     takes: dict[str, list[CameraKey]] = {}  # take id -> keys; a take left out follows 04_shots.yaml
 
 
+class Depth(Strict):
+    focal: float = 7.0  # metres: how fast things shrink with depth (smaller is a wider lens)
+    eye: float = 1.6  # metres: the eye line things shrink toward
+
+
 class Blocking(Strict):
     look: str  # the look's kit draws it (engine/looks/<look>/kit.js); the bible's look
     params: dict = {}  # the look's own settings for this film (each kit documents its own)
@@ -147,6 +159,12 @@ class Blocking(Strict):
     actors: dict[str, Actor] = {}
     camera: Camera = Field(default_factory=Camera)
     post: dict = {"fadeIn": 0.3, "fadeOut": 1.4}
+    depth: Depth = Field(default_factory=Depth)
+    # the scene query layer (docs/QUALITY.md): the film's model ids that the stage names differently,
+    # model groups as the actors in them, and how far a voice carries in open air (metres)
+    binds: dict[str, str] = {}
+    groups: dict[str, list[str]] = {}
+    hearing: float = 25.0
 
 
 def load(edir: Path) -> Blocking | None:
@@ -225,7 +243,7 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             else:
                 typ, _, who = (w.steps or f"step:{name}").partition(":")
                 strikes = T.select(typ, who, tuple(span(w.between)) if w.between else None)
-            walks.append({"to": w.to, "strikes": strikes, "lift": w.lift, "stance": w.stance, "swing": w.swing})
+            walks.append({"to": w.to, "strikes": strikes, "lift": w.lift, "stance": w.stance, "swing": w.swing, "back": w.back})
         acts = []
         for k in a.acts:
             mods = {f: v for f, v in (k.model_extra or {}).items()}
@@ -237,6 +255,7 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             "on": span(a.on),
             "enter": T(a.enter) if a.enter is not None else None,
             "z": a.z,
+            "back": a.back,
             "walks": walks,
             "turns": sorted([[T(x.t), 1 if x.to == "right" else -1, x.dur] for x in a.turns]),
             "acts": acts,
@@ -244,6 +263,7 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             "hits": [[T(h.t), h.px, h.dur] for h in a.hits],
             "tremor": a.tremor,
             "lag": a.lag,
+            "state": {k: [[T(x[0]), x[1]] for x in v] for k, v in a.state.items()},
         }
     cams = {tid: [{**k.model_dump(exclude_none=True), "t": T(k.t)} for k in keys] for tid, keys in b.camera.takes.items()}
     return {
@@ -258,4 +278,8 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
         "actors": actors,
         "camera": {"seed": b.camera.seed, "breathe": b.camera.breathe, "takes": cams},
         "post": b.post,
+        "depth": b.depth.model_dump(),
+        "binds": b.binds,
+        "groups": b.groups,
+        "hearing": b.hearing,
     }

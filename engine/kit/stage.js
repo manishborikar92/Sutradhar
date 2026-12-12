@@ -38,7 +38,8 @@ import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
 import { applyCamera } from "../camera.js";
 import { resolve, act, tremor, withFeel, POSES } from "../puppet.js";
-import { m, registerGround, viewOf } from "../world.js";
+import { m, UNIT, keyed, registerGround, viewOf } from "../world.js";
+import { toScreen } from "../camera.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
 import { takes, captions, enterTable } from "./takes.js";
@@ -53,13 +54,21 @@ const ownFeet = (k) => k.feet;
 export function actorTrack(name, a, spec, o = {}) {
   const jaw = o.jaw ?? (() => 0), seed = o.seed ?? 3;
   const walks = [];
-  let x = m(a.x);
+  let x = m(a.x), back = a.back ?? 0;
   for (const w of a.walks) {
     const wk = stepper(spec, w.strikes, x, m(w.to), { lift: w.lift, stance: w.stance });
     wk.swing = w.swing;
+    // a walk may also go toward or away from the camera: back eases from where it was to w.back
+    wk.back0 = back; wk.back1 = w.back ?? back; back = wk.back1;
     walks.push(wk);
     x = m(w.to);
   }
+  const backAt = (t) => {
+    let b = a.back ?? 0;
+    for (const wk of walks) if (t >= wk.start) b = lerp(wk.back0, wk.back1, smoother(ramp(t, wk.start, Math.max(wk.end, wk.start + 1e-3))));
+    return b;
+  };
+  const nameAt = (list, t) => { let v = null; for (const k of list) if (k[0] <= t) v = k[1]; return v; };
   const keys = a.acts.map(([t, pose, mods, dur, ease]) => {
     const k = [t, { ...resolve(pose), ...mods }, dur, ease];
     k.feet = "footF" in (POSES[pose] ?? {}) || "footF" in mods;
@@ -103,7 +112,10 @@ export function actorTrack(name, a, spec, o = {}) {
     const [dx, dy] = tremor(t, seed, a.tremor); p.x += dx; p.y += dy;
     p.jaw = Math.max(p.jaw ?? 0, jaw(name, t));
     const alpha = a.on ? ramp(t, a.on[0], a.on[0] + 0.3) * (1 - ramp(t, a.on[1] - 0.3, a.on[1])) : 1;
-    return { pose: feel.length ? withFeel(p, feel, t) : p, x: rx, y: 0, alpha, depth: 0, enter: a.enter, air: false };
+    return {
+      pose: feel.length ? withFeel(p, feel, t) : p, x: rx, y: 0, alpha, depth: 0, enter: a.enter, air: false,
+      back: backAt(t), face: turn >= 0 ? 1 : -1, act: nameAt(a.acts, t) ?? "stand", feeling: nameAt(feel, t),
+    };
   };
 }
 
@@ -168,8 +180,66 @@ export function stage(cues, sig = {}) {
   }
   const cam = takes(SHOTS, PATHS, { breathe: B.camera.breathe, seed: B.camera.seed, enter: enterTable(L.TRANSITIONS) });
 
+  // depth: how far back from the camera's front line a thing stands, in metres. A thing further
+  // back is drawn smaller and higher, toward the eye line, about the camera (so it moves less
+  // as the camera pans), and behind what is nearer. A blocking with no depth draws as before.
+  const DEPTH = B.depth ?? {}, FOCAL = m(DEPTH.focal ?? 7), EYE = m(DEPTH.eye ?? 1.6);
+  const pieceBack = (p, t) => keyed(p.back, t, 0);
+  const deep = B.set.some((p) => p.back) || names.some((n) => B.actors[n].back || B.actors[n].walks.some((w) => w.back));
+  const shrink = (back) => FOCAL / (FOCAL + m(Math.max(back, -0.9 * (DEPTH.focal ?? 7))));
+  // the world point (x, y) of a thing `back` metres deep, where it lands on the front plane
+  const project = (x, y, back, cm) => { const k = shrink(back), hy = GROUND - EYE; return [cm.x + (x - cm.x) * k, hy + (y - hy) * k]; };
+  const atDepth = (c, back, cm, fn) => {
+    if (!back) return fn();
+    const k = shrink(back), hy = GROUND - EYE;
+    c.save(); c.translate(cm.x * (1 - k), hy * (1 - k)); c.scale(k, k); fn(); c.restore();
+  };
+  const farBack = () => Math.max(0, ...B.set.map((p) => (Array.isArray(p.back) ? Math.max(...p.back.map((k) => k[1])) : p.back ?? 0)),
+    ...names.map((n) => Math.max(B.actors[n].back ?? 0, ...B.actors[n].walks.map((w) => w.back ?? 0))));
+  const FAR = farBack() + 2;
+
   // drawing
+  function drawDeep(c, t, cm) {
+    const E = { ...env(t, cm), deep: true };
+    const inView = (x, half, back) => { const [a] = project(x - half, GROUND, back, cm), [b] = project(x + half, GROUND, back, cm); return b > E.view[0] && a < E.view[2]; };
+    L.surface(c, E);
+    c.save(); applyCamera(c, cm);
+    registerGround(c, GROUND, E.view[0], E.view[2]);
+    L.layer(c, (Ly) => {
+      L.backdrop(Ly, E);
+      L.ground(Ly, project(0, GROUND, FAR, cm)[1], E); // the ground reaches back to the furthest thing,
+      L.ground(Ly, GROUND, E); // and the near ground keeps the look's own edge under the front line
+      if (sig.behind) sig.behind(Ly, t, cm, rig);
+    }, E);
+    const items = [];
+    B.set.forEach((p, i) => {
+      if (p.on && (t < p.on[0] || t > p.on[1])) return;
+      items.push({ back: pieceBack(p, t), order: 0, i, p });
+    });
+    names.forEach((n, i) => items.push({ back: drawn(n, t).back ?? 0, order: 1, i, n }));
+    items.sort((a, b) => b.back - a.back || a.order - b.order || a.i - b.i);
+    for (const it of items) {
+      if (it.p) {
+        const p = it.p, kind = L.SET[p.kind], x = m(p.x) + (kind.at ? kind.at(p, t) : 0);
+        if (inView(x, kind.half(p), it.back)) L.layer(c, (Ly) => atDepth(Ly, it.back, cm, () => kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E)), E);
+      } else {
+        const n = it.n, s = drawn(n, t);
+        if (s.alpha <= 0.001 || s.hidden) continue;
+        atDepth(c, it.back, cm, () => L.drawFigure(c, s.pose, spec[n], {
+          t: heldTime(t, step), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
+          id: n, prop: s.prop, air: s.air || undefined, env: E,
+        }));
+      }
+    }
+    if (sig.front) sig.front(c, t, cm, rig);
+    c.restore();
+    if (sig.over) sig.over(c, t, cm, rig);
+    if (L.over) L.over(c, E);
+    captions(c, t, T.texts, L.caption);
+  }
+
   function drawWorld(c, t, cm) {
+    if (deep) return drawDeep(c, t, cm);
     const E = env(t, cm);
     const inView = (x, half) => x + half > E.view[0] && x - half < E.view[2];
     L.surface(c, E);
@@ -217,9 +287,59 @@ export function stage(cues, sig = {}) {
     });
   }
 
+  // what is on the stage at t, for the scene query layer (sutradhar/quality/space.py)
+  const FRAME = 1 / FPS;
+  const cutAt = (t) => SHOTS.some((sh, i) => i > 0 && sh.transition === "cut" && sh.start > t - FRAME + 1e-6 && sh.start <= t + 1e-6);
+  const screenBox = (x0, x1, y0, y1, back, cm) => {
+    const [a, b] = [project(x0, y1, back, cm), project(x1, y0, back, cm)];
+    const p = toScreen(cm, a), q = toScreen(cm, b);
+    return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])];
+  };
+  // a keyed value at t: numbers ease between keys (world.js keyed), anything else holds
+  const stateAt = (v, t) => {
+    if (!v.every((k) => typeof k[1] === "number")) { let out = v[0][1]; for (const k of v) if (k[0] <= t) out = k[1]; return out; }
+    return keyed(v, t, 0);
+  };
+  function scene(t) {
+    const cm = cam.cameraAt(t) ?? { x: 0, y: GROUND - m(1.1), zoom: 1, rot: 0 };
+    const things = {};
+    names.forEach((n) => {
+      const s = actor(n, t), s2 = actor(n, Math.min(t + FRAME, END)), h = spec[n].height ?? 1.7, lift = (s.y ?? 0) / UNIT, back = s.back ?? 0;
+      const w = 0.45 * h, x = s.x / UNIT;
+      things[n] = {
+        kind: "actor", on: s.alpha > 0.5 && !s.hidden, x, back, lift, w, d: 0.4, h, face: s.face ?? 1, eye: 0.92 * h,
+        eyes_open: (s.pose.lid ?? 0) < 0.9, v: Math.hypot(s2.x / UNIT - x, (s2.back ?? 0) - back) / FRAME, solid: false,
+        box: screenBox(s.x - m(w / 2), s.x + m(w / 2), GROUND - m(lift + h), GROUND - m(lift), back, cm), solid_box: null,
+        state: {
+          act: s.act, ...(s.feeling ? { feel: s.feeling } : {}),
+          ...Object.fromEntries(Object.entries(B.actors[n].state ?? {}).filter(([, v]) => v.length).map(([k, v]) => [k, stateAt(v, t)])),
+        },
+      };
+    });
+    B.set.forEach((p, i) => {
+      const kind = L.SET[p.kind], name = p.id || `${p.kind}#${i}`, back = pieceBack(p, t);
+      const x = (m(p.x) + (kind.at ? kind.at(p, t) : 0)) / UNIT, half = kind.half(p) / UNIT;
+      const bx = kind.box ? kind.box(p, t) : { w: 2 * half, d: 0.5, h: 1, solid: false };
+      const lift = (p.y ?? 0) + (bx.lift ?? 0), solid = bx.solid !== false && bx.h > 0;
+      const state = {};
+      for (const [f, v] of Object.entries(p)) if (Array.isArray(v) && v.length && Array.isArray(v[0]) && f !== "on" && f !== "back") state[f] = stateAt(v, t);
+      things[name] = {
+        kind: "piece", order: i, on: !(p.on && (t < p.on[0] || t > p.on[1])), x, back, lift, w: bx.w, d: bx.d ?? 0.5, h: bx.h, face: 1, solid,
+        box: screenBox(m(x - half), m(x + half), GROUND - m(lift + Math.max(bx.h, 0.05)), GROUND - m(lift), back, cm),
+        solid_box: solid ? screenBox(m(x - bx.w / 2), m(x + bx.w / 2), GROUND - m(lift + bx.h), GROUND - m(lift), back, cm) : null, state,
+      };
+    });
+    return { t, cut: cutAt(t), light: light(t), hearing: B.hearing ?? 25, things };
+  }
+
   const film = createFilm({
     duration: END, look: L.look, shots: cam.shotsFor(drawWorld), modelSheet, cameraAt: cam.cameraAt,
     post: B.post, fonts: L.FONTS, fontSample: META.title?.hi ?? "",
   });
-  return { film, rig, light, cameraAt: cam.cameraAt, mount: () => (typeof window !== "undefined" ? film.mount() : null) };
+  const mount = () => {
+    if (typeof window === "undefined") return null;
+    window.__scene = scene;
+    return film.mount();
+  };
+  return { film, rig, light, scene, project, cameraAt: cam.cameraAt, mount };
 }
