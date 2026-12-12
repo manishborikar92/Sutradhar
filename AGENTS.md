@@ -7,7 +7,8 @@ merges into `studio-pipeline` or `main`, and nothing here changes how Sutradhar'
 
 Rules for coding agents (Claude Code, Codex, Gemini CLI, Antigravity) working on this branch.
 Read [docs/SILENT.md](docs/SILENT.md) before making a film (what makes a wordless film work and
-how the toon look acts), [docs/RUNBOOK.md](docs/RUNBOOK.md) for the run,
+how the toon look acts), [docs/QUALITY.md](docs/QUALITY.md) before writing a film's story model and
+requirements, [docs/RUNBOOK.md](docs/RUNBOOK.md) for the run,
 [docs/PRODUCTION.md](docs/PRODUCTION.md) before making or changing an episode, and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the pipeline or the engine.
 

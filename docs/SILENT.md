@@ -21,6 +21,13 @@ gates every film shares with Sutradhar.
 Each beat says what the audience must understand, and the one picture and the one sound that
 tell it. If a beat needs a word to make sense, it is the wrong beat.
 
+## The story model and the film's own requirements
+
+After the gag map, write the story model and the requirements as docs/QUALITY.md says. The model
+says who knows what at every moment; the requirements say what the picture and sound must get
+right for this story to be understood with no words. A trick that fools a character has to be
+hidden from that character on screen, not only from the camera.
+
 ## The silent test
 
 Before a film is called done, retell it from the frames alone (the review pack's strips and

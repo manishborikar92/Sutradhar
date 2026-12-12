@@ -22,6 +22,13 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     sound.py               the rendered sound (hushes, dead air, cuts, music bed, low end)
     picture.py             the probed frames (scale, ground, contact, camera, sky, faces, ...)
     engine_data.py         facts read from the engine (emotions, size ranges)
+  quality/                 each film's story model and its own requirements (docs/QUALITY.md)
+    questions.yaml         the open list of kinds of failure every film answers
+    model.py               01_story/model.yaml: who knows what and when
+    requirements.py        01_story/requirements.yaml: questions, requirements, challenge
+    checks.py              the check language a measured requirement is written in
+    facts.py               answers to its predicates from a table (ProbeFacts comes from the engine)
+    gates.py               the model and requirements gates (logic and structure, no story rules)
   audio/                   the sound engine
     dsp.py                 envelopes, filters, noise, panning, hall reverb (seeded)
     theory.py              tonic, scales, chords
@@ -110,7 +117,7 @@ which the bible gate and the identity gate compare against (`sutradhar/identity.
 `python -m sutradhar make <slug>` runs these steps and stops at the first failure:
 
 1. **Pre-production gates.** `documents.py` loads `00_brief` to `05_timeline`; `gates/preproduction.py`
-   checks each one.
+   checks each one. A wordless film's story model and requirements are checked by `quality/gates.py`.
 2. **Score.** `score.py` in the episode composes on a `Score` (`audio/score.py`) with the
    timeline in `s.timeline`. The sound gate checks the pre-mix and the music stem.
 3. **Master.** `audio/master.py` brings the mix to the loudness in `episode.yaml`.

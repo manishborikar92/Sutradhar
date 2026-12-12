@@ -131,6 +131,24 @@ The pre-production documents, in order, as docs/PRODUCTION.md describes: `01_sto
 story's facts from the dossier (`facts` in beats.yaml cite them) and the words on screen from
 the script. `python -m sutradhar check <slug>` shows every failure at once.
 
+A wordless film adds two documents after the gag map and before the bible (docs/QUALITY.md):
+
+1. `01_story/model.yaml`: the story as who knows what and when. Write it from the dossier and
+   the gag map: every character, thing and place, the facts the story turns on, each event with
+   who does it, who notices it and who it is kept from, and the moments with what each mind
+   feels and believes. The `model` gate shows where the logic does not hold; fix the story, not
+   the gate.
+2. `01_story/requirements.yaml`: what this film must get right on screen. Answer every question
+   in `sutradhar/quality/questions.yaml` for this story, then write the requirements, measured
+   where the engine can measure and judged where it cannot, each serving events or moments of
+   the model. Then start a second agent with fresh context (a subagent that is given only the two
+   files and docs/QUALITY.md, "The challenger") to challenge the list. Record each of its notes
+   under `challenge` with its outcome and reason, change the list for each accepted note, and set
+   `done: true`.
+
+Never write a requirement that names something not in this film's model, and never copy one from
+another film: each film finds its own.
+
 ## animate
 
 Block the film in `06_blocking.yaml` and write `score.py` from the timeline (docs/PRODUCTION.md,

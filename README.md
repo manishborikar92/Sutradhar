@@ -88,6 +88,7 @@ the synopsis, in Devanagari, IAST or plain English spellings. The timeline is th
 from the same event.
 
 - [docs/SILENT.md](docs/SILENT.md): how a wordless film is told, the toon look, the cartoon sound kit.
+- [docs/QUALITY.md](docs/QUALITY.md): how each film writes its story model and finds its own requirements.
 - [docs/RUNBOOK.md](docs/RUNBOOK.md): making the next video with `run`, stage by stage.
 - [docs/PRODUCTION.md](docs/PRODUCTION.md): the documents, every gate, and the craft rules for
   scenes and scores.

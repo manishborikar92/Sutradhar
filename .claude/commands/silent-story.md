@@ -3,7 +3,7 @@ description: Make the next Silent Stories film (wordless, code-drawn) from one p
 argument-hint: "[story id or slug to carry on] [--mode semi|offline|auto]"
 ---
 
-Make the next Silent Stories film. Read AGENTS.md, docs/SILENT.md and docs/RUNBOOK.md first;
+Make the next Silent Stories film. Read AGENTS.md, docs/SILENT.md, docs/QUALITY.md and docs/RUNBOOK.md first;
 their rules hold throughout. This is an autonomous run: do not stop to ask me anything until the
 run prints `done`, `blocked` or `failed`.
 
@@ -18,6 +18,8 @@ Arguments: $ARGUMENTS
    as the RUNBOOK section named in `runbook` says, using `failures`, then run `next`. Keep going
    on your own: research from pages you actually read and quote them word for word, then write
    the gag map (`01_story/beats.yaml`: hook, setup, escalation, trick, reversal, button), the
+   story model and the film's own requirements (`01_story/model.yaml` and
+   `01_story/requirements.yaml`, docs/QUALITY.md), with a fresh subagent as the challenger, the
    bible in the `toon` look, the shots and timeline, the blocking (`06_blocking.yaml`, staged by
    the scene kit, with expressions and comic symbols on every beat) and the score (cartoon
    effects on every contact, the hero's theme, a held silence before the reversal), and the
