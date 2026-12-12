@@ -138,13 +138,36 @@ export function palm(P, p, x, y, t) {
   for (let i = 0; i < 3; i++) disc(P, tip[0] + (i - 1) * M(0.12), tip[1] + M(0.12), M(0.1), [120, 90, 50]);
 }
 
-/** A round bush. p: { w (metres, 1.4), rgb, flowers }. */
-export function bush(P, p, x, y) {
-  const w = M(p.w ?? 1.4), g = col(p.rgb ?? COL.green), r = prng(p.seed ?? 5);
-  const clumps = [[-w * 0.25, -w * 0.22, w * 0.3], [w * 0.22, -w * 0.2, w * 0.3], [0, -w * 0.38, w * 0.32]];
+/**
+ * How far a bush's clumps are thrown by a rustle (keyed 0..1): a quick, uneven shiver in metres,
+ * nothing while it is still. Each clump i shakes on its own beat, so the bush rustles, not slides.
+ */
+export function shake(p, t, i = 0) {
+  const r = keyed(p.rustle, t, 0);
+  if (r <= 0.001) return [0, 0];
+  const f = 23 + 7 * i, ph = 1.7 * i + (p.seed ?? 5);
+  return [0.09 * r * Math.sin(t * f + ph), 0.05 * r * Math.sin(t * (f * 1.3) + ph * 2)];
+}
+
+/**
+ * A round bush. p: { w (metres, 1.4), h, rgb, flowers, rustle (keyed 0..1: someone inside it
+ * shakes it; leaves fly off while it is above 0.5) }.
+ */
+export function bush(P, p, x, y, t = 0) {
+  const w = M(p.w ?? 1.4), g = col(p.rgb ?? COL.green), r = prng(p.seed ?? 5), hk = (p.h ?? 1.3) / ((p.w ?? 1.4) * 0.7);
+  const clumps = [[-w * 0.25, -w * 0.22 * hk, w * 0.3], [w * 0.22, -w * 0.2 * hk, w * 0.3], [0, -w * 0.38 * hk, w * 0.32]].map(([cx, cy, cr], i) => {
+    const [sx, sy] = shake(p, t, i);
+    return [cx + M(sx), cy + M(sy), cr];
+  });
   for (const [cx, cy, cr] of clumps) { P.beginPath(); P.arc(x + cx, y + cy, cr, 0, 7); P.lineWidth = LW * 2; P.strokeStyle = css(LINE); P.stroke(); }
   for (const [cx, cy, cr] of clumps) disc(P, x + cx, y + cy, cr, g, { line: 0, size: cr * 2 });
-  if (p.flowers) for (let i = 0; i < 6; i++) disc(P, x + (r() - 0.5) * w * 0.8, y - w * (0.15 + 0.45 * r()), M(0.05), col(p.flowers), { shadow: 0 });
+  if (p.flowers) for (let i = 0; i < 6; i++) disc(P, x + (r() - 0.5) * w * 0.8, y - w * (0.15 + 0.45 * r()) * hk, M(0.05), col(p.flowers), { shadow: 0 });
+  // leaves thrown off by a hard rustle, drifting up and out
+  const rr = keyed(p.rustle, t, 0);
+  if (rr > 0.5) for (let i = 0; i < 4; i++) {
+    const u = (t * 1.6 + i * 0.27) % 1, sx = (i % 2 ? 1 : -1) * w * (0.3 + 0.5 * u);
+    oval(P, x + sx, y - w * (0.6 + 0.4 * u) * hk, M(0.07), M(0.035), g, { rot: t * 6 + i, alpha: (rr - 0.5) * 2 * (1 - u), size: M(0.14) });
+  }
 }
 
 /** A bamboo fence. p: { w (metres, 4), h (metres, 1.1) }. */
@@ -164,7 +187,7 @@ export function pot(P, p, x, y) {
 
 /**
  * A wooden chest bound in brass. p: { w (metres, 0.7), open (keyed 0..1), lift (metres off the
- * ground, keyed), shift (keyed, metres), stones (true: what is inside is rocks), gold, rim (keyed
+ * ground, keyed), shift (keyed, metres), stones (true: what is inside is rocks), gold, fill (keyed 0..1: how full it is, shown while open; 1), rim (keyed
  * metres: when above 0, only what is higher than this is drawn, so the chest can sink into a well) }.
  */
 export function chest(P, p, x, y, t) {
@@ -175,8 +198,14 @@ export function chest(P, p, x, y, t) {
   if (rim > 0.01) { P.beginPath(); P.rect(xx - w * 2, y - M(rim) - M(6), w * 4, M(6)); P.clip(); }
   shape(P, rect(xx - w / 2, yy, xx + w / 2, yy - h * 0.72), COL.wood, { ...sharp, size: w });
   if (open > 0.05) {
-    shape(P, rect(xx - w / 2 + M(0.04), yy - h * 0.72, xx + w / 2 - M(0.04), yy - h * 0.62), p.stones ? COL.stone : COL.gold, { ...sharp, shadow: 0, size: w });
-    if (p.stones) for (let i = 0; i < 4; i++) disc(P, xx - w * 0.3 + i * w * 0.2, yy - h * 0.75, M(0.06), COL.stone);
+    // what is inside rises with fill (keyed 0..1): an empty chest shows its dark floor
+    const fill = keyed(p.fill, t, 1), top = yy - h * 0.72;
+    shape(P, rect(xx - w / 2 + M(0.04), top, xx + w / 2 - M(0.04), top + h * 0.1), [70, 46, 40], { ...sharp, shadow: 0, size: w });
+    if (fill > 0.02) {
+      shape(P, rect(xx - w / 2 + M(0.04), top - h * 0.1 * fill, xx + w / 2 - M(0.04), top + h * 0.1), p.stones ? COL.stone : COL.gold, { ...sharp, shadow: 0, size: w });
+      const n = Math.round(6 * fill);
+      for (let i = 0; i < n; i++) disc(P, xx - w * 0.36 + (i % 4) * w * 0.24 + (i >= 4 ? w * 0.12 : 0), top - h * (0.04 + 0.08 * fill) - (i >= 4 ? M(0.07) : 0), M(0.065), p.stones ? shade(COL.stone, 0.92 + 0.04 * (i % 3)) : COL.gold);
+    }
   }
   P.save(); P.translate(xx - w / 2, yy - h * 0.72); P.rotate(-open * 1.7);
   shape(P, [[0, 0], [0, -h * 0.2], [w * 0.15, -h * 0.34], [w * 0.85, -h * 0.34], [w, -h * 0.2], [w, 0]], shade(COL.wood, 1.08), { smooth: false, size: w });
@@ -184,6 +213,16 @@ export function chest(P, p, x, y, t) {
   for (const k of [0.2, 0.8]) line(P, [[xx - w / 2 + w * k, yy], [xx - w / 2 + w * k, yy - h * 0.72]], M(0.04), { rgb: COL.gold });
   disc(P, xx, yy - h * 0.6, M(0.04), COL.gold);
   P.restore();
+}
+
+/**
+ * A heap of loose stones on the ground, smaller as stones are taken from it. p: { w (metres, 0.9),
+ * left (keyed 0..1: the share of the heap still there; 1), seed }.
+ */
+export function rocks(P, p, x, y, t) {
+  const w = M(p.w ?? 0.9), left = keyed(p.left, t, 1), r = prng(p.seed ?? 11), n = Math.round(9 * left);
+  const spots = Array.from({ length: 9 }, (_, i) => [(r() - 0.5) * w * (1 - 0.08 * Math.floor(i / 3)), -M(0.08) - Math.floor(i / 3) * M(0.1), M(0.08 + 0.04 * r())]);
+  for (let i = 0; i < n; i++) { const [dx, dy, rr] = spots[i]; disc(P, x + dx, y + dy, rr, shade(COL.stone, 0.9 + 0.06 * (i % 3)), { size: rr * 2 }); }
 }
 
 /** A palace column, carved. p: { h (metres, 4.5), rgb }. */

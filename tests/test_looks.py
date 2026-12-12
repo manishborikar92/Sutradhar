@@ -139,3 +139,25 @@ def test_every_toon_character_draws_in_every_emotion_pose_and_symbol():
         " console.log(JSON.stringify(n)); })"
     )
     assert got >= 8 * (25 + 35) + 10
+
+
+def test_the_toon_set_s_rustling_bush_filling_chest_and_stone_heap_follow_their_keys():
+    kit = (ENGINE / "looks" / "toon" / "kit.js").as_uri()
+    sets = (ENGINE / "looks" / "toon" / "set.js").as_uri()
+    got = node(
+        f"Promise.all([import('{kit}'), import('{sets}')]).then(([K, S]) => {{"
+        " const c = document.createElement('canvas').getContext('2d');"
+        " const bush = { w: 2, rustle: [[0, 0], [1, 1], [2, 0]] };"
+        " const chest = { stones: true, open: [[0, 1]], fill: [[0, 0], [4, 1]] };"
+        " const heap = { left: [[0, 1], [4, 0]] };"
+        " for (const t of [0, 1, 2, 4]) { K.SET.bush.draw(c, bush, 0, 0, t); K.SET.chest.draw(c, chest, 0, 0, t); K.SET.rocks.draw(c, heap, 0, 0, t); }"
+        " const still = S.shake(bush, 0), shaking = [0.9, 0.95, 1.0, 1.05].map((t) => S.shake(bush, t));"
+        " console.log(JSON.stringify({ still, moves: Math.max(...shaking.map(([x]) => Math.abs(x))),"
+        "  front: K.SET.house.front({}), depth: K.SET.house.box({}).d,"
+        "  full: K.SET.rocks.box(heap, 0).h, empty: K.SET.rocks.box(heap, 4).h, solid: K.SET.rocks.box(heap, 0).solid })); })"
+    )
+    assert got["still"] == [0, 0]  # a still bush does not move
+    assert got["moves"] > 0.03  # a rustle shakes it by centimetres
+    assert got["full"] > got["empty"] == 0  # the heap shrinks as stones are taken
+    assert got["solid"] is False  # a low heap hides nothing
+    assert got["front"] == got["depth"] / 2  # a house is drawn at its front wall, where its door is

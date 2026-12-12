@@ -109,6 +109,8 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
   A blocking with no depth draws exactly as before. Each kit's `SET` entry may give `box(p, t)`:
   the solid part of the piece in metres (`w`, `d`, `h`, `lift`, `solid: false` for what does not
   block sight, such as a fence), which the scene query layer uses for sight and hiding.
+  A deep piece may also give `front(p)`, the metres from its centre to its front face (a
+  house's front wall), so it is drawn and boxed on screen where a character at its door stands.
 - **What the stage reports** (`window.__scene(t)`, for docs/QUALITY.md): every actor and every
   set piece (by its `id`, or `kind#index`) with where it stands, its size, which way it faces,
   whether its eyes are open, its box on screen, its keyed details, and an actor's act, feel and

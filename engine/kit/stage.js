@@ -119,6 +119,18 @@ export function actorTrack(name, a, spec, o = {}) {
   };
 }
 
+/**
+ * How tall a body stands in its pose, in metres: a crouch, a kneel or a seat drops it by the
+ * pose's own drop (local units, upm to the metre), a lean folds the trunk, and a body lying
+ * down is only a little off the ground. What a character can see over, and be seen over,
+ * follows from this, not from their full height.
+ */
+export function bodyHeight(pose, height, upm) {
+  if (Math.abs(pose.rot ?? 0) > 1) return Math.min(height, 0.35);
+  const drop = Math.max(0, pose.y ?? 0) / upm;
+  return Math.max(0.35, (height - drop) * (0.55 + 0.45 * Math.cos(pose.lean ?? 0)));
+}
+
 /** The time a look's characters are drawn at: held for `step` frames (on twos, on threes). */
 export const heldTime = (t, step = 1) => (step > 1 ? (Math.floor(t * FPS / step + 1e-6) * step) / FPS : t);
 
@@ -185,6 +197,9 @@ export function stage(cues, sig = {}) {
   // as the camera pans), and behind what is nearer. A blocking with no depth draws as before.
   const DEPTH = B.depth ?? {}, FOCAL = m(DEPTH.focal ?? 7), EYE = m(DEPTH.eye ?? 1.6);
   const pieceBack = (p, t) => keyed(p.back, t, 0);
+  // a deep piece (a house) is drawn at its front face, where a character at its door stands;
+  // the scene query layer still knows its whole box, centred on pieceBack
+  const faceBack = (p, t) => pieceBack(p, t) - (L.SET[p.kind]?.front ? L.SET[p.kind].front(p) : 0);
   const deep = B.set.some((p) => p.back) || names.some((n) => B.actors[n].back || B.actors[n].walks.some((w) => w.back));
   const shrink = (back) => FOCAL / (FOCAL + m(Math.max(back, -0.9 * (DEPTH.focal ?? 7))));
   // the world point (x, y) of a thing `back` metres deep, where it lands on the front plane
@@ -214,7 +229,7 @@ export function stage(cues, sig = {}) {
     const items = [];
     B.set.forEach((p, i) => {
       if (p.on && (t < p.on[0] || t > p.on[1])) return;
-      items.push({ back: pieceBack(p, t), order: 0, i, p });
+      items.push({ back: faceBack(p, t), order: 0, i, p });
     });
     names.forEach((n, i) => items.push({ back: drawn(n, t).back ?? 0, order: 1, i, n }));
     items.sort((a, b) => b.back - a.back || a.order - b.order || a.i - b.i);
@@ -305,7 +320,8 @@ export function stage(cues, sig = {}) {
     const cm = cam.cameraAt(t) ?? { x: 0, y: GROUND - m(1.1), zoom: 1, rot: 0 };
     const things = {};
     names.forEach((n) => {
-      const s = actor(n, t), s2 = actor(n, Math.min(t + FRAME, END)), h = spec[n].height ?? 1.7, lift = (s.y ?? 0) / UNIT, back = s.back ?? 0;
+      const s = actor(n, t), s2 = actor(n, Math.min(t + FRAME, END)), lift = (s.y ?? 0) / UNIT, back = s.back ?? 0;
+      const h = bodyHeight(s.pose, spec[n].height ?? 1.7, L.upmOf(spec[n]));
       const w = 0.45 * h, x = s.x / UNIT;
       things[n] = {
         kind: "actor", on: s.alpha > 0.5 && !s.hidden, x, back, lift, w, d: 0.4, h, face: s.face ?? 1, eye: 0.92 * h,
@@ -326,8 +342,8 @@ export function stage(cues, sig = {}) {
       for (const [f, v] of Object.entries(p)) if (Array.isArray(v) && v.length && Array.isArray(v[0]) && f !== "on" && f !== "back") state[f] = stateAt(v, t);
       things[name] = {
         kind: "piece", order: i, on: !(p.on && (t < p.on[0] || t > p.on[1])), x, back, lift, w: bx.w, d: bx.d ?? 0.5, h: bx.h, face: 1, solid,
-        box: screenBox(m(x - half), m(x + half), GROUND - m(lift + Math.max(bx.h, 0.05)), GROUND - m(lift), back, cm),
-        solid_box: solid ? screenBox(m(x - bx.w / 2), m(x + bx.w / 2), GROUND - m(lift + bx.h), GROUND - m(lift), back, cm) : null, state,
+        box: screenBox(m(x - half), m(x + half), GROUND - m(lift + Math.max(bx.h, 0.05)), GROUND - m(lift), faceBack(p, t), cm),
+        solid_box: solid ? screenBox(m(x - bx.w / 2), m(x + bx.w / 2), GROUND - m(lift + bx.h), GROUND - m(lift), faceBack(p, t), cm) : null, state,
       };
     });
     return { t, cut: cutAt(t), light: light(t), hearing: B.hearing ?? 25, things };

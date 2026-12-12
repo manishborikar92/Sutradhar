@@ -144,3 +144,46 @@ def test_stage_reports_depth_and_sight(tmp_path):
     assert s.things["shrub"]["back"] > 0 and "back" not in s.things["shrub"]["state"]
     assert ask(f, "visible(pair)", 0.0)
     assert ask(f, "state(walker, 'carrying')", 1.0) == "nothing" and ask(f, "state(walker, 'carrying')", 4.0) == "pot"
+
+
+CROUCH = """
+look: toon
+light: {keys: [[0, 0.1, 0.4], [end, 0.1, 0.4]]}
+cast:
+  watcher: {archetype: guard}
+  hider: {archetype: thief}
+set:
+  - {kind: bush, id: shrub, x: -1.2, w: 1.6, back: 1}
+actors:
+  watcher: {x: 3, face: left, back: 1}
+  hider:
+    x: -2.4
+    face: right
+    back: 1
+    acts:
+      - {t: 0, pose: kneel, dur: 0.2}
+      - {t: 3, pose: stand, dur: 0.2}
+camera:
+  takes:
+    arrive: [{t: 0, on: [0, 1.5], metres: 12}]
+    blessing: [{t: 11, on: [0, 1.5], metres: 12}]
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_a_body_crouched_behind_a_bush_is_hidden_and_stands_up_into_view(tmp_path):
+    from sutradhar.quality.probe import scene_facts
+    from sutradhar.render import chrome_path
+    from tests.conftest import SAMPLE, sample_root
+
+    root = sample_root(tmp_path)
+    try:
+        chrome_path(root)
+    except Exception:
+        pytest.skip("no headless Chrome")
+    (root / "episodes" / SAMPLE / "06_blocking.yaml").write_text(CROUCH, encoding="utf-8")
+    f = scene_facts(root, SAMPLE, step=0.5)
+    low, tall = f.at(1.0).things["hider"], f.at(4.0).things["hider"]
+    assert low["h"] < tall["h"] - 0.25, "a kneeling body is reported lower than a standing one"
+    assert not ask(f, "sees(watcher, hider)", 1.0), "the bush hides the kneeling thief"
+    assert ask(f, "sees(watcher, hider)", 4.0), "standing, his head shows over the bush"

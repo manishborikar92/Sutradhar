@@ -26,6 +26,13 @@ import { mountDeterministicRuntime } from "./runtime.js";
 const DEFAULT_GRADE = { hi: [255, 214, 160], lo: [20, 30, 80], bloom: 0.4, hiA: 0.38, loA: 0.5 };
 const DEFAULT_POST = { grain: 0.03, grainFps: 6, vignette: 0.55, fadeIn: 0.6, fadeOut: 1.5, bloomFrom: 0.72, tone: { contrast: 1.1, saturate: 1.08 } };
 
+/**
+ * The time the outgoing take is drawn at while a transition blends it away. A lapse holds the
+ * outgoing picture at the instant before the join, so the world dissolves from that moment into
+ * the later one (time passing in a held frame); every other blend plays both takes on together.
+ */
+export const outgoingTime = (xf, start, t) => (xf && xf.kind === "lapse" ? start - 1e-3 : t);
+
 /** Full-frame colour flash (impacts, divine light). a = 0..1. */
 function flash(c, a, col = [255, 250, 240]) {
   if (a <= 0.005) return;
@@ -197,7 +204,7 @@ export function createFilm(opts) {
       if (xf && (xf.kind === "dissolve" || xf.kind === "lapse") && lt < xf.dur) {
         const b = blend.getContext("2d");
         b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
-        drawOutgoing(b, idx - 1, t);
+        drawOutgoing(b, idx - 1, outgoingTime(xf, shots[idx].start, t));
         ctx.save(); ctx.globalAlpha = 1 - smooth(lt / xf.dur); ctx.drawImage(blend, 0, 0); ctx.restore();
       }
     }

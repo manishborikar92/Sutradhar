@@ -285,3 +285,22 @@ def test_sounds_are_placed_from_the_stage(tmp_path):
     assert steps and all(-PAN_WIDTH - 1e-6 <= e["pan"] <= PAN_WIDTH + 1e-6 for e in steps)
     assert len({round(e["gain"], 3) for e in steps}) > 1, "the walkers' steps change as they cross the frame"
     assert (adir / "placement.json").exists()
+
+
+def test_a_lapse_dissolves_from_the_moment_before_it_while_a_dissolve_plays_on():
+    import json
+    import subprocess
+
+    from sutradhar.paths import ROOT
+
+    if shutil.which("node") is None:
+        pytest.skip("node not installed")
+    film = (ROOT / "engine" / "film.js").as_uri()
+    stub = "globalThis.document = { createElement: () => ({ getContext: () => ({}) }) };"
+    pair = "[F.outgoingTime({ kind: 'lapse' }, 10, 10.6), F.outgoingTime({ kind: 'dissolve' }, 10, 10.6)]"
+    code = f"{stub} import('{film}').then(F => console.log(JSON.stringify({pair})))"
+    out = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr[-600:]
+    held, played = json.loads(out.stdout.strip().splitlines()[-1])
+    assert held < 10 and held > 9.99  # the lapse's outgoing picture is the world just before the join
+    assert played == 10.6  # a dissolve's outgoing take plays on

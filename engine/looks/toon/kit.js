@@ -15,7 +15,7 @@ import { drawToon } from "./figures.js";
 import { castOf as castFrom } from "./cast.js";
 /** The cast library, for the look sheets (engine/sheets). */
 export { ARCHETYPES } from "./cast.js";
-import { house, well, garden, tree, palm, bush, fence, pot, chest, pillar, throne, curtain, backdrop as hills, ground as earth } from "./set.js";
+import { house, well, garden, tree, palm, bush, fence, pot, chest, rocks, pillar, throne, curtain, backdrop as hills, ground as earth } from "./set.js";
 
 export { look, caption, plate, upmOf };
 
@@ -39,12 +39,14 @@ export const backdrop = (c, env) => hills(c, env);
 
 /** The set library, at world px from blocking fields (metres). half(p): half its width. */
 export const SET = {
-  house: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: house, box: (p) => ({ w: p.w ?? 5, d: 4, h: p.h ?? 3.6 }) },
+  // a house is 4 m deep and drawn at its front wall (front: metres in front of its centre)
+  house: { half: (p) => m((p.w ?? 5) / 2 + 0.6), draw: house, front: () => 2, box: (p) => ({ w: p.w ?? 5, d: 4, h: p.h ?? 3.6 }) },
   well: { half: (p) => m((p.w ?? 1.7) / 2 + 0.4), draw: well, box: (p) => ({ w: p.w ?? 1.7, d: p.w ?? 1.7, h: p.h ?? 0.9 }) },
   garden: { half: (p) => m((p.w ?? 4) / 2), draw: garden, box: (p) => ({ w: p.w ?? 4, d: 2, h: 0.4, solid: false }) },
   tree: { half: (p) => m((p.h ?? 6) * 0.45), draw: tree, box: (p) => ({ w: 0.6, d: 0.6, h: p.h ?? 6 }) },
   palm: { half: (p) => m((p.h ?? 8) * 0.4), draw: palm, box: (p) => ({ w: 0.4, d: 0.4, h: p.h ?? 8 }) },
   bush: { half: (p) => m((p.w ?? 1.4) / 2 + 0.3), draw: bush, box: (p) => ({ w: p.w ?? 1.4, d: (p.w ?? 1.4) * 0.8, h: p.h ?? 1.3 }) },
+  rocks: { half: (p) => m((p.w ?? 0.9) / 2), draw: rocks, box: (p, t) => ({ w: p.w ?? 0.9, d: 0.6, h: 0.35 * keyed(p.left, t, 1), solid: false }) },
   fence: { half: (p) => m((p.w ?? 4) / 2), draw: fence, box: (p) => ({ w: p.w ?? 4, d: 0.1, h: 1.0, solid: false }) },
   pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot, box: (p) => ({ w: 2 * (p.r ?? 0.25), d: 2 * (p.r ?? 0.25), h: 2.4 * (p.r ?? 0.25) }) },
   chest: {
