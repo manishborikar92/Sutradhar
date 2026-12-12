@@ -290,7 +290,10 @@ class Score:
             bed, fx = np.ones(self.n), np.ones(self.n)
             for t0, t1 in self.silences:
                 bed *= _hush(self.ts, t0, t1, self.hush_music_out, self.hush_music_in)
-                fx *= _hush(self.ts, t0 + self.hush_fx_out, t1, self.hush_fx_out, self.hush_fx_in)
+                # effects die away inside the hush: over its first hush_fx_out s, or the whole
+                # hush when it is shorter, so a sound struck as the hush ends is not faded out
+                out = min(self.hush_fx_out, t1 - t0)
+                fx *= _hush(self.ts, t0 + out, t1, out, self.hush_fx_in)
             for k in ("music", "ambience"):
                 parts[k] = parts[k] * bed[:, None]
             for k in ("sfx", "reverb"):
