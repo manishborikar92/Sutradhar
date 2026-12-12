@@ -1,0 +1,20 @@
+# Story Writer: every line the film shows. Each line names the dossier facts it rests on; only
+# "framing" lines (a title) may state nothing. 05_timeline.yaml carries the same words.
+language: hi
+title: बाल हनुमान
+lines:
+  - { id: hook, kind: caption, text: "भूखे बालक को लाल सूरज फल लगा।", facts: [hungry, fruit] }
+  - { id: title, kind: framing, text: "बाल हनुमान" }
+  - { id: spared, kind: caption, text: "सूर्य ने बालक को नहीं जलाया।", facts: [leap, spared] }
+  - { id: vajra, kind: caption, text: "तब इंद्र ने वज्र छोड़ा।", facts: [thunderbolt] }
+  - { id: fall, kind: caption, text: "बालक पर्वत पर गिरा, जबड़ा टूटा।", facts: [jaw] }
+  - { id: cave, kind: caption, text: "पवन देव उसे गुफा में ले गए।", facts: [cave] }
+  - { id: breath, kind: caption, text: "सबकी साँस रुक गई।", facts: [breathless] }
+  - { id: revive, kind: caption, text: "ब्रह्मा के छूते ही बालक जी उठा।", facts: [revived] }
+  - { id: wind, kind: caption, text: "पवन फिर से बहने लगी।", facts: [wind-returns] }
+  - { id: name, kind: dialogue, who: indra, text: "इंद्र: हनु टूटी, यह हनुमान कहलाएगा।", facts: [named] }
+  - { id: boon, kind: dialogue, who: indra, text: "इंद्र: अब वज्र इसे चोट न देगा।", facts: [boon] }
+ending: >
+  The god who struck him gives him his name from the wound, Hanuman, the one with the broken jaw,
+  and promises that no thunderbolt will hurt him again, while the wind moves through the paper
+  world once more.

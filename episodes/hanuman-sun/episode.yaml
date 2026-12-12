@@ -1,0 +1,19 @@
+# बाल हनुमान: the child who leapt for the sun, was struck down by Indra's thunderbolt, and was
+# named for his broken jaw. Valmiki Ramayana, Uttara Kanda, chapters 35 and 36.
+slug: hanuman-sun
+title:
+  hi: बाल हनुमान
+  en: Hanuman and the Sun
+duration: 44.0
+fps: 30
+seed: 20261213
+fonts: ["Yatra One"]
+cues: {}
+audio:
+  voice: null      # captioned film: no narration
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Sources are in 01_research/dossier.yaml (Valmiki Ramayana, Uttara Kanda 35 and 36, Hari Prasad
+  Shastri's translation). Every caption cites a dossier fact in 01_story/script.yaml.

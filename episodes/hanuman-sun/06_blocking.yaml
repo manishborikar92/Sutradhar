@@ -1,0 +1,151 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js
+# in the paper look, engine/looks/paper/kit.js). Metres along the ground (x) and up from it (y).
+# Two places, one per part of the film:
+#   the sky (0-18 s): a crag and a fruit tree on the ground, clouds up the sky, Indra's cloud at
+#     14 m. The child leaps from x 2.3 and flies up toward the sun; scene.js flies him.
+#   the mountain (18-44 s): a rock at the left, the cave at x 5.8, a flock above. The child falls
+#     on it at x 2.45; the wind god carries him to the cave mouth; scene.js carries him.
+look: paper
+params:
+  sky: [[0, dawn], [1.5, dawn], [6.0, sky], [44, sky]]
+  wind: [[0, 1], [26.0, 1], [26.4, 0], [32.571, 0], [33.2, 1], [44, 1]]
+backdrop:
+  hills: [[236, 176, 130], [214, 112, 74], [110, 128, 60]]
+  rise: 180
+ground: { rgb: moss }
+sky:
+  # the sun belongs to the sky part only: on the mountain the story is the wind, not the sun
+  - body: sun
+    r: 115
+    path: [[0, 110, 1180], [4.0, 110, 1060], [12.0, 110, 640], [17.9, 110, 562]]
+light:
+  at: [540, 700]
+  keys: [[0, 0.0, 0.5], [26.0, 0.0, 0.4], [26.8, 0.45, 0.1], [32.571, 0.45, 0.1], [33.4, 0.0, 0.5], [end, 0.0, 0.5]]
+cast:
+  hanuman: { archetype: monkey-child, name: बाल हनुमान }
+  vayu:
+    archetype: deity
+    name: पवन देव
+    dress: { skin: [170, 200, 226], cloth: peacock, border: white, scarf: white, crownRgb: [222, 226, 232], mustache: false }
+  indra:
+    archetype: deity
+    name: इंद्र
+    dress: { cloth: marigold, border: vermilion, scarf: indigo }
+set:
+  # the sky
+  - { kind: tree, x: 0.2, h: 5.5, seed: 3, fruit: true, on: [0, 18.0] }
+  - { kind: crag, x: 3.6, w: 3.6, h: 2.0, seed: 5, on: [0, 18.0] }
+  - { kind: cloud, x: 0.6, y: 4.6, w: 2.4, h: 0.9, seed: 1, drift: 0.05, on: [0, 18.0] }
+  - { kind: birds, x: 3.6, y: 3.6, n: 5, w: 1.8, h: 0.7, dx: 0.12, seed: 13, on: [0, 18.0] }
+  - { kind: cloud, x: 3.4, y: 7.8, w: 3.0, h: 1.0, seed: 2, drift: -0.04, on: [0, 18.0] }
+  - { kind: cloud, x: 0.2, y: 10.2, w: 2.2, h: 0.8, seed: 3, drift: 0.03, on: [0, 18.0] }
+  - { kind: cloud, x: 2.2, y: 12.6, w: 2.6, h: 0.9, seed: 4, drift: -0.03, on: [0, 18.0] }
+  - { kind: cloud, x: 3.8, y: 14.3, w: 3.2, h: 1.1, seed: 5, lift: 18, on: [0, 18.0] }
+  # the mountain
+  - { kind: crag, x: -0.4, w: 4.0, h: 1.6, seed: 9, on: [18.0, 44] }
+  - { kind: cloud, x: 1.0, y: 4.4, w: 2.6, h: 0.9, seed: 6, drift: 0.02, on: [18.0, 44] }
+  - { kind: cave, x: 5.8, w: 5.0, h: 3.2, on: [18.0, 44] }
+  - kind: birds
+    x: 2.6
+    y: 3.1
+    n: 7
+    w: 4.0
+    h: 1.0
+    dx: 0.05
+    seed: 17
+    fall: [[0, 0], [26.0, 0], [27.2, 1], [32.571, 1], [33.8, 0], [44, 0]]
+    on: [18.0, 44]
+  - kind: lotus
+    x: 3.2
+    y: 1.5
+    r: 0.38
+    bloom: [[29.0, 0], [29.714, 0.05], [31.0, 1], [33.6, 1], [34.8, 0], [44, 0]]
+    on: [29.143, 44]
+actors:
+  indra:
+    x: 3.8
+    face: left
+    z: 0
+    turns:
+      - { t: 30.0, to: right, dur: 0.05 }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: raise, pose: windup, dur: 0.6, ease: smooth }
+      - { t: throw, pose: cast, dur: 0.35, ease: smooth }
+      - { t: 16.4, pose: stand, dur: 0.6, ease: smooth }
+      - { t: name, pose: bless, dur: 0.6 }
+      - { t: 39.7, pose: attend, dur: 0.5, ease: smooth }
+      - { t: 40.3, pose: bless, handF: [180, -210], dur: 0.5 }
+      - { t: 43.0, pose: attend, dur: 0.6, ease: smooth }
+    feel: [[0, stern], [13.0, anger, 0.5], [16.9, stern, 0.6], [34.4, tender, 0.1], [38.5, content, 0.8]]
+  vayu:
+    x: 2.9
+    face: left
+    z: 1
+    on: [20.3, 44]
+    walks:
+      - { to: 4.4, steps: "step:vayu", between: [23.55, 25.1] }
+    turns:
+      - { t: 23.4, to: right, dur: 0.4 }
+      - { t: 29.17, to: left, dur: 0.05 }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 21.6, pose: attend, head: 0.2, dur: 0.4 }
+      - { t: grieve, pose: grief, dur: 0.6, ease: smooth }
+      - { t: 23.3, pose: stand, lean: 0.08, head: 0.15, handF: [150, 150], handB: [120, 160], dur: 0.8, ease: smooth }
+      - { t: 25.7, pose: kneel, lean: 0.35, head: 0.4, handF: [170, 90], handB: [150, 100], dur: 0.6, ease: smooth }
+      - { t: 29.8, pose: kneel, lean: 0.4, head: 0.4, handF: [200, 200], handB: [170, 210], dur: 0.6, ease: smooth }
+      - { t: 31.9, pose: kneel, lean: 0.0, head: -0.1, handF: [120, 60], handB: [90, 80], dur: 0.5, ease: smooth }
+      - { t: 33.6, pose: stand, dur: 0.6, ease: smooth }
+      - { t: 36.4, pose: namaste, dur: 0.6 }
+      - { t: 40.6, pose: attend, dur: 0.6, ease: smooth }
+    feel: [[0, sorrow], [21.4, grief, 0.5], [23.6, anger, 0.6], [25.5, grief, 0.6], [29.143, sorrow], [31.6, surprise, 0.3], [32.3, joy, 0.5], [41.0, content, 0.8]]
+  hanuman:
+    x: 2.3
+    face: left
+    z: 2
+    hits:
+      - { t: hit, px: 30 }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 1.3, pose: stand, head: -0.28, gazeY: -0.6, handF: [200, -110], handB: [60, 260], dur: 0.6, ease: smooth }
+      - { t: 2.45, pose: stand, y: 110, lean: 0.3, head: -0.2, handF: [110, 220], handB: [80, 230], footF: [120, 0], footB: [-130, 0], dur: 0.4, ease: smooth }
+      - { t: 3.0, pose: stand, rot: -0.35, lean: 0.25, head: -0.3, handF: [240, -170], handB: [210, -140], footF: [-60, -20], footB: [-170, -60], dur: 0.45, ease: smooth }
+      - { t: hit+0.12, pose: reel, rot: 0.6, handF: [60, -150], handB: [-100, -120], dur: 0.12, ease: out }
+      - { t: land, pose: lie, dur: 0.2, ease: smooth }
+      - { t: wake+0.6, pose: kneel, lean: 0.1, dur: 0.6, ease: smooth }
+      - { t: 33.7, pose: stand, dur: 0.6, ease: smooth }
+      - { t: 37.0, pose: attend, head: -0.15, dur: 0.5 }
+      - { t: 40.6, pose: namaste, dur: 0.6 }
+    feel: [[0, joy], [2.571, effort, 0.3], [3.0, joy, 0.4], [15.429, surprise, 0.3], [hit, pain, 0.1], [19.2, asleep, 0.5], [wake, surprise, 0.4], [32.3, joy, 0.5], [34.0, content, 0.8], [36.2, surprise, 0.3], [37.0, joy, 0.6]]
+camera:
+  seed: 11
+  takes:
+    sky:
+      - { t: 0.0, on: [2.0, 0.95], metres: 3.6 }
+      - { t: 2.3, on: [2.1, 1.0], metres: 3.6 }
+      - { t: 4.0, on: { actor: hanuman, y: 0.55 }, metres: 4.0 }
+      - { t: 10.9, on: { actor: hanuman, y: 0.55 }, metres: 4.6 }
+      - { t: 13.4, on: [3.5, 14.75], metres: 3.4 }
+      - { t: 14.9, on: [3.6, 14.85], metres: 3.2 }
+      - { t: 16.2, on: [2.6, 12.9], metres: 7.2 }
+      - { t: 18.0, on: [2.4, 12.4], metres: 7.4 }
+    mountain:
+      - { t: 18.0, on: [2.2, 1.0], metres: 3.8 }
+      - { t: 20.0, on: [2.3, 0.9], metres: 3.6 }
+      - { t: 21.0, on: [2.25, 0.85], metres: 3.8 }
+      - { t: 22.6, on: [2.3, 0.8], metres: 3.6 }
+      - { t: 23.4, on: [2.3, 0.85], metres: 3.6 }
+      - { t: 24.0, on: [3.2, 1.0], metres: 4.2 }
+      - { t: 24.6, on: [4.2, 1.0], metres: 4.2 }
+      - { t: 25.2, on: [4.45, 0.95], metres: 3.8 }
+      - { t: 26.3, on: [3.6, 1.75], metres: 6.4, hold: true }
+      - { t: 29.143, on: [3.6, 1.8], metres: 6.8 }
+    revive:
+      - { t: 29.143, on: [3.9, 0.9], metres: 3.6 }
+      - { t: 30.9, on: [3.05, 0.7], metres: 2.6 }
+      - { t: 32.6, on: [3.75, 0.85], metres: 3.2 }
+      - { t: 34.0, on: { mid: [hanuman, vayu], y: 0.95 }, metres: 3.4 }
+      - { t: 35.6, on: { mid: [indra, hanuman], y: 1.2 }, metres: 4.4 }
+      - { t: 40.0, on: { mid: [indra, vayu], y: 1.25 }, metres: 4.8, hold: true }
+      - { t: 44.0, on: [3.4, 1.6], metres: 5.6 }

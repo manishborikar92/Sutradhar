@@ -1,0 +1,47 @@
+# Cinematographer: three takes in one continuous paper world: the sky, the mountain, the cave
+# mouth. The camera travels inside each take (06_blocking.yaml camera keys).
+shots:
+  - id: sky
+    start: 0.0
+    end: 18.0
+    framing: fs
+    angle: low
+    move: crane
+    subject: hanuman
+    why: "the hook and the whole flight in one crane: the child on the crag with the sun beside him, up with him through the clouds, across to Indra on his cloud, then wide enough for the bolt to cross from one to the other"
+    path:
+      - { t: 0.0, framing: fs, on: "the child on the crag, the red sun on the left" }
+      - { t: 4.0, framing: fs, on: hanuman }
+      - { t: 12.0, framing: fs, on: "Indra on his cloud" }
+      - { t: 15.4, framing: ws, on: "Indra and the child, the bolt between them" }
+      - { t: 18.0, framing: ws, on: "the child falling" }
+  - id: mountain
+    start: 18.0
+    end: 29.143
+    framing: fs
+    move: track
+    transition: fold
+    subject: hanuman
+    key: true
+    cut_reason: "the sky folds shut like a card as he falls out of it, and opens on the mountain he lands on"
+    why: "signature: low and level on the fallen child, the wind god coming down to him and carrying him to the cave, then wide on the whole paper world hanging still with no wind"
+    path:
+      - { t: 18.0, framing: fs, on: "the mountain top as the child lands" }
+      - { t: 21.0, framing: fs, on: "the wind god kneeling by his son" }
+      - { t: 23.4, framing: fs, on: "the wind god carrying the child" }
+      - { t: 26.3, framing: ws, on: "the cave and the still world", hold: true }
+  - id: revive
+    start: 29.143
+    end: 44.0
+    framing: ms
+    move: push
+    transition: slide
+    subject: hanuman
+    cut_reason: "a new sheet slides over the still world: the creator's lotus, and life coming back"
+    why: "the lotus over the child, close on his face as he wakes, then back for Indra coming down to name him"
+    path:
+      - { t: 29.143, framing: fs, on: "the lotus above the child" }
+      - { t: 31.4, framing: mcu, on: "the child's face as he wakes" }
+      - { t: 33.0, framing: fs, on: "father and son, the wind back" }
+      - { t: 36.0, framing: ws, on: "Indra naming the child" }
+      - { t: 44.0, framing: ws, on: "the three of them by the cave" }

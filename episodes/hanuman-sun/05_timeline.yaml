@@ -1,0 +1,80 @@
+# Editor + Music Director: the single source of time for picture and sound. 105 bpm, one beat =
+# 0.571 s, misra chapu (7): one bar is exactly 4 s.
+bpm: 105
+beats_per_bar: 7
+offset: 0.0
+sections:
+  - { id: dawn, t: 0, mood: "the child and the red sun", pace: mid, instruments: [jaltarang, morsing] }
+  - { id: flight, t: 2.571, mood: "he leaps and flies", pace: fast, instruments: [morsing, kanjira, jaltarang] }
+  - { id: indra, t: 12.0, mood: "the god on his cloud", pace: mid, instruments: [kanjira, morsing_low] }
+  - { id: strike, t: 15.429, mood: "the thunderbolt", pace: fast, instruments: [kanjira, jaltarang_fall] }
+  - { id: fallen, t: 18.0, mood: "the fallen child, the grieving father", pace: slow, instruments: [jaltarang_low] }
+  - { id: breathless, t: 26.286, mood: "the world stops breathing", pace: still, instruments: [] }
+  - { id: revive, t: 29.143, mood: "drops of life", pace: slow, instruments: [jaltarang] }
+  - { id: windback, t: 32.571, mood: "the wind returns", pace: mid, instruments: [jaltarang, morsing, kanjira] }
+  - { id: naming, t: 35.429, mood: "the name", pace: slow, instruments: [jaltarang, kanjira_jingle] }
+cues:
+  leap: 2.571
+  title_in: 4.3
+  near_sun: 9.143
+  indra: 12.0
+  raise: 13.143
+  throw: 15.429
+  hit: 16.571
+  mountain_cut: 18.0
+  land: 18.857
+  vayu_in: 21.143
+  grieve: 22.286
+  lift: 23.429
+  cave: 25.143
+  still: 26.286
+  revive_cut: 29.143
+  lotus: 29.714
+  wake: 31.429
+  wind_back: 32.571
+  indra_land: 35.429
+  name: 36.0
+  boon: 40.0
+events:
+  - { t: 2.571, type: whoosh, gain: 0.6, sync: offbeat, who: hanuman }
+  - { t: 4.286, type: paper, gain: 0.45, sync: offbeat }
+  - { t: 6.857, type: wing, gain: 0.4, pan: 0.35, sync: beat }
+  - { t: 7.429, type: wing, gain: 0.4, pan: 0.4, sync: beat }
+  - { t: 15.429, type: whoosh, gain: 0.7, pan: 0.3, sync: beat, who: indra }
+  - { t: 16.571, type: vajra, gain: 1.0, sync: beat, who: hanuman }
+  - { t: 17.143, type: whoosh, gain: 0.5, sync: beat, who: hanuman }
+  - { t: 18.857, type: thud, gain: 0.8, sync: beat, who: hanuman }
+  - { t: 21.143, type: thud, gain: 0.35, pan: 0.2, sync: beat, who: vayu }
+  - { t: 22.286, type: thud, gain: 0.3, pan: 0.2, sync: beat, who: vayu }
+  - { t: 23.714, type: step, gain: 0.35, pan: 0.15, sync: offbeat, who: vayu }
+  - { t: 24.286, type: step, gain: 0.35, pan: 0.25, sync: offbeat, who: vayu }
+  - { t: 24.857, type: step, gain: 0.35, pan: 0.35, sync: offbeat, who: vayu }
+  - { t: 26.286, type: snap, gain: 0.5, sync: beat }
+  - { t: 29.143, type: paper, gain: 0.5, sync: beat }
+  - { t: 32.571, type: paper, gain: 0.55, sync: beat }
+  - { t: 33.143, type: wing, gain: 0.45, pan: -0.3, sync: beat }
+  - { t: 33.714, type: wing, gain: 0.4, pan: -0.35, sync: beat }
+  - { t: 35.429, type: thud, gain: 0.35, pan: -0.25, sync: beat, who: indra }
+texts:
+  - { id: hook, t0: 0.3, t1: 4.1, text: "भूखे बालक को लाल सूरज फल लगा।", kind: caption }
+  - { id: title, t0: 4.3, t1: 6.9, text: "बाल हनुमान", kind: title }
+  - { id: spared, t0: 8.3, t1: 11.7, text: "सूर्य ने बालक को नहीं जलाया।", kind: caption }
+  - { id: vajra, t0: 12.3, t1: 15.2, text: "तब इंद्र ने वज्र छोड़ा।", kind: caption }
+  - { id: fall, t0: 18.9, t1: 22.7, text: "बालक पर्वत पर गिरा, जबड़ा टूटा।", kind: caption }
+  - { id: cave, t0: 22.8, t1: 26.2, text: "पवन देव उसे गुफा में ले गए।", kind: caption }
+  - { id: breath, t0: 26.25, t1: 29.05, text: "सबकी साँस रुक गई।", kind: caption }
+  - { id: revive, t0: 29.5, t1: 32.8, text: "ब्रह्मा के छूते ही बालक जी उठा।", kind: caption }
+  - { id: wind, t0: 32.9, t1: 36.0, text: "पवन फिर से बहने लगी।", kind: caption }
+  - { id: name, t0: 36.2, t1: 40.3, text: "इंद्र: हनु टूटी, यह हनुमान कहलाएगा।", kind: subtitle, who: indra }
+  - { id: boon, t0: 40.4, t1: 43.9, text: "इंद्र: अब वज्र इसे चोट न देगा।", kind: subtitle, who: indra }
+silences:
+  - [16.25, 16.55]
+  - [26.6, 28.9]
+bridges:
+  - { t: 18.0, kind: L, sound: "the falling whoosh and the jaltarang's dropping run ring on as the sky folds onto the mountain" }
+  - { t: 29.143, kind: J, sound: "a single water bowl, the first drop of life, sounds before the new sheet slides over" }
+key_actions:
+  - { name: leap, t0: 2.1, t1: 3.6 }
+  - { name: strike, t0: 15.3, t1: 17.2 }
+  - { name: still, t0: 25.9, t1: 27.4 }
+  - { name: wake, t0: 30.9, t1: 33.9 }

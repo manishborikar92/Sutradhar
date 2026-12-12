@@ -1,0 +1,50 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: paper
+tone: >
+  A Sanjhi paper theatre: every hill, cloud, bird and god cut from coloured paper with fine
+  scissors, the lace of tiny holes letting the paper behind show through, each layer standing off
+  the one behind it and throwing its own shadow. Morning-bright and playful while the child flies,
+  sudden and loud at the thunderbolt, then a held breath in which nothing at all moves, then
+  warm again.
+references:
+  - work: Sanjhi, the cut-paper stencil craft of the Mathura and Vrindavan temples
+    learn: scenes cut as one lace of diamond and rosette holes, a flat bright paper showing through them, borders of repeated small cuts
+    avoid: copying any temple stencil's design; every piece here is cut new for this film and the craft's own Krishna subjects are not used
+  - work: Lotte Reiniger, The Adventures of Prince Achmed (1926)
+    learn: jointed paper figures that act with their whole silhouette, flight told by a figure crossing an empty sky
+    avoid: her black silhouettes and her figures; ours are coloured paper, lit from the front
+  - work: Michel Ocelot's paper-theatre films (Princes et Princesses, 2000)
+    learn: a toy theatre with layered flats, a camera that moves between the layers and opens them apart
+    avoid: his designs and his silhouette lighting
+palette: ["#F6C896", "#EE8C28", "#D43A28", "#78B0D6", "#2C3470", "#6E803C", "#F6B82E"]
+text_color: "#22181C"
+text_bg: "#FAF6EC"
+camera_grammar:
+  - begin low on the crag with the red sun on the left of the frame, then crane up with the child as he flies
+  - keep the child centred in an empty paper sky, the clouds passing down past him in their layers
+  - tilt up and across to the god on his cloud, then widen so the bolt crosses the frame from one to the other
+  - on the mountain, hold low and level on the fallen child; widen out when the world stops breathing
+  - close in on the child's face as he wakes, then step back for the god who names him
+native_move: >
+  The wind as the paper's life: every leaf, cloud, bird and blade of grass flutters while the
+  wind blows; when the wind god takes his breath away every piece hangs dead still, the birds
+  stop beating and drop, the light goes grey and the sound goes; when the child wakes the paper
+  shivers back to life.
+signature_shot: mountain
+style_frames: [6.0, 27.5, 37.5]
+identity:
+  medium: Sanjhi cut paper in a paper theatre, coloured sheets cut into lace and laid in layers that cast shadows
+  motion: jointed paper puppets moving smoothly on their brass pins, on ones; the set flutters in the wind
+  lettering: Yatra One letters on a pinked white paper banner that slides in from the side
+  music:
+    ensemble: [jaltarang, morsing, kanjira]
+    mode: yaman
+    tonic: G
+    tempo: 105
+    meter: 7 (misra chapu)
+    form: a bright jaltarang tune on the morsing's springy pulse as the child flies, the kanjira's hard slap at the thunderbolt, nothing at all while the world holds its breath, then single water bowls like drops as the child revives and the whole band again for his name
+  sound_world: [wind in paper and leaves, birds' wings, a thunderbolt's crack, a body falling on rock, paper sheets folding and sliding]
+  structure: a child's mistake, a god's blow, a father's grief that stops the world, then a gift and a name
+  opening: a small monkey child on a crag reaching toward a huge red sun
+  signature: a cut-paper world where every leaf and bird hangs still because the wind has stopped
+  ending: the god who struck the child giving him his name, the paper fluttering again around them

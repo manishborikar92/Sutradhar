@@ -1,0 +1,92 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check hanuman-sun` runs the research gate on this file.
+story_id: hanuman-sun
+question: Why did the infant Hanuman leap at the sun, what happened when Indra struck him, and how did he get his name?
+sources:
+  - id: shastri-35
+    title: The Ramayana of Valmiki, Uttara Kanda, Chapter 35 (The Story of Hanuman's Childhood)
+    kind: translation
+    edition: Hari Prasad Shastri, English translation (1952-1959), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424801.html
+    accessed: "2026-12-12"
+  - id: shastri-36
+    title: The Ramayana of Valmiki, Uttara Kanda, Chapter 36 (How Hanuman was cursed by the Ascetics)
+    kind: translation
+    edition: Hari Prasad Shastri, English translation (1952-1959), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424802.html
+    accessed: "2026-12-12"
+facts:
+  - id: hungry
+    claim: Left alone while his mother was away, the infant was very hungry.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "in his mother's absence suffered greatly from hunger"
+  - id: fruit
+    claim: He saw the rising sun, red as a bunch of flowers, took it for a fruit and went for it.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "he imagined it to be a fruit and rushed towards it"
+  - id: leap
+    claim: Wanting to catch hold of the rising sun, the child sprang into the sky.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "Turning to the rising sun, the child, himself like unto the dawn, wishing to lay hold of it, sprang into the sky."
+  - id: spared
+    claim: The sun did not burn the child, judging that the little one did not know what he was doing.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "That little One is not conscious of his error"
+  - id: thunderbolt
+    claim: Indra loosed his thunderbolt at the child and it struck him.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "with his finger loosed a thunderbolt that struck Hanuman"
+  - id: jaw
+    claim: The child fell on a mountain and broke his left jaw in the fall.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "the child fell on a mountain, in his fall breaking his left jaw"
+  - id: cave
+    claim: The wind god, his father, carried the child into a cave and withdrew there.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "withdrew into a cave to which he bore his child"
+  - id: breathless
+    claim: With the wind withdrawn, every creature everywhere lost its breath.
+    source: shastri-35
+    ref: Uttara Kanda 35
+    quote: "all creatures on every side were deprived of their breath"
+  - id: revived
+    claim: Brahma, the creator sprung from the lotus, touched the child and he came back to life like a watered seed.
+    source: shastri-36
+    ref: Uttara Kanda 36
+    quote: "merely by caressing the child, revived him as seed that is watered"
+  - id: wind-returns
+    claim: The wind god, glad again, went back to moving through every being as before.
+    source: shastri-36
+    ref: Uttara Kanda 36
+    quote: "began to circulate in all beings as erstwhile"
+  - id: named
+    claim: Indra, the god of a thousand eyes, names the child Hanuman because the thunderbolt shattered his jaw (hanu).
+    source: shastri-36
+    ref: Uttara Kanda 36
+    quote: "Since the thunderbolt escaped from my grasp and shattered his jaw, this child shall be called Hanuman."
+  - id: boon
+    claim: Indra blesses him that thunderbolts will never hurt him.
+    source: shastri-36
+    ref: Uttara Kanda 36
+    quote: "from to-day, he will be invulnerable to thunderbolts"
+variants:
+  - what: Indra is called "the God of a Thousand Eyes" where he names the child; the same chapter shows him mounting Airavata earlier.
+    sources: [shastri-35, shastri-36]
+    choice: The captions name him Indra (इंद्र), the usual name for the thousand-eyed god.
+  - what: Chapter 35 also tells of Rahu, whose eclipse the child spoiled and who complained to Indra.
+    sources: [shastri-35]
+    choice: The film leaves Rahu out and goes from the leap straight to Indra's thunderbolt; nothing it shows contradicts the chapter.
+not_in_source:
+  - Indra standing on a cloud; the text has him mount his elephant Airavata. The film keeps the elephant out and shows him on a cloud.
+  - Birds dropping from the sky; the text says all creatures lost their breath. The film shows it with birds and stilled paper.
+  - The creator is pictured as a lotus opening, not as a figure; the text calls him the one "sprung from the lotus".
+  - The mother's leaving is not shown; the opening caption says only that the child was hungry.
+verdict: go
+why: Chapters 35 and 36 of the Uttara Kanda tell every event the film shows, and the name's meaning is given in Indra's own words.

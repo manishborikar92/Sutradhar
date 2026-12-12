@@ -1,0 +1,17 @@
+# Producer: what we are making and the limits.
+slug: hanuman-sun
+story_id: hanuman-sun  # ledger/catalog.yaml
+topic: The hungry child Hanuman takes the rising sun for a fruit and leaps for it; Indra's thunderbolt breaks his jaw, the wind god takes the breath out of the world, and the child is revived and named
+language: hi
+duration: 44.0
+fps: 30
+voice: false   # captioned film: pictures, Hindi captions, music and effects
+audience: Hindi-speaking Shorts viewers who know Hanuman as the hero of the Ramayana but not why he carries that name
+must_have:
+  - a small monkey child and a huge red sun in the first second, and the leap
+  - the thunderbolt, the fall, and the whole world going still when the wind stops
+  - the revival and the name, Hanuman, from the broken jaw (hanu)
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code
+  - no 3D
+  - 9:16, under 60 s
