@@ -118,3 +118,14 @@ def test_the_starter_is_blocked_on_the_kit(tmp_path):
     assert gs and gs[0].passed, gs[0].failures()
     scene = (STARTER / "scene.js").read_text(encoding="utf-8")
     assert "engine/kit/stage.js" in scene and "stage(CUES" in scene
+
+
+def test_a_film_sets_its_own_drawing_step_and_draws_fast_action_on_ones(demo):
+    _, edir, d, ep = demo
+    raw = blocking.read_yaml((edir / blocking.FILE).read_text(encoding="utf-8"))
+    raw["motion"] = {"step": 2, "ones": [["bow", "bow+1"]]}
+    raw["actors"][next(iter(raw["actors"]))]["life"] = 0
+    b = blocking.Blocking(**raw)
+    out = blocking.resolve(b, d["timeline"], d["shots"], ep.duration, ep.cues)
+    assert out["motion"] == {"step": 2, "ones": [[pytest.approx(9.0), pytest.approx(10.0)]]}
+    assert next(iter(out["actors"].values()))["life"] == 0

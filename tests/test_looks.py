@@ -139,3 +139,39 @@ def test_a_vast_mouth_is_part_of_every_pose():
     puppet = (ENGINE / "puppet.js").as_uri()
     stand = node(f"import('{puppet}').then(m => console.log(JSON.stringify(m.STAND)))")
     assert stand["maw"] == 0
+
+
+def test_a_still_body_breathes_and_a_lifeless_one_does_not():
+    puppet = (ENGINE / "puppet.js").as_uri()
+    v = node(f"import('{puppet}').then(m => console.log(JSON.stringify([0, 1, 2, 3].map(t => m.life(t, 2, 1)).concat([m.life(1.3, 2, 0)]))))")
+    ys = [x["y"] for x in v[:4]]
+    assert max(ys) - min(ys) > 1.5 and all(0 <= y <= 5.01 for y in ys)  # the knees only ever give, never lift the feet
+    assert v[4] == {"y": 0, "lean": 0, "head": 0, "hand": 0}
+
+
+def test_a_flying_body_bobs_kicks_and_trails_speed_lines_that_hold_per_drawing():
+    tracks = (ENGINE / "kit" / "tracks.js").as_uri()
+    v = node(
+        f"import('{tracks}').then(m => console.log(JSON.stringify(["
+        "[0, 0.15, 0.3].map(t => m.flyCycle(t)),"
+        "m.flyCycle(0.2, { speed: 0 }),"
+        "m.addCycle({ y: 1, footF: [1, 2] }, { y: 2, footF: [3, 4] }),"
+        "m.speedOf(t => [t * 15, 0], 1)"
+        "])))"
+    )
+    kicks = [c["footF"][0] for c in v[0]]
+    assert max(kicks) - min(kicks) > 20
+    assert all(abs(x) < 1e-9 for x in (v[1]["y"], v[1]["footF"][0], v[1]["handF"][0]))
+    assert v[2] == {"y": 3, "footF": [4, 6]}
+    assert v[3] == pytest.approx(0.5)
+
+
+def test_a_camera_following_a_fast_flyer_keeps_it_where_the_keys_frame_it():
+    camera = (ENGINE / "camera.js").as_uri()
+    v = node(
+        f"import('{camera}').then(m => {{ const fly = t => [12 * t, 3]; "
+        "const keys = [{ t: 0, on: fly, metres: 7 }, { t: 2, on: fly, metres: 7 }, { t: 4, on: fly, metres: 11 }];"
+        "console.log(JSON.stringify([0.5, 1, 1.7, 3].map(t => [m.pathCamera(keys, t, { breathe: 0 }).x, 12 * t]))); })"
+    )
+    # the subject crosses 12 m a second; the camera stays on it instead of trailing behind
+    assert all(abs(cam - subject) < 1e-6 for cam, subject in v)

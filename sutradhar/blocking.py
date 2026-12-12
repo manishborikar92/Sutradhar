@@ -94,6 +94,7 @@ class Actor(Strict):
     hits: list[Hit] = []
     tremor: float = 0.4  # how much the hide shivers on its sticks
     lag: float = 0.06  # how far the hands trail the body (seconds)
+    life: float = 1.0  # breathing and weight shift while it stands still (0: a body with no life in it)
 
 
 class Piece(BaseModel):
@@ -135,6 +136,15 @@ class Camera(Strict):
     takes: dict[str, list[CameraKey]] = {}  # take id -> keys; a take left out follows 04_shots.yaml
 
 
+class Motion(Strict):
+    """How the characters are drawn in time. step: hold each drawing this many frames (1 on
+    ones, 2 on twos), overriding the look's MOTION.step for this film; ones: spans of fast
+    action drawn on ones whatever the step, so a leap or a strike never stutters."""
+
+    step: int | None = Field(default=None, ge=1, le=4)
+    ones: list[tuple[Time, Time]] = []
+
+
 class Blocking(Strict):
     look: str  # the look's kit draws it (engine/looks/<look>/kit.js); the bible's look
     params: dict = {}  # the look's own settings for this film (each kit documents its own)
@@ -147,6 +157,7 @@ class Blocking(Strict):
     actors: dict[str, Actor] = {}
     camera: Camera = Field(default_factory=Camera)
     post: dict = {"fadeIn": 0.3, "fadeOut": 1.4}
+    motion: Motion = Field(default_factory=Motion)
 
 
 def load(edir: Path) -> Blocking | None:
@@ -244,6 +255,7 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             "hits": [[T(h.t), h.px, h.dur] for h in a.hits],
             "tremor": a.tremor,
             "lag": a.lag,
+            "life": a.life,
         }
     cams = {tid: [{**k.model_dump(exclude_none=True), "t": T(k.t)} for k in keys] for tid, keys in b.camera.takes.items()}
     return {
@@ -258,4 +270,5 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
         "actors": actors,
         "camera": {"seed": b.camera.seed, "breathe": b.camera.breathe, "takes": cams},
         "post": b.post,
+        "motion": {"step": b.motion.step, "ones": [span(o) for o in b.motion.ones]},
     }

@@ -62,7 +62,10 @@ export function pathCamera(keys, t, o = {}) {
     const k = keys[i], z = zoomFor(k.metres ?? k.framing), p = resolveOn(k.on, tt), eyeY = k.eyeline ?? 960;
     return [p[0], p[1] + (960 - eyeY) / z, Math.log(z), k.roll ?? 0];
   };
-  const P = keys.map((k, i) => sample(i, k.t));
+  // Every key's target as it stands now: a followed subject is where it is at t, so the spline
+  // only carries the change of framing between keys and never trails a fast subject (a body in
+  // flight stays where the keys put it, however far it travels between them).
+  const P = keys.map((k, i) => sample(i, typeof k.on === "function" ? t : k.t));
   const V = keys.map((k, i) => {
     if (i === 0 || i === n - 1 || k.hold) return [0, 0, 0, 0];
     const dt = keys[i + 1].t - keys[i - 1].t;
@@ -76,13 +79,6 @@ export function pathCamera(keys, t, o = {}) {
   else {
     const d = keys[i + 1].t - keys[i].t, k = clamp01((t - keys[i].t) / d);
     out = P[i].map((_, c) => hermite(P[i][c], V[i][c], P[i + 1][c], V[i + 1][c], k, d));
-    // followed subjects: add how far each end's subject has moved since its key time
-    const h00 = 2 * k ** 3 - 3 * k * k + 1, h01 = 1 - h00;
-    for (const [j, w] of [[i, h00], [i + 1, h01]]) {
-      if (typeof keys[j].on !== "function") continue;
-      const now = sample(j, t);
-      out[0] += w * (now[0] - P[j][0]); out[1] += w * (now[1] - P[j][1]);
-    }
   }
   const cam = { x: out[0], y: out[1], zoom: Math.exp(out[2]), rot: out[3], shake: o.shake ?? 0, t, seed: o.seed ?? 3 };
   const br = o.breathe ?? 1; // a tiny operator drift so a held frame still breathes

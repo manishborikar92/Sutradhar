@@ -40,21 +40,40 @@ def _circle_in_box(c, r: float, box) -> bool:
     return (c[0] - nx) ** 2 + (c[1] - ny) ** 2 <= r * r
 
 
+def _above_ground(box, ground: dict | None):
+    """The part of a text's box above the ground line: words lying on the sea or the earth
+    cover only what is under it, which the ground painted over the figure hides anyway (a
+    head still under the water as she rises). None when the whole box is below the line."""
+    if not ground:
+        return box
+    (ax, ay), (bx, by) = ground["a"], ground["b"]
+
+    def gy(x):
+        return ay if bx == ax else ay + (by - ay) * (x - ax) / (bx - ax)
+
+    y1 = min(box[3], max(gy(box[0]), gy(box[2])))
+    return None if y1 <= box[1] else [box[0], box[1], box[2], y1]
+
+
 def text_cover_problems(probe: dict) -> list[str]:
-    """Words must not sit on a face, or on the feet that carry the action, of a key subject."""
+    """Words must not sit on a face, or on the feet that carry the action, of a key subject.
+    Words lying below the ground line cover only what the sea or the earth already hides."""
     out = []
     for t, data in probe.items():
         for tx in data.get("texts", []):
             for sub in data.get("subjects", []):
                 if sub.get("soft") or not sub.get("key", True):
                     continue
+                box = _above_ground(tx["box"], data.get("ground"))
+                if box is None:
+                    continue
                 hit = []
                 hc, hr = sub.get("headC"), sub.get("headR", 0)
-                if hc and _circle_in_box(hc, hr * 0.6, tx["box"]):
+                if hc and _circle_in_box(hc, hr * 0.6, box):
                     hit.append("face")
                 for foot in ("footF", "footB"):
                     pt = (data.get("joints") or {}).get(f"{sub['id']}.{foot}")
-                    if pt and _point_in_box(pt, tx["box"], pad=8):
+                    if pt and _point_in_box(pt, box, pad=8):
                         hit.append("feet")
                         break
                 if hit:
@@ -187,6 +206,7 @@ def gate_picture(
     kinds: dict | None = None,
     story: Story | None = None,
     look: str | None = None,
+    step: int | None = None,
 ) -> GateResult:
     """probe: {t: {"subjects": [...], "texts": [...], "joints": {...}, "scale": [...],
     "ground": {...}, "contacts": [...], "camera": {...}}}; frames: {t: PIL image} rendered at
@@ -234,7 +254,7 @@ def gate_picture(
     blur = sharpness_problems(probe, cuts)
     g.add("key_figures_sharp", not blur, f"a key figure may blur or fade only as it enters or leaves, never mid-action: {blur[:6]}")
     contacts = [(e.who, e.t) for e in tl.events if e.type in CONTACT_TYPES and e.who]
-    pops = joint_pops(probe, cuts=cuts, contacts=contacts, step=motion_step(look))
+    pops = joint_pops(probe, cuts=cuts, contacts=contacts, step=step or motion_step(look))
     g.add("no_pose_pops", not pops, f"joint jumps: {pops[:6]}")
     # real-world proportions: one ruler for characters, scenery and props
     reg = sum(1 for d in probe.values() if d.get("scale"))
@@ -257,6 +277,8 @@ def gate_picture(
     g.add("clothes_cover_legs", not bare, f"legs showing through the garment: {bare[:5]}")
     through = cloth_overlaps(probe)
     g.add("bodies_clear_of_clothes", not through, f"{through[:5]}")
+    still = frozen_figures(probe)
+    g.add("figures_alive_on_holds", not still, f"a figure held dead still, like a cut-out (give it breath: blocking life, or a move): {still[:5]}")
     frozen = frozen_faces(probe)
     g.add("faces_alive", not frozen, f"open eyes that never blink (pass t to drawPuppet): {frozen[:5]}")
     if story is not None and any(b.feel for b in story.beats):
@@ -488,6 +510,44 @@ def camera_problems(track: list, cuts) -> list[str]:
 
 
 CONTACT_TYPES = ("chop", "stamp", "impact", "clack", "vajra")
+
+
+FROZEN_S = 2.5  # a figure on screen this long without moving at all reads as a cut-out
+FROZEN_PX = 1.5  # how far its body may shift (head to feet, hands to head) and still count as frozen
+
+
+def frozen_figures(probe: dict, window: float = FROZEN_S, px: float = FROZEN_PX) -> list[str]:
+    """Key figures on screen for `window` seconds whose body shape does not change at all: the
+    head against the feet and the hands against the head, in screen pixels, so a camera move
+    does not hide a dead pose. A figure with its eyes shut (asleep, dead) may lie still."""
+    times = sorted(float(t) for t in probe)
+    runs: dict[str, list] = {}
+    for t in times:
+        d = probe[_k(probe, t)]
+        J = d.get("joints") or {}
+        for sub in d.get("subjects", []):
+            who = sub["id"]
+            keys = [f"{who}.{n}" for n in ("head", "footF", "handF", "handB")]
+            ok = sub.get("key", True) and not sub.get("soft") and visible(sub) and (sub.get("expr") or {}).get("lid", 0) < 0.9
+            if not ok or not all(k in J for k in keys):
+                runs.pop(who, None)
+                continue
+            h, f, a, b = (J[k] for k in keys)
+            shape = (h[0] - f[0], h[1] - f[1], a[0] - h[0], a[1] - h[1], b[0] - h[0], b[1] - h[1])
+            runs.setdefault(who, []).append((t, shape))
+    out = []
+    for who, run in runs.items():
+        i = 0
+        for j in range(len(run)):
+            while i < j and run[j][0] - run[i + 1][0] >= window - 1e-6:
+                i += 1  # the shortest stretch ending at j that still covers the window
+            span = run[i : j + 1]
+            if run[j][0] - run[i][0] >= window - 1e-6 and len(span) >= 4:
+                spread = max(max(s[1][k] for s in span) - min(s[1][k] for s in span) for k in range(6))
+                if spread < px:
+                    out.append(f"{who} {run[i][0]:.1f}-{run[j][0]:.1f}s")
+                    break
+    return out
 
 
 def joint_pops(probe: dict, jump: float = 60.0, cuts=(), contacts=(), step: int = 1) -> list[str]:

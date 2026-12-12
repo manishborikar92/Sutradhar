@@ -22,6 +22,13 @@ def story(**kw):
     ]
     d = dict(
         logline="x",
+        arc={
+            "incident": "a sage tests a prince at the lamp",
+            "want": "the prince wants the sage's teaching",
+            "obstacle": "the sage asks a riddle he cannot answer",
+            "turn": "he answers with silence and the lamp flares",
+            "resolution": "the sage lights a second flame for him",
+        },
         structures=[{"name": n, "summary": "s"} for n in ("journey", "debate", "countdown")],
         chosen="debate",
         hook={"t": 1.5, "what": "a lamp flares"},
@@ -455,6 +462,18 @@ def test_words_must_not_cover_faces_or_feet():
     assert "face" in G.text_cover_problems({"1": face})[0]
 
 
+def test_words_lying_on_the_sea_cover_nothing_beneath_it():
+    cap = {"id": "line", "box": [200, 1550, 880, 1650]}
+    riser = {"id": "s", "box": [480, 1400, 600, 2400], "headC": [540, 1480], "headR": 84}
+    sea = {"a": [-100, 1440], "b": [1180, 1440], "ppm": 128}
+    under = frame(texts=[cap], subjects=[riser], joints={"s.footF": [560, 1600]})
+    under["ground"] = sea  # the caption lies on the sea; her feet and chin are under the water
+    assert G.text_cover_problems({"1": under}) == []
+    shore = frame(texts=[cap], subjects=[dict(riser, headC=[540, 1580])], joints={})
+    shore["ground"] = dict(sea, a=[-100, 1700], b=[1180, 1700])  # the caption is up on the land
+    assert "face" in G.text_cover_problems({"1": shore})[0]
+
+
 def test_a_sun_must_rise_in_clear_sky():
     who = {"id": "satyavan", "key": True, "box": [300, 1300, 1000, 1500]}
     behind = {"1.0": frame(subjects=[who], sky=[{"id": "dawn_sun", "c": [800, 1450], "r": 90}])}
@@ -606,3 +625,48 @@ def test_sound_continuity_checks():
     music = tone.copy()
     music[int(sr * 3.6) : int(sr * 4.6)] = 0.0
     assert not G.music_gaps(music, sr, [(4.0, 4.6)])
+
+
+def test_story_pacing_gives_each_beat_room_and_holds_the_ending():
+    beats = [{"t": i * 2, "end": i * 2 + 2, "beat": f"b{i}", "intensity": 0.3 + 0.03 * i, "colors": ["#ffffff"]} for i in range(19)]
+    beats.append({"t": 38, "end": 40, "beat": "peak", "intensity": 0.95, "colors": ["#ffffff"]})
+    g = G.gate_story(story(beats=beats), DUR)
+    assert not any(g.checks[k][0] for k in ("beat_count_fits_length", "beats_have_room", "ending_held"))
+
+
+def test_story_must_name_one_incident_told_whole():
+    g = G.gate_story(story(arc={"incident": "the whole Ramayana", "want": "", "obstacle": "", "turn": "", "resolution": ""}), DUR)
+    assert not g.checks["one_incident_told_whole"][0]
+    assert G.gate_story(story(), DUR).checks["one_incident_told_whole"][0]
+
+
+def _held_probe(move: float, lid: float = 0.0, secs: float = 3.0):
+    import math as _m
+
+    pr = {}
+    for i in range(int(secs / 0.2) + 1):
+        t = i * 0.2
+        d = move * _m.sin(t * 2)
+        pr[f"{t:.4f}"] = {
+            "subjects": [{"id": "hero", "box": [300, 600, 700, 1600], "expr": {"lid": lid}}],
+            "joints": {"hero.head": [500, 700 + d], "hero.footF": [520, 1580], "hero.handF": [560, 1000 + d], "hero.handB": [440, 1000]},
+        }
+    return pr
+
+
+def test_a_figure_held_dead_still_fails_and_a_breathing_one_passes():
+    from sutradhar.gates.picture import frozen_figures
+
+    assert frozen_figures(_held_probe(0.0))
+    assert not frozen_figures(_held_probe(4.0))
+    assert not frozen_figures(_held_probe(0.0, lid=1.0))  # eyes shut: asleep or dead may lie still
+    assert not frozen_figures(_held_probe(0.0, secs=2.0))  # too short a hold to read as a cut-out
+
+
+def test_a_flash_never_hides_a_key_action():
+    s = shots()
+    s.shots[1].transition = "flash"  # into s3 at 12 s
+    ok = G.gate_timeline(timeline(), DUR, s)
+    assert ok.checks["key_actions_seen"][0]  # the kneel at 14 s is clear of the 0.3 s flash
+    hidden = G.gate_timeline(timeline(key_actions=[{"name": "kneel", "t0": 11.9, "t1": 12.4}, {"name": "rise", "t0": 30, "t1": 31}]), DUR, s)
+    assert not hidden.checks["key_actions_seen"][0]

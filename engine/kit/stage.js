@@ -40,8 +40,9 @@
  */
 import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
+import { composePoster } from "./poster.js";
 import { applyCamera } from "../camera.js";
-import { resolve, act, tremor, withFeel, POSES } from "../puppet.js";
+import { resolve, act, tremor, withFeel, life, POSES } from "../puppet.js";
 import { m, registerGround, viewOf } from "../world.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
@@ -105,6 +106,13 @@ export function actorTrack(name, a, spec, o = {}) {
     p.turn = turnTo(turn);
     for (const [at, px, d] of a.hits) p.y += hit(t, at, d) * px;
     const [dx, dy] = tremor(t, seed, a.tremor); p.x += dx; p.y += dy;
+    // a still body breathes and shifts its weight; walking carries its own motion
+    const walking = w && t > w.start && t < w.end;
+    if (!walking && (a.life ?? 1) > 0) {
+      const L = life(t, seed, a.life ?? 1);
+      p.y += L.y; p.lean += L.lean; p.head += L.head;
+      p.handF = [p.handF[0], p.handF[1] + L.hand]; p.handB = [p.handB[0], p.handB[1] + L.hand];
+    }
     p.jaw = Math.max(p.jaw ?? 0, jaw(name, t));
     const alpha = a.on ? ramp(t, a.on[0], a.on[0] + 0.3) * (1 - ramp(t, a.on[1] - 0.3, a.on[1])) : 1;
     return { pose: feel.length ? withFeel(p, feel, t) : p, x: rx, y: 0, alpha, depth: 0, enter: a.enter, air: false };
@@ -123,7 +131,9 @@ export function stage(cues, sig = {}) {
   const L = LOOKS[B.look];
   if (!L) throw new Error(`no kit for look ${B.look} (engine/looks/index.js)`);
   const END = SHOTS[SHOTS.length - 1].end;
-  const step = L.MOTION?.step ?? 1;
+  // drawings held `step` frames (the film's own step, else the look's), fast action on ones
+  const step0 = B.motion?.step ?? L.MOTION?.step ?? 1, ones = B.motion?.ones ?? [];
+  const stepAt = (t) => (ones.some(([a, b]) => t >= a && t < b) ? 1 : step0);
   const jaw = jawFrom(LIPSYNC ?? {});
 
   // the cast and their tracks
@@ -139,7 +149,7 @@ export function stage(cues, sig = {}) {
   };
   // what is drawn: the actor at the look's held time, so it moves on its own drawings (a hook
   // may still carry it smoothly through the frame's own time)
-  const drawn = (n, t) => actor(n, heldTime(t, step), t);
+  const drawn = (n, t) => actor(n, heldTime(t, stepAt(t)), t);
   const chest = (n) => m((spec[n].height ?? 1.7) * 0.62);
   const xOf = (n, t) => actor(n, t).x;
 
@@ -148,9 +158,9 @@ export function stage(cues, sig = {}) {
   const light = sig.light ? (t) => sig.light(t, baseLight(t)) : baseLight;
   const env = (t, cam) => ({
     t, cam, light: { at: B.light.at, ...light(t) }, params: B.params, backdrop: B.backdrop, ground: B.ground, sky: B.sky,
-    groundY: GROUND, view: viewOf(cam, 300), drawing: Math.floor(t * FPS / step + 1e-6),
+    groundY: GROUND, view: viewOf(cam, 300), drawing: Math.floor(t * FPS / stepAt(t) + 1e-6),
   });
-  const rig = { actor, drawn, spec, x: xOf, m, ground: GROUND, env, look: L, light };
+  const rig = { actor, drawn, spec, x: xOf, m, ground: GROUND, env, look: L, light, stepAt };
 
   // the camera: the blocking's keys for a take, or the shot list's path following the cast
   const onstage = (t) => names.filter((n) => actor(n, t).alpha > 0.5);
@@ -178,6 +188,7 @@ export function stage(cues, sig = {}) {
   const cam = takes(SHOTS, PATHS, { breathe: B.camera.breathe, seed: B.camera.seed, enter: enterTable(L.TRANSITIONS) });
 
   // drawing
+  let quiet = false; // true while the thumbnail is drawn: no captions
   function drawWorld(c, t, cm) {
     const E = env(t, cm);
     const inView = (x, half) => x + half > E.view[0] && x - half < E.view[2];
@@ -198,7 +209,7 @@ export function stage(cues, sig = {}) {
       const s = drawn(n, t);
       if (s.alpha <= 0.001 || s.hidden) continue;
       L.drawFigure(c, s.pose, spec[n], {
-        t: heldTime(t, step), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
+        t: heldTime(t, stepAt(t)), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
         id: n, prop: s.prop, air: s.air || undefined, size: s.size, env: E,
       });
     }
@@ -206,7 +217,7 @@ export function stage(cues, sig = {}) {
     c.restore();
     if (sig.over) sig.over(c, t, cm, rig);
     if (L.over) L.over(c, E);
-    captions(c, t, T.texts, L.caption);
+    if (!quiet) captions(c, t, T.texts, L.caption);
   }
 
   // the model sheet: each of the cast in up to three of its poses, at one scale
@@ -228,8 +239,19 @@ export function stage(cues, sig = {}) {
     });
   }
 
+  // the thumbnail (07_release.yaml `thumbnail`): the frame at t with the captions left off,
+  // then the headline in the look's title lettering (engine/kit/poster.js)
+  function poster(t, spec, f) {
+    const frame = { t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null };
+    const was = window.__probeFrame;
+    quiet = true; window.__probeFrame = frame;
+    try { f.renderAt(t); } finally { quiet = false; window.__probeFrame = was; }
+    const style = { font: L.FONTS[1] ?? L.FONTS[0], ...(L.POSTER || {}) };
+    return composePoster(f.canvas, spec, style, frame.subjects);
+  }
+
   const film = createFilm({
-    duration: END, look: L.look, shots: cam.shotsFor(drawWorld), modelSheet, cameraAt: cam.cameraAt,
+    duration: END, look: L.look, shots: cam.shotsFor(drawWorld), modelSheet, poster, cameraAt: cam.cameraAt,
     post: B.post, fonts: L.FONTS, fontSample: META.title?.hi ?? "",
   });
   return { film, rig, light, cameraAt: cam.cameraAt, mount: () => (typeof window !== "undefined" ? film.mount() : null) };

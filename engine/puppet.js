@@ -135,7 +135,23 @@ export const POSES = {
   // seated on a seat the height of the shin: thighs level, shins straight down to the ground
   sit: { y: 235, lean: -0.03, head: 0.02, handF: [130, 300], handB: [70, 310], footF: [250, 0], footB: [215, 0] },
   lie: { rot: -Math.PI / 2, y: 0, handF: [40, 300], handB: [-20, 310], footF: [20, 0], footB: [-20, 0], head: 0.1 },
+  // flying: the body stretched along the way it goes, the lead arm reaching, the legs trailing
+  // (drawn in the air: a key with air, or a signature hook that lifts the actor; see flyCycle)
+  fly: { lean: 1.15, head: -0.55, handF: [330, -60], handB: [250, 40], footF: [-150, -40], footB: [-230, 10] },
 };
+
+/**
+ * Life on a still body: breathing (the chest rises, the knees give a little, the arms lift
+ * with the breath), a slow weight shift and a drifting head, so a held pose never freezes.
+ * Feet stay where they are planted. Pure in t; seed keeps characters out of step; amt 0 is a
+ * body with no life in it. Returns offsets to add to a pose: { y, lean, head, hand }.
+ */
+export function life(t, seed = 1, amt = 1) {
+  if (!amt) return { y: 0, lean: 0, head: 0, hand: 0 };
+  const ph = seed * 1.913, breath = Math.sin(t * 2 * Math.PI * 0.24 + ph); // about 14 breaths a minute
+  const shift = Math.sin(t * 2 * Math.PI * 0.07 + ph * 2.3), drift = Math.sin(t * 2 * Math.PI * 0.11 + ph * 0.7);
+  return { y: amt * (2.5 + 2.5 * breath), lean: amt * (0.006 * breath + 0.012 * shift), head: amt * 0.025 * drift, hand: -amt * 5 * breath };
+}
 
 /** Standing height in local units, ground to the top of the head (crowns and hair knots not
  * counted): the number a character's real height in metres is measured against. */
