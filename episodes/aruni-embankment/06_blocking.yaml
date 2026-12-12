@@ -1,0 +1,106 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js
+# in the ink look, engine/looks/ink/kit.js). Metres along the ground (x) and up from it (y).
+# The world, left to right: the tree and the hut, the teacher, a plantain, then the field: the
+# earth bank holding its water channel (gap at x 0.2..1.8) and the rice seedlings in front.
+look: ink
+params: { paper: [240, 230, 204] }
+backdrop: { rise: 90 }
+ground: { rgb: [214, 190, 150] }
+light:
+  at: [540, 700]
+  keys: [[0, 0.0, 0.2], [end, 0.0, 0.45]]
+cast:
+  aruni: { archetype: student, name: आरुणि }
+  dhaumya: { archetype: sage, name: धौम्य }
+set:
+  - { kind: tree, x: -8.6, h: 7, seed: 3 }
+  - { kind: hut, x: -6.6, h: 3.2 }
+  - { kind: plantain, x: -2.4, h: 2.8, seed: 5 }
+  - kind: bund
+    x: 2.4
+    w: 9
+    breach: -1.4
+    gap: 1.6
+    deep: 0.55
+    flow: [[0, 1], [23.2, 1], [24.0, 0], [34.95, 0], [35.15, 1], [44, 1]]
+    mend: [[0, 0], [15.6, 0], [16.5, 0.75], [17.0, 0.8], [17.35, 0.15], [17.9, 0.2], [18.65, 0.85], [18.95, 0.85], [19.3, 0.1], [20.2, 0], [22.8, 0], [23.6, 0.45], [34.9, 0.45], [35.2, 0]]
+    flood: [[0, 0.6], [22.6, 0.7], [24.5, 0.4], [34.9, 0.35], [35.7, 0.9], [44, 1]]
+  - { kind: field, x: 2.8, w: 9, rows: 3, h: 0.3 }
+  - { kind: reeds, x: 6.9, w: 1.2 }
+actors:
+  dhaumya:
+    x: -4.9
+    face: right
+    z: 0
+    walks:
+      - { to: -0.4, steps: "step:dhaumya" }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 7.143, pose: command, mouth: 0.0, dur: 0.45 }
+      - { t: 9.4, pose: stand, dur: 0.6, ease: smooth }
+      - { t: 29.286, pose: command, head: -0.15, dur: 0.45 }
+      - { t: 31.9, pose: attend, head: 0.15, gazeY: 0.6, dur: 0.6, ease: smooth }
+      - { t: 36.429, pose: bless, dur: 0.9, ease: smooth }
+      - { t: 41.0, pose: attend, head: 0.1, dur: 0.8, ease: smooth }
+    feel: [[0, content], [7.143, stern, 0.4], [9.5, content, 0.6], [25.0, stern], [27.0, fear, 0.6], [32.2, surprise, 0.3], [33.0, tender, 0.6], [35.0, surprise, 0.2], [35.6, joy, 0.5], [40.6, tender, 0.8]]
+  aruni:
+    x: -4.0
+    face: left
+    z: 1
+    walks:
+      - { to: 0.2, steps: "step:aruni" }
+      - { to: 1.75, steps: "squelch:aruni", between: [20.3, 22.0] }
+      - { to: 0.55, steps: "squelch:aruni", between: [35.5, 36.0] }
+    turns:
+      - { t: 10.0, to: right, dur: 0.4 }
+      - { t: 35.3, to: left, dur: 0.4 }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 4.8, pose: attend, dur: 0.5 }
+      - { t: 9.286, pose: bow, dur: 0.5 }
+      - { t: 9.9, pose: stand, dur: 0.4 }
+      - { t: 15.0, pose: kneel, dur: 0.32 }
+      - { t: 15.714, pose: kneel, lean: 0.65, head: 0.18, handF: [205, 300], handB: [175, 310], dur: 0.38, ease: smooth }
+      - { t: 16.144, pose: kneel, lean: 0.4, handF: [190, 230], handB: [160, 250], dur: 0.28, ease: smooth }
+      - { t: 16.434, pose: kneel, lean: 0.65, head: 0.18, handF: [205, 300], handB: [175, 310], dur: 0.38, ease: smooth }
+      - { t: 16.864, pose: kneel, lean: 0.4, handF: [190, 230], handB: [160, 250], dur: 0.3, ease: smooth }
+      - { t: 17.384, pose: kneel, lean: 0.15, head: -0.1, handF: [150, 170], handB: [120, 190], dur: 0.42, ease: smooth }
+      - { t: 17.864, pose: kneel, lean: 0.65, head: 0.18, handF: [205, 300], handB: [175, 310], dur: 0.38, ease: smooth }
+      - { t: 18.284, pose: kneel, lean: 0.4, handF: [190, 230], handB: [160, 250], dur: 0.28, ease: smooth }
+      - { t: 18.574, pose: kneel, lean: 0.65, head: 0.18, handF: [205, 300], handB: [175, 310], dur: 0.38, ease: smooth }
+      - { t: 19.004, pose: kneel, lean: 0.4, handF: [190, 230], handB: [160, 250], dur: 0.3, ease: smooth }
+      - { t: 19.384, pose: kneel, lean: 0.15, head: -0.1, handF: [150, 170], handB: [120, 190], dur: 0.42, ease: smooth }
+      - { t: 19.75, pose: kneel, lean: 0.3, head: 0.42, handF: [150, 170], handB: [120, 190], dur: 0.35, ease: smooth }
+      - { t: 20.25, pose: stand, dur: 0.45, ease: smooth }
+      - { t: lie+0.1, pose: kneel, lean: 0.2, dur: 0.4, ease: smooth }
+      - { t: lie+1.457, pose: lie, dur: 1.3, ease: smooth }
+      - { t: 35.0, pose: stand, dur: 0.45 }
+      - { t: 37.0, pose: namaste, dur: 0.6 }
+      - { t: 38.6, pose: bow, dur: 0.6 }
+      - { t: 39.8, pose: namaste, dur: 0.6 }
+    feel: [[0, content], [7.3, resolve, 0.5], [10.0, resolve], [15.0, effort, 0.3], [17.2, sorrow, 0.3], [17.6, effort, 0.3], [19.3, sorrow, 0.4], [20.4, resolve, 0.5], [22.4, effort, 0.6], [26.0, resolve, 1.0], [32.1, content, 0.6], [35.0, surprise, 0.2], [35.7, joy, 0.5], [40.6, content, 0.8]]
+camera:
+  seed: 7
+  takes:
+    breach:
+      - { t: 0.0, on: [1.0, 0.75], metres: 3.6 }
+      - { t: 4.286, on: [1.0, 0.65], metres: 3.0 }
+    ashram:
+      - { t: 4.286, on: { mid: [dhaumya, aruni], y: 1.0 }, metres: 3.4 }
+      - { t: 7.0, on: { actor: dhaumya, y: 1.35 }, metres: 1.9 }
+      - { t: 8.6, on: { actor: dhaumya, y: 1.3 }, metres: 2.0, hold: true }
+    field:
+      - { t: 10.0, on: { actor: aruni, y: 0.85 }, metres: 2.8 }
+      - { t: 14.6, on: { actor: aruni, y: 0.75 }, metres: 2.6 }
+      - { t: 15.6, on: [0.55, 0.5], metres: 2.2 }
+      - { t: 18.6, on: [0.5, 0.45], metres: 2.0 }
+      - { t: 19.4, on: [0.45, 0.8], metres: 1.4 }
+      - { t: 20.6, on: [1.0, 0.6], metres: 2.6 }
+      - { t: 22.6, on: [1.0, 0.45], metres: 3.2, hold: true }
+      - { t: 25.4, on: [1.0, 0.45], metres: 3.3 }
+      - { t: 28.0, on: { mid: [dhaumya, aruni], y: 1.1 }, metres: 6.5 }
+      - { t: 31.9, on: [0.55, 0.6], metres: 3.6 }
+      - { t: 35.0, on: [0.6, 0.95], metres: 4.2 }
+      - { t: 37.0, on: { mid: [dhaumya, aruni], y: 1.15 }, metres: 3.9 }
+      - { t: 40.4, on: { mid: [dhaumya, aruni], y: 1.15 }, metres: 4.0, hold: true }
+      - { t: 44.0, on: [0.8, 1.8], metres: 7.5 }

@@ -1,0 +1,47 @@
+# Cinematographer: three takes in one continuous world: the gap, the hut, then one long take at
+# the gap. The camera travels inside each take (06_blocking.yaml camera keys).
+shots:
+  - id: breach
+    start: 0.0
+    end: 4.286
+    framing: ms
+    angle: low
+    move: pull
+    subject: bund
+    why: "the hook: water pouring through the broken bank in the first second, close and low, pulling back to show the field it is flooding"
+    path:
+      - { t: 0.0, framing: ms, on: "the gap and the pouring water" }
+      - { t: 4.286, framing: fs, on: "the bank, the gap and the flooded seedlings" }
+  - id: ashram
+    start: 4.286
+    end: 10.0
+    framing: fs
+    move: push
+    transition: bleed
+    subject: dhaumya
+    cut_reason: "an ink drop spreads over the water and opens on the hut: we go back to who must fix it"
+    why: "teacher and pupil together for the title, then a push in on the teacher for the order and the boy's bow"
+    path:
+      - { t: 4.286, framing: fs, on: "the teacher and the boy at the hut" }
+      - { t: 7.0, framing: ms, on: "the teacher giving the order" }
+      - { t: 10.0, framing: fs, on: "the boy bowing" }
+  - id: field
+    start: 10.0
+    end: 44.0
+    framing: fs
+    move: track
+    transition: wash
+    subject: aruni
+    key: true
+    cut_reason: "a wet wash is drawn down over the hut and leaves the field: the errand begins"
+    why: "signature: one unbroken take at the gap. Walk with him, close on the failed tries and his face, hold low on him lying in the bank while the water stops, widen for the teacher, then rise for the name and the blessing"
+    path:
+      - { t: 10.0, framing: fs, on: aruni }
+      - { t: 15.0, framing: ms, on: "the boy packing earth" }
+      - { t: 19.0, framing: mcu, on: "the boy's face" }
+      - { t: 20.5, framing: fs, on: "the boy stepping into the gap" }
+      - { t: 22.5, framing: ws, on: "the boy lying in the bank", hold: true }
+      - { t: 27.0, framing: ws, on: "the teacher walking up" }
+      - { t: 35.0, framing: ws, on: "the boy rising, the water bursting" }
+      - { t: 37.0, framing: fs, on: "teacher and pupil" }
+      - { t: 44.0, framing: ws, on: "the two of them and the open channel" }

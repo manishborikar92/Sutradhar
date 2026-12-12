@@ -1,0 +1,48 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: ink
+tone: >
+  A Kalighat bazaar painting come alive on cream mill paper: fat swelling brush lines, flat
+  washes of mud, water and paddy green, a little vermilion. Daylight and plain, close to the
+  ground. Busy and practical, then stubborn, then still, then glad.
+references:
+  - work: Kalighat pat painting of 19th-century Calcutta
+    learn: a figure on bare paper with one tree or hut to say where, a single swelling outline, flat washes with a darker band along their edges
+    avoid: copying any surviving pat's figures or subjects; the boy, the teacher, the bank and the field are drawn new for this film
+  - work: Bengal Patachitra scroll painters' songs (patuas singing as they unroll)
+    learn: a story told in a few clear tableaux with a sung line under each, the Baul dotara and khol behind it
+    avoid: copying any patua's song or melody; our score is composed for this film
+  - work: Frederic Back, The Man Who Planted Trees (1987)
+    learn: a drawing that boils a little from frame to frame so the hand is felt, water drawn as moving strokes
+    avoid: his pastel-on-frosted-cel technique and his landscapes
+palette: ["#F0E6CC", "#1E1612", "#967450", "#7EAABE", "#96BA60", "#D4462C", "#D69646"]
+text_color: "#1E1612"
+text_bg: "#F0E6CC"
+camera_grammar:
+  - open close on the water pouring through the gap, then pull back
+  - a still two-shot at the hut, the teacher's order in close
+  - walk with the boy along the bank, low at the level of the mud
+  - hold low and level on him lying in the gap while the water stills
+  - widen as the teacher arrives so both are in one frame across the field
+  - rise and pull back over the open channel for the blessing
+native_move: >
+  The water as a clock: the pour through the gap is brushed fresh every drawing; earth he packs
+  in is washed out twice; when he lies down the pour thins to nothing and the frogs come back;
+  when he stands it bursts out white again, which is what the new name means.
+signature_shot: field
+style_frames: [1.5, 23.5, 38.0]
+identity:
+  medium: Kalighat brush and wash on cream mill paper, a swelling ink outline over flat watercolour
+  motion: drawn on twos with a boiling line, paint going on wet for every entrance
+  lettering: hand-brushed Kalam words written left to right on a torn paper strip
+  music:
+    ensemble: [dotara, khol, swarmandal]
+    mode: kafi
+    tonic: E
+    tempo: 84
+    meter: 6 (dadra)
+    form: a Baul dotara tune that walks with the boy, khol rolls while he fights the water, the swarmandal alone when he lies still, then the tune opens out for his new name
+  sound_world: [water running through an earth bank, wet mud and squelching feet, frogs along the channel, paper strips]
+  structure: an errand that fails until the boy offers himself, then a reward he did not ask for
+  opening: water pouring white through a gap in an earth bank onto rice seedlings
+  signature: a boy lying in the gap of the bank while the pour thins to nothing
+  ending: the water bursting free again behind the boy and the teacher who renamed him

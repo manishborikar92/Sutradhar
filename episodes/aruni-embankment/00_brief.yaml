@@ -1,0 +1,17 @@
+# Producer: what we are making and the limits.
+slug: aruni-embankment
+story_id: aruni-embankment  # ledger/catalog.yaml
+topic: A hermitage boy sent to mend a broken field bank lies down in the breach himself to hold back the water, and his teacher renames him
+language: hi
+duration: 44.0
+fps: 30
+voice: false   # captioned film: pictures, Hindi captions, music and effects
+audience: Hindi-speaking Shorts viewers who know the guru-shishya stories but not the boy who became Uddalaka
+must_have:
+  - water pouring through a broken bank in the first second
+  - the boy trying, failing, then lying down in the breach so the water stops
+  - the teacher's call, the boy's answer from the mud, and the new name; the water bursts out again as he rises
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code
+  - no 3D
+  - 9:16, under 60 s

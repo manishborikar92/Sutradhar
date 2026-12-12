@@ -1,0 +1,77 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check aruni-embankment` runs the research gate on this file.
+story_id: aruni-embankment
+question: What did Aruni of Panchala do when his teacher sent him to stop a breach, and why was he renamed Uddalaka?
+sources:
+  - id: ganguli-st
+    title: The Mahabharata, Adi Parva, Paushya Parva, Section III
+    kind: translation
+    edition: Kisari Mohan Ganguli, English translation (1883-1896), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/m01/m01004.htm
+    accessed: "2026-12-12"
+  - id: ganguli-wl
+    title: The Mahabharata, Adi Parva, Section III (Paushya Parva)
+    kind: translation
+    edition: Kisari Mohan Ganguli, English translation, as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-mahabharata-mohan/d/doc3864.html
+    accessed: "2026-12-12"
+facts:
+  - id: sent-to-breach
+    claim: The teacher Ayoda-Dhaumya sends his pupil Aruni of Panchala to stop up a broken bank in a field's water channel.
+    source: ganguli-st
+    ref: Adi Parva, Section III
+    quote: "to go and stop up a breach in the water-course of a certain field"
+  - id: order
+    claim: The teacher's order is short and plain - go and close the gap in the channel.
+    source: ganguli-wl
+    ref: Adi Parva, Section III
+    quote: "Go, stop up the breach in the water-course"
+  - id: could-not
+    claim: At the field the boy cannot close the gap and is troubled that he is failing his teacher.
+    source: ganguli-st
+    ref: Adi Parva, Section III
+    quote: "And he was distressed because he could not do his preceptor's bidding."
+  - id: lay-down
+    claim: He goes down into the gap and lies there himself.
+    source: ganguli-wl
+    ref: Adi Parva, Section III
+    quote: "went down into the breach and lay down himself there. And the water was thus confined."
+  - id: no-other-means
+    claim: He later explains he found no other way, so he put his own body in the gap to keep the water from running out.
+    source: ganguli-st
+    ref: Adi Parva, Section III
+    quote: "Not having been able to devise any other means, I entered myself for the purpose of preventing the water running out."
+  - id: teacher-calls
+    claim: The teacher comes to the field and calls out for the boy by name, asking where he is.
+    source: ganguli-wl
+    ref: Adi Parva, Section III
+    quote: "Ho Aruni of Panchala! Where art thou? Come hither, my child."
+  - id: here-i-am
+    claim: The boy answers from the gap in the bank that he is there.
+    source: ganguli-st
+    ref: Adi Parva, Section III
+    quote: "Here I am in the breach of the water-course."
+  - id: uddalaka
+    claim: Because the water course opened as he got up out of the ditch, the teacher names him Uddalaka.
+    source: ganguli-wl
+    ref: Adi Parva, Section III
+    quote: "Because in getting up from the ditch you have opened the water-course, thenceforth shalt you be called Uddalaka."
+  - id: vedas-shine
+    claim: The teacher blesses him - every Veda and every Dharmashastra will shine in him.
+    source: ganguli-st
+    ref: Adi Parva, Section III
+    quote: "all the Vedas shall shine in thee and all the Dharmasastras also."
+variants:
+  - what: "The two copies of Ganguli word the naming line differently: wisdomlib gives the reason (getting up opened the water-course); sacred-texts adds 'as a mark of thy preceptor's favour'."
+    sources: [ganguli-st, ganguli-wl]
+    choice: The film shows the reason in the picture (the water bursts out as he rises) and says only the new name.
+  - what: The teacher is Ayoda-Dhaumya in the text and Dhaumya in most retellings.
+    sources: [ganguli-st, ganguli-wl]
+    choice: The captions call him Dhaumya (धौम्य).
+not_in_source:
+  - A whole night in the cold or rain; retellings and our own catalog note add it, the text gives no time of day or weather.
+  - How he tried before lying down; the text says only that no other means worked. The film shows him packing earth that the water washes away.
+  - The teacher went to the field with his other pupils; the film shows him arriving alone.
+  - Aruni's age; the text calls him a disciple, the film draws him as a boy.
+verdict: go
+why: The Adi Parva tells the whole episode in a few paragraphs, and both copies of Ganguli's translation agree on every event the film shows.
