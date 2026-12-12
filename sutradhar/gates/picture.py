@@ -135,26 +135,55 @@ def sharpness_problems(probe: dict, cuts: list[float] | None = None) -> list[str
     cuts = sorted(cuts or [])
     times = sorted(probe, key=float)
     take = lambda t: sum(1 for c in cuts if c <= t)
-    runs: dict[tuple, list[tuple[float, bool]]] = {}
+    runs: dict[tuple, list[tuple[float, bool | None]]] = {}
     for t in times:
+        here = set()
         for sub in probe[t].get("subjects", []):
             if not sub.get("key", True) or on_screen_fraction(sub["box"]) < 0.35:
                 continue
             soft = sub.get("depth", 0) > SOFT_DEPTH or sub.get("alpha", 1) < SOFT_ALPHA
             runs.setdefault((sub["id"], take(float(t))), []).append((float(t), soft))
+            here.add((sub["id"], take(float(t))))
+        # a figure that has gone (out of the frame, or away through a door) and comes back in
+        # the same take leaves and enters again: its fade out and fade in are not mid-action
+        for key, seq in runs.items():
+            if key[1] == take(float(t)) and key not in here and seq[-1][1] is not None:
+                seq.append((float(t), None))
     out = []
-    for (sid, _), seq in runs.items():
-        i = 0
-        while i < len(seq):
-            if not seq[i][1]:
-                i += 1
-                continue
-            j = i
-            while j + 1 < len(seq) and seq[j + 1][1]:
-                j += 1
-            if i > 0 and j < len(seq) - 1:  # sharp before and after: soft mid-action
-                out.append(f"{sid} soft {seq[i][0]:.1f}-{seq[j][0]:.1f}s")
-            i = j + 1
+    for (sid, _), whole in runs.items():
+        for seq in _present_stretches(whole):
+            out += _soft_mid_action(sid, seq)
+    return out
+
+
+def _present_stretches(seq: list) -> list[list[tuple[float, bool]]]:
+    """Split one figure's frames in a take at the frames where it was not in the picture."""
+    parts, cur = [], []
+    for t, soft in seq:
+        if soft is None:
+            if cur:
+                parts.append(cur)
+            cur = []
+        else:
+            cur.append((t, soft))
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def _soft_mid_action(sid: str, seq: list[tuple[float, bool]]) -> list[str]:
+    """Soft stretches with sharp frames on both sides, in one unbroken stretch of a figure."""
+    out, i = [], 0
+    while i < len(seq):
+        if not seq[i][1]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(seq) and seq[j + 1][1]:
+            j += 1
+        if i > 0 and j < len(seq) - 1:  # sharp before and after: soft mid-action
+            out.append(f"{sid} soft {seq[i][0]:.1f}-{seq[j][0]:.1f}s")
+        i = j + 1
     return out
 
 
@@ -295,8 +324,14 @@ FIRST_BLINK_S = 3.0  # blinkAt always gives the first blink by 2.8 s, so earlier
 FACE_WEIGHT = {"tear": 0.5, "gaze": 0.5, "gazeY": 0.5}  # a tear of joy or a glance aside does not change the feeling
 
 
-def face_distance(expr: dict, face: dict) -> float:
-    return math.sqrt(sum((FACE_WEIGHT.get(f, 1.0) * (float(expr.get(f, 0)) - float(face.get(f, 0)))) ** 2 for f in FACE_FIELDS))
+GAZE_FIELDS = ("gaze", "gazeY")
+
+
+def face_distance(expr: dict, face: dict, watching: bool = False) -> float:
+    """How far a drawn face sits from an emotion's face. A figure watching something (the
+    blocking's looks) has its eyes on that thing, so where it looks says nothing of the feeling."""
+    fields = [f for f in FACE_FIELDS if not (watching and f in GAZE_FIELDS)]
+    return math.sqrt(sum((FACE_WEIGHT.get(f, 1.0) * (float(expr.get(f, 0)) - float(face.get(f, 0)))) ** 2 for f in fields))
 
 
 def visible(sub: dict) -> bool:
@@ -319,7 +354,7 @@ def feeling_problems(probe: dict, story: Story | None, settle: float = 0.6) -> l
                     continue
                 for sub in d.get("subjects", []):
                     if sub.get("id") == who and sub.get("expr") and visible(sub):
-                        ds.append(min(face_distance(sub["expr"], faces[n]) for n in names if n in faces))
+                        ds.append(min(face_distance(sub["expr"], faces[n], bool(sub.get("watching"))) for n in names if n in faces))
             if ds and sum(x <= FEEL_TOL for x in ds) < FEEL_SHARE * len(ds):
                 out.append(f"{who} in '{b.beat}' should feel {'/'.join(names)}: {sum(x <= FEEL_TOL for x in ds)}/{len(ds)} frames do")
     return out
@@ -396,8 +431,16 @@ def scale_problems(probe: dict, kinds: dict) -> tuple[list[str], list[str]]:
             elif not rng[0] <= e["metres"] <= rng[1] and key not in seen:
                 odd.append(f"{e['id']} {e['metres']:.2f} m (a {e['kind']} is {rng[0]}-{rng[1]} m)")
             seen.add(key)
-        ppm = [(e["px"] / e["metres"], e["id"]) for e in ents if not e.get("soft") and e["kind"] not in NOT_PHYSICAL and e["metres"] > 0 and e["px"] > 8]
+        # a thing drawn at a depth carries the metre there (ppm): judge its size against its own
+        # depth's ruler, scaled to the front line's, so a far house is not 'smaller' than a near man
         gr = d.get("ground")
+        front = gr["ppm"] if gr else None
+        ppm = []
+        for e in ents:
+            if e.get("soft") or e["kind"] in NOT_PHYSICAL or e["metres"] <= 0 or e["px"] <= 8:
+                continue
+            k = front / e["ppm"] if front and e.get("ppm") else 1.0
+            ppm.append((e["px"] / e["metres"] * k, e["id"]))
         if gr and ppm:
             ppm.append((gr["ppm"], "ground"))
         if len(ppm) >= 2:
@@ -423,8 +466,9 @@ def ground_problems(probe: dict) -> tuple[list[str], list[str]]:
         for sub in d.get("subjects", []):
             if sub.get("air") or sub.get("soft") or sub.get("low") is None:
                 continue
+            g = sub.get("ground") or gr  # a figure drawn at a depth stands on the ground there
             x = (sub["box"][0] + sub["box"][2]) / 2
-            gap = (_ground_y(gr, x) - sub["low"]) / gr["ppm"]
+            gap = (_ground_y(g, x) - sub["low"]) / g["ppm"]
             if gap > GROUND_UP_M:
                 flo.append(f"{sub['id']}@{t}s {gap * 100:.0f} cm up")
             elif gap < -GROUND_DOWN_M:

@@ -312,6 +312,22 @@ def test_scale_check_catches_a_tiny_tree_and_mixed_scales():
     assert G.scale_problems(far, kinds)[0] == []
 
 
+def test_scale_and_ground_are_judged_at_each_things_own_depth():
+    kinds = G.world_kinds()
+    gr = {"a": [0, 1500], "b": [1080, 1500], "ppm": 300}
+    # on a deep stage a man 3 m back is drawn at 200 px/m on his own ruler: one scale
+    deep = dict(ent("thief", "person", 1.6, 200), ppm=200)
+    assert G.scale_problems({"1": frame(ground=gr, scale=[deep, ent("well", "well", 0.9, 300)])}, kinds)[0] == []
+    # but drawn at 120 px/m where his depth's ruler is 200, he is too small
+    small = dict(ent("thief", "person", 1.6, 120), ppm=200)
+    assert G.scale_problems({"1": frame(ground=gr, scale=[small, ent("well", "well", 0.9, 300)])}, kinds)[0]
+    # his feet rest on the ground line at his own depth, above the front line
+    there = {"a": [0, 1300], "b": [1080, 1300], "ppm": 200}
+    man = {"id": "thief", "box": [400, 900, 600, 1300], "low": 1302, "ground": there}
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[man])}) == ([], [])
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[dict(man, low=1240)])})[0]
+
+
 def test_ground_check_catches_floating_and_sunk_feet():
     gr = {"a": [0, 1500], "b": [1080, 1500], "ppm": 300}
     sub = lambda low, **kw: {"id": "s", "box": [400, 900, 600, 1500], "low": low, **kw}
@@ -587,6 +603,13 @@ def test_sharpness_ignores_shadows_and_takes_apart():
     assert not G.sharpness_problems(two, cuts=[0.3])
 
 
+def test_a_figure_may_fade_out_and_back_in_within_one_take():
+    # it fades away through a door, is gone for a while, and fades back in: two exits, not a blur
+    alpha = [1, 1, 0.5, None, None, 0.5, 1]
+    away = {f"{i * 0.2:.1f}": {"subjects": [] if a is None else [_figure(0, alpha=a)]} for i, a in enumerate(alpha)}
+    assert not G.sharpness_problems(away)
+
+
 def test_sound_continuity_checks():
     sr = 8000
     t = np.arange(sr * 8) / sr
@@ -612,3 +635,15 @@ def test_a_wordless_film_shows_no_text():
     tl = timeline(texts=[{"id": "t", "t0": 1, "t1": 4, "text": "यम", "kind": "subtitle"}])
     assert not G.gate_timeline(tl, DUR, wordless=True).checks["no_words_on_screen"][0]
     assert G.gate_timeline(timeline(texts=[]), DUR, wordless=True).checks["no_words_on_screen"][0]
+
+
+def test_a_watching_face_is_judged_without_its_eyes():
+    """A figure watching something has its eyes on that thing, so its gaze says nothing of the
+    feeling: the face is matched on brows, lids and mouth alone."""
+    from sutradhar.gates.picture import face_distance
+
+    want = {"browUp": 0.4, "lid": 0.2, "mouth": 0.5, "gaze": 0.0, "gazeY": 0.0}
+    drawn = {**want, "gaze": 0.9, "gazeY": -0.6}
+    assert face_distance(drawn, want) > 0.5
+    assert face_distance(drawn, want, watching=True) == pytest.approx(0.0)
+    assert face_distance({**drawn, "mouth": -0.5}, want, watching=True) > 0.5
