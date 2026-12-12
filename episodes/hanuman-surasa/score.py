@@ -47,7 +47,7 @@ def compose(s, cues):
             if st != "-":
                 big = st == "B"
                 stroke = I.drum_low(f0=(120 if big else 160) * low, f1=62 * low, dec=0.5 if big else 0.3, click=0.65 if big else 0.5)
-                s.music(stroke, t, 0.3 * g * (1.0 if big else 0.7), 0.0, 0.15, label="low drum")
+                s.music(stroke, t, 0.27 * g * (1.0 if big else 0.7), 0.0, 0.15, label="low drum")
             n += 1
             t += step
 
@@ -80,9 +80,9 @@ def compose(s, cues):
     # ---- foley: one sound per timeline event (the sound gate checks each one)
     s.foley(tl["events"])
 
-    # ---- the sea under the whole film, breathing out only in each hush
-    pts = [(0, 0.16), (sec["charge"], 0.14), (sec["surasa"], 0.2), (hush[0][0] - 0.1, 0.18), (hush[0][0], 0.02), (hush[0][1], 0.02), (hush[0][1] + 0.3, 0.14)]
-    pts += [(hush[1][0] - 0.1, 0.16), (hush[1][0], 0.02), (hush[1][1], 0.02), (hush[1][1] + 0.3, 0.15), (end, 0.14)]
+    # ---- the sea under the whole film; each hush takes it out the way it takes out everything
+    pts = [(0, 0.16), (sec["charge"], 0.14), (sec["surasa"], 0.2), (hush[0][0], 0.18), (hush[0][1] + 0.3, 0.14)]
+    pts += [(hush[1][0], 0.16), (hush[1][1] + 0.3, 0.15), (end, 0.14)]
     s.ambience("sea", pts)
 
     # ---- the drone: under all but the contest, the trick and the cry of sadhu

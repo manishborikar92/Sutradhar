@@ -17,7 +17,7 @@ import { m } from "./engine/world.js";
 import { lerp, smoother, clamp01, prng } from "./engine/core.js";
 import { solve } from "./engine/puppet.js";
 import { place } from "./engine/figure.js";
-import { flyCycle, addCycle, speedLines } from "./engine/kit/tracks.js";
+import { flyCycle, addCycle, flight, speedLines } from "./engine/kit/tracks.js";
 import { drawPhad } from "./engine/looks/scroll/figures.js";
 import { COLORS, css } from "./engine/looks/scroll/look.js";
 
@@ -48,8 +48,10 @@ function path(keys) {
   };
 }
 
-// his flight in over the sea, braking to a hover in front of Surasa
-const FLY_IN = path([[0, -60, 3.0], [12.0, -34, 3.3], [20.0, -16, 3.7], [24.0, -8, 3.4], [27.0, -2.6, 2.6], [C.halt, HOVER[0], HOVER[1]], [31.0, HOVER[0], HOVER[1]]]);
+// his flight in over the sea; he comes into her shot as she rises and brakes to a hover before her
+const FLY_IN = path([[0, -60, 3.0], [12.0, -34, 3.3], [20.0, -16, 3.7], [24.0, -4.6, 3.4], [25.6, -1.9, 3.1], [27.4, -0.5, 2.6], [C.halt, HOVER[0], HOVER[1]], [31.0, HOVER[0], HOVER[1]]]);
+// how fast (metres a second) he flies when his body is stretched full length along his way
+const CRUISE = 1.8;
 // and on toward Lanka after her blessing
 const FLY_ON = path([[C.fly_on, HOME[0], HOME[1]], [106.0, 3.0, 6.2], [108.0, 12.0, 5.2], [109.5, 18.0, 4.8], [111.0, 21.0, 4.8]]);
 
@@ -155,16 +157,17 @@ stage(CUES, {
       let xy;
       if (now < C.halt + 1.5) {
         xy = FLY_IN(now);
-        const sp = flySpeed(FLY_IN, now, 2.4);
-        if (now < 28.0) out.pose = addCycle(s.pose, flyCycle(t, { speed: 0.4 + 0.6 * sp, rate: 1.4 }));
+        // his body lies along his way at speed and swings upright, flaring, as he brakes
+        out.pose = flight(s.pose, FLY_IN, now, { cruise: CRUISE });
+        if (now < 28.0) out.pose = addCycle(out.pose, flyCycle(t, { speed: 0.4 + 0.6 * out.pose.flying, rate: 1.4 }));
       } else if (now < C.fly_on) {
         xy = hoverAt(t);
         // he holds himself in the air before her: a slow breath of a bob
         xy = [xy[0], xy[1] + 0.05 * Math.sin(now * 2.6)];
       } else {
         xy = FLY_ON(now);
-        const sp = flySpeed(FLY_ON, now, 5.0);
-        out.pose = addCycle(s.pose, flyCycle(t, { speed: 0.5 + 0.5 * sp, rate: 1.6, seed: 1 }));
+        out.pose = flight(s.pose, FLY_ON, now, { cruise: CRUISE });
+        out.pose = addCycle(out.pose, flyCycle(t, { speed: 0.5 + 0.5 * out.pose.flying, rate: 1.6, seed: 1 }));
       }
       return { ...out, x: m(xy[0]), y: m(xy[1]) };
     },

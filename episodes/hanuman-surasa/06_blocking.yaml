@@ -85,9 +85,9 @@ camera:
       - { t: 18.0, on: { actor: hanuman, level: 4.0, dx: 2.4 }, metres: 11.0 }
       - { t: 24.0, on: { actor: hanuman, level: 4.6, dx: 2.8 }, metres: 13.0 }
     rise:
-      - { t: 24.0, on: [2.6, 3.6], metres: 15.0 }
-      - { t: 27.0, on: [2.8, 3.6], metres: 15.0 }
-      - { t: 30.0, on: [2.8, 4.4], metres: 14.0 }
+      - { t: 24.0, on: [2.4, 3.6], metres: 16.5 }
+      - { t: 27.0, on: [2.6, 3.6], metres: 16.0 }
+      - { t: 30.0, on: [2.6, 4.4], metres: 15.0 }
       - { t: 32.0, on: [4.4, 6.4], metres: 9.0 }
       - { t: 37.0, on: [4.4, 6.4], metres: 9.0 }
     word:
