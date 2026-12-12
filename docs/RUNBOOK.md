@@ -107,6 +107,15 @@ appear in a fact it cites. The film ends on its own last line: no "part 2", no "
 question or trailing dots at the end. Hindi lines are written in Devanagari and stay under
 `script.max_segment_aksharas`; narration must fit the film's length.
 
+For a narrated film, the stage then wants the story editor's read-through before any voice is
+recorded (`01_story/read_through.yaml`, from the starter): read the script aloud as someone who
+has never heard the story would hear it, without the pictures, and answer each question in
+config.yaml `story_edit.questions` (hook, names, followable, turns, one incident, who speaks,
+ending) yes or no with what in the script shows it. A no means change the script and read it
+again; add questions of your own where the story needs them. `script` is the digest of the script
+read (the gate prints it); changing the words or who says them asks for a new read, a voice
+direction does not.
+
 ## voice
 
 Only for a brief with `voice: true` (docs/INTEGRATIONS.md#elevenlabs). An `auto` run with a
@@ -156,7 +165,7 @@ score or the documents, never the gate. Each failed attempt counts toward `run.m
 ## review
 
 Open `build/<slug>/review/`: watch the MP4 with sound, then the strips, `faces.jpg`,
-`shots.jpg` and `timeline.jpg`. Tick a line of `REVIEW.md` only for what you checked across the
+`shots.jpg` and `timeline.jpg`, then `motion/`: the shots at half speed and the onion skins, for the Motion line. Tick a line of `REVIEW.md` only for what you checked across the
 whole film; fix anything that fails and run again (a new render needs a new review). When every
 line is ticked the run approves the film and records it in the ledger as produced, with its
 hash, its declared identity and its measured fingerprint for the next film's check.

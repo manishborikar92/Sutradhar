@@ -18,6 +18,9 @@ Arguments: $ARGUMENTS
    as the RUNBOOK section named in `runbook` says, using `failures`, then run `next`. Keep going
    on your own: research from pages you actually read and quote them word for word, write the
    documents, the blocking (`06_blocking.yaml`, staged by the scene kit) and the score, and the Hinglish release text.
+   Before any voice is recorded, read the script through as its story editor
+   (`01_story/read_through.yaml`): aloud, as a newcomer hears it, and change the script wherever
+   an answer is no.
    Before the film renders, make the animatic (`python -m sutradhar animatic <slug>`) and watch it
    yourself: fix any line heard over the wrong picture, anyone out of frame while they speak or act,
    and any beat that rushes.

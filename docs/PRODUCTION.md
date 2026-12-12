@@ -47,6 +47,7 @@ episodes/<slug>/
   score.py            compose(s, cues): music, effects and beds from the timeline
   01_research/dossier.yaml  Researcher: sources, quoted facts, variants (before any story document)
   01_story/script.yaml      every line the film says or shows, each citing its facts
+  01_story/read_through.yaml  Story Editor: the script read through as a newcomer hears it (narrated films)
   voice/              narration takes and manifest.json (made by the voice stage; narrated films)
   07_release.yaml     Hinglish title, description, tags, hashtags, cover frame (before publishing)
 ```
@@ -60,6 +61,7 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 | `00_brief.yaml` | Producer | topic set, `story_id` a free catalog story not made before (the ledger), allowed fps |
 | `01_research/dossier.yaml` | Researcher | 2+ sources incl. the text or a translation, 3+ facts quoted word for word with refs, variants decided, verdict go |
 | `01_story/script.yaml` | Story Writer | every line rests on quoted facts, numbers come from them, no cliffhanger, Devanagari, speech fits the length (narrated films) |
+| `01_story/read_through.yaml` | Story Editor | before any take: this very script read through, each question in `story_edit.questions` answered yes with its reason (narrated films) |
 | `01_story/beats.yaml` | Story Writer | 3 structures considered and one chosen, hook by 3 s, turn between 35% and 85%, ending echoes the opening, beats cover the film with colours, intensity varies and peaks at or after the turn, every fact has a source, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
 | `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, 4+ camera moves named, 3+ sound materials, a native climax move, and **at least 4 of 6 traits differ from every earlier episode** (look, structure, opening, signature shot, score shape, ending) |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
@@ -67,8 +69,8 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 | `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
 | `06_blocking.yaml` | Animation Director | every actor is cast from the kit's archetypes and named in the cast, every time resolves (a number, a cue, `cue+0.5`, `step:sage#3`, `shot:arrive`, `end`) and sits inside the film, every move and feeling is in the vocabulary, walks have steps that the camera can see, camera takes are in the shot list and their keys inside their take, and every key holds an actor who is on stage |
 | sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the held second half of each hush measures -38 dB or quieter, no dead air (the mix never drops to digital silence), no abrupt cuts (no 30 dB fall within 0.1 s), sound falls no faster than a room lets it (config `sound.max_fall_db_per_s`) outside a declared cut, no effect stops dead while ringing, the music bed never drops out for more than 1.5 s outside a hush, the low end is not heavier than the rest |
-| mix gate (after the master) | Re-recording Mixer | the finished mix with its voices: no dead air, no cut that stays down, no fall faster than a room |
-| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **sky moves naturally** (a sun or moon rises, sets or leaves the frame: it never fades, pops in or out of open sky, or jumps); **key figures stay sharp** (a key figure is lifted soft or see-through only as it enters or leaves, never in the middle of a take); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); **flies along its way** (a figure in the air covering more than its own length a second keeps its body, feet to head, within 40 degrees of the way it moves for all but a moment: a flare, a turn, a dive or a climb pass, and so does a drop with its feet first; constants `FLIGHT_*` in `gates/picture.py`); characters the framing leaves out on purpose are not judged |
+| mix gate (after the master) | Re-recording Mixer | the finished mix with its voices: no dead air, no cut that stays down, no fall faster than a room, every line clear of the score under it |
+| picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **sky moves naturally** (a sun or moon rises, sets or leaves the frame: it never fades, pops in or out of open sky, or jumps); **key figures stay sharp** (a key figure is lifted soft or see-through only as it enters or leaves, never in the middle of a take); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); **flies along its way** (a figure in the air covering more than its own length a second keeps its body, feet to head, within 40 degrees of the way it moves for all but a moment: a flare, a turn, a dive or a climb pass, and so does a drop with its feet first; constants `FLIGHT_*` in `gates/picture.py`); **joints move smoothly** (no joint starts, stops or turns dead between drawings: its change of speed, in its own body lengths a second, stays under `JERK`, read drawing to drawing for a look on twos, cuts, contacts, turns and story size changes excepted); **planted feet hold** (a foot carrying the weight drifts no more than 6 cm along the ground through a stance); **poses read on a phone** (the figure that plays each key action, its `who` in the timeline or else the biggest key figure on screen, fills at least 12% of the frame and holds a hand clear of its body line for most of the action; a figure the story shrinks is left out; constants in `gates/motion.py`); characters the framing leaves out on purpose are not judged |
 | QA (after render) | Editor | format, loudness, motion, size (below) |
 
 ## The scene kit
@@ -107,6 +109,12 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
   chooses the path, the cruise speed (`o.cruise`, metres a second), the body it flies with
   (`o.body`), how closely it follows a climb (`o.follow`) and how hard it flares (`o.flare`);
   `flyCycle` adds the kick and bob on top. A deliberate tumble or a fall is the film's own pose.
+- **Follow-through** (`engine/kit/follow.js`): what hangs off a body (a tail, crown ribbons,
+  a scarf, a garment's hem) trails its moves and settles after them. The stage replays each
+  figure's last moments through a damped spring and hands the look a `drag` in the pose; the
+  look bends its chains by it (`bendChain`). A film tunes it per character in the cast's
+  `dress` (`follow: {freq, damping, stream, max}`, or `follow: false` for a stiff costume),
+  and turns the crown ribbons off with `ribbons: false`.
 - **Times** are always the timeline's names: a number, a cue, `cue+off`, an event as
   `type:who#n` or `type#n`, `shot:<id>`, or `end`. The blocking gate checks them.
 - **Shared pieces** (`engine/kit/walk.js`, `tracks.js`, `takes.js`): the stepper, event lookup,
@@ -272,7 +280,9 @@ leather looks. Grade with the finish on, from the encoded MP4, not from a single
 **Review pack and sign-off.** `make` writes `build/<slug>/review/`: a frame from every
 take and every 2 s, a 0.2 s strip through each key action, every gate's report and
 `REVIEW.md`, a checklist for the visual inspection the gates cannot do (proportions, contact,
-feet, clipping, acting, costume, sharpness, sky, motion, camera, sound, picture, sync, text), and `faces.jpg`, the faces close up in every beat. Watch the MP4 and the strips, tick every line, then run
+feet, clipping, acting, costume, sharpness, sky, motion, camera, sound, picture, sync, text), and `faces.jpg`, the faces close up in every beat, and `motion/`: every shot at half speed and an
+onion skin through each key action (its drawings over one another, older ones fainter), where
+a pop, a slide or cloth that does not follow through shows. Watch the MP4 and the strips, tick every line, then run
 `python -m sutradhar approve <slug>`: it refuses while a line is unticked, a gate failed
 or the video changed after the review, and writes `review/approved.json`. Do not commit or
 deliver an episode that is not approved.
@@ -319,6 +329,17 @@ come back over 0.7 s after it. `audio.voice_duck_db` in `episode.yaml` (9 dB) se
 and beds dip and `audio.duck_effects` (0.4) the share of that for effects, so a wave or a whoosh
 under a line is still heard. The take's own word times drive the captions' check and the
 puppets' mouths.
+Before the mix the voice is prepared the way a dialogue editor would (audio/dialogue.py), each
+pass a setting the film may change: `audio.voice_clarity` scales a clean-up EQ (high-pass at
+80 Hz, a small dip in the boxy low mids, a lift around 3 kHz so words read on a phone speaker);
+`audio.de_ess_db` is the most the "s" band (5-9.5 kHz) is turned down, and only while it
+outweighs the body of the voice; `audio.voice_rooms` puts the voice in the scene's space over
+time (keys `{t: seconds or cue, room: open | chamber | hall | cave | dry}` or a room of the
+film's own `{size, wet, bright}`; more presets in config.yaml `sound.rooms`). Where a line would
+still stand less than `audio.voice_clear_db` (6 dB) over the score in the speech band (a quiet
+line, a loud bar), the bed dips further under that line, by at most `audio.voice_clear_max_db`.
+The mix gate's `voices_clear_of_the_bed` holds every line at least `sound.min_voice_over_bed_db`
+(3 dB) over the rest of the mix for most of the time its words sound.
 Captions come from the timeline's texts (`output/captions.srt`). A spoken line longer than one
 glance (16 aksharas) is shown as phrases: the cartouche is painted on once and its words change
 as each phrase is heard, timed by the take's word times; the .srt gets one entry a phrase.
