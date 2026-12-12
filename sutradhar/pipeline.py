@@ -74,6 +74,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,
         G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
+        *_quality_gates(slug, edir, b, duration, led, missing),
         G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
@@ -81,6 +82,44 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
         *_blocking_gate(root, slug, edir, d, duration),
     ]
+
+
+# a film past approval keeps the gates it was approved under
+APPROVED = ("produced", "packaged", "uploading", "uploaded", "scheduled", "published", "verified")
+
+
+def _quality_gates(slug: str, edir: Path, b, duration: float, led, missing) -> list[G.GateResult]:
+    """A wordless film's story model (01_story/model.yaml) and its own requirements
+    (01_story/requirements.yaml), written by agents from the film's story. A film approved before
+    these existed, and still without a model, keeps the gates it was approved under."""
+    from .quality import gate_model, gate_requirements, load_model, load_requirements
+
+    if not (b and b.wordless):
+        return []
+    v = led.video(slug) if led else None
+    if v and v.status in APPROVED and not (edir / "01_story" / "model.yaml").exists():
+        return []
+    out = []
+    try:
+        m = load_model(edir)
+    except ValueError as e:
+        g = G.GateResult("model")
+        g.add("document_valid", False, str(e))
+        return [g, missing("requirements", "01_story/model.yaml (fix it first)")]
+    out.append(gate_model(m, duration) if m else missing("model", "01_story/model.yaml"))
+    try:
+        r = load_requirements(edir)
+    except ValueError as e:
+        g = G.GateResult("requirements")
+        g.add("document_valid", False, str(e))
+        return [*out, g]
+    if r is None:
+        out.append(missing("requirements", "01_story/requirements.yaml"))
+    elif m is None:
+        out.append(missing("requirements", "01_story/model.yaml (write the model first)"))
+    else:
+        out.append(gate_requirements(r, m, duration))
+    return out
 
 
 def _blocking_gate(root: Path, slug: str, edir: Path, d: dict, duration: float) -> list:

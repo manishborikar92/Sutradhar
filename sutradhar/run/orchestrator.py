@@ -223,15 +223,20 @@ def _voice(c: Ctx) -> Outcome:
 
 
 PLAN_DOCS = ("00_brief.yaml", "01_story/beats.yaml", "02_bible.yaml", "04_shots.yaml", "05_timeline.yaml")
+# a wordless film's story model and its own requirements (sutradhar/quality, docs/QUALITY.md)
+QUALITY_DOCS = ("01_story/model.yaml", "01_story/requirements.yaml")
 
 
 def _plan(c: Ctx) -> Outcome:
     spec = load_episode(c.root, c.slug)
-    rs = [r for r in P.check(c.root, c.slug, spec.duration) if r.stage in ("brief", "story", "bible", "shots", "timeline", "voice")]
+    stages = ("brief", "story", "model", "requirements", "bible", "shots", "timeline", "voice")
+    rs = [r for r in P.check(c.root, c.slug, spec.duration) if r.stage in stages]
     if all(r.passed for r in rs):
-        return Outcome("done", "brief, story, bible, shots and timeline pass")
+        done = [s for s in stages if any(r.stage == s for r in rs)]
+        return Outcome("done", f"{', '.join(done)} pass")
     bad = [r for r in rs if not r.passed]
-    files = {"brief": PLAN_DOCS[0], "story": PLAN_DOCS[1], "bible": PLAN_DOCS[2], "shots": PLAN_DOCS[3], "timeline": PLAN_DOCS[4], "voice": PLAN_DOCS[4]}
+    files = {"brief": PLAN_DOCS[0], "story": PLAN_DOCS[1], "model": QUALITY_DOCS[0], "requirements": QUALITY_DOCS[1]}
+    files |= {"bible": PLAN_DOCS[2], "shots": PLAN_DOCS[3], "timeline": PLAN_DOCS[4], "voice": PLAN_DOCS[4]}
     write = [c.rel(files[r.stage]) for r in bad]
     authored = any(not _is_starter(c, files[r.stage]) for r in bad)
     return Outcome("needs_author", "write or fix the pre-production documents", write, report_text(bad).splitlines(), repair=authored)
@@ -370,7 +375,7 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
         "research": [e / "01_research/dossier.yaml", e / "00_brief.yaml"],
         "script": [e / "01_story/script.yaml", e / "01_research/dossier.yaml", e / "00_brief.yaml"],
         "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
-        "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
+        "plan": [e / f for f in PLAN_DOCS + QUALITY_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
         "animate": [e / "06_blocking.yaml", e / "scene.js", e / "score.py"],
         "make": _episode_files(c) + ([c.root / "engine"] if (c.root / "engine").exists() else []),
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
