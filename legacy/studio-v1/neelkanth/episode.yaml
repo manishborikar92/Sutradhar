@@ -1,0 +1,33 @@
+# नीलकंठ (Neelkanth): Shiva drinks the halahala poison that rose from the churning
+# of the ocean, and holds it in his throat, which turns blue.
+# Video-only Sutradhar Studio Short: no narration, Hindi title cards, score and
+# effects made in code. Cue times are shared by scene.js and score.py.
+slug: neelkanth
+title:
+  hi: नीलकंठ
+  en: Neelkanth, the Blue-Throated
+duration: 45.0
+fps: 30
+seed: 20261213
+fonts: ["Rozha One", "Tiro Devanagari Hindi"]
+cues:
+  churn: 5.5       # S2 devas and asuras churn the ocean with Mandara and Vasuki
+  poison: 12.0     # S3 the halahala erupts (flash)
+  spread: 15.5     # S4 the poison spreads; the world withers
+  shiva: 19.5      # S5 Shiva on Kailash opens his eyes and steps forward
+  drink: 24.5      # S6 he draws the poison in and drinks it
+  throat: 30.0     # S7 close: the poison stops in his throat, which glows blue
+  calm: 35.5       # S8 dawn over a clean ocean
+  dawn: 38.5       #    title: Neelkanth Mahadev
+audio:
+  voice: null
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Story: The devas and asuras churn the ocean of milk with Mount Mandara as the
+  rod and the serpent Vasuki as the rope. The first thing to rise is halahala, a
+  poison that starts to burn up all creation. At the gods' plea Shiva drinks it;
+  Parvati stops it at his throat, which turns blue, and he is called Neelkantha.
+  Source: Bhagavata Purana, Canto 8, chapter 7; Shiva Purana; Mahabharata, Adi
+  Parva (Astika Parva) 18.

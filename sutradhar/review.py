@@ -188,6 +188,9 @@ def record_approval(root: Path, slug: str, rec: dict) -> dict:
             raise ReviewError("00_brief.yaml has no story_id, so the ledger cannot record this film: set it from ledger/catalog.yaml")
         v = led.claim(sid, slug, by="approve", mode="manual")
     v.sha256, v.approved_at = rec["sha256"], now()
+    from .repro import toolchain
+
+    v.made_with = {k: val for k, val in toolchain(root).items() if k != "commit"}
     if d["brief"]:
         v.topic = d["brief"].topic
     if d["bible"]:

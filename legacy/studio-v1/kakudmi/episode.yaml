@@ -1,0 +1,31 @@
+# काकुद्मी (Kakudmi): a king waits a few moments in Brahma's court and comes home
+# to find that ages have passed on Earth.
+# Video-only Sutradhar Studio Short: no narration, Hindi title cards, score and
+# effects made in code. Cue times are shared by scene.js and score.py.
+slug: kakudmi
+title:
+  hi: काकुद्मी
+  en: Kakudmi, the King Who Outlived the Ages
+duration: 45.0
+fps: 30
+seed: 20261214
+fonts: ["Rozha One", "Tiro Devanagari Hindi"]
+cues:
+  journey: 5.5     # S2 the king rises through the clouds and the stars
+  brahmaloka: 11.0 # S3 Brahma's realm: lotus light, the gandharvas' song
+  moment: 18.0     # S4 Brahma's light speaks; the king's face changes
+  ages: 21.5       # S5 time-lapse on Earth: sun and moon race, cities rise and fall
+  ret: 29.5        # S6 he comes back to ruins and a forest he doesn't know
+  realize: 36.0    # S7 under the turning stars, he understands; closing title
+audio:
+  voice: null
+master:
+  lufs: -14.0
+  true_peak: -1.5
+notes: >
+  Story: King Kakudmi (Raivata) takes his daughter Revati to Brahmaloka to ask
+  Brahma whom she should marry. They wait while the gandharvas finish their song.
+  Brahma laughs: in that short time 27 cycles of the four yugas have passed on
+  Earth, and every king they had in mind is long gone. Kakudmi returns to a world
+  he no longer knows (Revati later marries Balarama).
+  Source: Vishnu Purana 4.1; Bhagavata Purana, Canto 9, chapter 3.

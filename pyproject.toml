@@ -16,6 +16,7 @@ dependencies = [
     "pydantic>=2.5",
     "Pillow>=10.0",
     "Jinja2>=3.1",
+    "tzdata; sys_platform == 'win32'",  # Windows has no time zone database of its own
 ]
 
 [project.optional-dependencies]
@@ -25,7 +26,7 @@ dev = ["pytest>=8.0", "ruff>=0.6"]
 sutradhar = "sutradhar.cli:main"
 
 [tool.setuptools]
-packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates", "sutradhar.ledger", "sutradhar.run"]
+packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates", "sutradhar.ledger", "sutradhar.publish", "sutradhar.run", "sutradhar.voice"]
 
 [tool.setuptools.package-data]
 sutradhar = ["probe.mjs", "starter/*", "starter/01_story/*", "starter/01_research/*"]
@@ -37,7 +38,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 160
 target-version = "py311"
-extend-exclude = ["node_modules", "build"]
+extend-exclude = ["node_modules", "build", "legacy/studio-v1", "legacy/gangavataran-v4"]  # archived as made
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
