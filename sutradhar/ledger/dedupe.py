@@ -20,7 +20,6 @@ from __future__ import annotations
 import math
 from collections import Counter
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from ..config import config
 from .model import Anchor, Story
@@ -259,7 +258,3 @@ def resolve(text: str, led: Ledger, n: int = 3) -> list[tuple[str, float]]:
     tf = Tfidf([Candidate.from_story(s).text() for s in led.stories.values()] + [text])
     scored = sorted(((s.id, tf.coverage(text, Candidate.from_story(s).text())) for s in led.stories.values()), key=lambda x: (-x[1], x[0]))
     return [(i, round(x, 3)) for i, x in scored[:n]]
-
-
-def check_root(root: Path, c: Candidate, **kw) -> Verdict:
-    return check(c, Ledger.load(root), **kw)

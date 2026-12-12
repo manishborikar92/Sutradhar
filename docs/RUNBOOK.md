@@ -207,8 +207,7 @@ python -m sutradhar make <slug>
 `repro check` fails when a source is uncommitted or changed, a voice take is missing or is
 not the approved file, or a font is not shipped. A missing take comes back with
 `python -m sutradhar voice restore <slug>` (needs `ELEVENLABS_API_KEY`, spends nothing).
-Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`. The
-early films are rebuilt with `python legacy/rebuild.py <film>` (`legacy/README.md`).
+Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`.
 
 ## When something goes wrong
 

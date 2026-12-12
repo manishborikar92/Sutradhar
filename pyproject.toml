@@ -38,7 +38,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 160
 target-version = "py311"
-extend-exclude = ["node_modules", "build", "legacy/studio-v1", "legacy/gangavataran-v4"]  # archived as made
+extend-exclude = ["node_modules", "build"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

@@ -6,8 +6,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import yaml
-
 W, H = 1080, 1920
 SAFE = {"top": 288, "left": 48, "right": 888, "bottom": 1700}
 FRAME = 1 / 30
@@ -42,13 +40,7 @@ def report_text(results: list[GateResult]) -> str:
 
 def load_registry(root: Path) -> list[dict]:
     """Films already made, with their six distinct traits: a new one must differ from them.
-    Read from the ledger (ledger/videos.yaml); a tree without a ledger falls back to the old
-    episodes/_registry.yaml."""
-    if (root / "ledger" / "videos.yaml").exists():
-        from ..ledger import load_registry as from_ledger
+    Read from the ledger (ledger/videos.yaml)."""
+    from ..ledger import load_registry as from_ledger
 
-        return from_ledger(root)
-    p = root / "episodes" / "_registry.yaml"
-    if not p.exists():
-        return []
-    return (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("episodes", [])
+    return from_ledger(root)

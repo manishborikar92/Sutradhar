@@ -50,10 +50,6 @@ def secret(root: Path, name: str) -> str:
     return (os.environ.get(name) or load_env(root).get(name) or "").strip()
 
 
-def has(root: Path, *names: str) -> bool:
-    return all(secret(root, n) for n in names)
-
-
 def set_secret(root: Path, name: str, value: str) -> None:
     """Write or replace one KEY="value" line in .env.local, atomically, keeping every other line."""
     value = value.strip()
