@@ -72,7 +72,7 @@ engine/                    the picture engine, mounted into every composition as
   index.html.jinja2        the composition page
 ledger/                    the channel's memory, in git
   catalog.yaml             every story we may make: id, titles, source anchors, cast, events, synopsis
-  videos.yaml              every production: story, status, history, hash, distinct traits, costs
+  videos.yaml              every production: story, status, history, hash, identity, fingerprint, costs
   research.yaml            judgments on near matches, and stories researched and dropped
   control.yaml             the kill switch, publish slot, publishing mode, pinned channel
 config.yaml                thresholds the ledger, runs and gates read
@@ -98,8 +98,8 @@ or an idea in a sentence) is compared with every story already made or claimed, 
 5. **Recorded judgment** (`ledger judge`): a person's "same" or "different" settles a near match.
 
 The brief gate runs this check for the episode's `story_id`, and `approve` writes the film into
-the ledger with its hash and the bible's six distinct traits, which the bible gate compares
-against.
+the ledger with its hash, the bible's declared identity and the film's measured fingerprint,
+which the bible gate and the identity gate compare against (`sutradhar/identity.py`).
 
 ## How a film is made
 

@@ -5,13 +5,6 @@ videos:
   status: withdrawn
   mode: manual
   topic: Gangavataran, the descent of Ganga
-  distinct:
-    look: luminous vector
-    structure: penance answered, then a cosmic catastrophe tamed
-    opening: starfield title card
-    signature: torrent striking matted hair
-    score_shape: tanpura bed, orchestral build, brass hit
-    ending: freed souls rising, golden title
   notes: made before the ledger existed; migrated from episodes/_registry.yaml
   history:
   - at: '2026-12-11T00:00:00Z'
@@ -25,13 +18,6 @@ videos:
   status: withdrawn
   mode: manual
   topic: Dhruva, the child who became the pole star
-  distinct:
-    look: luminous vector
-    structure: rejection, penance answered
-    opening: palace silhouette title card
-    signature: child lifted into the stars
-    score_shape: tanpura bed, orchestral build, brass hit
-    ending: star in the night sky, golden title
   notes: made before the ledger existed; migrated from episodes/_registry.yaml
   history:
   - at: '2026-12-11T00:00:00Z'
@@ -45,13 +31,6 @@ videos:
   status: withdrawn
   mode: manual
   topic: Neelkanth, Shiva drinks the halahala poison
-  distinct:
-    look: luminous vector
-    structure: cosmic crisis, sacrifice saves the world
-    opening: churning ocean title card
-    signature: blue throat glowing
-    score_shape: tanpura bed, orchestral build, brass hit
-    ending: calm cosmos, golden title
   notes: made before the ledger existed; migrated from episodes/_registry.yaml
   history:
   - at: '2026-12-11T00:00:00Z'
@@ -65,13 +44,6 @@ videos:
   status: withdrawn
   mode: manual
   topic: Kakudmi and Revati, time passes in Brahmaloka
-  distinct:
-    look: luminous vector
-    structure: journey with a time twist
-    opening: palace silhouette title card
-    signature: ages flashing past on return
-    score_shape: tanpura bed, orchestral build, brass hit
-    ending: changed world, golden title
   notes: made before the ledger existed; migrated from episodes/_registry.yaml
   history:
   - at: '2026-12-11T00:00:00Z'
@@ -85,13 +57,72 @@ videos:
   status: produced
   mode: manual
   topic: Savitri wins Satyavan's life back from Yama
-  distinct:
-    look: tholu bommalata leather shadow puppets
+  identity:
+    medium: tholu bommalata, dyed leather hides lit through a cloth by an oil lamp
+    motion: rod puppets pressed flat to the cloth, hinged limbs swinging, plank stamps on blows
+    lettering: warm lamp-gold captions on a dark plate, low on the cloth
+    music:
+      ensemble:
+      - veena
+      - nadaswaram
+      - mridangam
+      - talam
+      - shruti box
+      - temple bell
+      mode: shubhapantuvarali
+      tonic: D
+      tempo: 80
+      meter: 8 (adi talam)
+      form: a night raga that waits on the countdown, then Mohanam for the boons and the dawn
+    sound_world:
+    - puppeteer's plank
+    - leather clacks
+    - lamp flicker
+    - forest night
     structure: countdown to a known fate, then a battle of wits
     opening: a giant soft shadow crossing the lamp snaps onto the cloth
     signature: the noose drawing a thumb-sized glowing soul out of the body
-    score_shape: veena and mridangam on adi talam, nadaswaram for Yama, two hard silences
     ending: the death-scene lap pose returns at dawn, now awake
+    look: tholu
+    palette:
+    - '#2A1206'
+    - '#B2261E'
+    - '#E0A028'
+    - '#3E7C3A'
+    - '#28386E'
+    - '#E8B57A'
+    - '#FFE0A0'
+    camera:
+    - locked frame on the cloth, as the audience sees a stage
+    - slow push in to a hide's face for a thought
+    - pull back to reveal who else is on the cloth
+    - pan along the cloth with a procession
+    - track beside a walk
+    - rack by depth, a hide lifted toward the lamp goes huge and soft, then snaps sharp
+    - small handheld shake when the lamp is jolted at the collapse
+    transitions:
+    - cut
+    - lamp
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00579, 0.00381, 0.0, 0.0, 0.0, 0.0,
+        7.0e-05, 0.01069, 0.00882, 0.00044, 0.00013, 2.0e-05, 0.0, 5.0e-05, 0.00525, 0.00898, 0.00341, 0.00067,
+        0.0003, 7.0e-05, 0.00528, 0.00676, 0.1021, 0.0039, 0.04867, 0.15415, 0.01253, 0.00063, 1.0e-05, 5.0e-05,
+        0.01284, 0.02651, 0.12959, 0.19576, 0.05419, 0.00738, 0.0, 0.0, 0.00169, 0.02793, 0.03357, 0.05342, 0.04182,
+        0.00511, 0.0, 0.0, 0.0, 6.0e-05, 0.0087, 0.00725, 0.0056, 0.00591, 0.08013, 0.05709, 0.0614, 0.08988, 0.08879,
+        0.07643, 0.04261, 0.00368]
+      edges: 2.706
+      texture: 1.096
+      motion: 5.076
+      chroma: 38.888
+    sound:
+      chroma: [0.1775, 0.069, 0.0472, 0.051, 0.0484, 0.2255, 0.0214, 0.1084, 0.0613, 0.1013, 0.0366, 0.0524]
+      shape: [0.2255, 0.0214, 0.1084, 0.0613, 0.1013, 0.0366, 0.0524, 0.1775, 0.069, 0.0472, 0.051, 0.0484]
+      centroid: 1879.4
+      centroid_spread: 826.3
+      onsets: 0.786
+      spectrum: [-1.79, 0.0, -2.04, -6.73, -9.69, -10.2, -9.85, -4.79, -16.85, -11.2, -12.73, -12.48, -11.76, -14.31,
+        -17.25, -17.02, -19.42, -18.59, -19.04, -22.05, -24.91, -27.54, -30.86, -32.99]
   approved_at: '2026-12-11T15:52:00Z'
   notes: made before the ledger existed; approved review pack in build/savitri/review
   history:
@@ -108,13 +139,75 @@ videos:
     slug: nachiketa
   topic: A boy given to Death by his angry father waits three nights at Yama's door and turns down every reward
     for the truth
-  distinct:
-    look: tholu shadow theatre, cool indigo night with a sacrificial fire
+  identity:
+    medium: tholu shadow theatre, cool indigo night with a sacrificial fire behind the cloth
+    motion: rod puppets pressed flat to the cloth, emblems clacked on and lifted off
+    lettering: warm lamp-gold captions on a dark plate, low on the cloth
+    music:
+      ensemble:
+      - bansuri
+      - nadaswaram
+      - santoor
+      - tabla
+      - damru
+      - mridangam
+      - talam
+      - shruti box
+      - temple bell
+      - veena
+      mode: shivaranjani
+      tonic: D
+      tempo: 80
+      meter: 16 (teental theka)
+      form: bansuri lament for the child, santoor glitter for riches, bells for three nights, Mohanam at the refusal
+    sound_world:
+    - sacrificial fire
+    - cows and dry earth
+    - puppeteer's plank
+    - leather clacks
     structure: a child's question escalates until he refuses every reward for the truth
     opening: bony old cows limping past a sacrificial fire
     signature: carved gifts pressed onto the cloth around the boy and handed back
-    score_shape: bansuri for the child over tabla, santoor glitter for riches, bells for three nights
     ending: the Upanishad's call spoken once as the fire rises between boy and god
+    look: tholu
+    palette:
+    - '#141E3C'
+    - '#28386E'
+    - '#B2261E'
+    - '#E0A028'
+    - '#2A1206'
+    - '#E8B57A'
+    - '#FFE0A0'
+    camera:
+    - wide stage frame that lets the cows cross the whole cloth
+    - slow push in to the father's face for his anger
+    - track with the boy as he walks away
+    - locked frame held through the three nights, the light alone changing
+    - pull back from the boy's face to show the riches crowding round him
+    - push in on the refusal, then rise with the fire at the end
+    transitions:
+    - cut
+    - lamp
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00066, 6.0e-05, 0.0, 0.0, 0.0, 0.0,
+        0.0, 0.00053, 0.00137, 3.0e-05, 0.0, 0.0, 0.0, 0.00031, 0.00429, 0.00203, 0.0007, 7.0e-05, 1.0e-05, 0.0,
+        0.00038, 0.00615, 0.11518, 0.0123, 0.04788, 0.19244, 0.00682, 0.00032, 0.0, 3.0e-05, 0.0153, 0.03675, 0.10439,
+        0.24527, 0.05916, 0.00375, 0.0, 0.0, 0.00221, 0.02085, 0.01493, 0.03931, 0.03575, 0.00279, 0.0, 0.0, 0.0,
+        3.0e-05, 0.00582, 0.00654, 0.01062, 0.00495, 0.08278, 0.03599, 0.05423, 0.08488, 0.09566, 0.10887, 0.03661,
+        0.00098]
+      edges: 2.589
+      texture: 1.084
+      motion: 3.635
+      chroma: 38.243
+    sound:
+      chroma: [0.2052, 0.0389, 0.1558, 0.0264, 0.037, 0.2374, 0.0096, 0.0608, 0.0781, 0.085, 0.0309, 0.0347]
+      shape: [0.2374, 0.0096, 0.0608, 0.0781, 0.085, 0.0309, 0.0347, 0.2052, 0.0389, 0.1558, 0.0264, 0.037]
+      centroid: 1176.6
+      centroid_spread: 814.0
+      onsets: 0.519
+      spectrum: [-4.58, -3.95, -3.31, -4.74, 0.0, -11.56, -10.96, -6.23, -5.68, -2.49, -12.53, -14.03, -12.56, -16.1,
+        -20.85, -20.1, -24.17, -22.57, -23.78, -25.66, -28.74, -31.78, -35.41, -38.78]
   approved_at: '2026-12-12T03:29:32Z'
   sha256: 8308d3cd60faae4270fd895406aaa2ffb60cde1f311fa54414601df20322a1b3
   made_with:

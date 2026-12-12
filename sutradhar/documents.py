@@ -92,29 +92,53 @@ class Reference(BaseModel):
     avoid: str
 
 
-class Distinct(BaseModel):
-    look: str
-    structure: str
-    opening: str
-    signature: str
-    score_shape: str
-    ending: str
+class Music(BaseModel):
+    """The film's own band and harmony: the score must play exactly this ensemble."""
+
+    ensemble: list[str]  # instrument names, as sutradhar.audio.instruments.NAMES spells them
+    mode: str  # a scale from sutradhar.audio.theory.SCALES
+    tonic: str = "D"  # the Sa the whole score is pitched on: C, C#, D ... B (octave 3)
+    tempo: int = 0  # beats a minute; 0 for free time
+    meter: str = "free"  # e.g. "4 (teental feel)", "7 (rupak)", "free"
+    form: str  # how the music is shaped over the film, in a sentence
+
+
+class Identity(BaseModel):
+    """What makes this film its own film. Every field is compared with every film already made
+    (sutradhar.identity): a new film must not share its look, band, mode or story shape."""
+
+    medium: str  # the material the picture is made of, e.g. "brush and wash on mill paper"
+    motion: str  # how things move, e.g. "on twos with a line boil", "rods pressed to a lit cloth"
+    lettering: str  # how words appear on screen
+    music: Music
+    sound_world: list[str]  # the places and materials the effects come from
+    structure: str  # the shape of the story
+    opening: str  # the first image
+    signature: str  # the image people remember
+    ending: str  # the last image
 
 
 class Bible(BaseModel):
-    look: str
-    look_params: dict = {}
+    look: str  # engine/looks/<look>/kit.js
     tone: str
     references: list[Reference]
     palette: list[str]
     text_color: str = "#F4E6C8"
     text_bg: str = "#2A1608"
     camera_grammar: list[str] = []
-    sound_palette: list[str] = []
     native_move: str
     signature_shot: str
     style_frames: list[float] = []
-    distinct: Distinct
+    identity: Identity
+
+    def declared(self, shots: list | None = None) -> dict:
+        """The identity as the ledger keeps it and the declared check compares it: the bible's
+        identity plus its look, palette, camera grammar and the cuts the shot list uses."""
+        d = self.identity.model_dump()
+        d.update(look=self.look, palette=list(self.palette), camera=list(self.camera_grammar))
+        if shots is not None:
+            d["transitions"] = sorted({s.transition for s in shots})
+        return d
 
 
 class CamKey(BaseModel):

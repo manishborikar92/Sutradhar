@@ -81,11 +81,13 @@ def test_silent_mount_has_engine_scene_and_no_sources(tmp_path):
     assert not list((comp / "engine").glob("*.jinja2"))
 
 
-def test_registry_comes_from_the_ledger_with_the_distinct_choices():
+def test_registry_comes_from_the_ledger_with_identity_and_fingerprint():
     reg = {e["slug"]: e for e in load_registry(ROOT)}
     assert {"savitri", "nachiketa"} <= set(reg)
     assert not {"gangavataran", "dhruva", "neelkanth", "kakudmi"} & set(reg)
-    assert set(reg["savitri"]["distinct"]) == {"look", "structure", "opening", "signature", "score_shape", "ending"}
+    assert {"look", "music", "structure", "opening", "signature", "ending"} <= set(reg["savitri"]["identity"])
+    assert set(reg["savitri"]["fingerprint"]) == {"picture", "sound"}
+    assert list(reg) == ["savitri", "nachiketa"]  # oldest approval first
 
 
 def test_module_runs_as_a_command():

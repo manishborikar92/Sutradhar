@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 from .documents import load_all
 from .episode import EpisodeSpec
 from .gates import GateResult, report_text
-from .paths import episode_dir
+from .paths import build_dir, episode_dir
 from .qa import contact_sheet, grab_frame
 
 
@@ -173,7 +173,8 @@ def approve(review_dir: Path, mp4: Path) -> dict:
 
 def record_approval(root: Path, slug: str, rec: dict) -> dict:
     """Write an approved film into the ledger: its production moves to produced, with the
-    video's hash, the time and the bible's six traits for the next film's distinctness check.
+    video's hash, the time, the bible's declared identity and the film's measured fingerprint
+    (output/fingerprint.json, written by `make`), which every later film is compared with.
     Returns the ledger entry, or {} for a tree with no ledger."""
     from .ledger import Ledger, now
 
@@ -193,8 +194,12 @@ def record_approval(root: Path, slug: str, rec: dict) -> dict:
     v.made_with = {k: val for k, val in toolchain(root).items() if k != "commit"}
     if d["brief"]:
         v.topic = d["brief"].topic
+    fp = build_dir(root, slug) / "output" / "fingerprint.json"
+    if not fp.exists():
+        raise ReviewError("no output/fingerprint.json: run `python -m sutradhar make` again so the film is measured")
+    v.fingerprint = json.loads(fp.read_text(encoding="utf-8"))
     if d["bible"]:
-        v.distinct = d["bible"].distinct.model_dump()
+        v.identity = d["bible"].declared(d["shots"].shots if d["shots"] else None)
     if v.status in ("claimed", "in_production", "failed"):
         led.progress(slug, "produced", "approved after review")
     else:

@@ -1,7 +1,7 @@
 """What the ledger holds. Four files under ledger/, all YAML, all tracked in git:
 
     catalog.yaml    every story the channel could tell, one entry per canonical story
-    videos.yaml     every production: its story, status, distinct traits, costs, YouTube id
+    videos.yaml     every production: its story, status, identity and fingerprint, costs, YouTube id
     research.yaml   duplicate judgments and stories researched and dropped, with reasons
     control.yaml    the kill switch, the daily publish slot and the budgets
 
@@ -109,7 +109,8 @@ class Video(BaseModel):
     mode: str = ""  # auto, semi, offline, or manual for films made before the orchestrator
     claim: Claim | None = None
     topic: str = ""
-    distinct: dict = {}  # the six traits from the bible, for the "not the same formula" check
+    identity: dict = {}  # the bible's declared identity (Bible.declared), for the next film's check
+    fingerprint: dict = {}  # what the approved film measured as (sutradhar.identity.fingerprint)
     approved_at: str = ""
     sha256: str = ""  # of the approved video
     made_with: dict = {}  # tool versions the approved video was rendered with (python -m sutradhar repro)

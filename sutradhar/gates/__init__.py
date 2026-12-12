@@ -72,7 +72,6 @@ from .preproduction import (  # noqa: F401
     MIN_TAKE,
     aksharas,
     contrast_ratio,
-    distinctness,
     gate_art,
     gate_bible,
     gate_brief,

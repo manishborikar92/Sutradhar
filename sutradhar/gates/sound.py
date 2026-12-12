@@ -117,8 +117,16 @@ def band_balance(x: np.ndarray, sr: int) -> float:
     return 10 * math.log10(low / max(rest, 1e-20) + 1e-20)
 
 
-def gate_sound(tl: Timeline, score_report: dict, premix: np.ndarray, sr: int, music: np.ndarray | None = None) -> GateResult:
+def gate_sound(tl: Timeline, score_report: dict, premix: np.ndarray, sr: int, music: np.ndarray | None = None, ensemble: list[str] | None = None) -> GateResult:
     g = GateResult("sound")
+    if ensemble is not None:
+        played, declared = set(score_report.get("instruments", [])), set(ensemble)
+        g.add(
+            "plays_its_own_band",
+            played == declared,
+            f"the bible's ensemble is {sorted(declared)} but the score plays {sorted(played)}: "
+            f"not declared {sorted(played - declared)}, never played {sorted(declared - played)}",
+        )
     placed = [float(e["t"]) for e in score_report.get("events", []) if str(e.get("what", e.get("label", ""))).startswith("foley:")]
     # a foley hit is placed a few ms early so its transient lands on the frame; allow 15 ms
     missing = [f"{e.type}@{e.t}" for e in tl.events if not any(abs(p - e.t) <= 0.015 for p in placed)]

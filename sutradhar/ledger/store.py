@@ -45,9 +45,21 @@ def _read(p: Path) -> dict:
     return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
 
 
+class _Dumper(yaml.SafeDumper):
+    """Lists of numbers (a fingerprint's histograms) on one line; everything else block style."""
+
+
+def _list(dumper: yaml.SafeDumper, data: list) -> yaml.Node:
+    flow = bool(data) and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in data)
+    return dumper.represent_sequence("tag:yaml.org,2002:seq", data, flow_style=flow)
+
+
+_Dumper.add_representer(list, _list)
+
+
 def _write(p: Path, header: str, data: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    body = yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=110)
+    body = yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=110)
     fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=f".{p.name}.", suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(header + body)
@@ -229,10 +241,12 @@ class Ledger:
 
 
 def load_registry(root: Path) -> list[dict]:
-    """Films already made, with their six distinct traits: the "not the same formula" check
-    compares a new bible against each. Read from ledger/videos.yaml."""
+    """Films already made, oldest approval first, each with its declared identity and its measured
+    fingerprint: a new film is compared with every one (sutradhar.identity). Read from
+    ledger/videos.yaml."""
     try:
         led = Ledger.load(root)
     except (LedgerError, FileNotFoundError):
         return []
-    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id, "distinct": v.distinct} for v in led.videos if v.status in LIVE and v.distinct]
+    made = sorted((v for v in led.videos if v.status in LIVE and v.identity), key=lambda v: v.approved_at)
+    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id, "identity": v.identity, "fingerprint": v.fingerprint} for v in made]

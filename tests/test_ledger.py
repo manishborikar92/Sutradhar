@@ -149,7 +149,7 @@ def test_progress_moves_the_story(led):
 def test_the_shipped_ledger_holds_the_made_films():
     led = Ledger.load(ROOT)
     assert {v.slug for v in led.videos if v.status == "produced"} >= {"savitri", "nachiketa"}
-    assert all(v.distinct for v in led.videos if v.status == "produced")
+    assert all(v.identity and v.fingerprint for v in led.videos if v.status == "produced")
 
 
 def test_the_unpublished_early_films_can_be_made_again():

@@ -1,15 +1,32 @@
-# Creative Director. The look must exist in engine/looks/<look>/look.js (tholu ships with the engine).
-# distinct: at least 4 of these 6 must differ from every film already made (ledger/videos.yaml).
+# Creative Director. The look must exist in engine/looks/<look>/kit.js.
+# identity: what makes this film its own film. The bible gate compares it with every film already
+# made (ledger/videos.yaml) and fails on a shared look+motion, band, mode+meter, sound world,
+# palette, set of cuts, or a story shape (structure, opening, signature, ending) that reads the
+# same. The film's look must also differ from the last two films'. After the render, the film's
+# measured picture and sound are compared too (sutradhar/identity.py).
 look: tholu
-look_params: {}
 tone: ""
 references: []         # - { work, learn, avoid }
 palette: []            # 3..8 colours
 text_color: "#F4E6C8"
 text_bg: "#2A1608"     # contrast with text_color must be 4.5:1 or more
 camera_grammar: []     # 4+ moves this film uses, in words
-sound_palette: []      # 3+ instruments and materials
 native_move: ""        # the climax's move, native to this look
 signature_shot: ""     # a shot id in 04_shots.yaml
 style_frames: []       # 2-3 times rendered into 03_art/
-distinct: { look: "", structure: "", opening: "", signature: "", score_shape: "", ending: "" }
+identity:
+  medium: ""           # what the picture is made of
+  motion: ""           # how things move (on ones, on twos, rods, cut paper...)
+  lettering: ""        # how words appear on screen
+  music:
+    ensemble: []       # 3+ names from sutradhar/audio/instruments.py; score.py must play exactly these
+    mode: ""           # a scale in sutradhar/audio/theory.py SCALES
+    tonic: D           # the Sa the score is pitched on (C .. B)
+    tempo: 0           # bpm, 0 for free time
+    meter: free
+    form: ""           # how the music is shaped over the film
+  sound_world: []      # 3+ places or materials the effects come from
+  structure: ""
+  opening: ""
+  signature: ""
+  ending: ""

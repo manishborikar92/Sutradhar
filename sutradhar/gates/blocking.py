@@ -11,9 +11,7 @@ from .common import GateResult
 from .engine_data import archetypes, emotion_faces, look_names, pose_fields, pose_names, set_kinds
 
 
-def gate_blocking(
-    b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, cues: dict | None = None, bible_look: str | None = None
-) -> GateResult:
+def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, cues: dict | None = None, bible_look: str | None = None) -> GateResult:
     g = GateResult("blocking")
     T = Times(tl, shots, duration, cues)
     looks = look_names()

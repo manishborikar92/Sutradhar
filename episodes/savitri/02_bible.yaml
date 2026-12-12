@@ -1,6 +1,5 @@
-# Creative Director: the look, references, palette, camera grammar and sound palette.
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
 look: tholu
-look_params: { lamp: [540, 820] }
 tone: >
   A village shadow-theatre night: warm lamp, dyed hides, rods in view, a puppeteer who stamps
   the plank on every blow. Grave, then sly, then joyful.
@@ -25,21 +24,24 @@ camera_grammar:
   - track beside a walk
   - rack by depth, a hide lifted toward the lamp goes huge and soft, then snaps sharp
   - small handheld shake when the lamp is jolted at the collapse
-sound_palette:
-  - veena (plucked, with gamakas)
-  - nadaswaram for Yama
-  - mridangam and talam on adi talam (8 beats)
-  - shruti box drone
-  - the puppeteer's plank stamps and leather clacks as foley
 native_move: >
   The press-on snap: a hide lifted to the lamp (huge, soft, pale) slams flat onto the cloth on
   a plank stamp; Yama's arrival and the release both land this way.
 signature_shot: noose
 style_frames: [3.4, 27.9, 52.8]
-distinct:
-  look: tholu bommalata leather shadow puppets
+identity:
+  medium: tholu bommalata, dyed leather hides lit through a cloth by an oil lamp
+  motion: rod puppets pressed flat to the cloth, hinged limbs swinging, plank stamps on blows
+  lettering: warm lamp-gold captions on a dark plate, low on the cloth
+  music:
+    ensemble: [veena, nadaswaram, mridangam, talam, shruti box, temple bell]
+    mode: shubhapantuvarali
+    tonic: D
+    tempo: 80
+    meter: 8 (adi talam)
+    form: a night raga that waits on the countdown, then Mohanam for the boons and the dawn
+  sound_world: [puppeteer's plank, leather clacks, lamp flicker, forest night]
   structure: countdown to a known fate, then a battle of wits
   opening: a giant soft shadow crossing the lamp snaps onto the cloth
   signature: the noose drawing a thumb-sized glowing soul out of the body
-  score_shape: veena and mridangam on adi talam, nadaswaram for Yama, two hard silences
   ending: the death-scene lap pose returns at dawn, now awake

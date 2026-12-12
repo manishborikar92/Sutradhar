@@ -1,6 +1,5 @@
-# Creative Director: the look, references, palette, camera grammar and sound palette.
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
 look: tholu
-look_params: { lamp: [540, 820] }
 tone: >
   The same village shadow theatre, but a cooler night: a sacrificial fire on the left of the
   cloth, Death's indigo court on the right, and a small boy between them who will not be
@@ -25,22 +24,24 @@ camera_grammar:
   - locked frame held through the three nights, the light alone changing
   - pull back from the boy's face to show the riches crowding round him
   - push in on the refusal, then rise with the fire at the end
-sound_palette:
-  - bansuri for the boy
-  - nadaswaram for Yama
-  - santoor glitter for the riches
-  - tabla theka and damru under the temptation
-  - shruti box drone, bells for the nights
-  - plank stamps and leather clacks as foley
 native_move: >
   The emblem press: each gift Yama offers is a carved leather emblem pressed onto the cloth with
   a clack around the boy; on his refusal they lift off together toward the lamp and go soft.
 signature_shot: third
 style_frames: [2.6, 26.0, 47.0]
-distinct:
-  look: tholu shadow theatre, cool indigo night with a sacrificial fire
+identity:
+  medium: tholu shadow theatre, cool indigo night with a sacrificial fire behind the cloth
+  motion: rod puppets pressed flat to the cloth, emblems clacked on and lifted off
+  lettering: warm lamp-gold captions on a dark plate, low on the cloth
+  music:
+    ensemble: [bansuri, nadaswaram, santoor, tabla, damru, mridangam, talam, shruti box, temple bell, veena]
+    mode: shivaranjani
+    tonic: D
+    tempo: 80
+    meter: 16 (teental theka)
+    form: bansuri lament for the child, santoor glitter for riches, bells for three nights, Mohanam at the refusal
+  sound_world: [sacrificial fire, cows and dry earth, puppeteer's plank, leather clacks]
   structure: a child's question escalates until he refuses every reward for the truth
   opening: bony old cows limping past a sacrificial fire
   signature: carved gifts pressed onto the cloth around the boy and handed back
-  score_shape: bansuri for the child over tabla, santoor glitter for riches, bells for three nights
   ending: the Upanishad's call spoken once as the fire rises between boy and god

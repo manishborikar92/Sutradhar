@@ -151,7 +151,7 @@ Open `build/<slug>/review/`: watch the MP4 with sound, then the strips, `faces.j
 `shots.jpg` and `timeline.jpg`. Tick a line of `REVIEW.md` only for what you checked across the
 whole film; fix anything that fails and run again (a new render needs a new review). When every
 line is ticked the run approves the film and records it in the ledger as produced, with its
-hash and its six distinct traits for the next film's check.
+hash, its declared identity and its measured fingerprint for the next film's check.
 
 ## package
 

@@ -43,13 +43,15 @@ def bible(**kw):
         native_move="lamp count drives the world",
         signature_shot="s3",
         camera_grammar=["push", "pan", "crash zoom", "tilt"],
-        sound_palette=["mridangam", "veena", "leather"],
-        distinct={
-            "look": "shadow puppet",
+        identity={
+            "medium": "dyed leather hides on a lit cloth",
+            "motion": "rods pressed to the cloth",
+            "lettering": "gold captions on a dark plate",
+            "music": {"ensemble": ["mridangam", "veena", "talam"], "mode": "kafi", "tonic": "E", "tempo": 90, "meter": "8", "form": "percussion builds"},
+            "sound_world": ["lamp", "plank", "leather"],
             "structure": "debate",
             "opening": "lamp lit",
             "signature": "go behind the screen",
-            "score_shape": "percussion builds",
             "ending": "lamps out",
         },
     )
@@ -137,13 +139,51 @@ def test_story_catches_gap_in_beats():
     assert not G.gate_story(story(beats=bs), DUR).checks["beats_cover_film"][0]
 
 
-def test_bible_distinctness(tmp_path):
-    (tmp_path / "tholu").mkdir()
-    (tmp_path / "tholu" / "look.js").write_text("")
+def _looks(tmp_path):
+    for look in ("tholu", "ink"):
+        (tmp_path / look).mkdir()
+        (tmp_path / look / "kit.js").write_text("")
+    return tmp_path
+
+
+def test_bible_must_be_its_own_film(tmp_path):
+    looks = _looks(tmp_path)
     b = bible()
-    assert G.gate_bible(b, [], "savitri", tmp_path).passed
-    same = [{"slug": "x", "distinct": b.distinct.model_dump()}]
-    assert not G.gate_bible(b, same, "savitri", tmp_path).checks["distinct_from_earlier_episodes"][0]
+    assert G.gate_bible(b, [], "savitri", looks).passed
+    same = [{"slug": "x", "identity": b.declared()}]
+    g = G.gate_bible(b, same, "savitri", looks)
+    assert not g.checks["identity_its_own"][0] and not g.checks["look_not_recent"][0]
+    other = bible(
+        look="ink",
+        palette=["#f2ead8", "#1b1b1b", "#c0392b"],
+        camera_grammar=["locked page", "drift with the water", "rise over the field", "hold on a face"],
+        identity={
+            "medium": "brush and wash on mill paper",
+            "motion": "on twos with a line boil",
+            "lettering": "hand-brushed words bleeding into the paper",
+            "music": {"ensemble": ["dotara", "khol", "swarmandal"], "mode": "khamaj", "tonic": "A", "tempo": 112, "meter": "6", "form": "a song"},
+            "sound_world": ["rain", "mud", "rice fields"],
+            "structure": "an order taken literally",
+            "opening": "rain on a dry field",
+            "signature": "a boy becomes the wall of a breach",
+            "ending": "the teacher names him",
+        },
+    )
+    assert G.gate_bible(other, same, "savitri", looks).passed
+
+
+def test_an_approved_film_is_not_judged_against_itself_or_after(tmp_path):
+    looks = _looks(tmp_path)
+    b = bible()
+    reg = [{"slug": "x", "identity": b.declared()}, {"slug": "savitri", "identity": b.declared()}]
+    assert G.gate_bible(b, reg, "savitri", looks).passed
+
+
+def test_bible_band_must_be_playable(tmp_path):
+    b = bible()
+    b.identity.music.ensemble = ["mridangam", "theremin"]
+    g = G.gate_bible(b, [], "savitri", _looks(tmp_path))
+    assert not g.checks["ensemble_playable"][0]
 
 
 def test_contrast_ratio_known_values():

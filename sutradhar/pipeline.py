@@ -34,10 +34,12 @@ from .audio.dsp import SR
 from .audio.master import master as master_audio
 from .audio.master import premix_voice
 from .audio.score import Score
+from .audio.theory import tonic_hz
 from .composition import mount
 from .documents import load_all, load_doc
 from .episode import EpisodeSpec, load_episode
 from .gates.picture import visible
+from .identity import fingerprint, measured_clashes
 from .paths import LOOKS, build_dir, episode_dir
 from .qa import qa
 from .render import preview, probe, render
@@ -74,7 +76,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,
         G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
-        G.gate_bible(d["bible"], reg, slug, LOOKS) if d["bible"] else missing("bible", "02_bible.yaml"),
+        G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
         G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
@@ -147,7 +149,8 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
     if not hasattr(mod, "compose"):
         raise GateFailed(f"{edir / 'score.py'} must define compose(s, cues)")
     tl = load_doc(edir, "timeline")
-    s = Score(spec.duration, spec.seed)
+    bible = load_doc(edir, "bible")
+    s = Score(spec.duration, spec.seed, tonic=tonic_hz(bible.identity.music.tonic))
     s.timeline = tl.model_dump()
     mod.compose(s, {**tl.cues, **spec.cues})
     report = s.render(adir / "score_pre.wav", adir / "stems")
@@ -159,7 +162,9 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
     adir = build_dir(root, spec.slug) / "audio"
     pre, _ = sf.read(str(adir / "score_pre.wav"))
     music, _ = sf.read(str(adir / "stems" / "music.wav"))
-    return G.gate_sound(load_doc(episode_dir(root, spec.slug), "timeline"), score_report, pre, SR, music=music)
+    edir = episode_dir(root, spec.slug)
+    ensemble = load_doc(edir, "bible").identity.music.ensemble
+    return G.gate_sound(load_doc(edir, "timeline"), score_report, pre, SR, music=music, ensemble=ensemble)
 
 
 def place_take(root: Path, spec: EpisodeSpec, out: Path) -> Path:
@@ -286,7 +291,24 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     rep = qa(spec, mp4)
     for k, ok in rep["checks"].items():
         log(f"      {'PASS' if ok else 'FAIL'}  {k}")
+    ident, fp = identity_gate(root, spec, mp4)
+    log(f"      identity gate {'PASS' if ident.passed else 'FAIL'}")
+    results.append(ident)
     rv = review(root, spec, mp4, results)
     log(f"      review pack: {rv}")
-    result.update(mp4=str(mp4), qa=rep, review=str(rv))
+    result.update(mp4=str(mp4), qa=rep, review=str(rv), fingerprint=fp)
+    if not ident.passed:
+        raise GateFailed("identity gate failed: the film looks or sounds like one already made:\n" + G.report_text([ident]))
     return result
+
+
+def identity_gate(root: Path, spec: EpisodeSpec, mp4: Path) -> tuple[G.GateResult, dict]:
+    """Measure the finished film (picture from the video, sound from the score before any voice)
+    and compare it with every film already made. Writes output/fingerprint.json, which
+    `approve` records in the ledger."""
+    fp = fingerprint(mp4, build_dir(root, spec.slug) / "audio" / "score_pre.wav")
+    (mp4.parent / "fingerprint.json").write_text(json.dumps(fp), encoding="utf-8")
+    g = G.GateResult("identity")
+    clashes = measured_clashes(fp, G.load_registry(root), spec.slug)
+    g.add("looks_and_sounds_its_own", not clashes, "; ".join(clashes)[:600])
+    return g, fp

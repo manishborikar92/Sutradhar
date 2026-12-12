@@ -39,7 +39,7 @@ def report_text(results: list[GateResult]) -> str:
 
 
 def load_registry(root: Path) -> list[dict]:
-    """Films already made, with their six distinct traits: a new one must differ from them.
+    """Films already made, with their identity and fingerprint: a new one must differ from them.
     Read from the ledger (ledger/videos.yaml)."""
     from ..ledger import load_registry as from_ledger
 

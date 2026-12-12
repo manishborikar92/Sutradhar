@@ -95,20 +95,13 @@ def gate_story(s: Story, duration: float) -> GateResult:
 
 
 # ---------------------------------------------------------------- 2 creative director
-def distinctness(d: dict, registry: list[dict], slug: str) -> list[tuple[str, int]]:
-    keys = ("look", "structure", "opening", "signature", "score_shape", "ending")
-    out = []
-    for e in registry:
-        if e.get("slug") == slug:
-            continue
-        other = e.get("distinct", {})
-        out.append((e.get("slug", "?"), sum(_norm(d.get(k, "")) != _norm(other.get(k, "")) for k in keys)))
-    return out
+def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path, shots: ShotList | None = None) -> GateResult:
+    from ..audio.instruments import NAMES
+    from ..audio.theory import NOTES, SCALES
+    from ..identity import RECENT, declared_clashes, rivals
 
-
-def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path) -> GateResult:
     g = GateResult("bible")
-    g.add("look_exists", (looks_dir / b.look / "look.js").exists(), f"engine/looks/{b.look}/look.js not found")
+    g.add("look_exists", (looks_dir / b.look / "kit.js").exists(), f"engine/looks/{b.look}/kit.js not found")
     limited = bool(b.references) and all(r.learn.strip() and r.avoid.strip() for r in b.references)
     g.add("references_with_limits", limited, "each reference needs what to learn and what not to copy")
     g.add("palette_size", 3 <= len(b.palette) <= 8, f"{len(b.palette)} colours")
@@ -116,10 +109,17 @@ def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path) -> Ga
     g.add("text_contrast", cr >= 4.5, f"text on its plate {cr:.1f}:1, want 4.5:1")
     g.add("native_move_named", len(b.native_move.strip()) > 5, "name the climax's native move")
     g.add("camera_grammar", len(b.camera_grammar) >= 4, f"{len(b.camera_grammar)} moves listed, want 4+")
-    g.add("sound_palette", len(b.sound_palette) >= 3, "list the look's instruments and materials")
-    diffs = distinctness(b.distinct.model_dump(), registry, slug)
-    close = [(s, n) for s, n in diffs if n < 4]
-    g.add("distinct_from_earlier_episodes", not close, f"only {close} of 6 traits differ (need 4)")
+    m = b.identity.music
+    unknown = [x for x in m.ensemble if x not in NAMES]
+    g.add("ensemble_playable", len(m.ensemble) >= 3 and not unknown, f"want 3+ instruments from {sorted(NAMES)}; unknown {unknown}")
+    g.add("mode_known", m.mode in SCALES and m.tonic in NOTES, f"mode {m.mode!r} (one of {sorted(SCALES)}), tonic {m.tonic!r} (one of {NOTES})")
+    g.add("sound_world", len(b.identity.sound_world) >= 3, "name 3+ places or materials the effects come from")
+    mine = b.declared(shots.shots if shots else None)
+    others = [e for e in rivals(registry, slug) if e.get("identity")]
+    clashes = [f"{e['slug']}: {c}" for e in others for c in declared_clashes(mine, e["identity"])]
+    g.add("identity_its_own", not clashes, "; ".join(clashes)[:600])
+    recent = [e["identity"].get("look") for e in others[-RECENT:]]
+    g.add("look_not_recent", b.look not in recent, f"the last {RECENT} films used {recent}: pick another look")
     return g
 
 
