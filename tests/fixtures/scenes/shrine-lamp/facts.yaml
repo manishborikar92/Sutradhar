@@ -5,3 +5,5 @@ values:
   "size(lamp)": [[0, 11, 0.1]]
   "sees(child, woman)": [[0, 11, true]]
   "state(lamp, 'flame')": [[0, 5.4, "open"], [5.4, 11, "shielded"]]
+  "hears(woman, wind)": [[0, 11, true]]
+  "in_frame(woman)": [[0, 11, true]]

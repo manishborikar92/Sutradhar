@@ -17,6 +17,8 @@ requirements:
   - { id: r5, says: "He lies back only after looking", serves: [sleep], kinds: [motivation], kind: judge, question: "Does the keeper visibly look into the tree and shrug before lying back?" }
   - { id: r6, says: "The mango leaves with the parrot", serves: [flyoff, m3], kinds: [continuity], kind: measure, check: { test: "state(mango, 'held_by') == 'parrot'", when: flyoff } }
   - { id: r7, says: "The keeper does not see the escape", serves: [flyoff], kinds: [perception], kind: measure, check: { test: "not sees(keeper, parrot)", when: flyoff } }
+  - { id: r9, says: "The keeper looks right at the frozen parrot", serves: [freeze], kinds: [perception, belief], kind: measure, check: { test: "sees(keeper, parrot)", when: freeze, mode: ever } }
+  - { id: r10, says: "The parrot is big enough to find among the leaves", serves: [m2], kinds: [readability], kind: measure, check: { test: "size(parrot) >= 0.05", when: freeze, mode: ever } }
 challenge:
   by: challenger
   done: true

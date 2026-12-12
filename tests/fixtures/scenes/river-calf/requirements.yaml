@@ -18,6 +18,7 @@ requirements:
   - { id: r6, says: "The chain pulls with weight", serves: [chain, m3], kinds: [physics, causality], kind: judge, question: "Does the chain lean back and strain together, and does the calf come free because of the pull?" }
   - { id: r7, says: "The calf ends on the bank", serves: [chain], kinds: [continuity], kind: measure, check: { test: "state(calf, 'place') == 'bank'", when: m3, mode: end } }
   - { id: r8, says: "The run from the huts to the bank keeps the viewer oriented", serves: [come], kinds: [viewing, time-place], kind: judge, question: "Can the viewer tell the villagers are coming from the huts above to the bank below?" }
+  - { id: r9, says: "The viewer sees the calf pulled onto the bank", serves: [chain], kinds: [viewing, causality], kind: measure, check: { test: "visible(calf)", when: chain } }
 challenge:
   by: challenger
   done: true

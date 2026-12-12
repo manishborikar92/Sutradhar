@@ -13,7 +13,7 @@ propositions:
 events:
   - { id: climb, t: 0.5, who: [woman], does: "climbs the steps slowly with the unlit lamp", where: steps, noticed_by: [child] }
   - { id: light, t: 4.0, who: [woman], does: "lights the lamp at the shrine", makes: { flame_lit: true }, noticed_by: [child], where: shrine }
-  - { id: gust, t: 5.0, who: [wind], does: "gusts and bends the flame", noticed_by: [woman, child], where: shrine }
+  - { id: gust, t: 5.0, who: [wind], does: "gusts and bends the flame", noticed_by: [{ who: woman, by: sound }, child], where: shrine }
   - { id: shield, t: 5.4, who: [woman], does: "cups her hands round the flame", reacts_to: gust, shows: { hands_shield_flame: true }, noticed_by: [child], where: shrine, state: { lamp: { flame: shielded } } }
   - { id: copy, t: 8.0, who: [child], does: "cups his own small hands the same way", reacts_to: shield, because: { hands_shield_flame: true }, noticed_by: [woman], where: shrine }
 moments:

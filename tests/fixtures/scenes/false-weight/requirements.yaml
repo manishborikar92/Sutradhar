@@ -17,6 +17,7 @@ requirements:
   - { id: r5, says: "The two weights look different", serves: [m1], kinds: [readability], kind: judge, question: "Can a viewer tell the hollow weight from the honest stone in a single glance?" }
   - { id: r6, says: "The lender turns because of the pointing", serves: [look, distract], kinds: [motivation], kind: judge, question: "Does the lender's turn follow the girl's pointing hand, and read as curiosity?" }
   - { id: r7, says: "The hollow weight moves like a light thing", serves: [notice], kinds: [physics], kind: judge, question: "Does the false weight bounce and tip like something lighter than it looks?" }
+  - { id: r9, says: "The lender sees her point at the cow, so he turns", serves: [distract], kinds: [perception, motivation], kind: measure, check: { test: "sees(lender, girl)", when: distract, mode: ever } }
 challenge:
   by: challenger
   done: true

@@ -6,3 +6,4 @@ values:
   "in_frame(keeper)": [[0, 10, true]]
   "in_frame(parrot)": [[0, 10, true]]
   "state(mango, 'held_by')": [[0, 2, ""], [2, 10, "parrot"]]
+  "size(parrot)": [[0, 10, 0.08]]

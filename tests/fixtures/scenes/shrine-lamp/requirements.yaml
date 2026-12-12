@@ -17,6 +17,8 @@ requirements:
   - { id: r5, says: "Her climb shows age and effort", serves: [climb, m1], kinds: [physics], kind: judge, question: "Does the climb look slow and effortful for an old woman, without being comic?" }
   - { id: r6, says: "The copy mirrors the gesture", serves: [copy], kinds: [motivation, readability], kind: judge, question: "Is the child's gesture clearly the same as hers, and does it follow from watching her?" }
   - { id: r7, says: "The move up to the shrine and the falling light read as one evening", serves: [m1, m2], kinds: [viewing, time-place], kind: judge, question: "Does the camera carry the viewer from the steps to the shrine without losing the place, as the light falls?" }
+  - { id: r8, says: "She hears the gust coming, so she shields the flame", serves: [gust], kinds: [sound, motivation], kind: measure, check: { test: "hears(woman, wind)", when: gust, mode: ever } }
+  - { id: r9, says: "The woman stays in view as she climbs", serves: [climb, m1], kinds: [viewing], kind: measure, check: { test: "in_frame(woman)", when: m1 } }
 challenge:
   by: challenger
   done: true

@@ -17,6 +17,8 @@ requirements:
   - { id: r5, says: "The shawl stays on the merchant", serves: [m2, m3], kinds: [continuity], kind: measure, check: { test: "state(shawl, 'worn_by') == 'merchant'", when: { from: m2, to: m3 } } }
   - { id: r6, says: "The move from lane to gate is clear", serves: [m2], kinds: [viewing, time-place], kind: judge, question: "Can the viewer tell the merchant has walked from the lane to the palace gate?" }
   - { id: r7, says: "The grin answers the bow", serves: [grin], kinds: [motivation], kind: judge, question: "Does the merchant's grin come after he sees the bow, and read as relief turned to glee?" }
+  - { id: r8, says: "The guard sees the merchant arrive in the shawl", serves: [arrive], kinds: [perception, belief], kind: measure, check: { test: "sees(guard, merchant)", when: arrive, mode: ever } }
+  - { id: r9, says: "The viewer keeps the merchant in view from the lane to the gate", serves: [m1, arrive], kinds: [viewing], kind: measure, check: { test: "visible(merchant)", when: { from: wrap, to: arrive } } }
 challenge:
   by: challenger
   done: true

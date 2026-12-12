@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections import Counter
 
 from ..gates.common import GateResult
-from .checks import validate
+from .checks import EVENT_SPAN, calls, parse, span, validate
 from .defaults import names
 from .model import AUDIENCE, StoryModel
 from .requirements import Requirements, questions
@@ -162,6 +162,48 @@ def risky_events(m: StoryModel) -> dict[str, str]:
     return out
 
 
+# what each sense is measured with; a sense with no predicate (touch, smell) is left to the critics
+SENSE_PREDICATES = {"sight": ("sees", "line_of_sight", "faces"), "sound": ("hears",)}
+# kinds of failure the scene query layer can measure: when one applies, at least one requirement
+# for it is measured, and the critics judge the rest
+MEASURABLE = ("viewing", "perception", "readability", "continuity", "sound")
+
+
+def depended_senses(m: StoryModel) -> list[tuple[str, str, str]]:
+    """(event, who, sense) the story rests on: a character an event is kept from ("secret"), and a
+    character who must take in an event by sight or sound, because it shows them something or
+    they react to it."""
+    minded = {e.id for e in m.entities if e.minded}
+    reacted = {(e.reacts_to, w) for e in m.events if e.reacts_to for w in e.who}
+    out = []
+    for e in m.events:
+        out += [(e.id, w, "secret") for w in e.secret_from if w in minded]
+        for n in e.noticed_by:
+            if n.who not in minded or n.by not in SENSE_PREDICATES:
+                continue
+            shown = bool(e.shows) and (not e.shown_to or n.who in e.shown_to)
+            if shown or (e.id, n.who) in reacted:
+                out.append((e.id, n.who, n.by))
+    return out
+
+
+def _unmeasured_senses(req: Requirements, m: StoryModel, duration: float) -> list[str]:
+    measured = []
+    for r in req.requirements:
+        if r.kind != "measure":
+            continue
+        a, b = span(r.check.when, m, duration)
+        measured.append((a, b, [(c.pred, c.args[0]) for c in calls(parse(r.check.test)) if c.args]))
+    out = []
+    for ev, who, sense in depended_senses(m):
+        e = m.event(ev)
+        t0, t1 = e.t, e.t + EVENT_SPAN
+        preds = {p for ps in SENSE_PREDICATES.values() for p in ps} if sense == "secret" else set(SENSE_PREDICATES[sense])
+        if not any((t0 <= a < t1 if a == b else a < t1 and b > t0) and any(p in preds and x == who for p, x in cs) for a, b, cs in measured):
+            out.append(f"{ev}: {who} ({'kept from' if sense == 'secret' else 'takes it in by ' + sense})")
+    return out
+
+
 def gate_requirements(req: Requirements, m: StoryModel, duration: float) -> GateResult:
     g = GateResult("requirements")
     qs = {q.id for q in questions()}
@@ -196,6 +238,15 @@ def gate_requirements(req: Requirements, m: StoryModel, duration: float) -> Gate
         if mo.id not in served and not (inside & served):
             unchecked.append(mo.id)
     g.add("every_moment_checked", not unchecked, f"nothing checks {unchecked}")
+
+    measured_kinds = {k for r in req.requirements if r.kind == "measure" for k in r.kinds}
+    judged_only = sorted(k for k, a in req.questions.items() if a.applies and k in MEASURABLE and k not in measured_kinds)
+    g.add("measurable_kinds_measured", not judged_only, f"applies but nothing measures it: {judged_only} (measure what can; the critics judge the rest)")
+    try:
+        blind = _unmeasured_senses(req, m, duration)
+    except Exception:  # a check that does not parse is reported by checks_are_measurable
+        blind = []
+    g.add("senses_measured", not blind, "no measured requirement checks the sense the story rests on: " + "; ".join(blind))
 
     risky = risky_events(m)
     open_risks = [f"{e} ({why})" for e, why in risky.items() if e not in served]
