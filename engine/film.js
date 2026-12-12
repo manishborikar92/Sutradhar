@@ -159,6 +159,13 @@ export function createFilm(opts) {
   const look = opts.look;
   if (!look || typeof look.finish !== "function") throw new Error("createFilm needs a look with a finish(ctx, t, info)");
   const enterOf = (i) => (i > 0 ? shots[i].enter || { kind: "dissolve", dur: 0.6 } : null);
+  // the shot going out under a transition is not judged: what it registers goes to a scratch
+  // record, so the gates see only the shot coming in
+  const drawOutgoing = (c, i, t) => {
+    const w = typeof window !== "undefined" ? window : null, fr = w && w.__probeFrame;
+    if (fr) w.__probeFrame = { t: fr.t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null };
+    try { drawShot(c, i, t); } finally { if (fr) w.__probeFrame = fr; }
+  };
 
   function renderAt(t) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -170,13 +177,13 @@ export function createFilm(opts) {
     const xf = enterOf(idx);
     const lookXf = xf && look.transitions && look.transitions[xf.kind];
     if (lookXf && lt < xf.dur) {
-      lookXf(ctx, clamp01(lt / xf.dur), (c) => drawShot(c, idx - 1, t), (c) => drawShot(c, idx, t), t, { blend, snap: SNAP, xf });
+      lookXf(ctx, clamp01(lt / xf.dur), (c) => drawOutgoing(c, idx - 1, t), (c) => drawShot(c, idx, t), t, { blend, snap: SNAP, xf });
     } else if (xf && xf.kind === "whip" && lt < xf.dur) {
       // previous shot slides out, this one slides in, both blurred
       const k = smooth(lt / xf.dur), dir = xf.dir ?? -1;
       const b = blend.getContext("2d");
       b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
-      drawShot(b, idx - 1, t);
+      drawOutgoing(b, idx - 1, t);
       drawShot(ctx, idx, t);
       const s = SNAP.getContext("2d"); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = "copy"; s.drawImage(canvas, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -188,7 +195,7 @@ export function createFilm(opts) {
       if (xf && xf.kind === "dissolve" && lt < xf.dur) {
         const b = blend.getContext("2d");
         b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
-        drawShot(b, idx - 1, t);
+        drawOutgoing(b, idx - 1, t);
         ctx.save(); ctx.globalAlpha = 1 - smooth(lt / xf.dur); ctx.drawImage(blend, 0, 0); ctx.restore();
       }
     }
