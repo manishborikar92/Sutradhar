@@ -43,6 +43,11 @@ export const KINDS = {
   bird: [0.2, 1.4],         // beak to tail, or wing tip to wing tip
   balance: [1.2, 3.5],      // a merchant's or a royal balance: ground to the top of the beam's post
   embankment: [0.3, 1.5],   // a field's earth bund: ground to its top
+  shapeshifter: [0.02, 120], // a being its source says changes size by its own power (Hanuman
+                            // grows huge or smaller than a thumb, Surasa stretches her mouth):
+                            // whatever size the story gives it at that moment, from a thumb to
+                            // a mountain; the figure reports the size it is drawn at
+  rakshasa: [1.8, 15],      // a demon of the epics, told as a giant (Simhika rising from the sea)
   sun: [0, 1e9],            // sky bodies are not on the ground plane: any size
   emblem: [0, 1e9],         // symbols and pictured ideas, not physical things
 };

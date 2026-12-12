@@ -92,8 +92,10 @@ export function bareCount(g) {
 }
 /** Local units per metre for a character (its stature over its real height). */
 export function upmOf(spec) { return stature(spec.bones) / (spec.height ?? 1.7); }
-/** World pixels per local unit: how big this character is drawn. */
-export function scaleOf(spec, o = {}) { return o.sheetScale ?? (UNIT / upmOf(spec)); }
+/** World pixels per local unit: how big this character is drawn. o.size: a size the story
+ *  gives the character for the moment (a hero who grows to a giant or shrinks smaller than a
+ *  thumb), 1 for its own height; the real-size check is told the size it is drawn at. */
+export function scaleOf(spec, o = {}) { return o.sheetScale ?? (UNIT / upmOf(spec)) * (o.size ?? 1); }
 
 /**
  * The transform from a character's local space to world space for a pose and placement:
@@ -161,7 +163,7 @@ export function registerFigure(c, at, spec, j, o, { g = null, bl = null, soft = 
   if (!o.sheetScale) {
     // the real-size check: ground to head top of the standing figure is spec.height metres
     c.save(); c.translate(o.x ?? 540, o.y ?? 1380); c.scale(scaleOf(spec, o), scaleOf(spec, o));
-    registerScale(c, o.id, spec.kind ?? "person", [0, 0], [0, -stature(spec.bones)], spec.height ?? 1.7, { soft });
+    registerScale(c, o.id, spec.kind ?? "person", [0, 0], [0, -stature(spec.bones)], (spec.height ?? 1.7) * (o.size ?? 1), { soft });
     c.restore();
   }
 }

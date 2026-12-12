@@ -18,7 +18,11 @@
  * A camera key on an actor follows it, its lift into the air included.
  *
  * Signature moments, the few beats no library move can play, are the second argument:
- *   actors: { name(t, state, rig) -> state }  change an actor's state ({ pose, x, y, depth, alpha, air })
+ *   actors: { name(t, state, rig, now) -> state }  change an actor's state ({ pose, x, y, depth,
+ *                                         alpha, air, size, hidden }); t is the look's held time
+ *                                         (the drawing on screen), now the frame's own time, for a
+ *                                         figure carried smoothly across the picture (a flight)
+ *                                         while its drawing holds
  *   behind(L, t, cam, rig)                draw in the set layer, behind the cast
  *   front(c, t, cam, rig)                 draw in world space in front of the cast
  *   over(c, t, cam, rig)                  draw in screen space under the captions
@@ -127,14 +131,15 @@ export function stage(cues, sig = {}) {
   const names = Object.keys(B.actors).sort((a, b) => (B.actors[a].z ?? 0) - (B.actors[b].z ?? 0));
   const tracks = Object.fromEntries(names.map((n, i) => [n, actorTrack(n, B.actors[n], spec[n], { jaw, seed: i + 2 })]));
   // where an actor is: smooth, for the camera to follow
-  const actor = (n, t) => {
+  const actor = (n, t, now = t) => {
     let s = tracks[n](t);
     if (s.enter != null) s.depth = L.enter(t, s.enter);
-    if (sig.actors?.[n]) s = sig.actors[n](t, s, rig) ?? s;
+    if (sig.actors?.[n]) s = sig.actors[n](t, s, rig, now) ?? s;
     return s;
   };
-  // what is drawn: the actor at the look's held time, so it moves on its own drawings
-  const drawn = (n, t) => actor(n, heldTime(t, step));
+  // what is drawn: the actor at the look's held time, so it moves on its own drawings (a hook
+  // may still carry it smoothly through the frame's own time)
+  const drawn = (n, t) => actor(n, heldTime(t, step), t);
   const chest = (n) => m((spec[n].height ?? 1.7) * 0.62);
   const xOf = (n, t) => actor(n, t).x;
 
@@ -149,11 +154,15 @@ export function stage(cues, sig = {}) {
 
   // the camera: the blocking's keys for a take, or the shot list's path following the cast
   const onstage = (t) => names.filter((n) => actor(n, t).alpha > 0.5);
-  const onOf = (on, y) => {
-    // an actor, followed wherever it is, lifted into the air too (a flight, a fall)
-    if (typeof on === "string" && B.actors[on]) return (t) => [xOf(on, t), GROUND - (actor(on, t).y ?? 0) - (y != null ? m(y) : chest(on))];
+  const onOf = (on, y, dx = 0) => {
+    // an actor, followed wherever it is, lifted into the air too (a flight, a fall); dx (metres)
+    // leads it, for a body that lies along the way it is going
+    if (typeof on === "string" && B.actors[on]) return (t) => [xOf(on, t) + m(dx), GROUND - (actor(on, t).y ?? 0) - (y != null ? m(y) : chest(on))];
     if (Array.isArray(on)) return [m(on[0]), GROUND - m(on[1])];
-    if (on && on.actor) return onOf(on.actor, on.y);
+    // level (metres): follow the actor along the way but hold the camera at that height,
+    // so a flight keeps the ground or the sea under it in frame
+    if (on && on.actor && on.level != null) return (t) => [xOf(on.actor, t) + m(on.dx ?? 0), GROUND - m(on.level)];
+    if (on && on.actor) return onOf(on.actor, on.y, on.dx ?? 0);
     if (on && on.mid) return (t) => [on.mid.reduce((a, n) => a + xOf(n, t), 0) / on.mid.length, GROUND - m(on.y ?? 1.1)];
     return (t) => { // anything else: the middle of whoever is on stage
       const ns = onstage(t);
@@ -190,7 +199,7 @@ export function stage(cues, sig = {}) {
       if (s.alpha <= 0.001 || s.hidden) continue;
       L.drawFigure(c, s.pose, spec[n], {
         t: heldTime(t, step), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
-        id: n, prop: s.prop, air: s.air || undefined, env: E,
+        id: n, prop: s.prop, air: s.air || undefined, size: s.size, env: E,
       });
     }
     if (sig.front) sig.front(c, t, cm, rig);
@@ -206,14 +215,16 @@ export function stage(cues, sig = {}) {
     L.surface(c, E);
     const tallest = Math.max(...Object.values(spec).map((s) => s.height ?? 1.7));
     const ref = Object.values(spec).find((s) => (s.height ?? 1.7) === tallest);
-    const ppm = 0.42 * L.upmOf(ref) * Math.min(1, 1.72 / tallest);
-    const rows = names.slice(0, 3);
+    // up to four of the cast, one row each, in the order the blocking lists them
+    const rows = Object.keys(B.cast).filter((n) => names.includes(n)).slice(0, 4);
+    const gap = rows.length > 3 ? 450 : 600, y0 = rows.length > 3 ? 420 : 560;
+    const ppm = 0.42 * L.upmOf(ref) * Math.min(1, 1.72 / tallest) * (gap / 600);
     rows.forEach((n, r) => {
       const poses = [...new Set(B.actors[n].acts.map((k) => k[1]))].concat(["stand", "attend", "namaste"]);
       [...new Set(poses)].slice(0, 3).forEach((p, i) => {
-        L.drawFigure(c, { ...resolve(p), turn: B.actors[n].face }, spec[n], { x: 200 + i * 340, y: 560 + r * 600, sheetScale: ppm / L.upmOf(spec[n]), env: E });
+        L.drawFigure(c, { ...resolve(p), turn: B.actors[n].face }, spec[n], { x: 200 + i * 340, y: y0 + r * gap, sheetScale: ppm / L.upmOf(spec[n]), env: E });
       });
-      if (B.cast[n].name) L.plate(c, B.cast[n].name, 610 + r * 600, 1, { size: 44, id: "sheet_" + n });
+      if (B.cast[n].name) L.plate(c, B.cast[n].name, y0 + 50 + r * gap, 1, { size: 44, id: "sheet_" + n });
     });
   }
 

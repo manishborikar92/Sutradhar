@@ -121,7 +121,7 @@ class Light(Strict):
 
 class CameraKey(Strict):
     t: Time
-    on: str | list[float] | dict  # an actor, [x, y] metres, {actor, y} or {mid: [a, b], y}
+    on: str | list[float] | dict  # an actor, [x, y] metres, {actor, y, dx}, {actor, level, dx} or {mid: [a, b], y}
     framing: Literal[FRAMINGS] | None = None  # type: ignore[valid-type]
     metres: float | None = None  # world height in the frame (instead of framing)
     eyeline: float = 960.0

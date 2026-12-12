@@ -17,7 +17,9 @@
 #           feel [[t, emotion, blend]], hits [{ t, px, dur }], tremor, lag
 #           poses: engine/puppet.js POSES; emotions: EMOTIONS; pose fields: STAND
 # camera:   takes { <take id in 04_shots.yaml>: [{ t, on, framing | metres, eyeline, hold }] };
-#           on: an actor, [x, y], { actor, y } or { mid: [a, b], y }. A take with no keys here
+#           on: an actor, [x, y], { actor, y, dx } (y above the actor, dx metres ahead),
+#           { actor, level, dx } (follows along, held at `level` metres up) or { mid: [a, b], y }.
+#           A take with no keys here
 #           follows its 04_shots.yaml path (an actor named in `on`, else the whole cast).
 look: tholu
 sky:
