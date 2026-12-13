@@ -2,16 +2,16 @@
 
 Every episode folder has, next to episode.yaml, scene.js and score.py:
 
-    00_brief.yaml        Producer          what we are making and the limits
-    01_research/dossier.yaml  Researcher   sources and quoted facts the film may state
-    01_story/script.yaml Story Writer      every line said or shown, each resting on dossier facts
-    01_story/beats.yaml  Story Writer      logline, three structures, arc, beat sheet, facts
-    01_story/*.md        Story Writer      research and treatment (free text)
-    02_bible.yaml        Creative Director look, references, palette, camera grammar, sound palette
-    03_art/              Art Director      color_script.png, model_sheet.png, style frames (generated)
-    04_shots.yaml        Cinematographer   shot list with framing, angle, move and why
-    05_timeline.yaml     Music Director    tempo grid, sections, cues, events, texts, silences, bridges
-    06_blocking.yaml     Animation Director cast, set, walks, acting, sky, light, camera for the scene kit (sutradhar/blocking.py)
+    00_brief.yaml               Producer            what we are making and the limits
+    01_research/dossier.yaml    Researcher          sources and quoted facts the film may state
+    01_story/script.yaml        Story Writer        every line said or shown, each resting on dossier facts
+    01_story/read_through.yaml  Story Editor        script read-through before any voice is recorded
+    01_story/beats.yaml         Story Writer        logline, three structures, arc, beat sheet, facts
+    02_bible.yaml               Creative Director   look, references, palette, camera grammar, sound palette
+    03_art/                     Art Director        color_script.png, model_sheet.png, style frames (generated)
+    04_shots.yaml               Cinematographer     shot list with framing, angle, move and why
+    05_timeline.yaml            Music Director      tempo grid, sections, cues, events, texts, silences, bridges
+    06_blocking.yaml            Animation Director  cast, set, walks, acting, sky, light, camera for the scene kit (sutradhar/blocking.py)
 
 The timeline is the single source of truth for time: scene.js receives it through the
 generated cues.js (CUES, TIMELINE) and score.py receives the same object.

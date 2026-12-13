@@ -7,7 +7,7 @@ beats_per_bar: 4
 offset: 0.0
 sections: []      # - { id, t, mood, pace: still|slow|mid|fast, instruments: [] }
 cues: {}          # name: seconds (shared with score.py and scene.js)
-events: []        # - { t, type: stamp|clack|press|chop|step|rope|lamp|soul|impact|whoosh, gain, pan, sync: beat|offbeat|free, who }
+events: []        # - { t, type: stamp|clack|press|chop|step|rope|lamp|soul|impact|whoosh|vajra, gain, pan, sync: beat|offbeat|free, who }
 texts: []         # - { id, t0, t1, text, kind: title|subtitle|caption|label, who }
 silences: []      # - [t0, t1]
 bridges: []       # - { t, kind: J|L, sound }
