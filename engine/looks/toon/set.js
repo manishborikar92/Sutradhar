@@ -194,7 +194,8 @@ export function pot(P, p, x, y) {
 
 /**
  * A wooden chest bound in brass. p: { w (metres, 0.7), open (keyed 0..1), lift (metres off the
- * ground, keyed), shift (keyed, metres), stones (true: what is inside is rocks), gold, fill (keyed 0..1: how full it is, shown while open; 1), rim (keyed
+ * ground, keyed), shift (keyed, metres), stones (true: what is inside is rocks), gold, fill (keyed 0..1: how full it is, shown while open; 1),
+ * holds (how many things fill it; 6), rim (keyed
  * metres: when above 0, only what is higher than this is drawn, so the chest can sink into a well) }.
  */
 export function chest(P, p, x, y, t) {
@@ -210,7 +211,8 @@ export function chest(P, p, x, y, t) {
     shape(P, rect(xx - w / 2 + M(0.04), top, xx + w / 2 - M(0.04), top + h * 0.1), [70, 46, 40], { ...sharp, shadow: 0, size: w });
     if (fill > 0.02) {
       shape(P, rect(xx - w / 2 + M(0.04), top - h * 0.1 * fill, xx + w / 2 - M(0.04), top + h * 0.1), p.stones ? COL.stone : COL.gold, { ...sharp, shadow: 0, size: w });
-      const n = Math.round(6 * fill);
+      // one disc for each thing put in: holds things make it full, four to a row
+      const n = Math.round((p.holds ?? 6) * fill);
       for (let i = 0; i < n; i++) disc(P, xx - w * 0.36 + (i % 4) * w * 0.24 + (i >= 4 ? w * 0.12 : 0), top - h * (0.04 + 0.08 * fill) - (i >= 4 ? M(0.07) : 0), M(0.065), p.stones ? shade(COL.stone, 0.92 + 0.04 * (i % 3)) : COL.gold);
     }
   }
@@ -224,11 +226,11 @@ export function chest(P, p, x, y, t) {
 
 /**
  * A heap of loose stones on the ground, smaller as stones are taken from it. p: { w (metres, 0.9),
- * left (keyed 0..1: the share of the heap still there; 1), seed }.
+ * left (keyed 0..1: the share of the heap still there; 1), holds (how many stones a whole heap is; 9), seed }.
  */
 export function rocks(P, p, x, y, t) {
-  const w = M(p.w ?? 0.9), left = keyed(p.left, t, 1), r = prng(p.seed ?? 11), n = Math.round(9 * left);
-  const spots = Array.from({ length: 9 }, (_, i) => [(r() - 0.5) * w * (1 - 0.08 * Math.floor(i / 3)), -M(0.08) - Math.floor(i / 3) * M(0.1), M(0.08 + 0.04 * r())]);
+  const all = p.holds ?? 9, w = M(p.w ?? 0.9), left = keyed(p.left, t, 1), r = prng(p.seed ?? 11), n = Math.round(all * left);
+  const spots = Array.from({ length: all }, (_, i) => [(r() - 0.5) * w * (1 - 0.08 * Math.floor(i / 3)), -M(0.08) - Math.floor(i / 3) * M(0.1), M(0.08 + 0.04 * r())]);
   for (let i = 0; i < n; i++) { const [dx, dy, rr] = spots[i]; disc(P, x + dx, y + dy, rr, shade(COL.stone, 0.9 + 0.06 * (i % 3)), { size: rr * 2 }); }
 }
 

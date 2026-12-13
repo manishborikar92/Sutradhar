@@ -449,6 +449,7 @@ export function stage(cues, sig = {}) {
       things[name] = {
         kind: "piece", order: i, on: !(p.on && (t < p.on[0] || t > p.on[1])), x, back, lift, w: bx.w, d: bx.d ?? 0.5, h: bx.h, face: 1, solid, held_by: holders(q, t), in_hands: (q.carried ?? []).filter(([a, b]) => t >= a && t <= b).flatMap(([, , w]) => w), rise: (p.y ?? 0) + keyed(p.lift, t, 0),
         amounts: Object.fromEntries((kind.amounts ?? []).map((k) => [k, keyed(p[k], t, 1)])),
+        holds: kind.holds ? kind.holds(p) : null, parts: Object.fromEntries((kind.parts ?? []).map((k) => [k, keyed(p[k], t, 0)])),
         box: screenBox(m(x - half), m(x + half), GROUND - m(lift + Math.max(bx.h, 0.05)), GROUND - m(lift), faceBack(p, t), cm),
         solid_box: solid ? screenBox(m(x - bx.w / 2), m(x + bx.w / 2), GROUND - m(lift + bx.h), GROUND - m(lift), faceBack(p, t), cm) : null, state,
       };

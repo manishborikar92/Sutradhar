@@ -86,8 +86,9 @@ dark outline, one hard cel shadow and big heads, so a face reads on a phone with
 - **Faces.** The 25 emotions in `engine/puppet.js` include ten made for comedy: smug, shocked,
   realise, innocent, furious, terrified, triumph, confused, sneaky and tired. They use the same
   face fields as before, so the picture gate still checks that each beat's `feel` is on screen.
-- **Moves.** 35 poses, with comedy moves such as tiptoe, sneak, run, leap, recoil, point, shrug,
-  cower, scratch, peek, haulUp, haulDown, carry, yawn and slump.
+- **Moves.** 36 poses, with comedy moves such as tiptoe, sneak, run, leap, recoil, point, shrug,
+  cower, scratch, peek, haulUp, haulDown, carry, yawn and slump, and stoop for picking up, setting
+  down or taking hold of something low.
 - **Squash, blush, sweat.** Numeric pose fields: `squash` (-1 stretched to 1 squashed, the
   volume kept), `blush` and `sweat` (0 to 1).
 - **Symbols.** A pose's `mark` puts a cartoon symbol over the head: `!`, `?`, `anger`, `sweat`,

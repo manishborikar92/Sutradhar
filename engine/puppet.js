@@ -168,6 +168,9 @@ export const POSES = {
   haulUp: { lean: -0.14, head: -0.06, handF: [150, -150], handB: [120, -60], gripF: 1, gripB: 1, footF: [80, 0], footB: [-90, 0] },
   haulDown: { lean: 0.12, head: 0.06, handF: [140, 200], handB: [110, 250], gripF: 1, gripB: 1, footF: [80, 0], footB: [-90, 0] },
   carry: { lean: 0.06, head: 0.02, handF: [120, 130], handB: [100, 130], gripF: 1, gripB: 1 },
+  // down to something low: knees bent, the trunk folded, both hands down near the ground in front,
+  // to pick a thing up, set it down or take hold of a load before lifting it
+  stoop: { y: 130, lean: 0.8, head: 0.38, handF: [180, 330], handB: [160, 335], gripF: 1, gripB: 1, footF: [120, 0], footB: [-140, 0] },
   yawn: { lean: -0.08, head: -0.2, handF: [90, -230], handB: [-60, -220] },
   slump: { y: 60, lean: 0.24, head: 0.3, handF: [50, 330], handB: [-30, 330], footF: [60, 0], footB: [-60, 0] },
 };
