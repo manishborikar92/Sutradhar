@@ -243,10 +243,22 @@ def selftest_cmd(a) -> int:
 
 
 def critique_cmd(a) -> int:
-    """Record a person's decision to let a film that used its critique rounds be fixed and
-    judged again (08_review/critique.yaml, `granted`)."""
-    from .paths import episode_dir
+    """`pack`: write the critics' viewing pack (sutradhar/quality/pack.py). `allow`: record a
+    person's decision to let a film that used its critique rounds be fixed and judged again
+    (08_review/critique.yaml, `granted`)."""
+    from pathlib import Path
+
+    from .paths import build_dir, episode_dir
     from .quality.critique import grant_rounds
+
+    if a.action == "pack":
+        from .quality.pack import build
+
+        out = build(ROOT, a.slug, Path(a.out) if a.out else build_dir(ROOT, a.slug) / "critique")
+        print(f"{a.slug}: critique pack in {out}")
+        return 0
+    if not (a.by and a.why):
+        raise SystemExit("critique allow needs --by and --why")
 
     crit = grant_rounds(episode_dir(ROOT, a.slug), a.by, a.why, a.rounds)
     print(f"{a.slug}: {a.by} allowed {a.rounds} more round(s); the film may now take {crit.limit}")
@@ -293,11 +305,12 @@ def build_parser() -> argparse.ArgumentParser:
     sh.add_argument("--out", help="folder for the PNGs (default build/sheets/<look>)")
     st = sub.add_parser("selftest", help="plant faults in the test scenes and check each one is caught")
     st.add_argument("--held-back", action="store_true", help="run the held-back stories instead (never tune against them)")
-    cr = sub.add_parser("critique", help="a person's decision on a film that used its critique rounds")
-    cr.add_argument("action", choices=("allow",))
+    cr = sub.add_parser("critique", help="the critics' viewing pack, or a person's decision on a film that used its critique rounds")
+    cr.add_argument("action", choices=("pack", "allow"))
     cr.add_argument("slug")
-    cr.add_argument("--by", required=True, help="who decided")
-    cr.add_argument("--why", required=True, help="what the extra round is for")
+    cr.add_argument("--out", help="pack: the folder to write (build/<slug>/critique)")
+    cr.add_argument("--by", help="allow: who decided")
+    cr.add_argument("--why", help="allow: what the extra round is for")
     cr.add_argument("--rounds", type=int, default=1)
     lg = sub.add_parser("ledger", help="the channel's history")
     lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
