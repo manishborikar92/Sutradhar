@@ -31,6 +31,7 @@ npm-debug.log*
 # Secrets
 .env
 .env.*
+.secrets
 
 # Scratch, logs, OS and editor files
 *.log
