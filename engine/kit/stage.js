@@ -39,6 +39,7 @@ import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
 import { applyCamera } from "../camera.js";
 import { resolve, act, tremor, withFeel, POSES, solve } from "../puppet.js";
+import { place } from "../figure.js";
 import { m, UNIT, keyed, registerGround, depthGround, viewOf } from "../world.js";
 import { toScreen } from "../camera.js";
 import { stepper, armSwing } from "./walk.js";
@@ -151,26 +152,38 @@ export function stage(cues, sig = {}) {
   const spec = Object.fromEntries(Object.entries(B.cast).map(([n, c]) => [n, L.castOf(c.archetype, c.dress ?? {}, B.params)]));
   const names = Object.keys(B.actors).sort((a, b) => (B.actors[a].z ?? 0) - (B.actors[b].z ?? 0));
   const tracks = Object.fromEntries(names.map((n, i) => [n, actorTrack(n, B.actors[n], spec[n], { jaw, seed: i + 2 })]));
-  // where a set piece is: its own x, or, while actors carry it (`carried`: [[from, to, [actors]]]),
-  // between its carriers, eased in and out over 0.2 s at the ends of the carry
+  // where an actor's hands are, from its pose as drawn (the look's squash included): world x in
+  // pixels and height in metres off the ground, front hand and back hand. Read from the track,
+  // not the eyes, so a carrier watching what it carries does not ask where its own hands are.
+  const handsOf = (n, t) => {
+    const s = tracks[n](heldTime(t, step)), j = solve(s.pose, spec[n].bones), [qx, qy] = L.squashOf ? L.squashOf(s.pose) : [1, 1];
+    const P = place(spec[n], s.pose, { x: s.x, y: GROUND - (s.y ?? 0) });
+    return [j.armF.end, j.armB.end].map((e) => { const [wx, wy] = P.toWorld([e[0] * qx, e[1] * qy]); return [wx, (GROUND - wy) / UNIT]; });
+  };
+  // who holds a piece at t: its carriers (`carried`: [[from, to, [actors]]]) or the actor pulling
+  // its rope (`pulled`: [[from, to, actor]])
+  const holders = (p, t) => {
+    const out = [];
+    for (const [a, b, who] of p.carried ?? []) if (t >= a && t <= b) out.push(...who.filter((n) => tracks[n]));
+    for (const [a, b, who] of p.pulled ?? []) if (t >= a && t <= b && tracks[who]) out.push(who);
+    return [...new Set(out)];
+  };
+  // where a set piece is: its own x, or, while actors carry it, where their hands meet (the
+  // middle of all their hands: one carrier's palm, or between two carriers' grips), eased in
+  // and out over 0.2 s at the ends of the carry
   const pieceX = (p, t) => {
     const kind = L.SET[p.kind], own = m(p.x) + (kind.at ? kind.at(p, t) : 0);
     for (const [a, b, who] of p.carried ?? []) {
       if (t < a || t > b) continue;
-      const xs = who.filter((n) => tracks[n]).map((n) => tracks[n](t).x);
+      const xs = who.filter((n) => tracks[n]).flatMap((n) => handsOf(n, t).map((h) => h[0]));
       if (!xs.length) continue;
       const mid = xs.reduce((sum, v) => sum + v, 0) / xs.length, k = Math.max(0, Math.min(1, (t - a) / 0.2, (b - t) / 0.2));
       return own + (mid - own) * k * k * (3 - 2 * k);
     }
     return own;
   };
-  // how high an actor's hands are, in metres off the ground, from its pose as drawn (the look's
-  // squash included): where a piece it carries is held. Read from the track, not the eyes, so
-  // a carrier watching what it carries does not ask where its own hands are.
-  const handsHigh = (n, t) => {
-    const s = tracks[n](heldTime(t, step)), j = solve(s.pose, spec[n].bones), sy = L.squashOf ? L.squashOf(s.pose)[1] : 1;
-    return (-(j.armF.end[1] + j.armB.end[1]) / 2) * sy / L.upmOf(spec[n]) + (s.y ?? 0) / UNIT;
-  };
+  // how high an actor's hands are, in metres off the ground: where a piece it carries is held
+  const handsHigh = (n, t) => { const [f, b] = handsOf(n, t); return (f[1] + b[1]) / 2; };
   // how high a set piece is off its ground: its own lift, or, while actors carry it, wherever
   // their hands are (at the kind's grip, metres up the piece), eased in and out like its x, so
   // a carried thing never floats above or sinks below the hands that hold it
@@ -418,7 +431,7 @@ export function stage(cues, sig = {}) {
       const w = 0.45 * h, x = s.x / UNIT;
       things[n] = {
         kind: "actor", on: s.alpha > 0.5 && !s.hidden, x, back, lift, w, d: 0.4, h, face: s.face ?? 1, eye: 0.92 * h,
-        eyes_open: (s.pose.lid ?? 0) < 0.9, v: Math.hypot(s2.x / UNIT - x, (s2.back ?? 0) - back) / FRAME, solid: false,
+        hands: handsOf(n, t).map(([hx, hh]) => [hx / UNIT, hh]), eyes_open: (s.pose.lid ?? 0) < 0.9, v: Math.hypot(s2.x / UNIT - x, (s2.back ?? 0) - back) / FRAME, solid: false,
         box: screenBox(s.x - m(w / 2), s.x + m(w / 2), GROUND - m(lift + h), GROUND - m(lift), back, cm), solid_box: null,
         state: {
           act: s.act, ...(s.feeling ? { feel: s.feeling } : {}),
@@ -434,7 +447,8 @@ export function stage(cues, sig = {}) {
       const state = {};
       for (const [f, v] of Object.entries(p)) if (Array.isArray(v) && v.length && Array.isArray(v[0]) && f !== "on" && f !== "back") state[f] = stateAt(v, t);
       things[name] = {
-        kind: "piece", order: i, on: !(p.on && (t < p.on[0] || t > p.on[1])), x, back, lift, w: bx.w, d: bx.d ?? 0.5, h: bx.h, face: 1, solid,
+        kind: "piece", order: i, on: !(p.on && (t < p.on[0] || t > p.on[1])), x, back, lift, w: bx.w, d: bx.d ?? 0.5, h: bx.h, face: 1, solid, held_by: holders(q, t), in_hands: (q.carried ?? []).filter(([a, b]) => t >= a && t <= b).flatMap(([, , w]) => w), rise: (p.y ?? 0) + keyed(p.lift, t, 0),
+        amounts: Object.fromEntries((kind.amounts ?? []).map((k) => [k, keyed(p[k], t, 1)])),
         box: screenBox(m(x - half), m(x + half), GROUND - m(lift + Math.max(bx.h, 0.05)), GROUND - m(lift), faceBack(p, t), cm),
         solid_box: solid ? screenBox(m(x - bx.w / 2), m(x + bx.w / 2), GROUND - m(lift + bx.h), GROUND - m(lift), faceBack(p, t), cm) : null, state,
       };

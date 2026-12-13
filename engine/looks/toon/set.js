@@ -232,6 +232,13 @@ export function rocks(P, p, x, y, t) {
   for (let i = 0; i < n; i++) { const [dx, dy, rr] = spots[i]; disc(P, x + dx, y + dy, rr, shade(COL.stone, 0.9 + 0.06 * (i % 3)), { size: rr * 2 }); }
 }
 
+/** One stone, small enough to hold in a hand. p: { r (metres, 0.07), lift (keyed metres off the
+ *  ground), seed }. */
+export function stone(P, p, x, y, t) {
+  const r = M(p.r ?? 0.07), yy = y - M(keyed(p.lift, t, 0)) - r * 0.8, k = prng(p.seed ?? 5)();
+  disc(P, x, yy, r, shade(COL.stone, 0.88 + 0.1 * k), { size: r * 2 });
+}
+
 /** A palace column, carved. p: { h (metres, 4.5), rgb }. */
 export function pillar(P, p, x, y) {
   const h = M(p.h ?? 4.5), w = M(0.45), c = col(p.rgb ?? [236, 214, 170]);

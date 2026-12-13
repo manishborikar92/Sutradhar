@@ -15,7 +15,7 @@ import { drawToon, squashOf } from "./figures.js";
 import { castOf as castFrom } from "./cast.js";
 /** The cast library, for the look sheets (engine/sheets). */
 export { ARCHETYPES } from "./cast.js";
-import { house, well, garden, tree, palm, bush, fence, pot, chest, rocks, pillar, throne, curtain, backdrop as hills, ground as earth } from "./set.js";
+import { house, well, garden, tree, palm, bush, fence, pot, chest, rocks, stone, pillar, throne, curtain, backdrop as hills, ground as earth } from "./set.js";
 
 export { look, caption, plate, upmOf };
 
@@ -49,11 +49,14 @@ export const SET = {
   tree: { half: (p) => m((p.h ?? 6) * 0.45), draw: tree, box: (p) => ({ w: 0.6, d: 0.6, h: p.h ?? 6 }) },
   palm: { half: (p) => m((p.h ?? 8) * 0.4), draw: palm, box: (p) => ({ w: 0.4, d: 0.4, h: p.h ?? 8 }) },
   bush: { half: (p) => m((p.w ?? 1.4) / 2 + 0.3), draw: bush, box: (p) => ({ w: p.w ?? 1.4, d: (p.w ?? 1.4) * 0.8, h: p.h ?? 1.3 }) },
-  rocks: { half: (p) => m((p.w ?? 0.9) / 2), draw: rocks, box: (p, t) => ({ w: p.w ?? 0.9, d: 0.6, h: 0.35 * keyed(p.left, t, 1), solid: false }) },
+  // amounts: keyed shares that only hands change (what is taken from a heap or put in a chest)
+  rocks: { half: (p) => m((p.w ?? 0.9) / 2), draw: rocks, amounts: ["left"], box: (p, t) => ({ w: p.w ?? 0.9, d: 0.6, h: 0.35 * keyed(p.left, t, 1), solid: false }) },
+  // one stone in the hand: held at its middle, so its grip is its radius
+  stone: { half: (p) => m((p.r ?? 0.07) + 0.05), draw: stone, grip: (p) => (p.r ?? 0.07) * 0.8, box: (p, t) => ({ w: 2 * (p.r ?? 0.07), d: 2 * (p.r ?? 0.07), h: 1.6 * (p.r ?? 0.07), lift: keyed(p.lift, t, 0), solid: false }) },
   fence: { half: (p) => m((p.w ?? 4) / 2), draw: fence, box: (p) => ({ w: p.w ?? 4, d: 0.1, h: 1.0, solid: false }) },
   pot: { half: (p) => m((p.r ?? 0.25) + 0.1), draw: pot, box: (p) => ({ w: 2 * (p.r ?? 0.25), d: 2 * (p.r ?? 0.25), h: 2.4 * (p.r ?? 0.25) }) },
   chest: {
-    half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest,
+    half: (p) => m((p.w ?? 0.7) / 2 + 0.3), at: (p, t) => m(keyed(p.shift, t, 0)), draw: chest, amounts: ["fill"],
     // grip: carried by its lower sides, the hands a third of the way up its body
     grip: (p) => (p.w ?? 0.7) * 0.62 * 0.72 * 0.33,
     // a chest in a well shows only what is above its rim: from the higher of its bottom and the
