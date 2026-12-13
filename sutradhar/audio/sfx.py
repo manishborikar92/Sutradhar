@@ -589,6 +589,9 @@ def crash(g: float = 1.0) -> np.ndarray:
     return y * g * 0.7
 
 
+# cartoon accents that mark a beat for the viewer: nobody in the story's world hears them
+SIGNS = frozenset({"boing", "slide_up", "slide_down", "bonk", "pop", "zip", "ding", "whoosh", "soul", "gulp"})
+
 FOLEY = {
     "splash": lambda g: splash(g),
     "squelch": lambda g: squelch(g),

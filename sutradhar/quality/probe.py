@@ -60,6 +60,16 @@ class Measured:
     outcomes: dict[str, str] = field(default_factory=dict)  # requirement id -> why it failed
 
 
+def handled(g: GateResult, frames: list[dict]) -> None:
+    """Add the stage's own handling checks to a measured gate (sutradhar/quality/handling.py)."""
+    from .handling import by_hand_problems, in_hand_problems, rest_or_fall_problems
+
+    loose, drift, magic = in_hand_problems(frames), rest_or_fall_problems(frames), by_hand_problems(frames)
+    g.add("carried_things_in_hand", not loose, "; ".join(loose[:4]))
+    g.add("free_things_rest_or_fall", not drift, "; ".join(drift[:4]))
+    g.add("amounts_change_by_hand", not magic, "; ".join(magic[:4]))
+
+
 def measure(req: Requirements, model: StoryModel, facts, duration: float) -> Measured:
     """Every measured requirement against the stage; a `should` that fails is noted, not failed."""
     g = GateResult("measured")

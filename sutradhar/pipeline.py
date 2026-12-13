@@ -33,7 +33,7 @@ from .audio.master import premix_voice
 from .audio.score import Score
 from .audio.theory import tonic_hz
 from .composition import mount
-from .documents import load_all, load_doc
+from .documents import load_all, load_doc, read_yaml
 from .episode import EpisodeSpec, load_episode
 from .gates.picture import visible
 from .identity import fingerprint, measured_clashes
@@ -362,13 +362,20 @@ def measured_gate(root: Path, spec: EpisodeSpec) -> G.GateResult | None:
     """The film's own measured requirements (01_story/requirements.yaml), on its stage. None for a
     film without them."""
     from .quality import load_model, load_requirements
-    from .quality.probe import measure, scene_facts
+    from .quality.probe import handled, measure, scene_facts
 
     edir = episode_dir(root, spec.slug)
     m, r = load_model(edir), load_requirements(edir)
     if not (m and r) or not any(q.kind == "measure" for q in r.requirements):
         return None
-    out = measure(r, m, scene_facts(root, spec.slug), spec.duration)
+    facts = scene_facts(root, spec.slug)
+    out = measure(r, m, facts, spec.duration)
+    handled(out.gate, [{"t": s.t, "things": s.things} for s in facts.frames])
+    from .quality.quiet import loud_secrets
+
+    tl = read_yaml((edir / "05_timeline.yaml").read_text(encoding="utf-8")) if (edir / "05_timeline.yaml").exists() else {}
+    loud = loud_secrets(m, tl.get("events") or [], build_dir(root, spec.slug) / "audio" / "stems", facts)
+    out.gate.add("secret_acts_stay_soft", not loud, "; ".join(loud[:4]))
     (build_dir(root, spec.slug) / "measured.json").write_text(json.dumps(out.gate.as_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
     return out.gate
 
