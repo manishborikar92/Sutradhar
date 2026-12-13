@@ -143,7 +143,6 @@ class Control(BaseModel):
     paused_reason: str = ""
     publish_slot: str = "18:30"  # local time a scheduled video goes public, once a day
     timezone: str = "Asia/Kolkata"
-    voice_chars_per_video: int = 1500  # hard cap on billable voice characters per film
     channel_id: str = ""  # the YouTube channel publishing goes to, pinned by `youtube check`
     channel_title: str = ""
     playlist_id: str = ""  # the series playlist, found or made on the first upload
