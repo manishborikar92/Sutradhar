@@ -62,6 +62,8 @@ requirements:
   - { id: r44, says: "The viewer sees the head pop up and Tenali freeze", serves: [popup, spot, m2], kinds: [readability, viewing], kind: measure, check: { test: "visible(thief1) and visible(tenali)", when: [7.5, 9.0], mode: ever } }
   - { id: r45, says: "The thief hears the door open before he pops up", serves: [look, popup], kinds: [sound, motivation], kind: measure, check: { test: "hears(thief1, tenali)", when: look, mode: ever } }
   - { id: r46, says: "The stones go in quietly", serves: [fill], kinds: [sound, belief], kind: judge, question: "Do Tenali and his wife lay the stones in gently, and is the sound of it kept soft, so it is believable the thieves heard nothing?" }
+  - { id: r47, says: "Both thieves stay out of Tenali's sight while he peers at the rustling bush", serves: [rustle, m2], kinds: [perception, belief], kind: measure, check: { test: "not sees(tenali, thief1) and not sees(tenali, thief2)", when: rustle } }
+  - { id: r48, says: "Only the head that pops up shows: the second thief stays hidden from Tenali", serves: [popup, m2], kinds: [perception, belief], kind: measure, check: { test: "not sees(tenali, thief2)", when: popup } }
 challenge:
   by: challenger (a fresh agent that read only the model, this list and docs/QUALITY.md)
   done: true
@@ -76,3 +78,4 @@ challenge:
     - { about: lampout, says: "the thieves could see Tenali or the wife in the night", outcome: accepted, why: "r42 checks it over the night" }
     - { about: r22, says: "the garden could flip wet at the end with no tie to the buckets; the well level and bloom were not checked", outcome: accepted, why: "r21 now runs to the pour and r43 checks it is half wet partway through the night; the kit draws flowers whenever wet is above 0.6, so r22 covers the bloom; the well has no water level to measure, so r31 asks the critics" }
     - { about: popup, says: "the popup was not checked visible, and the thieves' fear had no noticed cause", outcome: accepted, why: "r44 checks both are in view; the model now has the thieves hear the door, the popup react to it, and r45 measures it" }
+    - { about: rustle, says: "the second thief's bandana showed past the bush while Tenali peered at it, and nothing measured that both stay hidden from him", outcome: accepted, why: "r47 measures both hidden over the rustle and r48 the second thief hidden while the first pops up" }

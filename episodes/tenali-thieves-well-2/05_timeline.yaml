@@ -231,27 +231,27 @@ events:
   type: thud
   who: tenali
   at: chest
-  gain: 0.16
+  gain: 0.06
 - t: 13.0
   type: thud
   who: wife
   at: chest
-  gain: 0.16
+  gain: 0.06
 - t: 13.6
   type: thud
   who: tenali
   at: chest
-  gain: 0.16
+  gain: 0.06
 - t: 14.2
   type: thud
   who: wife
   at: chest
-  gain: 0.16
-- t: 14.4
+  gain: 0.06
+- t: 14.62
   type: clack
   who: wife
   at: chest
-  gain: 0.25
+  gain: 0.1
 - t: 15.3
   type: step
   who: tenali
@@ -682,41 +682,49 @@ events:
   who: thief1
   at: well
   gain: 0.6
-- t: 35.62
+- t: 35.5
   type: step
   who: thief1
   gain: 0.5
-- t: 35.62
+- t: 35.5
   type: step
   who: thief2
   gain: 0.5
-- t: 35.77
+- t: 35.7
   type: step
   who: thief1
   gain: 0.5
-- t: 35.77
+- t: 35.7
   type: step
   who: thief2
   gain: 0.5
-- t: 35.92
+- t: 35.74
   type: step
   who: thief1
   gain: 0.5
-- t: 35.92
+- t: 35.74
   type: step
   who: thief2
   gain: 0.5
-- t: 35.92
+- t: 35.94
+  type: step
+  who: thief1
+  gain: 0.5
+- t: 35.94
+  type: step
+  who: thief2
+  gain: 0.5
+- t: 36.1
   type: thud
   who: thief1
   at: chest
   gain: 0.9
-- t: 36.42
+- t: 36.58
   type: creak
   who: thief1
   at: chest
   gain: 0.8
-- t: 36.65
+- t: 36.76
   type: slide_down
   who: thief1
   gain: 0.8
@@ -868,8 +876,8 @@ texts: []
 silences:
 - - 20.0
   - 20.45
-- - 35.98
-  - 36.36
+- - 36.26
+  - 36.56
 bridges:
 - t: 28.6
   kind: L
