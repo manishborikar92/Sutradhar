@@ -207,6 +207,14 @@ names the cause (sign-in, quota, channel): fix it, then `python -m sutradhar you
 <slug>` carries on and never uploads twice. `python -m sutradhar youtube plan <slug>` shows
 what would be sent without any network call.
 
+Once YouTube has processed the video, the run sets the custom thumbnail (a Short drops one set
+earlier and shows a frame), uploads `captions.srt` as a published Hindi track, and adds the film
+to the "Sutradhar: Kathayein" playlist, making the playlist if the channel has none. It then
+reads everything back (privacy, slot, made for kids, title, description, tags, category,
+languages, thumbnail, captions, playlist) and calls the film `scheduled` only when all of it
+matches; otherwise the publish is `blocked` with what differs. `python -m sutradhar youtube
+verify <slug>` runs the same read-back at any time.
+
 ## sync
 
 `auto` runs with publishing on read the channel back (`python -m sutradhar youtube sync`):

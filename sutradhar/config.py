@@ -69,7 +69,7 @@ DEFAULTS: dict = {
         "metadata_language": "hi",
         "playlist": "Sutradhar: Kathayein",
         "playlist_description": "Hindi animated Shorts from the Indian epics, Puranas and Upanishads, every story told from its sources.",
-        "create_playlist": False,
+        "create_playlist": True,
     },
     "release": {
         "title_max": 100,
@@ -100,6 +100,8 @@ DEFAULTS: dict = {
         "processing_wait_minutes": 20,
         "chunk_mb": 8,
         "thumbnail": True,
+        "captions": True,
+        "captions_name": "Hindi",
         "max_retries": 5,
     },
     "sound": {"max_fall_db_per_s": 90.0, "min_voice_over_bed_db": 3.0, "buried_share": 0.4, "rooms": {}},

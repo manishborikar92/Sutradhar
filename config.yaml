@@ -110,7 +110,7 @@ channel:
   metadata_language: hi            # Hinglish is Hindi written in Latin letters
   playlist: "Sutradhar: Kathayein"
   playlist_description: "Hindi animated Shorts from the Indian epics, Puranas and Upanishads, every story told from its sources."
-  create_playlist: false           # true: make the playlist (public) when the channel has none by that title
+  create_playlist: true            # make the playlist (public) when the channel has none by that title
 
 release:
   title_min: 20
@@ -140,7 +140,9 @@ publish:
   lead_minutes: 90                 # a slot closer than this goes to the next day
   processing_wait_minutes: 20
   chunk_mb: 8
-  thumbnail: true                  # custom cover; needs a verified channel, so a refusal is a warning
+  thumbnail: true                  # custom cover, set once YouTube has processed the video (Shorts drop one set earlier)
+  captions: true                   # upload the release's captions.srt as a published track (needs youtube.force-ssl)
+  captions_name: Hindi
   max_retries: 5
 
 # Unattended runs commit and push the ledger and the episode here, never to main.

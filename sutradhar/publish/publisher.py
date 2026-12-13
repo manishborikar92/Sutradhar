@@ -24,6 +24,7 @@ from .release import release_dir, verify
 from .schedule import next_slot, parse
 from .youtube import YouTube, YouTubeError
 
+CAPTIONS_FILE = "captions.srt"
 SESSION_FILE = "upload_session.json"  # machine-local (build/ is gitignored): the session URL uploads to the channel
 
 
@@ -99,37 +100,95 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
         v = led.video(slug)
 
     cfg = config(root)["publish"]
-    if cfg["thumbnail"] and not v.youtube.get("thumbnail"):
+    item = _wait(yt, vid, cfg["processing_wait_minutes"] if wait_processing else 0, sleep, log)
+    led = Ledger.load(root)
+    v = led.video(slug)
+    v.youtube["upload_status"] = item.get("status", {}).get("uploadStatus", "")
+    if v.youtube["upload_status"] != "processed":
+        led.save()
+        raise PublishError(f"YouTube is still processing {vid}: run `python -m sutradhar youtube publish {slug}` again later (it does not upload again)")
+    # Shorts take a custom thumbnail only once processing is over; one set before is dropped for a frame.
+    if cfg["thumbnail"] and not v.youtube.get("thumbnail_at"):
         try:
             yt.set_thumbnail(vid, rdir / "cover.jpg")
-            v.youtube["thumbnail"] = "set"
-        except YouTubeError as e:  # custom thumbnails need a verified channel; the film still publishes
+            v.youtube["thumbnail"], v.youtube["thumbnail_at"] = "set", now()
+        except YouTubeError as e:  # custom thumbnails need a verified channel
             v.youtube["thumbnail"] = f"not set: {e}"[:200]
             log(f"      thumbnail not set: {e}")
         led.save()
-    if playlist and not v.youtube.get("playlist_id"):
+    if cfg["captions"] and (rdir / CAPTIONS_FILE).exists() and not v.youtube.get("captions_id"):
+        _captions(root, yt, vid, rdir / CAPTIONS_FILE, v, log)
+        led.save()
+    if playlist and not str(v.youtube.get("playlist_id", "")).startswith("PL"):
         ch_cfg = config(root)["channel"]
         pid = led.control.playlist_id or yt.playlist_id(playlist, ch_cfg["playlist_description"], create=ch_cfg["create_playlist"])
         if pid:
+            led.control.playlist_id = pid  # kept before adding, so a failed add never makes a second playlist
+            led.save()
             yt.add_to_playlist(pid, vid)
-            led.control.playlist_id = pid
             v.youtube["playlist_id"] = pid
         else:  # the channel has no playlist by that title, and making one is switched off
             v.youtube["playlist_id"] = f"none: no playlist titled {playlist!r}"
             log(f"      no playlist titled {playlist!r} on the channel; not added to one")
         led.save()
 
-    item = _wait(yt, vid, cfg["processing_wait_minutes"] if wait_processing else 0, sleep, log)
-    problems = check_scheduled(item, meta)
-    v = led.video(slug)
-    v.youtube["upload_status"] = item.get("status", {}).get("uploadStatus", "")
+    problems = check_upload(root, slug, yt, item=item, meta=meta)
     if problems:
         led.save()
-        raise PublishError("the upload does not read back as scheduled: " + "; ".join(problems))
+        raise PublishError("the upload does not read back as it was sent: " + "; ".join(problems))
     if v.status != "scheduled":
         led.progress(slug, "scheduled", f"private, public at {p['publish_at']}")
     led.save()
     return {"slug": slug, **v.youtube, "status": "scheduled"}
+
+
+def _captions(root: Path, yt: YouTube, vid: str, srt: Path, v, log) -> None:
+    """Upload the release's captions once: a track already on the video in the audio language counts."""
+    lang = config(root)["channel"]["audio_language"]
+    try:
+        have = [c for c in yt.captions(vid) if c.get("snippet", {}).get("language") == lang and c["snippet"].get("trackKind") != "asr"]
+        v.youtube["captions_id"] = have[0]["id"] if have else yt.insert_caption(vid, srt, lang, config(root)["publish"]["captions_name"])
+        v.youtube["captions"] = "uploaded"
+    except YouTubeError as e:  # most often a sign-in made before captions needed youtube.force-ssl
+        v.youtube["captions"] = f"not uploaded: {e}"[:200]
+        log(f"      captions not uploaded: {e}")
+
+
+def check_upload(root: Path, slug: str, yt: YouTube, *, item: dict | None = None, meta: dict | None = None) -> list[str]:
+    """Read the video back from the channel and say everything that differs from the release:
+    the settings, the text, the custom thumbnail, the captions and the playlist. Reads only."""
+    led = Ledger.load(root)
+    v = led.video(slug)
+    vid = (v.youtube or {}).get("id", "") if v else ""
+    if not vid:
+        return [f"{slug} has no YouTube id in the ledger"]
+    if meta is None:
+        meta = json.loads((release_dir(root, slug) / "metadata.json").read_text(encoding="utf-8"))
+        meta["status"]["publishAt"] = v.youtube.get("publish_at")
+    if item is None:
+        items = yt.videos([vid])
+        if not items:
+            return [f"video {vid} is not on the channel"]
+        item = items[0]
+    bad = check_scheduled(item, meta)
+    cfg, rdir = config(root)["publish"], release_dir(root, slug)
+    if cfg["thumbnail"] and not v.youtube.get("thumbnail_at"):
+        bad.append(f"custom thumbnail {v.youtube.get('thumbnail') or 'never set'} after processing")
+    if cfg["captions"] and (rdir / CAPTIONS_FILE).exists():
+        lang = config(root)["channel"]["audio_language"]
+        try:
+            tracks = [c for c in yt.captions(vid) if c.get("snippet", {}).get("language") == lang and c["snippet"].get("trackKind") != "asr"]
+            if not tracks:
+                bad.append(f"no {lang} caption track ({v.youtube.get('captions') or 'never uploaded'})")
+        except YouTubeError as e:
+            bad.append(f"captions not checked: {e}")
+    pid = str(v.youtube.get("playlist_id", ""))
+    if meta.get("playlist", config(root)["channel"]["playlist"]):
+        if not pid.startswith("PL"):
+            bad.append(f"not in a playlist ({pid or 'never added'})")
+        elif not yt.in_playlist(pid, vid):
+            bad.append(f"not in playlist {pid}")
+    return bad
 
 
 def _upload(root: Path, led: Ledger, slug: str, yt: YouTube, ch: dict, meta: dict, video: Path, size: int, p: dict, log) -> str:
@@ -200,8 +259,16 @@ def check_scheduled(item: dict, meta: dict) -> list[str]:
         bad.append(f"publishAt is {st.get('publishAt')!r}, want {want}")
     if st.get("madeForKids") is True or st.get("selfDeclaredMadeForKids") is True:
         bad.append("marked made for kids")
-    if sn.get("title") and sn["title"] != meta["snippet"]["title"]:
+    want_sn = meta["snippet"]
+    if sn.get("title") and sn["title"] != want_sn["title"]:
         bad.append("the title differs from the release")
+    if "description" in sn and sn["description"] != want_sn.get("description", ""):
+        bad.append("the description differs from the release")
+    if "tags" in want_sn and set(sn.get("tags") or []) != set(want_sn["tags"]):
+        bad.append(f"the tags differ from the release (missing {sorted(set(want_sn['tags']) - set(sn.get('tags') or []))})")
+    for k in ("categoryId", "defaultLanguage", "defaultAudioLanguage"):
+        if k in want_sn and k in sn and sn[k] != want_sn[k]:
+            bad.append(f"{k} is {sn[k]!r}, want {want_sn[k]!r}")
     return bad
 
 

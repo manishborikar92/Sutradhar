@@ -140,8 +140,9 @@ eligibility). Without it the film still publishes and keeps YouTube's own thumbn
 - Not made for kids (`channel.made_for_kids: false`).
 - Altered or synthetic content is declared when the film has AI narration.
 - Category, languages and the playlist come from `config.yaml` `channel`. The video joins
-  the playlist named there if the channel has one; a new one is made only with
-  `channel.create_playlist: true`.
+  the playlist named there ("Sutradhar: Kathayein"), which is made (public) when the channel
+  has none and `channel.create_playlist` is true, as it is by default.
+- The release's `captions.srt` goes up as a published Hindi track (`publish.captions`).
 
 `python -m sutradhar youtube publish <slug>` (and `auto` runs with `publishing: on`):
 
@@ -149,9 +150,15 @@ eligibility). Without it the film still publishes and keeps YouTube's own thumbn
    `publish_slot` and `timezone`), one film per day, at least `publish.lead_minutes` away.
 2. Marks the film `uploading` in the ledger, then uploads it **private** with `publishAt` set
    to the slot, in resumable chunks. A dropped connection resumes where the upload stood.
-3. Sets the thumbnail and the playlist, waits for YouTube to process the video, reads it back
-   and checks that it is private, scheduled for the slot, not made for kids and has the
-   release's title. Only then is the film `scheduled` in the ledger.
+3. Waits for YouTube to process the video. Only then does it set the custom thumbnail (a Short
+   drops a thumbnail set while it is processing and shows a frame instead), upload the
+   captions and add the video to the playlist.
+4. Reads everything back: private, scheduled for the slot, not made for kids, the release's
+   title, description, tags, category and languages, the thumbnail, a Hindi caption track and
+   the playlist. Only when all of it matches is the film `scheduled` in the ledger; otherwise
+   publishing is `blocked` with what differs, and `youtube publish <slug>` finishes it later
+   without uploading again. `python -m sutradhar youtube verify <slug>` runs the read-back
+   alone at any time.
 
 YouTube makes the video public at the slot. Until then it can be changed or deleted in
 YouTube Studio. `python -m sutradhar youtube sync` (and every `auto` run) moves films that
@@ -177,5 +184,7 @@ upload plus about 150 units, so one film a day is far inside it.
 | `Google refused the saved sign-in (invalid_grant)` | token expired (consent screen in Testing) or revoked | run `youtube auth` again; move the consent screen to production |
 | `signed in to channel ... but the ledger publishes to ...` | another account | sign in with the channel's owner |
 | `quotaExceeded` or `uploadLimitExceeded` | the day's quota is used | the run stops as `blocked`; run `youtube publish <slug>` the next day |
-| `the upload does not read back as scheduled` | YouTube changed a setting | fix it in YouTube Studio, then `youtube publish <slug>` again (it does not upload again) |
-| `thumbnail not set` | channel not verified | the film publishes with YouTube's thumbnail |
+| `the upload does not read back as it was sent` | YouTube changed a setting, or a step below failed | fix it, then `youtube publish <slug>` again (it does not upload again) |
+| `YouTube is still processing` | processing took longer than `publish.processing_wait_minutes` | `youtube publish <slug>` again later |
+| `custom thumbnail not set` | channel not phone-verified | verify the channel, then `youtube publish <slug>` again |
+| `captions not uploaded: the sign-in lacks a permission` | the sign-in predates the captions permission (`youtube.force-ssl`) | run `youtube auth` again and allow every permission, then `youtube publish <slug>` |

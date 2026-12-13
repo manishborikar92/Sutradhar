@@ -121,6 +121,12 @@ class FakeGoogle:
         self.drop_chunks: set[int] = set()  # chunk numbers whose connection drops (NetError)
         self.after_upload = None  # hook(video) to change what the channel reads back
         self.thumbnail_status = 200
+        self.thumbnails: list[tuple[str, str]] = []  # (video, its uploadStatus when the thumbnail was set)
+        self.captions: dict[str, list[dict]] = {}
+        self.caption_status = 200
+        self.reads_to_process = 1  # reads of a new video before YouTube calls it processed
+        self.new_playlist_lag = 0  # reads of a new playlist that answer playlistNotFound
+        self.not_yet_found: dict[str, int] = {}
         self.quota = False
         self.chunks = 0
 
@@ -147,8 +153,32 @@ class FakeGoogle:
             return net.Response(200, b"", {"location": f"https://upload.example/{sid}"})
         if path == "/videos":
             ids = q["id"].split(",")
-            return self._json(200, {"items": [self.videos[i] for i in ids if i in self.videos]})
+            for i in ids:
+                v = self.videos.get(i)
+                if v and v["status"].get("uploadStatus") == "uploaded":
+                    v["_reads"] = v.get("_reads", 0) + 1
+                    if v["_reads"] > self.reads_to_process:
+                        v["status"]["uploadStatus"] = "processed"
+            return self._json(200, {"items": [{k: x for k, x in self.videos[i].items() if k != "_reads"} for i in ids if i in self.videos]})
+        if path == "/captions" and method == "GET":
+            if self.caption_status != 200:
+                return self._json(self.caption_status, {"error": {"message": "scope", "errors": [{"reason": "insufficientPermissions"}]}})
+            return self._json(200, {"items": self.captions.get(q["videoId"], [])})
+        if path == "/captions":
+            if self.caption_status != 200:
+                return self._json(self.caption_status, {"error": {"message": "scope", "errors": [{"reason": "insufficientPermissions"}]}})
+            assert headers["Content-Type"].startswith("multipart/related; boundary=")
+            head = json.loads(data.split(b"\r\n\r\n", 1)[1].split(b"\r\n--", 1)[0])["snippet"]
+            assert b"namaste" in data and head["isDraft"] is False
+            tracks = self.captions.setdefault(head["videoId"], [])
+            tracks.append({"id": f"cap{len(tracks) + 1}", "snippet": {"language": head["language"], "name": head["name"], "trackKind": "standard"}})
+            return self._json(200, {"id": tracks[-1]["id"]})
         if path == "/playlistItems" and method == "GET":
+            if q["playlistId"] in self.not_yet_found:
+                self.not_yet_found[q["playlistId"]] -= 1
+                if self.not_yet_found[q["playlistId"]] <= 0:
+                    del self.not_yet_found[q["playlistId"]]
+                return self._json(404, {"error": {"message": "not found", "errors": [{"reason": "playlistNotFound"}]}})
             if q["playlistId"] == "UU":
                 return self._json(200, {"items": [{"contentDetails": {"videoId": v}} for v in self.uploads[:50]]})
             items = self.playlists.get(q["playlistId"], {}).get("items", [])
@@ -165,8 +195,10 @@ class FakeGoogle:
         if path == "/playlists":
             pid = f"PL{len(self.playlists) + 1}"
             self.playlists[pid] = {"title": json.loads(data)["snippet"]["title"], "items": []}
+            self.not_yet_found[pid] = self.new_playlist_lag
             return self._json(200, {"id": pid})
         if path == "/thumbnails/set":
+            self.thumbnails.append((q["videoId"], self.videos[q["videoId"]]["status"]["uploadStatus"]))
             refused = {"error": {"message": "verify", "errors": [{"reason": "forbidden"}]}}
             return self._json(self.thumbnail_status, {} if self.thumbnail_status == 200 else refused)
         raise AssertionError(f"unexpected call {method} {url}")
@@ -195,7 +227,7 @@ class FakeGoogle:
         if "video" not in s:
             vid = f"vid{len(self.videos) + 1}"
             meta = s["meta"]
-            st = {**meta["status"], "uploadStatus": "processed", "madeForKids": False}
+            st = {**meta["status"], "uploadStatus": "uploaded", "madeForKids": False}
             s["video"] = {"id": vid, "snippet": dict(meta["snippet"]), "status": st}
             self.videos[vid] = s["video"]
             self.uploads.insert(0, vid)
@@ -509,22 +541,90 @@ def test_a_run_killed_after_the_upload_finds_it_again_by_its_marker(packaged, go
     assert rec["status"] == "scheduled" and len(google.videos) == 1 and rec["id"] == next(iter(google.videos))
 
 
-def test_no_playlist_is_made_unless_config_allows_it(packaged, google, monkeypatch):
+def test_no_playlist_is_made_when_config_forbids_it_and_the_film_is_not_called_scheduled(packaged, google, monkeypatch):
     turn_on(packaged)
     google.playlists.clear()
     from sutradhar import config as C
 
     cfg = C.config(packaged)
     monkeypatch.setitem(cfg["channel"], "create_playlist", False)
-    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    assert rec["status"] == "scheduled" and not google.playlists and rec["playlist_id"].startswith("none")
+    with pytest.raises(PB.PublishError, match="not in a playlist"):
+        PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    v = Ledger.load(packaged).video(SAMPLE)
+    assert not google.playlists and v.youtube["playlist_id"].startswith("none") and v.status == "uploaded"
 
 
-def test_a_refused_thumbnail_does_not_stop_the_film(packaged, google):
+def test_a_refused_thumbnail_keeps_the_film_from_counting_as_scheduled(packaged, google):
     turn_on(packaged)
     google.thumbnail_status = 403
+    with pytest.raises(PB.PublishError, match="custom thumbnail not set"):
+        PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    assert Ledger.load(packaged).video(SAMPLE).status == "uploaded"
+    google.thumbnail_status = 200  # the channel is verified; publishing again finishes without a second upload
     rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    assert rec["status"] == "scheduled" and rec["thumbnail"].startswith("not set")
+    assert rec["status"] == "scheduled" and len(google.videos) == 1
+
+
+def test_the_thumbnail_is_set_only_once_youtube_has_processed_the_short(packaged, google):
+    turn_on(packaged)
+    google.reads_to_process = 2
+    PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None, sleep=lambda s: None)
+    assert google.thumbnails == [(next(iter(google.videos)), "processed")]
+
+
+def test_a_film_still_processing_is_not_finished_or_called_scheduled(packaged, google):
+    turn_on(packaged)
+    google.reads_to_process = 99
+    with pytest.raises(PB.PublishError, match="still processing"):
+        PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None, wait_processing=False)
+    assert not google.thumbnails and not google.captions and Ledger.load(packaged).video(SAMPLE).status == "uploaded"
+
+
+def test_the_captions_are_uploaded_once_as_a_published_track(packaged, google):
+    turn_on(packaged)
+    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    tracks = google.captions[rec["id"]]
+    assert [t["snippet"]["language"] for t in tracks] == ["hi"] and rec["captions"] == "uploaded"
+    v = Ledger.load(packaged).video(SAMPLE)
+    v.youtube.pop("captions_id")  # even when the ledger forgot, the track on the video counts
+    PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    assert len(google.captions[rec["id"]]) == 1
+
+
+def test_captions_refused_for_a_missing_permission_say_how_to_sign_in_again(packaged, google):
+    turn_on(packaged)
+    google.caption_status = 403
+    with pytest.raises(PB.PublishError, match="youtube auth"):
+        PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    assert Ledger.load(packaged).video(SAMPLE).status == "uploaded"
+
+
+def test_the_playlist_is_made_when_the_channel_has_none_and_a_missed_one_is_caught_up(packaged, google):
+    turn_on(packaged)
+    google.playlists.clear()
+    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    [(pid, pl)] = google.playlists.items()
+    assert pl["title"] == "Sutradhar: Kathayein" and pl["items"] == [rec["id"]] and rec["playlist_id"] == pid
+
+
+def test_a_new_playlist_not_yet_readable_is_waited_for_never_made_twice(packaged, google):
+    turn_on(packaged)
+    google.playlists.clear()
+    google.new_playlist_lag = 2
+    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    assert len(google.playlists) == 1 and google.playlists[rec["playlist_id"]]["items"] == [rec["id"]]
+
+
+def test_verify_reads_back_every_field_that_was_sent(packaged, google):
+    turn_on(packaged)
+    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    assert PB.check_upload(packaged, SAMPLE, yt(packaged)) == []
+    sn = google.videos[rec["id"]]["snippet"]
+    sn["description"], sn["tags"] = "changed in Studio", sn["tags"][:1]
+    google.captions[rec["id"]].clear()
+    google.playlists[rec["playlist_id"]]["items"].clear()
+    bad = " | ".join(PB.check_upload(packaged, SAMPLE, yt(packaged)))
+    assert "description differs" in bad and "tags differ" in bad and "caption track" in bad and "not in playlist" in bad
 
 
 def test_an_upload_that_reads_back_wrong_is_not_called_scheduled(packaged, google):
@@ -575,7 +675,11 @@ def test_the_sign_in_link_asks_for_offline_access_with_pkce():
     assert 43 <= len(verifier) <= 128 and "=" not in challenge
     q = urllib.parse.parse_qs(urllib.parse.urlparse(A.consent_url("cid", "http://127.0.0.1:5/", "st", challenge)).query)
     assert q["access_type"] == ["offline"] and q["prompt"] == ["consent"] and q["code_challenge_method"] == ["S256"]
-    assert set(q["scope"][0].split()) == {"https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"}
+    assert set(q["scope"][0].split()) == {
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube",
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+    }
 
 
 def test_the_sign_in_needs_every_permission(monkeypatch):

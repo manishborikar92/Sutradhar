@@ -1,7 +1,8 @@
 """The test suite's own sample film (tests/fixtures/sample) and a project root to make it in.
 
-The repository ships no films, so tests that need one copy the sample into a temporary root with
-the shipped ledger and config, and add its story to that ledger's catalog.
+Tests that need a clean studio copy the sample into a temporary root with a fresh ledger
+(no recorded films, every catalog story available) and config, and add its story to that
+ledger's catalog.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ def fresh_ledger(root: Path) -> Ledger:
     ships are not part of it, and every story is free. Saved, and returned for more changes."""
     led = Ledger.load(root)
     led.videos = []
+    led.control.channel_id = led.control.channel_title = led.control.playlist_id = ""  # no channel pinned yet
     for st in led.stories.values():
         st.status = "available"
     led.save()

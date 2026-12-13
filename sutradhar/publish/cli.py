@@ -8,6 +8,7 @@ youtube check [--enable]     who is signed in; pins the channel in ledger/contro
                              --enable turns publishing on for auto runs (reads only)
 youtube plan <slug>          what publishing would send, and when (no network)
 youtube publish <slug>       upload privately and schedule at the next free slot
+youtube verify <slug>        read the video back: settings, text, thumbnail, captions, playlist
 youtube sync                 bring the ledger in step with the channel (reads only)
 """
 
@@ -66,7 +67,7 @@ def youtube(root: Path, action: str, args: list[str], *, enable: bool = False) -
 
         authorize(root)
         return 0
-    if action in ("plan", "publish") and len(args) != 1:
+    if action in ("plan", "publish", "verify") and len(args) != 1:
         print(f"sutradhar: youtube {action} needs one episode slug")
         return 1
     if action == "plan":
@@ -94,6 +95,10 @@ def youtube(root: Path, action: str, args: list[str], *, enable: bool = False) -
     if action == "publish":
         print(json.dumps(PB.publish(root, args[0], yt), indent=2, ensure_ascii=False))
         return 0
+    if action == "verify":
+        problems = PB.check_upload(root, args[0], yt)
+        print(json.dumps({"slug": args[0], "ok": not problems, "problems": problems}, indent=2, ensure_ascii=False))
+        return 0 if not problems else 2
     if action == "sync":
         print(json.dumps(PB.sync(root, yt), indent=2, ensure_ascii=False))
         return 0

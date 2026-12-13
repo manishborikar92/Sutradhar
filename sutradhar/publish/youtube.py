@@ -6,7 +6,9 @@ Credentials come from .env.local (or the environment), never from git:
     YOUTUBE_REFRESH_TOKEN                      written by `python -m sutradhar youtube auth`
 
 Only these calls are used: channels.list (mine), playlists.list/insert, playlistItems.list/insert,
-videos.list, the resumable videos.insert upload, and thumbnails.set. Nothing here deletes.
+videos.list, the resumable videos.insert upload, thumbnails.set and captions.list/insert. Nothing
+here deletes. Captions need the youtube.force-ssl permission, so a sign-in made before it was
+asked for must be made again (`python -m sutradhar youtube auth`).
 """
 
 from __future__ import annotations
@@ -23,7 +25,11 @@ from ..env import redact, secret
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
-SCOPES = ("https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube")
+SCOPES = (
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube",
+    "https://www.googleapis.com/auth/youtube.force-ssl",  # captions.list and captions.insert
+)
 NEEDED = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
 CHUNK_ALIGN = 256 * 1024  # resumable upload chunks are multiples of 256 KiB
 
@@ -128,10 +134,22 @@ class YouTube:
         body = {"snippet": {"title": title, "description": description}, "status": {"privacyStatus": "public"}}
         return self.call("POST", "/playlists", params={"part": "snippet,status"}, body=body)["id"]
 
+    def in_playlist(self, playlist_id: str, video_id: str, tries: int = 5) -> bool:
+        """Is the video in the playlist? A playlist made seconds ago can still read as not found,
+        so that is asked again a few times before it counts as an error."""
+        for n in range(tries):
+            try:
+                d = self.call("GET", "/playlistItems", params={"part": "contentDetails", "playlistId": playlist_id, "videoId": video_id, "maxResults": 5})
+                return bool(d.get("items"))
+            except YouTubeError as e:
+                if "playlistNotFound" not in str(e) or n == tries - 1:
+                    raise
+                self._sleep(min(30, 2 ** (n + 1)))
+        return False
+
     def add_to_playlist(self, playlist_id: str, video_id: str) -> bool:
         """Add once; returns False when the video is already in the playlist."""
-        d = self.call("GET", "/playlistItems", params={"part": "contentDetails", "playlistId": playlist_id, "videoId": video_id, "maxResults": 5})
-        if d.get("items"):
+        if self.in_playlist(playlist_id, video_id):
             return False
         body = {"snippet": {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
         self.call("POST", "/playlistItems", params={"part": "snippet"}, body=body)
@@ -145,6 +163,28 @@ class YouTube:
             sleep=self._sleep,
         )
         self._raise(r, "thumbnails.set")
+
+    def captions(self, video_id: str) -> list[dict]:
+        """The video's caption tracks (snippet: language, name, trackKind)."""
+        return self.call("GET", "/captions", params={"part": "snippet", "videoId": video_id}).get("items", [])
+
+    def insert_caption(self, video_id: str, srt: Path, language: str, name: str) -> str:
+        """Upload a caption file as a published (not draft) track; returns the track id."""
+        boundary = "sutradhar-caption-boundary"
+        snippet = {"snippet": {"videoId": video_id, "language": language, "name": name, "isDraft": False}}
+        body = (
+            (
+                f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{dump(snippet)}\r\n"
+                f"--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n"
+            ).encode()
+            + srt.read_bytes()
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
+        url = f"{UPLOAD}/captions?uploadType=multipart&part=snippet"
+        headers = {"Authorization": f"Bearer {self.token()}", "Content-Type": f"multipart/related; boundary={boundary}"}
+        r = net.with_retries(lambda: net.request("POST", url, headers=headers, data=body), sleep=self._sleep)
+        self._raise(r, "captions.insert")
+        return _json(r).get("id", "")
 
     # ------------------------------------------------------------ resumable upload
     def start_upload(self, meta: dict, size: int, mime: str = "video/mp4") -> str:

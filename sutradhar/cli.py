@@ -247,7 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
     md = sub.add_parser("metadata", help="check the release text and write the metadata sheet")
     md.add_argument("slug")
     yt = sub.add_parser("youtube", help="sign in, check the channel, publish, sync")
-    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "sync"))
+    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "verify", "sync"))
     yt.add_argument("args", nargs="*")
     yt.add_argument("--enable", action="store_true", help="check: turn publishing on for auto runs")
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")

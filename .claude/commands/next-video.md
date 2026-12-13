@@ -28,12 +28,15 @@ Arguments: $ARGUMENTS
    `faces.jpg`, `shots.jpg` and `timeline.jpg`) and tick only what you checked. Fix what fails
    and run again.
 4. The run itself narrates (only on a paid ElevenLabs plan), packages, uploads privately,
-   schedules the film for the next free 6:30 PM IST slot (only when `publishing: on`), and
-   commits and pushes the episode and the ledger to `studio-pipeline` under the configured
-   author. Never run `git` yourself, never touch `main`, never edit `ledger/videos.yaml` by
-   hand, and never read `.env.local`.
+   schedules the film for the next free 6:30 PM IST slot (only when `publishing: on`), and reads
+   the video back: settings, text, custom thumbnail, captions and playlist. A `blocked` publish
+   says what differs; fix it and run again (it never uploads twice). It then commits and pushes
+   the episode and the ledger to `studio-pipeline` under the configured author. Never run `git`
+   yourself, never touch `main`, never edit `ledger/videos.yaml` by hand, and never read
+   `.env.local`.
 5. When the run ends, tell me in a few lines: the story, the status, where the MP4 is, the
-   YouTube link and the time it goes public (or what the dry run would have sent), the commit,
-   and anything you could not check. When you share the metadata, give the picked thumbnail's file and put
+   YouTube link and the time it goes public (or what the dry run would have sent), what
+   `python -m sutradhar youtube verify <slug>` reports, the commit, and anything you could not
+   check. When you share the metadata, give the picked thumbnail's file and put
    the title, description, tags, hashtags and pinned comment each in its own fenced block, named
    above it, as `episodes/<slug>/metadata.md` does. On `blocked` or `failed`, say why and what would unblock it.
