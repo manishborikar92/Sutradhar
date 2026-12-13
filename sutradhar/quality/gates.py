@@ -187,13 +187,43 @@ def depended_senses(m: StoryModel) -> list[tuple[str, str, str]]:
     return out
 
 
+def kept_hidden(m: StoryModel) -> list[tuple[str, str, str]]:
+    """(event, watcher, hider): someone takes in an event at a hiding place, and a character
+    hiding there from them must stay out of their sight while they do.
+
+    A character hides when an event kept from someone (`secret_from`) puts them in a place
+    (`state: {who: {place: p}}`); they stay hidden there until an event moves them elsewhere. Any
+    later event at that place that one of those watchers notices (by any sense) draws the
+    watcher's attention to it: the watcher may see only the hiders the event says they saw (its
+    doers, if the watcher noticed it by sight), never the others hiding beside them."""
+    minded = {e.id for e in m.entities if e.minded}
+    evs = m.ordered_events()
+    out = []
+    for h in evs:
+        watchers = [w for w in h.secret_from if w in minded]
+        hiders = [w for w, st in h.state.items() if w in minded and "place" in st]
+        for w in hiders:
+            place = h.state[w]["place"]
+            later = [e for e in evs if e.t > h.t]
+            end = next((e.t for e in later if w in e.state and e.state[w].get("place", place) != place), float("inf"))
+            for e in later:
+                if e.t >= end or (e.where or "") != place:
+                    continue
+                for n in e.noticed_by:
+                    if n.who in watchers and not (w in e.who and n.by == "sight"):
+                        out.append((e.id, n.who, w))
+    return sorted(set(out), key=lambda x: (m.event(x[0]).t, x[1], x[2]))
+
+
 def _unmeasured_senses(req: Requirements, m: StoryModel, duration: float) -> list[str]:
-    measured = []
+    measured, measured2 = [], []
     for r in req.requirements:
         if r.kind != "measure":
             continue
         a, b = span(r.check.when, m, duration)
-        measured.append((a, b, [(c.pred, c.args[0]) for c in calls(parse(r.check.test)) if c.args]))
+        cs = list(calls(parse(r.check.test)))
+        measured.append((a, b, [(c.pred, c.args[0]) for c in cs if c.args]))
+        measured2.append((a, b, [(c.pred, c.args[0], c.args[1]) for c in cs if len(c.args) > 1]))
     out = []
     for ev, who, sense in depended_senses(m):
         e = m.event(ev)
@@ -201,6 +231,14 @@ def _unmeasured_senses(req: Requirements, m: StoryModel, duration: float) -> lis
         preds = {p for ps in SENSE_PREDICATES.values() for p in ps} if sense == "secret" else set(SENSE_PREDICATES[sense])
         if not any((t0 <= a < t1 if a == b else a < t1 and b > t0) and any(p in preds and x == who for p, x in cs) for a, b, cs in measured):
             out.append(f"{ev}: {who} ({'kept from' if sense == 'secret' else 'takes it in by ' + sense})")
+    for ev, who, hider in kept_hidden(m):
+        e = m.event(ev)
+        t0, t1 = e.t, e.t + EVENT_SPAN
+        if not any(
+            (t0 <= a < t1 if a == b else a < t1 and b > t0) and any(p in ("sees", "line_of_sight") and x == who and h == hider for p, x, h in cs)
+            for a, b, cs in measured2
+        ):
+            out.append(f"{ev}: {hider} stays hidden from {who}")
     return out
 
 

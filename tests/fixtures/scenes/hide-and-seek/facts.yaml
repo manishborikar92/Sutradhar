@@ -1,0 +1,12 @@
+duration: 10
+step: 0.1
+values:
+  "sees(seeker, ravi)": [[0, 6.2, false], [6.2, 10, true]]
+  "sees(seeker, meena)": [[0, 8, false], [8, 10, true]]
+  "hears(seeker, ravi)": [[0, 10, true]]
+  "in_frame(ravi)": [[0, 10, true]]
+  "in_frame(meena)": [[0, 10, true]]
+  "size(ravi)": [[0, 10, 0.15]]
+  "size(meena)": [[0, 10, 0.15]]
+  "state(ravi, 'place')": [[0, 1, ""], [1, 6, "haystack"], [6, 10, "yard"]]
+  "state(meena, 'place')": [[0, 1, ""], [1, 8, "haystack"], [8, 10, "tree"]]

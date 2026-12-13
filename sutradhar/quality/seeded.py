@@ -13,6 +13,8 @@ or sound the way a kind of failure from questions.yaml would:
     tiny             everything is drawn too small to read on a phone (readability)
     out_of_view      the camera looks elsewhere while each event happens (viewing, causality)
     state_unchanged  an object never shows the change an event makes to it (continuity, causality)
+    hider_seen       someone hiding stays in plain sight of a watcher whose attention an event
+                     draws to the hiding place (perception, belief)
 
 Kinds no measurement reaches (time and place, physical truth, and everything a picture shows
 only to a viewer's judgement) are judged by the critics and the blind viewer
@@ -124,6 +126,17 @@ def state_unchanged(m: StoryModel, values: dict, duration: float) -> bool:
     return hit
 
 
+def hider_seen(m: StoryModel, values: dict, duration: float) -> bool:
+    from .gates import kept_hidden
+
+    hits = kept_hidden(m)
+    for ev, w, hider in hits:
+        t = m.event(ev).t
+        for k in (f"sees({w}, {hider})", f"line_of_sight({w}, {hider})"):
+            _set(values, k, t, min(duration, t + EVENT_SPAN), True)
+    return bool(hits)
+
+
 @dataclass(frozen=True)
 class Fault:
     name: str
@@ -138,6 +151,7 @@ FAULTS: tuple[Fault, ...] = (
     Fault("tiny", ("readability",), tiny),
     Fault("out_of_view", ("viewing", "causality"), out_of_view),
     Fault("state_unchanged", ("continuity", "causality"), state_unchanged),
+    Fault("hider_seen", ("perception", "belief"), hider_seen),
 )
 JUDGED_ONLY = ("time-place", "physics")  # no measurement reaches these: the critics judge them
 

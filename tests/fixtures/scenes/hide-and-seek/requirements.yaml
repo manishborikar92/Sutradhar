@@ -1,0 +1,27 @@
+questions:
+  viewing: { applies: true, why: "the viewer must keep both hiders in view behind the haystack" }
+  perception: { applies: true, why: "the seeker hears Ravi but must never see Meena crouched beside him" }
+  belief: { applies: true, why: "the seeker thinks she has found everyone at the haystack" }
+  motivation: { applies: true, why: "she walks over only because of the giggle" }
+  readability: { applies: true, why: "two small hiders must read at a glance on a phone" }
+  causality: { applies: true, why: "the giggle causes the catch" }
+  time-place: { applies: false, why: "one yard over ten seconds" }
+  physics: { applies: false, why: "nothing heavy or thrown" }
+  continuity: { applies: true, why: "Ravi, once caught, stays out in the yard" }
+  sound: { applies: true, why: "the giggle must carry to the seeker" }
+requirements:
+  - { id: r1, says: "The seeker cannot see them hide", serves: [hide], kinds: [perception, belief], kind: measure, check: { test: "not sees(seeker, ravi) and not sees(seeker, meena)", when: hide } }
+  - { id: r2, says: "The seeker hears the giggle", serves: [giggle, look], kinds: [sound, causality, motivation], kind: measure, check: { test: "hears(seeker, ravi)", when: giggle, mode: ever } }
+  - { id: r3, says: "Both stay out of her sight as she turns to the sound", serves: [giggle], kinds: [perception, belief], kind: measure, check: { test: "not sees(seeker, ravi) and not sees(seeker, meena)", when: giggle } }
+  - { id: r4, says: "She sees Ravi pop up", serves: [caught], kinds: [perception], kind: measure, check: { test: "sees(seeker, ravi)", when: caught, mode: ever } }
+  - { id: r5, says: "Meena stays hidden from her while she catches Ravi", serves: [caught, m2], kinds: [perception, belief], kind: measure, check: { test: "not sees(seeker, meena)", when: caught } }
+  - { id: r6, says: "She sees Meena reach the tree", serves: [dash], kinds: [perception], kind: measure, check: { test: "sees(seeker, meena)", when: dash, mode: ever } }
+  - { id: r7, says: "The viewer sees both hiders behind the haystack", serves: [m1, m2], kinds: [viewing], kind: measure, check: { test: "in_frame(ravi) and in_frame(meena)", when: { from: hide, to: caught } } }
+  - { id: r8, says: "The catch is caused by the giggle", serves: [look], kinds: [causality, motivation], kind: judge, question: "Does the seeker turn on the giggle, plainly following the sound?" }
+  - { id: r9, says: "Both hiders are big enough to read", serves: [m1], kinds: [readability], kind: measure, check: { test: "size(ravi) >= 0.08 and size(meena) >= 0.08", when: hide, mode: ever } }
+  - { id: r10, says: "Ravi stays out once caught", serves: [caught, m3], kinds: [continuity], kind: measure, check: { test: "state(ravi, 'place') == 'yard' and state(meena, 'place') == 'tree'", when: dash, mode: ever } }
+challenge:
+  by: challenger
+  done: true
+  notes:
+    - { about: r5, says: "Meena is right beside Ravi, so the seeker looking at him would see her", outcome: accepted, why: "r5 measures that the haystack covers her from where the seeker stands" }

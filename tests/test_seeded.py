@@ -90,3 +90,15 @@ def test_held_back_story(d):
 def test_held_back_stories_are_kept_apart():
     assert HELD, "no held-back stories"
     assert not {d.name for d in HELD} & {d.name for d in SCENES}
+
+
+def test_someone_hiding_beside_a_noticed_sound_must_be_measured_unseen(tmp_path):
+    d = tmp_path / "scene"
+    shutil.copytree(FIX / "scenes" / "hide-and-seek", d)
+    text = (d / "requirements.yaml").read_text(encoding="utf-8")
+    kept = [ln for ln in text.splitlines() if "id: r5," not in ln]  # Meena unseen while Ravi is caught
+    (d / "requirements.yaml").write_text("\n".join(kept) + "\n", encoding="utf-8")
+    m, req, dur = _load(d)
+    assert gates.kept_hidden(m)[-1] == ("caught", "seeker", "meena")
+    ok, why = gates.gate_requirements(req, m, dur).checks["senses_measured"]
+    assert not ok and "meena stays hidden from seeker" in why

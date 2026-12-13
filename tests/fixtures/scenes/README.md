@@ -24,3 +24,4 @@ development are in `../held-back/`.
 | shrine-lamp | a quiet devotional moment, no deception |
 | orchard-parrot | a theft that hides from a sound |
 | river-calf | a rescue against time |
+| hide-and-seek | hiding beside someone who is found |
