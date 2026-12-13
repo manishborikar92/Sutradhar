@@ -151,6 +151,30 @@ jumps behind it (the **joins** gate), and a `lapse` must hold the frame. Sound p
 (docs/PRODUCTION.md, Sound in space) uses the same snapshots, so a sound's loudness follows the
 same geometry that decides who can hear it.
 
+### Hands, hiding and quiet acts
+
+Three more things are measured for every film on the scene kit, because they hold in any story:
+
+- **Hands** (`sutradhar/quality/handling.py`). The stage reports where every actor's two hands
+  are, who holds each piece (`held_by`), who has it in their hands (`in_hands`), how high it
+  truly is (`rise`) and any share it keeps of something hands move (`amounts`, such as what is
+  left of a heap or how full a box is). A carried piece must touch one of each carrier's hands
+  (`carried_things_in_hand`); a piece nobody holds rests or falls, and never rises, slides or
+  drifts down slower than a fall (`free_things_rest_or_fall`); and a share changes only with
+  someone's hand at the piece, a hand that holds what it took just after and held what it put in
+  just before (`amounts_change_by_hand`). A small thing moved by hand, like one stone, is its own
+  piece that the hand carries.
+- **Hiding** (`kept_hidden` in `sutradhar/quality/gates.py`). When an event kept from someone puts
+  a character in a place, the character hides there until an event moves them. Any later event
+  at that place that the watcher notices, by sight or by sound, draws the watcher's eye to it, so
+  every hider there other than the ones the watcher saw doing it must be measured unseen by them
+  over that event (`senses_measured` names any that is not). The self-test plants the fault
+  `hider_seen` to prove a scene's requirements catch it.
+- **Quiet acts** (`sutradhar/quality/quiet.py`). The world's sounds of an act kept from someone,
+  made on what the act changes and within earshot of someone it is kept from, must sit at least
+  6 dB under the music at that moment (`secret_acts_stay_soft`). Cartoon accents that nobody in
+  the world hears are left out, and so are people the story says notice the act by sound.
+
 ## Critics, the blind viewer and fixing
 
 What cannot be measured is judged after the render, in `08_review/critique.yaml`
@@ -166,6 +190,12 @@ nothing passes on trust, and what a round must cover comes from the film itself:
 
 Every finding and verdict gives the seconds of the frames that show it, and those frames must sit
 inside what it is about. A finding may name the kind of failure from `sutradhar/quality/questions.yaml`.
+
+The critics work from a viewing pack, `python -m sutradhar critique pack <slug> [--out DIR]`
+(`sutradhar/quality/pack.py`): the film, frames at 2 a second in numbered sheets, six frames
+across each moment of the story model, the contact sheet, and a list of every sound with how
+loud each effect plays against the music, so a critic reading the list hears a soft sound as
+soft.
 
 Then a **blind viewer**, an agent that judged nothing and never saw the documents, watches only
 the video, frames, contact sheet and list of sounds and retells the film. The points it must have
