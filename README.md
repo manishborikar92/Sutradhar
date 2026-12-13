@@ -20,7 +20,14 @@ python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activa
 pip install -e ".[dev]" -c constraints.txt    # the exact versions the films are made with
 npm ci
 npm run browser                                  # downloads the headless Chrome HyperFrames uses
+npm run doctor                                   # checks Node, FFmpeg, HyperFrames and Chrome
 ```
+
+For voice narration (`ELEVENLABS_API_KEY`) or YouTube publishing (`YOUTUBE_CLIENT_ID`,
+`YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`), copy `.env.local.example` to `.env.local`
+and fill in your credentials (details in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)). Unattended
+`auto` runs also require `git config user.name` (matching `git.author_name` in `config.yaml`) and
+`git config user.email` to be set for this repository, with the `studio-pipeline` branch checked out.
 
 ## Making a film
 
@@ -54,8 +61,6 @@ python -m sutradhar youtube plan my-story    # what would be uploaded, with no n
 ```
 
 Outputs go to `build/<slug>/`; the film is `build/<slug>/output/<slug>.mp4`.
-The repository ships no films: `episodes/` starts empty and each new film is made there.
-`tests/fixtures/sample/` is a small complete one (a king and a sage, 24 s) that the tests use.
 
 ## Making a film again
 
