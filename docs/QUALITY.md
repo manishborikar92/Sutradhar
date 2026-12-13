@@ -163,7 +163,14 @@ Three more things are measured for every film on the scene kit, because they hol
   drifts down slower than a fall (`free_things_rest_or_fall`); and a share changes only with
   someone's hand at the piece, a hand that holds what it took just after and held what it put in
   just before (`amounts_change_by_hand`). A small thing moved by hand, like one stone, is its own
-  piece that the hand carries.
+  piece that the hand carries. Where the stage also says how many things make a whole share
+  (`holds`), each one is counted: every thing that leaves a heap comes into a hand at the heap,
+  and every thing that goes into a box leaves a hand at the box, within 0.2 s, one for one, so a
+  box never gains two stones from one hand or a stone from a hand held above it. A carried load
+  rises only with every carrier's hands at or below its top, so it is lifted from its sides or
+  from below and never floats up to hands hovering over it; and a part of a piece that only a hand
+  moves (`parts`, such as a lid) moves only with a hand at the piece. The `stoop` pose takes the
+  hands down near the ground to pick a thing up, set it down or take hold of a load.
 - **Hiding** (`kept_hidden` in `sutradhar/quality/gates.py`). When an event kept from someone puts
   a character in a place, the character hides there until an event moves them. Any later event
   at that place that the watcher notices, by sight or by sound, draws the watcher's eye to it, so
