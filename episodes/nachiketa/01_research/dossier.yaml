@@ -1,0 +1,211 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check nachiketa` runs the research gate on this file.
+story_id: nachiketa
+question: How did the boy Nachiketa come to Yama's house, what did Yama offer him, and why did he turn it all down to ask what happens after death?
+sources:
+  - id: muller
+    title: Katha-Upanishad, First Adhyaya, First and Second Valli
+    kind: translation
+    edition: F. Max Muller, The Upanishads, Part II, Sacred Books of the East vol. 15 (1884), as published on sacred-texts.com
+    url: https://sacred-texts.com/book/the-upanishads-part-ii/i-1
+    accessed: "2026-12-13"
+  - id: paramananda
+    title: Katha-Upanishad, Part First and Part Second
+    kind: translation
+    edition: Swami Paramananda, The Upanishads (1919), Project Gutenberg eBook #3283
+    url: https://www.gutenberg.org/cache/epub/3283/pg3283.txt
+    accessed: "2026-12-13"
+facts:
+  - id: gift-all
+    claim: Vajashravas, wanting the rewards of heaven, gave away everything he owned at a sacrifice. He had a son named Nachiketa.
+    source: muller
+    ref: Katha 1.1.1
+    quote: "desirous (of heavenly rewards), surrendered (at a sacrifice) all that he possessed. He had a son of the name of Nakiketas."
+  - id: gift-all-p
+    claim: Wanting heaven's rewards, the father made a gift of all he possessed; his son was Nachiketa.
+    source: paramananda
+    ref: Katha 1.1.1
+    quote: "Vahasrava, being desirous of heavenly rewards (at the Viswajit sacrifice), made a gift of all that he possessed."
+  - id: faith
+    claim: While the gifts were being given, faith entered the heart of Nachiketa, who was still a boy.
+    source: muller
+    ref: Katha 1.1.2
+    quote: "faith entered into the heart of Nakiketas, who was still a boy, and he thought:"
+  - id: cows
+    claim: The cows being given had drunk their last water, eaten their last grass, given their last milk, and were barren; such a gift leads to joyless worlds.
+    source: muller
+    ref: Katha 1.1.3
+    quote: "cows which have drunk water, eaten hay, given their milk 3, and are barren.'"
+  - id: cows-p
+    claim: The boy saw that these cows had given milk for the last time, and that whoever gives such cows goes to joyless realms.
+    source: paramananda
+    ref: Katha 1.1.3
+    quote: "These cows have drunk water, eaten grass and given milk for the last time, and their senses have lost all vigour."
+  - id: son-also
+    claim: The boy knew his father had promised to give up all he owned, and so his son too.
+    source: muller
+    ref: Katha 1.1.4
+    quote: "(knowing that his father had promised to give up all that he possessed, and therefore his son also)"
+  - id: whom
+    claim: He asked his father, "Father, to whom will you give me?"
+    source: muller
+    ref: Katha 1.1.4
+    quote: "said to his father: 'Dear father, to whom wilt thou give me?'"
+  - id: thrice
+    claim: He asked a second time and a third, and his father answered, "I give you to Death."
+    source: paramananda
+    ref: Katha 1.1.4
+    quote: "He said it a second time, then a third time.  The father replied: I shall give thee unto Death."
+  - id: word-kept
+    claim: Once the father had said it, even in haste, he had to keep his word and give up his son.
+    source: muller
+    ref: Katha 1.1.4, translator's note
+    quote: "(The father, having once said so, though in haste, had to be true to his word and to sacrifice his son.)"
+  - id: corn
+    claim: Nachiketa said that a mortal ripens like grain and like grain springs up again.
+    source: muller
+    ref: Katha 1.1.6
+    quote: "A mortal ripens like corn, like corn he springs up again 1.'"
+  - id: three-days
+    claim: He went to the house of Death, but Yama was away, and the boy waited three days without food or drink.
+    source: paramananda
+    ref: Katha 1.1.6, commentary
+    quote: "Then Nachiketas went to the abode of Death, but Yama was absent and the boy waited without food or drink for three days."
+  - id: water
+    claim: When Yama came back, one of his household told him a Brahmin guest enters a house like fire, and to bring water.
+    source: paramananda
+    ref: Katha 1.1.7
+    quote: "Like fire a Brahmana guest enters into houses.  That fire is quenched by an offering.  (Therefore) O Vaivaswata, bring water."
+  - id: three-boons
+    claim: Yama said that since the guest had stayed three nights in his house without eating, he should choose three boons.
+    source: muller
+    ref: Katha 1.1.9
+    quote: "as thou, a venerable guest, hast dwelt in my house three nights without eating,"
+  - id: three-boons-p
+    claim: Yama greeted him as a revered guest and told him to choose three boons.
+    source: paramananda
+    ref: Katha 1.1.9
+    quote: "As thou hast remained three nights in my house without food, therefore choose three boons, O Brahmana."
+  - id: boon-father
+    claim: For his first boon Nachiketa asked that his father be calm, lose his anger, and know and welcome him when he was sent back.
+    source: muller
+    ref: Katha 1.1.10
+    quote: "be pacified, kind, and free from anger towards me; and that he may know me and greet me, when I shall have been dismissed by thee.'"
+  - id: father-granted
+    claim: Yama granted it; his father would know him and sleep in peace, free of anger, after seeing him freed from the mouth of death.
+    source: paramananda
+    ref: Katha 1.1.11
+    quote: "He will be free from wrath when he sees thee released from the mouth of death."
+  - id: boon-fire
+    claim: For his second boon he asked for the fire-sacrifice that leads to heaven, and Yama taught it to him; the boy repeated all of it.
+    source: muller
+    ref: Katha 1.1.15
+    quote: "And Nakiketas repeated all as it had been told to him. Then Mrityu, being pleased with him, said again:"
+  - id: fire-named
+    claim: Pleased, Yama said the fire would be named after Nachiketa.
+    source: paramananda
+    ref: Katha 1.1.19
+    quote: "People will call this fire after thy name.  Ask the third boon, Nachiketas."
+  - id: third
+    claim: "For the third boon Nachiketa asked about the doubt over a man who has died: some say he is, others that he is not."
+    source: muller
+    ref: Katha 1.1.20
+    quote: "There is that doubt, when a man is dead,--some saying, he is; others, he is not."
+  - id: third-p
+    claim: He wanted to know what becomes of a man after death; this was his third boon.
+    source: paramananda
+    ref: Katha 1.1.20
+    quote: "There is this doubt regarding what becomes of a man after death."
+  - id: gods-doubted
+    claim: Yama said even the gods of old had doubted about this, it was not easy to know, and told him to choose another boon.
+    source: paramananda
+    ref: Katha 1.1.21
+    quote: "Even the Devas (Bright Ones) of old doubted regarding this.  It is not easy to know; subtle indeed is this subject."
+  - id: no-other-teacher
+    claim: Nachiketa answered that no other teacher like Death could be found, so no other boon was equal to this one.
+    source: muller
+    ref: Katha 1.1.22
+    quote: "another teacher like thee is not to be found:--surely no other boon is like unto this.'"
+  - id: offer-sons
+    claim: Yama offered sons and grandsons who would live a hundred years, cattle, elephants, gold and horses, and as long a life as he wished.
+    source: muller
+    ref: Katha 1.1.23
+    quote: "Choose sons and grandsons who shall live a hundred years, herds of cattle, elephants, gold, and horses."
+  - id: offer-earth
+    claim: Yama offered him wealth and long life and to rule the wide earth.
+    source: paramananda
+    ref: Katha 1.1.24
+    quote: "ask for wealth and long life; be ruler over the wide earth."
+  - id: offer-maidens
+    claim: Yama offered lovely maidens with chariots and music, if only he would not ask about death.
+    source: paramananda
+    ref: Katha 1.1.25
+    quote: "these lovely maidens with their chariots and musical instruments, such as are not obtainable by mortals"
+  - id: fleeting
+    claim: Nachiketa said these things last only till tomorrow; even the whole of life is short; Death could keep his horses, dance and song.
+    source: muller
+    ref: Katha 1.1.26
+    quote: "These things last till tomorrow, O Death, for they wear out this vigour of all the senses. Even the whole of life is short."
+  - id: keep-them
+    claim: He told Death to keep the chariots, the dance and the music.
+    source: paramananda
+    ref: Katha 1.1.26
+    quote: "Even the longest life is short. Keep thou thy chariots, dance and music."
+  - id: wealth
+    claim: No man is made happy by wealth.
+    source: muller
+    ref: Katha 1.1.27
+    quote: "No man can be made happy by wealth. Shall we possess wealth, when we see thee?"
+  - id: wealth-p
+    claim: Man cannot be satisfied by wealth; that boon alone was the one he would choose.
+    source: paramananda
+    ref: Katha 1.1.27
+    quote: "Man cannot be satisfied by wealth.  Shall we possess wealth when we see thee (Death)?"
+  - id: only-that
+    claim: Nachiketa asked for no other boon than the one that goes into the hidden secret.
+    source: paramananda
+    ref: Katha 1.1.29
+    quote: "Nachiketas asks for no other boon than that which penetrates this hidden secret."
+  - id: good-pleasant
+    claim: Death said the good is one thing and the pleasant another; it is well with the one who chooses the good.
+    source: muller
+    ref: Katha 1.2.1
+    quote: "The good is one thing, the pleasant another; these two, having different objects, chain a man."
+  - id: good-pleasant-p
+    claim: Yama said the one who chooses the good does well, and the one who chooses the pleasant misses the true end.
+    source: paramananda
+    ref: Katha 1.2.1
+    quote: "It is well with him who chooses the good.  He who chooses the pleasant misses the true end."
+  - id: dismissed
+    claim: Death told Nachiketa he had weighed every pleasure and dismissed them all.
+    source: muller
+    ref: Katha 1.2.3
+    quote: "after pondering all pleasures that are or seem delightful, hast dismissed them all."
+  - id: desires-knowledge
+    claim: Death said he believed Nachiketa was one who wants knowledge, for even many pleasures did not pull him away.
+    source: muller
+    ref: Katha 1.2.4
+    quote: "I believe Nakiketas to be one who desires knowledge, for even many pleasures did not tear thee away"
+  - id: desires-knowledge-p
+    claim: Yama said he believed Nachiketa longed for wisdom, since many tempting things had not turned him aside.
+    source: paramananda
+    ref: Katha 1.2.4
+    quote: "I believe Nachiketas to be one who longs for wisdom, since many tempting objects have not turned thee aside."
+variants:
+  - what: Muller renders verse 1.1.5 as the boy wondering what Yama will do to him; Paramananda, following Shankara, has him weigh his worth as a pupil and ask what his going will do for his father.
+    sources: [muller, paramananda]
+    choice: The film skips verse 5 and tells only what both agree on, that he goes to Death because his father's word must stand.
+  - what: Muller says Yama was away three nights and an attendant spoke; Paramananda's commentary says the boy waited three days without food or drink, and the verse says three nights.
+    sources: [muller, paramananda]
+    choice: The film says three nights without food, as verse 1.1.9 says in both.
+  - what: Verses 1.1.16-18 (the fire named after him and a many-coloured chain) are called a later addition by both translators.
+    sources: [muller, paramananda]
+    choice: The film passes over the second boon in one line and leaves out the chain.
+not_in_source:
+  - The Taittiriya Brahmana telling (3.11.8) named in the catalog was not read for this film; the film follows the Katha Upanishad alone.
+  - The age of the boy (Paramananda's commentary guesses about twelve) is not in the verses; the film shows a boy and states no age.
+  - The look of Yama's house, a buffalo, a noose and a dark-skinned Yama are iconographic conventions, not described in the Katha Upanishad.
+  - Popular retellings have Yama's wife or a doorkeeper greet the boy; the text has only an unnamed voice of the household.
+  - The film's last image (the boy sitting down before Yama to learn) is the film's reading of verse 1.2.4 and what follows, where Death begins to teach him.
+verdict: go
+why: The first and second Valli of the Katha Upanishad, in two independent translations, tell the whole incident in order, from the barren cows to Death's praise of the boy who would not be bought.

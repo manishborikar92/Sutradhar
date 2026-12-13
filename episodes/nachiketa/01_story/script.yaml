@@ -1,0 +1,138 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. Spoken lines carry a direction for the
+# voice (ElevenLabs v4 audio tags, without brackets). The film ends on its own last line.
+language: hi
+title: नचिकेता
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K   # Viraj
+  nachiketa: o9WdMMaehkZamZBkQT06  # Tara, a light young voice, played as a boy
+  father: x3I60lc1eeBSTsQ7sT6I     # Danish Khan
+  yama: PboFIQ6kckfADmG3UQYF       # Sanjay
+lines:
+  - id: hook
+    kind: narration
+    who: narrator
+    text: "एक बालक, जिसे उसके अपने पिता ने मृत्यु को दान कर दिया।"
+    facts: [thrice, word-kept]
+    direction: hushed, intriguing
+  - id: title
+    kind: framing
+    text: "नचिकेता"
+  - id: yajna
+    kind: narration
+    who: narrator
+    text: "उसके पिता वाजश्रवस ने स्वर्ग पाने के लिए, यज्ञ में अपना सब कुछ दान कर दिया।"
+    facts: [gift-all, gift-all-p]
+    direction: calm, storytelling
+  - id: cows
+    kind: narration
+    who: narrator
+    text: "पर दान की गायें ऐसी थीं, जो अब दूध भी नहीं दे सकती थीं।"
+    facts: [cows, cows-p]
+    direction: troubled
+  - id: faith
+    kind: narration
+    who: narrator
+    text: "यह देख बालक नचिकेता के मन में श्रद्धा जागी। पिता ने सब कुछ देने का प्रण लिया था, तो उसे भी।"
+    facts: [faith, son-also]
+    direction: gentle
+  - id: whom
+    kind: dialogue
+    who: nachiketa
+    text: "नचिकेता: पिताजी, आप मुझे किसे दान करेंगे?"
+    facts: [whom]
+    direction: like a young boy, earnest, innocent
+  - id: again
+    kind: narration
+    who: narrator
+    text: "उसने दूसरी बार पूछा। फिर तीसरी बार।"
+    facts: [thrice]
+    direction: building tension
+  - id: death
+    kind: dialogue
+    who: father
+    text: "पिता: मृत्यु को! तुम्हें मैं मृत्यु को देता हूँ!"
+    facts: [thrice]
+    direction: angry, shouting
+  - id: go
+    kind: narration
+    who: narrator
+    text: "पिता का वचन झूठा न हो, इसलिए नचिकेता मृत्यु के देवता, यमराज के घर चला गया।"
+    facts: [word-kept, three-days]
+    direction: solemn
+  - id: wait
+    kind: narration
+    who: narrator
+    text: "यमराज घर पर नहीं थे। तीन रातें, बिना अन्न-जल, वह उनके द्वार पर बैठा रहा। फिर यमराज लौटे।"
+    facts: [three-days, three-boons]
+    direction: slow, quiet
+  - id: boons
+    kind: dialogue
+    who: yama
+    text: "यमराज: हे ब्राह्मण, तुम तीन रातें मेरे द्वार पर भूखे रहे। तीन वर माँगो।"
+    facts: [three-boons, three-boons-p]
+    direction: deep, regal, slow
+  - id: first-two
+    kind: narration
+    who: narrator
+    text: "पहले वर में उसने पिता का शांत मन माँगा, दूसरे में स्वर्ग की अग्नि का ज्ञान।"
+    facts: [boon-father, father-granted, boon-fire]
+    direction: warm, storytelling
+  - id: third
+    kind: dialogue
+    who: nachiketa
+    text: "नचिकेता: मरने के बाद मनुष्य रहता है, या नहीं? तीसरे वर में मुझे यही जानना है।"
+    facts: [third, third-p]
+    direction: like a young boy, steady, curious
+  - id: refuse
+    kind: dialogue
+    who: yama
+    text: "यमराज: इस पर देवताओं को भी संदेह था। कोई और वर माँग लो।"
+    facts: [gods-doubted]
+    direction: grave, firm
+  - id: offer
+    kind: dialogue
+    who: yama
+    text: "यमराज: सौ बरस जीने वाले बेटे-पोते लो, हाथी, घोड़े, सोना लो। धरती के राजा बनो!"
+    facts: [offer-sons, offer-earth]
+    direction: tempting, grand
+  - id: chariots
+    kind: dialogue
+    who: yama
+    text: "यमराज: रथ, संगीत, सब तुम्हारा। बस मृत्यु के बारे में मत पूछो।"
+    facts: [offer-maidens, keep-them]
+    direction: softer, persuasive
+  - id: reply
+    kind: dialogue
+    who: nachiketa
+    text: "नचिकेता: ये सब कल तक के हैं। अपने घोड़े, अपना नाच-गाना, आप ही रखिए।"
+    facts: [fleeting, keep-them]
+    direction: like a young boy, calm, unshaken
+  - id: wealth
+    kind: dialogue
+    who: nachiketa
+    text: "नचिकेता: धन से कोई सुखी नहीं होता। मुझे वही वर चाहिए।"
+    facts: [wealth, wealth-p, only-that]
+    direction: like a young boy, firm, quiet
+  - id: knew
+    kind: narration
+    who: narrator
+    text: "यमराज समझ गए, इस बालक को कोई लालच नहीं खींच सकता।"
+    facts: [dismissed, desires-knowledge]
+    direction: awed, slow
+  - id: good
+    kind: dialogue
+    who: yama
+    text: "यमराज: भला और मनभाया, दो अलग राहें हैं। तुमने भला चुना, नचिकेता।"
+    facts: [good-pleasant, good-pleasant-p, desires-knowledge-p]
+    direction: warm, proud, slow
+  - id: end
+    kind: narration
+    who: narrator
+    text: "जिसे पिता ने मृत्यु को दे दिया था, उसके गुरु बने, स्वयं मृत्यु।"
+    facts: [no-other-teacher, desires-knowledge]
+    direction: reverent, final
+ending: >
+  The film opens on a boy given away to Death by his own father and closes on the same boy
+  with Death himself as his teacher: Yama, having tried to buy him off with sons, gold, a
+  kingdom and music, praises the boy who chose the good over the pleasant.

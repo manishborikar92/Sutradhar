@@ -1,0 +1,26 @@
+# Story Editor: read through aloud before the takes, as a newcomer would hear it.
+script: ead1dd923e13
+reader: story editor
+answers:
+  hook:
+    ok: true
+    note: "The first line says a boy was given away to Death by his own father: a strange, shocking promise that makes a newcomer ask why, and what happened to him."
+  names:
+    ok: true
+    note: "Vajashravas is named as the boy's father, Nachiketa by name in the next breath, Yamaraj as 'the god of death' the first time he is heard; 'var' (boon) and 'yajna' are everyday Hindi words."
+  followable:
+    ok: true
+    note: "Heard without pictures the chain holds: the father vows everything, the cows are worthless, so the boy asks whom he will be given to; the angry answer, the kept word, three nights at the door, three boons, the offers and the refusal follow one from another. A first read failed here (nothing said why he asks); the vow line was added."
+  turns:
+    ok: true
+    note: "The sacrifice ends with the boy's question; the question ends with 'to Death'; the waiting ends with Yama's return and three boons; the third boon ends in refusal and temptation; the refusal ends with Yama understanding; the praise ends with Death as his teacher."
+  one_incident:
+    ok: true
+    note: "One incident, from the barren cows to Yama's praise; the long teaching that follows in the Upanishad is left out, and the first two boons are told in one line rather than squeezed."
+  who_speaks:
+    ok: true
+    note: "Four voices: Viraj narrates, a light young voice is Nachiketa, Danish Khan the angry father, Sanjay's deep voice is Yama. The narrator names who acts before each first speech; a first read failed when Yama spoke without warning, so 'then Yamaraj returned' was added."
+  ending:
+    ok: true
+    note: "The last line, 'the one his father gave to Death found Death himself as his teacher', answers the opening line and closes the story on a statement, not a question."
+changes: "Added the father's vow (why the boy asks), named Nachiketa again when he goes to Yama's house, and added Yama's return before his first line."

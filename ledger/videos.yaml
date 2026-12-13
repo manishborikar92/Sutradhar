@@ -218,3 +218,135 @@ videos:
   - at: '2026-12-12T17:41:48Z'
     status: packaged
     why: approved again after review
+- slug: nachiketa
+  story_id: nachiketa
+  status: scheduled
+  mode: auto
+  claim:
+    by: auto-20261213T135920
+    at: '2026-12-13T13:59:20Z'
+    slug: nachiketa
+  topic: When his father gives away worthless cows at a sacrifice, the boy Nachiketa asks whom he himself will be
+    given to, is given to Death, waits three nights at Yama's door, and turns down sons, gold, a kingdom and music
+    to ask what happens after death, until Death praises him and becomes his teacher
+  identity:
+    medium: dyed leather shadow puppets on a cloth screen lit by a single oil lamp, a sacrifice fire and a dark
+      door of Death
+    motion: rod puppets on ones, a boy who walks and kneels, a tall god who leans in and at last kneels down
+    lettering: Tiro Devanagari words carved out of a dark leather plate, the title in Rozha One
+    music:
+      ensemble:
+      - shruti box
+      - veena
+      - mridangam
+      - talam
+      - temple bell
+      mode: bhairav
+      tonic: D
+      tempo: 80
+      meter: 7 (misra chapu)
+      form: a veena over the shruti box at the sacrifice, the mridangam rising under the boy's questions, a single
+        temple bell when the father says Death, mridangam and talam walking the road, the shruti box alone and a
+        bell for each night, veena for the boons, the full band climbing through the temptation, a hush, and veena
+        with bells as morning comes for the teaching
+    sound_world:
+    - a sacrifice fire crackling in a yard
+    - cows' hooves and their bells on hard earth
+    - a boy's bare feet on a long road
+    - the thud of a heavy wooden door at night
+    structure: a son given away in anger keeps his father's word, waits, and is tempted, and wins the teacher he
+      came for by refusing everything
+    opening: a small boy beside his father's sacrifice fire as worn-out cows are led away
+    signature: a boy turning his palm away from every gift while a tall dark god leans over him
+    ending: the tall god of death kneeling level with the boy as his teacher in the morning light
+    look: tholu
+    palette:
+    - '#1E120B'
+    - '#F0D9A8'
+    - '#D98A3A'
+    - '#9A2E1F'
+    - '#3E4A6B'
+    - '#D9A441'
+    camera:
+    - the camera is the audience before the cloth, level with the puppets; it slides along the ground and never
+      tilts or rolls
+    - read the cloth left to right, home to Death's door; the father stands on the left, Yama always on the right,
+      the boy between
+    - step back wide for places (the sacrifice yard, the road, the door at night) and lean in close for faces that
+      decide something
+    - whoever speaks is framed with room in front of the face, and the lamp settles toward them
+    - hold still when the boy waits or refuses; move only when someone moves
+    transitions:
+    - cloth
+    - cut
+    - lamp
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.00147, 0.00033, 0.0, 0.0, 0.0, 0.0, 2.0e-05, 0.00079, 0.00117, 0.00053, 0.0, 0.0, 0.0, 0.00162, 0.00605,
+        0.09902, 0.01652, 0.13907, 0.14171, 0.00476, 0.0001, 0.0, 3.0e-05, 0.01522, 0.02605, 0.17553, 0.2019, 0.02526,
+        0.00023, 0.0, 0.0, 0.00403, 0.02814, 0.01881, 0.03871, 0.03565, 0.00343, 0.0, 0.0, 0.0, 2.0e-05, 0.00239,
+        0.00606, 0.00421, 0.00112, 0.07715, 0.03604, 0.07165, 0.10715, 0.11216, 0.07661, 0.0186, 0.00065]
+      edges: 2.511
+      texture: 1.044
+      motion: 2.588
+      chroma: 36.478
+    sound:
+      chroma: [0.1926, 0.0641, 0.0297, 0.0367, 0.053, 0.3153, 0.0356, 0.0802, 0.0463, 0.0646, 0.044, 0.0378]
+      shape: [0.3153, 0.0356, 0.0802, 0.0463, 0.0646, 0.044, 0.0378, 0.1926, 0.0641, 0.0297, 0.0367, 0.053]
+      centroid: 2037.1
+      centroid_spread: 530.8
+      onsets: 0.559
+      spectrum: [-3.87, 0.0, -2.62, -5.19, -2.33, -9.71, -8.18, -2.89, -10.95, -6.34, -9.78, -14.52, -12.43, -15.84,
+        -16.36, -17.32, -18.87, -19.69, -23.56, -23.91, -27.49, -27.96, -30.12, -33.57]
+  approved_at: '2026-12-13T16:20:00Z'
+  sha256: aefc02722cf9b871a6b9defe8778382bae81ead22d71c84609b4c06db5ed2fe6
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    hyperframes: 0.9.70
+  youtube:
+    title: Nachiketa ne Yamraj se kya maanga? Maut ka rahasya
+    marker: sutradhar-r617ad374889d
+    publish_at: '2026-12-17T13:00:00Z'
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: 3pvfZWARRf0
+    url: https://youtu.be/3pvfZWARRf0
+    privacy: private
+    uploaded_at: '2026-12-13T16:33:03Z'
+    thumbnail: set
+    playlist_id: PLRBFx-9fd4m8
+    upload_status: processed
+    thumbnail_at: '2026-12-13T17:14:44Z'
+    captions: uploaded
+    captions_id: AUieDabFTjTYBYRGsNGVfrL7PSVObSCrY2YOLnfIseBMKEoJkaNAfg
+  costs:
+    voice_chars: 1633.0
+    renders: 1.0
+    render_seconds: 1383.0
+  history:
+  - at: '2026-12-13T13:59:20Z'
+    status: claimed
+    why: claimed by auto-20261213T135920
+  - at: '2026-12-13T13:59:20Z'
+    status: in_production
+    why: run auto-20261213T135920
+  - at: '2026-12-13T16:20:00Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-13T16:20:53Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-13T16:31:34Z'
+    status: uploading
+    why: upload started for 2026-12-17T13:00:00Z
+  - at: '2026-12-13T16:33:03Z'
+    status: uploaded
+    why: YouTube id 3pvfZWARRf0
+  - at: '2026-12-13T16:33:40Z'
+    status: scheduled
+    why: private, public at 2026-12-17T13:00:00Z

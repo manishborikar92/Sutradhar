@@ -1,0 +1,49 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+look: tholu
+tone: >
+  Leather shadow puppets on a cloth lit by one oil lamp. Warm and smoky at the sacrifice fire,
+  where the worn-out cows are led away; hard and red when the father shouts; blue-black and cold
+  on the road and through the three nights at Death's door, the lamp breathing low; a deep indigo
+  Yama in a tall gold crown, grand and tempting; hushed when he understands; and the lamp coming
+  up warm as morning when Death kneels down to teach the boy.
+references:
+  - work: Andhra tholu bommalata, the leather shadow puppets of Andhra Pradesh
+    learn: big translucent dyed hides lit from behind, carved patterns of holes, jointed limbs, a god drawn larger than a man
+    avoid: copying any surviving puppet's design; Nachiketa, his father and Yama are cut new for this film
+  - work: Lotte Reiniger, The Adventures of Prince Achmed (1926)
+    learn: one clear silhouette action at a time against a glowing ground, so a gesture reads with the sound off
+    avoid: her cut-paper figures, her ornament and her stories
+  - work: temple lamp-light, the single wick before a shrine
+    learn: a small warm pool of light in a dark room, breathing and flickering, that falls on whoever matters now
+    avoid: any real shrine or image of Yama; the lamp is only light
+palette: ["#1E120B", "#F0D9A8", "#D98A3A", "#9A2E1F", "#3E4A6B", "#D9A441"]
+text_color: "#F0D9A8"
+text_bg: "#1E120B"
+camera_grammar:
+  - the camera is the audience before the cloth, level with the puppets; it slides along the ground and never tilts or rolls
+  - read the cloth left to right, home to Death's door; the father stands on the left, Yama always on the right, the boy between
+  - step back wide for places (the sacrifice yard, the road, the door at night) and lean in close for faces that decide something
+  - whoever speaks is framed with room in front of the face, and the lamp settles toward them
+  - hold still when the boy waits or refuses; move only when someone moves
+native_move: >
+  The puppeteer's hand turns a hide: the boy turns his open palm away from each of Death's gifts
+  while Death leans in, and on the last refusal Death's tall figure slowly lowers itself to kneel,
+  level with the boy, as the lamp comes up warm.
+signature_shot: temptation
+style_frames: [12.0, 64.0, 104.0, 146.0]
+identity:
+  medium: dyed leather shadow puppets on a cloth screen lit by a single oil lamp, a sacrifice fire and a dark door of Death
+  motion: rod puppets on ones, a boy who walks and kneels, a tall god who leans in and at last kneels down
+  lettering: Tiro Devanagari words carved out of a dark leather plate, the title in Rozha One
+  music:
+    ensemble: [shruti box, veena, mridangam, talam, temple bell]
+    mode: bhairav
+    tonic: D
+    tempo: 80
+    meter: 7 (misra chapu)
+    form: a veena over the shruti box at the sacrifice, the mridangam rising under the boy's questions, a single temple bell when the father says Death, mridangam and talam walking the road, the shruti box alone and a bell for each night, veena for the boons, the full band climbing through the temptation, a hush, and veena with bells as morning comes for the teaching
+  sound_world: [a sacrifice fire crackling in a yard, cows' hooves and their bells on hard earth, a boy's bare feet on a long road, the thud of a heavy wooden door at night]
+  structure: a son given away in anger keeps his father's word, waits, and is tempted, and wins the teacher he came for by refusing everything
+  opening: a small boy beside his father's sacrifice fire as worn-out cows are led away
+  signature: a boy turning his palm away from every gift while a tall dark god leans over him
+  ending: the tall god of death kneeling level with the boy as his teacher in the morning light
