@@ -466,7 +466,73 @@ def sea_bed(n: int, ts: np.ndarray) -> np.ndarray:
 BEDS["sea"] = sea_bed
 
 
+def contact(g, body=155, length=0.64, hardness=0.35):
+    """Earth contact with separate sole, grain and weight components."""
+    t = tt(samples(length))
+    f = body * rng().uniform(0.93, 1.07)
+    touch = bp(noise(len(t)), 950, 3700) * np.exp(-t / 0.018)
+    sole = lp(noise(len(t)), 720) * np.exp(-t / 0.052)
+    weight = np.sin(2 * np.pi * f * (t + 0.008 * (1 - np.exp(-t / 0.01)))) * np.exp(-t / 0.045)
+    return g * (hardness * touch + sole + 0.53 * weight) * np.minimum(t / 0.0015, 1) * rng().uniform(0.87, 1)
+
+
+def hoof(g):
+    y = contact(g, 290, 0.64, 0.65)
+    d = samples(rng().uniform(0.023, 0.04))
+    y[d:] += contact(g * 0.54, 395, 0.64, 0.45)[:-d]
+    return y
+
+
+def wood(g):
+    t = tt(samples(2.4))
+    knock = lp(noise(len(t)), 1150) * np.exp(-t / 0.028)
+    return (
+        g
+        * (knock + sum(w * np.sin(2 * np.pi * f * t) * np.exp(-t / dec) for f, w, dec in [(106, 0.52, 0.46), (228, 0.27, 0.3), (419, 0.18, 0.14)]))
+        * np.minimum(1, t / 0.002)
+    )
+
+
+def chime(g):
+    t = tt(samples(2.45))
+    f = rng().uniform(785, 865)
+    return (
+        g
+        * sum(w * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d) for r, w, d in [(1, 0.36, 4), (1.47, 0.17, 6), (2.69, 0.1, 9), (3.8, 0.06, 13)])
+        * np.minimum(t / 0.003, 1)
+    )
+
+
+def hearth(n, ts):
+    """Correlated flame body, with sparse individually damped embers."""
+    air = bp(noise(n), 100, 540) * (0.58 + 0.17 * np.sin(1.37 * ts) + 0.08 * np.sin(3.21 * ts))
+    x = np.stack([air, air], axis=1) + 0.12 * bp(noise(n, 2), 280, 1600)
+    i = 0
+    while i < n:
+        i += samples(rng().uniform(0.075, 0.63))
+        k = min(n - i, samples(0.055))
+        if k <= 0:
+            break
+        t = tt(k)
+        crack = bp(noise(k), 700, 3800) * np.exp(-t / 0.007) * np.minimum(1, t / 0.001)
+        x[i : i + k] += pan(crack * rng().uniform(0.16, 0.55), rng().uniform(-0.45, 0.45))
+    return x
+
+
+def breeze(n, ts):
+    air = bp(noise(n), 160, 920)
+    wide = bp(noise(n, 2), 280, 1550)
+    return (air[:, None] + 0.4 * wide) * (0.75 + 0.15 * np.sin(1.08 * ts) + 0.09 * np.sin(0.33 * ts))[:, None]
+
+
+BEDS.update(hearth=hearth, breeze=breeze)
 FOLEY = {
+    "bare": lambda g: contact(g),
+    "heavy": lambda g: contact(g, 104, 0.64, 0.46),
+    "hoof": hoof,
+    "wood": wood,
+    "chime": chime,
+    "cloth": lambda g: rope_swish(0.42, g * 0.55),
     "splash": lambda g: splash(g),
     "squelch": lambda g: squelch(g),
     "paper": lambda g: paper_flutter(0.5, g),

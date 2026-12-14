@@ -19,6 +19,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     common.py              GateResult, frame constants, the films already made (from the ledger)
     preproduction.py       brief (checked against the ledger), story, bible, art, shots, timeline
     research.py            the research dossier and the script: quoted facts, no cliffhangers
+    continuity.py          cue survival, bridges, ambience, mono and decoded AAC checks
     sound.py               the rendered sound (hushes, dead air, cuts, music bed, low end)
     picture.py             the probed frames (scale, ground, contact, camera, sky, faces, ...)
     engine_data.py         facts read from the engine (emotions, size ranges)
@@ -28,6 +29,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     instruments.py         physically modelled and additive instruments
     sfx.py                 effects, ambience beds and puppet-theatre foley
     score.py               Score: buses, cue-sheet verbs, hushes, bridges, foley, render
+    layered.py             v2 speaker tracks, independent rides and selective music ducking
     master.py              FFmpeg mastering and the optional voice premix
   composition.py           mounts build/<slug>/composition/ and writes cues.js
   render.py                HyperFrames snapshots, preview and render, and the frame probe

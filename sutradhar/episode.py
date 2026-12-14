@@ -42,6 +42,9 @@ class AudioSpec(BaseModel):
     further under it, by at most `voice_clear_max_db` (0 = off)."""
 
     voice_duck_db: float = Field(9.0, ge=0.0, le=24.0)
+    ambience_duck_db: float = Field(1.25, ge=0, le=3)
+    speaker_trim_db: dict[str, float] = {}
+    line_trim_db: dict[str, float] = {}
     duck_effects: float = Field(0.4, ge=0.0, le=1.0)
     voice_clarity: float = Field(1.0, ge=0.0, le=2.0)
     de_ess_db: float = Field(6.0, ge=0.0, le=12.0)

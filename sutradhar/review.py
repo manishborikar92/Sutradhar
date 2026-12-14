@@ -47,7 +47,8 @@ REVIEW_ITEMS = [
     ("Camera", "the camera moves smoothly, keeps the action in frame, and every cut earns its place"),
     (
         "Sound",
-        "the music never cuts out or drops away for no reason; silences are hushes that sounds ring out into, never a dead dropout (watch with sound on)",
+        "Listen at fixed volume in stereo and mono. Check each speaker, every transition, action cues, ambience and the final decay. "
+        "Review any silence reasons and masking warnings.",
     ),
     ("Picture", "deep shadows and bright lit cloth, rich colour; nothing looks hazy, faint, washed out or see-through"),
     ("Sync", "steps, chops, stamps and lips land on their sounds (watch with sound on)"),
@@ -61,6 +62,9 @@ def review(root: Path, spec: EpisodeSpec, mp4: Path, gate_results: list[GateResu
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    audit = out.parent / "audio" / "continuity.json"
+    if audit.exists() and any("post_mix_effects" in result.checks for result in gate_results):
+        shutil.copy2(audit, out / "continuity.json")
     d = load_all(episode_dir(root, spec.slug))
     tmp = out / "_f"
     tmp.mkdir()

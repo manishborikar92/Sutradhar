@@ -253,8 +253,27 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) 
     paces = {s.pace for s in tl.sections}
     g.add("pace_varies", ({"still", "slow"} & paces) and "fast" in paces, f"paces {sorted(paces)}: need a slow breath and a fast stretch")
     g.add("sections_change_instruments", len({tuple(sorted(s.instruments)) for s in tl.sections}) >= 3, "3+ sections with different instrumentation")
-    g.add("two_silences", len(tl.silences) >= 2 and all(0.3 <= b - a <= 3.0 for a, b in tl.silences), f"{tl.silences}: need 2+ silences of 0.3..3 s")
-    g.add("two_sound_bridges", len(tl.bridges) >= 2, f"{len(tl.bridges)} J/L cuts, need 2+")
+    if tl.sound_version == 1:
+        g.add("two_silences", len(tl.silences) >= 2 and all(0.3 <= b - a <= 3.0 for a, b in tl.silences), f"{tl.silences}: need 2+ silences of 0.3..3 s")
+        g.add("two_sound_bridges", len(tl.bridges) >= 2, f"{len(tl.bridges)} J/L cuts, need 2+")
+    else:
+        g.add("environments_named", all(s.environment.strip() for s in tl.sections), "describe the environment in each section")
+        g.add("pause_bounds", all(0 <= p.start < p.end <= duration for p in tl.pauses), "emotional pause outside film")
+        g.add(
+            "silence_justified",
+            len(tl.silence_reasons) == len(tl.silences)
+            and all(r.strip() for r in tl.silence_reasons)
+            and all(0 <= a < b <= duration and 0.3 <= b - a <= 3 for a, b in tl.silences),
+            "give each exceptional silence a reason and valid bounds",
+        )
+        ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
+        g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
+        if shots:
+            g.add(
+                "every_cut_planned",
+                sorted(b.t for b in tl.bridges) == sorted(s.start for s in shots.shots if s.start > 0) and all(b.sound.strip() for b in tl.bridges),
+                "give each picture cut one J, L, carry or crossfade and name its sound",
+            )
     if shots:
         cuts = [s.start for s in shots.shots if s.start > 0]
         bad = [b.t for b in tl.bridges if min((abs(b.t - c) for c in cuts), default=9) > 0.1]

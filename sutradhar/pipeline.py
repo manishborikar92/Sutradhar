@@ -144,10 +144,21 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
         raise GateFailed(f"{edir / 'score.py'} must define compose(s, cues)")
     tl = load_doc(edir, "timeline")
     bible = load_doc(edir, "bible")
+    if tl.sound_version == 2 and any(event.sync == "word" for event in tl.events):
+        from .composition import _film_words
+
+        words = _film_words(root, spec.slug, tl)
+        from .voice.assemble import word_anchor
+
+        for event in tl.events:
+            if event.sync == "word":
+                event.t = word_anchor(event, words)
     s = Score(spec.duration, spec.seed, tonic=tonic_hz(bible.identity.music.tonic))
     s.timeline = tl.model_dump()
     mod.compose(s, {**tl.cues, **spec.cues})
     report = s.render(adir / "score_pre.wav", adir / "stems")
+    if tl.sound_version == 2:
+        report["cuts"] = [b.model_dump() for b in tl.bridges]
     (adir / "score_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
 
@@ -159,7 +170,13 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
     effects, _ = sf.read(str(adir / "stems" / "sfx.wav"))
     edir = episode_dir(root, spec.slug)
     ensemble = load_doc(edir, "bible").identity.music.ensemble
-    return G.gate_sound(load_doc(edir, "timeline"), score_report, pre, SR, music=music, ensemble=ensemble, effects=effects)
+    tl = load_doc(edir, "timeline")
+    g = G.gate_sound(tl, score_report, pre, SR, music=music, ensemble=ensemble, effects=effects)
+    if tl.sound_version == 2:
+        from .gates.continuity import check_score
+
+        check_score(g, tl, score_report, adir)
+    return g
 
 
 def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
@@ -171,13 +188,24 @@ def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
     if (adir / "voice_mixed.wav").exists() and (adir / "bed.wav").exists() and narrated(root, spec.slug):
         voice, _ = sf.read(str(adir / "voice_mixed.wav"))
         bed, _ = sf.read(str(adir / "bed.wav"))
-    return G.gate_mix(mix, sr, score_report, voice=voice, bed=bed)
+    g = G.gate_mix(mix, sr, score_report, voice=voice, bed=bed)
+    if score_report.get("sound_version") == 2:
+        from .gates.continuity import check_mix
+
+        check_mix(g, load_doc(episode_dir(root, spec.slug), "timeline"), score_report, adir, mix)
+    return g
 
 
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
     adir = build_dir(root, spec.slug) / "audio"
     src = adir / "score_pre.wav"
-    if narrated(root, spec.slug):
+    tl = load_doc(episode_dir(root, spec.slug), "timeline")
+    if tl.sound_version == 2:
+        from .audio.layered import layered_mix
+
+        script = load_doc(episode_dir(root, spec.slug), "script") if narrated(root, spec.slug) else None
+        src = layered_mix(root, spec, tl, script, adir)
+    elif narrated(root, spec.slug):
         from .voice.assemble import render_track
 
         d = load_all(episode_dir(root, spec.slug))
@@ -270,7 +298,7 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     log("[6/9] picture gate (probe)")
     pic, pinfo = picture_gate(root, spec, comp)
     log(f"      {pinfo['probed_frames']} frames probed; picture gate {'PASS' if pic.passed else 'FAIL'}")
-    results = [*pre, art_gate, sound, pic]
+    results = [*pre, art_gate, sound, mixed, pic]
     if not (pic.passed and art_gate.passed):
         raise GateFailed("picture gates failed:\n" + G.report_text([art_gate, pic]))
     log("[7/9] preview")

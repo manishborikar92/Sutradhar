@@ -47,6 +47,13 @@ def place(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> tuple[lis
     return placed, missing
 
 
+def word_anchor(event, aligned):
+    matches = [a for w, a, _ in aligned.get(event.line, []) if w.strip(" ।,!?…:;.-") == event.word]
+    if len(matches) < event.occurrence or abs(matches[event.occurrence - 1] - event.t) > 0.015:
+        raise ValueError(f"{event.line}/{event.word} at {event.t}, found {matches}")
+    return matches[event.occurrence - 1]
+
+
 def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], duration: float, root=None) -> GateResult:
     """Every spoken line has a take and a timeline slot it fits: no two lines talk over each
     other, none runs past the film, and each caption stays up about as long as its line."""
@@ -54,6 +61,17 @@ def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], dur
     g = GateResult("voice")
     placed, missing = place(script, tl, takes)
     g.add("every_line_has_take_and_slot", not missing, "; ".join(missing))
+    if tl.sound_version == 2:
+        aligned = film_words(script, tl, takes)
+        bad = []
+        for event in tl.events:
+            if event.sync != "word":
+                continue
+            try:
+                word_anchor(event, aligned)
+            except ValueError as error:
+                bad.append(str(error))
+        g.add("spoken_cue_alignment", not bad, str(bad))
     over = [f"{a.take.id}->{b.take.id} by {a.end + GAP - b.speak:.2f} s" for a, b in zip(placed, placed[1:], strict=False) if a.end + GAP > b.speak]
     g.add("lines_do_not_overlap", not over, f"move the later line or shorten the earlier: {over}")
     late = [f"{p.take.id} ends {p.end:.2f} s" for p in placed if p.end > duration - 0.3]
@@ -114,7 +132,22 @@ def render_track(root: Path, slug: str, script: Script, tl: Timeline, duration: 
     return out_wav
 
 
+def spoken_words(words):
+    """A direction can span several alignment tokens, e.g. [like a young boy]."""
+    inside = False
+    for word, start, end in words:
+        if inside or word.startswith("["):
+            inside = "]" not in word
+            continue
+        yield word, start, end
+
+
 def film_words(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> dict[str, list[list]]:
     """{line id: [[word, start, end], ...]} in film time, for lip-sync and caption timing."""
     placed, _ = place(script, tl, takes)
-    return {p.take.id: [[w, round(p.start + a, 3), round(p.start + b, 3)] for w, a, b in p.take.words] for p in placed if p.take.words}
+    aligned = {}
+    for p in placed:
+        if p.take.words:
+            words = spoken_words(p.take.words) if tl.sound_version == 2 else p.take.words
+            aligned[p.take.id] = [[w, round(p.start + a, 3), round(p.start + b, 3)] for w, a, b in words]
+    return aligned

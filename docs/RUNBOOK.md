@@ -143,6 +143,10 @@ The pre-production documents, in order, as docs/PRODUCTION.md describes: `01_sto
 story's facts from the dossier (`facts` in beats.yaml cite them) and the words on screen from
 the script. `python -m sutradhar check <slug>` shows every failure at once.
 
+Plan one audio transition per shot boundary and an environment for each section. Prefer
+music-only pauses when the story needs stillness. Check action anchors against the visual
+blocking and spoken anchors against the approved take timings.
+
 ## animate
 
 Block the film in `06_blocking.yaml` and write `score.py` from the timeline (docs/PRODUCTION.md,
@@ -164,6 +168,8 @@ score or the documents, never the gate. Each failed attempt counts toward `run.m
 
 ## review
 
+For v2, inspect `audio/continuity.json`, the mix gate and the encoded QA report.
+Audition the film in stereo and mono including every cut, soft line, masked cue and decay.
 Open `build/<slug>/review/`: watch the MP4 with sound, then the strips, `faces.jpg`,
 `shots.jpg` and `timeline.jpg`, then `motion/`: the shots at half speed and the onion skins, for the Motion line. Tick a line of `REVIEW.md` only for what you checked across the
 whole film; fix anything that fails and run again (a new render needs a new review). When every

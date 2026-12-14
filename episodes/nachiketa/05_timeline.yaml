@@ -1,21 +1,28 @@
 # Editor + Music Director: the one source of time for picture and sound. 80 bpm, one beat =
 # 0.75 s, misra chapu (7). Every spoken line starts speaking at its text's t0 (the voice takes
 # are laid there); cues sit on the words they illustrate.
+sound_version: 2
 bpm: 80
 beats_per_bar: 7
 offset: 0.0
 sections:
-  - { id: yajna, t: 0, mood: "the father's sacrifice, smoke and fire, everything given away", pace: mid, instruments: [shruti box, veena, talam] }
-  - { id: cows, t: 18.0, mood: "worn-out cows led off as gifts", pace: slow, instruments: [shruti box, veena] }
-  - { id: question, t: 33.0, mood: "a boy's question, asked three times", pace: mid, instruments: [shruti box, mridangam] }
-  - { id: curse, t: 42.0, mood: "to Death!", pace: fast, instruments: [mridangam, temple bell] }
-  - { id: road, t: 46.5, mood: "a boy alone on the road to Death's house", pace: fast, instruments: [mridangam, talam, veena] }
-  - { id: night, t: 57.75, mood: "three nights at the door, hungry and still", pace: still, instruments: [shruti box, temple bell] }
-  - { id: boons, t: 69.75, mood: "Death's courtesy to a guest: three boons", pace: slow, instruments: [veena, shruti box] }
-  - { id: temptation, t: 96.75, mood: "sons, gold, a kingdom, chariots and music", pace: fast, instruments: [veena, mridangam, talam, temple bell] }
-  - { id: hush, t: 122.25, mood: "Death understands", pace: still, instruments: [shruti box] }
-  - { id: teacher, t: 129.75, mood: "the good chosen; morning, and Death sits down to teach", pace: slow, instruments: [veena, shruti box, temple bell] }
+  - { id: yajna, environment: hearth, t: 0, mood: "the father's sacrifice, smoke and fire, everything given away", pace: mid, instruments: [shruti box, veena, talam, bansuri] }
+  - { id: cows, environment: hearth, t: 18.0, mood: "worn-out cows led off as gifts", pace: slow, instruments: [shruti box, veena] }
+  - { id: question, environment: hearth, t: 33.0, mood: "a boy's question, asked three times", pace: mid, instruments: [shruti box, mridangam, bansuri] }
+  - { id: curse, environment: hearth, t: 42.0, mood: "to Death!", pace: fast, instruments: [mridangam, temple bell] }
+  - { id: road, environment: breeze, t: 46.5, mood: "a boy alone on the road to Death's house", pace: fast, instruments: [mridangam, talam, veena] }
+  - { id: night, environment: crickets, t: 57.75, mood: "three nights at the door, hungry and still", pace: still, instruments: [shruti box, temple bell] }
+  - { id: boons, environment: crickets, t: 69.75, mood: "Death's courtesy to a guest: three boons", pace: slow, instruments: [veena, shruti box, bansuri] }
+  - { id: temptation, environment: crickets, t: 96.75, mood: "sons, gold, a kingdom, chariots and music", pace: fast, instruments: [veena, mridangam, talam, temple bell, bansuri] }
+  - { id: hush, environment: crickets, t: 122.25, mood: "Death understands", pace: still, instruments: [shruti box] }
+  - { id: teacher, environment: breeze, t: 129.75, mood: "the good chosen; morning, and Death sits down to teach", pace: slow, instruments: [veena, shruti box, temple bell, bansuri] }
 cues:
+  road_cut: 46.5
+  door_cut: 57.6
+  boon_cut: 69.6
+  offer_cut: 97.0
+  realization_cut: 122.0
+  dawn_cut: 130.0
   cows_in: 17.25
   look_up: 31.5
   ask2: 38.25
@@ -45,54 +52,60 @@ cues:
   seated: 139.5
   morning: 140.25
 events:
-  - { t: 0.75, type: lamp, gain: 0.35, sync: beat }
-  - { t: 12.0, type: lamp, gain: 0.3, sync: beat }
-  - { t: 18.0, type: clack, gain: 0.22, pan: 0.3, sync: beat }
-  - { t: 18.75, type: clack, gain: 0.2, pan: 0.2, sync: beat }
-  - { t: 19.5, type: clack, gain: 0.22, pan: 0.1, sync: beat }
-  - { t: 20.25, type: clack, gain: 0.2, pan: 0.0, sync: beat }
-  - { t: 21.0, type: clack, gain: 0.22, pan: -0.1, sync: beat }
-  - { t: 21.75, type: clack, gain: 0.2, pan: -0.2, sync: beat }
-  - { t: 22.5, type: clack, gain: 0.18, pan: -0.3, sync: beat }
-  - { t: 42.0, type: impact, gain: 0.5, sync: beat, who: father }
-  - { t: 47.25, type: step, gain: 0.25, who: nachiketa }
-  - { t: 47.625, type: step, gain: 0.25, who: nachiketa }
-  - { t: 48.0, type: step, gain: 0.25, who: nachiketa }
-  - { t: 48.375, type: step, gain: 0.25, who: nachiketa }
-  - { t: 48.75, type: step, gain: 0.25, who: nachiketa }
-  - { t: 49.125, type: step, gain: 0.25, who: nachiketa }
-  - { t: 49.5, type: step, gain: 0.25, who: nachiketa }
-  - { t: 49.875, type: step, gain: 0.25, who: nachiketa }
-  - { t: 50.25, type: step, gain: 0.25, who: nachiketa }
-  - { t: 50.625, type: step, gain: 0.25, who: nachiketa }
-  - { t: 51.0, type: step, gain: 0.25, who: nachiketa }
-  - { t: 51.375, type: step, gain: 0.25, who: nachiketa }
-  - { t: 51.75, type: step, gain: 0.25, who: nachiketa }
-  - { t: 52.125, type: step, gain: 0.25, who: nachiketa }
-  - { t: 52.5, type: step, gain: 0.25, who: nachiketa }
-  - { t: 52.875, type: step, gain: 0.25, who: nachiketa }
-  - { t: 53.25, type: step, gain: 0.25, who: nachiketa }
-  - { t: 53.625, type: step, gain: 0.25, who: nachiketa }
-  - { t: 54.0, type: step, gain: 0.25, who: nachiketa }
-  - { t: 54.375, type: step, gain: 0.25, who: nachiketa }
-  - { t: 54.75, type: step, gain: 0.25, who: nachiketa }
-  - { t: 55.125, type: step, gain: 0.25, who: nachiketa }
-  - { t: 55.5, type: step, gain: 0.25, who: nachiketa }
+  - { t: 0.75, type: lamp, gain: 0.22, sync: beat }
+  - { t: 12.0, type: lamp, gain: 0.18, sync: beat }
+  - { t: 18.0, type: hoof, gain: 0.22, pan: 0.3, sync: beat }
+  - { t: 18.44, type: chime, gain: 0.135, pan: 0.18 }
+  - { t: 18.75, type: hoof, gain: 0.2, pan: 0.2, sync: beat }
+  - { t: 19.5, type: hoof, gain: 0.22, pan: 0.1, sync: beat }
+  - { t: 20.25, type: hoof, gain: 0.2, pan: 0.0, sync: beat }
+  - { t: 21.0, type: hoof, gain: 0.22, pan: -0.1, sync: beat }
+  - { t: 21.36, type: chime, gain: 0.105, pan: -0.15 }
+  - { t: 21.75, type: hoof, gain: 0.2, pan: -0.2, sync: beat }
+  - { t: 22.5, type: hoof, gain: 0.18, pan: -0.3, sync: beat }
+  - { t: 41.72, type: cloth, gain: 0.4, sync: anticipation }
+  - { t: 42.0, type: impact, gain: 0.34, priority: story, sync: beat, who: father }
+  - { t: 47.25, id: first_step, type: step, priority: story, material: bare, gain: 0.4, who: nachiketa }
+  - { t: 47.625, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 48.0, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 48.375, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 48.75, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 49.125, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 49.5, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 49.875, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 50.25, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 50.625, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 51.0, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 51.375, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 51.75, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 52.125, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 52.5, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 52.875, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 53.25, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 53.625, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 54.0, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 54.375, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 54.75, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 55.125, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 55.5, type: step, material: bare, gain: 0.32, who: nachiketa }
+  - { t: 56.82, type: cloth, gain: 0.36 }
   - { t: 57.0, type: press, gain: 0.3, sync: beat, who: nachiketa }
-  - { t: 59.25, type: lamp, gain: 0.3, sync: beat }
-  - { t: 62.25, type: lamp, gain: 0.3, sync: beat }
-  - { t: 65.25, type: lamp, gain: 0.3, sync: beat }
-  - { t: 66.0, type: step, gain: 0.35, who: yama }
-  - { t: 66.75, type: step, gain: 0.35, who: yama }
-  - { t: 67.5, type: step, gain: 0.35, who: yama }
-  - { t: 68.25, type: thud, gain: 0.35, sync: beat }
+  - { t: 59.25, type: lamp, gain: 0.18, sync: beat }
+  - { t: 62.25, type: lamp, gain: 0.18, sync: beat }
+  - { t: 65.25, type: lamp, gain: 0.18, sync: beat }
+  - { t: 66.0, type: step, material: heavy, gain: 0.43, who: yama }
+  - { t: 66.75, type: step, material: heavy, gain: 0.43, who: yama }
+  - { t: 67.5, type: step, material: heavy, gain: 0.43, who: yama }
+  - { t: 68.25, type: thud, material: wood, gain: 0.34, priority: story, sync: beat }
   - { t: 70.5, type: press, gain: 0.3, sync: beat, who: nachiketa }
-  - { t: 99.0, type: soul, gain: 0.3, pan: 0.2, sync: beat, who: yama }
-  - { t: 104.25, type: soul, gain: 0.3, pan: 0.2, sync: beat, who: yama }
-  - { t: 110.25, type: clack, gain: 0.4, sync: beat, who: nachiketa }
-  - { t: 117.0, type: clack, gain: 0.4, sync: beat, who: nachiketa }
+  - { t: 101.16, id: gold_word, type: chime, gain: 0.24, priority: story, sync: word, line: offer, word: सोना, who: yama }
+  - { t: 102.12, id: earth_word, type: chime, gain: 0.17, sync: word, line: offer, word: धरती }
+  - { t: 105.18, id: music_word, type: soul, gain: 0.19, priority: story, sync: word, line: chariots, word: संगीत, who: yama }
+  - { t: 110.25, type: clack, gain: 0.35, priority: story, sync: beat, who: nachiketa }
+  - { t: 117.0, type: clack, gain: 0.35, priority: story, sync: beat, who: nachiketa }
+  - { t: 137.05, type: cloth, gain: 0.34 }
   - { t: 137.25, type: press, gain: 0.4, sync: beat, who: yama }
-  - { t: 140.25, type: lamp, gain: 0.35, sync: beat }
+  - { t: 140.25, type: lamp, gain: 0.22, sync: beat }
 texts:
   - {id: hook, t0: 1.0, t1: 6.4, text: 'एक बालक, जिसे उसके अपने पिता ने मृत्यु को दान कर दिया।', kind: caption}
   - {id: title, t0: 6.8, t1: 10.4, text: नचिकेता, kind: title}
@@ -115,13 +128,16 @@ texts:
   - {id: knew, t0: 123.6, t1: 129.85, text: 'यमराज समझ गए, इस बालक को कोई लालच नहीं खींच सकता।', kind: caption}
   - {id: good, t0: 130.2, t1: 136.43, text: 'यमराज: भला और मनभाया, दो अलग राहें हैं। तुमने भला चुना, नचिकेता।', kind: subtitle, who: yama}
   - {id: end, t0: 137.5, t1: 143.51, text: 'जिसे पिता ने मृत्यु को दे दिया था, उसके गुरु बने, स्वयं मृत्यु।', kind: caption}
-silences:
-  - [46.3, 47.4]
-  - [122.0, 123.4]
+pauses:
+  - { start: 46.3, end: 47.1, depth_db: 6, reason: "The father's words hang in the air as the boy turns" }
+  - { start: 122.0, end: 123.4, depth_db: 8, reason: "Let the last gift fade as Yama understands" }
 bridges:
-  - { t: 57.6, kind: J, sound: "the first night's bell rings under the road before the cloth slides to the door" }
-  - { t: 69.6, kind: L, sound: "the thud of Death's door rings on as the camera comes level with the two of them" }
-  - { t: 97.0, kind: J, sound: "the mridangam of the temptation starts under the refusal before the cut" }
+  - { t: 46.5, kind: crossfade, sound: "hearth to breeze" }
+  - { t: 57.6, kind: J, sound: "night bell" }
+  - { t: 69.6, kind: L, sound: "arrival resonance" }
+  - { t: 97.0, kind: J, sound: "temptation drum" }
+  - { t: 122.0, kind: carry, sound: "crickets" }
+  - { t: 130.0, kind: carry, sound: "breeze" }
 key_actions:
   - { name: shout, t0: 41.8, t1: 43.3 }
   - { name: palm, t0: 110.0, t1: 111.5 }

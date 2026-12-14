@@ -120,6 +120,8 @@ def premix_voice(
     Returns the speech spans it ducked under and the dialogue report."""
     stems = {}
     for p in sorted(Path(stems_dir).glob("*.wav")):
+        if p.stem in {"music_room", "story"}:
+            continue  # v2 stems left by a previous review must not colour a legacy rebuild
         x, sr = sf.read(str(p), always_2d=True)
         if sr != SR:
             raise ValueError(f"{p.name} is {sr} Hz, want {SR}")

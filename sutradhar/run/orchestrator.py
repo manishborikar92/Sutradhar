@@ -397,7 +397,7 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
         "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
         "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
         "animate": [e / "06_blocking.yaml", e / "scene.js", e / "score.py"],
-        "make": _episode_files(c) + ([c.root / "engine"] if (c.root / "engine").exists() else []),
+        "make": _episode_files(c) + [c.root / "engine", c.root / "config.yaml", *sorted((c.root / "sutradhar").rglob("*.py"))],
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
         "package": [e / "07_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],
         "publish": [c.root / "ledger" / "control.yaml", build_dir(c.root, c.slug) / "release" / "manifest.json"],

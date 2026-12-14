@@ -20,6 +20,12 @@ def compose(s, cues):
 
     # one sound for every timeline event (the sound gate checks each one)
     s.foley(tl["events"])
+    # Crossfade between locations. Vary the intensity and materials to fit the story.
+    sections = tl["sections"]
+    for i, section in enumerate(sections):
+        a = section["t"]
+        z = sections[i + 1]["t"] if i + 1 < len(sections) else end
+        s.ambience(section["environment"], [(a - 0.5, 0), (a + 0.5, 0.08), (z - 0.5, 0.08), (z + 0.5, 0)])
 
     # a shruti drone under the whole film, and a veena phrase opening each section
     s.shruti(0.0, end, (0, 7, 12), g=0.55)
@@ -35,4 +41,6 @@ def compose(s, cues):
     for t0, t1 in tl["silences"]:
         s.silence(t0, t1)
     for b in tl["bridges"]:
-        s.bridge(b["t"], b["kind"], I.veena_pluck(deg(4, 2), 2.0, 0.6, 0.0), length=0.8, g=0.5, bus="music", label="veena")
+        if b["kind"] in ("J", "L"):
+            # Choose a sound that matches the bridge declaration.
+            s.bridge(b["t"], b["kind"], I.veena_pluck(deg(4, 2), 2.0, 0.6, 0.0), length=0.8, g=0.5, bus="music", label="veena")

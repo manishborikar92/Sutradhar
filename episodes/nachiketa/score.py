@@ -22,7 +22,7 @@ def compose(s, cues):
     h, b, tl, end = s.hz, s.beat, s.timeline, s.duration
     sec = {x["id"]: x["t"] for x in tl["sections"]}
     beat = b(1) - b(0)
-    hush = tl["silences"]
+    pauses = tl["pauses"]
 
     def deg(k, octave=0):
         return h(BHAIRAV[k % 7] + 12 * (octave + k // 7))
@@ -51,16 +51,40 @@ def compose(s, cues):
         s.bell(t, semi=BHAIRAV[k % 7] + 12 * o, g=g, dur=dur)
 
     # ---- foley: one sound per timeline event (the sound gate checks each one)
+    s.levels.update(music=-2.0, ambience=-7.0, sfx=-6.5, reverb=-10.0)
     s.foley(tl["events"])
 
     # ---- the places: the sacrifice fire, the wind on the road, the night insects at the door
-    s.ambience("fire", [(0, 0.22), (sec["curse"], 0.24), (hush[0][0], 0.2), (sec["road"], 0.0), (end, 0.0)])
-    s.ambience("wind", [(0, 0.0), (sec["road"] - 0.5, 0.0), (sec["road"] + 1.0, 0.12), (sec["night"], 0.1), (sec["boons"], 0.06), (end, 0.05)])
-    s.ambience("crickets", [(0, 0.0), (sec["night"] - 1.0, 0.0), (sec["night"] + 1.0, 0.14), (sec["boons"], 0.08), (cues["morning"], 0.04), (end, 0.0)])
+    road = cues["road_cut"]
+    s.ambience(
+        "hearth",
+        [(0, 0.115), (sec["cows"] - beat, 0.11), (sec["cows"] + beat, 0.065), (sec["question"], 0.1), (sec["curse"], 0.14), (road - 1, 0.11), (road + 1, 0)],
+    )
+    s.ambience("breeze", [(0, 0), (road - 1, 0), (road + 1, 0.098), (sec["night"], 0.075), (sec["boons"], 0.052), (cues["morning"], 0.067), (end, 0.054)])
+    s.ambience(
+        "crickets",
+        [(0, 0), (sec["night"] - 1, 0), (sec["night"] + 1, 0.105), (sec["boons"], 0.07), (cues["morning"] - beat, 0.055), (cues["morning"] + beat, 0)],
+    )
+
+    # A child's rising question returns as a settled cadence at the end.
+    def answer(start, notes, g):
+        prev = None
+        for k, beats in notes:
+            freq = deg(k, 1)
+            s.music(I.bansuri(freq, beats * beat, glide_from=prev), start, g, -0.16, 0.32, label="bansuri")
+            start += beats * beat
+            prev = freq
+
+    answer(b(10), [(0, 1), (1, 1), (4, 2)], 0.19)
+    answer(cues["ask2"] - 2 * beat, [(0, 1), (1, 1)], 0.16)
+    answer(cues["ask3"] + beat, [(1, 1), (4, 1)], 0.19)
+    answer(cues["ask_third"] + 2 * beat, [(0, 1), (1, 1), (4, 3)], 0.13)
+    answer(cues["palm2"] + 2 * beat, [(4, 1), (2, 1), (1, 2)], 0.15)
+    answer(cues["morning"] + 4 * beat, [(4, 2), (2, 1), (1, 1), (0, 4)], 0.18)
 
     # ---- the drone: the shruti box under nearly everything, out for the curse and the road
-    s.shruti(0.0, sec["curse"] + 0.4, (0, 7, 12), g=0.32)
-    s.shruti(sec["road"] + 2 * beat, end, (0, 7, 12), g=0.3)
+    s.shruti(0.0, sec["curse"] + 0.4, (0, 7, 12), g=0.39)
+    s.shruti(road - beat, end, (0, 7, 12), g=0.36)
 
     # ---- the sacrifice (0-18): a calm veena, talam on the first of each cycle
     veena([(0, 2, 0), (1, 1, 0.5), (2, 2, 0), (3, 1, 0), (4, 3, 0.5)], b(1), g=0.46)
@@ -77,23 +101,23 @@ def compose(s, cues):
     drums(cues["ask3"], sec["curse"] - 0.05, g=0.75, pattern=["thom", "ta", "ta", "nam", "ta", "dhin", "ta"])
 
     # ---- the curse (42-46.5): one deep bell, the mridangam's last strokes
-    bell(cues["shout"], k=0, o=0, g=0.5, dur=6.0)
-    s.mridangam_pattern(sec["curse"] + beat, hush[0][0] - 0.2, ["thom", "-", "-", "gumki", "-", "-", "-"], step=beat, g=0.6)
+    bell(cues["shout"], k=0, o=0, g=0.32, dur=7.0)
+    s.mridangam_pattern(sec["curse"] + beat, pauses[0]["start"] - 0.2, ["thom", "-", "-", "gumki", "-", "-", "-"], step=beat, g=0.6)
 
     # ---- the road (46.5-57.75): walking on mridangam and talam, a veena line over it
-    drums(sec["road"] + beat, sec["night"] - 0.4, g=0.55, pattern=["thom", "ta", "-", "nam", "-", "dhin", "-"])
-    talam(sec["road"] + beat, sec["night"] - 0.4, every=2, g=0.24)
+    drums(cues["walk"] + beat, sec["night"] - 0.4, g=0.55, pattern=["thom", "ta", "-", "nam", "-", "dhin", "-"])
+    talam(cues["walk"] + beat, sec["night"] - 0.4, every=2, g=0.24)
     veena([(0, 2, 0), (2, 2, 0.5), (4, 3, 0), (5, 2, 0), (4, 2, 0.5), (2, 3, 0)], cues["walk"] + beat, g=0.4)
 
     # ---- J bridge into the door: the first night's bell rings under the end of the road
-    s.bridge(57.6, "J", I.bell(deg(4, 1), 4.0), length=0.6, g=0.26, bus="music", label="temple bell")
+    s.bridge(cues["door_cut"], "J", I.bell(deg(4, 1), 4.0), length=0.6, g=0.18, bus="music", label="night bell")
 
     # ---- the nights (57.75-69.75): the drone, a bell for each night
     for n, c in enumerate(("night1", "night2", "night3")):
-        bell(cues[c], k=(0, 4, 0)[n], o=1, g=0.3, dur=4.5)
+        bell(cues[c], k=(0, 4, 0)[n], o=1, g=(0.2, 0.17, 0.15)[n], dur=4.5)
 
-    # ---- L bridge into the boons: the door's thud rings on as the camera comes level
-    s.bridge(69.6, "L", I.bell(deg(0, 1), 3.0), length=0.9, g=0.2, bus="music", label="temple bell")
+    # ---- L bridge into the boons: a low bell struck with the wooden contact rings on as the camera comes level
+    s.bridge(cues["boon_cut"], "L", I.bell(deg(0), 4.0), length=cues["yama_stop"] + 4 - cues["boon_cut"], g=0.22, bus="music", label="arrival resonance")
 
     # ---- the boons (69.75-96.75): the veena, gentle, rising to the third question
     veena([(4, 2, 0), (5, 1, 0.5), (6, 1, 0), (7, 4, 0.5)], cues["rise"], g=0.38)
@@ -102,14 +126,15 @@ def compose(s, cues):
     veena([(1, 3, 0.5), (0, 4, 0)], cues["refuse"] + 2 * beat, o=0, g=0.36)
 
     # ---- J bridge into the temptation: the mridangam starts under the refusal
-    s.bridge(97.0, "J", I.mridangam("thom", h(12)), length=0.5, g=0.4, bus="music", label="mridangam")
+    s.bridge(cues["offer_cut"], "J", I.mridangam("thom", h(12)), length=0.32, g=0.25, bus="music", label="temptation drum")
 
     # ---- the temptation (96.75-122): the full band climbing, a bell on each gift
     drums(sec["temptation"], cues["palm"] - 0.2, g=0.55)
-    drums(cues["palm"], hush[1][0] - 0.25, g=0.7, pattern=["thom", "ta", "ta", "nam", "ta", "dhin", "ta"])
-    talam(sec["temptation"], hush[1][0] - 0.25, every=1, g=0.22)
-    for c, k in (("gold", 4), ("earth", 5), ("music", 7)):
-        bell(cues[c], k=k, o=1, g=0.24, dur=3.5)
+    drums(cues["palm"], cues["palm2"] - beat, g=0.42, pattern=["thom", "ta", "ta", "nam", "ta", "dhin", "ta"])
+    talam(sec["temptation"], cues["palm"] - beat, every=1, g=0.145)
+    # The aligned word cues now carry the offers. Leave the quieter reply clear.
+    bell(cues["lean_in"], k=4, o=1, g=0.16, dur=3.25)
+    bell(cues["realization_cut"] - 2 * beat, k=0, o=1, g=0.13, dur=5)
     veena([(4, 1, 0), (5, 1, 0), (7, 2, 0.5), (8, 1, 0), (7, 1, 0), (5, 2, 0.5)], cues["lean_in"], g=0.36)
     veena([(7, 1, 0), (8, 1, 0.5), (9, 2, 0), (8, 1, 0), (7, 3, 0.5)], cues["music"], g=0.34)
     veena([(7, 2, 0.5), (6, 2, 0), (4, 3, 0)], cues["palm"] + beat, g=0.36)
@@ -122,7 +147,3 @@ def compose(s, cues):
     bell(cues["morning"], k=4, o=1, g=0.26, dur=5.0)
     veena([(4, 2, 0), (5, 1, 0.5), (4, 1, 0), (2, 2, 0), (1, 1, 0.5), (0, 6, 0)], cues["morning"] + beat, g=0.4)
     bell(end - 6.0, k=0, o=2, g=0.2, dur=5.0)
-
-    # ---- the editor's hushes, last, so nothing rings into them
-    for a, z in hush:
-        s.silence(a, z)

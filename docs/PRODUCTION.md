@@ -66,9 +66,9 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 | `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, 4+ camera moves named, 3+ sound materials, a native climax move, and **at least 4 of 6 traits differ from every earlier episode** (look, structure, opening, signature shot, score shape, ending) |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
 | `04_shots.yaml` | Cinematographer | takes cover the film, at most 4 cuts a minute, every take 3 s or longer, a `cut_reason` for every cut, camera path keys inside their take and in order, 3+ framings across takes and keys, a close framing, a key take, a reason for every take, the signature take exists |
-| `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, 2+ real silences, 2+ J/L sound bridges on cuts, 2+ key actions |
+| `05_timeline.yaml` | Editor + Music Director | events sit within one frame of the beat grid, every text stays long enough to read (aksharas / 6 + 1.2 s), a still or slow section and a fast one, 3+ instrumentations, an environment per section, a sound plan for every cut, 2+ key actions |
 | `06_blocking.yaml` | Animation Director | every actor is cast from the kit's archetypes and named in the cast, every time resolves (a number, a cue, `cue+0.5`, `step:sage#3`, `shot:arrive`, `end`) and sits inside the film, every move and feeling is in the vocabulary, walks have steps that the camera can see, camera takes are in the shot list and their keys inside their take, and every key holds an actor who is on stage |
-| sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the held second half of each hush measures -38 dB or quieter, no dead air (the mix never drops to digital silence), no abrupt cuts (no 30 dB fall within 0.1 s), sound falls no faster than a room lets it (config `sound.max_fall_db_per_s`) outside a declared cut, no effect stops dead while ringing, the music bed never drops out for more than 1.5 s outside a hush, the low end is not heavier than the rest |
+| sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the held second half of each exceptional silence measures -38 dB or quieter, no dead air (the mix never drops to digital silence), no abrupt cuts (no 30 dB fall within 0.1 s), sound falls no faster than a room lets it (config `sound.max_fall_db_per_s`) outside a declared cut, no effect stops dead while ringing, the music bed never drops out for more than 1.5 s outside a hush, the low end is not heavier than the rest |
 | mix gate (after the master) | Re-recording Mixer | the finished mix with its voices: no dead air, no cut that stays down, no fall faster than a room, every line clear of the score under it |
 | picture gate (probe) | Animation Director | key subjects big enough when the camera is close and visibly separated from the background, every text inside the safe zone, no joint pops (a contact or a deliberate flip excepted); **one scale per frame** (every physical thing drawn at the same pixels per metre) and **real sizes** (each registered kind within its range in `world.js` KINDS); **feet on the ground** (no figure floats or sinks against the ground line); **no two heads overlap**; **tools meet their targets** at the exact frame of every timeline event with a `target` (the axe edge within 6 cm of the bark); **the camera moves smoothly** (speed, zoom rate, roll and acceleration limits, measured on the exported camera track, cuts excepted); **words clear of faces and feet** (no caption over a key character's face or feet); **sky clear of figures** (no sun or moon behind a key character, and no title or caption touching one); **sky moves naturally** (a sun or moon rises, sets or leaves the frame: it never fades, pops in or out of open sky, or jumps); **key figures stay sharp** (a key figure is lifted soft or see-through only as it enters or leaves, never in the middle of a take); **clothes cover the legs** (no leg pokes out of a skirt or sari in any pose, kneeling and striding included); **bodies clear of clothes** (no head inside another character's clothes, which reads as a dark blot through the leather); **faces alive** (every visible face blinks at least every 6 s and its expression changes); **faces match the beats** (for most of each beat, every visible character's face is within reach of a feeling the beat declares); **flies along its way** (a figure in the air covering more than its own length a second keeps its body, feet to head, within 40 degrees of the way it moves for all but a moment: a flare, a turn, a dive or a climb pass, and so does a drop with its feet first; constants `FLIGHT_*` in `gates/picture.py`); **joints move smoothly** (no joint starts, stops or turns dead between drawings: its change of speed, in its own body lengths a second, stays under `JERK`, read drawing to drawing for a look on twos, cuts, contacts, turns and story size changes excepted); **planted feet hold** (a foot carrying the weight drifts no more than 6 cm along the ground through a stance); **poses read on a phone** (the figure that plays each key action, its `who` in the timeline or else the biggest key figure on screen, fills at least 12% of the frame and holds a hand clear of its body line for most of the action; a figure the story shrinks is left out; constants in `gates/motion.py`); characters the framing leaves out on purpose are not judged |
 | QA (after render) | Editor | format, loudness, motion, size (below) |
@@ -241,33 +241,44 @@ not a joint that keyed poses jerk around.
 shruti box; puppet-theatre foley (plank stamp, leather clack, axe chop, step, rope, lamp
 flutter); `s.silence(t0, t1)` a hush; `s.bridge(t, "J"|"L", sound)`.
 
-**Silence is a hush, never a hole.** `s.silence(t0, t1)` does not switch the mix off. What was
-sounding dies away the way sound dies in a hall: an even fall in dB that takes `s.room_time`
-seconds (1.6 by default, the hall's RT60) to drop 60 dB. Music and beds start `s.hush_lead`
-(0.25 s) before t0; effects and reverb ring on into the hush. A short hush shortens the room
-time only as far as it must to be 40 dB down by its middle (`hush_room_times` in
-audio/score.py). Beds breathe back in over 0.45 s from t1 and new effects land crisp. A hush can
-choose its own space: `s.silence(t0, t1, ring=3.0)` for a vast, awed pause, a shorter `ring` for
-a dry one, or `cut=True` for a deliberate smash to quiet, which the gates then accept at that
-hush. Under the whole film a quiet room tone (seeded, filtered air, 48 dB under the loud parts;
-`s.room_tone_db`, `None` turns it off) keeps the mix from ever reaching digital silence. Keep the
-music playing up to the hush: the hush is what takes it away.
+### Audio version 2
 
-**Every sound rings out.** A note or an effect whose own buffer would end while it is still
-audible (its last 10 ms within 60 dB of its peak) gets a short release (`dsp.ring_out`), on every
-instrument note and on everything placed with `s.put`, so nothing on a bus switches off
-mid-ring.
+The starter sets `sound_version: 2` in the timeline. Unversioned films use the legacy
+score, word tracks, two silences and mix for reproducibility. To revise an existing film,
+preserve the source and output first. Set the version, add a location to every section,
+choose each cut's sound, remove obsolete silence calls and adopt the starter audio settings.
 
-**The sound gate** checks this on every build, on the pre-mix: every event has its sound; the
-held second half of each hush measures -38 dB or quieter; **no dead air** (no 50 ms window
-between the fades below -62 dB against the loud parts); **no abrupt cuts** (no fall of 30 dB in
-0.1 s); **falls like a room** (no fall faster than `sound.max_fall_db_per_s` in config.yaml,
-90 dB/s, sustained over 0.3 s and staying down, outside a declared cut); **effects ring out** (on
-the effects stem, no sound stops dead from an audible level within 20 ms); **the music bed is
-continuous** (the music stem never drops 30 dB under its usual level for more than 1.5 s outside
-a declared hush). After mastering, the **mix gate** runs the dead-air, cut and fall checks again
-on the finished mix with its voices, which can open holes the score alone never had (a pause
-between two words is not a cut: a fall must stay down 0.2 s to count).
+**Plan by ear.** Name each section's `environment` using a bed from `sfx.BEDS`. Shape each
+location with `s.ambience` over the whole film. Keep it stable across camera changes.
+Crossfade different locations with overlapping ramps. Give every picture cut exactly one
+`bridges` entry at its shot start. A `carry` names the continuing bed. A `crossfade` names
+the pair as `hearth to breeze`. A `J` or `L` names a matching `s.bridge` label. For J the
+length is the time before the cut, for L the time the source continues after it. The
+source buffer must straddle the cut and retain energy on both sides. Use one placement for
+a continuing note. Never retrigger it just to mark the cut.
+
+**Quiet beats.** Use `pauses` with start, end, depth_db and reason to recess the direct
+music smoothly. Keep the environment, Foley, voices and tails. There is no pause quota.
+A rare near-silence needs a matching reason in `silence_reasons` for each `silences` entry,
+a matching score call and listening review. Hard stops fail. Keep required cues outside
+exceptional silences. Let every source decay before its buffer ends.
+
+**Actions.** Use the same step or contact event for motion and sound. The optional
+`material` selects another generator (e.g. bare, heavy) while preserving the step event.
+An explicit ID stays stable when other events move. Mark key effects `priority: story`.
+Use `sync: word` with line, word, optional occurrence and the actual time t from that take.
+A wrong word or time fails the voice gate. Gestures, contacts, anticipation and beat-grid
+cues have different intentions. Write an effect only when the action or story calls for it.
+The timeline carries all times. For v2 use the current starter settings in episode.yaml.
+
+**Listening checks.** Review `audio/continuity.json` for effect levels, masking warnings,
+pauses, line adjustments and cut measurements. Cue levels estimate each source's strongest
+20 ms after automation. The mixed bus is checked at that point as well. Listen to verify
+whether the effect actually reads. Check the full movie, including the end, at fixed volume
+in stereo and mono. Review every exception and listen through every transition before sign-off.
+The legacy ringing, fall-rate, dead-air, voice clarity and musical coverage tests still apply.
+The AAC delivery check compares duration, envelope and alignment against the master,
+checks mono compatibility, clipping, sustained holes and the configured true peak ceiling.
 
 **Finish.** A look's finish runs bloom, then a tone pass, then vignette and grain. Bloom keys
 only the highlights (`post.bloomFrom`, default 0.72 of full brightness) so it adds glow to the
@@ -323,7 +334,14 @@ already approved is not judged again when it is remade; `repro` checks it agains
 A brief with `voice: true` is narrated: the voice stage makes one ElevenLabs take per spoken
 line of `01_story/script.yaml` (docs/INTEGRATIONS.md#elevenlabs), the voice gate places each at
 its timeline text's `t0`, and `make` renders the narration track and mixes the score's stems
-under it the way a mixer rides the faders (audio/duck.py): the voice track is known in advance, so
+under it. Version 2 processes each take separately and keeps speaker stems. The starter
+sets a 4.5 dB music ride, a 1 dB environmental ride, lighter Foley and protected story
+effects. A delay-compensated speech-band adjustment on music makes extra space for words.
+Use speaker_trim_db and line_trim_db mappings for expressive exceptions. Inspect
+audio/dialogue_report.json for the applied gain. Direction tags are excluded from the
+spoken times used by captions, the jaw track and word cues.
+
+For legacy episodes (audio/duck.py), the voice track is known in advance, so
 music and beds start to dip 0.3 s before a line, hold through the short pauses inside it, and
 come back over 0.7 s after it. `audio.voice_duck_db` in `episode.yaml` (9 dB) sets how far music
 and beds dip and `audio.duck_effects` (0.4) the share of that for effects, so a wave or a whoosh

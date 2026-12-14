@@ -185,6 +185,7 @@ class ShotList(BaseModel):
 
 
 class Section(BaseModel):
+    environment: str = ""
     id: str
     t: float
     mood: str = ""
@@ -193,12 +194,17 @@ class Section(BaseModel):
 
 
 class Event(BaseModel):
+    id: str = ""
+    priority: Literal["foley", "story", "detail"] = "foley"
+    line: str = ""
+    word: str = ""
+    occurrence: int = Field(1, ge=1)
     t: float
     type: str
     material: str = ""
     gain: float = 1.0
     pan: float = 0.0
-    sync: Literal["beat", "offbeat", "free"] = "free"
+    sync: Literal["beat", "offbeat", "free", "gesture", "contact", "word", "anticipation"] = "free"
     who: str = ""
     target: str = ""  # what a contact event hits (e.g. "trunk"): the picture gate checks the tool meets it
 
@@ -215,8 +221,15 @@ class Text(BaseModel):
 
 class Bridge(BaseModel):
     t: float
-    kind: Literal["J", "L"]
+    kind: Literal["J", "L", "carry", "crossfade"]
     sound: str
+
+
+class Pause(BaseModel):
+    start: float
+    end: float
+    depth_db: float = Field(9, gt=0, le=24)
+    reason: str = Field(min_length=4)
 
 
 class KeyAction(BaseModel):
@@ -227,6 +240,9 @@ class KeyAction(BaseModel):
 
 
 class Timeline(BaseModel):
+    sound_version: Literal[1, 2] = 1  # unversioned films reproduce the original mix
+    pauses: list[Pause] = []
+    silence_reasons: list[str] = []
     bpm: float = Field(gt=20, lt=300)
     beats_per_bar: int = 4
     offset: float = 0.0
