@@ -1,7 +1,7 @@
 # Editor + Music Director: the one source of time for picture and sound.
 sound_version: 2
-# Gates: beat/offbeat events within one frame of the grid, texts long enough to read,
-# a still or slow section and a fast one, 3+ instrumentations, one audio plan per cut, 2+ key actions.
+caption_timing: words     # keep displayed phrases aligned with the take
+# Use the recorded words, action and score as anchors. Mark key actions for review.
 bpm: 90
 beats_per_bar: 4
 offset: 0.0

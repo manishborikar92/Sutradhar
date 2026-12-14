@@ -297,12 +297,20 @@ def episode(root, monkeypatch):
     return O.Ctx(root, "film", O.RunState(slug="film"), "offline", log=lambda *a: None)
 
 
-def test_an_offline_run_never_spends_on_voice(episode):
+@pytest.mark.parametrize("mode", ["offline", "semi"])
+def test_only_auto_can_buy_missing_voice_takes(episode, mode, monkeypatch):
+    from sutradhar import voice as V
+
+    episode.mode = mode
+    monkeypatch.setattr(V, "status", lambda *args, **kwargs: pytest.fail("unexpected account access"))
+    assert not O._choose_voice(episode)[0]
     out = O.STAGE_FUNCS["voice"](episode)
-    assert out.status == "blocked" and "offline runs spend nothing" in out.message
+    assert out.status == "blocked" and f"{mode} runs spend nothing" in out.message
 
 
-def test_an_offline_run_passes_once_every_take_exists(episode, tmp_path):
+@pytest.mark.parametrize("mode", ["offline", "semi"])
+def test_cached_voice_takes_need_no_spending(episode, tmp_path, mode):
+    episode.mode = mode
     T.synthesize(episode.root, "film", SCRIPT, FakeVoice(tmp_path))
     out = O.STAGE_FUNCS["voice"](episode)
     assert out.status == "done" and out.outputs["lines"] == 2

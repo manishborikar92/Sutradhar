@@ -21,8 +21,8 @@ inputs it ran on (state.json), so a run stopped or killed anywhere resumes witho
 paid work. A stage whose gate still fails after run.max_repairs fixes parks the episode as
 failed in the ledger.
 
-Modes: offline never spends and ends at an approved film; semi spends on voice within the
-account's budget, packages the film and stops before publishing; auto also publishes (when
+Modes: offline ends at an approved film. Semi also packages it. Only auto can buy missing
+takes during a run. Auto also publishes (when
 ledger/control.yaml publishing is on; dry_run rehearses it) and commits and pushes the episode
 and the ledger to the studio branch.
 """
@@ -81,7 +81,7 @@ class Ctx:
 # ------------------------------------------------------------------ stages
 def _preflight(c: Ctx) -> Outcome:
     brief = _docs(c).get("brief")
-    voice_chars = config(c.root)["voice"]["default_chars_per_video"] if brief and brief.voice else 0
+    voice_chars = config(c.root)["voice"]["default_chars_per_video"] if c.mode == "auto" and brief and brief.voice else 0
     g = preflight(c.root, mode=c.mode, voice_chars=voice_chars)
     if g.passed:
         return Outcome("done", "ready")
@@ -112,8 +112,8 @@ def _claim(c: Ctx) -> Outcome:
 def _choose_voice(c: Ctx) -> tuple[bool, str]:
     """A new film is narrated when the run may spend and the voice account can pay for it and is
     licensed for the channel; otherwise it is a captioned film. Reads the account, spends nothing."""
-    if c.mode == "offline":
-        return False, "offline runs spend nothing"
+    if c.mode != "auto":
+        return False, f"{c.mode} runs spend nothing"
     from .. import voice as V
 
     r = V.status(c.root, needed_chars=config(c.root)["voice"]["default_chars_per_video"])
@@ -209,12 +209,12 @@ def _voice(c: Ctx) -> Outcome:
         if cap and cost > cap:
             why = f"the takes would cost about {cost} credits, over the film's {cap}: narrow the story to one incident and cut lines, never speed them up"
             return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], [why], repair=True)
-        if c.mode == "offline":
+        if c.mode != "auto":
             return Outcome(
                 "blocked",
-                f"{len(p.make)} lines need takes ({p.chars} characters, about {cost} credits); offline runs spend nothing: run with --mode semi or auto, "
-                "make them through the ElevenLabs connector (`python -m sutradhar voice requests` lists them) and bring them in with "
-                "`python -m sutradhar voice import`, or set voice: false in 00_brief.yaml for a captioned film",
+                f"{len(p.make)} lines need takes ({p.chars} characters, about {cost} credits). {c.mode} runs spend nothing. "
+                f"Import existing recordings or, with spending approval, run `python -m sutradhar voice make {c.slug} --spend`. "
+                "For a captioned film set voice: false in 00_brief.yaml.",
             )
         ready = V.status(c.root, needed_chars=p.chars)
         if not ready.ok:

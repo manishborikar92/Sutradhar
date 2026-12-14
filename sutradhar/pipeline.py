@@ -72,6 +72,11 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
     if written and b and b.voice:  # read through before any voice is recorded
         extra.append(G.gate_read_through(d["read_through"], d["script"], root))
+    words = {}
+    if b and b.voice and written and d["timeline"] and d["timeline"].caption_timing != "legacy":
+        from .composition import _film_words
+
+        words = _film_words(root, slug, d["timeline"])
     return [
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,
@@ -79,7 +84,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
-        G.gate_timeline(d["timeline"], duration, d["shots"]) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
+        G.gate_timeline(d["timeline"], duration, d["shots"], words=words) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
         *([voice_gate(root, slug, d, duration)] if narrated(root, slug, d) else []),
         *_blocking_gate(root, slug, edir, d, duration),
     ]
@@ -231,6 +236,8 @@ def picture_gate(root: Path, spec: EpisodeSpec, comp: Path, step: float = 0.2) -
     if tmp.exists():
         shutil.rmtree(tmp)
     coarse = [round(k * step, 4) for k in range(int(spec.duration / step))]
+    # A short insert can fall entirely between regular samples.
+    coarse = sorted(set(coarse) | {round((s.start + s.end) / 2, 4) for s in sl.shots if s.end - s.start < step})
     key_ids = {s.id for s in sl.shots if s.key}
     key_times = [t for t in coarse if any(s.id in key_ids and s.start <= t < s.end for s in sl.shots)]
     data_k = probe(root, comp, times=key_times, shots_dir=tmp)

@@ -13,16 +13,15 @@ pipeline or the engine.
 | "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run --mode auto`, writing what it asks for, without stopping, until it prints `done`, `blocked` or `failed` |
 | "Make it but don't publish", "make a test video" | the same with `--mode semi` (or `offline`: spends nothing) |
 | "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
-| "Carry on with <slug>" | `python -m sutradhar run <slug> --mode auto` (or the mode it was started in) |
+| "Carry on with <slug>" | Resume in the original mode using the run's `next` command. Check `episodes/<slug>/state.json` if unsure. |
 | "Publish <slug>" | `python -m sutradhar youtube publish <slug>` (needs `publishing: on`) |
 | "What should we make next?" | `python -m sutradhar ideate` |
 | "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
 
 ## Non-negotiable
 
-- **No AI-generated pictures, video or audio.** Never call an image or video generator, and
-  never use generated or sampled music or effects. Draw everything in Canvas2D, DOM or SVG; make
-  every sound in `sutradhar/audio/`.
+- **No AI-generated visuals, music or effects.** Draw everything in Canvas2D, DOM or SVG.
+  Synthesize all music and effects in `sutradhar/audio/` without samples.
 - **No 3D.** No Three.js, no Blender, no WebGL scenes.
 - **ElevenLabs is for voice only**, never music or effects. Characters are bought only by an
   `auto` run or `voice make --spend`, only on a paid plan, and only within the characters left.
@@ -63,12 +62,15 @@ pipeline or the engine.
    from the timeline; never hard-code a time that belongs in `05_timeline.yaml`. The starter's
    `scene.js` hands the blocking to the scene kit (`engine/kit/stage.js`); add code to it only
    for a signature moment the kit cannot stage.
-4. `python -m sutradhar make <slug>`. A failed gate stops the build: fix the cause, not the gate.
+4. Before rendering, run `python -m sutradhar animatic <slug>` and follow
+   [Pacing in the production guide](docs/PRODUCTION.md#pacing). Watch at normal speed twice for clarity and rhythm. Recheck timing edits.
+   Run `python -m sutradhar make <slug>` and fix any failed gate at its source.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
    done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
    film in the ledger.
-6. Commit everything the film is made from (the run's `--commit` does it): `python -m sutradhar
-   repro check <slug>` must pass, so the film can be made again from a fresh clone. Voice takes
+6. Keep all production sources for the authorized commit. Outside `auto`, even `--commit`
+   requires explicit approval. After committing, `python -m sutradhar repro check <slug>`
+   must pass so the film can be made again from a fresh clone. Voice takes
    are committed with their manifest; never delete one or regenerate a take that exists
    (`python -m sutradhar voice restore <slug>` fetches a lost one for free).
 
@@ -79,6 +81,5 @@ pipeline or the engine.
 - Run `pytest` and `ruff check . && ruff format --check .` after the last edit, and `node --check`
   on any JavaScript you touched.
 - A new gate needs a test that fails without the fix. A new look goes in `engine/looks/<name>/`,
-  registers in `engine/looks/index.js` and registers what it draws (docs/PRODUCTION.md, Adding a
-  look).
+  registers in `engine/looks/index.js` and registers what it draws. See [Adding a look](docs/PRODUCTION.md#adding-a-look).
 - Say what you verified and how. Never claim a render, a gate or a test passed without running it.

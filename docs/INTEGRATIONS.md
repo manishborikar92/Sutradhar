@@ -69,8 +69,7 @@ film can be made captioned instead (`voice: false` in the brief).
   what it paid for.
 - Spending happens only in `auto` runs or with `python -m sutradhar voice make <slug>
   --spend`, and only when the characters left cover the film with the margin in
-  `voice.margin`. Each take is checked (leading and trailing silence, clipping, speaking
-  rate) and retaken once with the next seed if it fails.
+  `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing speech) and retaken once with the next seed if it fails. Review speaking rate in context during the animatic.
 - The API returns each character's timing. Those times place the lines on the timeline
   (`python -m sutradhar voice times <slug>` suggests start times), drive the captions and
   the puppets' mouths, and the voice gate checks that no line overlaps another or runs past
@@ -126,8 +125,14 @@ OAuth client.
 5. `python -m sutradhar youtube check --enable` turns publishing on (`publishing: on`). Until
    then it is `dry_run`: runs check everything and say what they would upload.
 
-Custom thumbnails need a verified channel (YouTube Studio, Settings, Channel, Feature
-eligibility). Without it the film still publishes and keeps YouTube's own thumbnail.
+Check thumbnail eligibility in YouTube Studio. If the configured thumbnail request fails,
+the run reports a blocked publish. A private upload may already have a scheduled time.
+Check its status before taking further action.
+
+[YouTube cannot replace an uploaded file in place](https://support.google.com/youtube/answer/55770?hl=en).
+A new upload gets a different URL. Keep the original release intact. A revised cut needs
+its own caption timing and changes the hash-based marker tag. Obtain explicit approval
+before uploading, deleting or changing a schedule.
 
 ### What an upload is
 
@@ -150,18 +155,19 @@ eligibility). Without it the film still publishes and keeps YouTube's own thumbn
    `publish_slot` and `timezone`), one film per day, at least `publish.lead_minutes` away.
 2. Marks the film `uploading` in the ledger, then uploads it **private** with `publishAt` set
    to the slot, in resumable chunks. A dropped connection resumes where the upload stood.
-3. Waits for YouTube to process the video. Only then does it set the custom thumbnail (a Short
-   drops a thumbnail set while it is processing and shows a frame instead), upload the
-   captions and add the video to the playlist.
-4. Reads everything back: private, scheduled for the slot, not made for kids, the release's
-   title, description, tags, category and languages, the thumbnail, a Hindi caption track and
-   the playlist. Only when all of it matches is the film `scheduled` in the ledger; otherwise
-   publishing is `blocked` with what differs, and `youtube publish <slug>` finishes it later
-   without uploading again. `python -m sutradhar youtube verify <slug>` runs the read-back
-   alone at any time.
+3. Waits for processing, requests the custom thumbnail, uploads the captions and adds
+   the video to the playlist.
+4. Checks private visibility, scheduled time, audience setting, returned title,
+   description, tag set, category and languages, a non-automatic Hindi caption track
+   and playlist membership. A missing thumbnail receipt in the ledger also blocks
+   completion. The ledger records `scheduled` after those checks pass.
 
-YouTube makes the video public at the slot. Until then it can be changed or deleted in
-YouTube Studio. `python -m sutradhar youtube sync` (and every `auto` run) moves films that
+`python -m sutradhar youtube verify <slug>` repeats those checks without writing changes.
+It expects a private scheduled video. It cannot establish exact thumbnail pixels, caption
+contents, tag order or the synthetic-media disclosure. Check those separately when needed.
+
+YouTube makes the video public at the slot. `python -m sutradhar youtube sync` (also run
+by `auto` when publishing is on) updates the local ledger. It moves films that
 went public to `published` and then `verified`, marks deleted ones `withdrawn`, and reports
 any Sutradhar upload the ledger does not know.
 

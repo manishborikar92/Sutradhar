@@ -241,6 +241,7 @@ videos:
       - mridangam
       - talam
       - temple bell
+      - bansuri
       mode: bhairav
       tonic: D
       tempo: 80
@@ -275,32 +276,32 @@ videos:
     - step back wide for places (the sacrifice yard, the road, the door at night) and lean in close for faces that
       decide something
     - whoever speaks is framed with room in front of the face, and the lamp settles toward them
-    - hold still when the boy waits or refuses; move only when someone moves
+    - approach the boy through the three nights and settle on his face as he refuses
     transitions:
     - cloth
     - cut
     - lamp
   fingerprint:
     picture:
-      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-        0.00147, 0.00033, 0.0, 0.0, 0.0, 0.0, 2.0e-05, 0.00079, 0.00117, 0.00053, 0.0, 0.0, 0.0, 0.00162, 0.00605,
-        0.09902, 0.01652, 0.13907, 0.14171, 0.00476, 0.0001, 0.0, 3.0e-05, 0.01522, 0.02605, 0.17553, 0.2019, 0.02526,
-        0.00023, 0.0, 0.0, 0.00403, 0.02814, 0.01881, 0.03871, 0.03565, 0.00343, 0.0, 0.0, 0.0, 2.0e-05, 0.00239,
-        0.00606, 0.00421, 0.00112, 0.07715, 0.03604, 0.07165, 0.10715, 0.11216, 0.07661, 0.0186, 0.00065]
-      edges: 2.511
-      texture: 1.044
-      motion: 2.588
-      chroma: 36.478
+      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        0.00164, 0.00025, 0.0, 0.0, 0.0, 0.0, 0.00075, 0.00109, 0.00116, 0.00034, 1.0e-05, 0.0, 0.0, 0.00734, 0.02676,
+        0.10429, 0.01677, 0.13559, 0.13145, 0.00224, 2.0e-05, 0.0, 2.0e-05, 0.01855, 0.03022, 0.18015, 0.17961,
+        0.02017, 0.00011, 0.0, 0.0, 0.00443, 0.03049, 0.01874, 0.03611, 0.03311, 0.00299, 0.0, 0.0, 0.0, 3.0e-05,
+        0.00514, 0.00504, 0.00371, 0.00164, 0.09569, 0.04039, 0.06965, 0.10409, 0.1061, 0.06962, 0.01426, 0.00019]
+      edges: 2.876
+      texture: 1.186
+      motion: 2.81
+      chroma: 34.922
     sound:
-      chroma: [0.1926, 0.0641, 0.0297, 0.0367, 0.053, 0.3153, 0.0356, 0.0802, 0.0463, 0.0646, 0.044, 0.0378]
-      shape: [0.3153, 0.0356, 0.0802, 0.0463, 0.0646, 0.044, 0.0378, 0.1926, 0.0641, 0.0297, 0.0367, 0.053]
-      centroid: 2037.1
-      centroid_spread: 530.8
-      onsets: 0.559
-      spectrum: [-3.87, 0.0, -2.62, -5.19, -2.33, -9.71, -8.18, -2.89, -10.95, -6.34, -9.78, -14.52, -12.43, -15.84,
-        -16.36, -17.32, -18.87, -19.69, -23.56, -23.91, -27.49, -27.96, -30.12, -33.57]
-  approved_at: '2026-12-13T16:20:00Z'
-  sha256: aefc02722cf9b871a6b9defe8778382bae81ead22d71c84609b4c06db5ed2fe6
+      chroma: [0.2169, 0.056, 0.0194, 0.0222, 0.0327, 0.3624, 0.0511, 0.0713, 0.0386, 0.062, 0.0371, 0.0303]
+      shape: [0.3624, 0.0511, 0.0713, 0.0386, 0.062, 0.0371, 0.0303, 0.2169, 0.056, 0.0194, 0.0222, 0.0327]
+      centroid: 1283.3
+      centroid_spread: 588.6
+      onsets: 0.578
+      spectrum: [-9.69, -0.43, -1.91, -5.01, -1.27, -9.17, -6.54, 0.0, -10.71, -5.06, -9.95, -13.33, -11.05, -14.65,
+        -14.45, -16.07, -17.76, -18.75, -21.93, -23.32, -26.17, -28.31, -31.25, -35.01]
+  approved_at: '2026-12-14T14:51:56Z'
+  sha256: 3c32f5b3026e0a2649d84f30e1cd508d7a9a63b2d4a1752dcb8ef11a2eff61c8
   made_with:
     python: 3.12.10
     numpy: 2.5.5
@@ -310,20 +311,20 @@ videos:
     ffmpeg: 7.1-essentials_build-www.gyan.dev
     hyperframes: 0.9.70
   youtube:
-    title: Nachiketa ne Yamraj se kya maanga? Maut ka rahasya
-    marker: sutradhar-r617ad374889d
     publish_at: '2026-12-17T13:00:00Z'
+    title: Nachiketa ne Yamraj se kya maanga? Maut ka rahasya
+    marker: sutradhar-r68fa33f7b15b
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
-    id: 3pvfZWARRf0
-    url: https://youtu.be/3pvfZWARRf0
+    id: YBt3bREReeE
+    url: https://youtu.be/YBt3bREReeE
     privacy: private
-    uploaded_at: '2026-12-13T16:33:03Z'
-    thumbnail: set
-    playlist_id: PLRBFx-9fd4m8
+    uploaded_at: '2026-12-14T14:53:57Z'
     upload_status: processed
-    thumbnail_at: '2026-12-13T17:14:44Z'
+    thumbnail: set
+    thumbnail_at: '2026-12-14T14:54:34Z'
+    captions_id: AUieDaZd5vtn9wsbLboPdzu0Z3r1CXO-YSwgIs6LHKxANS-LGw3acw
     captions: uploaded
-    captions_id: AUieDabFTjTYBYRGsNGVfrL7PSVObSCrY2YOLnfIseBMKEoJkaNAfg
+    playlist_id: PLRBFx-9fd4m8
   costs:
     voice_chars: 1633.0
     renders: 1.0
@@ -350,3 +351,25 @@ videos:
   - at: '2026-12-13T16:33:40Z'
     status: scheduled
     why: private, public at 2026-12-17T13:00:00Z
+  - at: '2026-12-14T14:51:56Z'
+    status: produced
+    why: Owner approved replacement of 3pvfZWARRf0 for the same slot. Earlier upload retained pending verification.
+  - at: '2026-12-14T14:51:56Z'
+    status: produced
+    why: approved again after review
+  - at: '2026-12-14T14:51:57Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-14T14:52:19Z'
+    status: uploading
+    why: upload started for 2026-12-17T13:00:00Z
+  - at: '2026-12-14T14:53:57Z'
+    status: uploaded
+    why: YouTube id YBt3bREReeE
+  - at: '2026-12-14T14:54:40Z'
+    status: scheduled
+    why: private, public at 2026-12-17T13:00:00Z
+  - at: '2026-12-14T14:59:24Z'
+    status: scheduled
+    why: Verified replacement YBt3bREReeE in the original slot. Deleted 3pvfZWARRf0 and its obsolete playlist entry
+      after verification. Preserved the cover and three localizations. Verified 53 Hindi cues.

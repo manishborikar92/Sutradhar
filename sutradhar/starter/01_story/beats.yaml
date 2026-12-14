@@ -1,10 +1,8 @@
 # Story Writer. A film tells ONE incident, whole: a single encounter with a beginning, a
 # struggle, a turn and an ending, never a summary of a whole saga. Narrow the scope until the
 # incident fits the length at a pace the viewer can live through.
-# Gates: the arc is named, 3 structures considered, hook by 3 s, turn between 35% and 85%,
-# beats cover the film, one beat every 4.5 to 12 s and none under 2.5 s, the last beat held
-# 3 s or more, intensity varies, the peak is at or after the turn, facts sourced, every beat
-# says what each character feels.
+# Let the audience's questions guide the structure. Locate the hook and turn and cover
+# the film with beats. Give each beat colours and feelings, and cite each fact.
 logline: ""
 arc:
   incident: ""         # the one encounter, in a sentence
@@ -12,15 +10,13 @@ arc:
   obstacle: ""         # what stands in the way
   turn: ""             # the moment it changes
   resolution: ""       # how it ends, and what it leaves the viewer with
-structures:            # three honest options, then choose one
-  - { name: "", summary: "" }
-  - { name: "", summary: "" }
+structures:            # add alternatives when useful
   - { name: "", summary: "" }
 chosen: ""
 why: ""
 hook: { t: 0.5, what: "" }
 turn_at: 0.0
-ending_echo: ""        # how the last image answers the first
+ending_echo: ""        # optional connection between the opening and resolution
 characters: []         # - { id, want, change }
 beats: []              # - { t, end, beat, emotion -1..1, intensity 0..1, colors: ["#hex", ...],
                        #     feel: { <character id>: <feeling> or [<feeling>, ...] } }  feelings: EMOTIONS in puppet.js

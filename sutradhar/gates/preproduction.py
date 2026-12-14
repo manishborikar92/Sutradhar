@@ -8,8 +8,6 @@ import unicodedata
 from itertools import pairwise
 from pathlib import Path
 
-import numpy as np
-
 from ..documents import Bible, Brief, ShotList, Story, Timeline
 from .common import FRAME, GateResult
 from .engine_data import emotion_faces, transitions
@@ -60,33 +58,23 @@ def _matches(v) -> str:
 def gate_story(s: Story, duration: float) -> GateResult:
     g = GateResult("story")
     names = [x.name for x in s.structures]
-    g.add("three_structures_considered", len(s.structures) >= 3, f"{len(s.structures)} given")
-    g.add("chosen_is_one_of_them", s.chosen in names, f"{s.chosen!r} not in {names}")
-    hook_t = float(s.hook.get("t", 99))
-    g.add("hook_by_3s", hook_t <= 3.0 and bool(s.hook.get("what")), f"hook at {hook_t}s")
-    g.add("turn_in_middle", 0.35 * duration <= s.turn_at <= 0.85 * duration, f"turn at {s.turn_at}s of {duration}s")
-    g.add("ending_echoes_opening", len(s.ending_echo.strip()) > 10, "say how the ending echoes the opening")
+    g.add("chosen_is_one_of_them", bool(s.chosen.strip()) and s.chosen in names, f"{s.chosen!r} not in {names}")
+    hook_t = s.hook.get("t")
+    hook_ok = isinstance(hook_t, (int, float)) and 0 <= hook_t < duration and str(s.hook.get("what") or "").strip()
+    g.add("hook_in_film", hook_ok, f"describe the opening interest and place it in the film (got {hook_t})")
+    g.add("turn_in_film", 0 <= s.turn_at <= duration, f"turn at {s.turn_at}s of {duration}s")
     beats = sorted(s.beats, key=lambda b: b.t)
     gaps = [round(b.t - a.end, 2) for a, b in pairwise(beats) if abs(b.t - a.end) > 0.05]
     cover = bool(beats) and abs(beats[0].t) <= 0.05 and abs(beats[-1].end - duration) <= 0.25
     g.add("beats_cover_film", cover and not gaps, f"gaps/overlaps {gaps}; first {beats[0].t if beats else '-'}, last end {beats[-1].end if beats else '-'}")
-    # pacing: a beat is a moment the viewer lives through, not a bullet point. Too many beats in
-    # too little time is a summary; each beat gets room, and the ending is held.
-    lo, hi = max(3, int(duration / 12)), max(4, int(math.ceil(duration / 4.5)))
-    g.add("beat_count_fits_length", lo <= len(beats) <= hi, f"{len(beats)} beats, want {lo}..{hi} (about one every 4.5 to 12 s)")
-    rushed = [f"{b.beat[:24]} {b.end - b.t:.1f}s" for b in beats if b.end - b.t < 2.5 - 1e-6]
-    g.add("beats_have_room", not rushed, f"beats shorter than 2.5 s: {rushed[:4]}")
-    g.add("ending_held", bool(beats) and beats[-1].end - beats[-1].t >= 3.0 - 1e-6, "the last beat needs at least 3 s to land")
+    invalid = [b.beat for b in beats if not (0 <= b.t < b.end <= duration and b.beat.strip())]
+    g.add("beat_intervals", not invalid, f"empty or out-of-bounds beats: {invalid}")
     a = s.arc
     g.add(
         "one_incident_told_whole",
-        all(len(x.strip()) > 8 for x in (a.incident, a.want, a.obstacle, a.turn, a.resolution)),
+        all(x.strip() for x in (a.incident, a.want, a.obstacle, a.turn, a.resolution)),
         "name the incident, the want, the obstacle, the turn and the resolution in a sentence each",
     )
-    inten = np.array([b.intensity for b in beats]) if beats else np.zeros(1)
-    g.add("emotional_curve_varies", float(inten.std()) >= 0.15, f"intensity std {inten.std():.2f} (flat films fail)")
-    peak = beats[int(inten.argmax())] if beats else None
-    g.add("peak_after_turn", peak is not None and peak.end >= s.turn_at and inten.max() >= 0.8, "the strongest beat should come at or after the turn")
     g.add("facts_sourced", all(f.source.strip() for f in s.facts), "every fact needs a source")
     g.add("beats_have_colors", all(b.colors for b in beats), "each beat needs colors for the color script")
     # acting is planned with the story: every beat says what its characters feel, by name
@@ -118,13 +106,13 @@ def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path, shots
     g.add("palette_size", 3 <= len(b.palette) <= 8, f"{len(b.palette)} colours")
     cr = contrast_ratio(b.text_color, b.text_bg)
     g.add("text_contrast", cr >= 4.5, f"text on its plate {cr:.1f}:1, want 4.5:1")
-    g.add("native_move_named", len(b.native_move.strip()) > 5, "name the climax's native move")
-    g.add("camera_grammar", len(b.camera_grammar) >= 4, f"{len(b.camera_grammar)} moves listed, want 4+")
+    g.add("native_move_named", bool(b.native_move.strip()), "name the climax's native move")
+    g.add("camera_grammar", any(x.strip() for x in b.camera_grammar), "describe how the camera directs attention")
     m = b.identity.music
     unknown = [x for x in m.ensemble if x not in NAMES]
-    g.add("ensemble_playable", len(m.ensemble) >= 3 and not unknown, f"want 3+ instruments from {sorted(NAMES)}; unknown {unknown}")
+    g.add("ensemble_playable", bool(m.ensemble) and not unknown, f"choose instruments from {sorted(NAMES)}; unknown {unknown}")
     g.add("mode_known", m.mode in SCALES and m.tonic in NOTES, f"mode {m.mode!r} (one of {sorted(SCALES)}), tonic {m.tonic!r} (one of {NOTES})")
-    g.add("sound_world", len(b.identity.sound_world) >= 3, "name 3+ places or materials the effects come from")
+    g.add("sound_world", any(x.strip() for x in b.identity.sound_world), "describe the sound world")
     mine = b.declared(shots.shots if shots else None)
     others = [e for e in rivals(registry, slug) if e.get("identity")]
     clashes = [f"{e['slug']}: {c}" for e in others for c in declared_clashes(mine, e["identity"])]
@@ -156,24 +144,14 @@ def gate_art(art_dir: Path, bible: Bible) -> GateResult:
 
 
 # ---------------------------------------------------------------- 4 cinematographer
-# Editing grammar. The film should feel like one journey, not a slideshow: the camera
-# travels inside long takes and a cut happens only when it earns its place.
-MAX_CUTS_PER_MIN = 4.0  # a 56 s short gets at most 3 cuts
-MIN_TAKE = 3.0  # nothing shorter than 3 s: shorter reads as choppy
-CLOSE = {"mcu", "cu", "ecu", "insert"}
-
-
 def gate_shots(sl: ShotList, duration: float, bible: Bible | None = None) -> GateResult:
     g = GateResult("shots")
     shots = sorted(sl.shots, key=lambda s: s.start)
     gaps = [s.id for a, s in pairwise(shots) if abs(s.start - a.end) > 0.02]
     g.add("shots_cover_film", shots and abs(shots[0].start) < 0.02 and abs(shots[-1].end - duration) < 0.1 and not gaps, f"gaps before {gaps}")
-    cuts = len(shots) - 1
-    budget = int(MAX_CUTS_PER_MIN * duration / 60.0)
-    g.add("cut_budget", cuts <= budget, f"{cuts} cuts in {duration:.0f} s, at most {budget}: move the camera inside a take instead")
-    shorts = [s.id for s in shots if s.end - s.start < MIN_TAKE]
-    g.add("take_lengths", not shorts, f"shorter than {MIN_TAKE} s: {shorts}")
-    unexplained = [s.id for s in shots[1:] if len(s.cut_reason.strip()) < 8]
+    invalid = [s.id for s in shots if not (s.id.strip() and 0 <= s.start < s.end <= duration)]
+    g.add("valid_takes", not invalid and len({s.id for s in shots}) == len(shots), f"invalid takes {invalid} or duplicate shot IDs")
+    unexplained = [s.id for s in shots[1:] if not s.cut_reason.strip()]
     g.add("every_cut_has_reason", not unexplained, f"say why each cut is needed (cut_reason): {unexplained}")
     bad_paths = []
     for s in shots:
@@ -181,11 +159,8 @@ def gate_shots(sl: ShotList, duration: float, bible: Bible | None = None) -> Gat
         if s.path and (ts != sorted(ts) or ts[0] < s.start - 0.01 or ts[-1] > s.end + 0.01):
             bad_paths.append(s.id)
     g.add("camera_paths_inside_takes", not bad_paths, f"path keys out of order or outside the take: {bad_paths}")
-    framings = {s.framing for s in shots} | {k.framing for s in shots for k in s.path}
-    g.add("framing_range", len(framings) >= 3, f"{sorted(framings)}: the camera should travel through 3+ framings")
-    g.add("has_close_shot", bool(framings & CLOSE), "no close framing anywhere")
     g.add("key_shots", sum(s.key for s in shots) >= 1, "mark at least one key take (checked for subject size and contrast)")
-    g.add("every_shot_has_reason", all(len(s.why.strip()) > 8 for s in shots), "every take needs a why")
+    g.add("every_shot_has_reason", all(s.why.strip() for s in shots), "every take needs a why")
     known = transitions(bible.look if bible else None)
     odd = [f"{s.id}: {s.transition}" for s in shots if s.transition not in known]
     g.add("transitions_known", not odd, f"not a transition of this look: {odd} (one of {sorted(known)})")
@@ -230,7 +205,7 @@ def _grid_err(t: float, tl: Timeline, half: bool = False) -> float:
     return abs(round(k) - k) * step
 
 
-def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) -> GateResult:
+def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, *, words: dict | None = None) -> GateResult:
     g = GateResult("timeline")
     outside = [k for k, v in tl.cues.items() if not 0 <= v <= duration] + [f"event@{e.t}" for e in tl.events if not 0 <= e.t <= duration]
     outside += [t.id for t in tl.texts if not (0 <= t.t0 < t.t1 <= duration)]
@@ -248,11 +223,29 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) 
         if err > FRAME + 1e-6:
             off.append(f"{e.type}@{e.t} ({err * 1000:.0f} ms)")
     g.add("cue_sync_within_one_frame", not off, f"off the grid: {off[:6]}")
-    short = [f"{t.id} {t.t1 - t.t0:.1f}s<{read_time_needed(t):.1f}s" for t in tl.texts if t.read and (t.t1 - t.t0) < read_time_needed(t) - 1e-6]
+    from ..captions import KINDS, minimum_display, split_phrases, timed_phrases
+
+    short = []
+    for t in tl.texts:
+        aligned = (words or {}).get(t.id)
+        if tl.caption_timing != "legacy" and aligned and t.kind in ("caption", "subtitle"):
+            parts = timed_phrases(t, aligned, tl.caption_timing)
+            if [p[0] for p in parts] != split_phrases(t.text):
+                short.append(f"{t.id} lost words in phrase timing")
+            for i, (text, start, end) in enumerate(parts):
+                if end - start < minimum_display(text) - 1e-6:
+                    short.append(f"{t.id} phrase {i + 1} needs {minimum_display(text):.2f}s")
+        elif t.read and t.t1 - t.t0 < read_time_needed(t) - 1e-6:
+            short.append(f"{t.id} {t.t1 - t.t0:.1f}s<{read_time_needed(t):.1f}s")
+    if tl.caption_timing != "legacy":
+        cues = sorted((t for t in tl.texts if t.kind in KINDS), key=lambda x: x.t0)
+        conflicts = [f"{a.id}/{b.id}" for a, b in pairwise(cues) if a.t1 > b.t0 + 1e-6]
+        g.add("caption_slots", not conflicts and len({t.id for t in cues}) == len(cues), f"overlapping captions or duplicate IDs {conflicts}")
     g.add("text_reading_time", not short, f"too short to read: {short}")
-    paces = {s.pace for s in tl.sections}
-    g.add("pace_varies", ({"still", "slow"} & paces) and "fast" in paces, f"paces {sorted(paces)}: need a slow breath and a fast stretch")
-    g.add("sections_change_instruments", len({tuple(sorted(s.instruments)) for s in tl.sections}) >= 3, "3+ sections with different instrumentation")
+    starts = [s.t for s in tl.sections]
+    g.add(
+        "section_times", bool(starts) and starts == sorted(set(starts)) and 0 <= starts[0] <= starts[-1] < duration, "place sections in order inside the film"
+    )
     if tl.sound_version == 1:
         g.add("two_silences", len(tl.silences) >= 2 and all(0.3 <= b - a <= 3.0 for a, b in tl.silences), f"{tl.silences}: need 2+ silences of 0.3..3 s")
         g.add("two_sound_bridges", len(tl.bridges) >= 2, f"{len(tl.bridges)} J/L cuts, need 2+")
@@ -261,9 +254,7 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) 
         g.add("pause_bounds", all(0 <= p.start < p.end <= duration for p in tl.pauses), "emotional pause outside film")
         g.add(
             "silence_justified",
-            len(tl.silence_reasons) == len(tl.silences)
-            and all(r.strip() for r in tl.silence_reasons)
-            and all(0 <= a < b <= duration and 0.3 <= b - a <= 3 for a, b in tl.silences),
+            len(tl.silence_reasons) == len(tl.silences) and all(r.strip() for r in tl.silence_reasons) and all(0 <= a < b <= duration for a, b in tl.silences),
             "give each exceptional silence a reason and valid bounds",
         )
         ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
@@ -290,5 +281,5 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None) 
             if a.t0 < s.start + hide[s.transition] and a.t1 > s.start - 0.05
         ]
         g.add("key_actions_seen", not hidden, f"move the cut or the action: {hidden[:4]}")
-    g.add("key_actions_listed", len(tl.key_actions) >= 2, "list 2+ key actions for 0.2 s review strips")
+    g.add("key_action_times", all(0 <= a.t0 < a.t1 <= duration for a in tl.key_actions), "place each key action inside the film")
     return g

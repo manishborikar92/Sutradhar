@@ -3,20 +3,43 @@
 shots:
   - id: yard
     start: 0.0
-    end: 46.5
-    framing: ws
+    end: 20.5
+    framing: ms
     angle: eye
-    move: push
+    move: pull
     subject: nachiketa
-    why: "the hook and the sacrifice: the boy beside his father's fire, the worn-out cows led away, his question three times and the father's angry answer"
+    why: "Start with the child, reveal his father across the fire, then follow the worn-out gifts."
     path:
-      - { t: 0.0, framing: ws, on: "the yard, the fire, the father and the boy" }
-      - { t: 18.0, framing: ws, on: "the cows led away behind them" }
-      - { t: 31.0, framing: ms, on: "the boy looking up at his father" }
-      - { t: 42.0, framing: mcu, on: "the father's face as he shouts" }
+      - { t: 0.0, framing: ms, on: "the boy beside the fire" }
+      - { t: 5.5, framing: ws, on: "father and son" }
+      - { t: 16.5, framing: ws, on: "the herd by the hut" }
+  - id: question
+    start: 20.5
+    end: 33.75
+    framing: ms
+    move: push
+    transition: cut
+    subject: nachiketa
+    cut_reason: "The boy sees what those gifts mean for him."
+    why: "Follow his downward glance to the hand at his chest, then up to his father."
+    path:
+      - { t: 20.5, framing: fs, on: "the boy beside the altar" }
+      - { t: 28.45, framing: ms, on: "his upturned face" }
+  - id: answer
+    start: 33.75
+    end: 40.5
+    framing: ms
+    move: push
+    transition: cut
+    subject: father
+    cut_reason: "See the father's patience break before he speaks."
+    why: "His anger answers the last question before the words come."
+    path:
+      - { t: 33.75, framing: ms, on: "the father's reaction" }
+      - { t: 36.0, framing: mcu, on: "the father shouts" }
   - id: road
-    start: 46.5
-    end: 57.6
+    start: 40.5
+    end: 50.85
     framing: fs
     move: track
     transition: lamp
@@ -24,12 +47,12 @@ shots:
     cut_reason: "in the hush after the father's word the puppeteer cups the lamp, and when it opens the boy is already walking away from home"
     why: "the boy walks alone along the road to Yama's house to keep his father's word"
     path:
-      - { t: 46.5, framing: fs, on: "the boy setting out" }
-      - { t: 52.0, framing: ws, on: "the boy on the road, trees passing" }
-      - { t: 57.0, framing: ws, on: "the dark door ahead" }
+      - { t: 40.5, framing: fs, on: "the boy setting out" }
+      - { t: 46.0, framing: ws, on: "the boy on the road, trees passing" }
+      - { t: 50.25, framing: ws, on: "the dark door ahead" }
   - id: door
-    start: 57.6
-    end: 69.6
+    start: 50.85
+    end: 62.85
     framing: ws
     move: push
     transition: cloth
@@ -37,11 +60,11 @@ shots:
     cut_reason: "a new panel of cloth slides in: the boy already waiting at the closed door, night after night"
     why: "three nights at Death's door without food, the lamp sinking and rising, and Yama coming home"
     path:
-      - { t: 57.6, framing: ws, on: "the boy waiting before the door" }
-      - { t: 66.0, framing: ws, on: "Yama arriving, tall over the boy" }
+      - { t: 50.85, framing: ws, on: "the boy waiting before the door" }
+      - { t: 59.25, framing: ws, on: "Yama arriving, tall over the boy" }
   - id: boons
-    start: 69.6
-    end: 97.0
+    start: 62.85
+    end: 88.0
     framing: fs
     move: push
     transition: cut
@@ -49,12 +72,12 @@ shots:
     cut_reason: "Yama speaks: the camera stands level with the two of them, the tall god and the small boy"
     why: "Yama grants three boons, the first two are given, and the boy asks the third; Yama refuses it"
     path:
-      - { t: 69.6, framing: fs, on: "Yama and the boy" }
-      - { t: 84.0, framing: ms, on: "the boy asking the third boon" }
-      - { t: 91.0, framing: fs, on: "Yama refusing" }
+      - { t: 62.85, framing: fs, on: "Yama and the boy" }
+      - { t: 76.5, framing: ms, on: "the boy asking the third boon" }
+      - { t: 83.5, framing: fs, on: "Yama refusing" }
   - id: temptation
-    start: 97.0
-    end: 122.0
+    start: 88.0
+    end: 113.0
     framing: ms
     move: push
     transition: cut
@@ -63,12 +86,12 @@ shots:
     cut_reason: "Death leans in to tempt him: the camera comes close to the two faces"
     why: "signature: Death offers sons, gold, a kingdom and music, and the boy turns his palm away from all of it"
     path:
-      - { t: 97.0, framing: ms, on: "Yama leaning in, offering" }
-      - { t: 108.0, framing: ms, on: "the boy turning his palm away" }
-      - { t: 116.0, framing: mcu, on: "the boy's face, firm" }
+      - { t: 88.0, framing: ms, on: "Yama leaning in, offering" }
+      - { t: 99.0, framing: ms, on: "the boy turning his palm away" }
+      - { t: 107.0, framing: mcu, on: "the boy's face, firm" }
   - id: understand
-    start: 122.0
-    end: 130.0
+    start: 113.0
+    end: 121.0
     framing: mcu
     move: static
     transition: cut
@@ -76,11 +99,11 @@ shots:
     cut_reason: "in the hush the camera finds Yama's face as he understands"
     why: "Yama understands that nothing can buy this boy"
     path:
-      - { t: 122.0, framing: mcu, on: "Yama's face, understanding" }
-      - { t: 130.0, framing: mcu, on: "Yama's face" }
+      - { t: 113.0, framing: mcu, on: "Yama's face, understanding" }
+      - { t: 121.0, framing: mcu, on: "Yama's face" }
   - id: teacher
-    start: 130.0
-    end: 152.0
+    start: 121.0
+    end: 138.5
     framing: fs
     move: pull
     transition: cut
@@ -88,5 +111,5 @@ shots:
     cut_reason: "Yama speaks his praise: the camera stands back to hold the god and the boy together"
     why: "Yama praises the boy for choosing the good, and kneels down level with him as his teacher in the morning light"
     path:
-      - { t: 130.0, framing: fs, on: "Yama praising the boy" }
-      - { t: 140.0, framing: ws, on: "Death kneeling before the boy" }
+      - { t: 121.0, framing: fs, on: "Yama praising the boy" }
+      - { t: 131.0, framing: ws, on: "Death kneeling before the boy" }

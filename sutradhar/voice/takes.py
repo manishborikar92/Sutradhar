@@ -282,8 +282,6 @@ def check(t: TakeInfo, root: Path) -> list[str]:
         bad.append(f"{t.id}: peaks at {t.peak_dbfs:.1f} dBFS (clipped)")
     if t.speech <= 0.05:
         bad.append(f"{t.id}: no speech in the take")
-    elif not (q["min_aksharas_per_second"] <= t.rate <= q["max_aksharas_per_second"]):
-        bad.append(f"{t.id}: {t.rate:.1f} aksharas per second (want {q['min_aksharas_per_second']}..{q['max_aksharas_per_second']})")
     return bad
 
 

@@ -1,10 +1,10 @@
 # Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js).
 # One cloth from left to right: the father's yard and fire (x about 0), the road past two trees,
-# and Death's door (x about 15.8). Every time is a timeline name (05_timeline.yaml).
+# and Death's door (x about 16). Every time is a timeline name (05_timeline.yaml).
 look: tholu
 light:
   at: [540, 700]
-  keys: [[0, 0.12, 0.75], [40.0, 0.15, 0.7], [42.0, 0.25, 0.95], [46.5, 0.3, 0.35], [57.6, 0.45, 0.2], [night1, 0.55, 0.05], [60.75, 0.4, 0.3], [night2, 0.55, 0.05], [63.75, 0.4, 0.3], [night3, 0.55, 0.05], [66.5, 0.4, 0.25], [70.0, 0.26, 0.35], [97.0, 0.22, 0.5], [110.0, 0.26, 0.4], [122.0, 0.34, 0.3], [130.0, 0.2, 0.6], [morning, 0.04, 0.9], [end, 0.0, 0.95]]
+  keys: [[0.0, 0.12, 0.75], [34.0, 0.15, 0.7], [36.0, 0.25, 0.95], [40.5, 0.3, 0.35], [50.85, 0.45, 0.2], [night1, 0.46, 0.09], [54.0, 0.33, 0.33], [night2, 0.46, 0.09], [57.0, 0.33, 0.33], [night3, 0.46, 0.09], [59.75, 0.34, 0.27], [63.25, 0.26, 0.35], [88.0, 0.22, 0.5], [101.0, 0.26, 0.4], [113.0, 0.34, 0.3], [121.0, 0.2, 0.6], [morning, 0.04, 0.9], [end, 0.0, 0.95]]
   flutter: [shout, night1, night2, night3]
 cast:
   father: { archetype: brahmin, name: वाजश्रवस }
@@ -13,140 +13,158 @@ cast:
 set:
   - { kind: hut, x: -5.4, h: 3.9 }
   - { kind: tree, x: -8.5, h: 8, seed: 6 }
-  - { kind: altar, x: 0.0, h: 0.45, w: 0.8, flame: 1.8, seed: 5, fire: [[0, 0.9], [41.5, 0.9], [42.0, 1.5], [44.0, 0.8]] }
-  - { kind: cow, x: 3.6, speed: 0.6, seed: 3, on: [16.0, 34.0] }
-  - { kind: cow, x: 6.0, speed: 0.6, seed: 9, dye: [176, 156, 128], on: [16.0, 34.0] }
+  - { kind: altar, x: 0.0, h: 0.45, w: 0.8, flame: 1.8, seed: 5, fire: [[0.0, 0.9], [35.5, 0.9], [39.75, 1.5], [38.0, 0.8]] }
+  - { kind: cow, x: 2.7, speed: 0.6, seed: 3, on: [13.0, 20.55] }
+  - { kind: cow, x: 5.1, speed: 0.6, seed: 9, dye: [176, 156, 128], on: [13.0, 20.55] }
   - { kind: tree, x: 6.4, h: 7, seed: 4 }
   - { kind: tree, x: 9.8, h: 5, seed: 11 }
-  - { kind: gate, x: 16.7 }
+  - { kind: gate, x: 15.95 }
 actors:
   father:
     x: -1.2
     face: right
     z: 1
-    on: [0, 47.0]
+    on: [0.0, 41.0]
     acts:
-      - { t: 0, pose: attend, head: -0.02 }
-      - { t: 2.5, pose: stand, head: 0.12, handF: [200, 150], handB: [-20, 300], dur: 0.8, ease: smooth }
-      - { t: 5.0, pose: attend, dur: 0.8, ease: smooth }
-      - { t: 11.5, pose: stand, head: 0.12, handF: [200, 150], handB: [-20, 300], dur: 0.8, ease: smooth }
-      - { t: 14.0, pose: namaste, dur: 0.8, ease: smooth }
-      - { t: 19.0, pose: command, head: -0.05, dur: 0.8, ease: smooth }
-      - { t: 23.5, pose: attend, dur: 0.8, ease: smooth }
-      - { t: 28.0, pose: stand, head: 0.12, handF: [200, 150], handB: [-20, 300], dur: 0.8, ease: smooth }
-      - { t: 31.0, pose: attend, dur: 0.8, ease: smooth }
+      - { t: 0.0, pose: attend, head: -0.02 }
+      - { t: 1.75, pose: stand, head: 0.12, handF: [200, 150], handB: [-20, 300], dur: 0.8, ease: smooth }
+      - { t: 4.25, pose: attend, dur: 0.8, ease: smooth }
+      - { t: 9.25, pose: stand, head: 0.12, handF: [200, 150], handB: [-20, 300], dur: 0.8, ease: smooth }
+      - { t: 11.75, pose: namaste, dur: 0.8, ease: smooth }
+      - { t: 16.0, pose: command, head: -0.05, dur: 0.8, ease: smooth }
+      - { t: 19.75, pose: attend, dur: 0.8, ease: smooth }
+      - { t: 23.5, pose: stand, head: 0.12, handF: [200, 150], handB: [-20, 300], dur: 0.8, ease: smooth }
+      - { t: 26.5, pose: attend, dur: 0.8, ease: smooth }
       - { t: ask3, pose: attend, head: -0.1, dur: 0.5, ease: smooth }
       - { t: shout-0.3, pose: command, head: -0.15, dur: 0.3 }
-      - { t: 45.0, pose: attend, head: 0.15, dur: 1.0, ease: smooth }
-    feel: [[0, content], [34.5, stern, 0.5], [39.0, anger, 0.4], [44.5, stern, 0.8]]
+      - { t: 39.0, pose: attend, head: 0.15, dur: 1.0, ease: smooth }
+    feel: [[0.0, content], [29.25, stern, 0.5], [33.0, anger, 0.4], [38.5, stern, 0.8]]
     hits: [{ t: "impact:father#0", px: 8 }]
   nachiketa:
     x: 1.3
     face: left
     z: 2
-    turns: [{ t: 46.4, to: right, dur: 0.4 }]
+    turns: [{ t: 40.4, to: right, dur: 0.4 }]
     walks:
       - { to: 13.3, steps: "step:nachiketa" }
     acts:
-      - { t: 0, pose: attend }
-      - { t: 18.6, pose: attend, head: 0.12, dur: 0.8, ease: smooth }
-      - { t: 25.0, pose: attend, head: -0.05, dur: 0.8, ease: smooth }
+      - { t: 0.0, pose: attend }
+      - { t: 1.25, pose: attend, head: -0.2, dur: 0.65, ease: smooth }
+      - { t: 4.5, pose: attend, head: 0.1, dur: 0.7, ease: smooth }
+      - { t: 15.6, pose: attend, head: 0.12, dur: 0.8, ease: smooth }
+      - { t: sees_cows, pose: attend, head: 0.27, dur: 0.7, ease: smooth }
+      - { t: sees_cows+2.1, pose: stand, head: 0.04, handF: [72, 105], dur: 0.9, ease: smooth }
+      - { t: look_up-1.1, pose: stand, head: -0.17, handF: [68, 94], dur: 0.65, ease: smooth }
       - { t: look_up, pose: namaste, head: -0.15, dur: 0.6, ease: smooth }
       - { t: ask2, pose: stand, head: -0.18, handF: [150, 120], dur: 0.4, ease: smooth }
       - { t: ask3, pose: namaste, head: -0.18, dur: 0.4, ease: smooth }
       - { t: shout, pose: stand, lean: -0.12, head: -0.25, handF: [110, 60], handB: [-60, 200], dur: 0.25 }
-      - { t: 44.0, pose: attend, head: 0.15, dur: 1.0, ease: smooth }
-      - { t: 46.8, pose: stand, dur: 0.3 }
-      - { t: 57.6, pose: attend, head: 0.12, dur: 0.02 }
-      - { t: night1, pose: attend, head: 0.32, lean: 0.06, dur: 1.0, ease: smooth }
-      - { t: 60.75, pose: attend, head: 0.08, dur: 1.0, ease: smooth }
-      - { t: night2, pose: attend, head: 0.34, lean: 0.06, dur: 1.0, ease: smooth }
-      - { t: 63.75, pose: attend, head: 0.08, dur: 1.0, ease: smooth }
-      - { t: night3, pose: attend, head: 0.36, lean: 0.07, dur: 1.0, ease: smooth }
-      - { t: yama_in, pose: attend, head: -0.15, dur: 0.8, ease: smooth }
+      - { t: 38.0, pose: attend, head: 0.15, dur: 1.0, ease: smooth }
+      - { t: 40.8, pose: stand, dur: 0.3 }
+      # Lower over the last planted footsteps. Keep the walker’s stance until he rises.
+      - { t: sit_down-0.35, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.12, dur: 0.9, ease: smooth }
+      - { t: night1, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.32, lean: 0.06, dur: 1.0, ease: smooth }
+      - { t: 54.0, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.08, dur: 1.0, ease: smooth }
+      - { t: night2, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.34, lean: 0.06, dur: 1.0, ease: smooth }
+      - { t: 57.0, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.08, dur: 1.0, ease: smooth }
+      - { t: night3, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.36, lean: 0.07, dur: 1.0, ease: smooth }
+      - { t: yama_in, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: -0.15, dur: 0.8, ease: smooth }
       - { t: rise, pose: stand, head: -0.1, dur: 1.0, ease: smooth }
-      - { t: 72.0, pose: namaste, head: -0.15, dur: 0.6, ease: smooth }
+      - { t: 65.25, pose: namaste, head: -0.15, dur: 0.6, ease: smooth }
       - { t: first, pose: attend, head: -0.15, dur: 0.6, ease: smooth }
       - { t: ask_third, pose: stand, head: -0.2, handF: [150, 110], dur: 0.6, ease: smooth }
-      - { t: 91.0, pose: attend, head: -0.18, dur: 0.6, ease: smooth }
+      - { t: ask_third+2.3, pose: stand, head: -0.08, handF: [190, 170], dur: 0.65, ease: smooth }
+      - { t: ask_third+3.8, pose: stand, head: -0.23, handF: [115, 105], dur: 0.55, ease: smooth }
+      - { t: 83.5, pose: attend, head: -0.18, dur: 0.6, ease: smooth }
+      - { t: gold, pose: attend, head: -0.08, dur: 0.6, ease: smooth }
+      - { t: music, pose: attend, head: -0.2, dur: 0.5, ease: smooth }
       - { t: palm-0.2, pose: forbid, head: -0.15, dur: 0.4, ease: smooth }
-      - { t: 113.5, pose: attend, head: -0.18, dur: 0.6, ease: smooth }
+      - { t: 104.5, pose: attend, head: -0.18, dur: 0.6, ease: smooth }
       - { t: palm2-0.2, pose: forbid, head: -0.12, dur: 0.4, ease: smooth }
-      - { t: 120.0, pose: namaste, head: -0.15, dur: 0.8, ease: smooth }
-      - { t: 129.9, pose: namaste, head: -0.18, footF: [150, 0], footB: [-200, 0], dur: 0.02 }
+      - { t: 111.0, pose: namaste, head: -0.15, dur: 0.8, ease: smooth }
+      - { t: 120.9, pose: namaste, head: -0.18, footF: [150, 0], footB: [-200, 0], dur: 0.02 }
       - { t: praise, pose: namaste, head: -0.22, footF: [150, 0], footB: [-200, 0], dur: 0.6, ease: smooth }
-      - { t: 138.0, pose: kneel, head: -0.1, dur: 1.2, ease: smooth }
-      - { t: 140.0, pose: kneel, head: -0.12, handF: [118, 120], handB: [104, 128], dur: 0.6, ease: smooth }
-    feel: [[0, tender], [6.6, content, 0.6], [18.6, sorrow, 0.6], [22.0, surprise, 0.4], [25.0, resolve, 0.6], [33.6, tender, 0.5], [38.0, resolve, 0.5], [shout, surprise, 0.2], [43.2, fear, 0.5], [47.0, resolve, 0.8], [night1, asleep, 1.0], [60.75, resolve, 0.8], [night2, asleep, 1.0], [63.75, resolve, 0.8], [night3, asleep, 1.0], [yama_in, resolve, 0.5], [70.5, tender, 0.6], [77.0, content, 0.6], [84.4, resolve, 0.6], [110.2, stern, 0.5], [122.0, resolve, 0.5], [126.0, content, 0.6], [130.5, joy, 0.6], [137.5, content, 0.6], [145.0, joy, 0.8]]
+      - { t: 129.0, pose: kneel, head: -0.1, dur: 1.2, ease: smooth }
+      - { t: 131.0, pose: kneel, head: -0.12, handF: [118, 120], handB: [104, 128], dur: 0.6, ease: smooth }
+    feel: [[0.0, tender], [5.85, content, 0.6], [15.6, sorrow, 0.6], [19.0, surprise, 0.4], [20.5, resolve, 0.6], [28.35, tender, 0.5], [32.0, resolve, 0.5], [shout, surprise, 0.2], [37.2, fear, 0.5], [41.0, resolve, 0.8], [night1, asleep, 1.0], [54.0, resolve, 0.8], [night2, asleep, 1.0], [57.0, resolve, 0.8], [night3, asleep, 1.0], [yama_in, resolve, 0.5], [63.75, tender, 0.6], [69.5, content, 0.6], [76.9, resolve, 0.6], [101.2, stern, 0.5], [113.0, resolve, 0.5], [117.0, content, 0.6], [121.5, joy, 0.6], [128.5, content, 0.6], [136.0, joy, 0.8]]
   yama:
     x: 17.8
     face: left
     z: 1
-    on: [64.0, end]
+    on: [57.25, end]
     walks:
       - { to: 14.8, steps: "step:yama" }
     acts:
-      - { t: 0, pose: stand }
+      - { t: 0.0, pose: stand }
       - { t: yama_stop, pose: attend, head: 0.15, dur: 0.6, ease: smooth }
-      - { t: 70.2, pose: bless, head: 0.1, dur: 0.8, ease: smooth }
-      - { t: 76.5, pose: attend, head: 0.2, dur: 0.6, ease: smooth }
-      - { t: 82.0, pose: stand, head: 0.2, handF: [180, 60], dur: 0.6, ease: smooth }
-      - { t: 84.4, pose: attend, head: 0.22, dur: 0.6, ease: smooth }
+      - { t: 63.45, pose: bless, head: 0.1, dur: 0.8, ease: smooth }
+      - { t: 69.0, pose: attend, head: 0.2, dur: 0.6, ease: smooth }
+      - { t: 74.5, pose: stand, head: 0.2, handF: [180, 60], dur: 0.6, ease: smooth }
+      - { t: 76.9, pose: attend, head: 0.22, dur: 0.6, ease: smooth }
       - { t: refuse, pose: forbid, head: 0.15, dur: 0.4, ease: smooth }
-      - { t: 95.5, pose: attend, head: 0.15, dur: 0.8, ease: smooth }
+      - { t: 87.25, pose: attend, head: 0.15, dur: 0.65, ease: smooth }
       - { t: lean_in, pose: stand, lean: 0.18, head: 0.25, handF: [230, 60], dur: 0.8, ease: smooth }
-      - { t: gold, pose: stand, lean: 0.2, head: 0.2, handF: [240, -20], handB: [-60, 260], dur: 0.6, ease: smooth }
-      - { t: earth, pose: command, lean: 0.05, head: 0.1, dur: 0.8, ease: smooth }
-      - { t: music, pose: stand, lean: 0.22, head: 0.25, handF: [220, 80], dur: 0.8, ease: smooth }
+      - { t: gold-0.45, pose: stand, lean: 0.2, head: 0.2, handF: [240, -20], handB: [-60, 260], dur: 0.6, ease: smooth }
+      - { t: earth-0.35, pose: command, lean: 0.05, head: 0.1, dur: 0.8, ease: smooth }
+      - { t: music-0.45, pose: stand, lean: 0.22, head: 0.25, handF: [220, 80], dur: 0.8, ease: smooth }
       - { t: palm, pose: stand, lean: 0.05, head: 0.15, handF: [140, 160], dur: 0.4, ease: smooth }
-      - { t: 114.0, pose: attend, head: 0.2, dur: 0.8, ease: smooth }
-      - { t: 122.0, pose: attend, head: 0.25, footF: [150, 0], footB: [-200, 0], dur: 0.02 }
+      - { t: 105.0, pose: attend, head: 0.2, dur: 0.8, ease: smooth }
+      - { t: 113.0, pose: attend, head: 0.25, footF: [150, 0], footB: [-200, 0], dur: 0.02 }
       - { t: understand, pose: attend, head: 0.3, lean: 0.06, footF: [150, 0], footB: [-200, 0], dur: 1.2, ease: smooth }
+      - { t: understand+3.25, pose: attend, head: 0.1, lean: -0.03, footF: [150, 0], footB: [-200, 0], dur: 1.45, ease: smooth }
       - { t: praise, pose: bless, head: 0.2, footF: [150, 0], footB: [-200, 0], dur: 0.8, ease: smooth }
       - { t: yama_sit, pose: kneel, head: 0.15, handF: [220, -40], dur: 1.6, ease: smooth }
       - { t: seated+0.5, pose: kneel, head: 0.1, handF: [140, -120], dur: 0.8, ease: smooth }
-    feel: [[0, stern], [66.0, surprise, 0.3], [68.5, stern, 0.5], [70.0, tender, 0.5], [77.0, content, 0.6], [84.4, surprise, 0.4], [90.0, stern, 0.5], [97.0, sly, 0.5], [110.2, surprise, 0.4], [115.0, stern, 0.6], [122.0, surprise, 0.5], [126.0, tender, 0.8], [130.0, joy, 0.6], [137.5, content, 0.8]]
+    feel: [[0.0, stern], [59.25, surprise, 0.3], [61.75, stern, 0.5], [63.25, tender, 0.5], [69.5, content, 0.6], [76.9, surprise, 0.4], [82.5, stern, 0.5], [88.0, sly, 0.5], [101.2, surprise, 0.4], [106.0, stern, 0.6], [113.0, surprise, 0.5], [117.0, tender, 0.8], [121.0, joy, 0.6], [128.5, content, 0.8]]
 camera:
   seed: 17
   takes:
     yard:
-      - { t: 0.0, on: [0.0, 1.35], metres: 6.0 }
-      - { t: 10.0, on: [0.0, 1.25], metres: 5.4 }
-      - { t: 16.5, on: [0.0, 1.3], metres: 5.6 }
-      - { t: 19.5, on: [-5.0, 1.5], metres: 6.4 }
-      - { t: 22.5, on: [-5.4, 1.5], metres: 6.4 }
-      - { t: 25.5, on: [0.0, 1.25], metres: 5.4 }
-      - { t: 31.5, on: { mid: [father, nachiketa], y: 1.08 }, metres: 4.6 }
-      - { t: 39.5, on: { mid: [father, nachiketa], y: 1.03 }, metres: 4.4 }
-      - { t: 42.0, on: { actor: father, y: 0.66 }, metres: 2.8 }
-      - { t: 46.5, on: { actor: father, y: 0.64 }, metres: 2.7, hold: true }
+      - { t: 0.0, on: [1.04, 0.65], metres: 2.7 }
+      - { t: 1.6, on: [1.03, 0.65], metres: 2.8 }
+      - { t: 5.5, on: [0.05, 1.34], metres: 5.8 }
+      - { t: 8.0, on: [0.05, 1.38], metres: 6.1 }
+      - { t: 13.25, on: [0.0, 1.32], metres: 5.8 }
+      - { t: 16.5, on: [-5.0, 1.55], metres: 6.4 }
+      - { t: sees_cows, on: [-6.4, 1.27], metres: 5.3 }
+    question:
+      - { t: sees_cows, on: [0.83, 0.97], metres: 4.1 }
+      - { t: look_up, on: [0.99, 0.72], metres: 3.1 }
+      - { t: 30.5, on: [1.05, 0.59], metres: 2.55 }
+      - { t: father_reacts, on: [1.04, 0.59], metres: 2.55 }
+    answer:
+      - { t: father_reacts, on: [-0.89, 0.93], metres: 3.9 }
+      - { t: shout, on: [-1.04, 0.66], metres: 2.8 }
+      - { t: road_cut, on: [-1.04, 0.64], metres: 2.7, hold: true }
     road:
-      - { t: 46.5, on: { actor: nachiketa, level: 0.77, dx: 0.4 }, metres: 3.2 }
-      - { t: 52.0, on: { actor: nachiketa, level: 1.0, dx: 0.9 }, metres: 4.2 }
-      - { t: 57.6, on: { actor: nachiketa, level: 1.15, dx: 1.0 }, metres: 4.8 }
+      - { t: 40.5, on: { actor: nachiketa, level: 0.77, dx: 0.4 }, metres: 4.65 }
+      - { t: 46.0, on: { actor: nachiketa, level: 1.0, dx: 0.9 }, metres: 4.6 }
+      - { t: 50.85, on: { actor: nachiketa, level: 1.15, dx: 1.0 }, metres: 4.8 }
     door:
-      - { t: 57.6, on: [13.9, 0.9], metres: 3.8 }
-      - { t: 63.0, on: [13.9, 0.9], metres: 3.8 }
-      - { t: 66.0, on: [14.3, 1.2], metres: 5.0 }
-      - { t: 69.6, on: [14.1, 1.15], metres: 4.8 }
+      - { t: door_cut, on: [14.95, 1.8], metres: 7.9 }
+      - { t: night2, on: [14.45, 1.38], metres: 5.8 }
+      - { t: night3, on: [14.12, 1.12], metres: 4.8 }
+      - { t: yama_stop, on: [14.35, 1.28], metres: 5.5 }
+      - { t: boon_cut, on: [14.35, 1.28], metres: 5.5 }
     boons:
-      - { t: 69.6, on: { mid: [nachiketa, yama], y: 1.15 }, metres: 4.8 }
-      - { t: 77.0, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6 }
-      - { t: 84.0, on: { actor: nachiketa, y: 0.62, dx: 0.3 }, metres: 2.6 }
-      - { t: 90.6, on: { actor: nachiketa, y: 0.62, dx: 0.3 }, metres: 2.6 }
-      - { t: 92.5, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6 }
-      - { t: 97.0, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6, hold: true }
+      - { t: 62.85, on: { mid: [nachiketa, yama], y: 1.15 }, metres: 4.8 }
+      - { t: 69.5, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6 }
+      - { t: 76.5, on: { actor: nachiketa, y: 0.62, dx: 0.3 }, metres: 2.6 }
+      - { t: 83.1, on: { actor: nachiketa, y: 0.55, dx: 0.25 }, metres: 2.35 }
+      - { t: 85.0, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6 }
+      - { t: 88.0, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6, hold: true }
     temptation:
-      - { t: 97.0, on: { actor: yama, y: 0.86, dx: -0.2 }, metres: 3.6 }
-      - { t: 104.0, on: { actor: yama, y: 0.86, dx: -0.3 }, metres: 3.6 }
-      - { t: 109.5, on: { actor: nachiketa, y: 0.62, dx: 0.35 }, metres: 2.6 }
-      - { t: 116.0, on: { actor: nachiketa, y: 0.6, dx: 0.35 }, metres: 2.5 }
-      - { t: 122.0, on: { actor: nachiketa, y: 0.6, dx: 0.35 }, metres: 2.5, hold: true }
+      - { t: 88.0, on: { actor: yama, y: 0.86, dx: -0.2 }, metres: 3.6 }
+      - { t: 95.0, on: { actor: yama, y: 0.86, dx: -0.3 }, metres: 3.6 }
+      - { t: 100.5, on: { actor: nachiketa, y: 0.62, dx: 0.35 }, metres: 2.6 }
+      - { t: 107.0, on: { actor: nachiketa, y: 0.6, dx: 0.35 }, metres: 2.5 }
+      - { t: palm2+2, on: { actor: nachiketa, y: 0.51, dx: 0.19 }, metres: 2.18 }
+      - { t: realization_cut, on: { actor: nachiketa, y: 0.51, dx: 0.19 }, metres: 2.18, hold: true }
     understand:
-      - { t: 122.0, on: { actor: yama, y: 1.95, dx: 0.12 }, metres: 1.8 }
-      - { t: 130.0, on: { actor: yama, y: 1.9, dx: 0.12 }, metres: 2.0 }
+      - { t: 113.0, on: { actor: yama, y: 1.95, dx: 0.12 }, metres: 1.8 }
+      - { t: 121.0, on: { actor: yama, y: 1.9, dx: 0.12 }, metres: 2.0 }
     teacher:
-      - { t: 130.0, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6 }
-      - { t: 137.0, on: { mid: [nachiketa, yama], y: 1.05 }, metres: 4.4 }
-      - { t: 141.0, on: { mid: [nachiketa, yama], y: 1.0 }, metres: 4.2 }
+      - { t: 121.0, on: { mid: [nachiketa, yama], y: 1.1 }, metres: 4.6 }
+      - { t: 128.0, on: { mid: [nachiketa, yama], y: 1.05 }, metres: 4.4 }
+      - { t: 132.0, on: { mid: [nachiketa, yama], y: 1.0 }, metres: 4.2 }
       - { t: end, on: { mid: [nachiketa, yama], y: 1.25 }, metres: 5.2 }

@@ -13,11 +13,14 @@ description: |
 pinned_comment: "Agar Yamraj aapko teen var dete, to aap teesra var kya maangte?"
 tags: ["Nachiketa", "Nachiketa Yamraj", "Nachiketa ki kahani", "Katha Upanishad", "Upanishad ki kahani", "Yamraj"]
 hashtags: ["#Shorts", "#Nachiketa", "#Upanishad"]
+# The replacement retains covers/cover.jpg and covers/cover-16x9.jpg from the first upload.
+# These times locate the corresponding scenes in this cut. Preserve the original picked pair
+# in build/nachiketa/thumbnails/ as option-2-9x16.jpg and option-2-16x9.jpg when repackaging.
 thumbnail:
   headline: "मृत्यु से सवाल"
   kicker: "नचिकेता और यमराज"
   options:
-    - {t: 124.0}                                      # Yama's face, close, as he understands
-    - {t: 111.0, headline: "सब ठुकरा दिया"}           # the boy's palm turned away from every gift
-    - {t: 146.0, headline: "मृत्यु बने गुरु", place: bottom}       # Death kneeling as the boy's teacher
+    - {t: 115.0}                                      # Yama's face, close, as he understands
+    - {t: 102.0, headline: "सब ठुकरा दिया"}           # the boy's palm turned away from every gift
+    - {t: 136.0, headline: "मृत्यु बने गुरु", place: bottom}       # Death kneeling as the boy's teacher
   pick: 2

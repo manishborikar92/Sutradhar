@@ -1,6 +1,6 @@
 # A Sutradhar episode. Fill the production documents (00_brief to 06_blocking), then:
 #   python -m sutradhar check <slug>     the pre-production gates
-#   python -m sutradhar preview <slug>   a contact sheet of the picture
+#   python -m sutradhar animatic <slug>  review framing and timing with sound
 #   python -m sutradhar make <slug>      the finished, QA-checked MP4 and its review pack
 # Every time lives in 05_timeline.yaml; the blocking, scene.js and score.py read it, so picture and sound
 # always move together. cues here are extra named times shared by both (optional).
@@ -8,7 +8,7 @@ slug: nachiketa
 title:
   hi: नचिकेता
   en: Nachiketa
-duration: 152.0
+duration: 138.5
 fps: 30
 seed: 20261211
 fonts: ["Rozha One", "Tiro Devanagari Hindi"]
@@ -23,12 +23,14 @@ audio:
   voice_clear_max_db: 8.0
   line_trim_db: {chariots: 1.7, death: -1.0, hook: 1.5, faith: 1.2, end: 2.0}
   speaker_trim_db: {yama: 1.1}
-  voice_rooms: [{t: 0, room: open}, {t: night1, room: chamber}, {t: morning, room: open}]         # the space the voice is in: [{t: seconds or cue, room: open | chamber | hall | cave | dry}]
+  voice_rooms: [{t: 0.0, room: open}, {t: night1, room: chamber}, {t: morning, room: open}]         # the space the voice is in: [{t: seconds or cue, room: open | chamber | hall | cave | dry}]
 master:
   lufs: -14.0
   true_peak: -1.5
 notes: >
   Nachiketa and Yama, from the Katha Upanishad (First and Second Valli), in the tholu look.
+  The approved release uses a 320 kbps stereo AAC encode from master_mix.wav.
+  On a new render verify the encoded peak before delivery.
   Sources: Max Müller, Sacred Books of the East vol. 15 (sacred-texts.com), and Swami
   Paramananda's translation (Project Gutenberg #3283); every fact is quoted in
   01_research/dossier.yaml.

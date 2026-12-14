@@ -2,8 +2,8 @@
 
 Sutradhar turns an episode folder into a finished, reviewed vertical Short. Everything in the
 film is made in code: the picture is Canvas2D, the music and effects are synthesized in numpy,
-and HyperFrames renders the result in headless Chrome. The same episode always renders the
-same file.
+and HyperFrames renders the result in headless Chrome. See [Determinism](#determinism)
+for the limits of reproducibility across toolchains.
 
 ## Layout
 
@@ -51,13 +51,13 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     eleven.py              the API client: usage, voice, text to speech with timestamps
     takes.py               cached takes keyed by text, voice, model, settings and seed; voice QA
     assemble.py            takes on the timeline: the voice gate, the narration track, word times
-    cli.py                 voice status | plan | make --spend | import | times
+    cli.py                 voice status | plan | requests | make --spend | import | times | restore
   publish/                 release and YouTube
     release.py             07_release.yaml, the release gate, metadata.md, build/<slug>/release/
     thumbnail.py           the three thumbnail options drawn by the film (engine/kit/poster.js) and their gate
     youtube.py             the YouTube Data API client: resumable upload, playlists, read-back
     schedule.py            the daily 6:30 PM IST slot
-    publisher.py           plan (dry run), publish (private + scheduled, never twice), sync
+    publisher.py           plan, publish, check_upload (youtube verify), sync
     auth.py                youtube auth: loopback sign-in with PKCE
   run/                     python -m sutradhar run
     state.py               episodes/<slug>/state.json, input hashes, the run lock
@@ -70,6 +70,7 @@ engine/                    the picture engine, mounted into every composition as
   camera.js                pathCamera: smooth long takes through the world
   world.js                 one world in metres: scale, ground, contact and sky registration
   puppet.js                the rig: poses, acting keys, emotions, blinks, IK, lip sync
+  figure.js                shared geometry, clothing, turn width and subject registration
   kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
   looks/index.js           the looks the stage can draw in (LOOKS), each a kit with one contract
   looks/tholu/             Andhra leather shadow puppets on a lamp-lit cloth, on ones
@@ -125,8 +126,10 @@ which the bible gate and the identity gate compare against (`sutradhar/identity.
 6. **Picture gate.** `render.probe` runs `probe.mjs`: it seeks the composition, saves frames and
    reads what the scene registered (subjects, scale, ground, contacts, sky, texts, camera).
    `gates/picture.py` judges it.
-7. **Preview** contact sheet, then the **render** (HyperFrames, H.264 + AAC).
-8. **QA and review.** `qa.py` checks the MP4; `review.py` writes the review pack and `REVIEW.md`.
+7. **Preview.** Build the contact sheet.
+8. **Render.** HyperFrames encodes H.264 video and AAC audio.
+9. **QA and review.** `qa.py` checks the MP4, the identity gate compares the fingerprint
+   and `review.py` writes the review pack and `REVIEW.md`.
    `approve` signs off once every line is ticked.
 
 ## One clock
@@ -158,6 +161,8 @@ approved film was rendered with are kept in its ledger record (`made_with`).
 
 ## Outputs
 
-Everything goes to `build/<slug>/` (ignored by git): `audio/` (pre-mix, stems, master),
+Build products go to `build/<slug>/` (ignored by git). These include `audio/` (pre-mix, stems, master),
 `composition/`, `preview/contact_sheet.jpg`, `output/<slug>.mp4` with `captions.srt`,
-`qa_report.json` and `contact_sheet.jpg`, and `review/`.
+`qa_report.json` and `contact_sheet.jpg`, and `review/`. The animatic, thumbnails and
+release have their own subfolders there. Art goes in `episodes/<slug>/03_art/`.
+The metadata sheets live alongside the episode sources.

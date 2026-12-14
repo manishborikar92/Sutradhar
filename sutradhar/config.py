@@ -21,9 +21,6 @@ DEFAULTS: dict = {
     "run": {"max_repairs": 3, "min_free_gb": 5},
     "voice": {"usage_max_age_minutes": 60, "margin": 1.2, "default_chars_per_video": 900},
     "script": {
-        "aksharas_per_second": 5.5,
-        "min_speech_share": 0.45,
-        "max_speech_share": 0.75,
         "max_segment_aksharas": 140,
         "min_devanagari_share": 0.85,
     },
@@ -31,13 +28,13 @@ DEFAULTS: dict = {
     "story_edit": {
         "min_note_chars": 20,
         "questions": {
-            "hook": "Does the first spoken line make a newcomer want to know what happens next?",
+            "hook": "Does the opening give this audience a reason to keep watching, through words, action or sound?",
             "names": "Is every person, place and word a newcomer may not know made clear the first time it is heard?",
-            "followable": "Could someone who never heard the story follow it from the words alone, without the pictures?",
-            "turns": "Does every scene end with something changed?",
+            "followable": "Can a newcomer follow the story, including what the picture or sound will convey?",
+            "turns": "Do the changes in action, feeling or understanding make sense to the viewer?",
             "one_incident": "Is it one incident told whole (beginning, middle, end) without rushing to fit the length?",
             "who_speaks": "Is it always clear who is speaking?",
-            "ending": "Does the last line close the story rather than trail off?",
+            "ending": "Does the ending resolve the story through words, image or sound?",
         },
     },
     "elevenlabs": {
@@ -57,8 +54,6 @@ DEFAULTS: dict = {
         "max_lead_silence_s": 0.6,
         "max_tail_silence_s": 0.9,
         "max_peak_dbfs": -0.3,
-        "min_aksharas_per_second": 3.0,
-        "max_aksharas_per_second": 8.0,
         "fit_tolerance": 1.35,
         "retakes": 1,
     },

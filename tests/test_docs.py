@@ -79,10 +79,23 @@ def test_every_documented_config_key_exists():
     assert not bad, bad
 
 
+def test_local_markdown_links_and_headings():
+    for doc in DOCS:
+        for href in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+            if "://" in href:
+                continue
+            path, _, anchor = href.partition("#")
+            dest = doc.parent / path if path else doc
+            assert dest.exists(), f"{doc.name}: {href}"
+            if anchor:
+                headings = re.findall(r"^#{1,6} +(.+)$", dest.read_text(encoding="utf-8"), re.M)
+                assert anchor in {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}, f"{doc.name}: {href}"
+
+
 def test_every_stage_has_a_runbook_section_and_integrations_anchors_exist():
     runbook = (ROOT / "docs" / "RUNBOOK.md").read_text(encoding="utf-8")
     heads = set(re.findall(r"^## (\w+)$", runbook, re.M))
-    assert {s for s in STAGES if s != "ideate"} <= heads | {"ideate"}, set(STAGES) - heads
+    assert set(STAGES) <= heads, set(STAGES) - heads
     integ = (ROOT / "docs" / "INTEGRATIONS.md").read_text(encoding="utf-8")
     assert re.search(r"^## ElevenLabs$", integ, re.M) and re.search(r"^## YouTube$", integ, re.M)
 

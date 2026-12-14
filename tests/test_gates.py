@@ -132,12 +132,12 @@ def test_brief_rejects_repeat_topic():
     assert not G.gate_brief(Brief(slug="savitri", topic="savitri", duration=DUR), reg).passed
 
 
-def test_story_passes_and_catches_late_hook_and_flat_curve():
-    assert G.gate_story(story(), DUR).passed, G.gate_story(story(), DUR).failures()
-    late = G.gate_story(story(hook={"t": 5, "what": "x"}), DUR)
-    assert not late.checks["hook_by_3s"][0]
-    flat = story(beats=[dict(b.model_dump(), intensity=0.5) for b in story().beats])
-    assert not G.gate_story(flat, DUR).checks["emotional_curve_varies"][0]
+def test_story_checks_placement_without_prescribing_emotion_or_structure():
+    flat = [dict(b.model_dump(), intensity=0.5) for b in story().beats]
+    assert G.gate_story(story(hook={"t": 5, "what": "a flare"}, turn_at=39, beats=flat), DUR).passed
+    for hook in ({"t": 41, "what": "late"}, {"what": "missing time"}, {"t": 1, "what": ""}):
+        assert not G.gate_story(story(hook=hook), DUR).checks["hook_in_film"][0]
+    assert not G.gate_story(story(turn_at=-1), DUR).checks["turn_in_film"][0]
 
 
 def test_story_catches_gap_in_beats():
@@ -203,11 +203,15 @@ def test_shots_gate():
     assert r.passed, r.failures()
 
 
-def test_shots_gate_rejects_choppy_cutting():
+def test_shots_allow_quick_cuts_but_reject_empty_or_duplicate_takes():
     rows = [dict(id=f"c{i}", start=i * 2.5, end=(i + 1) * 2.5, framing="fs", why="because it matters", cut_reason="a new angle") for i in range(16)]
-    r = G.gate_shots(ShotList(shots=rows), DUR)
-    assert not r.checks["cut_budget"][0]
-    assert not r.checks["take_lengths"][0]
+    rows[0]["key"] = True
+    assert G.gate_shots(ShotList(shots=rows), DUR).passed
+    assert G.gate_shots(ShotList(shots=[dict(rows[0], end=DUR)]), DUR).passed
+    rows[1]["id"] = "c0"
+    assert not G.gate_shots(ShotList(shots=rows), DUR).checks["valid_takes"][0]
+    rows[1].update(id="c1", end=2.5)
+    assert not G.gate_shots(ShotList(shots=rows), DUR).checks["valid_takes"][0]
 
 
 def test_shots_gate_wants_a_reason_for_each_cut_and_ordered_paths():
@@ -377,23 +381,16 @@ def test_a_turning_figure_is_never_drawn_edge_on():
     import subprocess
 
     looks = ROOT / "engine" / "looks"
-    for f in looks.rglob("puppets.js"):
+    for f in [*looks.rglob("puppets.js"), *looks.rglob("figures.js")]:
         src = f.read_text(encoding="utf-8")
         assert not re.search(r"Math\.max\(\s*0\.0\d+\s*,\s*Math\.abs\(\s*turn", src), f
-    mod = (looks / "tholu" / "puppets.js").as_uri()
-    stub = (  # just enough of a page for the look to load outside a browser
-        "const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {}, data: new Uint8ClampedArray(16) })),"
-        " set: (o, k, v) => ((o[k] = v), true) });"
-        "const el = () => ({ getContext: () => ctx, width: 1080, height: 1920, style: {} });"
-        "globalThis.document = { createElement: el, getElementById: el, fonts: null };"
-    )
-    code = stub + f"import('{mod}').then(m => console.log(JSON.stringify([0, 0.01, 0.5, 1, -1].map(m.turnSquash))))"
+    mod = (ROOT / "engine" / "figure.js").as_uri()
+    code = f"import {{turnSquash}} from '{mod}'; console.log(JSON.stringify([0, 0.01, 0.5, 1, -1].map(turnSquash)))"
     try:
         out = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
     except FileNotFoundError:
         pytest.skip("node not installed")
-    if out.returncode != 0:
-        pytest.skip(f"puppets.js needs the browser: {out.stderr[:200]}")
+    assert out.returncode == 0, out.stderr
     import json
 
     w = json.loads(out.stdout.strip().splitlines()[-1])
@@ -627,11 +624,29 @@ def test_sound_continuity_checks():
     assert not G.music_gaps(music, sr, [(4.0, 4.6)])
 
 
-def test_story_pacing_gives_each_beat_room_and_holds_the_ending():
+def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
     beats = [{"t": i * 2, "end": i * 2 + 2, "beat": f"b{i}", "intensity": 0.3 + 0.03 * i, "colors": ["#ffffff"]} for i in range(19)]
     beats.append({"t": 38, "end": 40, "beat": "peak", "intensity": 0.95, "colors": ["#ffffff"]})
     g = G.gate_story(story(beats=beats), DUR)
-    assert not any(g.checks[k][0] for k in ("beat_count_fits_length", "beats_have_room", "ending_held"))
+    assert g.passed
+    beats[-1]["end"] = 38
+    assert not G.gate_story(story(beats=beats), DUR).checks["beat_intervals"][0]
+
+
+def test_one_musical_texture_and_intentional_quiet_are_valid():
+    tl = timeline(
+        sound_version=2,
+        sections=[dict(t=0, id="room", environment="hearth", pace="still", instruments=["veena"])],
+        silences=[(1, 6)],
+        silence_reasons=["A long wait in the dark"],
+        key_actions=[],
+    )
+    assert G.gate_timeline(tl, DUR).passed
+    tl.sections[0].t = DUR
+    assert not G.gate_timeline(tl, DUR).checks["section_times"][0]
+    tl.key_actions = timeline().key_actions
+    tl.key_actions[0].t1 = DUR + 1
+    assert not G.gate_timeline(tl, DUR).checks["key_action_times"][0]
 
 
 def test_story_must_name_one_incident_told_whole():

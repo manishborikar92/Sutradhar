@@ -155,8 +155,8 @@ def _captions(root: Path, yt: YouTube, vid: str, srt: Path, v, log) -> None:
 
 
 def check_upload(root: Path, slug: str, yt: YouTube, *, item: dict | None = None, meta: dict | None = None) -> list[str]:
-    """Read the video back from the channel and say everything that differs from the release:
-    the settings, the text, the custom thumbnail, the captions and the playlist. Reads only."""
+    """Check scheduled settings, text, caption language and playlist membership.
+    Thumbnail confirmation uses the local upload receipt. Reads only."""
     led = Ledger.load(root)
     v = led.video(slug)
     vid = (v.youtube or {}).get("id", "") if v else ""

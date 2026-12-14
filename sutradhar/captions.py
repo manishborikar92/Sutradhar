@@ -17,6 +17,34 @@ from .gates.preproduction import aksharas
 
 KINDS = ("caption", "subtitle", "title")
 PHRASE_AKSHARAS = 16  # one phrase reads in a glance on a phone: one line of the cartouche at full size
+MAX_DRIFT = 0.55  # protect the word anchor when borrowing time from a neighbouring phrase
+
+
+def minimum_display(text: str) -> float:
+    """Spoken phrases have audible context. Standalone cards keep the full reading allowance."""
+    return max(0.85, aksharas(text) / 8)
+
+
+def timed_phrases(x, words: list | None, caption_timing: str) -> list[list]:
+    """Keep every word in its cue. Only move an internal boundary if a phrase needs time."""
+    original = phrases(x, words)
+    if caption_timing == "legacy" or not words or len(original) < 2:
+        return original
+    # Backward deadlines reserve room for the following phrases. Then stay as close
+    # as possible to each recorded onset. Infeasible timings fail the reading check.
+    durations = [minimum_display(p[0]) for p in original]
+    latest = [x.t1] * (len(original) + 1)
+    for i in reversed(range(len(original))):
+        latest[i] = min(original[i][1] + MAX_DRIFT, latest[i + 1] - durations[i])
+    times = [x.t0]
+    for i in range(1, len(original)):
+        anchor = original[i][1]
+        earliest = max(times[-1] + durations[i - 1], anchor - MAX_DRIFT)
+        if earliest > latest[i] + 1e-6:
+            return original
+        times.append(round(max(earliest, min(anchor, latest[i])), 3))
+    times.append(x.t1)
+    return [[row[0], times[i], times[i + 1]] for i, row in enumerate(original)]
 
 
 def split_phrases(text: str, limit: int = PHRASE_AKSHARAS) -> list[str]:
@@ -91,7 +119,7 @@ def cues(tl: Timeline, kinds=KINDS, words: dict | None = None) -> list[dict]:
             continue
         cue = {"id": x.id, "t0": x.t0, "t1": x.t1, "text": x.text, "kind": x.kind}
         if x.kind in ("caption", "subtitle"):
-            ph = phrases(x, words.get(x.id))
+            ph = timed_phrases(x, words.get(x.id), tl.caption_timing)
             if len(ph) > 1:
                 cue["phrases"] = ph
         out.append(cue)

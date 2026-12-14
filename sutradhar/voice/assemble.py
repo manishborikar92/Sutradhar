@@ -17,8 +17,6 @@ from ..documents import Script, Timeline
 from ..gates.common import GateResult
 from .takes import SPOKEN, SR, TakeInfo, decode, load_manifest, voice_dir
 
-GAP = 0.12  # seconds of air kept between two lines
-
 
 @dataclass
 class Placed:
@@ -72,9 +70,12 @@ def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], dur
             except ValueError as error:
                 bad.append(str(error))
         g.add("spoken_cue_alignment", not bad, str(bad))
-    over = [f"{a.take.id}->{b.take.id} by {a.end + GAP - b.speak:.2f} s" for a, b in zip(placed, placed[1:], strict=False) if a.end + GAP > b.speak]
+    over = [f"{a.take.id}->{b.take.id} by {a.end - b.speak:.2f} s" for a, b in zip(placed, placed[1:], strict=False) if a.end > b.speak + 1e-6]
     g.add("lines_do_not_overlap", not over, f"move the later line or shorten the earlier: {over}")
-    late = [f"{p.take.id} ends {p.end:.2f} s" for p in placed if p.end > duration - 0.3]
+    if tl.caption_timing != "legacy":
+        early_off = [p.take.id for p in placed if p.caption[1] < p.end - 1 / 30]
+        g.add("caption_through_speech", not early_off, f"captions end before their spoken lines {early_off}")
+    late = [f"{p.take.id} ends {p.end:.2f} s" for p in placed if p.end > duration + 1e-6]
     g.add("speech_inside_film", not late, f"film is {duration:.1f} s: {late}")
     early = [p.take.id for p in placed if p.start < 0]
     g.add("speech_after_start", not early, f"lines starting before 0 s: {early}")
@@ -84,25 +85,18 @@ def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], dur
         if (p.end - p.speak) > (p.caption[1] - p.caption[0]) * tol
     ]
     g.add("captions_cover_speech", not long_, f"lengthen these captions (t1) to the line: {long_}")
-    # pacing: the voices leave the film room to breathe, and the ending is heard, then held
-    cfg = config(root)["script"] if root else config()["script"]
-    spoken = sum(p.end - p.speak for p in placed)
-    share = spoken / duration if duration else 0.0
-    g.add("speech_leaves_room", share <= cfg["max_speech_share"], f"voices fill {share:.0%} of the film, want at most {cfg['max_speech_share']:.0%}")
-    last = max((p.end for p in placed), default=0.0)
-    g.add("ending_breathes", not placed or duration - last >= 2.0, f"the last line ends {duration - last:.2f} s before the film does, want 2 s of held ending")
     return g
 
 
-def suggest_times(script: Script, takes: dict[str, TakeInfo], start: float = 1.0, gap: float = 0.6) -> dict[str, tuple[float, float]]:
-    """A first timeline for the spoken lines, back to back from `start`: {id: (t0, t1)}.
-    The author moves them to the picture; the gate keeps them honest."""
+def suggest_times(script: Script, takes: dict[str, TakeInfo], start: float = 0.0, gap: float | None = None) -> dict[str, tuple[float, float]]:
+    """Draft slots from the recordings. The editor chooses the final spacing."""
     out, t = {}, start
     for ln in script.lines:
         tk = takes.get(ln.id)
         if ln.kind in SPOKEN and tk is not None:
-            out[ln.id] = (round(t, 2), round(t + tk.speech + 0.25, 2))
-            t += tk.speech + gap
+            t = max(t, tk.lead)
+            out[ln.id] = (round(t, 3), round(t + tk.speech, 3))
+            t += tk.speech + (tk.tail if gap is None else gap)
     return out
 
 

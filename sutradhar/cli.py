@@ -28,7 +28,7 @@ Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar thumbnail <slug> draw the three thumbnail options and check them
     python -m sutradhar metadata <slug>  check the release text, write episodes/<slug>/metadata.md
     python -m sutradhar package <slug>   check 07_release.yaml, build build/<slug>/release
-    python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | sync
+    python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | verify <slug> | sync
 
 Making a film again (docs/RUNBOOK.md, "Making a film again")
     python -m sutradhar repro check <slug>          is everything the film is made from committed?

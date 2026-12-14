@@ -75,8 +75,7 @@ def _git(root: Path, *args: str) -> str:
 
 
 def preflight(root: Path, *, mode: str = "offline", needs_render: bool = True, voice_chars: int = 0) -> GateResult:
-    """Every check a run needs. `voice_chars` > 0 means the film is narrated and the mode
-    may spend voice characters (semi or auto)."""
+    """Check run requirements. A positive voice_chars requests a budget check outside offline mode."""
     cfg = config(root)
     g = GateResult("preflight")
     g.add("python", sys.version_info >= (3, 11), f"python {sys.version.split()[0]}, want 3.11+")

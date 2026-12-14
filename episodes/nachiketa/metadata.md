@@ -65,9 +65,9 @@ Kicker:
 नचिकेता और यमराज
 ```
 
-- Option 1: frame at 124.0 s
-- Option 2: frame at 111.0 s (picked)
-- Option 3: frame at 146.0 s
+- Option 1: frame at 115.0 s
+- Option 2: frame at 102.0 s (picked)
+- Option 3: frame at 136.0 s
 
 Files: build/nachiketa/thumbnails/option-2-9x16.jpg (Shorts, 1080x1920) and option-2-16x9.jpg (1280x720).
 

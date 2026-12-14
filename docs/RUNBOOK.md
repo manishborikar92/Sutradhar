@@ -8,8 +8,8 @@ the same command again.
 
 ```
 python -m sutradhar run                       # start: picks the best available story
-python -m sutradhar run --story nachiketa     # start with a named catalog story
-python -m sutradhar run <slug>                # carry on after writing what it asked for
+python -m sutradhar run --story <id>          # choose an available catalog story
+python -m sutradhar run <slug> --mode offline # resume an offline run. Keep the original mode.
 python -m sutradhar run --mode auto           # the whole way: voice, release, upload, schedule, git
 ```
 
@@ -17,7 +17,8 @@ The one-prompt workflow in Claude Code is `/next-video` (`.claude/commands/next-
 simply "Make the next Sutradhar video.": the agent runs `run --mode auto` and writes whatever it
 asks for until the run ends.
 
-Every call prints one JSON object. Read `status`:
+Each call prints JSON. When resuming, copy the returned `next` command. Omitting
+`--mode` selects offline even when the previous invocation used another mode.
 
 | status | exit | what to do |
 |---|---|---|
@@ -30,8 +31,8 @@ Modes:
 
 - `offline` (default) spends nothing, reaches the network for nothing, and ends at an
   approved film. A narrated brief needs its takes already made.
-- `semi` also writes the release folder, and stops before publishing. Voice takes are bought
-  only with `voice make <slug> --spend`.
+- `semi` also writes the release folder and stops before publishing. Like offline, it uses
+  existing takes. Buying missing takes separately requires explicit spending approval.
 - `auto` does everything: buys the voice takes (paid ElevenLabs plan only), packages,
   uploads privately and schedules the film for the next free 6:30 PM IST slot (when
   `publishing: on` in `ledger/control.yaml`; `dry_run` says what it would upload), reads the
@@ -50,7 +51,7 @@ frames; never commit, publish or buy voice outside what the mode allows (see AGE
 
 Python 3.11+, Node 22+, FFmpeg, HyperFrames installed, at least `run.min_free_gb` free, a valid
 ledger, the kill switch off (`ledger/control.yaml`), no claim older than `claims.ttl_hours`,
-and not on `main`. A narrated film in semi or auto mode also needs voice characters: with
+and off `main` and `master`. An auto run planning narration checks the voice budget. With
 `ELEVENLABS_API_KEY` set, the account is read live (`python -m sutradhar voice status`).
 Without a key, a budget can be recorded by hand: `python -m sutradhar preflight --voice-left
 <N>` writes `build/_voice_usage.json`, which counts for `voice.usage_max_age_minutes`. Either
@@ -100,16 +101,16 @@ Write `episodes/<slug>/01_research/dossier.yaml` before any story document.
 
 ## script
 
-Needed when the brief has `voice: true`; checked whenever it exists. Write every line the film
+Required when the brief has `voice: true` and checked whenever it has lines. Write every line the film
 says or shows in `01_story/script.yaml`. Each line lists the dossier `facts` it rests on; only
 `framing` lines (a question to the viewer, a title) may state nothing. A number in a line must
 appear in a fact it cites. The film ends on its own last line: no "part 2", no "next video", no
 question or trailing dots at the end. Hindi lines are written in Devanagari and stay under
-`script.max_segment_aksharas`; narration must fit the film's length.
+`script.max_segment_aksharas`; the voice gate checks the actual recorded timings.
 
 For a narrated film, the stage then wants the story editor's read-through before any voice is
 recorded (`01_story/read_through.yaml`, from the starter): read the script aloud as someone who
-has never heard the story would hear it, without the pictures, and answer each question in
+has never heard the story would hear it, identifying what the picture or sound must convey. Answer each question in
 config.yaml `story_edit.questions` (hook, names, followable, turns, one incident, who speaks,
 ending) yes or no with what in the script shows it. A no means change the script and read it
 again; add questions of your own where the story needs them. `script` is the digest of the script
@@ -118,12 +119,12 @@ direction does not.
 
 ## voice
 
-Only for a brief with `voice: true` (docs/INTEGRATIONS.md#elevenlabs). An `auto` run with a
+Only for a brief with `voice: true` (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)). An `auto` run with a
 fresh brief chooses narration itself when ElevenLabs is set up on a paid plan, and makes the
 film captioned otherwise.
 
-1. The stage makes a take for every spoken line of `01_story/script.yaml` that has none, in
-   `episodes/<slug>/voice/`, within the characters left. Cached takes cost nothing.
+1. Every mode reuses takes in `episodes/<slug>/voice/`. Only `auto` buys missing takes during a run.
+   In other modes import existing audio or use `python -m sutradhar voice make <slug> --spend` with approval.
 2. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
 3. If the stage is `blocked` (no key, a free plan, too few characters), either set
    `voice: false` in the brief to make the film captioned, or tell the person what to fix.
@@ -138,10 +139,14 @@ film captioned otherwise.
 
 ## plan
 
-The pre-production documents, in order, as docs/PRODUCTION.md describes: `01_story/beats.yaml`,
+Complete the [production documents](PRODUCTION.md#documents-and-gates) in order. Fill in `01_story/beats.yaml`,
 `02_bible.yaml`, `04_shots.yaml`, `05_timeline.yaml`, and the brief's remaining fields. Take the
 story's facts from the dossier (`facts` in beats.yaml cite them) and the words on screen from
 the script. `python -m sutradhar check <slug>` shows every failure at once.
+
+Choose the length and rhythm for this audience using [Pacing](PRODUCTION.md#pacing).
+For narrated films, build around the actual takes. Set the duration in both the brief
+and `episode.yaml`.
 
 Plan one audio transition per shot boundary and an environment for each section. Prefer
 music-only pauses when the story needs stillness. Check action anchors against the visual
@@ -149,16 +154,16 @@ blocking and spoken anchors against the approved take timings.
 
 ## animate
 
-Block the film in `06_blocking.yaml` and write `score.py` from the timeline (docs/PRODUCTION.md,
-"The scene kit" and the craft rules). The run waits until both differ from the starter, then
+Block the film in `06_blocking.yaml` and write `score.py` from the timeline. See
+[the scene kit](PRODUCTION.md#the-scene-kit) and [craft rules](PRODUCTION.md#the-craft-rules).
+The run waits until both differ from the starter, then
 runs the blocking gate. Keep the starter `scene.js` (it stages the blocking with the kit) unless
 the film has a signature moment the kit cannot stage: draw that in a hook (`behind`, `front`,
 `over`, `actors`, `light`). A film whose own `scene.js` draws everything needs no blocking.
 
-Then `python -m sutradhar animatic <slug>` and watch `build/<slug>/animatic/animatic.mp4` with
-sound: is every line heard over the picture it describes, is each character in frame when it
-speaks or acts, does each beat get time to land? Fix the timing, blocking or camera before
-`make`. When a person is directing the film, show them the animatic and wait for their go-ahead.
+Run `python -m sutradhar animatic <slug>` and review `build/<slug>/animatic/animatic.mp4`
+with sound at normal speed. Check clarity, then rhythm. Repeat after timing changes.
+When a person is directing the film, show them the animatic and wait for their go-ahead.
 
 ## make
 
@@ -170,7 +175,7 @@ score or the documents, never the gate. Each failed attempt counts toward `run.m
 
 For v2, inspect `audio/continuity.json`, the mix gate and the encoded QA report.
 Audition the film in stereo and mono including every cut, soft line, masked cue and decay.
-Open `build/<slug>/review/`: watch the MP4 with sound, then the strips, `faces.jpg`,
+Watch `build/<slug>/output/<slug>.mp4` with sound. In `build/<slug>/review/` check the strips, `faces.jpg`,
 `shots.jpg` and `timeline.jpg`, then `motion/`: the shots at half speed and the onion skins, for the Motion line. Tick a line of `REVIEW.md` only for what you checked across the
 whole film; fix anything that fails and run again (a new render needs a new review). When every
 line is ticked the run approves the film and records it in the ledger as produced, with its
@@ -196,7 +201,8 @@ Write `episodes/<slug>/07_release.yaml` (the run copies a starter with the rules
   off: `python -m sutradhar thumbnail <slug>` writes 9:16 and 16:9 files and checks that the
   headline is legible and the subject big and clear.
 
-`python -m sutradhar metadata <slug>` checks it all and writes `episodes/<slug>/metadata.md`,
+`python -m sutradhar metadata <slug>` checks the release text and writes `episodes/<slug>/metadata.md`
+and `episodes/<slug>/metadata.json`,
 everything ready to copy. Each field a person pastes into YouTube Studio (title, other titles,
 description, tags, hashtags, pinned comment, thumbnail headline) is in its own fenced block so it
 copies whole. Show metadata the same way wherever you share it (a chat, a report): one fenced
@@ -206,20 +212,19 @@ block per field, with the field's name above it. The run checks it (`release_wri
 
 ## publish
 
-`auto` runs only (docs/INTEGRATIONS.md#youtube). With `publishing: on` the film is uploaded
+Only `auto` runs this stage. See [YouTube](INTEGRATIONS.md#youtube). With `publishing: on` the film is uploaded
 private and scheduled for the next free 6:30 PM IST slot; with `dry_run` the run says what it
 would send and uploads nothing; with `off` it stops at the release folder. A `blocked` publish
 names the cause (sign-in, quota, channel): fix it, then `python -m sutradhar youtube publish
 <slug>` carries on and never uploads twice. `python -m sutradhar youtube plan <slug>` shows
 what would be sent without any network call.
 
-Once YouTube has processed the video, the run sets the custom thumbnail (a Short drops one set
-earlier and shows a frame), uploads `captions.srt` as a published Hindi track, and adds the film
+Once YouTube has processed the video, the run requests the custom thumbnail,
+uploads `captions.srt` as a published Hindi track, and adds the film
 to the "Sutradhar: Kathayein" playlist, making the playlist if the channel has none. It then
-reads everything back (privacy, slot, made for kids, title, description, tags, category,
-languages, thumbnail, captions, playlist) and calls the film `scheduled` only when all of it
-matches; otherwise the publish is `blocked` with what differs. `python -m sutradhar youtube
-verify <slug>` runs the same read-back at any time.
+runs the [scheduled upload checks](INTEGRATIONS.md#youtube) before recording `scheduled`.
+Use `python -m sutradhar youtube verify <slug>` for a read-only check while scheduled.
+Publishing again cannot replace an uploaded file.
 
 ## sync
 
@@ -257,7 +262,7 @@ Compare the result with `python -m sutradhar repro compare <original.mp4> <new.m
 - **The run says another run holds the lock.** Wait for it. A lock left by a process that has
   ended is taken over on the next run.
 - **Start an episode over.** Delete `episodes/<slug>/state.json`; the documents stay.
-- **Publishing stopped.** Read the reason, fix it (docs/INTEGRATIONS.md#youtube), then
+- **Publishing stopped.** Read the reason, fix it using [YouTube troubleshooting](INTEGRATIONS.md#youtube), then
   `python -m sutradhar youtube publish <slug>`. The ledger and the upload marker make a repeat
   safe.
 - **Stop everything.** `python -m sutradhar ledger pause --why "..."`: no run starts until

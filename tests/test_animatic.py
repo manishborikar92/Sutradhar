@@ -19,3 +19,9 @@ def test_each_frame_is_held_until_the_next_and_the_last_until_the_end(tmp_path):
     holds = [float(x.split()[1]) for x in script.splitlines() if x.startswith("duration")]
     assert holds == [0.5, 0.5, 1.0]
     assert script.splitlines()[-1] == f"file '{Path(frames[-1]).resolve().as_posix()}'"
+
+
+def test_rapid_inserts_are_sampled_before_the_next_cut():
+    ts = frame_times(4, [0, 1.05, 1.12, 3.95])
+    assert any(1.05 <= t < 1.12 for t in ts)
+    assert any(3.95 <= t < 4 for t in ts)

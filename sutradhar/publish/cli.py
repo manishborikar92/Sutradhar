@@ -5,11 +5,11 @@ metadata <slug>              check the release text; write episodes/<slug>/metad
 package <slug>               check 07_release.yaml and build build/<slug>/release (no network)
 youtube auth                 sign in to the channel in the browser; saves the refresh token
 youtube check [--enable]     who is signed in; pins the channel in ledger/control.yaml;
-                             --enable turns publishing on for auto runs (reads only)
+                             --enable turns publishing on in the local ledger
 youtube plan <slug>          what publishing would send, and when (no network)
 youtube publish <slug>       upload privately and schedule at the next free slot
-youtube verify <slug>        read the video back: settings, text, thumbnail, captions, playlist
-youtube sync                 bring the ledger in step with the channel (reads only)
+youtube verify <slug>        check scheduled settings, text, captions, playlist and the local thumbnail record
+youtube sync                 read the channel and update the local ledger
 """
 
 from __future__ import annotations

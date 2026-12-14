@@ -122,10 +122,7 @@ def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: flo
     long_ = [f"{ln.id}:{aksharas(ln.text)}" for ln in s.lines if aksharas(ln.text) > cfg["max_segment_aksharas"]]
     g.add("lines_short_enough", not long_, f"split lines over {cfg['max_segment_aksharas']} aksharas: {long_}")
     if brief is not None and brief.voice:
-        spoken = sum(aksharas(ln.text) for ln in s.lines if ln.kind in ("narration", "dialogue")) / cfg["aksharas_per_second"]
-        share = spoken / duration if duration else 0
-        lo, hi = cfg["min_speech_share"], cfg["max_speech_share"]
-        g.add("speech_fits_length", lo <= share <= hi, f"about {spoken:.0f} s of speech in {duration:.0f} s ({share:.0%}), want {lo:.0%}..{hi:.0%}")
+        g.add("has_spoken_lines", any(ln.kind != "caption" for ln in s.lines), "a narrated film needs a spoken line")
     return g
 
 

@@ -70,9 +70,6 @@ from .picture import (  # noqa: F401
     visible,
 )
 from .preproduction import (  # noqa: F401
-    CLOSE,
-    MAX_CUTS_PER_MIN,
-    MIN_TAKE,
     aksharas,
     contrast_ratio,
     gate_art,

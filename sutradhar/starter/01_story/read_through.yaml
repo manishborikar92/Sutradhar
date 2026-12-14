@@ -1,5 +1,5 @@
 # Story Editor: read the script through before any voice is recorded, as someone who has never
-# heard the story would hear it, aloud, without the pictures. Answer each question in config.yaml
+# heard the story would hear it, aloud. Note where the picture or sound carries meaning. Answer each question in config.yaml
 # story_edit.questions yes or no, with what in the script shows it. A no means change the script
 # and read it again. Add questions of your own where this story needs them.
 # `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,

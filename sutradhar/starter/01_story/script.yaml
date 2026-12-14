@@ -1,7 +1,7 @@
 # Story Writer: every line the film says or shows. Each line names the dossier facts it rests
 # on; only "framing" lines (a question to the viewer, a title) may state nothing. The film
 # ends on its own last line: no "part 2", no question or trailing dots at the end.
-# Needed when the brief has voice: true; checked whenever it exists.
+# Required for voice: true. An empty starter script is optional for a captioned film.
 language: hi
 title: ""
 lines: []

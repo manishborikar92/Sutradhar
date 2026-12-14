@@ -3,7 +3,7 @@ slug: starter
 story_id: ""              # from ledger/catalog.yaml (`python -m sutradhar ideate` lists free ones)
 topic: ""                 # one line in plain words; checked against every film already made
 language: hi
-duration: 75.0           # as long as the one incident needs: 60 to 120 s (Shorts run to 3 min)
+duration: 75.0           # placeholder only. Choose for this story and audience, matching episode.yaml
 fps: 30
 voice: false              # a run turns this on when the account can pay and publish; true: narrator + character voices within elevenlabs.film_credit_budget
 audience: ""

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 from PIL import Image
@@ -28,8 +29,9 @@ SIZE = (540, 960)
 def frame_times(duration: float, shot_starts: list[float], step: float = STEP) -> list[float]:
     """A frame at every `step` and just inside every shot, in order, none past the end."""
     ts = {round(i * step, 3) for i in range(int(duration / step) + 1)}
-    ts |= {round(min(duration - 0.05, t + 0.1), 3) for t in shot_starts if 0 < t < duration}
-    return sorted(t for t in ts if t < duration - 0.02)
+    boundaries = sorted({0, duration, *(t for t in shot_starts if 0 < t < duration)})
+    ts.update(round(start + min(0.1, (end - start) / 2), 3) for start, end in pairwise(boundaries) if start)
+    return sorted(t for t in ts if t < duration)
 
 
 def concat_list(frames: list[Path], times: list[float], duration: float) -> str:

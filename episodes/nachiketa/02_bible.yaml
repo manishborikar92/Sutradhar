@@ -24,13 +24,13 @@ camera_grammar:
   - read the cloth left to right, home to Death's door; the father stands on the left, Yama always on the right, the boy between
   - step back wide for places (the sacrifice yard, the road, the door at night) and lean in close for faces that decide something
   - whoever speaks is framed with room in front of the face, and the lamp settles toward them
-  - hold still when the boy waits or refuses; move only when someone moves
+  - approach the boy through the three nights and settle on his face as he refuses
 native_move: >
   The puppeteer's hand turns a hide: the boy turns his open palm away from each of Death's gifts
   while Death leans in, and on the last refusal Death's tall figure slowly lowers itself to kneel,
   level with the boy, as the lamp comes up warm.
 signature_shot: temptation
-style_frames: [12.0, 64.0, 104.0, 146.0]
+style_frames: [10.5, 53.0, 94.0, 133.0]
 identity:
   medium: dyed leather shadow puppets on a cloth screen lit by a single oil lamp, a sacrifice fire and a dark door of Death
   motion: rod puppets on ones, a boy who walks and kneels, a tall god who leans in and at last kneels down

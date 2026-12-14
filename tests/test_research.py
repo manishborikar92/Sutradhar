@@ -121,9 +121,12 @@ def test_a_script_without_a_dossier_fails():
     assert not gate_script(script(GOOD), None, brief(), 30).checks["dossier_exists"][0]
 
 
-def test_narration_must_fit_the_length():
-    g = gate_script(script(GOOD), dossier(), brief(voice=True), 90)
-    assert not g.checks["speech_fits_length"][0], "four short lines cannot fill 90 s of narration"
+def test_sparse_narration_is_valid_but_voice_requires_spoken_lines():
+    sc = script(GOOD)
+    assert gate_script(sc, dossier(), brief(voice=True), 90).passed
+    for line in sc.lines:
+        line.kind = "caption"
+    assert not gate_script(sc, dossier(), brief(voice=True), 90).checks["has_spoken_lines"][0]
 
 
 def test_the_sample_film_s_dossier_and_script_pass():

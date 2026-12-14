@@ -6,7 +6,7 @@ Every episode folder has, next to episode.yaml, scene.js and score.py:
     01_research/dossier.yaml    Researcher          sources and quoted facts the film may state
     01_story/script.yaml        Story Writer        every line said or shown, each resting on dossier facts
     01_story/read_through.yaml  Story Editor        script read-through before any voice is recorded
-    01_story/beats.yaml         Story Writer        logline, three structures, arc, beat sheet, facts
+    01_story/beats.yaml         Story Writer        logline, structure, arc, beat sheet, facts
     02_bible.yaml               Creative Director   look, references, palette, camera grammar, sound palette
     03_art/                     Art Director        color_script.png, model_sheet.png, style frames (generated)
     04_shots.yaml               Cinematographer     shot list with framing, angle, move and why
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AliasChoices, BaseModel, Field, model_validator
 
 FRAMINGS = ("ews", "ws", "fs", "ms", "mcu", "cu", "ecu", "insert")
 ANGLES = ("eye", "low", "high", "top", "ots", "dutch")
@@ -92,7 +92,7 @@ class Story(BaseModel):
     why: str = ""
     hook: dict  # {t: seconds, what: text}
     turn_at: float
-    ending_echo: str
+    ending_echo: str = ""
     characters: list[Character] = []
     beats: list[Beat]
     facts: list[Fact] = []
@@ -163,8 +163,7 @@ class CamKey(BaseModel):
 
 
 class Shot(BaseModel):
-    """A take. Prefer few long takes with a camera path over many short shots: a cut must
-    earn its place (cut_reason), and the camera travels inside the take instead."""
+    """A take and the story reason for its framing and transition."""
 
     id: str
     start: float
@@ -240,6 +239,8 @@ class KeyAction(BaseModel):
 
 
 class Timeline(BaseModel):
+    # Accept the original review timeline key for backwards compatibility.
+    caption_timing: Literal["legacy", "words", "dialogue", "visual"] = Field("legacy", validation_alias=AliasChoices("caption_timing", "pacing_profile"))
     sound_version: Literal[1, 2] = 1  # unversioned films reproduce the original mix
     pauses: list[Pause] = []
     silence_reasons: list[str] = []
