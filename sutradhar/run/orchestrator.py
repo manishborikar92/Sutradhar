@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -519,11 +520,16 @@ def _save_to_git(c: Ctx, res: dict, push_too: bool) -> dict:
         yt = (c.state.stages["publish"].outputs or {}).get("youtube")
         if yt:
             what = f"feat(episode): publish {c.slug} ({c.state.story_id})"
+    lib, left = library_to_commit(c) if res["status"] == "done" else ([], {})
     try:
-        h = commit_episode(c.root, c.slug, c.state.story_id, what)
+        h = commit_episode(c.root, c.slug, c.state.story_id, what, library=lib)
     except RuntimeError as e:
         return {"git": f"not saved to git: {e}"}
     out = {"commit": h}
+    if lib and h:
+        out["library"] = lib
+    if left:
+        out["library_left"] = left
     if push_too and h:
         try:
             out["push"] = push(c.root)
@@ -552,6 +558,7 @@ def _start(root: Path, slug: str | None, story: str | None, mode: str) -> RunSta
         story, why, score = picks[0].id, "; ".join(picks[0].why), picks[0].score
     slug = slug or _free_slug(led, story, root)
     st = RunState(slug=slug, story_id=story, mode=mode, run_id=f"{mode}-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
+    st.library_base = library_changes(root)
     ide = st.stage("ideate")
     ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "score": score}
     st.note("ideate", "done", f"{story}: {why}")
@@ -631,21 +638,71 @@ def check_git_identity(root: Path) -> str:
 
 
 LOCAL_FILES = ("state.json", ".run.lock", ".state.*.tmp", "03_art", "__pycache__")
+# the shared libraries a film adds to when it needs a character, set piece, effect or sound they
+# do not have yet (docs/PRODUCTION.md, "Making what the film needs"), and the tests that cover them
+LIBRARIES = ("engine", "sutradhar/audio", "tests")
 
 
-def commit_episode(root: Path, slug: str, story_id: str, message: str = "") -> str:
+def library_changes(root: Path) -> list[str]:
+    """Files in the shared libraries that differ from the last commit, new files included."""
+    r = _git(root, "status", "--porcelain", "--untracked-files=all", "--", *LIBRARIES)
+    if r.returncode != 0:
+        return []
+    return sorted({ln[3:].split(" -> ")[-1].strip('"') for ln in r.stdout.splitlines() if len(ln) > 3})
+
+
+def library_checks(root: Path, files: list[str]) -> list[str]:
+    """The checks shared code must pass before a run commits it: ruff, node --check on every
+    JavaScript file it changed, and the whole test suite. Returns what failed."""
+    py = sys.executable
+    cmds = [[py, "-m", "ruff", "check", "."], [py, "-m", "ruff", "format", "--check", "."]]
+    cmds += [["node", "--check", f] for f in files if f.endswith((".js", ".mjs")) and (root / f).exists()]
+    cmds.append([py, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
+    for cmd in cmds:
+        r = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            name = " ".join(cmd[2:] if cmd[0] == py else cmd)
+            return [f"{name} failed: {(r.stdout + r.stderr).strip()[-400:]}"]
+    return []
+
+
+def library_to_commit(c: Ctx) -> tuple[list[str], dict]:
+    """The library files this run changed, to commit with its film once the checks pass, and
+    what it leaves for the owner (with why): files already changed before the run started, or
+    everything when the start was not recorded or a check fails."""
+    changed = library_changes(c.root)
+    if not changed:
+        return [], {}
+    base = c.state.library_base
+    if base is None:
+        return [], {"files": changed, "why": "this run did not record the libraries when it started"}
+    mine, theirs = [f for f in changed if f not in base], [f for f in changed if f in base]
+    left = {"files": theirs, "why": "already changed before this run started"} if theirs else {}
+    if not mine:
+        return [], left
+    bad = library_checks(c.root, mine)
+    if bad:
+        return [], {"files": sorted(changed), "why": "; ".join(bad)}
+    return mine, left
+
+
+def commit_episode(root: Path, slug: str, story_id: str, message: str = "", library: list[str] | tuple = ()) -> str:
     """Commit the episode folder and the ledger on the studio branch, under the configured git
-    identity. Refuses main, another branch and another identity; returns the short hash, or ""
-    when there was nothing to commit."""
+    identity, with the shared library files the film added (`library`, already checked).
+    Refuses main, another branch and another identity; returns the short hash, or "" when there
+    was nothing to commit."""
     check_git_identity(root)
     paths = [p for p in (f"episodes/{slug}", "ledger") if (root / p).exists()]
     local = [f":(exclude)episodes/{slug}/{n}" for n in LOCAL_FILES]  # a run's own bookkeeping stays on the PC
-    r = _git(root, "add", "-A", "--", *paths, *local) if paths else None
+    r = _git(root, "add", "-A", "--", *paths, *library, *local) if paths or library else None
     if r is not None and r.returncode != 0:
         raise RuntimeError(f"git add failed: {r.stderr.strip()[-300:]}")
     if _git(root, "diff", "--cached", "--quiet").returncode == 0:
         return ""
-    r = _git(root, "commit", "-m", message or f"feat(episode): add {slug} ({story_id})")
+    message = message or f"feat(episode): add {slug} ({story_id})"
+    if library:
+        message += "\n\nAdds to the shared libraries what the film needed:\n" + "\n".join(f"- {f}" for f in library)
+    r = _git(root, "commit", "-m", message)
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or r.stdout.strip())
     return _git(root, "rev-parse", "--short", "HEAD").stdout.strip()

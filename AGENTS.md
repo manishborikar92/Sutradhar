@@ -27,7 +27,9 @@ pipeline or the engine.
   `auto` run or `voice make --spend`, only on a paid plan, and only within the characters left.
 - **Deterministic frames.** No `Math.random()` or `Date.now()` in the engine or a scene; use
   `prng(seed)` from `engine/core.js`. Audio generators stay seeded.
-- **Git.** An `auto` run commits its episode and the ledger and pushes them to `studio-pipeline`
+- **Git.** An `auto` run commits its episode, the ledger and the shared library files it added
+  for the film (in `engine/`, `sutradhar/audio/` and `tests/`, once ruff, `node --check` and the
+  tests pass; files changed before the run started are left alone) and pushes them to `studio-pipeline`
   by itself, under the author in `config.yaml` `git` (the owner approved this). It refuses `main`,
   other branches and other identities, and never force-pushes. Otherwise never run `git add`,
   `git commit`, `git push`, `git reset` or `git rm` without the user's explicit go-ahead in the
@@ -60,8 +62,11 @@ pipeline or the engine.
 3. Block the film in `06_blocking.yaml` (cast from the kit's archetypes, set pieces, walks,
    acting, feelings, sky, light and camera, every time as a timeline name) and write `score.py`
    from the timeline; never hard-code a time that belongs in `05_timeline.yaml`. The starter's
-   `scene.js` hands the blocking to the scene kit (`engine/kit/stage.js`); add code to it only
-   for a signature moment the kit cannot stage.
+   `scene.js` hands the blocking to the scene kit (`engine/kit/stage.js`). Build whatever the
+   film needs that the kit and `sutradhar/audio/` lack (a character, creature, prop, place,
+   effect, instrument or sound): in the shared library when another story could use it, in the
+   film's `scene.js` hooks or `score.py` when only this story has it. Never settle for a near
+   miss. See [Making what the film needs](docs/PRODUCTION.md#making-what-the-film-needs).
 4. Before rendering, run `python -m sutradhar animatic <slug>` and follow
    [Pacing in the production guide](docs/PRODUCTION.md#pacing). Watch at normal speed twice for clarity and rhythm. Recheck timing edits.
    Run `python -m sutradhar make <slug>` and fix any failed gate at its source.

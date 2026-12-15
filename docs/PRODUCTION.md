@@ -75,8 +75,8 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 ## The scene kit
 
 Most of a film is the same few things: a cast, a set, walks, acting, a sky, a light and a camera.
-The kit draws them from `06_blocking.yaml`, so a new film is written as data and only its
-signature moment needs code. The stage (`engine/kit/stage.js`) knows nothing about how the
+The kit draws them from `06_blocking.yaml`, so a new film is written mostly as data. What the
+kit does not have yet, the film makes (see [Making what the film needs](#making-what-the-film-needs)). The stage (`engine/kit/stage.js`) knows nothing about how the
 picture is drawn: it hands every drawing to the house look's kit (`engine/look/kit.js`).
 
 - **The kit contract.** `engine/look/kit.js` exports `look` (grade, finish, its own
@@ -126,6 +126,53 @@ picture is drawn: it hands every drawing to the house look's kit (`engine/look/k
 - **Shared pieces** (`engine/kit/walk.js`, `tracks.js`, `takes.js`): the stepper, event lookup,
   the light track, the base transitions (`cut`, `dissolve`, `flash`, `whip`, `dip`) and
   captions.
+
+## Making what the film needs
+
+The libraries are where a film starts, never a limit on it. Every picture and sound is made in
+code, so nothing is missing for want of an asset: when the story needs a character, creature,
+prop, place, weather, effect, instrument or sound that the kit and `sutradhar/audio/` do not
+have, build it, as well as the best films in the house look would show it. Never stand in a
+near miss (a generic demon for the one the source describes, a whoosh for a conch, a hut for a
+palace), never stage around the gap, and never cut a beat because nothing draws it. Decide
+while planning the film (the bible's cast and setting, the shots, the score's sound list), not
+when a gate fails.
+
+**Where it goes.** If another story could use it (a kind of being, a chariot, a river bank, a
+bow, rain, a temple bell, a horse's hooves), it goes into the shared library, so every film
+after this one has it. If it belongs to this story alone (Surasa's mouth widening, the shrinking
+Hanuman), it goes in the film's own `scene.js` hooks or `score.py`.
+
+| The film needs | Add it to |
+|---|---|
+| a kind of character | `engine/look/cast.js` `ARCHETYPES` (body, build, height, dress); a body the puppets cannot carry (a wing, a hood, an extra head or arm) in `engine/look/figures.js`, registering what it draws |
+| a set piece, prop, building or place | a drawing in `engine/look/set.js` and an entry in `engine/look/kit.js` `SET` (`half`, `draw`); it registers its real size (`registerScale`) under a kind in `engine/world.js` `KINDS`, with a new kind and its real-world range when none fits |
+| a backdrop, ground, sky or weather | `engine/look/kit.js` (`backdrop`, `ground`) and `engine/look/look.js`, as a field the blocking names |
+| an effect on screen (fire, water, dust, light, magic) | `engine/look/` (a drawing the set or a hook calls) |
+| a sound effect | a seeded generator in `sutradhar/audio/sfx.py`; in `FOLEY` when a timeline event type should sound by itself |
+| an ambience | `sutradhar/audio/sfx.py` `BEDS`, so a section's `environment` can name it |
+| an instrument | `sutradhar/audio/instruments.py` |
+
+**Rules for what you build.**
+
+- It is drawn in the house look: the palette (`PAL`), the ink line, the lamp light and the
+  puppet's jointed parts. A new piece is never a second look or a per-film style.
+- Drawn in Canvas2D, synthesized in numpy: no AI-generated picture, music or sound, no sample
+  or recording, no 3D. Deterministic: `prng(seed)` in the engine, seeded audio generators.
+- Real sizes, registered, so the picture gate judges it like everything else.
+- A new library piece leaves every other film as it was. Adding an entry changes nothing else;
+  if you changed shared drawing or sound code, probe a fixed set of frames of the sample film
+  and of each approved film and hash their audio stems before and after, and compare
+  ([Changing the house look](#changing-the-house-look)).
+- Test it: `tests/test_look.py` and `tests/test_audio.py` read the libraries; add a case that
+  draws or sounds the new piece. Then `pytest`, `ruff check . && ruff format --check .` and
+  `node --check` on every JavaScript file you touched.
+- Look at it and listen to it before the film uses it: `python -m sutradhar art <slug>` shows
+  a new character on the model sheet and in the style frames; the animatic shows it moving.
+- It is part of the film's commit. An `auto` run commits the library files it changed with its
+  episode after the checks above pass (ruff, `node --check`, the whole test suite); files that
+  were already changed when the run started, or any that fail a check, are left uncommitted
+  and the run's result lists them (`library_left`).
 
 ## The craft rules
 
@@ -397,7 +444,8 @@ film, never with a per-film switch or a second kit:
 - `figures.js`: the puppets drawn on the solved joints. Everything it draws registers itself
   (subjects, cloth and bare count, crown) so the picture gate can judge it.
 - `cast.js` (`ARCHETYPES`) and `set.js` with `kit.js` (`SET`, `TRANSITIONS`, `MOTION`): the
-  libraries a blocking may use. The gates read them from these files
+  libraries a blocking may use, which grow whenever a film needs something they lack
+  ([Making what the film needs](#making-what-the-film-needs)). The gates read them from these files
   (`sutradhar/gates/engine_data.py`), so a new archetype or set piece needs no Python change;
   every set piece registers its real size (`registerScale`) under a kind in `world.js` `KINDS`.
 - A change to the look changes every film made after it, and a remade film too: probe a fixed

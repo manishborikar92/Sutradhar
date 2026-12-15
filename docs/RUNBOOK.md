@@ -36,8 +36,9 @@ Modes:
 - `auto` does everything: buys the voice takes (paid ElevenLabs plan only), packages,
   uploads privately and schedules the film for the next free 6:30 PM IST slot (when
   `publishing: on` in `ledger/control.yaml`; `dry_run` says what it would upload), reads the
-  channel back, then commits the episode and the ledger under the configured author and
-  pushes them to `studio-pipeline`. It never commits on `main` and never force-pushes.
+  channel back, then commits the episode, the ledger and any library pieces the film added
+  (once they pass ruff, `node --check` and the tests) under the configured author and pushes
+  them to `studio-pipeline`. It never commits on `main` and never force-pushes.
 
 A run keeps its place in `episodes/<slug>/state.json`. A stage is done for the inputs it ran
 on; edit an input and that stage and the ones after it run again, nothing earlier. A run that
@@ -157,9 +158,13 @@ blocking and spoken anchors against the approved take timings.
 Block the film in `06_blocking.yaml` and write `score.py` from the timeline. See
 [the scene kit](PRODUCTION.md#the-scene-kit) and [craft rules](PRODUCTION.md#the-craft-rules).
 The run waits until both differ from the starter, then
-runs the blocking gate. Keep the starter `scene.js` (it stages the blocking with the kit) unless
-the film has a signature moment the kit cannot stage: draw that in a hook (`behind`, `front`,
-`over`, `actors`, `light`). A film whose own `scene.js` draws everything needs no blocking.
+runs the blocking gate. Plan what the film needs first: every character, creature, prop, place, effect and sound in
+the story. Whatever the kit or `sutradhar/audio/` lacks, build before blocking it, in the
+shared library when another story could use it, as
+[Making what the film needs](PRODUCTION.md#making-what-the-film-needs) says; never substitute
+a near miss or stage around the gap. Keep the starter `scene.js` (it stages the blocking with
+the kit) unless the film has a signature moment only this story has: draw that in a hook
+(`behind`, `front`, `over`, `actors`, `light`). A film whose own `scene.js` draws everything needs no blocking.
 
 Run `python -m sutradhar animatic <slug>` and review `build/<slug>/animatic/animatic.mp4`
 with sound at normal speed. Check clarity, then rhythm. Repeat after timing changes.
@@ -230,8 +235,11 @@ Publishing again cannot replace an uploaded file.
 
 `auto` runs with publishing on read the channel back (`python -m sutradhar youtube sync`):
 films that went public become `published`, then `verified`; deleted ones `withdrawn`. A
-failure here never fails the film. The run then commits the episode and the ledger and pushes
-them to `studio-pipeline`; a push refused because the branch moved on is rebased once and
+failure here never fails the film. The run then commits the episode and the ledger, with the
+library files it changed (after ruff, `node --check` on the JavaScript and the whole test
+suite pass), and pushes them to `studio-pipeline`. Library files already changed before the run
+started, or that fail a check, stay uncommitted and the result lists them under
+`library_left`; a push refused because the branch moved on is rebased once and
 retried, never forced. `state.json` stays on the PC (it is in `.gitignore`). When the push
 fails, the result's `git` line says `committed <hash> but not pushed` and why; the commit is
 kept, and the next run's push carries it.
