@@ -1,6 +1,7 @@
 # Cinematographer. framing: ews ws fs ms mcu cu ecu insert; angle: eye low high top ots dutch;
 # move: static push pull pan tilt track crane zoom handheld rack whip orbit;
-# transition: cut dissolve flash whip dip look (+ the look's own, e.g. lamp, cloth for tholu).
+# transition: cut dissolve flash whip dip, or the house look's own: lamp (the lamp cupped and
+#   opened) and curtain (a painted cloth swept across).
 # Choose a view that reveals what matters. Explain each shot and cut, cover the film,
 # keep path keys inside their takes and mark a key shot for the visibility check.
 # Framings are metres of world in the frame height: ews 16, ws 8, fs 2.6, ms 1.5, mcu 0.95,

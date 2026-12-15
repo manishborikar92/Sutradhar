@@ -72,12 +72,14 @@ engine/                    the picture engine, mounted into every composition as
   puppet.js                the rig: poses, acting keys, emotions, blinks, IK, lip sync
   figure.js                shared geometry, clothing, turn width and subject registration
   kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
-  looks/index.js           the looks the stage can draw in (LOOKS), each a kit with one contract
-  looks/tholu/             Andhra leather shadow puppets on a lamp-lit cloth, on ones
-  looks/ink/               Kalighat pat: brush line and wash on handmade paper, on twos, the line boils
-  looks/paper/             Sanjhi cut paper in a paper theatre: layered lace pieces throwing shadows, on ones
-  looks/scroll/            Rajasthani phad: flat colour and black line on cloth, the bhopa's moving lamp, on threes
-  fonts/, vendor/          Devanagari fonts and GSAP
+  look/                    the house look, Bommalata: painted jointed puppets on a lamp-lit night
+                           stage, on ones; the only look (kit.js is the stage's contract)
+    look.js                palette, ink line, sky, caption plaques, lamp and curtain cuts, finish
+    figures.js             the puppets on the solved joints: faces, crowns, dhoti, sari, tail, coils
+    cast.js                the cast library (ARCHETYPES)
+    set.js                 mountains, earth, sea, tree, hut, altar, gate, cow, fort, pavilion, throne
+    kit.js                 the kit contract: SET, TRANSITIONS, MOTION, FONTS, POSTER, backdrop, ground
+  fonts/, vendor/          Tiro Devanagari Hindi and Rozha One, and GSAP
   index.html.jinja2        the composition page
 ledger/                    the channel's memory, in git
   catalog.yaml             every story we may make: id, titles, source anchors, cast, events, synopsis

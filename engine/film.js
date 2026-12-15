@@ -4,7 +4,7 @@
  *
  *   const film = createFilm({
  *     duration: 56,
- *     look,                                   // engine/looks/<name>/look.js
+ *     look,                                   // engine/look/look.js
  *     shots: [
  *       { id: "dusk", start: 0, end: 24.4, draw: takeDusk },
  *       { id: "night", start: 24.4, end: 45, draw: takeNight, enter: { kind: "lamp", dur: 0.9 } },
@@ -16,7 +16,7 @@
  *
  * draw(c, lt, t) gets the context, time inside the take (lt) and global time (t).
  * Transition kinds: cut, dissolve, flash (white hit centred on the cut, with zoom blur),
- * whip (fast blurred slide), dip (through black), plus any the look adds (tholu: lamp, cloth).
+ * whip (fast blurred slide), dip (through black), plus the look's own (lamp, curtain).
  */
 import { W, H, clamp01, smooth, ramp, prng, mkCanvas } from "./core.js";
 import { mountDeterministicRuntime } from "./runtime.js";
@@ -43,7 +43,7 @@ export function registerText(id, box, text, kind = "caption") {
  * A look owns how the whole frame is finished. look.finish(ctx, t, info) runs after the
  * shots and transitions are drawn (info: { shot, idx, lt, canvas, grade, bloom(s), grain(a),
  * vignette(a) }). look.transitions[kind](ctx, k, drawPrev, drawCur, t) adds cut styles.
- * Every film has a look (engine/looks/<name>/look.js).
+ * Every film has the look (engine/look/look.js).
  */
 export function createFilm(opts) {
   const canvas = document.getElementById(opts.canvasId ?? "world-canvas");

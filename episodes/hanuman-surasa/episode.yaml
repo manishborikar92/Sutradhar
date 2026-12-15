@@ -7,7 +7,7 @@ title:
 duration: 111.0
 fps: 30
 seed: 20261213
-fonts: ["Sura"]
+fonts: ["Rozha One", "Tiro Devanagari Hindi"]
 cues: {}
 audio:
   voice_duck_db: 9.0      # how far music and beds dip under the voices

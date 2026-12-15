@@ -3,7 +3,7 @@
 An episode is a folder of production documents plus a scene and a score. Each document is one
 role's work, and a gate checks it before the next role starts, the way an animation studio
 runs. `tests/fixtures/sample/` is a small complete example the tests check: a king and a sage
-in the tholu look, 24 s, no voiceover.
+in the house look, 24 s, no voiceover.
 
 ```
 python -m sutradhar new <slug>       scaffold episodes/<slug>/ from the starter
@@ -37,7 +37,7 @@ episodes/<slug>/
   episode.yaml        title, duration, fps, seed, fonts, extra cues, optional voice, master target, notes
   00_brief.yaml       Producer: topic, audience, limits
   01_story/beats.yaml Story Writer: structure, hook, turn, beats with feelings, sourced facts
-  02_bible.yaml       Creative Director: look, references, palette, camera grammar, the film's identity
+  02_bible.yaml       Creative Director: references, palette, camera grammar, the film's identity
   03_art/             art makes the colour script, model sheet and style frames. board adds the storyboard.
   04_shots.yaml       Cinematographer: shot design, camera path keys and cut reasons
   05_timeline.yaml    Editor and Music Director: tempo, sections, cues, events, texts, hushes, bridges
@@ -62,7 +62,7 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 | `01_story/script.yaml` | Story Writer | every line rests on quoted facts, numbers come from them, no cliffhanger, Devanagari, spoken lines present for narrated films |
 | `01_story/read_through.yaml` | Story Editor | before any take: this very script read through, each question in `story_edit.questions` answered yes with its reason (narrated films) |
 | `01_story/beats.yaml` | Story Writer | chosen structure, opening interest and turn placed within the film, contiguous beats with colours, every fact has a source, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
-| `02_bible.yaml` | Creative Director | the look exists, references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, camera approach, playable ensemble, sound world, native move and distinct identity |
+| `02_bible.yaml` | Creative Director | references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, camera approach, playable ensemble, sound world, native move and distinct identity |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
 | `04_shots.yaml` | Cinematographer | named takes with positive durations cover the film, reasons for shots and cuts, ordered camera path keys inside their takes, a key take for visibility checks, the signature take exists |
 | `05_timeline.yaml` | Editor + Music Director | beat and offbeat cues match the grid, readable captions, ordered sections, valid action timings, an environment per section and an audio plan for each cut in v2 |
@@ -76,31 +76,38 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 
 Most of a film is the same few things: a cast, a set, walks, acting, a sky, a light and a camera.
 The kit draws them from `06_blocking.yaml`, so a new film is written as data and only its
-signature moment needs code. The stage (`engine/kit/stage.js`) knows nothing about how a look
-draws: it hands every drawing to the kit of the look the blocking names, so the same blocking
-grammar plays in any look the engine has (`engine/looks/index.js`).
+signature moment needs code. The stage (`engine/kit/stage.js`) knows nothing about how the
+picture is drawn: it hands every drawing to the house look's kit (`engine/look/kit.js`).
 
-- **The kit contract.** A look's `kit.js` exports `look` (grade, finish, its own transitions),
-  `FONTS`, `TRANSITIONS` (its own cuts and their lengths), `MOTION` (`step`: characters drawn on
-  ones, twos or threes), `SET` (its set library), `castOf` and `ARCHETYPES` (in `cast.js`, its
-  cast library), `upmOf`, `surface(c, env)`, `layer(c, fn, env)`, `backdrop(L, env)`,
-  `ground(L, y, env)`, `drawFigure(c, pose, spec, o)`, `enter(t, t0)` (its entrance), `caption`
-  and `plate`, and may export `over(c, env)`, drawn in screen space over the picture and under the
-  captions (the scroll look's lamp and painted borders). `env` carries the time, the camera, the light (`at`, `dim`, `warm`), the film's
-  `params`, `backdrop`, `ground` and `sky` from the blocking, and the drawing number. The gates
-  read the cast, set and transition tables straight from the kit (`gates/engine_data.py`).
-- **Shared rig** (`engine/figure.js`): the garment that drapes around the legs, placement,
-  reach and turning, and the subject and scale registration every figure needs. A look only
-  draws the body its own way on the solved joints.
-- **Cast**: each look's archetypes (tholu: child, brahmin, sage, king, queen, maiden, youth,
-  warrior, deity, demon; ink, paper and scroll have their own, read by `gates/engine_data.py`). An actor takes an archetype and may change its dress (`dye`
-  names) and bones (`height`).
-- **Set**: each look's `SET` (tholu: tree, hut, altar with fire keys, gate, cow, emblem, flame;
-  scroll: pavilion, throne, balance with a keyed tilt, tree, divider), plus sky bodies on a sky path and the look's far backdrop.
+- **The kit contract.** `engine/look/kit.js` exports `look` (grade, finish, its own
+  transitions), `FONTS`, `TRANSITIONS` (its own cuts and their lengths), `MOTION` (`step`:
+  characters drawn on ones), `SET` (the set library), `castOf` (from `cast.js`, whose
+  `ARCHETYPES` is the cast library), `upmOf`, `surface(c, env)`, `layer(c, fn)`,
+  `backdrop(L, env)`, `ground(L, y, env)`, `drawFigure(c, pose, spec, o)`, `enter(t, t0)` (its
+  entrance), `caption`, `plate`, `POSTER` (the thumbnail headline's colours) and `PAL` (the
+  palette, for a film's own scene code). `env` carries the time, the camera, the light (`at`,
+  `dim`, `warm`), the `backdrop`, `ground` and `sky` from the blocking, and the drawing number.
+  The gates read the cast, set and transition tables straight from the kit
+  (`gates/engine_data.py`).
+- **Shared rig** (`engine/figure.js`, `engine/puppet.js`): the garment that drapes around the
+  legs, placement, reach and turning, and the subject and scale registration every figure
+  needs. The arms hang from shoulders set `shoulderW` from the spine (the house puppets are
+  broad), while the hands still aim from the spine, so a namaste meets in the middle. The look
+  draws the body on the solved joints.
+- **Cast** (`engine/look/cast.js`): child, youth, hero, king, queen, brahmin, sage, warrior,
+  maiden, deity, demon, rakshasi, vanara (a tail) and naga (a serpent body and a fan of hoods).
+  An actor takes an archetype and may change its dress (colours as `PAL` names or `[r, g, b]`:
+  `skin`, `cloth`, `border`, `crown`, `height`, `build`, `hair` ...).
+- **Set** (`engine/look/kit.js` `SET`): tree, hut, altar (fire keys), gate (Yama's door),
+  cow, fort (a golden walled city on the horizon), pavilion (a palace arch over the stage),
+  throne, emblem and flame, plus sky bodies on a sky path and the far backdrop: faceted
+  mountains lit on their lamp side, a low ridge and bushes (`backdrop: { height, ridge,
+  bushes }`). The ground is a lit clearing of earth or the sea (`ground: { kind: sea, flow,
+  swell }`: rows of curling waves).
 - **Acting**: walks on step times (planted feet, arm swing, hip drop), turns, poses from
   `puppet.js` `POSES` with their fields, hits on events, feelings from `EMOTIONS`, jaw from
-  `LIPSYNC`. Characters are drawn at the look's held time (on twos, the pose changes every second
-  frame) while the camera moves on every frame.
+  `LIPSYNC`. Characters are drawn at the held time (`motion.step` 2 holds each pose two frames;
+  the house look moves on ones) while the camera moves on every frame.
 - **Flight** (`flight(pose, path, t, o)` in `tracks.js`): a figure in the air is posed from the
   way it moves, not from a fixed pose. Faster than its cruise speed it lies along its way, head
   first, turned about its chest (`pivot`), climbing or diving as the path does; slower, it swings
@@ -117,8 +124,8 @@ grammar plays in any look the engine has (`engine/looks/index.js`).
 - **Times** are always the timeline's names: a number, a cue, `cue+off`, an event as
   `type:who#n` or `type#n`, `shot:<id>`, or `end`. The blocking gate checks them.
 - **Shared pieces** (`engine/kit/walk.js`, `tracks.js`, `takes.js`): the stepper, event lookup,
-  the light track, the transitions every look has (`cut`, `dissolve`, `flash`, `whip`, `dip`)
-  and captions.
+  the light track, the base transitions (`cut`, `dissolve`, `flash`, `whip`, `dip`) and
+  captions.
 
 ## The craft rules
 
@@ -129,17 +136,18 @@ aksharas), and gives the same timeline to `score.py` as `s.timeline`. `s.foley(e
 lays one sound per event; the scene moves feet, axes and stamps on the same event times.
 Move an event and both move.
 
-**Looks.** `createFilm({ look })` takes a look module from `engine/looks/<name>/`:
-its grade, its finish (bloom, vignette, grain) and its own transitions. `tholu` is Andhra leather shadow-puppet theatre: lamp-lit cloth with a breathing
-flicker, translucent dyed hides with carved holes, puppets that go huge and soft when lifted
-toward the lamp and snap sharp when pressed on the cloth (`pressOn`, `liftOff`), words carved out of a leather plate, and `lamp` and `cloth` cuts.
-`ink` is a Kalighat pat: a brush line that boils (redrawn every second frame) over washes on
-handmade paper, figures on twos. `paper` is Sanjhi cut paper in a paper theatre: every piece cut
-as a lace of holes, layers standing off each other and casting shadows, a `fold` and a `slide`
-cut. `scroll` is a Rajasthani phad: flat colour inside heavy black line on hand-woven cloth, red
-borders, figures on threes, the bhopa's lamp moving over the part being told (`params.lamp`,
-`params.dark`), and `panel` and `unroll` cuts. A new look is a new folder; the bible's `look`
-names it, and the identity check below keeps two films from sharing one look and motion.
+**The house look.** Every film is drawn in one look, Bommalata (`engine/look/`), after the
+painted leather puppets of Andhra: opaque jointed puppets in saturated flat colour (turmeric,
+vermilion, emerald, indigo, lac) with one warm-black ink line, gold borders, beaded jewellery
+and tall crowns; broad chests, big almond eyes and a strong profile; on a charcoal night stage
+whose lamp glows amber from behind faceted mountains, over a lit clearing. `look.js` holds the
+palette (`PAL`), the line, the sky, the caption plaques (Tiro Devanagari Hindi on a gold-ruled
+dark plaque, titles in Rozha One) and the finish; `figures.js` draws the puppets on the solved
+joints; `cast.js` and `set.js` are the libraries; `kit.js` is the contract. Its own cuts are
+`lamp` (the lamp cupped and opened) and `curtain` (a painted cloth swept across). A film makes
+the look its own by what it stages in it: its palette accents, its set and sky, its camera and
+its music. There is no second look and no per-film switch: change the house look itself, for
+every film, or not at all.
 
 **Rig** (`engine/puppet.js`): a pose library, `act(keys, t)` key poses with
 anticipation, overshoot and overlap (hands and head trail the body), a hand-held `tremor` (keep it at zero near a contact), and `visemeAt(LIPSYNC[who], t)` for the jaw.
@@ -166,29 +174,26 @@ body as well as a face: grief rocks, a laugh shakes the head, joy lifts it. Chan
 feeling on the story's beats, not on a timer, and blend over about half a second (a shock
 can be faster). `make` puts every visible face, close up, three times in each beat into
 `review/faces.jpg`, labelled with the beat's feeling: check each reads at phone size.
-Features drawn in dark ink vanish on a dark hide, so a dark character gets pale `ink` in
-its archetype (the tholu `deity` does).
+Check every dark-skinned character's face (a deity in indigo, a demon) at phone size in
+`faces.jpg`: the eyes and brows must still read.
 
-**Costume.** Clothes are built around the legs, not drawn as a fixed shape. In the tholu
-look, `garment(joints, spec)` wraps a hull around discs along each thigh and shin (the hide
-width plus a margin) down to the hem, rounds its corners, and hangs the border on the hem;
-so a kneel, a stride or a run stays covered, and `bareCount` reports any leg point left
-outside (the picture gate fails it). A new look that dresses its figures registers the
-cloth's outline (`cloth`) and its uncovered count (`bare`) with `registerSubject` the same
-way. Keep heads out of other characters' clothes: when one character rests their head in
+**Costume.** Clothes are built around the legs, not drawn as a fixed shape. A sari or skirt
+is `garment(joints, spec)` (`engine/figure.js`): a hull around discs along each thigh and
+shin down to the hem, its corners rounded, the border on the hem. A dhoti is two baggy legs
+and a hip wrap built on the solved joints (`dhotiCloth` in `engine/look/figures.js`), mitred
+at the knee so a bent knee stays wrapped. Either way a kneel, a stride or a run stays covered,
+and `bareCount` reports any leg point left outside (the picture gate fails it). Keep heads out of other characters' clothes: when one character rests their head in
 another's lap, put the head on top of the thigh (not inside the skirt), have the one who
 kneels shuffle in under the head as they lift it and back out before they lay it down. When
 a figure has to pass another lying on the ground, draw it passing behind: give the one in
-front `keepAs: "<id>"` and the one passing `behind: "<id>"` (the `tholu` look cuts the passing
-figure away wherever the other covers it, both stay sharp, and nobody steps over a head).
-Switch `behind` on before the two overlap and leave it on while they touch, or parts pop in
-and out. Do not lift a key figure toward the lamp to pass behind.
+front the higher `z` (the puppets are opaque, so the one drawn first passes behind, both stay
+sharp, and nobody steps over a head). Do not fade a key figure to pass behind.
 
-**Sharpness.** A key figure stays pressed sharp on the cloth while it acts. Lifting it toward
-the lamp (`depth`) or making it see-through (`alpha` under 1) blurs, swells and fades it, which
-in the middle of an action reads as a rendering fault, not as staging; use it only as a figure
-enters (`pressOn`) or leaves, or for figures marked `key: false` (shadows, ghosts,
-visions). The look registers each subject's `depth` and `alpha`, and the picture gate
+**Sharpness.** A key figure stays sharp while it acts. Lifting it into the dark (`depth`) or
+making it see-through (`alpha` under 1) blurs and fades it, which in the middle of an action
+reads as a rendering fault, not as staging; use it only as a figure enters (the kit's
+`enter`, set by an actor's `enter` time) or leaves, or for figures marked `key: false`
+(shadows, ghosts, visions). The look registers each subject's `depth` and `alpha`, and the picture gate
 (`key_figures_sharp`) fails a key figure that goes soft (depth over 0.12 or alpha under 0.85)
 with sharp frames of it on both sides inside one take.
 
@@ -208,17 +213,16 @@ figure narrows to a third of its width and flips (`turnSquash` in `engine/figure
 them, above or (when the words run without a break) below, and never
 let a zoom drag the feet through the caption band while words are up: the gate fails a
 caption over a key character's face or feet. A sun or moon is far away: keep it in screen space, clip it to the sky above the ground line,
-and keep it in clear sky. Behind a figure it shows through the translucent hide and reads as
-sitting on the body, so where figures fill the horizon, bring it up above
-them; register it with `registerSky` and the gate fails one that sits behind a key figure or touches a title or caption.
+and keep it in clear sky. Behind a figure it reads as sitting on the body, so where figures
+fill the horizon, bring it up above them; register it with `registerSky` and the gate fails one that sits behind a key figure or touches a title or caption.
 A sun or moon comes and goes only the way a real one does: it rises or sets behind something
 in front of it, or the camera leaves it behind. Never fade one in or out, and never make it
 appear or vanish in open sky: a fading disc reads as a ghost (with a carved moon the carve
-fades too and leaves a full ring). Draw `farHills(L, at, groundY, k)` from the look's
-`scenery.js` after the sky bodies in the same scenery layer, so the hills hide what sets
-behind them, and move each body with `skyPath(keys, t, setY)` from `world.js`: keys
-`{ t, x, y }` in screen pixels, where `y: "set"` resolves to just below the hill line at that
-x (`hillHeight(x)`), with the whole disc below the line even on a slope. The path eases into its first and last keys and never overshoots a key,
+fades too and leaves a full ring). The kit's backdrop draws the blocking's `sky` bodies first
+and the mountains, ridge and bushes over them, so they hide what sets behind them, and moves
+each body with `skyPath(keys, t, setY)` from `world.js`: keys `{ t, x, y }` in screen pixels,
+where `y: "set"` resolves to just below the backdrop's line at that x (`skyline` in
+`engine/look/set.js`), with the whole disc below the line even on a slope. The path eases into its first and last keys and never overshoots a key,
 so a body rises, slows and settles. Pass the share of the disc that is on screen and above the
 hills or scenery as `registerSky(ctx, id, centre, r, { vis })` and register nothing while it
 is fully hidden. Tint a low sun red and warm it toward turmeric as it climbs. The gate
@@ -291,13 +295,12 @@ checks mono compatibility, clipping, sustained holes and the configured true pea
 
 ## Finishing and review
 
-A look's finish runs bloom, then a tone pass, then vignette and grain. Bloom keys
+The look's finish runs its grade, then bloom, a tone pass, vignette and grain. Bloom keys
 only the highlights (`post.bloomFrom`, default 0.72 of full brightness) so it adds glow to the
-lamp and lit cloth without laying a haze over the whole frame, which lifts the blacks and washes
+lamp and the gold without laying a haze over the whole frame, which lifts the blacks and washes
 the picture out. `info.tone({ contrast, saturate })` is the final contrast and colour curve
-(`post.tone`, default contrast 1.1, saturate 1.08); `tholu` uses contrast 1.16 and makes its
-dyes richer at the hide (`saturate(1.22) contrast(1.06)`), the way lamp light through stained
-leather looks. Grade with the finish on, from the encoded MP4, not from a single frame.
+(`post.tone`, default contrast 1.1, saturate 1.08); the house look keeps its night deep and
+its dyes rich (`engine/look/look.js` `finish`). Grade with the finish on, from the encoded MP4, not from a single frame.
 
 **Review pack and sign-off.** `make` writes `build/<slug>/review/`: a frame from every
 take and every 2 s, a 0.2 s strip through each key action, every gate's report and
@@ -313,20 +316,23 @@ deliver an episode that is not approved.
 look made from a template with little variation from one to the next. So every film must be
 its own film, and two checks hold that line (`sutradhar/identity.py`):
 
-- **Declared**, in the bible gate. The bible's `identity` (medium, motion, lettering, music
-  with its ensemble, mode, tonic, tempo, meter and form, sound world, structure, opening,
-  signature, ending), with its look, palette, camera grammar and the cuts its shot list uses,
-  is compared with every film already made. Shared look and motion, a shared band (more than
-  half the instruments), the same mode and meter, the same sound world, a palette under 12 Lab
-  units away, the same set of cuts, or a story shape whose content words mostly match all fail
-  it. The look must also differ from the last two films'. The band must be playable (names
+- **Declared**, in the bible gate. The bible's `identity` (music with its ensemble, mode,
+  tonic, tempo, meter and form, sound world, structure, opening, signature, ending), with its
+  palette, camera grammar and the cuts its shot list uses, is compared with every film already
+  made. A shared band (more than half the instruments), the same mode and meter, the same sound
+  world, a palette under 12 Lab units away, the same set of cuts, a camera grammar or a story
+  shape whose content words mostly match all fail it. Every film shares the house look, so its
+  medium, motion and lettering are not compared: a film is its own by its story, staging,
+  palette accents, camera and music. The band must be playable (names
   from `sutradhar/audio/instruments.py`) and the sound gate checks the score plays exactly
   that band and pitches it on the declared tonic.
 - **Measured**, after the render (step 9 of `make`). The film's picture (a Lab colour
   histogram, how busy its lines and textures are, how much it moves) and its score before any
   voice (harmony as a pitch-class profile, spectrum, brightness, onsets) are reduced to a
-  fingerprint and compared with every approved film's. At 0.75 or more in picture or in sound
-  (0 nothing alike, 1 the same) the film fails, whatever its bible says.
+  fingerprint and compared with every approved film's. At 0.85 or more in picture, or 0.75 or
+  more in sound (0 nothing alike, 1 the same), the film fails, whatever its bible says. Every
+  film shares the house look, so the picture threshold sits above what two different stories in
+  it measure (0.715 for the first two; see the runbook, "Remaking a film in the house look").
 
 `approve` writes the bible's identity and the film's fingerprint (`output/fingerprint.json`)
 into the ledger (`ledger/videos.yaml`), so the next film is checked against it. A film that is
@@ -380,21 +386,24 @@ just inside each new take, holds each over the mastered sound with the narration
 the pacing, the voices and the framing: a change there is a minute's work, after the render an
 hour's.
 
-## Adding a look
+## Changing the house look
 
-A look is a kit: a folder `engine/looks/<name>/` with the same contract as the others
-(engine/kit/stage.js documents it), registered in `engine/looks/index.js`.
+There is one look, `engine/look/`, and every film is drawn in it. Change it there, for every
+film, never with a per-film switch or a second kit:
 
-- `look.js` exports `look`: its grade, its `finish(ctx, t, info)` (bloom, tone, vignette, grain
-  through `info`), its caption plate and its own transitions.
-- `kit.js` exports `TRANSITIONS` (name: seconds), `MOTION` (`step`: 1 on ones, 2 on twos, 3 on
-  threes; `boil`), `SET` (the set kinds a blocking may place) and the draw hooks the stage calls.
-- `cast.js` exports `ARCHETYPES`, the characters a blocking may cast, each dressed per film.
-- Everything it draws registers itself (scale, ground, subjects, sky) so the picture gate can
-  judge it. The gates read the look's names, archetypes, set kinds, transitions and step from
-  these files (sutradhar/gates/engine_data.py), so a new look needs no Python change.
-- tests/test_looks.py checks every registered look keeps the contract. A bible names the look;
-  a new look is what makes a film's medium its own, so the identity gate counts it.
+- `look.js`: the palette (`PAL`), the ink line, the sky, the caption plaques, the cuts
+  (`look.transitions`) and the `finish(ctx, t, info)` (grade, bloom, tone, vignette, grain
+  through `info`).
+- `figures.js`: the puppets drawn on the solved joints. Everything it draws registers itself
+  (subjects, cloth and bare count, crown) so the picture gate can judge it.
+- `cast.js` (`ARCHETYPES`) and `set.js` with `kit.js` (`SET`, `TRANSITIONS`, `MOTION`): the
+  libraries a blocking may use. The gates read them from these files
+  (`sutradhar/gates/engine_data.py`), so a new archetype or set piece needs no Python change;
+  every set piece registers its real size (`registerScale`) under a kind in `world.js` `KINDS`.
+- A change to the look changes every film made after it, and a remade film too: probe a fixed
+  set of frames of the sample film and of each approved film before and after, and compare.
+  `tests/test_look.py` checks the contract, the libraries and that a dhoti covers the legs
+  in every pose.
 
 ## Publishing
 

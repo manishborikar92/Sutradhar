@@ -22,6 +22,9 @@ from sutradhar.run.state import LOCK_FILE, STAGES, load_state
 def root(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
     shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    led = Ledger.load(tmp_path)
+    led.control.publishing = "dry_run"  # whatever the studio's own switch says, no test publishes
+    led.save()
     (tmp_path / "episodes").mkdir()
     ok = GateResult("preflight")
     ok.add("all", True)

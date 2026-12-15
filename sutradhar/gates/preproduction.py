@@ -94,13 +94,12 @@ def gate_story(s: Story, duration: float) -> GateResult:
 
 
 # ---------------------------------------------------------------- 2 creative director
-def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path, shots: ShotList | None = None) -> GateResult:
+def gate_bible(b: Bible, registry: list[dict], slug: str, shots: ShotList | None = None) -> GateResult:
     from ..audio.instruments import NAMES
     from ..audio.theory import NOTES, SCALES
-    from ..identity import RECENT, declared_clashes, rivals
+    from ..identity import declared_clashes, rivals
 
     g = GateResult("bible")
-    g.add("look_exists", (looks_dir / b.look / "kit.js").exists(), f"engine/looks/{b.look}/kit.js not found")
     limited = bool(b.references) and all(r.learn.strip() and r.avoid.strip() for r in b.references)
     g.add("references_with_limits", limited, "each reference needs what to learn and what not to copy")
     g.add("palette_size", 3 <= len(b.palette) <= 8, f"{len(b.palette)} colours")
@@ -117,8 +116,6 @@ def gate_bible(b: Bible, registry: list[dict], slug: str, looks_dir: Path, shots
     others = [e for e in rivals(registry, slug) if e.get("identity")]
     clashes = [f"{e['slug']}: {c}" for e in others for c in declared_clashes(mine, e["identity"])]
     g.add("identity_its_own", not clashes, "; ".join(clashes)[:600])
-    recent = [e["identity"].get("look") for e in others[-RECENT:]]
-    g.add("look_not_recent", b.look not in recent, f"the last {RECENT} films used {recent}: pick another look")
     return g
 
 
@@ -161,9 +158,9 @@ def gate_shots(sl: ShotList, duration: float, bible: Bible | None = None) -> Gat
     g.add("camera_paths_inside_takes", not bad_paths, f"path keys out of order or outside the take: {bad_paths}")
     g.add("key_shots", sum(s.key for s in shots) >= 1, "mark at least one key take (checked for subject size and contrast)")
     g.add("every_shot_has_reason", all(s.why.strip() for s in shots), "every take needs a why")
-    known = transitions(bible.look if bible else None)
+    known = transitions()
     odd = [f"{s.id}: {s.transition}" for s in shots if s.transition not in known]
-    g.add("transitions_known", not odd, f"not a transition of this look: {odd} (one of {sorted(known)})")
+    g.add("transitions_known", not odd, f"not a transition: {odd} (one of {sorted(known)})")
     if bible:
         g.add("signature_shot_exists", any(s.id == bible.signature_shot for s in shots), f"{bible.signature_shot!r} not in shot list")
     return g

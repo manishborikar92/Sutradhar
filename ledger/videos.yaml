@@ -112,7 +112,7 @@ videos:
     why: never published; replaced by single-incident films (Surasa first), told with narration
 - slug: hanuman-surasa
   story_id: hanuman-surasa
-  status: packaged
+  status: scheduled
   mode: manual
   claim:
     by: manual
@@ -122,11 +122,6 @@ videos:
     without entering her mouth; he grows and she opens wider, so he shrinks to the size of a thumb, darts in and
     out, keeps her boon and his errand, and she blesses him
   identity:
-    medium: Rajasthani phad painting on hand-woven cotton, a painted sea of curling waves and fish, flat colour
-      and heavy black line, lit by a single moving oil lamp
-    motion: held drawings on twos for both figures, a flight cycle with kicking legs and a bob, growth by whole
-      drawings, fast action on ones
-    lettering: Sura letters in a yellow cartouche with a black rule, opening from the middle like a scroll
     music:
       ensemble:
       - bansuri
@@ -152,7 +147,6 @@ videos:
     opening: a vanara flying alone over a painted sea toward a distant shore
     signature: a vanara smaller than a thumb darting through the open mouth of a giant serpent mother
     ending: the serpent mother, gentle and gold, blessing him as he flies on toward Lanka
-    look: scroll
     palette:
     - '#F2DFB0'
     - '#EE8028'
@@ -162,26 +156,27 @@ videos:
     - '#E8B432'
     - '#141010'
     camera:
-    - the camera is the bhopa's lamp and flies with Hanuman, letting the painted sea slide past underneath
-    - read the cloth left to right, the way he travels toward Lanka; Surasa always stands on the right, in his way
-    - no tilts and no rolls; a painted cloth is flat, so the camera only slides, steps back and leans in
+    - the camera is the puppeteer's lamp and flies with Hanuman, letting the painted sea slide past underneath
+    - read the screen left to right, the way he travels toward Lanka; Surasa always stands on the right, in his
+      way
+    - no tilts and no rolls; a puppet screen is flat, so the camera only slides, steps back and leans in
     - size is the story, so the camera steps back as the two of them grow, and leans in close when he is small
     - whoever speaks is framed with room in front of the face, and the lamp settles on them
     transitions:
+    - curtain
     - cut
-    - unroll
   fingerprint:
     picture:
-      colour: [0.0, 0.0, 0.0, 1.0e-05, 0.00608, 0.00645, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0023, 0.01187, 0.00059, 0.00014,
-        0.0, 0.0, 0.0, 0.00017, 0.00617, 0.0033, 0.0011, 0.00053, 2.0e-05, 0.00022, 0.00122, 0.03613, 0.01107, 0.05621,
-        0.00212, 0.0013, 0.00055, 0.01527, 0.00777, 0.02751, 0.04811, 0.65501, 0.01154, 0.00565, 0.00671, 8.0e-05,
-        0.00031, 0.00051, 0.00172, 0.00314, 0.00353, 0.01128, 0.00138, 0.0, 0.0, 7.0e-05, 0.00757, 0.00713, 0.00186,
-        0.00773, 0.00095, 0.0, 0.0, 0.0, 1.0e-05, 0.00139, 0.01536, 0.00748, 0.00336, 0.00306, 0.02115, 0.03221,
-        0.03531, 0.06381, 0.11557, 0.1846, 0.04429]
-      edges: 4.367
-      texture: 2.045
-      motion: 2.452
-      chroma: 33.668
+      colour: [0.0, 0.0, 0.0, 1.0e-05, 0.00274, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00045, 0.02706, 0.00369, 6.0e-05, 0.0,
+        0.0, 0.0001, 9.0e-05, 0.00542, 0.01159, 0.00134, 0.00017, 0.0, 0.0, 0.01578, 0.10964, 0.02155, 0.00596,
+        0.0017, 0.00098, 1.0e-05, 0.0, 0.01273, 0.52033, 0.11414, 0.05468, 0.03869, 0.00766, 0.00373, 0.00815, 0.0,
+        1.0e-05, 0.0014, 0.00122, 0.0036, 0.006, 0.00272, 0.00038, 0.0, 0.0, 1.0e-05, 0.00076, 0.00096, 0.00137,
+        0.00916, 0.00078, 0.0, 0.0, 0.0, 2.0e-05, 0.00142, 0.00165, 8.0e-05, 0.0, 0.17856, 0.14893, 0.08846, 0.0473,
+        0.02475, 0.0088, 0.00197, 0.00124]
+      edges: 2.639
+      texture: 1.205
+      motion: 2.27
+      chroma: 13.299
     sound:
       chroma: [0.1121, 0.1639, 0.0413, 0.1178, 0.0591, 0.1604, 0.0381, 0.0818, 0.0407, 0.0951, 0.052, 0.0376]
       shape: [0.1639, 0.0413, 0.1178, 0.0591, 0.1604, 0.0381, 0.0818, 0.0407, 0.0951, 0.052, 0.0376, 0.1121]
@@ -190,18 +185,132 @@ videos:
       onsets: 0.225
       spectrum: [0.0, -5.59, -7.78, -10.0, -11.13, -11.87, -13.41, -7.92, -9.36, -8.04, -11.38, -15.01, -20.34,
         -21.86, -24.65, -24.26, -25.65, -25.48, -25.75, -23.85, -25.43, -26.62, -27.51, -29.61]
-  approved_at: '2026-12-12T17:41:48Z'
-  sha256: d4e4723537d3ddf4904afb50cf6b3c26027d4cba273704d97425c9f5b633e365
+  approved_at: '2026-12-15T04:25:41Z'
+  sha256: a88290bf84fe33c1e8b76c18da0605505c8e91aa89ebd66f92a6f7baff1d0fe9
   made_with:
-    python: 3.13.18
+    python: 3.12.10
     numpy: 2.5.5
     scipy: 1.18.1
-    os: Linux x86_64
-    node: 22.23.5
-    ffmpeg: 6.1.1-3ubuntu5
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
     hyperframes: 0.9.70
   youtube:
     title: Surasa ke mooh se Hanuman kaise nikle? Bal nahi, buddhi
+    publish_at: '2026-12-15T13:00:00Z'
+    replaces: JXw4MBLm8bs
+    carried:
+      snippet:
+        title: Surasa ke mooh se Hanuman kaise nikle? Bal nahi, buddhi
+        description: 'Lanka jaate Hanuman ka rasta Surasa ne roka, aur Hanuman ne bal se nahi, buddhi se raasta
+          banaya.
+
+          Valmiki Ramayan ke Sundar Kand ki kahani: devtaon ne naagon ki mata Surasa ko Hanuman ki pariksha lene
+          bheja. Surasa ka vardaan tha ki koi uske mooh mein gaye bina aage nahi ja sakta. Hanuman bade hote gaye
+          aur Surasa ka mooh aur bada hota gaya, phir Hanuman angoothe jitne chhote hokar mooh mein gaye aur pal
+          bhar mein bahar aa gaye. Vardaan bhi sach hua, aur Surasa ne apne asli roop mein unhe aashirvaad diya.
+
+
+          Sources:
+
+          - Valmiki Ramayana, Sundara Kanda, Sarga 1, in prose (English prose rendering of Sundara Kanda Sarga 1
+          from the Valmiki Ramayana project (valmikiramayan.net), as mirrored on sanskritdocuments.org): Sundara
+          Kanda 1
+
+          - The Ramayan of Valmiki, Book V, Canto I, Hanuman''s Leap (Ralph T. H. Griffith, The Ramayan of Valmiki
+          translated into English verse (1870-1874), as published on ibiblio.org (SriPedia ebooks)): Book V, Canto
+          I
+
+
+          Narration: AI voice (ElevenLabs). Animation, music and sound effects are made in code by Sutradhar; no
+          AI images or video.
+
+
+          Hanuman Surasa, Hanuman Surasa story, Sundar Kand, Ramayan ki kahani, Hanuman ki kahani
+
+
+          #Shorts #Hanuman #Ramayan'
+        categoryId: '27'
+        tags: []
+      localizations:
+        en-US:
+          title: How did Hanuman escape Surasa's mouth? Not by strength, but by wit
+          description: 'Hanuman''s path to Lanka was blocked by Surasa, and Hanuman made way not with his strength
+            but with his intelligence.
+
+            Story from Sundar Kand of Valmiki Ramayana: The gods sent Surasa, the mother of snakes, to test Hanuman.
+            Surasa''s boon was that no one could go further without going into her mouth. Hanuman grew older, and
+            Surasa''s mouth grew larger. Then Hanuman, shrinking to the size of a thumb, entered her mouth and came
+            out in a moment. The boon came true, and Surasa blessed him in her true form.
+
+
+            Sources:
+
+            - Valmiki Ramayana, Sundara Kanda, Sarga 1, in prose (English prose rendering of Sundara Kanda Sarga
+            1 from the Valmiki Ramayana project (valmikiramayan.net), as mirrored on sanskritdocuments.org): Sundara
+            Kanda 1
+
+            - The Ramayan of Valmiki, Book V, Canto 1, Hanuman''s Leap (Ralph T. H. Griffith, The Ramayan of Valmiki
+            translated into English verse (1870-1874), as published on ibiblio.org (SriPedia ebooks)): Book V, Canto
+            1
+
+
+            Narration: AI voice (ElevenLabs). Animation, music, and sound effects are created in code by Sutradhar;
+            no AI images or video.
+
+
+            Hanuman Surasa, Hanuman Surasa story, Sundara Kanda, Ramayan ki kahani, Hanuman ki kahani
+
+
+            #Shorts #Hanuman #Ramayan'
+        bn:
+          title: সুরসার মুখ থেকে কীভাবে বেরিয়েছিলেন হনুমান? বল নয়, বুদ্ধি
+          description: 'লঙ্কায় যাওয়ার পথে হনুমানের পথ সুরসা রুদ্ধ করেছিল, এবং হনুমান তার শক্তি দিয়ে নয়, বরং
+            বুদ্ধিমত্তা দিয়ে পথ করে নিয়েছিলেন।
+
+            বাল্মীকি রামায়ণের সুন্দরকাণ্ড থেকে নেওয়া কাহিনী: দেবতারা হনুমানকে পরীক্ষা করার জন্য সর্পমাতা সুরসাকে
+            পাঠিয়েছিলেন। সুরসার বর ছিল যে, তার মুখের ভেতর প্রবেশ না করে কেউ আর এগোতে পারবে না। হনুমানের বয়স বাড়তে
+            লাগল, আর সুরসার মুখও বড় হতে লাগল। তখন হনুমান বুড়ো আঙুলের সমান ছোট হয়ে তার মুখে প্রবেশ করলেন এবং মুহূর্তের
+            মধ্যে বেরিয়ে এলেন। বরটি সত্যি হলো, এবং সুরসা তার আসল রূপে হনুমানকে আশীর্বাদ করলেন।
+
+
+            উৎস:
+
+
+            - বাল্মীকি রামায়ণ, সুন্দরকাণ্ড, সর্গ ১, গদ্যে (বাল্মীকি রামায়ণ প্রকল্প (valmikiramayan.net) থেকে সুন্দরকাণ্ড
+            সর্গ ১-এর ইংরেজি গদ্য অনুবাদ, যা sanskritdocuments.org-এ প্রতিবিম্বিত): সুন্দরকাণ্ড ১
+
+
+            বাল্মীকির রামায়ণ, পঞ্চম সর্গ, প্রথম সর্গ, হনুমানের উল্লম্ফন (রালফ টি. এইচ. গ্রিফিথ, বাল্মীকির রামায়ণের
+            ইংরেজি পদ্য অনুবাদ (১৮৭০-১৮৭৪), যা ibiblio.org (SriPedia ebooks)-এ প্রকাশিত): পঞ্চম সর্গ, প্রথম সর্গ
+
+
+            বর্ণনা: এআই কণ্ঠ (ElevenLabs)। অ্যানিমেশন, সঙ্গীত এবং শব্দ প্রভাব সূত্রধর দ্বারা কোডে তৈরি; কোনো এআই
+            চিত্র বা ভিডিও নেই।
+
+
+            হনুমান সুরসা, হনুমান সুরসার গল্প, সুন্দর কাণ্ড, রামায়ণ কি কাহানি, হনুমান কি কাহানি
+
+
+            #ছোট #হনুমান #রামায়ণ'
+    replaced:
+    - id: JXw4MBLm8bs
+      publish_at: '2026-12-16T13:00:00Z'
+      replaced_at: '2026-12-15T04:26:14Z'
+      state: deleted
+      retired_at: '2026-12-15T04:33:01Z'
+    marker: sutradhar-r2e29f7155133
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: HnmmNeQYkcM
+    url: https://youtu.be/HnmmNeQYkcM
+    privacy: private
+    uploaded_at: '2026-12-15T04:29:47Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-15T04:30:27Z'
+    captions_id: AUieDaaP73CBshZSxQRCwMDvP7_Jq5-g8ZTwUWaDqL-Ch454Y5CKbA
+    captions: uploaded
+    playlist_id: PLRBFx-9fd4m8
   history:
   - at: '2026-12-12T13:51:49Z'
     status: claimed
@@ -218,6 +327,24 @@ videos:
   - at: '2026-12-12T17:41:48Z'
     status: packaged
     why: approved again after review
+  - at: '2026-12-15T04:25:41Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-15T04:26:14Z'
+    status: packaged
+    why: 'remade: replacing JXw4MBLm8bs, public at 2026-12-15T13:00:00Z'
+  - at: '2026-12-15T04:26:15Z'
+    status: uploading
+    why: upload started for 2026-12-15T13:00:00Z
+  - at: '2026-12-15T04:29:47Z'
+    status: uploaded
+    why: YouTube id HnmmNeQYkcM
+  - at: '2026-12-15T04:32:37Z'
+    status: scheduled
+    why: private, public at 2026-12-15T13:00:00Z
+  - at: '2026-12-15T04:33:01Z'
+    status: scheduled
+    why: 'retired JXw4MBLm8bs: deleted'
 - slug: nachiketa
   story_id: nachiketa
   status: scheduled
@@ -230,10 +357,6 @@ videos:
     given to, is given to Death, waits three nights at Yama's door, and turns down sons, gold, a kingdom and music
     to ask what happens after death, until Death praises him and becomes his teacher
   identity:
-    medium: dyed leather shadow puppets on a cloth screen lit by a single oil lamp, a sacrifice fire and a dark
-      door of Death
-    motion: rod puppets on ones, a boy who walks and kneels, a tall god who leans in and at last kneels down
-    lettering: Tiro Devanagari words carved out of a dark leather plate, the title in Rozha One
     music:
       ensemble:
       - shruti box
@@ -260,7 +383,6 @@ videos:
     opening: a small boy beside his father's sacrifice fire as worn-out cows are led away
     signature: a boy turning his palm away from every gift while a tall dark god leans over him
     ending: the tall god of death kneeling level with the boy as his teacher in the morning light
-    look: tholu
     palette:
     - '#1E120B'
     - '#F0D9A8'
@@ -278,20 +400,20 @@ videos:
     - whoever speaks is framed with room in front of the face, and the lamp settles toward them
     - approach the boy through the three nights and settle on his face as he refuses
     transitions:
-    - cloth
+    - curtain
     - cut
     - lamp
   fingerprint:
     picture:
-      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-        0.00164, 0.00025, 0.0, 0.0, 0.0, 0.0, 0.00075, 0.00109, 0.00116, 0.00034, 1.0e-05, 0.0, 0.0, 0.00734, 0.02676,
-        0.10429, 0.01677, 0.13559, 0.13145, 0.00224, 2.0e-05, 0.0, 2.0e-05, 0.01855, 0.03022, 0.18015, 0.17961,
-        0.02017, 0.00011, 0.0, 0.0, 0.00443, 0.03049, 0.01874, 0.03611, 0.03311, 0.00299, 0.0, 0.0, 0.0, 3.0e-05,
-        0.00514, 0.00504, 0.00371, 0.00164, 0.09569, 0.04039, 0.06965, 0.10409, 0.1061, 0.06962, 0.01426, 0.00019]
-      edges: 2.876
-      texture: 1.186
-      motion: 2.81
-      chroma: 34.922
+      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00403,
+        0.01266, 8.0e-05, 2.0e-05, 0.0, 0.0, 0.00019, 0.00559, 0.00943, 0.01068, 0.00031, 0.00027, 1.0e-05, 0.0,
+        0.02441, 0.35641, 0.14654, 0.14808, 0.1584, 0.01961, 0.03074, 0.00139, 0.0, 2.0e-05, 0.00031, 0.00439, 0.00589,
+        0.01141, 0.01441, 0.00349, 0.0, 0.0, 0.0, 0.0011, 0.01037, 0.00368, 0.00035, 0.0, 0.0, 0.0, 0.0, 0.00013,
+        0.006, 0.00916, 0.00041, 0.0, 0.14593, 0.09999, 0.09938, 0.10208, 0.02767, 0.02336, 0.00111, 0.00047]
+      edges: 2.828
+      texture: 1.302
+      motion: 2.205
+      chroma: 19.209
     sound:
       chroma: [0.2169, 0.056, 0.0194, 0.0222, 0.0327, 0.3624, 0.0511, 0.0713, 0.0386, 0.062, 0.0371, 0.0303]
       shape: [0.3624, 0.0511, 0.0713, 0.0386, 0.062, 0.0371, 0.0303, 0.2169, 0.056, 0.0194, 0.0222, 0.0327]
@@ -300,8 +422,8 @@ videos:
       onsets: 0.578
       spectrum: [-9.69, -0.43, -1.91, -5.01, -1.27, -9.17, -6.54, 0.0, -10.71, -5.06, -9.95, -13.33, -11.05, -14.65,
         -14.45, -16.07, -17.76, -18.75, -21.93, -23.32, -26.17, -28.31, -31.25, -35.01]
-  approved_at: '2026-12-14T14:51:56Z'
-  sha256: 3c32f5b3026e0a2649d84f30e1cd508d7a9a63b2d4a1752dcb8ef11a2eff61c8
+  approved_at: '2026-12-15T04:33:41Z'
+  sha256: 6fcb83056dda39bf9aa1d2e87d7a45528a286d1b32860477479303558a8859b7
   made_with:
     python: 3.12.10
     numpy: 2.5.5
@@ -311,18 +433,147 @@ videos:
     ffmpeg: 7.1-essentials_build-www.gyan.dev
     hyperframes: 0.9.70
   youtube:
-    publish_at: '2026-12-17T13:00:00Z'
     title: Nachiketa ne Yamraj se kya maanga? Maut ka rahasya
-    marker: sutradhar-r68fa33f7b15b
+    publish_at: '2026-12-16T13:00:00Z'
+    replaces: YBt3bREReeE
+    carried:
+      snippet:
+        title: Nachiketa ne Yamraj se kya maanga? Maut ka rahasya
+        description: 'Pita ne gusse mein bete Nachiketa ko Yamraj ko de diya, aur wahi baalak Maut se uska rahasya
+          poochh baitha.
+
+          Katha Upanishad ki kahani: Vajashravas ne yagya mein sab kuch daan kiya, par daan ki gaayein boodhi aur
+          bekaar thi. Nachiketa ne teen baar poochha, "mujhe kise doge?", aur pita ne kaha, "Mrityu ko!" Teen raatein
+          Yamraj ke dwaar par bhookhe baithne ke baad use teen var mile, aur teesre var mein usne poochha ki marne
+          ke baad kya hota hai. Yamraj ne bete-pote, sona, dharti ka raaj sab diya, par Nachiketa ne sab thukra
+          diya, aur Mrityu khud uske guru bane.
+
+
+          Sources:
+
+          - Katha-Upanishad, First Adhyaya, First and Second Valli (F. Max Muller, The Upanishads, Part II, Sacred
+          Books of the East vol. 15 (1884), as published on sacred-texts.com): Katha 1.1.1; Katha 1.1.2; Katha 1.1.3;
+          Katha 1.1.4
+
+          - Katha-Upanishad, Part First and Part Second (Swami Paramananda, The Upanishads (1919), Project Gutenberg
+          eBook): Katha 1.1.1; Katha 1.1.3; Katha 1.1.4; Katha 1.1.6, commentary
+
+
+          Narration: AI voice (ElevenLabs). Animation, music and sound effects are made in code by Sutradhar; no
+          AI images or video.
+
+
+          #Shorts #Nachiketa #Upanishad'
+        categoryId: '27'
+        defaultLanguage: hi
+        defaultAudioLanguage: hi
+        tags:
+        - Katha Upanishad
+        - Nachiketa
+        - Nachiketa Yamraj
+        - Nachiketa ki kahani
+        - Upanishad ki kahani
+        - Yamraj
+      localizations:
+        bn:
+          title: নচিকেতা যমরাজের কাছে কী চেয়েছিলেন? মৃত্যুর রহস্য
+          description: 'পিতা ক্রুদ্ধ হয়ে তাঁর পুত্র নচিকেতাকে যমরাজের হাতে তুলে দিলেন, এবং সেই বালকই বসে মৃত্যুর
+            রহস্য জিজ্ঞাসা করতে লাগল।
+
+            কঠোপনিষদ থেকে কাহিনী: বাজশ্রবা যজ্ঞে সর্বস্ব দান করে দিলেন, কিন্তু যে গাভীগুলো দান করা হয়েছিল সেগুলো
+            ছিল বুড়ো ও অকেজো। নচিকেতা তিনবার জিজ্ঞাসা করল, “আপনি আমাকে কাকে দেবেন?”, এবং পিতা বললেন, “মৃত্যুকে!”
+            যমরাজের দরজায় তিন রাত ক্ষুধার্ত থাকার পর সে তিনটি বর পেল, এবং তৃতীয় বরে সে জিজ্ঞাসা করল মৃত্যুর পর
+            কী হয়। যমরাজ তাকে তাঁর পুত্র, পৌত্র, স্বর্ণ এবং পৃথিবীর রাজ্য দান করলেন, কিন্তু নচিকেতা সবকিছু প্রত্যাখ্যান
+            করল, এবং স্বয়ং মৃত্যুই তার গুরু হয়ে গেল।
+
+
+            সূত্র:
+
+            - কঠোপনিষদ, প্রথম অধ্যায়, প্রথম ও দ্বিতীয় বল্লী (এফ. ম্যাক্স মুলার, দি উপনিষদ, দ্বিতীয় খণ্ড, স্যাক্রেড
+            বুকস অফ দ্য ইস্ট খণ্ড ১৫ (১৮৮৪), sacred-texts.com-এ প্রকাশিত): কঠ ১.১.১; কথা 1.1.2; কথা 1.1.3; কথা 1.1.4
+
+            - কথা-উপনিষদ, প্রথম অংশ এবং দ্বিতীয় খণ্ড (স্বামী পরমানন্দ, উপনিষদ (1919), প্রোজেক্ট গুটেনবার্গ ইবুক):
+            কথা 1.1.1; কথা 1.1.3; কথা 1.1.4; কথা 1.1.6, ভাষ্য
+
+
+            বর্ণনা: এআই ভয়েস (ElevenLabs)। সূত্রধরের কোডে অ্যানিমেশন, মিউজিক এবং সাউন্ড ইফেক্ট তৈরি করা হয়েছে;
+            কোনো এআই ছবি বা ভিডিও নেই।
+
+
+            #ছোট #নচিকেতা #উপনিষদ'
+        hi:
+          title: Nachiketa ne Yamraj se kya maanga? Maut ka rahasya
+          description: 'Pita ne gusse mein bete Nachiketa ko Yamraj ko de diya, aur wahi baalak Maut se uska rahasya
+            poochh baitha.
+
+            Katha Upanishad ki kahani: Vajashravas ne yagya mein sab kuch daan kiya, par daan ki gaayein boodhi
+            aur bekaar thi. Nachiketa ne teen baar poochha, "mujhe kise doge?", aur pita ne kaha, "Mrityu ko!" Teen
+            raatein Yamraj ke dwaar par bhookhe baithne ke baad use teen var mile, aur teesre var mein usne poochha
+            ki marne ke baad kya hota hai. Yamraj ne bete-pote, sona, dharti ka raaj sab diya, par Nachiketa ne
+            sab thukra diya, aur Mrityu khud uske guru bane.
+
+
+            Sources:
+
+            - Katha-Upanishad, First Adhyaya, First and Second Valli (F. Max Muller, The Upanishads, Part II, Sacred
+            Books of the East vol. 15 (1884), as published on sacred-texts.com): Katha 1.1.1; Katha 1.1.2; Katha
+            1.1.3; Katha 1.1.4
+
+            - Katha-Upanishad, Part First and Part Second (Swami Paramananda, The Upanishads (1919), Project Gutenberg
+            eBook): Katha 1.1.1; Katha 1.1.3; Katha 1.1.4; Katha 1.1.6, commentary
+
+
+            Narration: AI voice (ElevenLabs). Animation, music and sound effects are made in code by Sutradhar;
+            no AI images or video.
+
+
+            #Shorts #Nachiketa #Upanishad'
+        en-US:
+          title: What did Nachiketa ask Yamraj? The mystery of death
+          description: 'The father, in anger, gave his son Nachiketa to Yamraj, and the same boy sat asking the
+            secret of death.
+
+            Story from Katha Upanishad: Vajashravas donated everything in the yagya, but the cows donated were old
+            and useless. Nachiketa asked three times, "Who will you give me?", and the father said, "To death!"
+            After sitting hungry at the door of Yamraj for three nights, she got three boons, and in the third boon
+            she asked what happens after death. Yamraj gave him his sons, grandsons, gold, and the kingdom of the
+            earth, but Nachiketa rejected everything, and Death himself became his guru.
+
+
+            Sources:
+
+            - Katha-Upanishad, First Adhyaya, First and Second Valli (F. Max Muller, The Upanishads, Part II, Sacred
+            Books of the East vol. 15 (1884), as published on sacred-texts.com): Katha 1.1.1; Katha 1.1.2; Katha
+            1.1.3; Katha 1.1.4
+
+            - Katha-Upanishad, Part First and Part Second (Swami Paramananda, The Upanishads (1919), Project Gutenberg
+            eBook): Katha 1.1.1; Katha 1.1.3; Katha 1.1.4; Katha 1.1.6, commentary
+
+
+            Narration: AI voice (ElevenLabs). Animation, music and sound effects are made in code by Sutradhar;
+            no AI images or videos.
+
+
+            #Shorts #Nachiketa #Upanishad'
+    replaced:
+    - url: https://youtu.be/YBt3bREReeE
+      marker: sutradhar-r68fa33f7b15b
+      playlist_id: PLRBFx-9fd4m8
+      id: YBt3bREReeE
+      publish_at: '2026-12-17T13:00:00Z'
+      replaced_at: '2026-12-15T04:33:53Z'
+      state: deleted
+      retired_at: '2026-12-15T04:35:33Z'
+    marker: sutradhar-rcbab5b553310
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
-    id: YBt3bREReeE
-    url: https://youtu.be/YBt3bREReeE
+    id: 8hovbRjUuSs
+    url: https://youtu.be/8hovbRjUuSs
     privacy: private
-    uploaded_at: '2026-12-14T14:53:57Z'
+    uploaded_at: '2026-12-15T04:34:28Z'
     upload_status: processed
     thumbnail: set
-    thumbnail_at: '2026-12-14T14:54:34Z'
-    captions_id: AUieDaZd5vtn9wsbLboPdzu0Z3r1CXO-YSwgIs6LHKxANS-LGw3acw
+    thumbnail_at: '2026-12-15T04:35:05Z'
+    captions_id: AUieDaaaPxS84hwLrZdlsDEN_axTJ03s6PuEdA6II9bwEbnT2PKrrg
     captions: uploaded
     playlist_id: PLRBFx-9fd4m8
   costs:
@@ -373,3 +624,21 @@ videos:
     status: scheduled
     why: Verified replacement YBt3bREReeE in the original slot. Deleted 3pvfZWARRf0 and its obsolete playlist entry
       after verification. Preserved the cover and three localizations. Verified 53 Hindi cues.
+  - at: '2026-12-15T04:33:41Z'
+    status: scheduled
+    why: approved again after review
+  - at: '2026-12-15T04:33:53Z'
+    status: packaged
+    why: 'remade: replacing YBt3bREReeE, public at 2026-12-16T13:00:00Z'
+  - at: '2026-12-15T04:33:54Z'
+    status: uploading
+    why: upload started for 2026-12-16T13:00:00Z
+  - at: '2026-12-15T04:34:28Z'
+    status: uploaded
+    why: YouTube id 8hovbRjUuSs
+  - at: '2026-12-15T04:35:11Z'
+    status: scheduled
+    why: private, public at 2026-12-16T13:00:00Z
+  - at: '2026-12-15T04:35:33Z'
+    status: scheduled
+    why: 'retired YBt3bREReeE: deleted'

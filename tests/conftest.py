@@ -34,6 +34,7 @@ def fresh_ledger(root: Path) -> Ledger:
     led = Ledger.load(root)
     led.videos = []
     led.control.channel_id = led.control.channel_title = led.control.playlist_id = ""  # no channel pinned yet
+    led.control.publishing = "dry_run"  # as a new project starts, whatever the studio's own switch says
     for st in led.stories.values():
         st.status = "available"
     led.save()

@@ -19,7 +19,7 @@ export const jawFrom = (lipsync) => (who, t) => (lipsync[who] ? visemeAt(lipsync
  * The light over the whole film. keys: [[t, dim, warm], ...] eased between; flutter: times a
  * lamp gutters low for a moment and slowly comes back. o: { amount (0.3), rise ([-0.2, 0.25]
  * seconds around each time over which it dims), fall ([0.4, 1.2]: over which it recovers) }.
- * Returns light(t) -> { dim, warm } for the look's screen().
+ * Returns light(t) -> { dim, warm } for the look's surface().
  */
 export function lightTrack(keys, flutter = [], o = {}) {
   const amt = o.amount ?? 0.3, [r0, r1] = o.rise ?? [-0.2, 0.25], [f0, f1] = o.fall ?? [0.4, 1.2];

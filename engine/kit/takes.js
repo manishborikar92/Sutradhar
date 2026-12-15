@@ -6,8 +6,8 @@
 import { win } from "../core.js";
 import { pathCamera } from "../camera.js";
 
-/** How a take enters: the transitions every look has, and their lengths in seconds.
- *  A look adds its own (its kit's TRANSITIONS; film.js asks look.transitions to draw them). */
+/** How a take enters: the base transitions and their lengths in seconds. The look adds its
+ *  own (its kit's TRANSITIONS; film.js asks look.transitions to draw them). */
 export const BASE = {
   cut: { kind: "cut", dur: 0 },
   dissolve: { kind: "dissolve", dur: 0.7 },
@@ -15,7 +15,7 @@ export const BASE = {
   dip: { kind: "dip", dur: 0.6 },
   whip: { kind: "whip", dur: 0.45 },
 };
-/** The base transitions and a look's own ({ name: seconds }) in one table. */
+/** The base transitions and the look's own ({ name: seconds }) in one table. */
 export const enterTable = (own = {}) => ({ ...BASE, ...Object.fromEntries(Object.entries(own).map(([k, d]) => [k, { kind: k, dur: d }])) });
 
 /**

@@ -3,15 +3,15 @@
 # ("greet"), a cue and an offset ("greet+0.4"), an event ("step:sage#2", "stamp#0-0.1"),
 # "shot:<take id>" or "end". `python -m sutradhar check <slug>` runs the blocking gate.
 #
-# look:     the bible's look; its kit draws everything (engine/looks/<look>/kit.js). Each kit
-#           documents its params, backdrop and ground fields at the top of kit.js.
-# params:   the look's own settings for this film (paper colours, brush weight ...)
-# backdrop: the far scenery in the look's terms; ground: the ground's
-# light:    at (the key light's point on the screen), keys [[t, dim, warm]], flutter [times]
-# cast:     archetypes from engine/looks/<look>/cast.js ARCHETYPES, dressed with `dress`
-#           (cloth, border, skin, crown, height ...)
-# set:      kinds from the look's kit.js SET
-# actors:   x, face (left|right), on [t0, t1], enter (the look's entrance lands), z (draw order),
+# The house look's kit draws everything (engine/look/kit.js documents its fields).
+# backdrop: { height (1: the mountains' scale, 0: none), ridge, bushes (both on, off at sea) }
+# ground:   { kind: earth | sea, dye (a PAL name or [r, g, b]), flow (sea: -1 left, 1 right), swell }
+# light:    at (the lamp's point on the screen), keys [[t, dim, warm]], flutter [times]
+# cast:     archetypes from engine/look/cast.js ARCHETYPES, dressed with `dress`
+#           (cloth, border, skin, crown, height ...; colours are PAL names or [r, g, b])
+# set:      kinds from engine/look/kit.js SET (tree, hut, altar, gate, cow, fort, pavilion,
+#           throne, emblem, flame)
+# actors:   x, face (left|right), on [t0, t1], enter (lifted from the dark), z (draw order),
 #           walks [{ to, steps: "step:<who>" or [times], between, lift, stance, swing }],
 #           turns [{ t, to, dur }], acts [{ t, pose, dur, ease, ...pose fields }],
 #           feel [[t, emotion, blend]], hits [{ t, px, dur }], tremor, lag
@@ -21,7 +21,6 @@
 #           { actor, level, dx } (follows along, held at `level` metres up) or { mid: [a, b], y }.
 #           A take with no keys here
 #           follows its 04_shots.yaml path (an actor named in `on`, else the whole cast).
-look: tholu
 sky:
   - { body: sun, r: 80, path: [[0, 860, set], [8, 850, 420], [end, 840, 340]] }
 light:

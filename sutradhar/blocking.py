@@ -1,8 +1,8 @@
 """The blocking: who is where, doing what, when (06_blocking.yaml).
 
 A film built on the scene kit is written as data, not code. The blocking places the cast
-(archetypes from the look's cast library, dressed for the story), the set (pieces from the set
-library), each actor's walks, turns, actions and feelings, the light over the film and the
+(archetypes from the house look's cast library, engine/look/cast.js, dressed for the story), the
+set (pieces from its set library), each actor's walks, turns, actions and feelings, the light over the film and the
 camera inside each take. engine/kit/stage.js turns it into the picture. scene.js keeps only the
 film's signature moments: the few beats no library move can play (an axe meeting a trunk, a soul
 pulled out in a noose).
@@ -42,7 +42,7 @@ class Strict(BaseModel):
 
 
 class Member(Strict):
-    """One of the cast: an archetype from the look's cast library, dressed for this story."""
+    """One of the cast: an archetype from the cast library (engine/look/cast.js), dressed for this story."""
 
     archetype: str
     name: str = ""  # the name on the model sheet (in the film's script, e.g. Devanagari)
@@ -85,7 +85,7 @@ class Actor(Strict):
     x: float  # where the actor starts, metres
     face: Literal["left", "right"] = "right"
     on: tuple[Time, Time] | None = None  # on stage only between these (a soft 0.3 s fade at each end)
-    enter: Time | None = None  # the look's entrance lands at this time (tholu: pressed onto the cloth)
+    enter: Time | None = None  # the entrance lands at this time (lifted from the dark, then sharp)
     z: int = 0  # drawing order: higher is in front
     walks: list[Walk] = []
     turns: list[Turn] = []
@@ -98,7 +98,7 @@ class Actor(Strict):
 
 
 class Piece(BaseModel):
-    """A set piece from the look's set library (its kit's SET; the blocking gate checks the kind).
+    """A set piece from the set library (engine/look/kit.js SET; the blocking gate checks the kind).
     Extra fields go to the piece (h, w, seed, dye ...)."""
 
     model_config = ConfigDict(extra="allow")
@@ -115,7 +115,7 @@ class SkyBody(Strict):
 
 
 class Light(Strict):
-    at: tuple[float, float] = (540.0, 720.0)  # where the key light is, on the screen (tholu: the lamp)
+    at: tuple[float, float] = (540.0, 720.0)  # where the lamp is on the screen: its glow rises behind the hills at x
     keys: list[tuple[Time, float, float]]  # [t, dim, warm]
     flutter: list[Time] = []  # times the light gutters
 
@@ -138,18 +138,33 @@ class Camera(Strict):
 
 class Motion(Strict):
     """How the characters are drawn in time. step: hold each drawing this many frames (1 on
-    ones, 2 on twos), overriding the look's MOTION.step for this film; ones: spans of fast
+    ones, 2 on twos), overriding the kit's MOTION.step for this film; ones: spans of fast
     action drawn on ones whatever the step, so a leap or a strike never stutters."""
 
     step: int | None = Field(default=None, ge=1, le=4)
     ones: list[tuple[Time, Time]] = []
 
 
+class Backdrop(Strict):
+    """The far scenery (engine/look/set.js hills)."""
+
+    height: float = Field(default=1.0, ge=0.0, le=2.0)  # the mountains' scale (0: none)
+    ridge: bool | None = None  # the low dark ridge (default: on, off at sea)
+    bushes: bool | None = None  # the bushes at the edge of the clearing (default: on, off at sea)
+
+
+class Ground(Strict):
+    """The ground (engine/look/set.js earth or sea)."""
+
+    kind: Literal["earth", "sea"] = "earth"
+    dye: str | list[float] | None = None  # a palette name (engine/look/look.js PAL) or [r, g, b]
+    flow: Literal[-1, 1] = -1  # the sea: waves roll left (-1) or right (1)
+    swell: float = Field(default=1.0, ge=0.0, le=3.0)  # the sea: how high the waves stand
+
+
 class Blocking(Strict):
-    look: str  # the look's kit draws it (engine/looks/<look>/kit.js); the bible's look
-    params: dict = {}  # the look's own settings for this film (each kit documents its own)
-    backdrop: dict = {}  # the far scenery, in the look's terms (tholu: hills dye, base, roll, ridge)
-    ground: dict = {}  # the ground, in the look's terms (dye ...)
+    backdrop: Backdrop = Field(default_factory=Backdrop)
+    ground: Ground = Field(default_factory=Ground)
     sky: list[SkyBody] = []
     light: Light = Field(default_factory=lambda: Light(keys=[(0.0, 0.1, 0.4), ("end", 0.1, 0.4)]))
     cast: dict[str, Member]
@@ -259,10 +274,8 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
         }
     cams = {tid: [{**k.model_dump(exclude_none=True), "t": T(k.t)} for k in keys] for tid, keys in b.camera.takes.items()}
     return {
-        "look": b.look,
-        "params": b.params,
-        "backdrop": b.backdrop,
-        "ground": b.ground,
+        "backdrop": b.backdrop.model_dump(exclude_none=True),
+        "ground": b.ground.model_dump(exclude_none=True),
         "sky": [{"body": s.body, "r": s.r, "path": [{"t": T(p[0]), "x": p[1], "y": p[2]} for p in s.path]} for s in b.sky],
         "light": {"at": list(b.light.at), "keys": [[T(k[0]), k[1], k[2]] for k in b.light.keys], "flutter": [T(x) for x in b.light.flutter]},
         "cast": {n: m.model_dump() for n, m in b.cast.items()},

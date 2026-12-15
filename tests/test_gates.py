@@ -43,7 +43,6 @@ def story(**kw):
 
 def bible(**kw):
     d = dict(
-        look="tholu",
         tone="t",
         references=[{"work": "w", "learn": "profile acting", "avoid": "any specific puppet"}],
         palette=["#aa0000", "#ffcc66", "#225533", "#111111"],
@@ -51,9 +50,6 @@ def bible(**kw):
         signature_shot="s3",
         camera_grammar=["push", "pan", "crash zoom", "tilt"],
         identity={
-            "medium": "dyed leather hides on a lit cloth",
-            "motion": "rods pressed to the cloth",
-            "lettering": "gold captions on a dark plate",
             "music": {"ensemble": ["mridangam", "veena", "talam"], "mode": "kafi", "tonic": "E", "tempo": 90, "meter": "8", "form": "percussion builds"},
             "sound_world": ["lamp", "plank", "leather"],
             "structure": "debate",
@@ -146,28 +142,16 @@ def test_story_catches_gap_in_beats():
     assert not G.gate_story(story(beats=bs), DUR).checks["beats_cover_film"][0]
 
 
-def _looks(tmp_path):
-    for look in ("tholu", "ink"):
-        (tmp_path / look).mkdir()
-        (tmp_path / look / "kit.js").write_text("")
-    return tmp_path
-
-
-def test_bible_must_be_its_own_film(tmp_path):
-    looks = _looks(tmp_path)
+def test_bible_must_be_its_own_film():
     b = bible()
-    assert G.gate_bible(b, [], "savitri", looks).passed
+    assert G.gate_bible(b, [], "savitri").passed
     same = [{"slug": "x", "identity": b.declared()}]
-    g = G.gate_bible(b, same, "savitri", looks)
-    assert not g.checks["identity_its_own"][0] and not g.checks["look_not_recent"][0]
+    g = G.gate_bible(b, same, "savitri")
+    assert not g.checks["identity_its_own"][0]
     other = bible(
-        look="ink",
         palette=["#f2ead8", "#1b1b1b", "#c0392b"],
         camera_grammar=["locked page", "drift with the water", "rise over the field", "hold on a face"],
         identity={
-            "medium": "brush and wash on mill paper",
-            "motion": "on twos with a line boil",
-            "lettering": "hand-brushed words bleeding into the paper",
             "music": {"ensemble": ["dotara", "khol", "swarmandal"], "mode": "khamaj", "tonic": "A", "tempo": 112, "meter": "6", "form": "a song"},
             "sound_world": ["rain", "mud", "rice fields"],
             "structure": "an order taken literally",
@@ -176,20 +160,33 @@ def test_bible_must_be_its_own_film(tmp_path):
             "ending": "the teacher names him",
         },
     )
-    assert G.gate_bible(other, same, "savitri", looks).passed
+    assert G.gate_bible(other, same, "savitri").passed
 
 
-def test_an_approved_film_is_not_judged_against_itself_or_after(tmp_path):
-    looks = _looks(tmp_path)
+def test_films_in_the_one_house_look_are_told_apart_by_what_they_make_of_it():
+    """Every film shares the house look, so sharing it is no clash; and an older film's ledger
+    entry that still records a look, medium, motion or lettering is not held against a new one."""
+    from sutradhar.identity import declared_clashes
+
+    b = bible()
+    old = {**bible(palette=["#f2ead8", "#1b1b1b", "#c0392b"], camera_grammar=["locked page", "hold on a face"]).declared(), "look": "tholu"}
+    old.update(medium="painted puppets on a lamp-lit stage", motion="on ones", lettering="gold plaques")
+    old["music"] = {"ensemble": ["dotara", "khol"], "mode": "khamaj", "meter": "6"}
+    old.update(sound_world=["rain"], structure="an order taken literally", opening="rain", signature="a wall of a breach", ending="named")
+    new = {**b.declared(), "look": "tholu", "medium": old["medium"], "motion": old["motion"], "lettering": old["lettering"]}
+    assert declared_clashes(new, old) == []
+
+
+def test_an_approved_film_is_not_judged_against_itself_or_after():
     b = bible()
     reg = [{"slug": "x", "identity": b.declared()}, {"slug": "savitri", "identity": b.declared()}]
-    assert G.gate_bible(b, reg, "savitri", looks).passed
+    assert G.gate_bible(b, reg, "savitri").passed
 
 
-def test_bible_band_must_be_playable(tmp_path):
+def test_bible_band_must_be_playable():
     b = bible()
     b.identity.music.ensemble = ["mridangam", "theremin"]
-    g = G.gate_bible(b, [], "savitri", _looks(tmp_path))
+    g = G.gate_bible(b, [], "savitri")
     assert not g.checks["ensemble_playable"][0]
 
 
@@ -376,14 +373,12 @@ def test_no_control_rods_anywhere():
 
 def test_a_turning_figure_is_never_drawn_edge_on():
     """A hide squashed to a sliver mid-turn reads as a stick, the same fault as a rod. Every
-    look must take its turn width from turnSquash, whose narrowest is a third of the hide."""
+    figure must take its turn width from turnSquash, whose narrowest is a third of the hide."""
     import re
     import subprocess
 
-    looks = ROOT / "engine" / "looks"
-    for f in [*looks.rglob("puppets.js"), *looks.rglob("figures.js")]:
-        src = f.read_text(encoding="utf-8")
-        assert not re.search(r"Math\.max\(\s*0\.0\d+\s*,\s*Math\.abs\(\s*turn", src), f
+    src = (ROOT / "engine" / "look" / "figures.js").read_text(encoding="utf-8")
+    assert not re.search(r"Math\.max\(\s*0\.0\d+\s*,\s*Math\.abs\(\s*turn", src)
     mod = (ROOT / "engine" / "figure.js").as_uri()
     code = f"import {{turnSquash}} from '{mod}'; console.log(JSON.stringify([0, 0.01, 0.5, 1, -1].map(turnSquash)))"
     try:

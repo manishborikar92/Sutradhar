@@ -80,6 +80,7 @@ pipeline or the engine.
   hash the audio stems before and after, and compare.
 - Run `pytest` and `ruff check . && ruff format --check .` after the last edit, and `node --check`
   on any JavaScript you touched.
-- A new gate needs a test that fails without the fix. A new look goes in `engine/looks/<name>/`,
-  registers in `engine/looks/index.js` and registers what it draws. See [Adding a look](docs/PRODUCTION.md#adding-a-look).
+- A new gate needs a test that fails without the fix. Every film is drawn in the one house look,
+  `engine/look/`: never add a second look, a per-film look switch or a look field. Change the
+  house look in place, for every film. See [Changing the house look](docs/PRODUCTION.md#changing-the-house-look).
 - Say what you verified and how. Never claim a render, a gate or a test passed without running it.

@@ -255,6 +255,50 @@ not the approved file, or a font is not shipped. A missing take comes back with
 `python -m sutradhar voice restore <slug>` (needs `ELEVENLABS_API_KEY`, spends nothing).
 Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`.
 
+## Remaking a film in the house look
+
+Every film is drawn in the one house look (`engine/look/`, Bommalata). A film made in an older
+look is remade **picture only**: the story, research, script, voice takes, timeline times,
+`score.py` and the audio stay exactly as they are; only the bible's look notes, the shot
+list's cuts, the blocking and the scene change.
+
+1. `python -m sutradhar status <slug>`; confirm the voice takes are present
+   (`python -m sutradhar voice restore <slug>` if not; never regenerate one).
+2. Hash the sound before you start: `python -m sutradhar score <slug>`, then record the
+   SHA-256 of `build/<slug>/audio/master_mix.wav`.
+3. `02_bible.yaml`: delete `look` and `identity.medium`, `identity.motion` and
+   `identity.lettering` (the house look decides them). Keep the music and the story's
+   identity. Keep the palette unless it no longer describes the film's accents (colours from
+   `engine/look/look.js` `PAL`).
+4. `04_shots.yaml`: every transition must be `cut`, `dissolve`, `flash`, `whip`, `dip`, `lamp`
+   or `curtain` (an old look's own cut, such as `cloth`, `unroll`, `panel`, `fold` or `slide`,
+   becomes the nearest of these). Keep every take's times.
+5. `06_blocking.yaml`: delete `look` and `params`. Cast from `engine/look/cast.js`, the set
+   from `engine/look/kit.js` `SET`, `backdrop` and `ground` in the fields
+   [the production guide](PRODUCTION.md#the-scene-kit) lists (the sea is
+   `ground: { kind: sea }`). Every time stays a timeline name.
+6. `scene.js`: import nothing from an old look. Signature moments use the stage's hooks and
+   the kit (`rig.look`), drawing in the house palette (`import { PAL } from
+   "./engine/look/look.js"`).
+7. `python -m sutradhar check <slug>` and fix what it reports; `python -m sutradhar animatic
+   <slug>` and watch it twice at normal speed ([Pacing](PRODUCTION.md#pacing)); `python -m
+   sutradhar make <slug>` and fix any failed gate at its source.
+8. The SHA-256 of `build/<slug>/audio/master_mix.wav` must equal step 2's.
+9. `python -m sutradhar thumbnail <slug>` with the same headline and kicker; pick the frames
+   at the same story moments in the new film.
+10. Watch the MP4, the review pack, the frame strips and `faces.jpg`; tick `review/REVIEW.md`
+    only for what you checked; `python -m sutradhar approve <slug>` (it records the new film's
+    hash and fingerprint over the old ones).
+11. `python -m sutradhar package <slug>`. Stop and report to the owner: no upload, no change
+    to a schedule and no commit without their go-ahead in that conversation.
+
+Every film shares the house look, so the identity gate's `PICTURE_MAX`
+(`sutradhar/identity.py`) is set from what two different stories in it measure: the first
+two (hanuman-surasa and nachiketa) scored 0.715 in picture, and the threshold is 0.85. If two
+different stories in the house look ever fail it, measure them
+(`sutradhar.identity.similarity` on their `fingerprint` in `ledger/videos.yaml`) before
+moving it, and say in the comment what was measured.
+
 ## When something goes wrong
 
 - **A stage keeps failing.** After `run.max_repairs` fixes the episode is parked (`failed` in

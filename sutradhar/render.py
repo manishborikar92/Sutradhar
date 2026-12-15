@@ -22,6 +22,24 @@ class RenderError(RuntimeError):
     pass
 
 
+AUDIO_KBPS = 320  # the delivered sound: one AAC encode of the master mix
+
+
+def deliver_master(mp4: Path, master: Path) -> None:
+    """Put the master mix itself into the film, the picture copied untouched. HyperFrames'
+    own audio pass can change the level (a film came out 0.9 dB under its master and failed
+    loudness), so the sound the film is delivered with is one encode of master_mix.wav."""
+    tmp = mp4.with_name(mp4.stem + ".mux.mp4")
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(mp4), "-i", str(master)]
+    cmd += ["-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", f"{AUDIO_KBPS}k", "-ar", "48000", "-ac", "2"]
+    cmd += ["-movflags", "+faststart", str(tmp)]
+    p = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
+    if p.returncode or not tmp.exists():
+        tmp.unlink(missing_ok=True)
+        raise RenderError("muxing the master mix failed: " + (p.stderr or "")[-800:])
+    os.replace(tmp, mp4)
+
+
 def _node() -> str:
     node = shutil.which("node")
     if not node:
@@ -85,11 +103,12 @@ def preview(root: Path, spec: EpisodeSpec, count: int = 12) -> Path:
 
 
 def render(root: Path, spec: EpisodeSpec, workers: int = 4, crf: int = 18) -> Path:
-    """The finished MP4, with its bitrate capped so the file stays under MAX_FILE_BYTES."""
+    """The finished MP4, with its bitrate capped so the file stays under MAX_FILE_BYTES, and
+    the master mix as its sound."""
     comp = build_dir(root, spec.slug) / "composition"
     out = build_dir(root, spec.slug) / "output" / f"{spec.slug}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
-    kbps = max(1600, min(6200, int(MAX_FILE_BYTES * 0.86 * 8 / max(1.0, spec.duration) / 1000 - 192)))
+    kbps = max(1600, min(6200, int(MAX_FILE_BYTES * 0.86 * 8 / max(1.0, spec.duration) / 1000 - AUDIO_KBPS)))
     cmd = [
         *_hyperframes(root),
         "render",
@@ -115,6 +134,7 @@ def render(root: Path, spec: EpisodeSpec, workers: int = 4, crf: int = 18) -> Pa
     p = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8", errors="replace", timeout=3600)
     if p.returncode or not out.exists():
         raise RenderError("hyperframes render failed: " + (p.stderr or p.stdout)[-800:])
+    deliver_master(out, comp / "audio" / "master_mix.wav")
     return out
 
 

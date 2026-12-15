@@ -1,5 +1,6 @@
-"""The looks: every kit keeps the stage contract, and the pieces each film leans on (motion held
-on twos and threes, the seated pose, the gates' reading of a look) stay true."""
+"""The house look (engine/look): its kit keeps the stage contract, its cast and set are what the
+gates read, its puppets stay clothed and jointed, and the pieces each film leans on (motion held
+on twos and threes, the seated pose) stay true."""
 
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ CONTRACT = [
     "enter",
     "caption",
     "plate",
+    "POSTER",
 ]
 STUB = (  # just enough of a page for a look to load outside a browser
     "const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {}, data: new Uint8ClampedArray(16) })),"
@@ -49,13 +51,24 @@ def node(code: str):
     return json.loads(out.stdout.strip().splitlines()[-1])
 
 
-def test_every_look_keeps_the_stage_contract():
-    looks = (ENGINE / "looks" / "index.js").as_uri()
-    got = node(f"import('{looks}').then(m => console.log(JSON.stringify(Object.fromEntries(Object.entries(m.LOOKS).map(([k, v]) => [k, Object.keys(v)])))))")
-    assert set(got) == E.look_names() == {"tholu", "ink", "paper", "scroll"}
-    for name, keys in got.items():
-        missing = [k for k in CONTRACT if k not in keys]
-        assert not missing, f"{name} lacks {missing}"
+def test_the_look_keeps_the_stage_contract():
+    kit = (ENGINE / "look" / "kit.js").as_uri()
+    keys = node(f"import('{kit}').then(m => console.log(JSON.stringify(Object.keys(m))))")
+    missing = [k for k in CONTRACT if k not in keys]
+    assert not missing, f"engine/look/kit.js lacks {missing}"
+
+
+def test_there_is_one_look():
+    """The house look replaced every earlier one: no registry of looks, no second kit, and no
+    document or blocking that names a look."""
+    assert not (ENGINE / "looks").exists()
+    assert sorted(p.name for p in (ENGINE / "look").iterdir()) == ["cast.js", "figures.js", "kit.js", "look.js", "set.js"]
+    assert not hasattr(E, "look_names")
+    from sutradhar.blocking import Blocking
+    from sutradhar.documents import Bible
+
+    assert "look" not in Bible.model_fields and "look" not in Blocking.model_fields
+    assert "params" not in Blocking.model_fields
 
 
 def test_motion_is_held_on_the_look_s_step():
@@ -65,7 +78,7 @@ def test_motion_is_held_on_the_look_s_step():
     )
     assert held[:5] == pytest.approx([0, 0, 0, 0.1, 0.1])
     assert held[5] == 0.05  # on ones nothing is held
-    assert E.motion_step("scroll") == 3 and E.motion_step("ink") == 2 and E.motion_step("tholu") == 1 and E.motion_step(None) == 1
+    assert E.motion_step() == 1  # puppets move on ones: a puppeteer's hand is continuous
 
 
 def test_keyed_values_ease_between_keys_and_hold_at_the_ends():
@@ -84,11 +97,18 @@ def test_a_seated_figure_sits_lower_than_it_stands_and_the_gates_know_the_pose()
     assert 0 < sit["y"] < 300 and sit["footF"][1] == 0
 
 
-def test_each_look_s_cast_and_set_are_read_by_the_gates():
-    assert {"king", "deity", "fire"} <= E.archetypes("scroll")
-    assert {"monkey-child", "deity"} <= E.archetypes("paper")  # quoted names with a hyphen too
-    assert {"pavilion", "throne", "balance", "tree", "divider"} <= E.set_kinds("scroll")
-    assert {"unroll", "panel"} <= set(E.transitions("scroll"))
+def test_the_look_s_cast_and_set_are_read_by_the_gates():
+    kit = (ENGINE / "look" / "kit.js").as_uri()
+    got = node(f"import('{kit}').then(m => console.log(JSON.stringify([Object.keys(m.SET), m.TRANSITIONS, m.MOTION.step])))")
+    cast = (ENGINE / "look" / "cast.js").as_uri()
+    names = node(f"import('{cast}').then(m => console.log(JSON.stringify(Object.keys(m.ARCHETYPES))))")
+    assert set(names) == E.archetypes()
+    assert set(got[0]) == E.set_kinds()
+    assert got[1] == E.look_transitions() == {"lamp": 0.9, "curtain": 0.8}
+    assert got[2] == E.motion_step()
+    assert {"child", "brahmin", "deity", "king", "sage", "warrior", "queen"} <= E.archetypes()
+    assert {"tree", "hut", "altar", "gate", "cow", "pavilion", "throne"} <= E.set_kinds()
+    assert {"cut", "dissolve", "lamp", "curtain"} <= set(E.transitions())
 
 
 def test_a_thunderbolt_striking_is_a_contact_not_a_pop():
@@ -114,11 +134,14 @@ def test_a_hush_shorter_than_the_effects_fade_still_ends_in_quiet(tmp_path):
     assert np.abs(x[int(3.0 * 48000) : int(3.3 * 48000)]).max() < np.abs(x[int(2.0 * 48000) : int(2.9 * 48000)]).max()
 
 
-def test_the_scroll_paints_the_epics_creatures_and_their_world():
-    """A vanara, a naga mother and a rakshasi in the cast; mountains that rise from a painted sea
-    and a fort on the far shore in the set; and real sizes for beings who change their size."""
-    assert {"vanara", "naga", "rakshasi"} <= E.archetypes("scroll")
-    assert {"mountain", "fort"} <= E.set_kinds("scroll")
+def test_the_look_stages_the_epics_creatures_and_their_world():
+    """A vanara, a naga mother and a rakshasi in the cast; a sea to stand on and a fort on the
+    far shore; and real sizes for beings who change their size."""
+    assert {"vanara", "naga", "rakshasi", "demon"} <= E.archetypes()
+    assert {"fort", "flame", "emblem"} <= E.set_kinds()
+    from sutradhar.blocking import Ground
+
+    assert Ground(kind="sea", flow=1).kind == "sea"
     kinds = E.world_kinds()
     assert kinds["shapeshifter"][0] <= 0.05 and kinds["shapeshifter"][1] >= 100
     assert kinds["rakshasa"][0] >= 1.7
@@ -232,3 +255,51 @@ def test_a_hem_that_follows_still_covers_the_legs():
     (b0, x0), (b1, x1), (b2, _) = v
     assert b0 == b1 == b2 == 0
     assert x1 < x0 - 10, "dragged back, the hem swings out behind"
+
+
+LOOK_MODS = "Promise.all(['figures.js', 'cast.js'].map(f => import(new URL(f, '{look}/').href)).concat([import('{puppet}'), import('{figure}')]))"
+
+
+def look_mods():
+    return LOOK_MODS.format(look=(ENGINE / "look").as_uri(), puppet=(ENGINE / "puppet.js").as_uri(), figure=(ENGINE / "figure.js").as_uri())
+
+
+def test_a_dhoti_covers_the_legs_in_every_pose():
+    """The probe's clothes_cover_legs check reads the dhoti's outline: every point along a clothed
+    leg from the hip to the hem must fall inside it, kneeling, sitting and striding included
+    (a bent knee once poked out of the cloth)."""
+    v = node(
+        look_mods() + ".then(([F, C, P, G]) => { const stride = { ...P.STAND, footF: [120, -10], footB: [-110, 0] };"
+        " const out = {}; for (const a of ['hero', 'king', 'brahmin', 'child', 'sage', 'warrior', 'demon', 'vanara']) {"
+        " const s = C.castOf(a, {}); out[a] = Object.keys(P.POSES).map(n => [n, P.resolve(n)]).concat([['stride', stride]])"
+        ".filter(([, p]) => G.bareCount(F.dhotiCloth(P.solve(p, s.bones), s).g) > 0).map(([n]) => n); }"
+        " console.log(JSON.stringify(out)); })"
+    )
+    assert v == {a: [] for a in v}, v
+
+
+def test_broad_shoulders_move_the_arms_not_the_hands_aim():
+    """The house puppets are broad in the chest: their arms hang from shoulders set wide
+    (shoulderW), while the hands still aim from the spine, so a namaste meets in the middle
+    however broad the figure. The default width leaves every older rig as it was."""
+    puppet = (ENGINE / "puppet.js").as_uri()
+    v = node(
+        f"import('{puppet}').then(P => {{ const p = P.resolve('namaste');"
+        " const a = P.solve(p), b = P.solve(p, { shoulderW: 14 }), c = P.solve(p, { shoulderW: 60 });"
+        " console.log(JSON.stringify({ a: [a.shF, a.shB, a.aimF], b: [b.shF, b.shB, b.aimF], c: [c.shF, c.shB, c.aimF, c.aimB],"
+        " handA: a.armF.end, handC: c.armF.end })); })"
+    )
+    assert v["a"] == v["b"], "the default shoulder width is the rig as it was"
+    (shF, shB, aimF, aimB) = v["c"]
+    assert shF[0] - shB[0] > v["a"][0][0] - v["a"][1][0] + 80, "broad shoulders sit further apart"
+    assert aimF == v["a"][2], "the hands aim from the same place"
+    assert np.hypot(v["handC"][0] - v["handA"][0], v["handC"][1] - v["handA"][1]) < 1.0, "a namaste's hands meet where they did"
+
+
+def test_every_archetype_gets_its_own_shoulder_width():
+    v = node(
+        look_mods() + ".then(([F, C]) => console.log(JSON.stringify(Object.keys(C.ARCHETYPES)"
+        ".map(a => [a, C.castOf(a, {}).bones.shoulderW, F.shoulderOf(C.castOf(a, {}))]))))"
+    )
+    for name, got, want in v:
+        assert got == want and got > 14, name

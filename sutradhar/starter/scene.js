@@ -1,8 +1,8 @@
 /**
  * Starter scene, built on the scene kit. `python -m sutradhar new <slug>` copies it.
  *
- * The film is written as data in 06_blocking.yaml: the cast (archetypes from the look's cast
- * library, dressed), the set, each actor's walks, turns, actions and feelings, the light, the
+ * The film is written as data in 06_blocking.yaml: the cast (archetypes from the house look's
+ * cast library, engine/look/cast.js, dressed), the set, each actor's walks, turns, actions and feelings, the light, the
  * sky and the camera in each take. engine/kit/stage.js draws it, keeping the house rules:
  * every frame a pure function of t, every time from the documents (cues.js), the world in
  * metres, feet planted on the step events, one continuous world filmed in long takes.
