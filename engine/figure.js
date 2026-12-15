@@ -2,7 +2,7 @@
  * The figure rig's geometry, shared by every look: where a character stands in the world, how
  * big it is drawn (its real height in metres on the world ruler), how a turning figure squashes,
  * how a held tool reaches a target, the garment that covers its legs in every pose, and what it
- * reports to the QA probe. A look's skin (looks/<name>/figures.js) only decides how the solved
+ * reports to the QA probe. The look's skin (look/figures.js) only decides how the solved
  * joints are drawn: leather, brush and ink, cut paper or paint.
  */
 import { lerp } from "./core.js";
@@ -140,17 +140,17 @@ export function reach(pose, spec, o, target, tool) {
   const T = P.toLocal(target), L = tool.len * upm;
   const hand = [T[0] - Math.cos(tool.ang) * L, T[1] - Math.sin(tool.ang) * L];
   const out = { ...pose };
-  const shF = B.shF, lean = pose.lean ?? 0;
-  const relF = rotAbout(hand, -lean * 0.5, shF);
-  out.handF = [relF[0] - shF[0], relF[1] - shF[1]];
+  const aimF = B.aimF, shF = B.shF, lean = pose.lean ?? 0;
+  const relF = rotAbout(hand, -lean * 0.5, aimF);
+  out.handF = [relF[0] - aimF[0], relF[1] - aimF[1]];
   if (tool.back != null) {
     const hb = [hand[0] - Math.cos(tool.ang) * tool.back * upm, hand[1] - Math.sin(tool.ang) * tool.back * upm];
-    const relB = rotAbout(hb, -lean * 0.5, B.shB);
-    out.handB = [relB[0] - B.shB[0], relB[1] - B.shB[1]];
+    const relB = rotAbout(hb, -lean * 0.5, B.aimB);
+    out.handB = [relB[0] - B.aimB[0], relB[1] - B.aimB[1]];
   }
   const Bn = { ...B.B };
   const reachable = Math.hypot(hand[0] - shF[0], hand[1] - shF[1]) <= Bn.upper + Bn.fore - 1;
-  const arm = ik2(shF[0], shF[1], ...rotAbout([shF[0] + out.handF[0], shF[1] + out.handF[1]], lean * 0.5, shF), Bn.upper, Bn.fore, -1);
+  const arm = ik2(shF[0], shF[1], ...rotAbout([aimF[0] + out.handF[0], aimF[1] + out.handF[1]], lean * 0.5, aimF), Bn.upper, Bn.fore, -1);
   return { pose: out, grip: tool.ang - arm.a2, reachable };
 }
 

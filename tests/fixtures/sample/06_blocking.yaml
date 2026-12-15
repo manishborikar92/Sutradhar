@@ -1,5 +1,4 @@
 # The King and the Sage, the test suite's sample film. Nothing here is code.
-look: tholu
 sky:
   - { body: sun, r: 80, path: [[0, 950, 250], [end, 975, 200]] }
 light:

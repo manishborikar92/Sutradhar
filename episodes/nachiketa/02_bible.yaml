@@ -1,5 +1,4 @@
 # Creative Director: the look, references, palette, camera grammar and the film's identity.
-look: tholu
 tone: >
   Leather shadow puppets on a cloth lit by one oil lamp. Warm and smoky at the sacrifice fire,
   where the worn-out cows are led away; hard and red when the father shouts; blue-black and cold
@@ -32,9 +31,6 @@ native_move: >
 signature_shot: temptation
 style_frames: [10.5, 53.0, 94.0, 133.0]
 identity:
-  medium: dyed leather shadow puppets on a cloth screen lit by a single oil lamp, a sacrifice fire and a dark door of Death
-  motion: rod puppets on ones, a boy who walks and kneels, a tall god who leans in and at last kneels down
-  lettering: Tiro Devanagari words carved out of a dark leather plate, the title in Rozha One
   music:
     ensemble: [shruti box, veena, mridangam, talam, temple bell, bansuri]
     mode: bhairav

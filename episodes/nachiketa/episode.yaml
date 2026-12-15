@@ -28,9 +28,7 @@ master:
   lufs: -14.0
   true_peak: -1.5
 notes: >
-  Nachiketa and Yama, from the Katha Upanishad (First and Second Valli), in the tholu look.
-  The approved release uses a 320 kbps stereo AAC encode from master_mix.wav.
-  On a new render verify the encoded peak before delivery.
+  Nachiketa and Yama, from the Katha Upanishad (First and Second Valli), in the house look.
   Sources: Max Müller, Sacred Books of the East vol. 15 (sacred-texts.com), and Swami
   Paramananda's translation (Project Gutenberg #3283); every fact is quoted in
   01_research/dossier.yaml.

@@ -1,5 +1,5 @@
 /**
- * Sutradhar puppet rig: a jointed cut-out skeleton that any look can skin.
+ * Sutradhar puppet rig: a jointed cut-out skeleton the look skins (engine/look/figures.js).
  *
  * Profile-first: the character faces +x (facing: 1) or -x (facing: -1) and can turn
  * between the two (turn: -1..1 squashes through the edge-on view). Both legs and both
@@ -20,14 +20,17 @@
  */
 import { clamp01, lerp, easeBack, smoother } from "./core.js";
 
-export const BONES = { thigh: 235, shin: 235, upper: 175, fore: 165, hand: 70, hipY: -470, shoulderY: -800, neckY: -812, headR: 86 };
+/** shoulderW: how far each shoulder joint sits from the spine. The chest is drawn from the
+ *  front, so the arms hang from its corners; the hands still aim from the spine (aimF, aimB),
+ *  so a pose puts them in the same place on any build and two hands can meet. */
+export const BONES = { thigh: 235, shin: 235, upper: 175, fore: 165, hand: 70, hipY: -470, shoulderY: -800, neckY: -812, headR: 86, shoulderW: 14 };
 
 /** The default standing pose, facing right. Hands are relative to the shoulder, feet to the hip's ground point. */
 export const STAND = {
   x: 0, y: 0, rot: 0, pivot: 0, lean: 0, head: 0, jaw: 0, turn: 1,
   handF: [36, 318], handB: [-24, 318], footF: [34, 0], footB: [-34, 0],
   gripF: 0, gripB: 0,
-  maw: 0, // the jaw thrown open into a cavern (0..1, past 1 for a mouth the story makes vast); looks that draw it
+  maw: 0, // the jaw thrown open into a cavern (0..1, past 1 for a mouth the story makes vast); the look draws it
   // the face (see FACE): every field is a number, so faces blend between keys like the body
   browUp: 0, browTilt: 0, lid: 0, mouth: 0, gaze: 0, gazeY: 0, tear: 0,
 };
@@ -250,17 +253,20 @@ export function solve(pose, bones = {}) {
   const neck = rotP([hip[0] + 6, hip[1] + (B.neckY - B.hipY)], lean, hip);
   const headA = lean * 0.6 + pose.head;
   const headC = rotP([neck[0] + 8, neck[1] - B.headR * 0.95], headA, neck);
-  const shF = [sh[0] + 14, sh[1] + 10], shB = [sh[0] - 14, sh[1] + 4];
-  // hand targets are relative to the shoulder in the torso's frame
-  const tF = rotP([shF[0] + pose.handF[0], shF[1] + pose.handF[1]], lean * 0.5, shF);
-  const tB = rotP([shB[0] + pose.handB[0], shB[1] + pose.handB[1]], lean * 0.5, shB);
+  // hand targets are relative to the aim points by the spine, in the torso's frame; the arms
+  // hang from the shoulder joints, shoulderW out from the spine along the chest
+  const aimF = [sh[0] + 14, sh[1] + 10], aimB = [sh[0] - 14, sh[1] + 4];
+  const out = B.shoulderW - 14, ox = Math.cos(lean) * out, oy = Math.sin(lean) * out;
+  const shF = [aimF[0] + ox, aimF[1] + oy], shB = [aimB[0] - ox, aimB[1] - oy];
+  const tF = rotP([aimF[0] + pose.handF[0], aimF[1] + pose.handF[1]], lean * 0.5, aimF);
+  const tB = rotP([aimB[0] + pose.handB[0], aimB[1] + pose.handB[1]], lean * 0.5, aimB);
   const armF = ik2(shF[0], shF[1], tF[0], tF[1], B.upper, B.fore, -1);
   const armB = ik2(shB[0], shB[1], tB[0], tB[1], B.upper, B.fore, -1);
   // feet are relative to the hip's ground point (y = 0 is the ground)
   const gF = [pose.x + pose.footF[0], pose.footF[1]], gB = [pose.x + pose.footB[0], pose.footB[1]];
   const legF = ik2(hip[0] + 8, hip[1], gF[0], gF[1], B.thigh, B.shin, 1);
   const legB = ik2(hip[0] - 8, hip[1], gB[0], gB[1], B.thigh, B.shin, 1);
-  return { B, hip, sh, neck, headC, headA, lean, shF, shB, armF, armB, legF, legB, pose };
+  return { B, hip, sh, neck, headC, headA, lean, shF, shB, aimF, aimB, armF, armB, legF, legB, pose };
 }
 
 // ------------------------------------------------------------------ probe registry

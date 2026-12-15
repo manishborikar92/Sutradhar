@@ -7,7 +7,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "engine"
-LOOKS = ENGINE / "looks"
 STARTER = Path(__file__).resolve().parent / "starter"
 PROBE = Path(__file__).resolve().parent / "probe.mjs"
 

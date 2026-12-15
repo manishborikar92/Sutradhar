@@ -38,7 +38,7 @@ from .episode import EpisodeSpec, load_episode
 from .gates.picture import visible
 from .identity import fingerprint, measured_clashes
 from .ledger import load_registry
-from .paths import LOOKS, build_dir, episode_dir
+from .paths import build_dir, episode_dir
 from .qa import qa
 from .render import preview, probe, render
 from .review import review
@@ -81,7 +81,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,
         G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
-        G.gate_bible(d["bible"], reg, slug, LOOKS, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
+        G.gate_bible(d["bible"], reg, slug, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),
         G.gate_timeline(d["timeline"], duration, d["shots"], words=words) if d["timeline"] else missing("timeline", "05_timeline.yaml"),
@@ -104,8 +104,7 @@ def _blocking_gate(root: Path, slug: str, edir: Path, d: dict, duration: float) 
         return []
     if not d["timeline"]:
         return []  # the timeline gate already fails
-    bible = d.get("bible")
-    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues, bible.look if bible else None)]
+    return [G.gate_blocking(b, d["timeline"], d["shots"], duration, load_episode(root, slug).cues)]
 
 
 def narrated(root: Path, slug: str, d: dict | None = None) -> bool:
@@ -259,7 +258,6 @@ def picture_gate(root: Path, spec: EpisodeSpec, comp: Path, step: float = 0.2) -
         tl,
         camera_track=data_f.get("cameraTrack") or [],
         story=d.get("story"),
-        look=d["bible"].look if d.get("bible") else None,
         step=bk.motion.step if bk else None,
     )
     shutil.rmtree(tmp)

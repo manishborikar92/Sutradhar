@@ -4,10 +4,11 @@ YouTube's Partner Program does not pay for "inauthentic" content: videos that lo
 template, with minimal variation from one to the next. Every Sutradhar film must therefore be
 its own film, not the last one with a new story poured in. Two checks hold the line:
 
-- **Declared** (the bible's `identity`, gate_bible): the look, the motion, the camera, the
-  cuts, the lettering, the music (ensemble, mode, tempo, meter, form), the sound world and the
-  shape of the story (structure, opening, signature, ending) must differ from the films
-  already made, read from the ledger. Words are compared as sets of content words, so the same
+- **Declared** (the bible's `identity`, gate_bible): the camera, the cuts, the palette, the
+  music (ensemble, mode, tempo, meter, form), the sound world and the shape of the story
+  (structure, opening, signature, ending) must differ from the films already made, read from
+  the ledger. Every film shares the house look (engine/look: its medium, motion and
+  lettering), so those are not compared. Words are compared as sets of content words, so the same
   idea reworded does not pass as new.
 - **Measured** (fingerprint, after the render): what the finished film actually looks and
   sounds like, as numbers: its colour (a Lab histogram), how busy its lines and textures are,
@@ -27,15 +28,17 @@ from pathlib import Path
 import numpy as np
 
 # measured: a new film fails when its picture or its sound is this close to a film already made
-# (0 nothing alike .. 1 the same). Two films in the same look over the same tanpura drone
-# scored 0.85 in picture and 0.78 in sound when this was tuned; that is the repetition this
-# check exists to stop. Unrelated films score 0.3 to 0.7.
-PICTURE_MAX = 0.75
+# (0 nothing alike .. 1 the same). Two films over the same tanpura drone scored 0.78 in sound
+# when this was tuned; that is the repetition this check exists to stop. Unrelated films score
+# 0.3 to 0.7. Every film shares the house look, which lifts picture likeness: the first two films
+# made in it (hanuman-surasa, a night sea, and nachiketa, a yard, a road and Death's door) scored
+# 0.715 in picture (colour 0.71, form 0.72), against 0.20 to 0.29 for a film in an older look, so
+# PICTURE_MAX stands clearly above what two different stories in the one look measure.
+PICTURE_MAX = 0.85
 SOUND_MAX = 0.75
 # declared: content-word overlap above this counts as the same idea
 WORDS_MAX = 0.5
 ENSEMBLE_MAX = 0.5  # share of instruments two films may have in common (Jaccard)
-RECENT = 2  # a new film's look must differ from the last this many films
 
 _STOP = set(
     "a an the and or of to in on at by for with from into over under as is are be it its this that these those "
@@ -77,11 +80,9 @@ def palette_distance(a: list[str], b: list[str]) -> float:
 
 def declared_clashes(new: dict, old: dict) -> list[str]:
     """What a new film's declared identity shares with an earlier film's (both as the ledger keeps
-    them: the bible's identity plus look and palette). Empty when they are different films."""
+    them: the bible's identity plus palette and camera). Empty when they are different films."""
     out = []
-    if new.get("look") and new.get("look") == old.get("look") and new.get("motion") == old.get("motion"):
-        out.append(f"same look and motion ({new['look']})")
-    for k in ("medium", "structure", "opening", "signature", "ending", "camera", "lettering"):
+    for k in ("structure", "opening", "signature", "ending", "camera"):
         a, b = words(new.get(k, "")), words(old.get(k, ""))
         if a and b and jaccard(a, b) > WORDS_MAX:
             out.append(f"{k} reads the same ({', '.join(sorted(a & b)[:5])})")

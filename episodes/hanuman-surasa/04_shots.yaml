@@ -1,4 +1,4 @@
-# Cinematographer: one phad cloth of sea. The camera slides with Hanuman in the flight, then
+# Cinematographer: one stretch of lamp-lit sea. The camera slides with Hanuman in the flight, then
 # holds on the stretch of sea where Surasa rises and travels between the two of them as they
 # speak, grow, and as he darts through her mouth (06_blocking.yaml camera takes).
 shots:
@@ -19,9 +19,9 @@ shots:
     end: 37.0
     framing: ws
     move: track
-    transition: unroll
+    transition: curtain
     subject: surasa
-    cut_reason: "the cloth rolls up on its rod and a new stretch of sea unrolls, where the water heaves and Surasa rises"
+    cut_reason: "the curtain closes on the open sea and opens on a new stretch of it, where the water heaves and Surasa rises"
     why: "Surasa rising out of the sea across his way in her fearful form, and claiming him as her food"
     path:
       - { t: 24.0, framing: ws, on: "the heaving sea ahead of him" }

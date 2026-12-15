@@ -7,7 +7,7 @@ import { clamp01, lerp, smoother, ramp } from "../core.js";
 import { stature } from "../puppet.js";
 import { UNIT, m } from "../world.js";
 
-/** World px per local unit for a character spec (the same as a look's scaleOf). */
+/** World px per local unit for a character spec (the same as figure.js scaleOf). */
 const scaleOf = (spec) => UNIT / (stature(spec.bones) / (spec.height ?? 1.7));
 
 /**

@@ -1,7 +1,6 @@
 # Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js).
 # One cloth from left to right: the father's yard and fire (x about 0), the road past two trees,
 # and Death's door (x about 16). Every time is a timeline name (05_timeline.yaml).
-look: tholu
 light:
   at: [540, 700]
   keys: [[0.0, 0.12, 0.75], [34.0, 0.15, 0.7], [36.0, 0.25, 0.95], [40.5, 0.3, 0.35], [50.85, 0.45, 0.2], [night1, 0.46, 0.09], [54.0, 0.33, 0.33], [night2, 0.46, 0.09], [57.0, 0.33, 0.33], [night3, 0.46, 0.09], [59.75, 0.34, 0.27], [63.25, 0.26, 0.35], [88.0, 0.22, 0.5], [101.0, 0.26, 0.4], [113.0, 0.34, 0.3], [121.0, 0.2, 0.6], [morning, 0.04, 0.9], [end, 0.0, 0.95]]

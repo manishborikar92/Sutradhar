@@ -55,9 +55,9 @@ shots:
     end: 62.85
     framing: ws
     move: push
-    transition: cloth
+    transition: curtain
     subject: nachiketa
-    cut_reason: "a new panel of cloth slides in: the boy already waiting at the closed door, night after night"
+    cut_reason: "the curtain closes on the road and opens on the boy already waiting at the closed door, night after night"
     why: "three nights at Death's door without food, the lamp sinking and rising, and Yama coming home"
     path:
       - { t: 50.85, framing: ws, on: "the boy waiting before the door" }

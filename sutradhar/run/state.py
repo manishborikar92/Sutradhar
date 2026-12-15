@@ -44,6 +44,9 @@ class RunState(BaseModel):
     stages: dict[str, StageState] = {}
     costs: dict[str, float] = {}  # voice_chars, renders, render_seconds, ...
     log: list[dict] = []  # {at, stage, status, detail}
+    # files in the shared libraries already changed when the run started (None: not recorded):
+    # the run commits only what it changed there itself
+    library_base: list[str] | None = None
 
     def stage(self, name: str) -> StageState:
         return self.stages.setdefault(name, StageState())

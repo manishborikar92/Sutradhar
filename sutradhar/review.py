@@ -50,7 +50,7 @@ REVIEW_ITEMS = [
         "Listen at fixed volume in stereo and mono. Check each speaker, every transition, action cues, ambience and the final decay. "
         "Review any silence reasons and masking warnings.",
     ),
-    ("Picture", "deep shadows and bright lit cloth, rich colour; nothing looks hazy, faint, washed out or see-through"),
+    ("Picture", "a dark night stage with the figures lit warm and opaque, rich colour; nothing looks hazy, faint, washed out or see-through"),
     ("Sync", "steps, chops, stamps and lips land on their sounds (watch with sound on)"),
     ("Text", "every line is readable, inside the safe zone and not covering the action"),
     ("Story", "each beat reads on its own without explanation"),

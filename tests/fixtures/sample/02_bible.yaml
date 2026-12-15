@@ -1,5 +1,4 @@
-# Creative Director: the look, references, palette, camera grammar and the film's identity.
-look: tholu
+# Creative Director: references, palette, camera grammar and the film's identity.
 tone: >
   Leather shadow puppets lit from behind at dawn: a quiet walk, a bow, a warm blessing.
 references:
@@ -23,9 +22,6 @@ native_move: >
 signature_shot: blessing
 style_frames: [2.0, 13.0]
 identity:
-  medium: dyed leather puppets on a lamp-lit cloth screen
-  motion: rod puppets on ones, joints swinging on their pins
-  lettering: brushed Devanagari on a dark band
   music:
     ensemble: [shruti box, veena, mridangam]
     mode: pentatonic

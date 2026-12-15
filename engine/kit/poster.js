@@ -6,7 +6,7 @@
  *
  * src: the film's canvas after renderAt(t) with captions off. spec: { w, h, headline,
  * kicker?, place?: "top"|"bottom"|"auto", zoom?, focus?: [x, y] } in film pixels (1080x1920).
- * style: { font: '700 140px "Sura"', fill, stroke, kicker }. subjects: what the frame
+ * style: { font: '400 112px "Rozha One"', fill, stroke, kicker }. subjects: what the frame
  * registered with the QA probe (screen boxes and heads).
  *
  * The report is what the thumbnail gate reads (sutradhar/publish/thumbnail.py): the headline
@@ -28,7 +28,7 @@ export function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-/** '700 140px "Sura"' -> (px) => '700 {px}px "Sura"' */
+/** '400 112px "Rozha One"' -> (px) => '400 {px}px "Rozha One"' */
 function fontOf(spec) {
   const m = /^\s*(\d{3}|normal|bold)?\s*\d+(?:\.\d+)?px\s+(.+)$/.exec(spec || "");
   const weight = m && m[1] ? m[1] : "700", family = m ? m[2] : "sans-serif";

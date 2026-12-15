@@ -1,9 +1,8 @@
 /**
- * The stage: turns a blocking (06_blocking.yaml, resolved into cues.js BLOCKING) into a film,
- * in whichever look the blocking names. Nothing here knows how a look draws: the look's kit
- * (engine/looks/<name>/kit.js, registered in engine/looks/index.js) draws the surface, the
- * set, the far backdrop, the ground, the cast and the captions, and says how its characters
- * move in time (on ones, twos or threes).
+ * The stage: turns a blocking (06_blocking.yaml, resolved into cues.js BLOCKING) into a film in
+ * the house look. Nothing here knows how the look draws: its kit (engine/look/kit.js) draws the
+ * surface, the set, the far backdrop, the ground, the cast and the captions, and says how its
+ * characters move in time (on ones, twos or threes).
  *
  *   import * as CUES from "./cues.js";
  *   import { stage } from "./engine/kit/stage.js";
@@ -30,12 +29,12 @@
  * rig gives them the stage: rig.actor(name, t), rig.spec[name], rig.x(name, t), rig.env(t, cam),
  * rig.look (the kit), m, ground.
  *
- * The kit contract (every look's kit.js exports these):
+ * The kit contract (engine/look/kit.js exports these):
  *   look, FONTS, TRANSITIONS { name: seconds }, MOTION { step, boil }, SET, castOf, upmOf,
  *   surface(c, env), layer(c, fn, env), backdrop(L, env), ground(L, y, env),
  *   drawFigure(c, pose, spec, o), enter(t, t0) -> depth, caption(c, text, a), plate(c, text, y, a, o),
  *   and optionally over(c, env): drawn in screen space over the picture, under the captions
- * env: { t, cam, light: { at, dim, warm }, params, backdrop, ground, sky, groundY, view, drawing }
+ * env: { t, cam, light: { at, dim, warm }, backdrop, ground, sky, groundY, view, drawing }
  * (drawing: the index of the drawing on screen at t, which changes every MOTION.step frames).
  */
 import { lerp, smoother, ramp } from "../core.js";
@@ -49,7 +48,7 @@ import { m, registerGround, viewOf } from "../world.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
 import { takes, captions, enterTable } from "./takes.js";
-import { LOOKS } from "../looks/index.js";
+import * as L from "../look/kit.js";
 
 const GROUND = 0, FPS = 30;
 
@@ -130,8 +129,6 @@ export function stage(cues, sig = {}) {
   // no shot list yet: one take over the whole film, following the cast
   const SHOTS = cues.SHOTS?.length ? cues.SHOTS : [{ id: "take", start: 0, end: META.duration, framing: "ws", transition: "cut", path: [] }];
   if (!B) throw new Error("this episode has no 06_blocking.yaml");
-  const L = LOOKS[B.look];
-  if (!L) throw new Error(`no kit for look ${B.look} (engine/looks/index.js)`);
   const END = SHOTS[SHOTS.length - 1].end;
   // drawings held `step` frames (the film's own step, else the look's), fast action on ones
   const step0 = B.motion?.step ?? L.MOTION?.step ?? 1, ones = B.motion?.ones ?? [];
@@ -139,7 +136,7 @@ export function stage(cues, sig = {}) {
   const jaw = jawFrom(LIPSYNC ?? {});
 
   // the cast and their tracks
-  const spec = Object.fromEntries(Object.entries(B.cast).map(([n, c]) => [n, L.castOf(c.archetype, c.dress ?? {}, B.params)]));
+  const spec = Object.fromEntries(Object.entries(B.cast).map(([n, c]) => [n, L.castOf(c.archetype, c.dress ?? {})]));
   const names = Object.keys(B.actors).sort((a, b) => (B.actors[a].z ?? 0) - (B.actors[b].z ?? 0));
   const tracks = Object.fromEntries(names.map((n, i) => [n, actorTrack(n, B.actors[n], spec[n], { jaw, seed: i + 2 })]));
   // where an actor is: smooth, for the camera to follow
@@ -182,7 +179,7 @@ export function stage(cues, sig = {}) {
   const baseLight = lightTrack(B.light.keys, B.light.flutter);
   const light = sig.light ? (t) => sig.light(t, baseLight(t)) : baseLight;
   const env = (t, cam) => ({
-    t, cam, light: { at: B.light.at, ...light(t) }, params: B.params, backdrop: B.backdrop, ground: B.ground, sky: B.sky,
+    t, cam, light: { at: B.light.at, ...light(t) }, backdrop: B.backdrop, ground: B.ground, sky: B.sky,
     groundY: GROUND, view: viewOf(cam, 300), drawing: Math.floor(t * FPS / stepAt(t) + 1e-6),
   });
   const rig = { actor, drawn, spec, x: xOf, m, ground: GROUND, env, look: L, light, stepAt };

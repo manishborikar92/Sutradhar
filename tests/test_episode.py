@@ -24,7 +24,7 @@ def test_the_sample_film_loads(sample):
     assert spec.duration == pytest.approx(24.0)
     docs = load_all(sample / "episodes" / SAMPLE)
     assert all(docs[k] is not None for k in ("brief", "research", "story", "script", "bible", "shots", "timeline"))
-    assert docs["bible"].look == "tholu" and not docs["brief"].voice
+    assert not docs["brief"].voice
     assert (sample / "episodes" / SAMPLE / "06_blocking.yaml").exists()
 
 
@@ -57,12 +57,12 @@ def test_fps_and_slug_validated():
         EpisodeSpec(slug="Bad Slug", duration=10)
 
 
-def test_starter_is_a_valid_episode_in_the_shipped_look(tmp_path):
+def test_starter_is_a_valid_episode(tmp_path):
     ep = tmp_path / "episodes" / "starter"
     shutil.copytree(STARTER, ep)
     load_episode(tmp_path, "starter")
     docs = load_all(ep)
-    assert (ENGINE / "looks" / docs["bible"].look / "look.js").exists()
+    assert docs["bible"] is not None and (ENGINE / "look" / "kit.js").exists()
     assert docs["brief"].duration == pytest.approx(load_episode(tmp_path, "starter").duration)
 
 
@@ -98,7 +98,7 @@ def test_registry_comes_from_the_ledger_with_identity_and_fingerprint(tmp_path):
     assert load_registry(sample_root(tmp_path / "fresh")) == []
     reg = {e["slug"]: e for e in load_registry(sample_root(tmp_path / "made", made=True))}
     assert list(reg) == [SAMPLE]
-    assert {"look", "music", "structure", "opening", "signature", "ending"} <= set(reg[SAMPLE]["identity"])
+    assert {"palette", "music", "structure", "opening", "signature", "ending"} <= set(reg[SAMPLE]["identity"])
     assert set(reg[SAMPLE]["fingerprint"]) == {"picture", "sound"}
 
 

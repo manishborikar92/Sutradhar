@@ -22,6 +22,9 @@ from sutradhar.run.state import LOCK_FILE, STAGES, load_state
 def root(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
     shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    led = Ledger.load(tmp_path)
+    led.control.publishing = "dry_run"  # whatever the studio's own switch says, no test publishes
+    led.save()
     (tmp_path / "episodes").mkdir()
     ok = GateResult("preflight")
     ok.add("all", True)
@@ -311,6 +314,75 @@ def test_a_refused_push_still_reports_the_commit(repo):
     c = SimpleNamespace(root=root, slug="kaliya", state=SimpleNamespace(story_id="kaliya", stages={}))
     out = O._save_to_git(c, {"status": "done", "stage": "sync"}, push_too=True)
     assert out["commit"] and out["git"].startswith(f"committed {out['commit']} but not pushed: ")
+
+
+def _library_repo(root):
+    """Shared library files committed with the repository, before the run starts."""
+    for f in ("engine/look/cast.js", "sutradhar/audio/sfx.py"):
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        (root / f).write_text("// v1\n" if f.endswith(".js") else "# v1\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-m", "feat: libraries")
+
+
+def test_a_run_commits_the_library_pieces_its_film_added_and_leaves_the_rest(repo, monkeypatch):
+    root, _ = repo
+    _library_repo(root)
+    (root / "engine/look/cast.js").write_text("// the owner's own work in progress\n", encoding="utf-8")
+    st = O._start(root, None, "kaliya", "auto")
+    assert st.library_base == ["engine/look/cast.js"]  # changed before the run: not the run's
+    # the film needs a chariot and the creak of its wheels
+    (root / "engine/look/chariot.js").write_text("export const chariot = 1;\n", encoding="utf-8")
+    (root / "sutradhar/audio/sfx.py").write_text("# v1\n# wheel_creak\n", encoding="utf-8")
+    (root / "episodes" / "kaliya").mkdir()
+    (root / "episodes" / "kaliya" / "00_brief.yaml").write_text("slug: kaliya\n", encoding="utf-8")
+    checked = []
+    monkeypatch.setattr(O, "library_checks", lambda r, files: checked.append(files) or [])
+    c = SimpleNamespace(root=root, slug="kaliya", state=st)
+    out = O._save_to_git(c, {"status": "done", "stage": "sync"}, push_too=False)
+    mine = ["engine/look/chariot.js", "sutradhar/audio/sfx.py"]
+    assert checked == [mine] and out["library"] == mine
+    assert out["library_left"] == {"files": ["engine/look/cast.js"], "why": "already changed before this run started"}
+    shown = _git(root, "show", "--name-only", "--format=%B", "HEAD")
+    assert "engine/look/chariot.js" in shown and "sutradhar/audio/sfx.py" in shown and "episodes/kaliya/00_brief.yaml" in shown
+    assert "- engine/look/chariot.js" in shown  # the message lists what the film added
+    assert _git(root, "status", "--porcelain", "--", "engine", "sutradhar") == "M engine/look/cast.js"
+
+
+def test_a_run_leaves_library_changes_uncommitted_when_a_check_fails(repo, monkeypatch):
+    root, _ = repo
+    _library_repo(root)
+    st = O._start(root, None, "kaliya", "auto")
+    (root / "engine/look/chariot.js").write_text("export const chariot = ;\n", encoding="utf-8")
+    (root / "episodes" / "kaliya").mkdir()
+    (root / "episodes" / "kaliya" / "00_brief.yaml").write_text("slug: kaliya\n", encoding="utf-8")
+    monkeypatch.setattr(O, "library_checks", lambda r, files: ["node --check engine/look/chariot.js failed: SyntaxError"])
+    out = O._save_to_git(SimpleNamespace(root=root, slug="kaliya", state=st), {"status": "done", "stage": "sync"}, push_too=False)
+    assert out["commit"] and "library" not in out
+    assert out["library_left"]["files"] == ["engine/look/chariot.js"] and "SyntaxError" in out["library_left"]["why"]
+    assert "chariot" not in _git(root, "show", "--name-only", "HEAD")
+    # a run whose start recorded nothing commits no library file either, and a failed run none
+    st.library_base = None
+    assert O.library_to_commit(SimpleNamespace(root=root, state=st))[0] == []
+    st.library_base = []
+    (root / "ledger" / "control.yaml").write_text((root / "ledger" / "control.yaml").read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    out = O._save_to_git(SimpleNamespace(root=root, slug="kaliya", state=st), {"status": "failed", "stage": "make"}, push_too=False)
+    assert out["commit"] and "library" not in out and "library_left" not in out
+
+
+def test_the_library_checks_run_ruff_node_and_the_tests(tmp_path, monkeypatch):
+    ran = []
+
+    def fake(cmd, **k):
+        ran.append(cmd[2:] if cmd[0] == O.sys.executable else cmd)
+        return SimpleNamespace(returncode=1 if cmd[-1] == "no:cacheprovider" else 0, stdout="1 failed", stderr="")
+
+    monkeypatch.setattr(O.subprocess, "run", fake)
+    (tmp_path / "engine").mkdir()
+    (tmp_path / "engine" / "a.js").write_text("1\n", encoding="utf-8")
+    bad = O.library_checks(tmp_path, ["engine/a.js", "engine/gone.js", "sutradhar/audio/sfx.py"])
+    assert ran[:3] == [["ruff", "check", "."], ["ruff", "format", "--check", "."], ["node", "--check", "engine/a.js"]]
+    assert ran[3][:2] == ["pytest", "-q"] and len(bad) == 1 and bad[0].startswith("pytest -q")
 
 
 def test_animate_waits_for_the_blocking_and_the_score(tmp_path):

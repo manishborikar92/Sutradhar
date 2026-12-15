@@ -7,7 +7,7 @@ Every episode folder has, next to episode.yaml, scene.js and score.py:
     01_story/script.yaml        Story Writer        every line said or shown, each resting on dossier facts
     01_story/read_through.yaml  Story Editor        script read-through before any voice is recorded
     01_story/beats.yaml         Story Writer        logline, structure, arc, beat sheet, facts
-    02_bible.yaml               Creative Director   look, references, palette, camera grammar, sound palette
+    02_bible.yaml               Creative Director   references, palette, camera grammar, sound palette
     03_art/                     Art Director        color_script.png, model_sheet.png, style frames (generated)
     04_shots.yaml               Cinematographer     shot list with framing, angle, move and why
     05_timeline.yaml            Music Director      tempo grid, sections, cues, events, texts, silences, bridges
@@ -117,11 +117,10 @@ class Music(BaseModel):
 
 class Identity(BaseModel):
     """What makes this film its own film. Every field is compared with every film already made
-    (sutradhar.identity): a new film must not share its look, band, mode or story shape."""
+    (sutradhar.identity): a new film must not share its band, mode, sound world or story shape.
+    The picture's medium, motion and lettering are the house look's (engine/look), the same in
+    every film, so a film differs by its story, staging, palette, camera and music."""
 
-    medium: str  # the material the picture is made of, e.g. "brush and wash on mill paper"
-    motion: str  # how things move, e.g. "on twos with a line boil", "rods pressed to a lit cloth"
-    lettering: str  # how words appear on screen
     music: Music
     sound_world: list[str]  # the places and materials the effects come from
     structure: str  # the shape of the story
@@ -131,7 +130,6 @@ class Identity(BaseModel):
 
 
 class Bible(BaseModel):
-    look: str  # engine/looks/<look>/kit.js
     tone: str
     references: list[Reference]
     palette: list[str]
@@ -145,9 +143,9 @@ class Bible(BaseModel):
 
     def declared(self, shots: list | None = None) -> dict:
         """The identity as the ledger keeps it and the declared check compares it: the bible's
-        identity plus its look, palette, camera grammar and the cuts the shot list uses."""
+        identity plus its palette, camera grammar and the cuts the shot list uses."""
         d = self.identity.model_dump()
-        d.update(look=self.look, palette=list(self.palette), camera=list(self.camera_grammar))
+        d.update(palette=list(self.palette), camera=list(self.camera_grammar))
         if shots is not None:
             d["transitions"] = sorted({s.transition for s in shots})
         return d
@@ -171,7 +169,7 @@ class Shot(BaseModel):
     framing: Literal[FRAMINGS]  # type: ignore[valid-type]
     angle: Literal[ANGLES] = "eye"  # type: ignore[valid-type]
     move: Literal[MOVES] = "static"  # type: ignore[valid-type]
-    transition: str = "cut"  # cut, dissolve, flash, whip, dip or one of the look's own (its kit's TRANSITIONS)
+    transition: str = "cut"  # cut, dissolve, flash, whip, dip, or the look's own lamp or curtain (engine/look/kit.js TRANSITIONS)
     subject: str = ""
     key: bool = False
     why: str

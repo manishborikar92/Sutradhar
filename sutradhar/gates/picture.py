@@ -206,14 +206,13 @@ def gate_picture(
     camera_track: list | None = None,
     kinds: dict | None = None,
     story: Story | None = None,
-    look: str | None = None,
     step: int | None = None,
 ) -> GateResult:
     """probe: {t: {"subjects": [...], "texts": [...], "joints": {...}, "scale": [...],
     "ground": {...}, "contacts": [...], "camera": {...}}}; frames: {t: PIL image} rendered at
     some of the same times; camera_track: [{t, x, y, zoom, rot}] every frame."""
     g = GateResult("picture")
-    enter_s = transitions(look)  # how long each entering transition darkens or blends the frame
+    enter_s = transitions()  # how long each entering transition darkens or blends the frame
     key_ids = {s.id for s in shots.shots if s.key}
     end = max(s.end for s in shots.shots)
     cuts = [s.start for s in shots.shots if s.start > 0]
@@ -255,12 +254,12 @@ def gate_picture(
     blur = sharpness_problems(probe, cuts)
     g.add("key_figures_sharp", not blur, f"a key figure may blur or fade only as it enters or leaves, never mid-action: {blur[:6]}")
     contacts = [(e.who, e.t) for e in tl.events if e.type in CONTACT_TYPES and e.who]
-    pops = joint_pops(probe, cuts=cuts, contacts=contacts, step=step or motion_step(look))
+    pops = joint_pops(probe, cuts=cuts, contacts=contacts, step=step or motion_step())
     g.add("no_pose_pops", not pops, f"joint jumps: {pops[:6]}")
     across = flight_problems(probe, cuts)
     g.add("flies_along_its_way", not across, f"{across[:4]}")
     # motion: eased joints, planted feet, poses that read on a phone
-    jerky = jerk_problems(probe, cuts=cuts, contacts=contacts, step=step or motion_step(look))
+    jerky = jerk_problems(probe, cuts=cuts, contacts=contacts, step=step or motion_step())
     g.add("joints_move_smoothly", not jerky, f"a joint starts, stops or turns dead, with no ease: {jerky[:5]}")
     slides = foot_slides(probe, cuts)
     g.add("planted_feet_hold", not slides, f"a foot carrying the weight drifts along the ground: {slides[:5]}")

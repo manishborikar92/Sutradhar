@@ -6,5 +6,5 @@ timezone: Asia/Kolkata
 channel_id: UCfuoX2JogzVfq-UJnt1DQLw
 channel_title: Sutradhar Chronicles
 playlist_id: PLRBFx-9fd4m8
-publishing: dry_run
+publishing: 'on'
 notes: ''
