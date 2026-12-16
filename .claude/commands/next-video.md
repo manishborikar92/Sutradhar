@@ -36,8 +36,8 @@ Arguments: $ARGUMENTS
    schedules the film for the next free 6:30 PM IST slot (only when `publishing: on`), and reads
    the video back as described in [YouTube verification](../../docs/INTEGRATIONS.md#youtube). A `blocked` publish
    says what differs; fix it and run again (it never uploads twice). It then commits and pushes
-   the episode, the ledger and the library files it added to `studio-pipeline` under the configured author. Never run `git`
-   yourself, never touch `main`, never edit `ledger/videos.yaml` by hand, and never read
+   the episode, the ledger and the library files it added to `main` under the configured author. Never run `git`
+   yourself, never switch branches or force-push, never edit `ledger/videos.yaml` by hand, and never read
    `.env.local`. Offline runs end at approval and semi runs end at packaging. Neither buys takes.
 5. When the run ends, tell me in a few lines: the story, the status, where the MP4 is, the
    YouTube link and the time it goes public (or what the dry run would have sent), what

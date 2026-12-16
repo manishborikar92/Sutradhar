@@ -38,7 +38,7 @@ Modes:
   `publishing: on` in `ledger/control.yaml`; `dry_run` says what it would upload), reads the
   channel back, then commits the episode, the ledger and any library pieces the film added
   (once they pass ruff, `node --check` and the tests) under the configured author and pushes
-  them to `studio-pipeline`. It never commits on `main` and never force-pushes.
+  them to `main`. It refuses other branches and never force-pushes.
 
 A run keeps its place in `episodes/<slug>/state.json`. A stage is done for the inputs it ran
 on; edit an input and that stage and the ones after it run again, nothing earlier. A run that
@@ -52,7 +52,7 @@ frames; never commit, publish or buy voice outside what the mode allows (see AGE
 
 Python 3.11+, Node 22+, FFmpeg, HyperFrames installed, at least `run.min_free_gb` free, a valid
 ledger, the kill switch off (`ledger/control.yaml`), no claim older than `claims.ttl_hours`,
-and off `main` and `master`. An auto run planning narration checks the voice budget. With
+and on `main` (never `master` or another branch). An auto run planning narration checks the voice budget. With
 `ELEVENLABS_API_KEY` set, the account is read live (`python -m sutradhar voice status`).
 Without a key, a budget can be recorded by hand: `python -m sutradhar preflight --voice-left
 <N>` writes `build/_voice_usage.json`, which counts for `voice.usage_max_age_minutes`. Either
@@ -238,7 +238,7 @@ Publishing again cannot replace an uploaded file.
 films that went public become `published`, then `verified`; deleted ones `withdrawn`. A
 failure here never fails the film. The run then commits the episode and the ledger, with the
 library files it changed (after ruff, `node --check` on the JavaScript and the whole test
-suite pass), and pushes them to `studio-pipeline`. Library files already changed before the run
+suite pass), and pushes them to `main`. Library files already changed before the run
 started, or that fail a check, stay uncommitted and the result lists them under
 `library_left`; a push refused because the branch moved on is rebased once and
 retried, never forced. `state.json` stays on the PC (it is in `.gitignore`). When the push
@@ -250,7 +250,7 @@ kept, and the next run's push carries it.
 Any committed film can be made again from a fresh clone:
 
 ```
-git clone -b studio-pipeline https://github.com/manishborikar92/Sutradhar.git
+git clone https://github.com/manishborikar92/Sutradhar.git
 cd Sutradhar
 python -m venv .venv && . .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -e ".[dev]" -c constraints.txt

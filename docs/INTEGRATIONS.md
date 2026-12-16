@@ -14,8 +14,7 @@ YOUTUBE_CLIENT_SECRET="..."
 YOUTUBE_REFRESH_TOKEN="..."     # written by `python -m sutradhar youtube auth`
 ```
 
-These are the same names the `main` branch used, so an existing `.env.local` from that
-branch works unchanged.
+An existing `.env.local` with these variables continues to work unchanged.
 
 ## ElevenLabs
 
@@ -106,12 +105,12 @@ neighbouring text, the ElevenLabs request and history ids, and the file's SHA-25
 
 ## YouTube
 
-Uploads go to the channel the `main` branch used, through the same Google Cloud project and
+Uploads go to the pinned channel in `ledger/control.yaml`, through its Google Cloud project and
 OAuth client.
 
 ### Setup (once, on the computer that publishes)
 
-1. In Google Cloud Console, in the project the `main` branch used, check that **YouTube Data
+1. In Google Cloud Console, in the Sutradhar project, check that **YouTube Data
    API v3** is enabled and that the OAuth client is a **Desktop app**. Put its id and secret in
    `.env.local` (they may already be there).
 2. **Move the OAuth consent screen to "In production".** While it is in "Testing", Google

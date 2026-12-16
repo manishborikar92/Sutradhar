@@ -229,6 +229,18 @@ def test_preflight_stops_a_paused_channel(tmp_path):
     assert not preflight(tmp_path, mode="semi", needs_render=False, voice_chars=900).checks["voice_budget"][0]
 
 
+def test_preflight_requires_main_in_git_repo_and_allows_non_git_dir(tmp_path):
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    assert preflight(tmp_path, needs_render=False).checks["on_branch"][0]
+    _git(tmp_path, "init", "-b", "main")
+    assert preflight(tmp_path, needs_render=False).checks["on_branch"][0]
+    _git(tmp_path, "checkout", "-b", "feature")
+    assert not preflight(tmp_path, needs_render=False).checks["on_branch"][0]
+    _git(tmp_path, "checkout", "-b", "master")
+    assert not preflight(tmp_path, needs_render=False).checks["on_branch"][0]
+
+
 # ------------------------------------------------------------------ commit and push
 def _git(cwd, *a):
     import subprocess
@@ -238,17 +250,17 @@ def _git(cwd, *a):
 
 @pytest.fixture
 def repo(root, tmp_path_factory):
-    """The test root as a clone of a bare 'origin', on studio-pipeline, as Manish Borikar."""
+    """The test root as a clone of a bare 'origin', on main, as Manish Borikar."""
     origin = tmp_path_factory.mktemp("origin") / "sutradhar.git"
-    _git(tmp_path_factory.getbasetemp(), "init", "--bare", "-b", "studio-pipeline", str(origin))
-    _git(root, "init", "-b", "studio-pipeline")
+    _git(tmp_path_factory.getbasetemp(), "init", "--bare", "-b", "main", str(origin))
+    _git(root, "init", "-b", "main")
     _git(root, "config", "user.name", "Manish Borikar")
     _git(root, "config", "user.email", "manish@example.com")
     _git(root, "config", "commit.gpgsign", "false")
     _git(root, "remote", "add", "origin", str(origin))
     _git(root, "add", "-A")
     _git(root, "commit", "-m", "chore: start")
-    _git(root, "push", "origin", "HEAD:refs/heads/studio-pipeline")
+    _git(root, "push", "origin", "HEAD:refs/heads/main")
     return root, origin
 
 
@@ -264,38 +276,38 @@ def test_a_run_commits_its_episode_and_ledger_as_the_configured_author(repo):
     assert "state.json" not in _git(root, "show", "--stat", "HEAD")  # the run's bookkeeping stays local
     assert _git(root, "status", "--porcelain") == "?? episodes/kaliya/state.json\n?? notes.txt"
     assert O.commit_episode(root, "kaliya", "kaliya") == ""  # nothing new
-    assert O.push(root) == "pushed to origin/studio-pipeline"
-    assert _git(origin, "rev-parse", "--short", "studio-pipeline") == h
+    assert O.push(root) == "pushed to origin/main"
+    assert _git(origin, "rev-parse", "--short", "main") == h
 
 
-def test_a_run_never_commits_on_main_or_as_someone_else(repo):
+def test_a_run_never_commits_on_wrong_branch_or_as_someone_else(repo):
     root, _ = repo
     _git(root, "config", "user.name", "Claude")
     with pytest.raises(RuntimeError, match="Manish Borikar"):
         O.check_git_identity(root)
     _git(root, "config", "user.name", "Manish Borikar")
-    _git(root, "checkout", "-b", "main")
-    with pytest.raises(RuntimeError, match="refusing to commit on main"):
+    _git(root, "checkout", "-b", "master")
+    with pytest.raises(RuntimeError, match="refusing to commit on master"):
         O.commit_episode(root, "kaliya", "kaliya")
     _git(root, "checkout", "-b", "feature")
-    with pytest.raises(RuntimeError, match="studio-pipeline"):
+    with pytest.raises(RuntimeError, match="main"):
         O.check_git_identity(root)
 
 
 def test_a_push_after_the_remote_moved_on_rebases_and_never_forces(repo, tmp_path_factory):
     root, origin = repo
     other = tmp_path_factory.mktemp("other") / "clone"
-    _git(tmp_path_factory.getbasetemp(), "clone", "-b", "studio-pipeline", str(origin), str(other))
+    _git(tmp_path_factory.getbasetemp(), "clone", "-b", "main", str(origin), str(other))
     _git(other, "config", "user.name", "Manish Borikar")
     _git(other, "config", "user.email", "manish@example.com")
     (other / "README-other.md").write_text("from another computer\n", encoding="utf-8")
     _git(other, "add", "-A")
     _git(other, "commit", "-m", "docs: note")
-    _git(other, "push", "origin", "studio-pipeline")
+    _git(other, "push", "origin", "main")
     (root / "ledger" / "control.yaml").write_text((root / "ledger" / "control.yaml").read_text(encoding="utf-8") + "\n", encoding="utf-8")
     assert O.commit_episode(root, "kaliya", "kaliya", "chore(ledger): record kaliya upload state")
-    assert O.push(root) == "rebased on origin/studio-pipeline and pushed"
-    log = _git(origin, "log", "--format=%s", "studio-pipeline").splitlines()
+    assert O.push(root) == "rebased on origin/main and pushed"
+    log = _git(origin, "log", "--format=%s", "main").splitlines()
     assert log[:3] == ["chore(ledger): record kaliya upload state", "docs: note", "chore: start"]
 
 

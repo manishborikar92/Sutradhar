@@ -95,8 +95,11 @@ def preflight(root: Path, *, mode: str = "offline", needs_render: bool = True, v
         g.add("node", major >= 22, f"node {node or 'not found'}, want 22+")
         g.add("ffmpeg", shutil.which("ffmpeg") is not None, "ffmpeg not on PATH")
         g.add("hyperframes", (root / "node_modules" / "hyperframes").exists(), "run `npm install` in the repository")
-    branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
-    g.add("not_on_main", branch not in ("main", "master"), f"on {branch}: runs write episodes and the ledger; work on a branch")
+    want = cfg["git"]["branch"] or "main"
+    in_repo = _git(root, "rev-parse", "--is-inside-work-tree") == "true"
+    branch = (_git(root, "symbolic-ref", "--short", "HEAD") or _git(root, "rev-parse", "--abbrev-ref", "HEAD")) if in_repo else ""
+    ok = (not in_repo) or (branch == want and branch != "master")
+    g.add("on_branch", ok, f"on {branch or 'detached HEAD'}: runs write episodes and the ledger; switch to {want}")
     if voice_chars > 0 and mode != "offline":
         ok, why = voice_budget(root, voice_chars)
         g.add("voice_budget", ok, why)

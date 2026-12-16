@@ -24,7 +24,7 @@ failed in the ledger.
 Modes: offline ends at an approved film. Semi also packages it. Only auto can buy missing
 takes during a run. Auto also publishes (when
 ledger/control.yaml publishing is on; dry_run rehearses it) and commits and pushes the episode
-and the ledger to the studio branch.
+and the ledger to the configured git branch (`main`).
 """
 
 from __future__ import annotations
@@ -621,14 +621,16 @@ def _git(root: Path, *a: str) -> subprocess.CompletedProcess:
 
 
 def check_git_identity(root: Path) -> str:
-    """The branch a run may commit on, after checking it is not main and the identity is the
-    configured author's. Returns the branch; raises RuntimeError otherwise."""
+    """The branch a run may commit on, after checking it is not master, matches config.yaml
+    git.branch, and the identity is the configured author's. Returns the branch; raises
+    RuntimeError otherwise."""
     cfg = config(root)["git"]
     branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-    if branch in ("main", "master"):
+    want = cfg["branch"] or "main"
+    if branch == "master":
         raise RuntimeError(f"refusing to commit on {branch}")
-    if cfg["branch"] and branch != cfg["branch"]:
-        raise RuntimeError(f"on branch {branch}, but runs commit only to {cfg['branch']} (config.yaml git.branch)")
+    if branch != want:
+        raise RuntimeError(f"on branch {branch}, but runs commit only to {want} (config.yaml git.branch)")
     name, email = _git(root, "config", "user.name").stdout.strip(), _git(root, "config", "user.email").stdout.strip()
     if not (name and email):
         raise RuntimeError("git user.name and user.email are not set for this repository")
@@ -687,10 +689,10 @@ def library_to_commit(c: Ctx) -> tuple[list[str], dict]:
 
 
 def commit_episode(root: Path, slug: str, story_id: str, message: str = "", library: list[str] | tuple = ()) -> str:
-    """Commit the episode folder and the ledger on the studio branch, under the configured git
-    identity, with the shared library files the film added (`library`, already checked).
-    Refuses main, another branch and another identity; returns the short hash, or "" when there
-    was nothing to commit."""
+    """Commit the episode folder and the ledger on the configured git branch, under the
+    configured git identity, with the shared library files the film added (`library`, already
+    checked). Refuses master, another branch and another identity; returns the short hash, or
+    "" when there was nothing to commit."""
     check_git_identity(root)
     paths = [p for p in (f"episodes/{slug}", "ledger") if (root / p).exists()]
     local = [f":(exclude)episodes/{slug}/{n}" for n in LOCAL_FILES]  # a run's own bookkeeping stays on the PC
@@ -709,8 +711,8 @@ def commit_episode(root: Path, slug: str, story_id: str, message: str = "", libr
 
 
 def push(root: Path) -> str:
-    """Push the studio branch; when the remote moved on, rebase on it once and push again.
-    Never forces. Returns a short note."""
+    """Push the configured git branch; when the remote moved on, rebase on it once and push
+    again. Never forces. Returns a short note."""
     branch = check_git_identity(root)
     remote = config(root)["git"]["remote"]
     if _git(root, "remote", "get-url", remote).returncode != 0:

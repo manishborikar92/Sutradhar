@@ -28,7 +28,7 @@ def repo(tmp_path):
     shutil.copytree(ROOT / "ledger", r / "ledger")
     shutil.copytree(ROOT / "engine" / "fonts", r / "engine" / "fonts")
     shutil.copytree(SAMPLE_DIR, r / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("state.json", "03_art", "__pycache__"))
-    git(r, "init", "-b", "studio-pipeline")
+    git(r, "init", "-b", "main")
     git(r, "config", "user.name", "Test")
     git(r, "config", "user.email", "test@example.invalid")
     git(r, "config", "commit.gpgsign", "false")

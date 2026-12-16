@@ -233,7 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--story", help="a catalog story id instead of the top pick")
     r.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
     r.add_argument("--workers", type=int, default=4)
-    r.add_argument("--commit", action="store_true", help="commit the episode and ledger when the film is approved (never on main)")
+    r.add_argument("--commit", action="store_true", help="commit the episode and ledger when the film is approved (only on main)")
     f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
     f.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
     f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")

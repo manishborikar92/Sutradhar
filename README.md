@@ -27,7 +27,7 @@ For voice narration (`ELEVENLABS_API_KEY`) or YouTube publishing (`YOUTUBE_CLIEN
 `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`), create `.env.local` from `.env.local.example` only if missing
 and fill in your credentials (details in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)). Unattended
 `auto` runs also require `git config user.name` (matching `git.author_name` in `config.yaml`) and
-`git config user.email` to be set for this repository, with the `studio-pipeline` branch checked out.
+`git config user.email` to be set for this repository, with the `main` branch checked out.
 
 ## Making a film
 
@@ -59,7 +59,7 @@ python -m sutradhar ledger check "the idea in a sentence"    # made before?
 In Claude Code, one prompt makes and schedules the next film: `/next-video`, or "Make the next
 Sutradhar video." The agent runs `python -m sutradhar run --mode auto` and writes whatever it
 asks for. The run narrates when enabled on a paid plan, packages the film and pushes the episode
-and ledger to `studio-pipeline`. With publishing on, it uploads privately and schedules the
+and ledger to `main`. With publishing on, it uploads privately and schedules the
 next available 6:30 PM IST slot. Credentials
 and setup: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
 

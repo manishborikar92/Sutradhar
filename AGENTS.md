@@ -29,13 +29,13 @@ pipeline or the engine.
   `prng(seed)` from `engine/core.js`. Audio generators stay seeded.
 - **Git.** An `auto` run commits its episode, the ledger and the shared library files it added
   for the film (in `engine/`, `sutradhar/audio/` and `tests/`, once ruff, `node --check` and the
-  tests pass; files changed before the run started are left alone) and pushes them to `studio-pipeline`
-  by itself, under the author in `config.yaml` `git` (the owner approved this). It refuses `main`,
+  tests pass; files changed before the run started are left alone) and pushes them to `main`
+  by itself, under the author in `config.yaml` `git` (the owner approved this). It refuses all
   other branches and other identities, and never force-pushes. Otherwise never run `git add`,
   `git commit`, `git push`, `git reset` or `git rm` without the user's explicit go-ahead in the
   current conversation. Commit under the user's configured identity, with no AI attribution or
   co-author lines, in the repository's conventional style (`feat: ...`, `fix: ...`). Never commit
-  `build/`, `.env*` or secrets, and never touch `main`.
+  `build/`, `.env*` or secrets, and never switch off `main`.
 - **Publishing.** Only `auto` runs and `youtube publish` upload, only with `publishing: on` in
   `ledger/control.yaml`, always private and scheduled for the daily slot (6:30 PM IST), and only
   to the channel pinned there. Never make a video public directly.

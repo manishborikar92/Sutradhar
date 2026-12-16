@@ -147,8 +147,8 @@ publish:
   captions_name: Hindi
   max_retries: 5
 
-# Unattended runs commit and push the ledger and the episode here, never to main.
+# Unattended runs commit and push the ledger and the episode here.
 git:
-  branch: studio-pipeline
+  branch: main
   author_name: Manish Borikar      # pre-flight checks the repository's user.name; the email is read from git config
   remote: origin
