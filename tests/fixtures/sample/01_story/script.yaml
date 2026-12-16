@@ -2,6 +2,10 @@
 # carries the same words.
 language: hi
 title: राजा और ऋषि
+hooks_considered:
+  - "title at first light over the dark forest while the king walks"
+  - "the king approaching the sage's hut alone on foot"
+  - "the altar flame lighting the forest clearing at dawn"
 lines:
   - { id: title, kind: framing, text: "राजा और ऋषि" }
   - { id: blessed, kind: caption, text: "आशीर्वाद", facts: [blessing, flame] }

@@ -61,7 +61,7 @@ def fake(monkeypatch):
         return out
 
     orig_claim = O.STAGE_FUNCS["claim"]
-    for name in ("research", "plan", "animate", "review"):
+    for name in ("research", "story", "plan", "animate", "animatic", "review"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name))
     monkeypatch.setitem(O.STAGE_FUNCS, "make", stage("make", paid=True))
     monkeypatch.setitem(O.STAGE_FUNCS, "claim", stage("claim", real=claim_non_narrated))
@@ -121,7 +121,7 @@ def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeyp
     assert calls["make"] == 1, "a finished film is not rendered again"
 
 
-@pytest.mark.parametrize("stage", ["claim", "research", "plan", "animate", "make", "review"])
+@pytest.mark.parametrize("stage", ["claim", "research", "story", "plan", "animate", "animatic", "make", "review"])
 def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fake, monkeypatch, stage):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     calls, kill = fake
@@ -275,3 +275,64 @@ def test_animate_waits_for_the_blocking_and_the_score(tmp_path):
     b.unlink()
     (edir / "scene.js").write_text("// this film draws itself\n", encoding="utf-8")
     assert O._animate(c).status == "done"
+
+
+def test_story_runs_before_script_and_animatic_requires_approve_before_make(tmp_path, monkeypatch, capsys):
+    from sutradhar import animatic as A
+    from sutradhar.paths import STARTER, build_dir
+
+    assert STAGES.index("story") < STAGES.index("script") < STAGES.index("animatic") < STAGES.index("make")
+
+    (tmp_path / "episodes").mkdir()
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    edir = tmp_path / "episodes" / SAMPLE
+    shutil.copytree(STARTER, edir)
+    shutil.copy(SAMPLE_DIR / "00_brief.yaml", edir / "00_brief.yaml")
+    shutil.copy(SAMPLE_DIR / "01_research/dossier.yaml", edir / "01_research/dossier.yaml")
+
+    c = O.Ctx(tmp_path, SAMPLE, state=load_state(edir, SAMPLE))
+    # Untouched starter beats.yaml blocks at story before script
+    out_story = O._story(c)
+    assert out_story.status == "needs_author" and out_story.write == ["episodes/sample/01_story/beats.yaml"]
+
+    # Mock heavy score/render for animatic stage flow
+    shutil.copytree(SAMPLE_DIR, edir, dirs_exist_ok=True)
+    monkeypatch.setattr(O.P, "build_score", lambda root, spec: None)
+    monkeypatch.setattr(O.P, "build_master", lambda root, spec: None)
+
+    def fake_anim(root, spec):
+        adir = build_dir(root, spec.slug) / "animatic"
+        adir.mkdir(parents=True, exist_ok=True)
+        mp4 = adir / "animatic.mp4"
+        mp4.write_bytes(b"fake-animatic-mp4")
+        (adir / "contact_sheet.jpg").write_bytes(b"fake-jpg")
+        cur = A.scene_inputs(root, spec.slug)
+        import hashlib
+
+        (adir / "meta.json").write_text(
+            json.dumps({"slug": spec.slug, "inputs": cur, "sha256": hashlib.sha256(mp4.read_bytes()).hexdigest()}),
+            encoding="utf-8",
+        )
+        return {"animatic": str(mp4), "contact_sheet": str(adir / "contact_sheet.jpg")}
+
+    monkeypatch.setattr(A, "animatic", fake_anim)
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+
+    # First animatic run builds animatic and waits cleanly (repair=False)
+    out = O._animatic(c)
+    assert out.status == "needs_author" and not out.repair and "--approve" in out.message
+    assert not A.animatic_approved(tmp_path, SAMPLE)
+
+    # Approving via CLI signs off and unblocks stage
+    assert cli.main(["animatic", SAMPLE, "--approve"]) == 0
+    assert A.animatic_approved(tmp_path, SAMPLE)
+    assert O._animatic(c).status == "done"
+
+    # Editing timeline invalidates prior animatic approval
+    tl = edir / "05_timeline.yaml"
+    tl.write_text(tl.read_text(encoding="utf-8") + "\n# retimed\n", encoding="utf-8")
+    assert not A.animatic_approved(tmp_path, SAMPLE)
+    capsys.readouterr()
+    assert cli.main(["animatic", SAMPLE, "--approve"]) == 1
+    assert "re-run" in capsys.readouterr().err

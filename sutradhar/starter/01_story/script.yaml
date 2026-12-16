@@ -1,9 +1,11 @@
 # Story Writer: every line the film says or shows. Each line names the dossier facts it rests
-# on; only "framing" lines (a question to the viewer, a title) may state nothing. The film
+# on; only "framing" lines (a question to the viewer, a title) may state nothing. Compare 3+
+# opening hooks in hooks_considered before choosing lines[0] (avoid cliché openings). The film
 # ends on its own last line: no "part 2", no question or trailing dots at the end.
-# Required for voice: true. An empty starter script is optional for a captioned film.
+# Required for voice: true.
 language: hi
 title: ""
+hooks_considered: []     # 3+ candidate opening hooks compared before picking lines[0]
 lines: []
 #  - id: l1
 #    kind: narration     # narration, dialogue, caption or framing

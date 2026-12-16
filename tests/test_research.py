@@ -45,7 +45,8 @@ def brief(**kw) -> Brief:
 
 
 def script(lines, **kw) -> Script:
-    return Script(**({"lines": lines, "ending": "she walks home beside him at dawn"} | kw))
+    hooks = kw.pop("hooks_considered", ["क्या कोई मृत्यु से जीत सकता है?", "यमराज के द्वार पर सावित्री", "सत्यवान के प्राणों की लड़ाई"])
+    return Script(**({"lines": lines, "hooks_considered": hooks, "ending": "she walks home beside him at dawn"} | kw))
 
 
 GOOD = [
@@ -137,3 +138,15 @@ def test_the_sample_film_s_dossier_and_script_pass():
     tale = " ".join((SAMPLE_DIR / "01_research" / "source.md").read_text(encoding="utf-8").split())
     assert all(" ".join(f.quote.split()) in tale for f in d["research"].facts), "every quote is word for word"
     assert gate_script(d["script"], d["research"], d["brief"], d["brief"].duration).passed
+
+
+def test_retention_script_gates_reject_weak_hooks_cliches_and_overstuffed_lines():
+    few_hooks = gate_script(script(GOOD, hooks_considered=["only one"]), dossier(), brief(), 30)
+    assert not few_hooks.checks["hooks_considered"][0]
+
+    cliche_lines = [{"id": "l1", "text": "एक बार की बात है, सावित्री जंगल गईं।", "facts": ["follow"]}, *GOOD[1:]]
+    cliche = gate_script(script(cliche_lines), dossier(), brief(), 30)
+    assert not cliche.checks["no_cliche_opening"][0]
+
+    crowded = gate_script(script(GOOD), dossier(), brief(duration=10), 10)
+    assert not crowded.checks["spoken_duration_fits"][0]

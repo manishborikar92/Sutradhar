@@ -3,6 +3,10 @@
 # voice (ElevenLabs v4 audio tags, without brackets). The film ends on its own last line.
 language: hi
 title: हनुमान और सुरसा
+hooks_considered:
+  - "सागर के ऊपर, हवा से भी तेज़, हनुमान उड़ रहे थे — सीता माता की खोज में।"
+  - "देवताओं की परीक्षा: यह वानर बल से जीतेगा या बुद्धि से?"
+  - "बीच समुद्र रास्ता रोकती सुरसा और एक वचन जो बुद्धि से निभा।"
 voices:
   narrator: uuyFQegRan8rpIQCGu9K   # Viraj
   hanuman: V5edweUl22SRhFZeRyuH    # Bunty

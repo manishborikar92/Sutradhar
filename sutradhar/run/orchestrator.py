@@ -4,10 +4,12 @@
     ideate     the best available story for variety (skipped when a story is named)
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
-    script     01_story/script.yaml passes the script gate (narrated films, or when written)
+    story      01_story/beats.yaml passes the story gate (<=3s hook, arc, bounded turn, beats)
+    script     01_story/script.yaml and owner-approved read_through pass the script & editor gates
     voice      a take per spoken line (ElevenLabs), cached in episodes/<slug>/voice/
-    plan       beats, bible, shots and timeline pass their gates
+    plan       brief, story, bible, shots and timeline pass their gates
     animate    scene.js and score.py are written
+    animatic   held frames over the finished sound, built and signed off with `--approve`
     make       gates, sound, picture, render, QA and the review pack
     review     every line of review/REVIEW.md ticked; approve records the film in the ledger
     package    07_release.yaml passes the release gate; build/<slug>/release is built
@@ -136,6 +138,19 @@ def _research(c: Ctx) -> Outcome:
     return Outcome("done", "research gate passed") if g.passed else Outcome("needs_author", "fix the dossier", [f], g.failures(), repair=True)
 
 
+def _story(c: Ctx) -> Outcome:
+    d = _docs(c)
+    f = c.rel("01_story/beats.yaml")
+    if _is_starter(c, "01_story/beats.yaml") or d.get("story") is None:
+        return Outcome("needs_author", "shape the story beat sheet first (hook <= 3s, arc, bounded turn, beats)", write=[f])
+    from ..gates import gate_story
+
+    brief = d.get("brief")
+    duration = brief.duration if brief else load_episode(c.root, c.slug).duration
+    g = gate_story(d["story"], duration, c.root)
+    return Outcome("done", "story beat sheet passed") if g.passed else Outcome("needs_author", "fix the story beat sheet", [f], g.failures(), repair=True)
+
+
 def _script(c: Ctx) -> Outcome:
     d = _docs(c)
     f = c.rel("01_story/script.yaml")
@@ -144,7 +159,7 @@ def _script(c: Ctx) -> Outcome:
     if not written and not (brief and brief.voice):
         return Outcome("skipped", "no narration: the script is optional")
     if not written:
-        return Outcome("needs_author", "write every line the film says, each resting on dossier facts", write=[f])
+        return Outcome("needs_author", "write every line the film says, comparing 3+ hooks and citing dossier facts", write=[f])
     from ..gates import gate_script
 
     g = gate_script(sc, d.get("research"), brief, brief.duration if brief else 0, c.root)
@@ -157,13 +172,22 @@ def _script(c: Ctx) -> Outcome:
     rt = c.rel("01_story/read_through.yaml")
     r = gate_read_through(d.get("read_through"), sc, c.root)
     if r.passed:
-        return Outcome("done", "script gate and read-through passed")
+        return Outcome("done", "script gate and approved read-through passed")
+    waiting_approval = r.checks.get("owner_approved", (True,))[0] is False and all(ok for k, (ok, _) in r.checks.items() if k != "owner_approved")
+    if waiting_approval:
+        why = (
+            "read-through answered; present 01_story/beats.yaml, 01_story/script.yaml and "
+            "01_story/read_through.yaml for owner approval, then set approved: true"
+        )
+        return Outcome("needs_author", why, [rt], r.failures(), repair=False)
     why = "read the script through as its story editor, as a newcomer would hear it, before any voice is recorded; change the script where a question reads no"
     return Outcome("needs_author", why, [rt, f], r.failures(), repair=d.get("read_through") is not None)
 
 
 def _voice(c: Ctx) -> Outcome:
     """Reuse valid cached/imported takes at zero cost; pause cleanly when new generation is needed."""
+    from ..env import secret
+    from ..voice import KEY_NAME
     from ..voice import takes as T
 
     d = _docs(c)
@@ -174,19 +198,36 @@ def _voice(c: Ctx) -> Outcome:
         return Outcome("needs_author", "a narrated film needs its script", write=[c.rel("01_story/script.yaml")])
     p = T.plan(c.root, c.slug, sc)
     if p.make:
-        cost, cap = T.credits(p.chars, c.root), int(config(c.root)["elevenlabs"].get("film_credit_budget", 0))
+        cfg_el = config(c.root)["elevenlabs"]
+        cost, cap = T.credits(p.chars, c.root), int(cfg_el.get("film_credit_budget", 0))
+        model_id = cfg_el["model_id"]
         if cap and cost > cap:
-            why = f"the takes would cost about {cost} credits, over the film's {cap}: narrow the story to one incident and cut lines, never speed them up"
+            why = (
+                f"the takes would cost about {cost} credits on {model_id}, over the film's {cap}: "
+                "narrow the story to one incident and cut lines, never speed them up"
+            )
             return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], [why], repair=True)
         lines_preview = ", ".join(r.id for r in p.make)
+        has_key = bool(secret(c.root, KEY_NAME))
+        provider = "rest_api" if has_key else "connector_import"
+        how = f"`python -m sutradhar voice make {c.slug}`" if has_key else f"`python -m sutradhar voice requests {c.slug}` + connector + `voice import`"
         return Outcome(
             "blocked",
-            f"{len(p.make)} lines need takes ({lines_preview}: {p.chars} characters, about {cost} credits of {cap or 'unlimited'} budget). "
-            f"Explain what needs generating and the estimated credit cost, check `python -m sutradhar voice status`, and ask for confirmation before running "
-            f"`python -m sutradhar voice make {c.slug}` (or `voice import` / `voice restore`). "
+            f"{len(p.make)} lines need takes on {model_id} ({lines_preview}: {p.chars} prompt chars, "
+            f"~{cost} credits at verified rate / {p.chars} list max, budget {cap or 'unlimited'}; "
+            f"provider: {provider}). Run `python -m sutradhar voice plan {c.slug}` and "
+            f"`python -m sutradhar voice status`, present options, and confirm before {how}. "
             "If declined, pause production without changing voice: true.",
             failures=[f"{r.id}: {len(r.prompt)} chars" for r in p.make],
-            outputs={"make": [r.id for r in p.make], "chars": p.chars, "estimated_credits": cost, "film_credit_budget": cap},
+            outputs={
+                "make": [r.id for r in p.make],
+                "chars": p.chars,
+                "estimated_credits": cost,
+                "list_credits": p.chars,
+                "model_id": model_id,
+                "provider": provider,
+                "film_credit_budget": cap,
+            },
         )
     takes = T.load_manifest(c.root, c.slug)
     bad = [x for t in takes.values() for x in T.check(t, c.root)]
@@ -223,6 +264,31 @@ def _animate(c: Ctx) -> Outcome:
     if bad:
         return Outcome("needs_author", "fix the blocking", [c.rel("06_blocking.yaml")], report_text(bad).splitlines(), repair=True)
     return Outcome("done", "the blocking, scene and score are written")
+
+
+def _animatic(c: Ctx) -> Outcome:
+    from ..animatic import animatic, animatic_approved, animatic_built, animatic_dir
+
+    adir = animatic_dir(c.root, c.slug)
+    mp4, sheet = adir / "animatic.mp4", adir / "contact_sheet.jpg"
+    if animatic_approved(c.root, c.slug):
+        return Outcome("done", "animatic built and approved", outputs={"animatic": str(mp4.relative_to(c.root))})
+    if not animatic_built(c.root, c.slug):
+        spec = load_episode(c.root, c.slug)
+        P.build_score(c.root, spec)
+        P.build_master(c.root, spec)
+        animatic(c.root, spec)
+    anim_rel = str(mp4.relative_to(c.root))
+    sheet_rel = str(sheet.relative_to(c.root))
+    return Outcome(
+        "needs_author",
+        f"watch {anim_rel} at 1x speed twice for story clarity and pacing, inspect {sheet_rel}, "
+        f"then run `python -m sutradhar animatic {c.slug} --approve` (or refine timing/blocking first)",
+        write=[],
+        failures=[],
+        repair=False,
+        outputs={"animatic": anim_rel, "contact_sheet": sheet_rel},
+    )
 
 
 def _make(c: Ctx) -> Outcome:
@@ -290,10 +356,12 @@ STAGE_FUNCS = {
     "preflight": _preflight,
     "claim": _claim,
     "research": _research,
+    "story": _story,
     "script": _script,
     "voice": _voice,
     "plan": _plan,
     "animate": _animate,
+    "animatic": _animatic,
     "make": _make,
     "review": _review,
     "package": _package,
@@ -305,13 +373,22 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
     """The hash a done stage is kept for; None for stages that run once (ideate, claim) or
     every time (preflight)."""
     e = c.edir
+    scene = _episode_files(c) + [c.root / "engine", c.root / "config.yaml", *sorted((c.root / "sutradhar").rglob("*.py"))]
     files = {
         "research": [e / "01_research/dossier.yaml", e / "00_brief.yaml"],
-        "script": [e / "01_story/script.yaml", e / "01_research/dossier.yaml", e / "00_brief.yaml"],
+        "story": [e / "01_story/beats.yaml", e / "00_brief.yaml", e / "01_research/dossier.yaml"],
+        "script": [
+            e / "01_story/script.yaml",
+            e / "01_story/read_through.yaml",
+            e / "01_story/beats.yaml",
+            e / "01_research/dossier.yaml",
+            e / "00_brief.yaml",
+        ],
         "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
         "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml"],
         "animate": [e / "06_blocking.yaml", e / "scene.js", e / "score.py"],
-        "make": _episode_files(c) + [c.root / "engine", c.root / "config.yaml", *sorted((c.root / "sutradhar").rglob("*.py"))],
+        "animatic": scene + [build_dir(c.root, c.slug) / "animatic" / "approved.json"],
+        "make": scene,
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
         "package": [e / "07_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],
     }.get(name)

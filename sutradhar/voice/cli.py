@@ -20,9 +20,10 @@ from pathlib import Path
 
 from ..config import config
 from ..documents import load_doc
+from ..env import secret
 from ..paths import episode_dir
 from ..run.state import load_state, save_state, state_path
-from . import ElevenLabs, VoiceError, status
+from . import KEY_NAME, ElevenLabs, VoiceError, status
 from . import takes as T
 from .assemble import suggest_times
 
@@ -41,7 +42,9 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
     if action == "plan":
         need(1, "plan <slug>")
         p = T.plan(root, args[0], script(args[0]))
-        cost, cap = T.credits(p.chars, root), int(config(root)["elevenlabs"].get("film_credit_budget", 0))
+        cfg_el = config(root)["elevenlabs"]
+        cost, cap = T.credits(p.chars, root), int(cfg_el.get("film_credit_budget", 0))
+        provider = "rest_api" if secret(root, KEY_NAME) else "connector_import"
         print(
             json.dumps(
                 {
@@ -49,6 +52,9 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
                     "make": [r.id for r in p.make],
                     "chars": p.chars,
                     "credits": cost,
+                    "list_credits": p.chars,
+                    "model_id": cfg_el["model_id"],
+                    "provider": provider,
                     "film_credit_budget": cap,
                     "within_budget": not cap or cost <= cap,
                 },
@@ -60,8 +66,15 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
     if action == "requests":
         need(1, "requests <slug>")
         p = T.plan(root, args[0], script(args[0]))
+        cfg_el = config(root)["elevenlabs"]
         out = [{"line": r.id, "voice_id": r.voice_id, "model_id": r.model_id, "language": r.language, "prompt": r.prompt} for r in p.make]
-        print(json.dumps({"credits": T.credits(p.chars, root), "lines": out}, indent=2, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"model_id": cfg_el["model_id"], "credits": T.credits(p.chars, root), "list_credits": p.chars, "lines": out},
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
         return 0
     if action == "make":
         need(1, "make <slug>")
@@ -110,9 +123,6 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         return 0
     if action == "restore":
         need(1, "restore <slug>")
-        from ..env import secret
-        from .eleven import KEY_NAME
-
         client = ElevenLabs.from_env(root) if secret(root, KEY_NAME) else None
         r = T.restore(root, args[0], client)
         print(json.dumps(vars(r), indent=2, ensure_ascii=False))

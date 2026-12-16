@@ -8,7 +8,8 @@ Episodes
     python -m sutradhar art <slug>       03_art: colour script, model sheet, style frames
     python -m sutradhar board <slug>     03_art/storyboard.png, one panel per shot
     python -m sutradhar preview <slug>   sound, composition and a contact sheet
-    python -m sutradhar animatic <slug>  held frames over the finished sound, to approve before make
+    python -m sutradhar animatic <slug> [--approve]
+                                         held frames over finished sound; --approve signs off before make
     python -m sutradhar make <slug>      the whole film: gates, sound, picture, render, QA, review
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
@@ -80,9 +81,14 @@ def new(slug: str) -> int:
     return 0
 
 
-def run(cmd: str, slug: str, workers: int) -> int:
+def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
     if cmd == "new":
         return new(slug)
+    if cmd == "animatic" and approve_flag:
+        from .animatic import approve_animatic
+
+        print(json.dumps(approve_animatic(ROOT, slug), indent=2))
+        return 0
     if cmd == "approve":
         bd = build_dir(ROOT, slug)
         rec = approve(bd / "review", bd / "output" / f"{slug}.mp4")
@@ -228,6 +234,8 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(cmd)
         p.add_argument("slug")
         p.add_argument("--workers", type=int, default=4, help="render workers (make)")
+        if cmd == "animatic":
+            p.add_argument("--approve", action="store_true", help="approve the built animatic before make")
     r = sub.add_parser("run", help="start the next film or carry one on")
     r.add_argument("slug", nargs="?")
     r.add_argument("--story", help="a catalog story id instead of the top pick")
@@ -298,7 +306,7 @@ def main(argv=None) -> int:
             from .voice.cli import main as voice_main
 
             return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words)
-        return run(a.command, a.slug, a.workers)
+        return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False))
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)
         return 2

@@ -1,16 +1,26 @@
 # Story Editor: read through aloud before the takes, as a newcomer would hear it.
 script: 0c5cfb6c6b4f
 reader: story editor
+approved: true
 answers:
   hook:
     ok: true
     note: "The first line puts Hanuman over the sea, faster than the wind, on his way to Lanka to find Sita: who, where and why in one breath, and a journey a listener wants to follow."
+  curiosity_gap:
+    ok: true
+    note: "Opening in mid-flight toward Lanka followed immediately by the gods' riddle of strength vs wit makes the viewer stay to see how Hanuman gets past the impossible boon."
   names:
     ok: true
     note: "Surasa arrives as 'mother of the serpents', Ram through Hanuman's 'messenger of Shri Ram', Brahma as the giver of the boon. 'Yojan' is not explained, but the growing numbers make clear it is a measure of size."
   followable:
     ok: true
     note: "Heard without pictures: the gods' test, her demand, his promise, her refusal, the growing, the shrinking and the escape each have their own line, so the chain of cause holds."
+  spoken_naturalness:
+    ok: true
+    note: "Every narration and dialogue sentence uses direct, idiomatic Hindi phrasing with crisp rhythm across all three character voices."
+  show_over_tell:
+    ok: true
+    note: "The lines state what is heard and leave the size contest scale, thumb transformation, and dark-red mouth cave to picture, camera scale, and percussion."
   turns:
     ok: true
     note: "Flight ends with the gods' test set; the rise ends with his way blocked; the plea ends refused; the contest ends with him understanding; the trick ends with the boon kept; the blessing sends him on."
@@ -23,4 +33,7 @@ answers:
   ending:
     ok: true
     note: "The last line has every creature cry 'Sadhu' and Hanuman fly on toward Lanka: the test is over and the film ends where it began, in flight."
+  earned_payoff:
+    ok: true
+    note: "Shrinking to a thumb resolves Brahma's boon and the gods' strength-vs-wit question together, earning Surasa's blessing and the Sadhu praise."
 changes: "None needed: read after the takes were recorded, as the first film to go through this step."

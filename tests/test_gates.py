@@ -131,10 +131,12 @@ def test_brief_rejects_repeat_topic():
 
 def test_story_checks_placement_without_prescribing_emotion_or_structure():
     flat = [dict(b.model_dump(), intensity=0.5) for b in story().beats]
-    assert G.gate_story(story(hook={"t": 5, "what": "a flare"}, turn_at=39, beats=flat), DUR).passed
-    for hook in ({"t": 41, "what": "late"}, {"what": "missing time"}, {"t": 1, "what": ""}):
+    assert G.gate_story(story(hook={"t": 1.5, "what": "a flare"}, turn_at=22, beats=flat), DUR).passed
+    for hook in ({"t": 5, "what": "late hook"}, {"t": 41, "what": "late"}, {"what": "missing time"}, {"t": 1, "what": ""}):
         assert not G.gate_story(story(hook=hook), DUR).checks["hook_in_film"][0]
     assert not G.gate_story(story(turn_at=-1), DUR).checks["turn_in_film"][0]
+    assert not G.gate_story(story(turn_at=39), DUR).checks["turn_in_film"][0]
+    assert not G.gate_story(story(turn_at=5), DUR).checks["turn_in_film"][0]
 
 
 def test_story_catches_gap_in_beats():
@@ -744,8 +746,12 @@ def test_a_narrated_script_is_read_through_on_its_own_words_before_voices():
     s = _rt_script()
     assert not gate_read_through(None, s).passed
     why = "the first line says who and where, enough to follow"
-    full = {q: Answer(ok=True, note=why) for q in config()["story_edit"]["questions"]}
-    good = ReadThrough(script=script_digest(s), answers=full)
+    questions = list(config()["story_edit"]["questions"])
+    assert len(questions) == 11
+    full = {q: Answer(ok=True, note=why) for q in questions}
+    unapproved = ReadThrough(script=script_digest(s), answers=full, approved=False)
+    assert not gate_read_through(unapproved, s).checks["owner_approved"][0]
+    good = ReadThrough(script=script_digest(s), answers=full, approved=True)
     assert gate_read_through(good, s).passed
     # the script changed since: read it again
     s2 = _rt_script()

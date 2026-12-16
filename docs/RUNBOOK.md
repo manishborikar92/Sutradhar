@@ -33,7 +33,7 @@ is stopped or killed carries on where it was, and a finished render is never pai
 One run works on an episode at a time (`episodes/<slug>/.run.lock`).
 
 Rules that hold at every step: no AI-generated pictures, music or effects; no 3D; deterministic
-frames; never commit, publish or buy voice outside what the mode allows (see AGENTS.md).
+frames; never commit, publish or buy ElevenLabs credits without explicit owner approval (see AGENTS.md).
 
 ## preflight
 
@@ -88,23 +88,34 @@ Write `episodes/<slug>/01_research/dossier.yaml` before any story document.
 
 `tests/fixtures/sample/01_research/dossier.yaml` is a small worked example.
 
+## story
+
+Before writing spoken lines, write `episodes/<slug>/01_story/beats.yaml`: narrow the tale to
+one complete encounter (`arc`), compare alternative `structures`, place the viewer-stopping opening
+`hook` inside `story.max_hook_s` (`<= 3.0 s`), place `turn_at` between `story.min_turn_share` and
+`story.max_turn_share` (`35%..85%` of duration), and cover the film with colour- and feeling-tagged
+beats grounded in dossier `facts`.
+
 ## script
 
 Required when the brief has `voice: true` and checked whenever it has lines. Write every line the film
-says or shows in `01_story/script.yaml`. Each line lists the dossier `facts` it rests on; only
-`framing` lines (a question to the viewer, a title) may state nothing. A number in a line must
-appear in a fact it cites. The film ends on its own last line: no "part 2", no "next video", no
-question or trailing dots at the end. Hindi lines are written in Devanagari and stay under
-`script.max_segment_aksharas`; the voice gate checks the actual recorded timings.
+says or shows in `01_story/script.yaml`. Compare at least `script.min_hooks` opening hook candidates
+in `hooks_considered` before picking the opening line, and avoid cliché openings (`script.cliche_openings`).
+Each line lists the dossier `facts` it rests on; only `framing` lines (a question to the viewer, a
+title) may state nothing. A number in a line must appear in a fact it cites. The film ends on its
+own last line: no "part 2", no "next video", no question or trailing dots at the end. Keep concise
+1–2 word ElevenLabs v4 `direction` tags (`warmly`, `awe`) rather than multi-word clauses. Hindi lines
+are written in Devanagari, stay under `script.max_segment_aksharas`, and keep estimated spoken duration
+within `script.max_speech_share` at `script.target_aksharas_per_second`.
 
 For a narrated film, the stage then wants the story editor's read-through before any voice is
 recorded (`01_story/read_through.yaml`, from the starter): read the script aloud as someone who
-has never heard the story would hear it, identifying what the picture or sound must convey. Answer each question in
-config.yaml `story_edit.questions` (hook, names, followable, turns, one incident, who speaks,
-ending) yes or no with what in the script shows it. A no means change the script and read it
-again; add questions of your own where the story needs them. `script` is the digest of the script
-read (the gate prints it); changing the words or who says them asks for a new read, a voice
-direction does not.
+has never heard the story would hear it, identifying what the picture or sound must convey. Answer all
+eleven questions in `story_edit.questions` yes or no with what in the script shows it. A no means
+change the script and read it again. Present `01_story/beats.yaml`, `01_story/script.yaml`, and
+`01_story/read_through.yaml` for owner Checkpoint 1 approval, then set `approved: true`.
+`script` is the digest of the script read (the gate prints it); changing the words or who says them
+asks for a new read and fresh approval, a voice direction change does not.
 
 ## voice
 
@@ -157,9 +168,15 @@ a near miss or stage around the gap. Keep the starter `scene.js` (it stages the 
 the kit) unless the film has a signature moment only this story has: draw that in a hook
 (`behind`, `front`, `over`, `actors`, `light`). A film whose own `scene.js` draws everything needs no blocking.
 
-Run `python -m sutradhar animatic <slug>` and review `build/<slug>/animatic/animatic.mp4`
-with sound at normal speed. Check clarity, then rhythm. Repeat after timing changes.
-When a person is directing the film, show them the animatic and wait for their go-ahead.
+Run `python -m sutradhar animatic <slug>` (the `animatic` stage runs this automatically before `make`).
+
+## animatic
+
+Held frames over the finished sound (`build/<slug>/animatic/animatic.mp4` and `contact_sheet.jpg`).
+Watch with sound at normal speed twice for story clarity, hook immediacy, and rhythm; adjust
+`05_timeline.yaml`, `06_blocking.yaml`, or `score.py` if anything drags or lands late (any edit invalidates
+prior approval and rebuilds the animatic). Once satisfied (Checkpoint 3), sign off with
+`python -m sutradhar animatic <slug> --approve` before `make` begins the full render.
 
 ## make
 

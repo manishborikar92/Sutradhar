@@ -51,6 +51,31 @@ def _devanagari_share(text: str) -> float:
     return sum("ऀ" <= c <= "ॿ" for c in letters) / len(letters) if letters else 1.0
 
 
+def _opening_text(s: Script) -> str:
+    """First substantive line stripped of any leading Speaker: label, normalized for cliché checks."""
+    first = next((ln for ln in s.lines if ln.kind != "framing"), s.lines[0] if s.lines else None)
+    if not first:
+        return ""
+    head, sep, rest = first.text.partition(":")
+    body = rest.strip() if sep and len(head) <= 24 and " " not in head.strip() else first.text.strip()
+    return " ".join(body.lower().split())
+
+
+def _spoken_share_ok(s: Script, duration: float, cfg: dict) -> tuple[bool, str]:
+    spoken = [ln for ln in s.lines if ln.kind != "caption"]
+    if duration <= 0 or not spoken:
+        return True, ""
+    aps = float(cfg.get("target_aksharas_per_second", 5.5))
+    max_share = float(cfg.get("max_speech_share", 0.85))
+    body = []
+    for ln in spoken:
+        head, sep, rest = ln.text.partition(":")
+        body.append(rest.strip() if sep and len(head) <= 24 and " " not in head.strip() else ln.text.strip())
+    est = sum(aksharas(t) for t in body) / aps + 0.35 * len(body)
+    limit = duration * max_share
+    return est <= limit + 1e-6, f"estimated speech {est:.1f}s exceeds {limit:.1f}s ({max_share:.0%} of {duration:.1f}s): cut lines, never speed up"
+
+
 def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
     cfg = config(root)["research"] if root else config()["research"]
     g = GateResult("research")
@@ -121,6 +146,15 @@ def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: flo
         g.add("written_in_devanagari", not weak, f"lines mostly not in Devanagari: {weak}")
     long_ = [f"{ln.id}:{aksharas(ln.text)}" for ln in s.lines if aksharas(ln.text) > cfg["max_segment_aksharas"]]
     g.add("lines_short_enough", not long_, f"split lines over {cfg['max_segment_aksharas']} aksharas: {long_}")
+    min_hooks = int(cfg.get("min_hooks", 3))
+    hooks_list = [h.strip() for h in s.hooks_considered if h.strip()]
+    g.add("hooks_considered", len(hooks_list) >= min_hooks, f"list {min_hooks}+ opening hook candidates in hooks_considered (got {len(hooks_list)})")
+    opened = _opening_text(s)
+    cliche = next((c for c in cfg.get("cliche_openings", []) if opened.startswith(" ".join(c.lower().split()))), None)
+    g.add("no_cliche_opening", cliche is None, f"replace cliché opening ({cliche!r}) with an immediate hook")
+    if brief is None or brief.voice:
+        fits, fit_msg = _spoken_share_ok(s, duration, cfg)
+        g.add("spoken_duration_fits", fits, fit_msg)
     if brief is not None and brief.voice:
         g.add("has_spoken_lines", any(ln.kind != "caption" for ln in s.lines), "a narrated film needs a spoken line")
     return g
@@ -143,4 +177,9 @@ def gate_read_through(rt: ReadThrough | None, s: Script, root=None) -> GateResul
     g.add("nothing_left_open", not noes, f"change the script so these read yes, then read it again: {noes}")
     bare = [q for q, a in rt.answers.items() if a.ok is not None and len(a.note.strip()) < int(cfg["min_note_chars"])]
     g.add("answers_say_why", not bare, f"say what in the script shows it: {bare}")
+    g.add(
+        "owner_approved",
+        rt.approved is True,
+        "present 01_story/beats.yaml, 01_story/script.yaml and 01_story/read_through.yaml for owner approval, then set approved: true",
+    )
     return g

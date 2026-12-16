@@ -31,37 +31,63 @@ voice:
   margin: 1.2                 # credits needed = billable characters of the script x margin
   default_chars_per_video: 900  # estimate before a script exists
 
+story:
+  max_hook_s: 3.0             # viewer-stopping hook must land inside the first 3 seconds
+  min_turn_share: 0.35        # earliest share of the film where the main turn may land
+  max_turn_share: 0.85        # latest share of the film where the main turn may land
+
 script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
+  min_hooks: 3                # opening hook candidates compared in 01_story/script.yaml (hooks_considered)
+  target_aksharas_per_second: 5.5  # unhurried Hindi pace used to estimate spoken duration
+  max_speech_share: 0.85      # estimated spoken speech may use at most this share of the film's duration
+  cliche_openings:
+    - "एक बार की बात है"
+    - "बहुत समय पहले"
+    - "बहुत पुरानी बात है"
+    - "एक समय की बात है"
+    - "प्राचीन काल में"
+    - "आज हम बात करेंगे"
+    - "नमस्ते दोस्तों"
+    - "once upon a time"
+    - "long ago"
+    - "in ancient times"
+    - "in this video"
+    - "welcome back"
 
 # The story editor's read-through (01_story/read_through.yaml), before any voice is recorded.
-# Each question is answered yes or no with a note saying why; a no fails the gate until the
-# script is changed and read again. A film may answer questions of its own besides these.
+# Each question is answered yes or no with a note saying why, then set approved: true once the
+# owner has signed off on the story and script; a no fails the gate until the script is fixed.
 story_edit:
   min_note_chars: 20          # a tick without a reason is not a read
   questions:
     hook: Does the opening give this audience a reason to keep watching, through words, action or sound?
+    curiosity_gap: Does the opening make the viewer need to see what happens next?
     names: Is every person, place and word a newcomer may not know made clear the first time it is heard?
     followable: Can a newcomer follow the story, including what the picture or sound will convey?
+    spoken_naturalness: Do the Hindi words and dialogue sound effortless when spoken aloud?
+    show_over_tell: Are emotions, actions and turns shown in picture and sound rather than over-explained?
     turns: Do the changes in action, feeling or understanding make sense to the viewer?
     one_incident: Is it one incident told whole (beginning, middle, end) without rushing to fit the length?
     who_speaks: Is it always clear who is speaking?
     ending: Does the ending resolve the story through words, image or sound?
+    earned_payoff: Does the climax resolve the opening question and leave the viewer satisfied?
 
 research:
   min_sources: 2
   min_quote_chars: 40         # a passage must quote enough of the text to be checked
 
 # ---------------------------------------------------------------- voice (phase 4)
-# ElevenLabs over its REST API (ELEVENLABS_API_KEY in .env.local). Pinned so every line of every
-# film sounds the same: model, voice, settings and seed. Preflight checks the plan and budget.
+# Best-available model (eleven_v4) locked for expressive storytelling; never downgrade to save credits.
+# Prefer Direct REST API (ELEVENLABS_API_KEY in .env.local) when present (native timestamps,
+# stitching, seed, free restore); use voice requests + connector + voice import when no key is set.
 elevenlabs:
   model_id: eleven_v4
   voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj - Calm Devotional Narrator", the channel's narrator (Manish's pick, 2026-12-12)
   voice_name: Viraj
   # Assign recurring character voices in 01_story/script.yaml under voices (who -> voice id).
-  credits_per_char: 1.0            # ElevenLabs REST API rate (characters include direction tags)
+  credits_per_char: 0.40           # verified live REST rate per prompt char (includes direction tags; 1.0 list ceiling)
   film_credit_budget: 1200         # most a film may spend on voice, retakes included, until the channel earns
   output_format: mp3_44100_128
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }

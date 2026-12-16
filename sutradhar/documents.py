@@ -328,6 +328,7 @@ class Script(BaseModel):
 
     language: str = "hi"
     title: str = ""
+    hooks_considered: list[str] = []  # candidate opening hooks compared before choosing lines[0]
     lines: list[Line]
     ending: str = ""  # how the last line closes the story
     voices: dict[str, str] = {}  # who -> ElevenLabs voice id; unlisted speakers use config elevenlabs.voice_id
@@ -343,10 +344,11 @@ class ReadThrough(BaseModel):
     recorded, as a newcomer would hear it. `script` is the digest of the script it was read
     on (`python -m sutradhar check` prints the current one), so a changed script is read
     again. `answers` answers each question in config.yaml story_edit.questions; a film may add
-    questions of its own. `changes` says what the read changed in the script."""
+    questions of its own. `approved` locks owner Checkpoint 1 before any voice credits spend."""
 
     script: str = ""
     reader: str = "story editor"
+    approved: bool = False
     answers: dict[str, Answer] = {}
     changes: str = ""
 

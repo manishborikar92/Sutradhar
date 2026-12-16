@@ -23,16 +23,25 @@ has a narrator and, where the story has dialogue, its characters speak in their 
 
 ### Setup
 
-Takes can be made two ways, and both end in the same committed takes:
+Takes are always voiced with the highest-quality storytelling model (`elevenlabs.model_id`:
+`eleven_v4`, never downgraded to Flash/Turbo to cut credits), and can be made two ways ending in
+the same committed takes:
 
-1. **API key** (`.env.local` or environment as `ELEVENLABS_API_KEY`): `python -m sutradhar voice status`
-   reads the plan, characters left, and whether the plan allows commercial use; `python -m sutradhar voice plan <slug>`
-   prices any missing takes; after explicit owner confirmation, `python -m sutradhar voice make <slug>`
-   synthesizes them.
-2. **External voice import** (if takes were voiced in an external studio tool): `python -m sutradhar voice requests <slug>`
-   prints, for each missing line, the voice, model and prompt (its direction tags, then its words).
-   Each take and its word timings can be brought in with
-   `voice import <slug> <line> <file> --words words.json --made made.json`.
+1. **Direct REST API — Primary when `ELEVENLABS_API_KEY` is set** (local execution or API-enabled
+   cloud): `python -m sutradhar voice status` reads the plan, characters left, and commercial licence;
+   `python -m sutradhar voice plan <slug>` shows missing lines, `model_id`, detected `provider`
+   (`rest_api` vs `connector_import`), and both verified/configured cost (`elevenlabs.credits_per_char`
+   = `0.40` per prompt char empirically measured on `nachiketa`) and the `1.0` list-price ceiling;
+   after explicit owner confirmation, `python -m sutradhar voice make <slug>` synthesizes via
+   `sutradhar/voice/eleven.py`, uniquely providing native `/with-timestamps` word sync,
+   `previous_text`/`next_text` stitching, seed reproducibility, and workspace-owned history IDs for free
+   `voice restore`.
+2. **ElevenLabs Connector / External Import — Cloud fallback when no API key is configured** (or
+   if an active runtime connector provides verified equivalent `eleven_v4` output with word timings at
+   lower cost): `python -m sutradhar voice requests <slug>` prints each missing line's `voice_id`,
+   `model_id`, `language`, and prompt (direction tags + words). Synthesize with the ElevenLabs connector
+   using `eleven_v4`, then bring each take and its word timings in via
+   `python -m sutradhar voice import <slug> <line> <file> --words words.json --made made.json`.
 
 The narrator, model, settings and seed are pinned in `config.yaml` under `elevenlabs` (the
 narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Characters are cast in the script's `voices`
@@ -41,9 +50,11 @@ narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Charact
 ### Budget
 
 Until the channel earns, a film may spend at most `elevenlabs.film_credit_budget` credits
-(1,200) on voice, retakes included. `voice plan <slug>` prices the missing takes at
-`elevenlabs.credits_per_char` and fails when they would cost more. The way to fit the budget
-is a smaller story (one incident, told whole), never faster speech.
+(1,200) on voice, retakes included. `voice plan <slug>` prices the missing prompt characters
+(spoken words plus `[direction]` tags) at `elevenlabs.credits_per_char` (`0.40` verified current
+workspace rate, alongside the `1.0` list-rate ceiling) and fails when cost exceeds the budget. Keep
+audio quality intact without waste by writing concise 1–2 word `direction` tags (`warmly`, `awe`)
+instead of long clauses, and fit a smaller incident rather than speeding up speech.
 
 ### Performance
 
@@ -68,10 +79,11 @@ instead of spending unlicenced credits or silently disabling narration.
   what it paid for.
 - `run` never calls ElevenLabs TTS synthesis directly. Existing valid takes in
   `episodes/<slug>/voice/manifest.json` are reused automatically at zero credit cost.
-  Whenever new or changed takes need synthesis, explain what lines need generating plus the
-  estimated credit cost and ask the owner for confirmation before running
-  `python -m sutradhar voice make <slug>` (if declined, pause without generating audio or
-  turning off `voice: true`). Synthesis checks that characters left cover the film with
+  Whenever new or changed takes need synthesis, explain the lines, `model_id` (`eleven_v4`),
+  available provider (`Direct REST` via `voice make` vs cloud ElevenLabs connector via `voice requests`
+  + `voice import`), and estimated credits (`credits` verified rate and `list_credits` ceiling) and
+  ask the owner for confirmation before spending. If declined, pause without generating audio or
+  turning off `voice: true`. Synthesis checks that characters left cover the film with
   `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing
   speech) and retaken once with the next seed if it fails. Review speaking rate in context
   during the animatic.

@@ -64,9 +64,11 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         return g
 
     b = d["brief"]
+    story_res = [G.gate_story(d["story"], duration, root) if d["story"] else missing("story", "01_story/beats.yaml")]
     extra = []
     if d["research"] or (b and b.story_id):  # a catalog story is researched before it is written
         extra.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
+    extra.extend(story_res)
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
     if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
         extra.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
@@ -80,7 +82,6 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     return [
         G.gate_brief(d["brief"], reg, led) if d["brief"] else missing("brief", "00_brief.yaml"),
         *extra,
-        G.gate_story(d["story"], duration) if d["story"] else missing("story", "01_story/beats.yaml"),
         G.gate_bible(d["bible"], reg, slug, d["shots"]) if d["bible"] else missing("bible", "02_bible.yaml"),
         G.gate_art(edir / "03_art", d["bible"]) if d["bible"] else missing("art", "02_bible.yaml"),
         G.gate_shots(d["shots"], duration, d["bible"]) if d["shots"] else missing("shots", "04_shots.yaml"),

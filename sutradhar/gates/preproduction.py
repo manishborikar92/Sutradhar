@@ -8,6 +8,7 @@ import unicodedata
 from itertools import pairwise
 from pathlib import Path
 
+from ..config import config
 from ..documents import Bible, Brief, ShotList, Story, Timeline
 from .common import FRAME, GateResult
 from .engine_data import emotion_faces, transitions
@@ -55,14 +56,18 @@ def _matches(v) -> str:
 
 
 # ---------------------------------------------------------------- 1 story writer
-def gate_story(s: Story, duration: float) -> GateResult:
+def gate_story(s: Story, duration: float, root: Path | None = None) -> GateResult:
+    cfg = (config(root) if root else config())["story"]
     g = GateResult("story")
     names = [x.name for x in s.structures]
     g.add("chosen_is_one_of_them", bool(s.chosen.strip()) and s.chosen in names, f"{s.chosen!r} not in {names}")
     hook_t = s.hook.get("t")
-    hook_ok = isinstance(hook_t, (int, float)) and 0 <= hook_t < duration and str(s.hook.get("what") or "").strip()
-    g.add("hook_in_film", hook_ok, f"describe the opening interest and place it in the film (got {hook_t})")
-    g.add("turn_in_film", 0 <= s.turn_at <= duration, f"turn at {s.turn_at}s of {duration}s")
+    max_hook = float(cfg.get("max_hook_s", 3.0))
+    hook_ok = isinstance(hook_t, (int, float)) and 0 <= hook_t < duration and hook_t <= max_hook and bool(str(s.hook.get("what") or "").strip())
+    g.add("hook_in_film", hook_ok, f"place a non-empty opening hook within 0..{min(max_hook, duration):.1f}s (got {hook_t})")
+    lo = duration * float(cfg.get("min_turn_share", 0.35))
+    hi = duration * float(cfg.get("max_turn_share", 0.85))
+    g.add("turn_in_film", lo - 1e-6 <= s.turn_at <= hi + 1e-6, f"turn at {s.turn_at}s of {duration}s (want {lo:.1f}..{hi:.1f}s)")
     beats = sorted(s.beats, key=lambda b: b.t)
     gaps = [round(b.t - a.end, 2) for a, b in pairwise(beats) if abs(b.t - a.end) > 0.05]
     cover = bool(beats) and abs(beats[0].t) <= 0.05 and abs(beats[-1].end - duration) <= 0.25

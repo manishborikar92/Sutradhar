@@ -3,6 +3,10 @@
 # voice (ElevenLabs v4 audio tags, without brackets). The film ends on its own last line.
 language: hi
 title: नचिकेता
+hooks_considered:
+  - "एक बालक, जिसे उसके अपने पिता ने मृत्यु को दान कर दिया।"
+  - "तीन रातें भूखा एक बालक यमराज के द्वार पर क्यों बैठा था?"
+  - "जब मृत्यु के देवता ने सोना और राज देकर एक प्रश्न खरीदना चाहा।"
 voices:
   narrator: uuyFQegRan8rpIQCGu9K   # Viraj
   nachiketa: o9WdMMaehkZamZBkQT06  # Tara, a light young voice, played as a boy

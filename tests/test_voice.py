@@ -301,11 +301,17 @@ def test_run_pauses_cleanly_for_missing_takes_and_never_disables_voice(episode, 
     from sutradhar import voice as V
 
     monkeypatch.setattr(V, "status", lambda *args, **kwargs: pytest.fail("unexpected account access"))
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
     out = O.STAGE_FUNCS["voice"](episode)
     assert out.status == "blocked"
-    assert "voice make film" in out.message and "--spend" not in out.message and "voice: false" not in out.message
+    assert "voice requests film" in out.message and out.outputs["provider"] == "connector_import"
+    assert "--spend" not in out.message and "voice: false" not in out.message
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key-for-rest-check")
+    out2 = O.STAGE_FUNCS["voice"](episode)
+    assert out2.status == "blocked" and "voice make film" in out2.message and out2.outputs["provider"] == "rest_api"
     assert "voice: true" in (episode.edir / "00_brief.yaml").read_text(encoding="utf-8")
-    assert out.outputs["make"] == ["a", "b"] and out.outputs["chars"] > 0 and out.outputs["estimated_credits"] > 0
+    assert out2.outputs["make"] == ["a", "b"] and out2.outputs["chars"] > 0 and out2.outputs["estimated_credits"] > 0
+    assert out2.outputs["list_credits"] == out2.outputs["chars"] and out2.outputs["model_id"] == "eleven_v4"
 
 
 def test_cached_voice_takes_need_no_spending(episode, tmp_path):
@@ -496,14 +502,29 @@ def test_requests_carry_the_line_direction_and_cast(root):
 
 
 def test_credits_priced_from_config(root):
-    assert T.credits(1000, root) == 1000
+    assert T.credits(1000, root) == 400
     cfg = (root / "config.yaml").read_text(encoding="utf-8")
-    (root / "config.yaml").write_text(cfg.replace("credits_per_char: 1.0", "credits_per_char: 0.5"), encoding="utf-8")
+    (root / "config.yaml").write_text(cfg.replace("credits_per_char: 0.40", "credits_per_char: 0.5"), encoding="utf-8")
     from sutradhar.config import _load
 
     _load.cache_clear()
     assert T.credits(1000, root) == 500
     _load.cache_clear()
+
+
+def test_voice_plan_reports_provider_model_and_list_ceiling(episode, capsys, monkeypatch):
+    import json
+
+    from sutradhar.voice import cli
+
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    assert cli.main(episode.root, "plan", ["film"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["model_id"] == "eleven_v4" and out["provider"] == "connector_import"
+    assert out["credits"] < out["list_credits"] and out["list_credits"] == out["chars"]
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
+    assert cli.main(episode.root, "plan", ["film"]) == 0
+    assert json.loads(capsys.readouterr().out)["provider"] == "rest_api"
 
 
 def test_normalize_words_reads_provider_shapes_and_drops_tags():

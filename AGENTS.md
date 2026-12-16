@@ -22,18 +22,22 @@ pipeline or the engine.
 - **No AI-generated visuals, music or effects.** Draw everything in Canvas2D, DOM or SVG.
   Synthesize all music and effects in `sutradhar/audio/` without samples.
 - **No 3D.** No Three.js, no Blender, no WebGL scenes.
-- **ElevenLabs is for voice only**, never music or effects. Every narrated video uses ElevenLabs
+- **ElevenLabs is for voice only**, never music or effects. Always keep `elevenlabs.model_id`
+  (`eleven_v4`) for highest storytelling quality; optimize cost via concise `direction` tags and
+  preferring Direct REST (`ELEVENLABS_API_KEY` via `voice make`, same workspace rate plus native
+  timestamps/stitching/restore) when available, or an active ElevenLabs connector in Cloud sessions
+  without a key (`voice requests` + `voice import`). Every narrated video uses ElevenLabs
   (starter briefs default to `voice: true`): never silently skip narration or switch to
   `voice: false` without explicit user instruction. Valid existing takes in `episodes/<slug>/voice/`
   are reused automatically at zero credit cost. `python -m sutradhar run` never calls ElevenLabs
   generation directly; whenever missing or modified lines need new audio, run zero-cost
-  `python -m sutradhar voice plan <slug>` and `python -m sutradhar voice status`, explain what
-  needs generating and the estimated credit cost, and ask the owner for explicit confirmation
-  before running `python -m sutradhar voice make <slug>`. Once confirmed, generate all required
-  audio with `voice make` (only on a paid plan and within the characters left and
-  `elevenlabs.film_credit_budget`) and continue `python -m sutradhar run <slug>` without
-  re-asking for the same authorized lines. If declined, pause production without generating
-  audio or removing narration.
+  `python -m sutradhar voice plan <slug>` and (when `ELEVENLABS_API_KEY` is set)
+  `python -m sutradhar voice status`, explain what needs generating, the provider/model, and
+  estimated credits (`credits` verified rate and `list_credits` ceiling), and ask the owner for
+  explicit confirmation before running `python -m sutradhar voice make <slug>` (or connector
+  `voice import`). Once confirmed, generate all required audio within `elevenlabs.film_credit_budget`
+  and continue `python -m sutradhar run <slug>` without re-asking for the same authorized lines.
+  If declined, pause production without generating audio or removing narration.
 - **Deterministic frames.** No `Math.random()` or `Date.now()` in the engine or a scene; use
   `prng(seed)` from `engine/core.js`. Audio generators stay seeded.
 - **Git.** Never run `git add`, `git commit`, `git push`, `git reset` or `git rm` without the
@@ -57,8 +61,9 @@ pipeline or the engine.
 
 1. Pick a story (`python -m sutradhar ideate`), then `python -m sutradhar ledger claim <story>
    <slug>` and `python -m sutradhar new <slug>`; set `story_id` in the brief. Fill the documents
-   in order: brief, research dossier, script (narrated films), story, bible, shots, timeline. Run
-   `python -m sutradhar check <slug>` after each and fix what it reports.
+   in order: brief, research dossier, story beat sheet (`01_story/beats.yaml`, hook `<= 3 s`),
+   script + owner-approved read-through (`01_story/script.yaml`, `01_story/read_through.yaml`),
+   bible, shots, timeline. Run `python -m sutradhar check <slug>` after each and fix what it reports.
 2. Ground every story fact in a primary source (Mahabharata, Ramayana, Puranas and the like),
    quoted word for word in `01_research/dossier.yaml` from a page you read, never from memory.
    Every line of the script names the facts it rests on, and `01_story/beats.yaml` `facts` cite
@@ -73,9 +78,10 @@ pipeline or the engine.
    effect, instrument or sound): in the shared library when another story could use it, in the
    film's `scene.js` hooks or `score.py` when only this story has it. Never settle for a near
    miss. See [Making what the film needs](docs/PRODUCTION.md#making-what-the-film-needs).
-4. Before rendering, run `python -m sutradhar animatic <slug>` and follow
-   [Pacing in the production guide](docs/PRODUCTION.md#pacing). Watch at normal speed twice for clarity and rhythm. Recheck timing edits.
-   Run `python -m sutradhar make <slug>` and fix any failed gate at its source.
+4. Before rendering, `sutradhar run` runs `animatic`: inspect `build/<slug>/animatic/animatic.mp4`
+   at normal speed twice following [Pacing in the production guide](docs/PRODUCTION.md#pacing),
+   adjust timing if needed, then sign off with `python -m sutradhar animatic <slug> --approve`.
+   Once approved, `make` renders, checks gates/QA, and builds the review pack.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
    done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
    film in the ledger.
