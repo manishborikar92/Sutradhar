@@ -265,7 +265,7 @@ def record_approval(root: Path, slug: str, rec: dict) -> dict:
         sid = d["brief"].story_id if d["brief"] else ""
         if not sid:
             raise ReviewError("00_brief.yaml has no story_id, so the ledger cannot record this film: set it from ledger/catalog.yaml")
-        v = led.claim(sid, slug, by="approve", mode="manual")
+        v = led.claim(sid, slug, by="approve")
     v.sha256, v.approved_at = rec["sha256"], now()
     from .repro import toolchain
 

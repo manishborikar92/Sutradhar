@@ -14,9 +14,9 @@ Episodes
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
 Runs (docs/RUNBOOK.md)
-    python -m sutradhar run [<slug>] [--story ID] [--mode offline|semi|auto]
+    python -m sutradhar run [<slug>] [--story ID] [--spend]
                                          start the next film, or carry one on; prints the next step
-    python -m sutradhar preflight [--mode M] [--voice-left N]
+    python -m sutradhar preflight [--voice-left N] [--voice-chars N]
     python -m sutradhar ideate [-n 5]    the best available stories for variety
 
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
@@ -159,7 +159,7 @@ def ledger_cmd(a) -> int:
     elif a.action == "claim":
         if len(a.args) != 2:
             raise ValueError("ledger claim <story> <slug>")
-        out = led.claim(a.args[0], a.args[1], by=a.by or "manual", mode="manual").model_dump(exclude_defaults=True)
+        out = led.claim(a.args[0], a.args[1], by=a.by or "manual").model_dump(exclude_defaults=True)
         led.save()
     elif a.action == "release":
         if a.stale:
@@ -181,7 +181,7 @@ def run_cmd(a) -> int:
     from .run import run as run_film
     from .run.orchestrator import EXIT
 
-    res = run_film(ROOT, a.slug, story=a.story, mode=a.mode, workers=a.workers, commit=a.commit)
+    res = run_film(ROOT, a.slug, story=a.story, workers=a.workers, spend=a.spend)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return EXIT.get(res["status"], 1)
 
@@ -191,7 +191,7 @@ def preflight_cmd(a) -> int:
 
     if a.voice_left is not None:
         print(json.dumps({"recorded": record_voice_usage(ROOT, a.voice_left)}))
-    g = preflight(ROOT, mode=a.mode, voice_chars=a.voice_chars)
+    g = preflight(ROOT, voice_chars=a.voice_chars)
     print(report_text([g]))
     return 0 if g.passed else 2
 
@@ -231,11 +231,9 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("run", help="start the next film or carry one on")
     r.add_argument("slug", nargs="?")
     r.add_argument("--story", help="a catalog story id instead of the top pick")
-    r.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
     r.add_argument("--workers", type=int, default=4)
-    r.add_argument("--commit", action="store_true", help="commit the episode and ledger when the film is approved (only on main)")
+    r.add_argument("--spend", action="store_true", help="authorize spending ElevenLabs credits for missing voice takes")
     f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
-    f.add_argument("--mode", choices=("offline", "semi", "auto"), default="offline")
     f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
     i = sub.add_parser("ideate", help="rank available stories")
@@ -249,7 +247,7 @@ def build_parser() -> argparse.ArgumentParser:
     yt = sub.add_parser("youtube", help="sign in, check the channel, publish, sync")
     yt.add_argument("action", choices=("auth", "check", "plan", "publish", "verify", "sync"))
     yt.add_argument("args", nargs="*")
-    yt.add_argument("--enable", action="store_true", help="check: turn publishing on for auto runs")
+    yt.add_argument("--enable", action="store_true", help="check: turn publishing on")
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
     vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore"))
     vc.add_argument("args", nargs="*")

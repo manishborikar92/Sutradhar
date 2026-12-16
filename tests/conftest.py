@@ -55,7 +55,7 @@ def sample_root(root: Path, *, made: bool = False) -> Path:
         from sutradhar.documents import load_all
 
         d = load_all(root / "episodes" / SAMPLE)
-        v = led.claim(SAMPLE_STORY.id, SAMPLE, by="approve", mode="manual")
+        v = led.claim(SAMPLE_STORY.id, SAMPLE, by="approve")
         v.approved_at, v.sha256 = "2026-12-12T10:00:00Z", "0" * 64
         v.identity = d["bible"].declared(d["shots"].shots)
         v.fingerprint = {"picture": [0.0] * 8, "sound": [0.0] * 8}

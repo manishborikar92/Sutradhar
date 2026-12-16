@@ -97,7 +97,7 @@ class Story(BaseModel):
 
 
 class Claim(BaseModel):
-    by: str  # who holds it: a run id, "semi-autonomous" or a person's name
+    by: str  # who holds it: a run id or a person's name
     at: str  # ISO time, UTC
     slug: str
 
@@ -106,7 +106,6 @@ class Video(BaseModel):
     slug: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,60}$")
     story_id: str
     status: Literal[VIDEO_STATUS] = "claimed"  # type: ignore[valid-type]
-    mode: str = ""  # auto, semi, offline, or manual for films made before the orchestrator
     claim: Claim | None = None
     topic: str = ""
     identity: dict = {}  # the bible's declared identity (Bible.declared), for the next film's check
@@ -146,5 +145,5 @@ class Control(BaseModel):
     channel_id: str = ""  # the YouTube channel publishing goes to, pinned by `youtube check`
     channel_title: str = ""
     playlist_id: str = ""  # the series playlist, found or made on the first upload
-    publishing: Literal["on", "dry_run", "off"] = "dry_run"  # on: auto runs upload and schedule
+    publishing: Literal["on", "dry_run", "off"] = "dry_run"  # on: youtube publish can upload and schedule
     notes: str = ""

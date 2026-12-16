@@ -74,8 +74,8 @@ def _git(root: Path, *args: str) -> str:
         return ""
 
 
-def preflight(root: Path, *, mode: str = "offline", needs_render: bool = True, voice_chars: int = 0) -> GateResult:
-    """Check run requirements. A positive voice_chars requests a budget check outside offline mode."""
+def preflight(root: Path, *, needs_render: bool = True, voice_chars: int = 0) -> GateResult:
+    """Check run requirements. A positive voice_chars requests a budget check."""
     cfg = config(root)
     g = GateResult("preflight")
     g.add("python", sys.version_info >= (3, 11), f"python {sys.version.split()[0]}, want 3.11+")
@@ -100,7 +100,7 @@ def preflight(root: Path, *, mode: str = "offline", needs_render: bool = True, v
     branch = (_git(root, "symbolic-ref", "--short", "HEAD") or _git(root, "rev-parse", "--abbrev-ref", "HEAD")) if in_repo else ""
     ok = (not in_repo) or (branch == want and branch != "master")
     g.add("on_branch", ok, f"on {branch or 'detached HEAD'}: runs write episodes and the ledger; switch to {want}")
-    if voice_chars > 0 and mode != "offline":
+    if voice_chars > 0:
         ok, why = voice_budget(root, voice_chars)
         g.add("voice_budget", ok, why)
     return g

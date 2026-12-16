@@ -3,7 +3,6 @@ videos:
 - slug: hanuman-ocean-leap
   story_id: hanuman-ocean-leap
   status: withdrawn
-  mode: offline
   claim:
     by: offline-20261212T114035
     at: '2026-12-12T11:40:35Z'
@@ -113,7 +112,6 @@ videos:
 - slug: hanuman-surasa
   story_id: hanuman-surasa
   status: scheduled
-  mode: manual
   claim:
     by: manual
     at: '2026-12-12T13:51:49Z'
@@ -348,7 +346,6 @@ videos:
 - slug: nachiketa
   story_id: nachiketa
   status: scheduled
-  mode: auto
   claim:
     by: auto-20261213T135920
     at: '2026-12-13T13:59:20Z'

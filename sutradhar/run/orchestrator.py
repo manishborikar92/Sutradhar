@@ -1,6 +1,6 @@
-"""`python -m sutradhar run`: one film from idea to an approved video, stage by stage.
+"""`python -m sutradhar run`: one film from idea to a packaged deliverable, stage by stage.
 
-    preflight  tools, disk, ledger, kill switch, branch, voice budget
+    preflight  tools, disk, ledger, kill switch, main branch, optional voice budget
     ideate     the best available story for variety (skipped when a story is named)
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
@@ -11,27 +11,19 @@
     make       gates, sound, picture, render, QA and the review pack
     review     every line of review/REVIEW.md ticked; approve records the film in the ledger
     package    07_release.yaml passes the release gate; build/<slug>/release is built
-    publish    auto: upload privately, scheduled public at the next free daily slot
-    sync       auto: the ledger is brought in step with the channel
 
 Stages that need writing (the dossier, the script, the scene) do not write themselves: the run
 stops with status "needs_author", names the file to write and the RUNBOOK section, and the
 agent or person writes it and runs the same command again. Each stage is kept done for the
 inputs it ran on (state.json), so a run stopped or killed anywhere resumes without repeating
 paid work. A stage whose gate still fails after run.max_repairs fixes parks the episode as
-failed in the ledger.
-
-Modes: offline ends at an approved film. Semi also packages it. Only auto can buy missing
-takes during a run. Auto also publishes (when
-ledger/control.yaml publishing is on; dry_run rehearses it) and commits and pushes the episode
-and the ledger to the configured git branch (`main`).
+failed in the ledger. Missing voice takes spend credits only with explicit `--spend`; YouTube
+publishing and Git commits remain explicit separate actions under user approval.
 """
 
 from __future__ import annotations
 
 import re
-import subprocess
-import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,7 +40,6 @@ from ..review import ReviewError, approve, record_approval
 from .preflight import preflight
 from .state import STAGES, Lock, RunState, hash_inputs, load_state, save_state
 
-MODES = ("offline", "semi", "auto")
 EXIT = {"done": 0, "needs_author": 3, "blocked": 2, "failed": 2}
 
 
@@ -67,8 +58,8 @@ class Ctx:
     root: Path
     slug: str
     state: RunState
-    mode: str
     workers: int = 4
+    spend: bool = False
     log: object = print
 
     @property
@@ -82,8 +73,8 @@ class Ctx:
 # ------------------------------------------------------------------ stages
 def _preflight(c: Ctx) -> Outcome:
     brief = _docs(c).get("brief")
-    voice_chars = config(c.root)["voice"]["default_chars_per_video"] if c.mode == "auto" and brief and brief.voice else 0
-    g = preflight(c.root, mode=c.mode, voice_chars=voice_chars)
+    voice_chars = config(c.root)["voice"]["default_chars_per_video"] if c.spend and brief and brief.voice else 0
+    g = preflight(c.root, voice_chars=voice_chars)
     if g.passed:
         return Outcome("done", "ready")
     return Outcome("blocked", "pre-flight checks failed", failures=g.failures())
@@ -94,34 +85,15 @@ def _claim(c: Ctx) -> Outcome:
     v = led.video(c.slug)
     if not (v and v.story_id == c.state.story_id and v.status in LIVE):
         try:
-            led.claim(c.state.story_id, c.slug, by=c.state.run_id, mode=c.mode)
+            led.claim(c.state.story_id, c.slug, by=c.state.run_id)
         except LedgerError as e:
             return Outcome("blocked", str(e))
     v = led.video(c.slug)
     if v.status == "claimed":
         led.progress(c.slug, "in_production", f"run {c.state.run_id}")
     led.save()
-    fresh = not (c.edir / "00_brief.yaml").exists()
     _scaffold(c, led.stories[c.state.story_id].title_en)
-    msg = f"{c.state.story_id} claimed as {c.slug}"
-    if fresh:
-        narrated, why = _choose_voice(c)
-        msg += f"; {'narrated' if narrated else 'captioned'} ({why})"
-    return Outcome("done", msg, outputs={"story": c.state.story_id})
-
-
-def _choose_voice(c: Ctx) -> tuple[bool, str]:
-    """A new film is narrated when the run may spend and the voice account can pay for it and is
-    licensed for the channel; otherwise it is a captioned film. Reads the account, spends nothing."""
-    if c.mode != "auto":
-        return False, f"{c.mode} runs spend nothing"
-    from .. import voice as V
-
-    r = V.status(c.root, needed_chars=config(c.root)["voice"]["default_chars_per_video"])
-    if r.ok:
-        f = c.edir / "00_brief.yaml"
-        f.write_text(re.sub(r"^voice: false", "voice: true", f.read_text(encoding="utf-8"), count=1, flags=re.M), encoding="utf-8")
-    return r.ok, r.reason
+    return Outcome("done", f"{c.state.story_id} claimed as {c.slug}", outputs={"story": c.state.story_id})
 
 
 def _scaffold(c: Ctx, title: str) -> None:
@@ -193,8 +165,8 @@ def _script(c: Ctx) -> Outcome:
 
 
 def _voice(c: Ctx) -> Outcome:
-    """Make or reuse a take for every spoken line. Offline runs never spend: they pass only
-    when every take already exists (made earlier, or imported)."""
+    """Make or reuse a take for every spoken line. Missing takes require `--spend` (or
+    `voice import` / `voice make --spend`)."""
     from .. import voice as V
     from ..voice import takes as T
 
@@ -210,12 +182,12 @@ def _voice(c: Ctx) -> Outcome:
         if cap and cost > cap:
             why = f"the takes would cost about {cost} credits, over the film's {cap}: narrow the story to one incident and cut lines, never speed them up"
             return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], [why], repair=True)
-        if c.mode != "auto":
+        if not c.spend:
             return Outcome(
                 "blocked",
-                f"{len(p.make)} lines need takes ({p.chars} characters, about {cost} credits). {c.mode} runs spend nothing. "
-                f"Import existing recordings or, with spending approval, run `python -m sutradhar voice make {c.slug} --spend`. "
-                "For a captioned film set voice: false in 00_brief.yaml.",
+                f"{len(p.make)} lines need takes ({p.chars} characters, about {cost} credits). Spending requires approval: "
+                f"run `python -m sutradhar voice make {c.slug} --spend` or `python -m sutradhar run {c.slug} --spend`, "
+                "import existing recordings, or set voice: false in 00_brief.yaml for a captioned film.",
             )
         ready = V.status(c.root, needed_chars=p.chars)
         if not ready.ok:
@@ -302,8 +274,6 @@ def _review(c: Ctx) -> Outcome:
 
 def _package(c: Ctx) -> Outcome:
     """Check 07_release.yaml and build the release folder (no network, nothing spent)."""
-    if c.mode == "offline":
-        return Outcome("skipped", "offline runs end at an approved film")
     from ..publish import release as R
 
     f = c.rel(R.RELEASE_FILE)
@@ -331,46 +301,6 @@ def _package(c: Ctx) -> Outcome:
     return Outcome("done", "release folder built", outputs={"marker": man["marker"]})
 
 
-def _publish(c: Ctx) -> Outcome:
-    """auto runs upload privately and schedule at the next free daily slot; a dry run (control
-    publishing: dry_run) checks everything that needs no upload and says what it would send."""
-    if c.mode != "auto":
-        return Outcome("skipped", f"{c.mode} runs stop before publishing: `python -m sutradhar youtube publish {c.slug}` publishes it")
-    from ..publish import publisher as PB
-    from ..publish.youtube import AuthError, QuotaError, YouTube, YouTubeError
-
-    led = Ledger.load(c.root)
-    mode = PB.publishing_mode(led)
-    if mode == "off":
-        return Outcome("skipped", "publishing is off in ledger/control.yaml")
-    try:
-        if mode == "dry_run":
-            p = PB.plan(c.root, c.slug)
-            return Outcome("done", f"dry run: would upload {p['title']!r} privately, public at {p['publish_at']}", outputs={"dry_run": p})
-        rec = PB.publish(c.root, c.slug, YouTube.from_env(c.root), log=c.log)
-    except (AuthError, QuotaError) as e:
-        return Outcome("blocked", str(e))
-    except (PB.PublishError, YouTubeError) as e:
-        return Outcome("blocked", f"publishing stopped: {e}")
-    return Outcome("done", f"scheduled: {rec.get('url')} goes public at {rec.get('publish_at')}", outputs={"youtube": rec})
-
-
-def _sync(c: Ctx) -> Outcome:
-    """Bring the ledger in step with the channel (reads only). A failure here never fails the film."""
-    if c.mode != "auto":
-        return Outcome("skipped", "only auto runs read the channel")
-    from ..publish import publisher as PB
-    from ..publish.youtube import YouTube, YouTubeError
-
-    if PB.publishing_mode(Ledger.load(c.root)) != "on":
-        return Outcome("skipped", "publishing is not on")
-    try:
-        rep = PB.sync(c.root, YouTube.from_env(c.root))
-    except (PB.PublishError, YouTubeError) as e:
-        return Outcome("done", f"channel not checked: {e}")
-    return Outcome("done", "; ".join(rep["changes"]) or "the ledger matches the channel", outputs=rep)
-
-
 STAGE_FUNCS = {
     "preflight": _preflight,
     "claim": _claim,
@@ -382,8 +312,6 @@ STAGE_FUNCS = {
     "make": _make,
     "review": _review,
     "package": _package,
-    "publish": _publish,
-    "sync": _sync,
 }
 
 
@@ -401,7 +329,6 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
         "make": _episode_files(c) + [c.root / "engine", c.root / "config.yaml", *sorted((c.root / "sutradhar").rglob("*.py"))],
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
         "package": [e / "07_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],
-        "publish": [c.root / "ledger" / "control.yaml", build_dir(c.root, c.slug) / "release" / "manifest.json"],
     }.get(name)
     if files is None:
         return None
@@ -460,12 +387,11 @@ def _free_slug(led: Ledger, story_id: str, root: Path) -> str:
 
 def _result(c: Ctx, stage: str, out: Outcome) -> dict:
     st = c.state.stages.get(stage)
-    nxt = f"python -m sutradhar run {c.slug} --mode {c.mode}"
+    nxt = f"python -m sutradhar run {c.slug}" + (" --spend" if c.spend else "")
     return {
         "run_id": c.state.run_id,
         "slug": c.slug,
         "story_id": c.state.story_id,
-        "mode": c.mode,
         "status": out.status,
         "stage": stage,
         "message": out.message,
@@ -479,71 +405,32 @@ def _result(c: Ctx, stage: str, out: Outcome) -> dict:
 
 
 # ------------------------------------------------------------------ the run
-def run(root: Path, slug: str | None = None, *, story: str | None = None, mode: str = "offline", workers: int = 4, commit: bool = False, log=print) -> dict:
+def run(root: Path, slug: str | None = None, *, story: str | None = None, workers: int = 4, spend: bool = False, log=print) -> dict:
     """Start a film (no slug: pick or take `story`, claim it, scaffold it) or carry one on."""
-    if mode not in MODES:
-        raise ValueError(f"mode must be one of {MODES}")
     if slug and (episode_dir(root, slug) / "state.json").exists():
         st = load_state(episode_dir(root, slug), slug)
-        st.mode = mode
     else:
         if slug and not story:  # an existing episode without run state keeps its own story
-            brief = _docs(Ctx(root, slug, RunState(slug=slug), mode)).get("brief")
+            brief = _docs(Ctx(root, slug, RunState(slug=slug))).get("brief")
             story = brief.story_id if brief and brief.story_id else None
-        st = _start(root, slug, story, mode)
+        st = _start(root, slug, story)
         if isinstance(st, dict):
             return st
-    c = Ctx(root, st.slug, st, mode, workers, log)
+    c = Ctx(root, st.slug, st, workers, spend, log)
     c.edir.mkdir(parents=True, exist_ok=True)
     with Lock(c.edir):
         res = _loop(c)
         if res["status"] == "done":
             _finish(c)
-        keep = res["status"] in ("done", "failed") or res["stage"] in ("publish", "sync")
-        if (commit and res["status"] == "done") or (mode == "auto" and keep and _ledger_touched(c)):
-            res.update(_save_to_git(c, res, push_too=mode == "auto"))
         return res
-
-
-def _ledger_touched(c: Ctx) -> bool:
-    """Did this run change the ledger or the episode since the last commit?"""
-    return bool(_git(c.root, "status", "--porcelain", "--", "ledger", f"episodes/{c.slug}").stdout.strip())
-
-
-def _save_to_git(c: Ctx, res: dict, push_too: bool) -> dict:
-    """auto runs keep the channel's memory in git: commit the episode and the ledger, then push."""
-    what = {
-        "done": f"feat(episode): add {c.slug} ({c.state.story_id})",
-        "failed": f"chore(ledger): park {c.slug} after {res['stage']} failed",
-    }.get(res["status"], f"chore(ledger): record {c.slug} upload state")
-    if res["status"] == "done" and (res.get("stage") == "sync" and c.state.stages.get("publish") and c.state.stages["publish"].status == "done"):
-        yt = (c.state.stages["publish"].outputs or {}).get("youtube")
-        if yt:
-            what = f"feat(episode): publish {c.slug} ({c.state.story_id})"
-    lib, left = library_to_commit(c) if res["status"] == "done" else ([], {})
-    try:
-        h = commit_episode(c.root, c.slug, c.state.story_id, what, library=lib)
-    except RuntimeError as e:
-        return {"git": f"not saved to git: {e}"}
-    out = {"commit": h}
-    if lib and h:
-        out["library"] = lib
-    if left:
-        out["library_left"] = left
-    if push_too and h:
-        try:
-            out["push"] = push(c.root)
-        except RuntimeError as e:
-            out["git"] = f"committed {h} but not pushed: {e}"
-    return out
 
 
 def _stop(stage: str, message: str, failures: list[str] | None = None) -> dict:
     return {"status": "blocked", "stage": stage, "message": message, "failures": failures or [], "runbook": f"docs/RUNBOOK.md#{stage}"}
 
 
-def _start(root: Path, slug: str | None, story: str | None, mode: str) -> RunState | dict:
-    pf = preflight(root, mode=mode)
+def _start(root: Path, slug: str | None, story: str | None) -> RunState | dict:
+    pf = preflight(root)
     if not pf.passed:
         return _stop("preflight", "pre-flight checks failed", pf.failures())
     led = Ledger.load(root)
@@ -557,8 +444,7 @@ def _start(root: Path, slug: str | None, story: str | None, mode: str) -> RunSta
             return _stop("ideate", "no available story: add stories to ledger/catalog.yaml")
         story, why, score = picks[0].id, "; ".join(picks[0].why), picks[0].score
     slug = slug or _free_slug(led, story, root)
-    st = RunState(slug=slug, story_id=story, mode=mode, run_id=f"{mode}-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
-    st.library_base = library_changes(root)
+    st = RunState(slug=slug, story_id=story, run_id=f"run-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
     ide = st.stage("ideate")
     ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "score": score}
     st.note("ideate", "done", f"{story}: {why}")
@@ -593,7 +479,7 @@ def _loop(c: Ctx) -> dict:
         s.status, s.at, s.detail = out.status, now(), out.message
         save_state(c.edir, st)
         return _result(c, name, out)
-    return _result(c, "sync", Outcome("done", "the film is approved and recorded in the ledger"))
+    return _result(c, "package", Outcome("done", "the film is approved, packaged and recorded in the ledger"))
 
 
 def _park(c: Ctx, stage: str) -> None:
@@ -613,117 +499,3 @@ def _finish(c: Ctx) -> None:
     if v is not None and v.costs != c.state.costs:
         v.costs = dict(c.state.costs)
         led.save()
-
-
-# ------------------------------------------------------------------ commit and push
-def _git(root: Path, *a: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(root), *a], capture_output=True, encoding="utf-8", errors="replace")
-
-
-def check_git_identity(root: Path) -> str:
-    """The branch a run may commit on, after checking it is not master, matches config.yaml
-    git.branch, and the identity is the configured author's. Returns the branch; raises
-    RuntimeError otherwise."""
-    cfg = config(root)["git"]
-    branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-    want = cfg["branch"] or "main"
-    if branch == "master":
-        raise RuntimeError(f"refusing to commit on {branch}")
-    if branch != want:
-        raise RuntimeError(f"on branch {branch}, but runs commit only to {want} (config.yaml git.branch)")
-    name, email = _git(root, "config", "user.name").stdout.strip(), _git(root, "config", "user.email").stdout.strip()
-    if not (name and email):
-        raise RuntimeError("git user.name and user.email are not set for this repository")
-    if cfg["author_name"] and name != cfg["author_name"]:
-        raise RuntimeError(f"git user.name is {name!r}, but commits are made as {cfg['author_name']!r} (config.yaml git.author_name)")
-    return branch
-
-
-LOCAL_FILES = ("state.json", ".run.lock", ".state.*.tmp", "03_art", "__pycache__")
-# the shared libraries a film adds to when it needs a character, set piece, effect or sound they
-# do not have yet (docs/PRODUCTION.md, "Making what the film needs"), and the tests that cover them
-LIBRARIES = ("engine", "sutradhar/audio", "tests")
-
-
-def library_changes(root: Path) -> list[str]:
-    """Files in the shared libraries that differ from the last commit, new files included."""
-    r = _git(root, "status", "--porcelain", "--untracked-files=all", "--", *LIBRARIES)
-    if r.returncode != 0:
-        return []
-    return sorted({ln[3:].split(" -> ")[-1].strip('"') for ln in r.stdout.splitlines() if len(ln) > 3})
-
-
-def library_checks(root: Path, files: list[str]) -> list[str]:
-    """The checks shared code must pass before a run commits it: ruff, node --check on every
-    JavaScript file it changed, and the whole test suite. Returns what failed."""
-    py = sys.executable
-    cmds = [[py, "-m", "ruff", "check", "."], [py, "-m", "ruff", "format", "--check", "."]]
-    cmds += [["node", "--check", f] for f in files if f.endswith((".js", ".mjs")) and (root / f).exists()]
-    cmds.append([py, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
-    for cmd in cmds:
-        r = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8", errors="replace")
-        if r.returncode != 0:
-            name = " ".join(cmd[2:] if cmd[0] == py else cmd)
-            return [f"{name} failed: {(r.stdout + r.stderr).strip()[-400:]}"]
-    return []
-
-
-def library_to_commit(c: Ctx) -> tuple[list[str], dict]:
-    """The library files this run changed, to commit with its film once the checks pass, and
-    what it leaves for the owner (with why): files already changed before the run started, or
-    everything when the start was not recorded or a check fails."""
-    changed = library_changes(c.root)
-    if not changed:
-        return [], {}
-    base = c.state.library_base
-    if base is None:
-        return [], {"files": changed, "why": "this run did not record the libraries when it started"}
-    mine, theirs = [f for f in changed if f not in base], [f for f in changed if f in base]
-    left = {"files": theirs, "why": "already changed before this run started"} if theirs else {}
-    if not mine:
-        return [], left
-    bad = library_checks(c.root, mine)
-    if bad:
-        return [], {"files": sorted(changed), "why": "; ".join(bad)}
-    return mine, left
-
-
-def commit_episode(root: Path, slug: str, story_id: str, message: str = "", library: list[str] | tuple = ()) -> str:
-    """Commit the episode folder and the ledger on the configured git branch, under the
-    configured git identity, with the shared library files the film added (`library`, already
-    checked). Refuses master, another branch and another identity; returns the short hash, or
-    "" when there was nothing to commit."""
-    check_git_identity(root)
-    paths = [p for p in (f"episodes/{slug}", "ledger") if (root / p).exists()]
-    local = [f":(exclude)episodes/{slug}/{n}" for n in LOCAL_FILES]  # a run's own bookkeeping stays on the PC
-    r = _git(root, "add", "-A", "--", *paths, *library, *local) if paths or library else None
-    if r is not None and r.returncode != 0:
-        raise RuntimeError(f"git add failed: {r.stderr.strip()[-300:]}")
-    if _git(root, "diff", "--cached", "--quiet").returncode == 0:
-        return ""
-    message = message or f"feat(episode): add {slug} ({story_id})"
-    if library:
-        message += "\n\nAdds to the shared libraries what the film needed:\n" + "\n".join(f"- {f}" for f in library)
-    r = _git(root, "commit", "-m", message)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr.strip() or r.stdout.strip())
-    return _git(root, "rev-parse", "--short", "HEAD").stdout.strip()
-
-
-def push(root: Path) -> str:
-    """Push the configured git branch; when the remote moved on, rebase on it once and push
-    again. Never forces. Returns a short note."""
-    branch = check_git_identity(root)
-    remote = config(root)["git"]["remote"]
-    if _git(root, "remote", "get-url", remote).returncode != 0:
-        raise RuntimeError(f"this repository has no remote named {remote!r} (config.yaml git.remote)")
-    r = _git(root, "push", remote, f"HEAD:refs/heads/{branch}")
-    if r.returncode == 0:
-        return f"pushed to {remote}/{branch}"
-    if _git(root, "pull", "--rebase", remote, branch).returncode != 0:
-        _git(root, "rebase", "--abort")
-        raise RuntimeError(f"push to {remote}/{branch} was refused and the rebase on it failed: resolve it by hand")
-    r = _git(root, "push", remote, f"HEAD:refs/heads/{branch}")
-    if r.returncode != 0:
-        raise RuntimeError(f"push to {remote}/{branch} failed: {r.stderr.strip()[-300:]}")
-    return f"rebased on {remote}/{branch} and pushed"

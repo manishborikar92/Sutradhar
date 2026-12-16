@@ -66,9 +66,9 @@ film can be made captioned instead (`voice: false` in the brief).
   model, settings and seed. A take is never bought twice, and editing one line buys only
   that line. The manifest is saved after every paid take, so a run killed halfway keeps
   what it paid for.
-- Spending happens only in `auto` runs or with `python -m sutradhar voice make <slug>
-  --spend`, and only when the characters left cover the film with the margin in
-  `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing speech) and retaken once with the next seed if it fails. Review speaking rate in context during the animatic.
+- Spending happens only with `python -m sutradhar run <slug> --spend` or
+  `python -m sutradhar voice make <slug> --spend`, and only when the characters left cover the
+  film with the margin in `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing speech) and retaken once with the next seed if it fails. Review speaking rate in context during the animatic.
 - The API returns each character's timing. Those times place the lines on the timeline
   (`python -m sutradhar voice times <slug>` suggests start times), drive the captions and
   the puppets' mouths, and the voice gate checks that no line overlaps another or runs past
@@ -148,7 +148,7 @@ before uploading, deleting or changing a schedule.
   has none and `channel.create_playlist` is true, as it is by default.
 - The release's `captions.srt` goes up as a published Hindi track (`publish.captions`).
 
-`python -m sutradhar youtube publish <slug>` (and `auto` runs with `publishing: on`):
+`python -m sutradhar youtube publish <slug>` (with explicit authorization and `publishing: on`):
 
 1. Picks the next free daily slot: 6:30 PM in Asia/Kolkata (`ledger/control.yaml`
    `publish_slot` and `timezone`), one film per day, at least `publish.lead_minutes` away.
@@ -165,8 +165,7 @@ before uploading, deleting or changing a schedule.
 It expects a private scheduled video. It cannot establish exact thumbnail pixels, caption
 contents, tag order or the synthetic-media disclosure. Check those separately when needed.
 
-YouTube makes the video public at the slot. `python -m sutradhar youtube sync` (also run
-by `auto` when publishing is on) updates the local ledger. It moves films that
+YouTube makes the video public at the slot. `python -m sutradhar youtube sync` (run explicitly after publishing) updates the local ledger. It moves films that
 went public to `published` and then `verified`, marks deleted ones `withdrawn`, and reports
 any Sutradhar upload the ledger does not know.
 

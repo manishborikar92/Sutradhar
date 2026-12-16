@@ -9,36 +9,23 @@ the same command again.
 ```
 python -m sutradhar run                       # start: picks the best available story
 python -m sutradhar run --story <id>          # choose an available catalog story
-python -m sutradhar run <slug> --mode offline # resume an offline run. Keep the original mode.
-python -m sutradhar run --mode auto           # the whole way: voice, release, upload, schedule, git
+python -m sutradhar run <slug>                # resume an interrupted run
+python -m sutradhar run --spend               # allow ElevenLabs spending when missing takes need generation
 ```
 
-The one-prompt workflow in Claude Code is `/next-video` (`.claude/commands/next-video.md`), or
-simply "Make the next Sutradhar video.": the agent runs `run --mode auto` and writes whatever it
-asks for until the run ends.
-
-Each call prints JSON. When resuming, copy the returned `next` command. Omitting
-`--mode` selects offline even when the previous invocation used another mode.
+Each call prints JSON. When resuming, copy the returned `next` command.
 
 | status | exit | what to do |
 |---|---|---|
 | `needs_author` | 3 | write or fix the files in `write`, using `failures` and the section of this runbook named in `runbook`, then run `next` |
-| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a missing key or sign-in, a used-up quota): fix it or tell the person |
+| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a missing key or sign-in, or unapproved `--spend`): fix it or ask for authorization |
 | `failed` | 2 | the episode is parked in the ledger (dropped by research, or a gate still failing after `run.max_repairs` fixes); tell the person why |
-| `done` | 0 | the film is approved and recorded in the ledger |
+| `done` | 0 | the film is approved, packaged in `build/<slug>/release/`, and recorded in the ledger |
 
-Modes:
-
-- `offline` (default) spends nothing, reaches the network for nothing, and ends at an
-  approved film. A narrated brief needs its takes already made.
-- `semi` also writes the release folder and stops before publishing. Like offline, it uses
-  existing takes. Buying missing takes separately requires explicit spending approval.
-- `auto` does everything: buys the voice takes (paid ElevenLabs plan only), packages,
-  uploads privately and schedules the film for the next free 6:30 PM IST slot (when
-  `publishing: on` in `ledger/control.yaml`; `dry_run` says what it would upload), reads the
-  channel back, then commits the episode, the ledger and any library pieces the film added
-  (once they pass ruff, `node --check` and the tests) under the configured author and pushes
-  them to `main`. It refuses other branches and never force-pushes.
+One unified workflow takes every film cleanly through `package` (`build/<slug>/release/`). It
+never buys ElevenLabs credits unless `--spend` (or `voice make <slug> --spend`) is passed, and
+never runs `git add/commit/push` or `youtube publish` automatically: those happen only when
+explicitly authorized by the owner (see AGENTS.md).
 
 A run keeps its place in `episodes/<slug>/state.json`. A stage is done for the inputs it ran
 on; edit an input and that stage and the ones after it run again, nothing earlier. A run that
@@ -52,7 +39,8 @@ frames; never commit, publish or buy voice outside what the mode allows (see AGE
 
 Python 3.11+, Node 22+, FFmpeg, HyperFrames installed, at least `run.min_free_gb` free, a valid
 ledger, the kill switch off (`ledger/control.yaml`), no claim older than `claims.ttl_hours`,
-and on `main` (never `master` or another branch). An auto run planning narration checks the voice budget. With
+and on `main` (never `master` or another branch). A run with `--spend` on a narrated brief also
+checks the voice budget before spending. With
 `ELEVENLABS_API_KEY` set, the account is read live (`python -m sutradhar voice status`).
 Without a key, a budget can be recorded by hand: `python -m sutradhar preflight --voice-left
 <N>` writes `build/_voice_usage.json`, which counts for `voice.usage_max_age_minutes`. Either
@@ -120,12 +108,11 @@ direction does not.
 
 ## voice
 
-Only for a brief with `voice: true` (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)). An `auto` run with a
-fresh brief chooses narration itself when ElevenLabs is set up on a paid plan, and makes the
-film captioned otherwise.
+Only for a brief with `voice: true` (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)).
 
-1. Every mode reuses takes in `episodes/<slug>/voice/`. Only `auto` buys missing takes during a run.
-   In other modes import existing audio or use `python -m sutradhar voice make <slug> --spend` with approval.
+1. Every run reuses cached or imported takes in `episodes/<slug>/voice/`. Missing takes require
+   explicit spending approval via `python -m sutradhar voice make <slug> --spend` or
+   `python -m sutradhar run <slug> --spend`, or importing recordings with `voice import`.
 2. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
 3. If the stage is `blocked` (no key, a free plan, too few characters), either set
    `voice: false` in the brief to make the film captioned, or tell the person what to fix.
@@ -216,34 +203,20 @@ block per field, with the field's name above it. The run checks it (`release_wri
 `description_*`, `sources_cited`, `hashtags_*`, `tags_length`, the thumbnail checks) and builds
 `build/<slug>/release/`. By hand: `python -m sutradhar package <slug>`.
 
-## publish
+## Publishing and Git (explicit authorization)
 
-Only `auto` runs this stage. See [YouTube](INTEGRATIONS.md#youtube). With `publishing: on` the film is uploaded
-private and scheduled for the next free 6:30 PM IST slot; with `dry_run` the run says what it
-would send and uploads nothing; with `off` it stops at the release folder. A `blocked` publish
-names the cause (sign-in, quota, channel): fix it, then `python -m sutradhar youtube publish
-<slug>` carries on and never uploads twice. `python -m sutradhar youtube plan <slug>` shows
-what would be sent without any network call.
+YouTube publishing and Git commits never run inside `sutradhar run`; both require explicit user
+go-ahead in the conversation (see AGENTS.md and [YouTube](INTEGRATIONS.md#youtube)).
 
-Once YouTube has processed the video, the run requests the custom thumbnail,
-uploads `captions.srt` as a published Hindi track, and adds the film
-to the "Sutradhar: Kathayein" playlist, making the playlist if the channel has none. It then
-runs the [scheduled upload checks](INTEGRATIONS.md#youtube) before recording `scheduled`.
-Use `python -m sutradhar youtube verify <slug>` for a read-only check while scheduled.
-Publishing again cannot replace an uploaded file.
-
-## sync
-
-`auto` runs with publishing on read the channel back (`python -m sutradhar youtube sync`):
-films that went public become `published`, then `verified`; deleted ones `withdrawn`. A
-failure here never fails the film. The run then commits the episode and the ledger, with the
-library files it changed (after ruff, `node --check` on the JavaScript and the whole test
-suite pass), and pushes them to `main`. Library files already changed before the run
-started, or that fail a check, stay uncommitted and the result lists them under
-`library_left`; a push refused because the branch moved on is rebased once and
-retried, never forced. `state.json` stays on the PC (it is in `.gitignore`). When the push
-fails, the result's `git` line says `committed <hash> but not pushed` and why; the commit is
-kept, and the next run's push carries it.
+- **Preview / Publish:** `python -m sutradhar youtube plan <slug>` inspects the upload metadata and
+  next free 6:30 PM IST slot with no network call. With `publishing: on` and explicit approval,
+  `python -m sutradhar youtube publish <slug>` uploads privately, sets the thumbnail and captions,
+  adds to the playlist, and verifies the scheduled video, followed by `youtube verify <slug>` and
+  `youtube sync`.
+- **Git commit / push:** After running `ruff check . && ruff format --check .`, `node --check`,
+  and `pytest` on any shared library additions, ask for explicit permission before staging,
+  committing (under the repo's configured `manishborikar92` / `manishborikar92@gmail.com` on
+  `main`), or pushing, then confirm `python -m sutradhar repro check <slug>`.
 
 ## Making a film again
 

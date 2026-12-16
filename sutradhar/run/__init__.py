@@ -5,6 +5,6 @@ preflight     tools, disk, ledger, kill switch, branch and voice budget, before 
 orchestrator  `python -m sutradhar run`: the stages in order, stopping where a person or agent writes
 """
 
-from .orchestrator import MODES, STAGE_FUNCS, run  # noqa: F401
+from .orchestrator import STAGE_FUNCS, run  # noqa: F401
 from .preflight import preflight, record_voice_usage, voice_budget  # noqa: F401
 from .state import STAGES, RunState, load_state  # noqa: F401

@@ -10,10 +10,10 @@ pipeline or the engine.
 
 | The request | What to do |
 |---|---|
-| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run --mode auto`, writing what it asks for, without stopping, until it prints `done`, `blocked` or `failed` |
-| "Make it but don't publish", "make a test video" | the same with `--mode semi` (or `offline`: spends nothing) |
+| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run`, writing what it asks for until it prints `done`, `blocked` or `failed` (pass `--spend` only when voice credit spending is approved) |
+| "Make it a test video without spending" | `python -m sutradhar run` (without `--spend`, or set `voice: false` in `00_brief.yaml` for a captioned film) |
 | "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
-| "Carry on with <slug>" | Resume in the original mode using the run's `next` command. Check `episodes/<slug>/state.json` if unsure. |
+| "Carry on with <slug>" | Resume using the run's `next` command (pass `--spend` only with spending approval). Check `episodes/<slug>/state.json` if unsure. |
 | "Publish <slug>" | `python -m sutradhar youtube publish <slug>` (needs `publishing: on`) |
 | "What should we make next?" | `python -m sutradhar ideate` |
 | "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
@@ -23,22 +23,19 @@ pipeline or the engine.
 - **No AI-generated visuals, music or effects.** Draw everything in Canvas2D, DOM or SVG.
   Synthesize all music and effects in `sutradhar/audio/` without samples.
 - **No 3D.** No Three.js, no Blender, no WebGL scenes.
-- **ElevenLabs is for voice only**, never music or effects. Characters are bought only by an
-  `auto` run or `voice make --spend`, only on a paid plan, and only within the characters left.
+- **ElevenLabs is for voice only**, never music or effects. Characters are bought only with
+  `run --spend` or `voice make --spend`, only on a paid plan, and only within the characters left.
 - **Deterministic frames.** No `Math.random()` or `Date.now()` in the engine or a scene; use
   `prng(seed)` from `engine/core.js`. Audio generators stay seeded.
-- **Git.** An `auto` run commits its episode, the ledger and the shared library files it added
-  for the film (in `engine/`, `sutradhar/audio/` and `tests/`, once ruff, `node --check` and the
-  tests pass; files changed before the run started are left alone) and pushes them to `main`
-  by itself, under the author in `config.yaml` `git` (the owner approved this). It refuses all
-  other branches and other identities, and never force-pushes. Otherwise never run `git add`,
-  `git commit`, `git push`, `git reset` or `git rm` without the user's explicit go-ahead in the
-  current conversation. Commit under the user's configured identity, with no AI attribution or
-  co-author lines, in the repository's conventional style (`feat: ...`, `fix: ...`). Never commit
-  `build/`, `.env*` or secrets, and never switch off `main`.
-- **Publishing.** Only `auto` runs and `youtube publish` upload, only with `publishing: on` in
-  `ledger/control.yaml`, always private and scheduled for the daily slot (6:30 PM IST), and only
-  to the channel pinned there. Never make a video public directly.
+- **Git.** Never run `git add`, `git commit`, `git push`, `git reset` or `git rm` without the
+  user's explicit go-ahead in the current conversation. Commit under the repository's configured
+  identity (`manishborikar92` / `manishborikar92@gmail.com`) with no AI attribution or co-author
+  lines, in the repository's conventional style (`feat: ...`, `fix: ...`). Never commit `build/`,
+  `.env*` or secrets, and never switch off `main`.
+- **Publishing.** Only `python -m sutradhar youtube publish <slug>` uploads (after explicit user
+  go-ahead and only with `publishing: on` in `ledger/control.yaml`), always private and scheduled
+  for the daily slot (6:30 PM IST), and only to the channel pinned there. Never make a video
+  public directly.
 - **Secrets.** Keys and tokens stay in `.env.local`; never read, print, log or commit it.
 
 - **Never make a story twice.** The ledger (`ledger/`) is the channel's memory. Every film starts
@@ -73,11 +70,11 @@ pipeline or the engine.
 5. Watch the MP4 and the review pack yourself, frame strips and faces included, before you call it
    done. Tick `review/REVIEW.md` only for what you actually checked, then `approve`: it records the
    film in the ledger.
-6. Keep all production sources for the authorized commit. Outside `auto`, even `--commit`
-   requires explicit approval. After committing, `python -m sutradhar repro check <slug>`
-   must pass so the film can be made again from a fresh clone. Voice takes
-   are committed with their manifest; never delete one or regenerate a take that exists
-   (`python -m sutradhar voice restore <slug>` fetches a lost one for free).
+6. Keep all production sources cleanly ready for the authorized commit (`git add`/`commit`/`push`
+   still require explicit approval in the current conversation). After committing,
+   `python -m sutradhar repro check <slug>` must pass so the film can be made again from a
+   fresh clone. Voice takes are committed with their manifest; never delete one or regenerate a
+   take that exists (`python -m sutradhar voice restore <slug>` fetches a lost one for free).
 
 ## Changing the code
 

@@ -62,7 +62,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
   run/                     python -m sutradhar run
     state.py               episodes/<slug>/state.json, input hashes, the run lock
     preflight.py           tools, disk, ledger, kill switch, branch, voice budget
-    orchestrator.py        the stages, needs_author stops, resume, repairs, parking, costs, git
+    orchestrator.py        the stages, needs_author stops, resume, repairs, parking, costs
 engine/                    the picture engine, mounted into every composition as ./engine/
   runtime.js               the paused GSAP timeline HyperFrames seeks
   core.js                  canvas size, easing, ramps, seeded prng, camera noise

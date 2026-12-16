@@ -109,7 +109,7 @@ DEFAULTS: dict = {
         "max_retries": 5,
     },
     "sound": {"max_fall_db_per_s": 90.0, "min_voice_over_bed_db": 3.0, "buried_share": 0.4, "rooms": {}},
-    "git": {"branch": "main", "author_name": "Manish Borikar", "remote": "origin"},
+    "git": {"branch": "main"},
 }
 
 

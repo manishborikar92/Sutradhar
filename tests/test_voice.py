@@ -294,38 +294,33 @@ def episode(root, monkeypatch):
     import yaml
 
     (e / "01_story/script.yaml").write_text(yaml.safe_dump(SCRIPT.model_dump(), allow_unicode=True), encoding="utf-8")
-    return O.Ctx(root, "film", O.RunState(slug="film"), "offline", log=lambda *a: None)
+    return O.Ctx(root, "film", O.RunState(slug="film"), log=lambda *a: None)
 
 
-@pytest.mark.parametrize("mode", ["offline", "semi"])
-def test_only_auto_can_buy_missing_voice_takes(episode, mode, monkeypatch):
+def test_voice_requires_spend_authorization_for_missing_takes(episode, monkeypatch):
     from sutradhar import voice as V
 
-    episode.mode = mode
     monkeypatch.setattr(V, "status", lambda *args, **kwargs: pytest.fail("unexpected account access"))
-    assert not O._choose_voice(episode)[0]
     out = O.STAGE_FUNCS["voice"](episode)
-    assert out.status == "blocked" and f"{mode} runs spend nothing" in out.message
+    assert out.status == "blocked" and "--spend" in out.message
 
 
-@pytest.mark.parametrize("mode", ["offline", "semi"])
-def test_cached_voice_takes_need_no_spending(episode, tmp_path, mode):
-    episode.mode = mode
+def test_cached_voice_takes_need_no_spending(episode, tmp_path):
     T.synthesize(episode.root, "film", SCRIPT, FakeVoice(tmp_path))
     out = O.STAGE_FUNCS["voice"](episode)
     assert out.status == "done" and out.outputs["lines"] == 2
 
 
-def test_an_auto_run_without_a_paid_voice_plan_stops_with_the_reason(episode):
-    episode.mode = "auto"
+def test_spend_without_a_paid_voice_plan_stops_with_the_reason(episode):
+    episode.spend = True
     out = O.STAGE_FUNCS["voice"](episode)
     assert out.status == "blocked" and "ELEVENLABS_API_KEY is not set" in out.message and "captioned film" in out.message
 
 
-def test_an_auto_run_makes_the_takes_and_records_the_characters(episode, tmp_path, monkeypatch):
+def test_spend_makes_the_takes_and_records_the_characters(episode, tmp_path, monkeypatch):
     from sutradhar import voice as V
 
-    episode.mode = "auto"
+    episode.spend = True
     v = FakeVoice(tmp_path)
     monkeypatch.setattr(V, "status", lambda root, needed_chars=0: V.Readiness(True, "starter plan", Usage("starter", 0, 30000)))
     monkeypatch.setattr(V.ElevenLabs, "from_env", classmethod(lambda cls, root, timeout=120: v))

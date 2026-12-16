@@ -25,9 +25,7 @@ npm run doctor                                   # checks Node, FFmpeg, HyperFra
 
 For voice narration (`ELEVENLABS_API_KEY`) or YouTube publishing (`YOUTUBE_CLIENT_ID`,
 `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`), create `.env.local` from `.env.local.example` only if missing
-and fill in your credentials (details in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)). Unattended
-`auto` runs also require `git config user.name` (matching `git.author_name` in `config.yaml`) and
-`git config user.email` to be set for this repository, with the `main` branch checked out.
+and fill in your credentials (details in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)). Repository Git operations use the `main` branch and repository-local Git identity (`manishborikar92` / `manishborikar92@gmail.com`).
 
 ## Making a film
 
@@ -56,16 +54,14 @@ python -m sutradhar ideate              # the best stories to make next
 python -m sutradhar ledger check "the idea in a sentence"    # made before?
 ```
 
-In Claude Code, one prompt makes and schedules the next film: `/next-video`, or "Make the next
-Sutradhar video." The agent runs `python -m sutradhar run --mode auto` and writes whatever it
-asks for. The run narrates when enabled on a paid plan, packages the film and pushes the episode
-and ledger to `main`. With publishing on, it uploads privately and schedules the
-next available 6:30 PM IST slot. Credentials
-and setup: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+The unified command takes a film from story selection through packaging (`build/<slug>/release/`)
+without buying takes, publishing, or touching Git automatically. Once approved, publish or commit
+explicitly under user authorization (credentials and setup: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)):
 
 ```
-python -m sutradhar run --mode auto     # the whole way, to a scheduled upload
-python -m sutradhar youtube plan my-story    # what would be uploaded, with no network call
+python -m sutradhar run --spend             # authorize ElevenLabs credit spending when needed
+python -m sutradhar youtube plan my-story   # preview upload metadata and slot with no network call
+python -m sutradhar youtube publish my-story
 ```
 
 Outputs go to `build/<slug>/`; the film is `build/<slug>/output/<slug>.mp4`.

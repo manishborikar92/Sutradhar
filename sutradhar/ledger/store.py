@@ -186,7 +186,7 @@ class Ledger:
         v.status = status
         v.history.append({"at": now(), "status": status, "why": why})
 
-    def claim(self, story_id: str, slug: str, by: str, mode: str) -> Video:
+    def claim(self, story_id: str, slug: str, by: str) -> Video:
         if story_id not in self.stories:
             raise LedgerError(f"no story {story_id!r} in the catalog")
         st = self.stories[story_id]
@@ -199,7 +199,7 @@ class Ledger:
             raise LedgerError(f"slug {slug} is already used for {self.video(slug).story_id}")
         v = self.video(slug)
         if v is None:
-            v = Video(slug=slug, story_id=story_id, mode=mode, topic=st.title_en)
+            v = Video(slug=slug, story_id=story_id, topic=st.title_en)
             self.videos.append(v)
         v.claim = Claim(by=by, at=now(), slug=slug)
         self._set_status(v, "claimed", f"claimed by {by}")

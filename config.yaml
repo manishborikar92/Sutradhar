@@ -67,7 +67,7 @@ elevenlabs:
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
   seed: 20261211
   stitch: true                     # pass the previous line's request id so tone carries over
-  commercial_tiers_only: true      # free-tier audio may not be used commercially: auto runs make a captioned film instead
+  commercial_tiers_only: true      # free-tier audio may not be used commercially: set voice: false for a captioned film instead
   timeout_s: 120
 
 voice_qa:
@@ -147,8 +147,6 @@ publish:
   captions_name: Hindi
   max_retries: 5
 
-# Unattended runs commit and push the ledger and the episode here.
+# Branch policy enforced on runs and agent Git workflows.
 git:
   branch: main
-  author_name: Manish Borikar      # pre-flight checks the repository's user.name; the email is read from git config
-  remote: origin

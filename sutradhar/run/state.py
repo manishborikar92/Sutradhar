@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from ..ledger import now
 
-STAGES = ("preflight", "ideate", "claim", "research", "script", "voice", "plan", "animate", "make", "review", "package", "publish", "sync")
+STAGES = ("preflight", "ideate", "claim", "research", "script", "voice", "plan", "animate", "make", "review", "package")
 StageStatus = Literal["pending", "done", "skipped", "needs_author", "blocked", "failed"]
 STATE_FILE = "state.json"
 LOCK_FILE = ".run.lock"
@@ -37,16 +37,12 @@ class StageState(BaseModel):
 class RunState(BaseModel):
     slug: str
     story_id: str = ""
-    mode: str = "offline"
     run_id: str = ""
     started_at: str = ""
     updated_at: str = ""
     stages: dict[str, StageState] = {}
     costs: dict[str, float] = {}  # voice_chars, renders, render_seconds, ...
     log: list[dict] = []  # {at, stage, status, detail}
-    # files in the shared libraries already changed when the run started (None: not recorded):
-    # the run commits only what it changed there itself
-    library_base: list[str] | None = None
 
     def stage(self, name: str) -> StageState:
         return self.stages.setdefault(name, StageState())

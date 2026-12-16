@@ -169,10 +169,8 @@ Hanuman), it goes in the film's own `scene.js` hooks or `score.py`.
   `node --check` on every JavaScript file you touched.
 - Look at it and listen to it before the film uses it: `python -m sutradhar art <slug>` shows
   a new character on the model sheet and in the style frames; the animatic shows it moving.
-- It is part of the film's commit. An `auto` run commits the library files it changed with its
-  episode after the checks above pass (ruff, `node --check`, the whole test suite); files that
-  were already changed when the run started, or any that fail a check, are left uncommitted
-  and the run's result lists them (`library_left`).
+- When committing the film under explicit user approval, stage only the checked shared library
+  additions alongside the episode and ledger once ruff, `node --check`, and `pytest` pass.
 
 ## The craft rules
 
@@ -459,6 +457,7 @@ film, never with a per-film switch or a second kit:
 ## Publishing
 
 An approved film is packaged from `07_release.yaml` (`python -m sutradhar package <slug>`) and,
-in `auto` runs with `publishing: on`, uploaded private and scheduled for the next free daily
-slot (6:30 PM IST). See [packaging](RUNBOOK.md#package), [publishing](RUNBOOK.md#publish),
-[sync](RUNBOOK.md#sync) and [YouTube verification](INTEGRATIONS.md#youtube).
+only after explicit authorization with `publishing: on`, uploaded private and scheduled for the
+next free daily slot (6:30 PM IST) via `python -m sutradhar youtube publish <slug>`. See
+[packaging](RUNBOOK.md#package), [Publishing and Git](RUNBOOK.md#publishing-and-git-explicit-authorization),
+and [YouTube verification](INTEGRATIONS.md#youtube).

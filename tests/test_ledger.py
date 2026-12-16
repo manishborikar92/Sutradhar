@@ -28,7 +28,7 @@ def led(root):
 def make(led, *story_ids):
     """Record films made from these stories, as a run does when Manish approves one."""
     for sid in story_ids:
-        led.claim(sid, sid, by="run-a", mode="offline")
+        led.claim(sid, sid, by="run-a")
         led.progress(sid, "produced", "approved")
     return led
 
@@ -132,30 +132,30 @@ def test_a_dropped_story_is_reported_and_never_ranked(led):
 
 # ------------------------------------------------------------------ claims and saving
 def test_a_story_has_one_live_production(led):
-    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    led.claim("nachiketa", "nachiketa", by="run-a")
     with pytest.raises(LedgerError):
-        led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline")
+        led.claim("nachiketa", "nachiketa-2", by="run-b")
     assert led.stories["nachiketa"].status == "claimed"
 
 
 def test_stale_claims_are_released(led):
-    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    led.claim("nachiketa", "nachiketa", by="run-a")
     led.video("nachiketa").claim.at = (datetime.now(UTC) - timedelta(hours=72)).isoformat(timespec="seconds").replace("+00:00", "Z")
     assert led.release_stale(48) == ["nachiketa"]
     assert led.video("nachiketa").status == "failed" and led.stories["nachiketa"].status == "available"
-    led.claim("nachiketa", "nachiketa-2", by="run-b", mode="offline")
+    led.claim("nachiketa", "nachiketa-2", by="run-b")
 
 
 def test_save_writes_only_what_changed_and_reloads_the_same(root, led):
     assert led.save() == []
-    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    led.claim("nachiketa", "nachiketa", by="run-a")
     assert sorted(led.save()) == ["catalog.yaml", "videos.yaml"]
     again = Ledger.load(root)
     assert again.video("nachiketa").status == "claimed" and again.stories["nachiketa"].status == "claimed"
 
 
 def test_progress_moves_the_story(led):
-    led.claim("nachiketa", "nachiketa", by="run-a", mode="offline")
+    led.claim("nachiketa", "nachiketa", by="run-a")
     led.progress("nachiketa", "produced", "approved")
     assert led.stories["nachiketa"].status == "produced"
     assert "nachiketa" not in [p.id for p in rank(led, 40)]
@@ -172,7 +172,7 @@ def test_the_shipped_ledger_agrees_with_itself():
 
 
 def test_withdrawing_a_film_frees_its_story(led):
-    led.claim("hanuman-ocean-leap", "hanuman", by="run-a", mode="offline")
+    led.claim("hanuman-ocean-leap", "hanuman", by="run-a")
     led.progress("hanuman", "produced", "approved")
     assert led.stories["hanuman-ocean-leap"].status == "produced"
     led.progress("hanuman", "withdrawn", "never published")
