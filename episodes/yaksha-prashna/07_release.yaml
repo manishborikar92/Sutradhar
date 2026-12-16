@@ -1,0 +1,24 @@
+# Publisher: how the film appears on YouTube, in natural Hinglish (Roman-script Hindi with the
+# English a viewer would use), never clickbait. Sources, the AI disclosure and the hashtags line
+# are added to the description by the pipeline.
+title: "Yaksha Prashna: chaar bhai jheel par gire, Yudhishthir ne kya jawab diya?"
+title_options:
+  - "Yaksha Prashna: chaar bhai jheel par gire, Yudhishthir ne kya jawab diya?"
+  - "Yudhishthir ne Bhim-Arjun nahi, Nakul ko kyon chuna? Yaksha ki pariksha"
+  - "Yaksha ke sawaal: duniya ka sabse bada aashcharya kya hai?"
+keywords: [Yaksha Prashna, Yudhishthir, Yaksha, Mahabharat, Nakul]
+description: |
+  Yaksha Prashna: ek jheel ka paani peete hi chaar Pandav bhai gir pade, phir aaye Yudhishthir.
+  Mahabharat ke Vana Parva ki kahani: ek hiran Brahmin ki aag jalane ki lakdiyan le bhaaga, aur uska peechha karte Pandav pyaase ho gaye. Jheel par ek aawaaz ne roka, par Nakul, Sahadev, Arjun aur Bhim ne paani piya aur gir pade. Yudhishthir ne Yaksha ke sawaalon ke jawab diye, aur jab ek bhai ko jeevit karne ka var mila, to unhone Bhim ya Arjun nahi, Madri ke bete Nakul ko chuna. Tab Yaksha ne apna asli roop dikhaya: wo the swayam Dharma, Yudhishthir ke pita.
+pinned_comment: "Agar Yaksha aapse poochhta 'duniya ka sabse bada aashcharya kya hai?', to aap kya jawab dete?"
+tags: ["Yaksha Prashna", "Yudhishthir Yaksha samvad", "Yaksha Prashna ki kahani", "Mahabharat ki kahani", "Vana Parva", "Pandav", "Dharmaraj Yudhishthir"]
+hashtags: ["#Shorts", "#Mahabharat", "#YakshaPrashna"]
+thumbnail:
+  eyebrow: "Mahabharat"
+  headline: "Kaun Jiyega?"
+  kicker: "Yudhishthir vs Yaksha"
+  options:
+    - {t: 64.0, headline: "Yaksha Ke Sawaal"}             # the man and the palm-tall giant across the lake
+    - {t: 101.5}                                          # signature: he names Nakul while the giant leans over the water
+    - {t: 146.0, headline: "Asli Roop: Dharma", place: bottom}  # Dharma on one leg in the lake, the brothers risen
+  pick: 2

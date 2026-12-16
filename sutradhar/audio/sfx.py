@@ -560,3 +560,78 @@ FOLEY = {
     "rumble": lambda g: rock_rumble(g),
     "growl": lambda g: demon_growl(g),
 }
+
+
+# ---------------------------------------------------------------- a forest lake
+def lake_bed(n: int, ts: np.ndarray) -> np.ndarray:
+    """Still water at a forest lake's edge: a soft low lap against the bank that comes and goes,
+    small trickles at the reeds, now and then a far bird across the water."""
+    swell = 0.5 + 0.3 * np.sin(ts * 0.47 + 0.4) + 0.2 * np.sin(ts * 1.13)
+    lap = tv_bp(noise(n), 240 + 120 * np.abs(np.sin(ts * 0.9)), q=2.2, block=512)
+    out = pan(lap * swell * 1.6, -0.2) + pan(np.roll(lap, samples(0.4)) * swell * 1.2, 0.3)
+    r = rng()
+    t = r.uniform(0.2, 1.0)
+    while t < n / SR:
+        m = samples(r.uniform(0.04, 0.09))
+        x = tt(m)
+        f = r.uniform(700, 1500)
+        drop = np.sin(2 * np.pi * f * (1 + 1.6 * x / x[-1]) * x) * np.exp(-x / 0.02) * r.uniform(0.05, 0.14)
+        s = samples(t)
+        k = min(m, n - s)
+        out[s : s + k] += pan(drop[:k], r.uniform(-0.7, 0.7))
+        t += r.exponential(0.9)
+    return out + hp(noise(n, 2), 2500) * 0.02
+
+
+BEDS["lake"] = lake_bed
+
+
+def crane_call(g: float = 1.0, notes: int = 2) -> np.ndarray:
+    """A sarus crane's bugle: loud, rolling trumpet notes, each a buzzing reedy tone with a
+    rough flutter, rising a little and breaking at its end."""
+    dur = 0.42 * notes + 0.5
+    n = samples(dur)
+    out = np.zeros(n)
+    for k in range(notes):
+        m = samples(0.62)
+        x = tt(m)
+        f = 640 + 140 * np.clip(x / 0.38, 0, 1) + 30 * np.sin(2 * np.pi * 11 * x)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        flutter = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 34 * x))
+        tone = (np.sin(ph) + 0.6 * np.sin(2 * ph) + 0.35 * np.sin(3 * ph) + 0.2 * np.sin(5 * ph)) * flutter
+        # a quick swell, the call held, then a fall away over the last quarter second
+        env = np.clip(x / 0.04, 0, 1) * np.exp(-np.clip(x - 0.3, 0, None) / 0.06)
+        y = bp(tone, 500, 3600, 1) * env
+        s = samples(k * 0.42)
+        out[s : s + m] += y[: n - s] * (1 - 0.12 * k)
+    return out * g * 0.45
+
+
+def bow_shot(g: float = 1.0) -> np.ndarray:
+    """A longbow loosed: the low thrum of the string, then the arrow's hiss rising away."""
+    n = samples(0.9)
+    t = tt(n)
+    thrum = np.sin(2 * np.pi * np.cumsum(110 + 40 * np.exp(-t / 0.03)) / SR) * np.exp(-t / 0.11)
+    snap = bp(noise(n), 900, 4000, 2) * np.exp(-t / 0.008)
+    hiss = bp(noise(n), 2500, 7000, 2) * np.clip(t / 0.15, 0, 1) * np.exp(-np.clip(t - 0.15, 0, None) / 0.2) * 0.35
+    return (thrum * 0.9 + snap * 0.6 + hiss) * g * 0.7
+
+
+def body_fall(g: float = 1.0) -> np.ndarray:
+    """A body dropping to the ground: cloth brushing, then a soft heavy settle on earth."""
+    n = samples(0.8)
+    t = tt(n)
+    brush = bp(noise(n), 500, 3500, 2) * np.exp(-np.abs(t - 0.06) / 0.04) * 0.3
+    settle = contact(1.0, 92, 0.8, 0.2)[:n] * (t >= 0)
+    knock = lp(noise(n), 300, 2) * np.exp(-np.clip(t - 0.08, 0, None) / 0.07) * (t > 0.08) * 0.6
+    return (brush + settle + knock) * g * 0.8
+
+
+FOLEY.update(
+    {
+        "crane": lambda g: crane_call(g),
+        "bow": lambda g: bow_shot(g),
+        "scoop": lambda g: splash(g, 0.35),
+        "fall": lambda g: body_fall(g),
+    }
+)

@@ -1,0 +1,25 @@
+# Story Editor: read the script through before any voice is recorded, as someone who has never
+# heard the story would hear it, aloud. Note where the picture or sound carries meaning. Answer each question in config.yaml
+# story_edit.questions yes or no, with what in the script shows it. A no means change the script
+# and read it again. Add questions of your own where this story needs them.
+# `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,
+# and a changed script must be read again.
+script: e4349db3a928
+reader: story editor
+approved: true          # owner Checkpoint 1: approved by the owner on 2026-12-16
+answers:
+  hook: { ok: true, note: "The first line, four brothers drank from one lake and all four fell dead, is a shock in under six seconds, over a picture of the still lake with the brothers lying at its edge." }
+  curiosity_gap: { ok: true, note: "Why would water kill four brothers, and what happens to the fifth? The title, Yaksha Prashna, promises questions; the viewer waits to learn whose." }
+  names: { ok: true, note: "Pandavas are named in the chase; Yudhishthira is introduced as the eldest brother; the Yaksha is shown as a giant as he is named; Nakula is called the stepbrother before his reason is given; Dharma names himself as the father." }
+  followable: { ok: true, note: "Each fall is said and shown in order: Nakula, Sahadeva, Arjuna shooting at the sky, Bhima. The voice is heard over an empty sky and a crane, then the giant is seen, so the picture carries who speaks." }
+  spoken_naturalness: { ok: true, note: "Short spoken Hindi sentences; the read changed 'Nakul ji uthe', which sounds like an honorific, to 'Nakul ko jivit kar dijiye'. The Q and A pairs are kept to a few words each." }
+  show_over_tell: { ok: true, note: "The thirst, the arrows into the sky, the unmarked bodies, the giant on the bank and the brothers waking are shown; narration names only what the picture cannot, like the cranes' call meaning water." }
+  turns: { ok: true, note: "The turn is the choice: the Yaksha offers one life and Yudhishthira picks Nakula, not Bhima or Arjuna; the Yaksha's disbelief makes the surprise explicit before the reason lands." }
+  one_incident: { ok: true, note: "One afternoon at one lake: from the chase that brings the thirst to the four rising and the Yaksha revealed. The later boons and the year in hiding are left out." }
+  who_speaks: { ok: true, note: "Three voices only: the narrator, Yudhishthira (a steady grown man) and the Yaksha (deep), and the Yaksha keeps his voice when he reveals himself as Dharma, so the listener knows it is the same being." }
+  ending: { ok: true, note: "It closes at the same lake where it began, with the four standing and Dharma saying he set the test, and a final line that the father found his son true. No question, no part two." }
+  earned_payoff: { ok: true, note: "The deer of the opening is paid off by Dharma saying he was the deer; the choice of Nakula is paid off by the two mothers and kindness as the highest dharma, which is why all four live." }
+changes: >
+  Introduced Yudhishthira as the eldest brother; replaced 'Nakul ji uthe' (heard as an honorific)
+  with 'Nakul ko jivit kar dijiye'; cut the 'question after question' line and shortened the chase,
+  the reply and the last line to keep speech within the film.

@@ -76,6 +76,12 @@ export const ARCHETYPES = {
     female: true, skin: [76, 132, 96], coils: true, coilDye: PAL.green, belly: PAL.cream, hoods: 5, topDye: PAL.gold, crown: "kirita", crownTall: 0.7,
     nosering: true, pallu: false, height: 2.2, kind: "shapeshifter", bones: {},
   },
+  /** a yaksha, a guardian spirit of lakes and forests in the epics: a giant tall as a palm,
+   *  dark green-blue, round-eyed and fanged, a broad pot-bellied build, a wild crown */
+  yaksha: {
+    skin: [52, 98, 92], legDye: [52, 98, 92], cloth: PAL.turmeric, border: PAL.vermilion, panel: PAL.lac, crown: "kirita", crownDye: [196, 150, 64], crownTall: 0.9,
+    fierce: true, moustache: true, fang: true, eyeRed: true, inkHair: PAL.ink, build: 1.35, height: 5.2, kind: "yaksha", bones: { headR: 100 },
+  },
 };
 /** a queen or princess: the maiden's sari in rose and gold, a gold crown, a little taller */
 ARCHETYPES.queen = { ...ARCHETYPES.maiden, cloth: PAL.rose, border: PAL.gold, topDye: PAL.lac, crown: "kirita", crownTall: 0.6, height: 1.62 };

@@ -1,0 +1,178 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. Spoken lines carry a direction for the
+# voice (ElevenLabs v4 audio tags, without brackets). The film ends on its own last line.
+language: hi
+title: यक्ष प्रश्न
+hooks_considered:
+  - "चार भाइयों ने एक झील का पानी पिया, और चारों वहीं गिरकर मर गए।"
+  - "पानी पीने से पहले एक आवाज़ ने कहा, पहले मेरे प्रश्नों का उत्तर दो।"
+  - "एक भाई की जान बचानी थी, और युधिष्ठिर ने भीम या अर्जुन को नहीं चुना।"
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K      # Viraj
+  yudhishthira: x3I60lc1eeBSTsQ7sT6I  # Danish Khan, a steady grown man's voice
+  yaksha: PboFIQ6kckfADmG3UQYF        # Sanjay, deep; the Yaksha and, revealed, Dharma
+lines:
+  - id: hook
+    kind: narration
+    who: narrator
+    text: "चार भाइयों ने एक झील का पानी पिया, और चारों वहीं गिरकर मर गए।"
+    facts: [nakula-falls, sahadeva, arjuna-s, bhima]
+    direction: hushed
+  - id: title
+    kind: framing
+    text: "यक्ष प्रश्न"
+  - id: deer
+    kind: narration
+    who: narrator
+    text: "एक हिरन, एक ब्राह्मण की आग जलाने की लकड़ियाँ ले भागा। पीछा करते पांडव प्यास से थक गए।"
+    facts: [deer, deer-s, thirst, thirst-s]
+    direction: storytelling
+  - id: cranes
+    kind: narration
+    who: narrator
+    text: "नकुल ने पेड़ पर चढ़कर देखा। पास ही सारस बोल रहे थे, यानी पानी था।"
+    facts: [nakula-tree, nakula-tree-s]
+    direction: brisk
+  - id: forbid
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: रुको! यह झील मेरी है। पहले मेरे प्रश्नों का उत्तर दो, फिर पानी पियो।"
+    facts: [voice, voice-s]
+    direction: booming
+  - id: nakula
+    kind: narration
+    who: narrator
+    text: "नकुल ने अनसुना किया। पानी पिया, और वहीं गिर पड़ा।"
+    facts: [nakula-falls, nakula-falls-s]
+    direction: grave
+  - id: three
+    kind: narration
+    who: narrator
+    text: "फिर सहदेव। फिर अर्जुन, जिसने आवाज़ पर बाण बरसाए। फिर भीम। जिसने पिया, वह गिरा।"
+    facts: [sahadeva, sahadeva-s, arjuna, arjuna-s, bhima, bhima-s]
+    direction: building tension
+  - id: finds
+    kind: narration
+    who: narrator
+    text: "अंत में सबसे बड़े भाई, युधिष्ठिर आए। भाइयों पर न कोई घाव था, न किसी के पैरों के निशान।"
+    facts: [finds, no-wounds, no-wounds-s]
+    direction: sorrowful
+  - id: crane
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: मैं एक बगुला हूँ। मेरे प्रश्नों का उत्तर नहीं दिया, तो पाँचवें तुम गिरोगे।"
+    facts: [crane, crane-s]
+    direction: menacing
+  - id: giant
+    kind: narration
+    who: narrator
+    text: "तब सामने आया एक विशाल यक्ष, ताड़ जितना ऊँचा, आग जैसा दहकता।"
+    facts: [yaksha-seen, yaksha-seen-s]
+    direction: awed
+  - id: ask
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: जो आपका है, वह मुझे नहीं चाहिए। पूछिए।"
+    facts: [ask-me, ask-me-s]
+    direction: calm
+  - id: q-earth
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: धरती से भारी क्या है? आकाश से ऊँचा कौन?"
+    facts: [earth-sky, earth-sky-s]
+    direction: probing
+  - id: a-earth
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: माता धरती से भारी है। पिता आकाश से ऊँचे।"
+    facts: [earth-sky, earth-sky-s]
+    direction: steady
+  - id: q-wind
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: और हवा से तेज़?"
+    facts: [earth-sky, earth-sky-s]
+    direction: quick
+  - id: a-wind
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: मन।"
+    facts: [earth-sky, earth-sky-s]
+    direction: softly
+  - id: q-wonder
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: संसार का सबसे बड़ा आश्चर्य क्या है?"
+    facts: [wonder, wonder-s]
+    direction: slow
+  - id: a-wonder
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: रोज़ अनगिनत प्राणी मरते हैं, फिर भी बचे हुए सोचते हैं, वे कभी नहीं मरेंगे।"
+    facts: [wonder, wonder-s]
+    direction: reflective
+  - id: choose
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: ठीक उत्तर। अब किसी एक भाई को चुनो, वह जी उठेगा।"
+    facts: [one-lives, one-lives-s]
+    direction: weighing
+  - id: nakula-chosen
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: नकुल को जीवित कर दीजिए।"
+    facts: [nakula-chosen, nakula-chosen-s]
+    direction: quiet, certain
+  - id: why
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: दस हज़ार हाथियों जितना बलवान भीम नहीं? अर्जुन नहीं? सौतेला भाई नकुल?"
+    facts: [why-nakula, why-nakula-s]
+    direction: incredulous
+  - id: mothers
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: मेरे पिता की दो रानियाँ थीं, कुंती और माद्री। कुंती का पुत्र मैं जीवित हूँ, तो माद्री का भी एक पुत्र जिए।"
+    facts: [two-mothers, two-mothers-s]
+    direction: gentle
+  - id: kindness
+    kind: dialogue
+    who: yudhishthira
+    text: "युधिष्ठिर: किसी के साथ निर्दयता न करना, यही सबसे बड़ा धर्म है।"
+    facts: [kindness, kindness-s]
+    direction: firm
+  - id: all-live
+    kind: dialogue
+    who: yaksha
+    text: "यक्ष: जो दया को लाभ और सुख से भी ऊपर रखे, उसके सभी भाई जीवित हों!"
+    facts: [all-live, all-live-s]
+    direction: moved
+  - id: rise
+    kind: narration
+    who: narrator
+    text: "चारों भाई उठ खड़े हुए, जैसे नींद से जागे हों।"
+    facts: [rose, rose-s]
+    direction: joyful
+  - id: reveal
+    kind: narration
+    who: narrator
+    text: "और झील में एक पैर पर खड़ा वह यक्ष, अपने असली रूप में आया।"
+    facts: [one-leg, one-leg-s]
+    direction: reverent
+  - id: dharma
+    kind: dialogue
+    who: yaksha
+    text: "धर्म: मैं तुम्हारा पिता, धर्म हूँ। वह हिरन भी मैं ही था। तुम्हारी परीक्षा लेने आया था।"
+    facts: [dharma, dharma-s, deer-was-dharma, deer-was-dharma-s]
+    direction: warmly
+  - id: end
+    kind: narration
+    who: narrator
+    text: "जिस झील पर चार भाई गिरे थे, वहीं स्वयं धर्म ने अपने पुत्र को खरा पाया।"
+    facts: [dharma-s, all-live]
+    direction: final
+ending: >
+  The film opens on four brothers dead beside a lake and closes at the same lake with all four
+  standing, and the Yaksha revealed as Dharma, Yudhishthira's own father, who set the deer and the
+  questions to test him and found him true: a son who would not let even his stepmother be left
+  without a son.

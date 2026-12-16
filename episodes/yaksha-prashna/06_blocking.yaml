@@ -1,0 +1,272 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js).
+# One cloth from left to right: the banyan where the brothers rest (x about -1.5), the lake
+# (x 3.8 to 13.2) with its near bank where they drink and fall, and the far bank where the
+# Yaksha rises (x 14.8). Each brother kneels at the water facing right and falls forward toward
+# it, so the bodies lie head toward the lake: Nakula from 4.6, Sahadeva 6.35, Arjuna 8.1, Bhima
+# 9.85. Every time is a timeline name or a time in 05_timeline.yaml.
+backdrop: { height: 0.8 }
+ground:
+  kind: earth
+  pond: [{ x0: 3.8, x1: 13.2, deep: 1.0, lotus: 8, seed: 41 }]
+light:
+  at: [560, 700]
+  keys: [[0.0, 0.24, 0.6], [chase_cut, 0.06, 0.55], [lake_cut, 0.2, 0.3], [falls_cut, 0.22, 0.28], [grief_cut, 0.3, 0.22], [giant_cut, 0.28, 0.72], [questions_cut, 0.26, 0.5], [wonder_cut, 0.34, 0.36], [choice_cut, 0.38, 0.3], [life_cut, 0.22, 0.7], [flash, 0.08, 0.92], [end_cut, 0.14, 0.85], [end, 0.2, 0.8]]
+  flutter: ["fall:nakula#0", appear, flash]
+cast:
+  yudhishthira: { archetype: king, name: युधिष्ठिर, dress: { cloth: [236, 222, 186], border: [196, 150, 64], panel: [154, 46, 31], crown: knot, height: 1.8 } }
+  yaksha: { archetype: yaksha, name: यक्ष }
+  nakula: { archetype: youth, name: नकुल, dress: { cloth: [44, 110, 104], border: [196, 150, 64], panel: [154, 46, 31] } }
+  sahadeva: { archetype: youth, name: सहदेव, dress: { cloth: [200, 148, 58], border: [154, 46, 31], panel: [44, 110, 104], height: 1.7 } }
+  arjuna: { archetype: hero, name: अर्जुन, dress: { height: 1.82 } }
+  bhima: { archetype: warrior, name: भीम, dress: { build: 1.3, height: 1.9 } }
+  dharma: { archetype: deity, name: धर्म, dress: { skin: [222, 178, 120], legDye: [222, 178, 120], cloth: [242, 232, 204], border: [214, 168, 72], panel: [214, 168, 72], fierce: false, fang: false, eyeRed: false, moustache: false, height: 2.1 } }
+set:
+  - { kind: tree, x: -1.5, h: 9, seed: 7 }
+  - { kind: tree, x: -7.5, h: 7, seed: 12 }
+  - { kind: tree, x: 17.5, h: 8, seed: 5 }
+  - { kind: deer, x: -4.2, y: 0, face: 1, speed: 1.3, from: 8.0, sticks: true, on: [8.0, 14.6] }
+  - { kind: crane, x: 13.05, h: 1.2, face: -1, seed: 3, calls: [[18.0, 18.7], [21.0, 21.5], [52.7, 58.3]], peck: [[2.0, 3.6], [44.5, 46.0]], on: [0.0, appear] }
+  - { kind: crane, x: 15.6, h: 1.05, face: -1, seed: 8, calls: [[18.2, 18.8]], on: [0.0, 22.0] }
+  - { kind: volley, x: 8.35, y: 1.75, angle: 0.3, speed: 30, times: [37.5, 37.85, 38.2, 38.55], seed: 13, on: [37.4, 39.6] }
+actors:
+  yudhishthira:
+    x: -8.9
+    face: right
+    z: 3
+    walks:
+      - { to: -3.4, steps: "step:yudhishthira", between: [9.0, 14.0] }
+      - { to: 6.9, steps: "step:yudhishthira", between: [38.5, 47.0] }
+      - { to: 12.5, steps: "step:yudhishthira", between: [51.0, 56.0] }
+      - { to: 6.9, steps: "step:yudhishthira", between: [95.5, 100.0] }
+      - { to: 7.7, steps: "step:yudhishthira", between: [120.5, 121.5] }
+    turns: [{ t: 95.4, to: left, dur: 0.4 }, { t: turn_back, to: right, dur: 0.5 }]
+    acts:
+      - { t: 0.0, pose: stand }
+      - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.08, dur: 0.9, ease: smooth }
+      - { t: 22.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: -0.05, dur: 0.8, ease: smooth }
+      - { t: 38.0, pose: stand, dur: 0.6, ease: smooth }
+      - { t: arrive_grief, pose: stand, head: 0.25, dur: 0.6, ease: smooth }
+      - { t: kneel_grief, pose: grief, dur: 1.0, ease: smooth }
+      - { t: 49.6, pose: kneel, head: 0.3, handF: [210, 250], dur: 0.9, ease: smooth }
+      - { t: rise_grief, pose: stand, head: 0.0, dur: 0.8, ease: smooth }
+      - { t: halt, pose: attend, head: 0.12, dur: 0.5, ease: smooth }
+      - { t: 57.6, pose: attend, head: -0.05, dur: 0.4, ease: smooth }
+      - { t: appear, pose: stand, lean: -0.1, head: -0.3, handF: [120, 120], dur: 0.5, ease: smooth }
+      - { t: 63.0, pose: attend, head: -0.25, dur: 0.9, ease: smooth }
+      - { t: 65.2, pose: namaste, head: -0.25, dur: 0.6, ease: smooth }
+      - { t: 70.2, pose: attend, head: -0.3, dur: 0.6, ease: smooth }
+      - { t: 74.4, pose: stand, head: -0.2, handF: [150, 90], dur: 0.5, ease: smooth }
+      - { t: 77.2, pose: stand, head: -0.32, handF: [130, -120], dur: 0.6, ease: smooth }
+      - { t: 80.0, pose: attend, head: -0.3, dur: 0.4, ease: smooth }
+      - { t: 81.55, pose: stand, head: -0.25, handF: [120, 60], dur: 0.35, ease: smooth }
+      - { t: 83.4, pose: attend, head: -0.28, dur: 0.6, ease: smooth }
+      - { t: 87.4, pose: stand, head: -0.1, handF: [160, 140], dur: 0.6, ease: smooth }
+      - { t: 91.4, pose: stand, head: -0.26, handF: [140, 40], dur: 0.8, ease: smooth }
+      - { t: 94.6, pose: attend, head: -0.25, dur: 0.5, ease: smooth }
+      - { t: 95.6, pose: stand, head: 0.1, dur: 0.4, ease: smooth }
+      - { t: kneel_nakula, pose: kneel, head: 0.3, dur: 0.9, ease: smooth }
+      - { t: 100.4, pose: kneel, head: 0.34, handF: [230, 250], dur: 0.6, ease: smooth }
+      - { t: name, pose: kneel, head: 0.12, handF: [230, 250], dur: 0.6, ease: smooth }
+      - { t: 104.2, pose: kneel, head: 0.3, handF: [230, 250], dur: 0.8, ease: smooth }
+      - { t: turn_back, pose: kneel, head: -0.2, dur: 0.6, ease: smooth }
+      - { t: 113.6, pose: kneel, head: -0.22, handF: [180, 40], dur: 0.6, ease: smooth }
+      - { t: stand_up, pose: stand, head: -0.2, dur: 0.9, ease: smooth }
+      - { t: 122.0, pose: stand, head: -0.28, handF: [170, 60], dur: 0.6, ease: smooth }
+      - { t: bless, pose: namaste, head: -0.3, dur: 0.6, ease: smooth }
+      - { t: 130.0, pose: attend, head: 0.05, dur: 0.8, ease: smooth }
+      - { t: 134.0, pose: stand, head: -0.05, handF: [140, 120], dur: 0.6, ease: smooth }
+      - { t: flash, pose: stand, lean: -0.08, head: -0.2, handF: [120, 40], dur: 0.4, ease: smooth }
+      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [22.6, content, 0.6], [43.0, sorrow, 0.6], [arrive_grief, surprise, 0.4], [kneel_grief, grief, 0.8], [rise_grief, resolve, 0.8], [appear, fear, 0.3], [63.0, resolve, 0.8], [65.2, content, 0.6], [kneel_nakula, sorrow, 0.6], [name, resolve, 0.5], [turn_back, tender, 0.8], [stand_up, resolve, 0.6], [bless, joy, 0.6], [flash, surprise, 0.3], [bow, joy, 0.8]]
+  nakula:
+    x: -6.5
+    face: right
+    z: 2
+    walks:
+      - { to: -1.0, steps: "step:nakula", between: [9.0, 14.0] }
+      - { to: 4.6, steps: "step:nakula", between: [20.5, 27.0] }
+    acts:
+      - { t: 0.0, pose: stand }
+      - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
+      - { t: 16.4, pose: stand, dur: 0.5, ease: smooth }
+      - { t: look_out, pose: stand, head: -0.18, handF: [90, -150], dur: 0.5, ease: smooth }
+      - { t: 19.8, pose: stand, head: 0.0, dur: 0.4, ease: smooth }
+      - { t: kneel_drink, pose: kneel, head: 0.2, dur: 0.6, ease: smooth }
+      - { t: look_up, pose: kneel, head: -0.3, dur: 0.5, ease: smooth }
+      - { t: 28.9, pose: kneel, head: 0.15, dur: 0.6, ease: smooth }
+      - { t: drink, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.5, ease: smooth }
+      - { t: 30.7, pose: kneel, lean: 0.3, head: 0.1, handF: [150, 120], handB: [130, 130], dur: 0.4, ease: smooth }
+      - { t: "fall:nakula#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.55, ease: smooth }
+      - { t: "cloth:nakula#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
+      - { t: "cloth:nakula#0+2.2", pose: stand, dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [look_out, surprise, 0.4], [19.8, joy, 0.5], [22.4, effort, 0.6], [look_up, surprise, 0.3], [28.9, resolve, 0.5], [31.3, asleep, 0.6], [130.4, surprise, 0.6], [132.0, joy, 0.8]]
+  sahadeva:
+    x: -5.7
+    face: right
+    z: 2
+    walks:
+      - { to: -0.2, steps: "step:sahadeva", between: [9.0, 14.0] }
+      - { to: 6.35, steps: "step:sahadeva", between: [28.0, 35.0] }
+    acts:
+      - { t: 0.0, pose: stand }
+      - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
+      - { t: 28.0, pose: stand, dur: 0.5, ease: smooth }
+      - { t: 34.8, pose: kneel, head: 0.25, dur: 0.5, ease: smooth }
+      - { t: 35.3, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.4, ease: smooth }
+      - { t: "fall:sahadeva#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.55, ease: smooth }
+      - { t: "cloth:sahadeva#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
+      - { t: "cloth:sahadeva#0+2.2", pose: stand, dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [28.0, sorrow, 0.6], [36.4, asleep, 0.6], [130.8, surprise, 0.6], [132.4, joy, 0.8]]
+  arjuna:
+    x: -7.3
+    face: right
+    z: 2
+    walks:
+      - { to: -1.8, steps: "step:arjuna", between: [9.0, 14.0] }
+      - { to: 8.1, steps: "step:arjuna", between: [28.8, 37.0] }
+    acts:
+      - { t: 0.0, pose: stand }
+      - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
+      - { t: 28.5, pose: stand, dur: 0.5, ease: smooth }
+      - { t: 36.8, pose: stand, lean: -0.08, head: -0.3, handF: [170, -230], handB: [60, -120], dur: 0.6, ease: smooth }
+      - { t: 38.75, pose: stand, head: 0.1, dur: 0.2, ease: smooth }
+      - { t: 39.2, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.45, ease: smooth }
+      - { t: "fall:arjuna#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.55, ease: smooth }
+      - { t: "cloth:arjuna#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
+      - { t: "cloth:arjuna#0+2.2", pose: stand, dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [28.5, anger, 0.5], [38.7, resolve, 0.3], [39.9, asleep, 0.6], [131.2, surprise, 0.6], [132.8, joy, 0.8]]
+  bhima:
+    x: -8.1
+    face: right
+    z: 2
+    walks:
+      - { to: -2.6, steps: "step:bhima", between: [9.0, 14.0] }
+      - { to: 6.9, steps: "step:bhima", between: [30.8, 38.6] }
+      - { to: 10.3, steps: "step:bhima", between: [39.9, 42.4] }
+    acts:
+      - { t: 0.0, pose: stand }
+      - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
+      - { t: 30.5, pose: stand, dur: 0.5, ease: smooth }
+      - { t: 37.4, pose: stand, lean: -0.05, head: -0.2, handF: [160, 40], dur: 0.5, ease: smooth }
+      - { t: 39.9, pose: stand, head: 0.05, dur: 0.4, ease: smooth }
+      - { t: 42.35, pose: kneel, head: 0.2, dur: 0.35, ease: smooth }
+      - { t: 42.6, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.25, ease: smooth }
+      - { t: "fall:bhima#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.4, ease: smooth }
+      - { t: "cloth:bhima#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
+      - { t: "cloth:bhima#0+2.2", pose: stand, dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [30.5, anger, 0.6], [43.1, asleep, 0.5], [131.6, surprise, 0.6], [133.2, joy, 0.8]]
+  yaksha:
+    x: 14.8
+    face: left
+    z: 1
+    on: [58.9, flash]
+    enter: appear
+    walks:
+      - { to: 11.0, steps: "step:yaksha", lift: 0.16, stance: 0.14 }
+    acts:
+      - { t: 0.0, pose: stand, head: 0.2 }
+      - { t: 62.0, pose: stand, head: 0.25, handB: [-40, 300], dur: 0.8, ease: smooth }
+      - { t: 70.2, pose: command, head: 0.3, dur: 0.5, ease: smooth }
+      - { t: 73.8, pose: stand, head: 0.32, dur: 0.6, ease: smooth }
+      - { t: 80.0, pose: command, head: 0.3, dur: 0.35, ease: smooth }
+      - { t: 81.5, pose: stand, head: 0.32, dur: 0.4, ease: smooth }
+      - { t: 83.4, pose: stand, lean: 0.18, head: 0.38, handF: [220, 60], dur: 0.7, ease: smooth }
+      - { t: 87.2, pose: stand, lean: 0.05, head: 0.32, dur: 0.8, ease: smooth }
+      - { t: 95.0, pose: bless, head: 0.25, dur: 0.6, ease: smooth }
+      - { t: 98.8, pose: stand, lean: 0.12, head: 0.35, handF: [230, 80], dur: 0.6, ease: smooth }
+      - { t: name, pose: stand, lean: 0.3, head: 0.45, handF: [240, 120], dur: 0.8, ease: smooth }
+      - { t: 103.8, pose: stand, lean: 0.25, head: 0.42, handF: [230, 0], dur: 0.6, ease: smooth }
+      - { t: 106.6, pose: command, lean: 0.15, head: 0.38, dur: 0.6, ease: smooth }
+      - { t: turn_back, pose: stand, lean: 0.14, head: 0.4, dur: 0.8, ease: smooth }
+      - { t: 120.6, pose: stand, lean: 0.06, head: 0.36, handF: [150, 160], dur: 1.0, ease: smooth }
+      - { t: bless, pose: bless, head: 0.3, dur: 0.7, ease: smooth }
+      - { t: 132.0, pose: stand, head: 0.3, dur: 0.8, ease: smooth }
+    feel: [[0.0, stern], [62.0, stern, 0.4], [65.2, surprise, 0.4], [70.2, stern, 0.5], [87.2, surprise, 0.6], [95.0, content, 0.6], [103.8, surprise, 0.5], [114.0, tender, 0.8], [bless, joy, 0.6]]
+  dharma:
+    x: 11.4
+    face: left
+    z: 1
+    on: [137.6, end]
+    enter: flash
+    acts:
+      - { t: 0.0, pose: stand, head: 0.2, footB: [10, -150] }
+      - { t: 139.2, pose: bless, head: 0.22, footB: [10, -150], dur: 0.8, ease: smooth }
+      - { t: 142.8, pose: stand, head: 0.24, handF: [150, 120], footB: [10, -150], dur: 0.7, ease: smooth }
+      - { t: 146.2, pose: bless, head: 0.2, footB: [10, -150], dur: 0.8, ease: smooth }
+    feel: [[0.0, tender], [142.8, content, 0.6], [146.2, joy, 0.8]]
+camera:
+  seed: 23
+  takes:
+    omen:
+      - { t: 0.0, on: [9.6, 2.0], metres: 6.4 }
+      - { t: 3.0, on: [10.8, 1.56], metres: 5.0 }
+      - { t: 7.0, on: [12.2, 1.12], metres: 3.6 }
+    chase:
+      - { t: chase_cut, on: [-4.6, 2.25], metres: 7.2 }
+      - { t: 11.0, on: [-2.6, 2.25], metres: 7.2 }
+      - { t: rest, on: [-1.8, 2.0], metres: 6.4 }
+      - { t: 16.4, on: [-1.8, 1.94], metres: 6.2 }
+    cranes:
+      - { t: cranes_cut, on: [-0.7, 3.45], metres: 3.0 }
+      - { t: 19.6, on: [-0.6, 3.45], metres: 3.2 }
+      - { t: 21.4, on: [0.2, 1.38], metres: 4.4 }
+    warning:
+      - { t: lake_cut, on: { actor: nakula, y: 1.44, dx: 0.6 }, metres: 4.6 }
+      - { t: 26.4, on: { actor: nakula, y: 1.38, dx: 0.5 }, metres: 4.4 }
+      - { t: drink, on: { actor: nakula, y: 1.06, dx: 0.45 }, metres: 3.4 }
+      - { t: 32.4, on: { actor: nakula, y: 1.19, dx: 0.85 }, metres: 3.8 }
+    falls:
+      - { t: falls_cut, on: [5.6, 1.88], metres: 6.0 }
+      - { t: 35.2, on: [6.4, 1.8], metres: 6.2 }
+      - { t: 37.2, on: [7.6, 2.9], metres: 7.6 }
+      - { t: 39.6, on: [8.8, 2.06], metres: 6.6 }
+      - { t: 42.4, on: [9.6, 2.69], metres: 8.6 }
+    grief:
+      - { t: grief_cut, on: [5.0, 2.25], metres: 7.2 }
+      - { t: arrive_grief, on: [6.6, 1.56], metres: 5.0 }
+      - { t: 48.6, on: [6.8, 1.2], metres: 3.6 }
+    crane:
+      - { t: crane_cut, on: [9.4, 1.56], metres: 5.0 }
+      - { t: halt, on: [12.65, 1.19], metres: 3.8 }
+      - { t: 57.8, on: [12.65, 1.19], metres: 3.8 }
+    giant:
+      - { t: giant_cut, on: [13.65, 2.81], metres: 9.0 }
+      - { t: 61.0, on: [13.65, 2.94], metres: 9.4 }
+      - { t: 65.0, on: [13.65, 3.0], metres: 9.6 }
+    questions:
+      - { t: questions_cut, on: [13.65, 3.0], metres: 9.6 }
+      - { t: 73.8, on: { actor: yudhishthira, y: 1.0, dx: 0.35 }, metres: 3.2 }
+      - { t: 79.6, on: { actor: yudhishthira, y: 1.06, dx: 0.35 }, metres: 3.4 }
+    wonder:
+      - { t: wonder_cut, on: { actor: yudhishthira, y: 1.2, dx: 0.3 }, metres: 2.6 }
+      - { t: 86.8, on: { actor: yudhishthira, y: 1.42, dx: 0.25 }, metres: 1.6 }
+      - { t: 94.4, on: { actor: yudhishthira, y: 1.42, dx: 0.25 }, metres: 1.5 }
+    choice:
+      - { t: choice_cut, on: { actor: yudhishthira, y: 1.75, dx: 0.0 }, metres: 5.6 }
+      - { t: 98.6, on: [8.9, 3.0], metres: 9.6 }
+      - { t: name, on: [8.9, 3.12], metres: 10.0 }
+      - { t: 106.0, on: [9.0, 3.25], metres: 10.4 }
+    reason:
+      - { t: reason_cut, on: { actor: yudhishthira, y: 1.0, dx: 0.35 }, metres: 3.0 }
+      - { t: stand_up, on: { actor: yudhishthira, y: 1.3, dx: 0.35 }, metres: 2.8 }
+      - { t: 125.6, on: { actor: yudhishthira, y: 1.35, dx: 0.35 }, metres: 2.6 }
+    life:
+      - { t: life_cut, on: [9.2, 3.12], metres: 10.0 }
+      - { t: 129.4, on: [7.2, 3.12], metres: 10.0 }
+      - { t: 136.8, on: [7.6, 2.94], metres: 9.4 }
+    dharma:
+      - { t: dharma_cut, on: [11.0, 1.38], metres: 4.4 }
+      - { t: 142.6, on: [9.7, 2.25], metres: 7.2 }
+      - { t: 148.8, on: [9.3, 2.5], metres: 8.0 }
+    end:
+      - { t: end_cut, on: [8.3, 4.38], metres: 14.0 }
+      - { t: end, on: [8.3, 4.5], metres: 14.4 }

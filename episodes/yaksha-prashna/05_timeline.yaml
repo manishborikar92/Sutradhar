@@ -1,0 +1,362 @@
+# Editor + Music Director: the one source of time for picture and sound. 72 bpm, one beat =
+# 0.833 s, jhaptaal (10: 2+3+2+3). Every spoken line starts speaking at its text's t0 (the voice
+# takes are laid there); events sit on the actions they sound (steps, the drinks, the falls, the
+# arrows, the giant rising, the true form).
+bpm: 72
+beats_per_bar: 10
+offset: 0.0
+sections:
+- id: omen
+  environment: lake
+  t: 0.0
+  mood: a still lake at dusk, a crane in the shallows, something wrong
+  pace: still
+  instruments: [tanpura, jaltarang]
+- id: chase
+  environment: breeze
+  t: 8.0
+  mood: a deer with a Brahmin's fire-sticks bounding away, five brothers running after it
+  pace: fast
+  instruments: [tabla, sitar, tanpura]
+- id: thirst
+  environment: breeze
+  t: 15.8
+  mood: tired and thirsty under the banyan; cranes call far off
+  pace: slow
+  instruments: [sitar, tanpura]
+- id: warning
+  environment: lake
+  t: 22.4
+  mood: the voice from the sky forbids the water
+  pace: slow
+  instruments: [ravanhatta, tanpura]
+- id: falls
+  environment: lake
+  t: 33.0
+  mood: one brother after another drinks and falls
+  pace: fast
+  instruments: [tabla, ravanhatta, tanpura]
+- id: grief
+  environment: lake
+  t: 43.2
+  mood: the eldest alone among his fallen brothers
+  pace: still
+  instruments: [ravanhatta, tanpura]
+- id: yaksha
+  environment: lake
+  t: 58.4
+  mood: the crane's voice and the giant on the bank
+  pace: mid
+  instruments: [tabla, ravanhatta, tanpura]
+- id: questions
+  environment: lake
+  t: 69.6
+  mood: question and answer, quick and sure
+  pace: mid
+  instruments: [santoor, jaltarang, tabla, tanpura]
+- id: wonder
+  environment: lake
+  t: 83.0
+  mood: 'the greatest wonder: everyone dies, yet no one believes it'
+  pace: slow
+  instruments: [jaltarang, tanpura]
+- id: choice
+  environment: lake
+  t: 93.4
+  mood: one life to choose
+  pace: still
+  instruments: [tanpura]
+- id: reason
+  environment: lake
+  t: 103.6
+  mood: 'why Nakula: two mothers, and kindness above all'
+  pace: slow
+  instruments: [sitar, tanpura]
+- id: life
+  environment: lake
+  t: 126.0
+  mood: all four live and rise
+  pace: mid
+  instruments: [santoor, sitar, tabla, tanpura]
+- id: dharma
+  environment: lake
+  t: 137.0
+  mood: the Yaksha is Dharma, the father, on one leg in the lake
+  pace: slow
+  instruments: [jaltarang, santoor, sitar, tanpura]
+cues: {chase_cut: 8.0, cranes_cut: 17.0, lake_cut: 22.4, falls_cut: 33.0, grief_cut: 43.2, crane_cut: 52.0, giant_cut: 58.6, questions_cut: 69.8, wonder_cut: 83.2, choice_cut: 94.8, reason_cut: 109.8, life_cut: 126.0, dharma_cut: 137.4,
+  end_cut: 149.2, deer_off: 8.6, rest: 13.4, look_out: 17.6, arrive_bank: 26.8, kneel_drink: 27.0, look_up: 27.4, drink: 29.8, arrive_grief: 46.4, kneel_grief: 47.0, rise_grief: 51.4, to_water: 54.6, halt: 55.6, appear: 59.4,
+  kneel_nakula: 99.4, name: 101.0, turn_back: 109.9, stand_up: 119.8, bless: 126.4, flash: 137.8, bow: 140.4, cadence: 154.0}
+events:
+- {t: 8.6, type: hoof, gain: 0.16, pan: -0.4}
+- {t: 9.02, type: hoof, gain: 0.16, pan: -0.3}
+- {t: 9.2, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 9.27, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 9.34, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 9.41, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 9.44, type: hoof, gain: 0.16, pan: -0.2}
+- {t: 9.48, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 9.58, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 9.65, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 9.72, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 9.79, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 9.86, type: hoof, gain: 0.16, pan: -0.1}
+- {t: 9.86, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 9.96, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 10.03, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 10.1, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 10.17, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 10.24, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 10.28, type: hoof, gain: 0.16, pan: 0.0}
+- {t: 10.34, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 10.41, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 10.48, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 10.55, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 10.62, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 10.7, type: hoof, gain: 0.16, pan: 0.1}
+- {t: 10.72, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 10.79, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 10.86, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 10.93, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 11.0, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 11.1, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 11.12, type: hoof, gain: 0.16, pan: 0.2}
+- {t: 11.17, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 11.24, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 11.31, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 11.38, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 11.48, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 11.54, type: hoof, gain: 0.16, pan: 0.3}
+- {t: 11.55, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 11.62, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 11.69, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 11.76, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 11.86, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 11.93, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 11.96, type: hoof, gain: 0.16, pan: 0.4}
+- {t: 12.0, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 12.07, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 12.14, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 12.24, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 12.31, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 12.38, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 12.45, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 12.52, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 12.62, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 12.69, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 12.76, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 12.83, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 12.9, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 13.0, type: step, material: bare, gain: 0.14, who: yudhishthira}
+- {t: 13.07, type: step, material: bare, gain: 0.14, who: bhima}
+- {t: 13.14, type: step, material: bare, gain: 0.14, who: arjuna}
+- {t: 13.21, type: step, material: bare, gain: 0.14, who: nakula}
+- {t: 13.28, type: step, material: bare, gain: 0.14, who: sahadeva}
+- {t: 18.0, type: crane, gain: 0.2, pan: 0.5}
+- {t: 20.45, type: thud, gain: 0.22, who: nakula, id: nakula_jumps_down}
+- {t: 20.8, type: step, material: bare, gain: 0.26, who: nakula, priority: story, id: nakula_sets_out}
+- {t: 21.0, type: crane, gain: 0.16, pan: 0.6}
+- {t: 21.2, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 21.6, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 22.0, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 22.4, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 22.8, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 23.2, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 23.6, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 24.0, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 24.4, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 24.8, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 25.2, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 25.6, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 26.0, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 26.4, type: step, material: bare, gain: 0.26, who: nakula}
+- {t: 28.6, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 29.0, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 29.0, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 29.36, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 29.4, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 29.72, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 29.8, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 30.08, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 30.2, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 30.3, id: nakula_drinks, type: scoop, gain: 0.3, who: nakula}
+- {t: 30.44, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 30.6, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 30.8, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 31.0, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 31.0, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 31.16, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 31.2, id: nakula_falls, type: fall, gain: 0.42, priority: story, who: nakula}
+- {t: 31.38, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 31.4, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 31.52, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 31.76, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 31.8, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 31.88, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 32.14, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 32.2, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 32.24, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 32.52, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 32.6, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 32.6, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 32.9, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 32.96, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 33.0, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 33.28, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 33.32, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 33.4, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 33.66, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 33.68, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 33.8, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 34.04, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 34.04, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 34.2, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 34.4, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 34.42, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 34.6, type: step, material: bare, gain: 0.22, who: sahadeva}
+- {t: 34.76, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 34.8, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 35.12, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 35.18, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 35.48, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 35.56, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 35.6, type: scoop, gain: 0.26, who: sahadeva}
+- {t: 35.84, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 35.94, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 36.2, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 36.3, id: sahadeva_falls, type: fall, gain: 0.38, priority: story, who: sahadeva}
+- {t: 36.32, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 36.56, type: step, material: bare, gain: 0.22, who: arjuna}
+- {t: 36.7, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 37.08, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 37.46, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 37.5, type: bow, gain: 0.3, who: arjuna, id: arjuna_shoots, priority: story}
+- {t: 37.84, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 37.85, type: bow, gain: 0.22, who: arjuna}
+- {t: 38.2, type: bow, gain: 0.22, who: arjuna}
+- {t: 38.22, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 38.55, type: bow, gain: 0.22, who: arjuna}
+- {t: 38.6, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 38.97, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 39.3, type: scoop, gain: 0.26, who: arjuna}
+- {t: 39.34, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 39.71, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 39.8, id: arjuna_falls, type: fall, gain: 0.38, priority: story, who: arjuna}
+- {t: 40.0, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 40.08, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 40.33, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 40.45, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 40.66, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 40.82, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 40.99, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 41.19, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 41.32, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 41.56, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 41.65, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 41.93, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 41.98, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 42.3, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 42.31, type: step, material: heavy, gain: 0.28, who: bhima}
+- {t: 42.6, type: scoop, gain: 0.28, who: bhima}
+- {t: 42.67, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 43.0, id: bhima_falls, type: fall, gain: 0.46, priority: story, who: bhima}
+- {t: 43.04, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 43.41, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 43.78, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 44.15, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 44.52, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 44.89, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 45.26, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 45.63, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 46.0, type: step, material: bare, gain: 0.24, who: yudhishthira}
+- {t: 51.2, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 51.57, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 51.94, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 52.31, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 52.68, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 52.75, id: crane_speaks, type: crane, gain: 0.12, pan: 0.4}
+- {t: 53.05, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 53.42, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 53.79, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 54.16, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 54.53, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 54.9, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 55.27, type: step, material: bare, gain: 0.22, who: yudhishthira}
+- {t: 59.4, id: yaksha_rises, type: rumble, gain: 0.34, priority: story, who: yaksha}
+- {t: 95.8, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 96.1, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 96.2, type: step, material: heavy, gain: 0.34, who: yaksha, id: yaksha_steps_in, priority: story}
+- {t: 96.4, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 96.7, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 97.0, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 97.2, type: step, material: heavy, gain: 0.34, who: yaksha}
+- {t: 97.3, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 97.6, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 97.9, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 98.2, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 98.2, type: step, material: heavy, gain: 0.34, who: yaksha}
+- {t: 98.5, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 98.8, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 99.1, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 99.4, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 101.0, id: hand_on_nakula, type: cloth, gain: 0.3, who: yudhishthira}
+- {t: 120.8, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 121.2, type: step, material: bare, gain: 0.2, who: yudhishthira}
+- {t: 129.6, type: cloth, gain: 0.26, who: nakula}
+- {t: 130.0, type: cloth, gain: 0.26, who: sahadeva}
+- {t: 130.4, type: cloth, gain: 0.26, who: arjuna}
+- {t: 130.8, type: cloth, gain: 0.26, who: bhima}
+- {t: 137.8, id: true_form, type: soul, gain: 0.3, priority: story, who: dharma}
+texts:
+- {id: hook, t0: 0.5, t1: 5.6, text: 'चार भाइयों ने एक झील का पानी पिया, और चारों वहीं गिरकर मर गए।', kind: caption}
+- {id: title, t0: 5.7, t1: 8.3, text: यक्ष प्रश्न, kind: title}
+- {id: deer, t0: 8.4, t1: 15.86, text: 'एक हिरन, एक ब्राह्मण की आग जलाने की लकड़ियाँ ले भागा। पीछा करते पांडव प्यास से थक गए।', kind: caption}
+- {id: cranes, t0: 17.4, t1: 22.36, text: 'नकुल ने पेड़ पर चढ़कर देखा। पास ही सारस बोल रहे थे, यानी पानी था।', kind: caption}
+- {id: forbid, t0: 23.2, t1: 28.86, text: 'यक्ष: रुको! यह झील मेरी है। पहले मेरे प्रश्नों का उत्तर दो, फिर पानी पियो।', kind: subtitle, who: yaksha}
+- {id: nakula, t0: 29.0, t1: 33.38, text: 'नकुल ने अनसुना किया। पानी पिया, और वहीं गिर पड़ा।', kind: caption}
+- {id: three, t0: 34.0, t1: 42.2, text: 'फिर सहदेव। फिर अर्जुन, जिसने आवाज़ पर बाण बरसाए। फिर भीम। जिसने पिया, वह गिरा।', kind: caption}
+- {id: finds, t0: 44.0, t1: 51.76, text: 'अंत में सबसे बड़े भाई, युधिष्ठिर आए। भाइयों पर न कोई घाव था, न किसी के पैरों के निशान।', kind: caption}
+- {id: crane, t0: 52.6, t1: 58.48, text: 'यक्ष: मैं एक बगुला हूँ। मेरे प्रश्नों का उत्तर नहीं दिया, तो पाँचवें तुम गिरोगे।', kind: subtitle, who: yaksha}
+- {id: giant, t0: 59.0, t1: 65.02, text: 'तब सामने आया एक विशाल यक्ष, ताड़ जितना ऊँचा, आग जैसा दहकता।', kind: caption}
+- {id: ask, t0: 65.4, t1: 69.78, text: 'युधिष्ठिर: जो आपका है, वह मुझे नहीं चाहिए। पूछिए।', kind: subtitle, who: yudhishthira}
+- {id: q-earth, t0: 70.4, t1: 74.08, text: 'यक्ष: धरती से भारी क्या है? आकाश से ऊँचा कौन?', kind: subtitle, who: yaksha}
+- {id: a-earth, t0: 74.4, t1: 79.66, text: 'युधिष्ठिर: माता धरती से भारी है। पिता आकाश से ऊँचे।', kind: subtitle, who: yudhishthira}
+- {id: q-wind, t0: 80.2, t1: 81.4, text: 'यक्ष: और हवा से तेज़?', kind: subtitle, who: yaksha}
+- {id: a-wind, t0: 81.6, t1: 82.5, text: 'युधिष्ठिर: मन।', kind: subtitle, who: yudhishthira}
+- {id: q-wonder, t0: 83.6, t1: 86.86, text: 'यक्ष: संसार का सबसे बड़ा आश्चर्य क्या है?', kind: subtitle, who: yaksha}
+- {id: a-wonder, t0: 87.4, t1: 94.38, text: 'युधिष्ठिर: रोज़ अनगिनत प्राणी मरते हैं, फिर भी बचे हुए सोचते हैं, वे कभी नहीं मरेंगे।', kind: subtitle, who: yudhishthira}
+- {id: choose, t0: 95.2, t1: 100.14, text: 'यक्ष: ठीक उत्तर। अब किसी एक भाई को चुनो, वह जी उठेगा।', kind: subtitle, who: yaksha}
+- {id: nakula-chosen, t0: 101.0, t1: 103.1, text: 'युधिष्ठिर: नकुल को जीवित कर दीजिए।', kind: subtitle, who: yudhishthira}
+- {id: why, t0: 104.0, t1: 109.5, text: 'यक्ष: दस हज़ार हाथियों जितना बलवान भीम नहीं? अर्जुन नहीं? सौतेला भाई नकुल?', kind: subtitle, who: yaksha}
+- {id: mothers, t0: 110.2, t1: 120.02, text: 'युधिष्ठिर: मेरे पिता की दो रानियाँ थीं, कुंती और माद्री। कुंती का पुत्र मैं जीवित हूँ, तो माद्री का भी एक पुत्र जिए।', kind: subtitle, who: yudhishthira}
+- {id: kindness, t0: 120.6, t1: 125.48, text: 'युधिष्ठिर: किसी के साथ निर्दयता न करना, यही सबसे बड़ा धर्म है।', kind: subtitle, who: yudhishthira}
+- {id: all-live, t0: 126.2, t1: 131.4, text: 'यक्ष: जो दया को लाभ और सुख से भी ऊपर रखे, उसके सभी भाई जीवित हों!', kind: subtitle, who: yaksha}
+- {id: rise, t0: 132.6, t1: 136.24, text: 'चारों भाई उठ खड़े हुए, जैसे नींद से जागे हों।', kind: caption}
+- {id: reveal, t0: 137.0, t1: 142.3, text: 'और झील में एक पैर पर खड़ा वह यक्ष, अपने असली रूप में आया।', kind: caption}
+- {id: dharma, t0: 143.0, t1: 149.16, text: 'धर्म: मैं तुम्हारा पिता, धर्म हूँ। वह हिरन भी मैं ही था। तुम्हारी परीक्षा लेने आया था।', kind: subtitle, who: dharma}
+- {id: end, t0: 149.6, t1: 155.6, text: 'जिस झील पर चार भाई गिरे थे, वहीं स्वयं धर्म ने अपने पुत्र को खरा पाया।', kind: caption}
+pauses:
+- {start: 31.4, end: 33.0, depth_db: 6, reason: Nakula lies still; the music steps back before the next brother comes}
+- {start: 99.95, end: 101.0, depth_db: 8, reason: The choice hangs before he says the name}
+- {start: 136.2, end: 137.6, depth_db: 6, reason: A breath before the Yaksha shows his true form}
+bridges:
+- {t: 8.0, kind: crossfade, sound: lake to breeze}
+- {t: 17.0, kind: carry, sound: breeze}
+- {t: 22.4, kind: crossfade, sound: breeze to lake}
+- {t: 33.0, kind: carry, sound: lake}
+- {t: 43.2, kind: carry, sound: lake}
+- {t: 52.0, kind: carry, sound: lake}
+- {t: 58.6, kind: J, sound: yaksha drone}
+- {t: 69.8, kind: carry, sound: lake}
+- {t: 83.2, kind: carry, sound: lake}
+- {t: 94.8, kind: carry, sound: lake}
+- {t: 109.8, kind: carry, sound: lake}
+- {t: 126.0, kind: carry, sound: lake}
+- {t: 137.4, kind: L, sound: true form ring}
+- {t: 149.2, kind: carry, sound: lake}
+key_actions:
+- {name: nakula_falls, t0: 30.0, t1: 32.0}
+- {name: arrows, t0: 37.2, t1: 39.0}
+- {name: hand_on_nakula, t0: 99.2, t1: 101.8}
+- {name: brothers_rise, t0: 129.4, t1: 132.6}
+- {name: true_form, t0: 138.0, t1: 140.2}

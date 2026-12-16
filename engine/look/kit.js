@@ -8,7 +8,8 @@
  * Blocking fields read here:
  *   light.at  [x, y]: where the lamp is on the screen (the glow rises behind the hills at x)
  *   backdrop  { height (1: the mountains' scale, 0 none), ridge, bushes (on, off at sea) }
- *   ground    { kind: earth | sea, dye, flow (sea: +1 waves roll right, -1 left), swell }
+ *   ground    { kind: earth | sea, dye, flow (sea: +1 waves roll right, -1 left), swell,
+ *               pond (earth: { x0, x1, deep } metres, a lake lying in the clearing) }
  *   sky       [{ body: sun | moon, r, path }]
  */
 import { clamp01, smoother } from "../core.js";
@@ -17,7 +18,7 @@ import { upmOf } from "../figure.js";
 import { look, caption, plate, stageSky, PAL } from "./look.js";
 import { drawFigure } from "./figures.js";
 import { castOf } from "./cast.js";
-import { hills, skyline, earth, sea, tree, hut, altar, gate, cow, fire, fort, pavilion, throne, sky, emblem } from "./set.js";
+import { hills, skyline, earth, sea, tree, hut, altar, gate, cow, fire, fort, pavilion, throne, sky, emblem, crane, deer, volley } from "./set.js";
 
 export { look, caption, plate, upmOf, castOf, drawFigure };
 
@@ -116,7 +117,24 @@ export const SET = {
   throne: { half: (p) => m((p.w ?? 1.1) * 0.7), draw: (L, p, x, y) => throne(L, x, y, p) },
   emblem: { half: (p) => m(p.r ?? 0.15), draw: (L, p, x, y) => emblem(L, x, y, m(p.r ?? 0.15), p.emblem ?? "lotus") },
   flame: { half: () => m(0.6), draw: (L, p, x, y, t) => fire(L, x, y, p.size ?? 1.5, t, p.seed ?? 1) },
+  /** a sarus crane in the shallows; calls: [[t0, t1], ...] when its bill opens; peck: [[t0, t1], ...] */
+  crane: { half: () => m(0.8), draw: (L, p, x, y, t, E) => crane(L, x, y, t, { ...p, call: spans(p.calls, t, 9), peck: spans(p.peck, t, 1.5), dim: E?.light?.dim }) },
+  /** a chital stag running from `from` (seconds) at `speed` m/s the way it faces; sticks: the fire-sticks in its antlers */
+  deer: { half: () => m(1.2), at: (p, t) => (p.face ?? 1) * m((p.speed ?? 0) * Math.max(0, t - (p.from ?? 0))), draw: (L, p, x, y, t, E) => deer(L, x, y, t, { ...p, run: p.speed ? 1 : 0, dim: E?.light?.dim }) },
+  /** a volley of arrows shot up into the sky from x, y (metres above the ground) at each of `times` */
+  volley: { half: () => m(30), draw: (L, p, x, y, t) => volley(L, [x, y], t, p) },
 };
+
+/** 0..1: inside one of the spans [[t0, t1], ...], flickering open and shut at `rate` Hz (a bill
+ *  calling) or held (rate under 2), each eased in and out over 0.15 s. */
+function spans(list, t, rate) {
+  for (const [a, b] of list ?? []) {
+    if (t < a || t > b) continue;
+    const e = Math.min(clamp01((t - a) / 0.15), clamp01((b - t) / 0.15));
+    return rate >= 2 ? e * (0.5 + 0.5 * Math.sin((t - a) * rate * 2 * Math.PI - Math.PI / 2)) : smoother(e);
+  }
+  return 0;
+}
 
 /** The palette, for a film's own scene code to draw in the house colours. */
 export { PAL };

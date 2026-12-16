@@ -219,3 +219,16 @@ def test_the_finished_mix_tells_a_pause_between_words_from_a_cut():
     cut = x.copy()
     cut[int(2.0 * sr) :] *= 1e-3  # the sound is switched off and stays off
     assert G.abrupt_cuts(cut, sr, fade_out=0.5, stay_s=0.2)
+
+
+def test_the_lake_has_its_bed_and_its_foley():
+    """The lake's sounds: still water lapping as an ambience bed, and a crane's call, a bow
+    loosing, a hand scooping water and a body falling as named foley a timeline event can ask for."""
+    assert {"crane", "bow", "scoop", "fall"} <= set(X.FOLEY)
+    for name in ("crane", "bow", "scoop", "fall"):
+        x = np.asarray(X.FOLEY[name](1.0))
+        assert np.isfinite(x).all() and np.abs(x).max() > 1e-3
+    n = 48000
+    bed = np.asarray(X.BEDS["lake"](n, np.arange(n) / 48000.0))
+    assert bed.shape[0] == n and np.isfinite(bed).all() and np.abs(bed).max() > 1e-4
+    assert np.array_equal(np.asarray(X.FOLEY["crane"](1.0)), np.asarray(X.FOLEY["crane"](1.0)))

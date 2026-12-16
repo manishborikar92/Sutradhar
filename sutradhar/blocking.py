@@ -153,6 +153,17 @@ class Backdrop(Strict):
     bushes: bool | None = None  # the bushes at the edge of the clearing (default: on, off at sea)
 
 
+class Pond(Strict):
+    """A lake lying in the clearing in front of the ground line (engine/look/set.js pond)."""
+
+    x0: float  # metres along the ground where the water begins
+    x1: float  # and ends
+    deep: float = Field(default=1.0, gt=0.0, le=1.1)  # how far it reaches toward the eye, metres
+    dye: str | list[float] | None = None  # the water's colour (a palette name or [r, g, b])
+    lotus: int = Field(default=6, ge=0, le=20)  # lotus pads on it
+    seed: int = 41
+
+
 class Ground(Strict):
     """The ground (engine/look/set.js earth or sea)."""
 
@@ -160,6 +171,7 @@ class Ground(Strict):
     dye: str | list[float] | None = None  # a palette name (engine/look/look.js PAL) or [r, g, b]
     flow: Literal[-1, 1] = -1  # the sea: waves roll left (-1) or right (1)
     swell: float = Field(default=1.0, ge=0.0, le=3.0)  # the sea: how high the waves stand
+    pond: list[Pond] = []  # earth: lakes lying in the clearing
 
 
 class Blocking(Strict):

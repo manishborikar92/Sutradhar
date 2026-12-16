@@ -1,0 +1,78 @@
+# Story Writer: logline, the arc, three structures considered and the beat sheet.
+# Times are first estimates from the script; they follow the recorded takes once voiced.
+logline: >
+  Chasing a deer through the forest, four thirsty Pandavas drink from a lake a voice has forbidden
+  and fall dead; Yudhishthira answers the Yaksha's questions instead, and when offered one brother's
+  life chooses his stepbrother Nakula over mighty Bhima and Arjuna, so that both his mothers keep a
+  son; the Yaksha raises all four and is revealed as Dharma, his own father.
+arc:
+  incident: At a forest lake guarded by a Yaksha, four Pandavas drink without answering and fall dead, and Yudhishthira must answer for their lives.
+  want: water for his brothers, and then his brothers themselves, alive.
+  obstacle: an unseen, unbeatable being who has already killed the strongest of them and asks question after question.
+  turn: Offered one brother's life, Yudhishthira passes over Bhima and Arjuna and chooses Nakula, Madri's son.
+  resolution: Because he put kindness above gain, all four rise; the Yaksha is Dharma, his father, who set the whole test.
+structures:
+  - name: four falls, then the test
+    summary: tell it in order, each brother falling at the lake, then Yudhishthira's questions, the choice and the reveal, so the hook (four dead at a lake) is answered by the end (all four alive at the same lake).
+  - name: questions first
+    summary: open on the giant asking riddles, then flash back to how the brothers died. Quick to the famous part, but the stakes come late and the flashback confuses a newcomer.
+  - name: the choice as frame
+    summary: open on the Yaksha's offer, one brother lives, and tell the rest in flashback. Strong question, but it gives the turn away before it is earned.
+chosen: four falls, then the test
+why: >
+  The hook is the shock of four brothers dropping at a lake; told in order, each fall raises the
+  stakes, the questions give the middle rhythm, and the choice of Nakula lands as a surprise the
+  viewer understands only when he explains it.
+hook: { t: 0.5, what: "a still dark lake at dusk with a lone crane in it, the narrator saying four brothers drank from it and fell dead" }
+turn_at: 101.0
+ending_echo: >
+  It opens on four brothers lying dead at the lake's edge and closes on the same lake with all
+  four standing, Dharma on one leg in the water blessing the son who passed his test.
+characters:
+  - id: yudhishthira
+    want: to save his brothers without breaking his dharma
+    change: from a grieving brother facing a killer to a son his own father, Dharma, finds true
+  - id: yaksha
+    want: to test Yudhishthira
+    change: from a menacing guardian of the lake to Dharma revealed, warm and proud
+  - id: nakula
+    want: water for his brothers
+    change: from the first to fall to the brother chosen to live
+  - id: sahadeva
+    want: to find Nakula and bring water
+    change: falls, then rises
+  - id: arjuna
+    want: to force the voice into the open
+    change: falls in spite of his arrows, then rises
+  - id: bhima
+    want: to drink first and fight after
+    change: falls, then rises
+beats:   # feel: what each character plays (puppet.js EMOTIONS)
+  - { t: 0.0, end: 5.6, beat: "Hook: four brothers drank from a lake and fell dead", emotion: -0.6, intensity: 0.6, colors: ["#16222B", "#3F6E73", "#C9A45C"], feel: { yaksha: [stern] } }
+  - { t: 5.6, end: 17.0, beat: "The title; a deer runs off with a Brahmin's fire-sticks, the brothers chase it into thirst", emotion: 0.0, intensity: 0.45, colors: ["#2F4A2C", "#C9A45C", "#E8D9B0"], feel: { yudhishthira: [resolve, effort], nakula: [effort], bhima: [effort], arjuna: [effort], sahadeva: [effort] } }
+  - { t: 17.0, end: 22.4, beat: "Nakula climbs a tree and hears cranes: water", emotion: 0.3, intensity: 0.4, colors: ["#2F4A2C", "#7FB3B0", "#E8D9B0"], feel: { nakula: [joy, surprise] } }
+  - { t: 22.4, end: 33.0, beat: "A voice forbids the water; Nakula drinks and falls", emotion: -0.6, intensity: 0.7, colors: ["#3F6E73", "#16222B", "#C9A45C"], feel: { nakula: [effort, surprise, resolve, asleep] } }
+  - { t: 33.0, end: 43.2, beat: "Sahadeva, then Arjuna shooting at the voice, then Bhima: each drinks, each falls", emotion: -0.7, intensity: 0.85, colors: ["#16222B", "#9A2E1F", "#3F6E73"], feel: { sahadeva: [sorrow, asleep], arjuna: [anger, effort, asleep], bhima: [anger, asleep] } }
+  - { t: 43.2, end: 52.0, beat: "Yudhishthira comes alone: no wound, no footprint", emotion: -0.8, intensity: 0.55, colors: ["#16222B", "#3F6E73", "#E8D9B0"], feel: { yudhishthira: [grief, sorrow] } }
+  - { t: 52.0, end: 65.0, beat: "The voice: answer, or be the fifth; the giant Yaksha appears", emotion: -0.6, intensity: 0.8, colors: ["#9A2E1F", "#E07A2E", "#16222B"], feel: { yudhishthira: [fear, resolve], yaksha: [stern] } }
+  - { t: 65.0, end: 69.8, beat: "Yudhishthira: I will not take what is yours; ask", emotion: 0.1, intensity: 0.5, colors: ["#3F6E73", "#C9A45C", "#16222B"], feel: { yudhishthira: [resolve], yaksha: [stern] } }
+  - { t: 69.8, end: 83.2, beat: "Heavier than earth? Mother. Higher than sky? Father. Faster than wind? Mind.", emotion: 0.3, intensity: 0.6, colors: ["#C9A45C", "#3F6E73", "#E8D9B0"], feel: { yudhishthira: [content, resolve], yaksha: [stern, surprise] } }
+  - { t: 83.2, end: 94.8, beat: "The greatest wonder: all die, yet each thinks he will not", emotion: 0.2, intensity: 0.55, colors: ["#16222B", "#C9A45C", "#7FB3B0"], feel: { yudhishthira: [tender], yaksha: [surprise] } }
+  - { t: 94.8, end: 100.6, beat: "The Yaksha's offer: one brother may live; choose", emotion: 0.0, intensity: 0.75, colors: ["#C9A45C", "#9A2E1F", "#16222B"], feel: { yaksha: [sly], yudhishthira: [sorrow, resolve] } }
+  - { t: 100.6, end: 109.8, beat: "Turn: he chooses Nakula; not Bhima, not Arjuna?", emotion: 0.1, intensity: 0.9, colors: ["#E8D9B0", "#9A2E1F", "#3F6E73"], feel: { yudhishthira: [resolve], yaksha: [surprise, stern] } }
+  - { t: 109.8, end: 126.0, beat: "Two mothers, Kunti and Madri; kindness is the highest dharma", emotion: 0.6, intensity: 0.7, colors: ["#E8D9B0", "#C9A45C", "#7FB3B0"], feel: { yudhishthira: [tender, resolve], yaksha: [surprise, tender] } }
+  - { t: 126.0, end: 137.0, beat: "Let all your brothers live; the four rise as if from sleep", emotion: 0.9, intensity: 0.8, colors: ["#F2D58A", "#7FB3B0", "#E8D9B0"], feel: { yaksha: [joy], yudhishthira: [joy, surprise], nakula: [surprise], bhima: [joy], arjuna: [surprise], sahadeva: [joy] } }
+  - { t: 137.0, end: 158.5, beat: "On one leg in the lake, the Yaksha is Dharma, his father; he found his son true", emotion: 0.9, intensity: 0.6, colors: ["#F2D58A", "#C9A45C", "#3F6E73"], feel: { yaksha: [tender, content], yudhishthira: [tender, joy] } }
+facts:
+  - claim: A deer carried off a Brahmin's fire-sticks; chasing it, the Pandavas grew thirsty, and Nakula found a lake by the call of cranes.
+    source: Mahabharata 3.295-296 (Ganguli Vana Parva CCCIX-CCCX), dossier deer, deer-s, thirst, thirst-s, nakula-tree, nakula-tree-s
+  - claim: A voice forbade the water until its questions were answered; Nakula, Sahadeva, Arjuna and Bhima drank and fell dead.
+    source: Mahabharata 3.296, dossier voice, voice-s, nakula-falls, sahadeva, arjuna, arjuna-s, bhima, bhima-s
+  - claim: Yudhishthira found no wound or footprint; the crane-voice warned he would be the fifth, and the giant Yaksha appeared.
+    source: Mahabharata 3.297.004-021, dossier finds, no-wounds, crane, crane-s, yaksha-seen, yaksha-seen-s
+  - claim: He answered the questions, among them mother heavier than earth, father higher than sky, mind faster than wind, and the greatest wonder.
+    source: Mahabharata 3.297.024-061, dossier ask-me, earth-sky, earth-sky-s, wonder, wonder-s
+  - claim: Offered one brother, he chose Nakula so that Madri as well as Kunti would have a living son, holding non-cruelty the highest dharma.
+    source: Mahabharata 3.297.065-073, dossier one-lives, nakula-chosen, why-nakula, two-mothers, kindness
+  - claim: All four rose; the Yaksha, standing on one leg in the lake, was Dharma, his father, who had taken the fire-sticks as the deer to test him.
+    source: Mahabharata 3.297.074-3.298.013, dossier all-live, rose, one-leg, dharma, deer-was-dharma

@@ -1,0 +1,186 @@
+# Cinematographer: one cloth from the banyan (left) to the lake and its far bank (right). The
+# camera keys themselves are in 06_blocking.yaml camera takes; here is each take's reason.
+shots:
+  - id: omen
+    start: 0.0
+    end: 8.0
+    framing: ws
+    move: push
+    subject: crane
+    why: "Open on the lake itself, still and dark at dusk with one crane in it, while the narrator says four brothers drank here and fell dead: the water is the threat."
+    path:
+      - { t: 0.0, framing: ws, on: "the still lake and the crane" }
+      - { t: 7.0, framing: fs, on: "the crane in the shallows" }
+  - id: chase
+    start: 8.0
+    end: 17.0
+    framing: ws
+    move: track
+    transition: curtain
+    subject: yudhishthira
+    cut_reason: "the curtain sweeps from the omen back to how it began: a deer in the forest, earlier that day"
+    why: "Track with the five brothers running after the deer with the fire-sticks in its antlers until they stop, spent, under the banyan."
+    path:
+      - { t: 8.0, framing: ws, on: "the deer bounding ahead of the brothers" }
+      - { t: 13.4, framing: ws, on: "the brothers stopping under the banyan" }
+  - id: cranes
+    start: 17.0
+    end: 22.4
+    framing: ms
+    move: track
+    transition: cut
+    subject: nakula
+    cut_reason: "from the tired group to the one brother who hears the cranes"
+    why: "Nakula rises and looks out to the right where the cranes call, then sets off toward the water."
+    path:
+      - { t: 17.0, framing: ms, on: "Nakula looking out" }
+      - { t: 22.0, framing: fs, on: "Nakula walking right" }
+  - id: warning
+    start: 22.4
+    end: 33.0
+    framing: fs
+    move: push
+    transition: lamp
+    subject: nakula
+    cut_reason: "the puppeteer cups the lamp on the walk and opens it on the lake as Nakula reaches it"
+    why: "Nakula kneels at the bank; the voice comes from the empty sky; he looks up, sees nothing, drinks and falls."
+    path:
+      - { t: 22.4, framing: fs, on: "Nakula arriving at the bank" }
+      - { t: 29.5, framing: ms, on: "Nakula drinking" }
+      - { t: 32.5, framing: fs, on: "Nakula lying still" }
+  - id: falls
+    start: 33.0
+    end: 43.2
+    framing: ws
+    move: track
+    transition: cut
+    subject: arjuna
+    key: true
+    why: "One wide take along the bank: Sahadeva, then Arjuna shooting arrows into the sky, then Bhima, each coming past those already lying still, each drinking and falling."
+    cut_reason: "step back from one body to the whole bank so the next brother arrives past it"
+    path:
+      - { t: 33.0, framing: ws, on: "the bank, Sahadeva arriving" }
+      - { t: 37.5, framing: ws, on: "Arjuna shooting at the sky" }
+      - { t: 42.0, framing: ws, on: "Bhima falling, four lying" }
+  - id: grief
+    start: 43.2
+    end: 52.0
+    framing: fs
+    move: push
+    transition: cut
+    subject: yudhishthira
+    cut_reason: "the last brother comes, alone"
+    why: "Yudhishthira walks in past all four and kneels among them in grief; no wound, no footprint."
+    path:
+      - { t: 43.2, framing: ws, on: "Yudhishthira coming to the bank" }
+      - { t: 48.0, framing: ms, on: "Yudhishthira kneeling in grief" }
+  - id: crane
+    start: 52.0
+    end: 58.6
+    framing: fs
+    move: track
+    transition: cut
+    subject: yudhishthira
+    cut_reason: "he rises to find the cause, and goes to the water himself"
+    why: "He goes to the water to drink; the crane in the shallows answers him: I am a crane, you will be the fifth."
+    path:
+      - { t: 52.0, framing: fs, on: "Yudhishthira walking to the water" }
+      - { t: 55.6, framing: fs, on: "Yudhishthira and the crane" }
+  - id: giant
+    start: 58.6
+    end: 69.8
+    framing: ws
+    move: pull
+    transition: cut
+    subject: yaksha
+    cut_reason: "the camera jumps back to make room for what rises on the far bank"
+    why: "The Yaksha rises on the far bank, tall as a palm tree, and the camera steps back until the man and the giant share the frame; Yudhishthira answers that he wants nothing that is his."
+    path:
+      - { t: 58.6, framing: ws, on: "the far bank" }
+      - { t: 64.0, framing: ews, on: "the man and the giant" }
+  - id: questions
+    start: 69.8
+    end: 83.2
+    framing: ms
+    move: push
+    transition: cut
+    subject: yudhishthira
+    cut_reason: "from the size of the giant to the face that must answer him"
+    why: "Question and answer: the giant leans to ask, the man answers calmly, framed with room toward the Yaksha."
+    path:
+      - { t: 69.8, framing: ws, on: "the giant asking" }
+      - { t: 74.4, framing: ms, on: "Yudhishthira answering" }
+  - id: wonder
+    start: 83.2
+    end: 94.8
+    framing: ms
+    move: push
+    transition: lamp
+    subject: yudhishthira
+    cut_reason: "the lamp dips: question after question, time passes, the dusk deepens"
+    why: "The deepest question and the answer that everyone dies yet no one believes it, held close on his face."
+    path:
+      - { t: 83.2, framing: ws, on: "the giant asking" }
+      - { t: 87.4, framing: mcu, on: "Yudhishthira's face" }
+  - id: choice
+    start: 94.8
+    end: 109.8
+    framing: ws
+    move: track
+    transition: cut
+    subject: yudhishthira
+    key: true
+    cut_reason: "the offer of one life sends him back along the bank"
+    why: "signature: he walks back to Nakula, kneels and lays his hand on him as he names him; the giant leans over the water in disbelief."
+    path:
+      - { t: 94.8, framing: ws, on: "Yudhishthira turning back" }
+      - { t: 100.0, framing: fs, on: "Yudhishthira kneeling at Nakula" }
+      - { t: 104.0, framing: ws, on: "the giant leaning over the water" }
+  - id: reason
+    start: 109.8
+    end: 126.0
+    framing: ms
+    move: push
+    transition: cut
+    subject: yudhishthira
+    cut_reason: "in to his face for the reason"
+    why: "Kneeling by Nakula, he turns to the giant: two mothers, Kunti and Madri, and kindness above all; he stands to say it."
+    path:
+      - { t: 109.8, framing: fs, on: "Yudhishthira by Nakula" }
+      - { t: 118.0, framing: ms, on: "Yudhishthira standing" }
+  - id: life
+    start: 126.0
+    end: 137.4
+    framing: ws
+    move: pull
+    transition: cut
+    subject: nakula
+    cut_reason: "back to the whole bank for the Yaksha's word, so all four can rise in one frame"
+    why: "The Yaksha blesses him and the four brothers rise one by one along the bank as if from sleep."
+    path:
+      - { t: 126.0, framing: ws, on: "the giant blessing" }
+      - { t: 130.0, framing: ws, on: "the brothers rising" }
+  - id: dharma
+    start: 137.4
+    end: 149.2
+    framing: fs
+    move: push
+    transition: flash
+    subject: dharma
+    cut_reason: "a flash of light as the giant's shape falls away and the god stands in its place"
+    why: "Dharma stands on one leg in the lake, white and gold, and tells his son he set the test; the brothers bow."
+    path:
+      - { t: 137.4, framing: fs, on: "Dharma on one leg in the lake" }
+      - { t: 143.0, framing: fs, on: "Dharma and Yudhishthira" }
+  - id: end
+    start: 149.2
+    end: 158.5
+    framing: ws
+    move: pull
+    transition: cut
+    subject: yudhishthira
+    cut_reason: "step back for the last line, all five at the water and the god in it"
+    why: "One wide frame of the lake where the four fell, now with all five standing and Dharma blessing them, as the lamp warms."
+    path:
+      - { t: 149.2, framing: ws, on: "the five and Dharma" }
+      - { t: 158.5, framing: ws, on: "the lake at night" }

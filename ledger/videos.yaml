@@ -530,3 +530,18 @@ videos:
   - at: '2026-12-15T04:35:33Z'
     status: scheduled
     why: 'retired YBt3bREReeE: deleted'
+- slug: yaksha-prashna
+  story_id: yaksha-prashna
+  status: in_production
+  claim:
+    by: run-20261216T134040
+    at: '2026-12-16T13:40:41Z'
+    slug: yaksha-prashna
+  topic: Yudhishthira and the Yaksha's questions
+  history:
+  - at: '2026-12-16T13:40:41Z'
+    status: claimed
+    why: claimed by run-20261216T134040
+  - at: '2026-12-16T13:40:41Z'
+    status: in_production
+    why: run run-20261216T134040

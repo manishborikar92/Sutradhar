@@ -1,0 +1,46 @@
+# Creative Director: the look, references, palette, camera grammar and the film's identity.
+tone: >
+  A leather-puppet play by a forest lake at dusk. Deep teal water lit by the lamp, dark green
+  banks, cranes grey in the shallows. Quick and gold in the chase after the deer; dry and tired
+  under the banyan; cold and hushed when the voice forbids the water; one brother after another
+  falling still at the bank; a green giant crowned in gold towering over the far bank, lit like
+  fire; the questions crisp and bright as water bowls; a held breath at the choice; warm turmeric
+  light when the brothers rise; and the white and gold of Dharma, on one leg in the lake.
+references:
+  - work: Andhra tholu bommalata, the leather shadow puppets of Andhra Pradesh
+    learn: big painted hide figures in profile, jointed at shoulder, elbow, hip and knee, a god or a giant cut larger than the men, all lit from behind by one lamp
+    avoid: copying any troupe's puppet of Yudhishthira, the Pandavas, the Yaksha or Dharma; every figure is cut new for this film
+  - work: lotus ponds in the Kalighat and Pattachitra paintings of Bengal and Odisha
+    learn: water as a flat dark shape with lotus pads, buds and a few ripple lines, and birds standing in it drawn in one clean outline
+    avoid: copying any painting's composition, its figures or its border; we take only how still water is drawn
+  - work: the riddle contests of Indian storytelling, the question and answer of a guru and a pupil
+    learn: a question and its answer as a short call and reply, the reply landing on a single note
+    avoid: any recorded recitation or melody; the music is composed for this film
+palette: ["#0E2A2C", "#2C6E68", "#D9A84A", "#EFE3C2", "#6B3C7A", "#B8402E"]
+text_color: "#EFE3C2"
+text_bg: "#0E2A2C"
+camera_grammar:
+  - the camera is the audience before the cloth, level with the puppets; it slides and steps back but never tilts or rolls
+  - the screen reads left to right from the banyan to the lake; the brothers always come from the left, the Yaksha and later Dharma always stand on the right beyond the water
+  - step back wide for the falls so each new brother arrives past those already lying still, and wider still when the giant rises, so a man and a palm-tall Yaksha share one frame
+  - lean in close on Yudhishthira's face for each answer and for the choice, keeping the giant's feet or the water at the frame's edge so the viewer never forgets who asks
+  - after the brothers rise, settle into one long wide take of all five before the lake and the god in the water
+native_move: >
+  The puppeteer's hand lays one hide on another: Yudhishthira, kneeling at Nakula's still body,
+  lays his hand on his brother's chest as he names him, while the giant leans down over the
+  water; and when the four rise, each hide is lifted from the ground in turn, as if from sleep.
+signature_shot: choice
+style_frames: [12.0, 38.0, 64.0, 101.5, 146.0]
+identity:
+  music:
+    ensemble: [tanpura, jaltarang, sitar, tabla, ravanhatta, santoor]
+    mode: marwa
+    tonic: C#
+    tempo: 72
+    meter: 10 (jhaptaal)
+    form: jaltarang drops over the tanpura on the still lake, sitar and a quick tabla for the chase, the sitar alone in the thirst, the ravanhatta's rasp under the voice and each fall with a low tabla stroke, the ravanhatta alone in the grief, the tabla rolling up as the giant rises, santoor and jaltarang trading calls for question and answer, a held tanpura for the choice, the sitar for the reason, the full band for the rising, and jaltarang and santoor shimmering home for Dharma
+  sound_world: [still lake water lapping at a reedy bank, a sarus crane's bugling call, a deer's hooves bounding through the forest, a longbow loosing arrows into the sky, bodies dropping softly onto the earth]
+  structure: a test at water where strength fails and wisdom answers, turned by one choice of kindness, ending in the tester revealed as the father
+  opening: a still dark lake at dusk with a lone crane in its shallows
+  signature: a man kneeling with his hand on his fallen brother's chest while a palm-tall giant leans over the water toward him
+  ending: four brothers risen at the lake's edge and a white and gold god standing on one leg in the water, blessing the eldest

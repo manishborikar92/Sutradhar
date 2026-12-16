@@ -313,3 +313,35 @@ def test_v1_captions_and_p1_r1_poster_contract():
 
     film_src = (ENGINE / "film.js").read_text(encoding="utf-8")
     assert film_src.index("look.finish(") < film_src.index("opts.captionPass") < film_src.index("flash(ctx, fade")
+
+
+def test_the_look_stages_a_lake_its_birds_a_running_deer_and_a_giant():
+    """A lake lying in the clearing (earth's pond), a sarus crane in it, a deer running with the
+    fire-sticks in its antlers, a volley of arrows, a bow and a mace to carry, and a yaksha tall
+    as a palm: each draws without error, and the giant and the deer have real sizes."""
+    assert "yaksha" in E.archetypes()
+    assert {"crane", "deer", "volley"} <= E.set_kinds()
+    kinds = E.world_kinds()
+    assert kinds["deer"][0] <= 0.9 <= kinds["deer"][1]
+    assert kinds["yaksha"][0] <= 5.2 <= kinds["yaksha"][1]
+    from sutradhar.blocking import Ground
+
+    g = Ground(pond=[{"x0": 3.8, "x1": 13.2}])
+    assert g.pond[0].x1 == 13.2 and g.pond[0].deep == 1.0
+    with pytest.raises(ValueError):
+        Ground(pond=[{"x0": 1, "x1": 2, "deep": 5}])
+    s = (ENGINE / "look" / "set.js").as_uri()
+    kit = (ENGINE / "look" / "kit.js").as_uri()
+    cast = (ENGINE / "look" / "cast.js").as_uri()
+    got = node(
+        f"Promise.all([import('{s}'), import('{kit}'), import('{cast}')]).then(([S, K, C]) => {{"
+        " const L = document.createElement('canvas').getContext('2d');"
+        " S.pond(L, 0, 3000, 0, 1.0, {}); S.crane(L, 0, 0, 1.0, { call: 1 }); S.deer(L, 0, 0, 1.0, { sticks: true });"
+        " S.volley(L, [0, 0], 1.2, { times: [1.0] }); S.bowProp(0)(L, { armF: { end: [0, 0] }, B: { headR: 100 } });"
+        " S.maceProp()(L, { armF: { end: [0, 0] }, sh: [0, -100], B: { headR: 100 } });"
+        " const env = { t: 1, cam: { x: 0, y: 0, zoom: 1, rot: 0 }, light: { dim: 0, warm: 0.5 }, view: [-4000, -4000, 4000, 4000] };"
+        " K.ground(L, 0, { ...env, ground: { pond: [{ x0: 1, x1: 4 }] } });"
+        " const d = { face: 1, speed: 2, from: 1 };"
+        " console.log(JSON.stringify([K.SET.deer.at(d, 0.5), K.SET.deer.at(d, 2) > 0, C.ARCHETYPES.yaksha.height])); })"
+    )
+    assert got[0] == 0 and got[1] is True and got[2] == 5.2
