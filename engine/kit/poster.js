@@ -1,177 +1,417 @@
 /**
- * The thumbnail: one clean frame of the film (no captions), cropped and lit for a small
- * screen, with a short headline in the look's title lettering.
- *
+ * Poster composer — turns one clean rendered frame of the film into a 9:16 P1-R1 Hinglish
+ * Upper-Sky Hero Lockup thumbnail:
  *   composePoster(src, spec, style, subjects) -> { url, report }
  *
- * src: the film's canvas after renderAt(t) with captions off. spec: { w, h, headline,
- * kicker?, place?: "top"|"bottom"|"auto", zoom?, focus?: [x, y] } in film pixels (1080x1920).
- * style: { font: '400 112px "Rozha One"', fill, stroke, kicker }. subjects: what the frame
- * registered with the QA probe (screen boxes and heads).
- *
- * The report is what the thumbnail gate reads (sutradhar/publish/thumbnail.py): the headline
- * box and size, its contrast (the outlined letter against what is behind it), how big the main figure is and
- * whether its face is in the picture and clear of the headline.
+ * spec: { w?: 1080, h?: 1920, headline, eyebrow?, kicker?, place?: "auto"|"top"|"bottom",
+ *         zoom?, focus?: [x, y] } in source film pixels (1080x1920).
+ * style: P1-R1 tokens from look/kit.js (POSTER).
+ * subjects: what the QA probe registered (screen boxes, heads, key flag, alpha).
  */
-const SRC_W = 1080, SRC_H = 1920;
-const PANEL = 0.8; // width over height of the film panel on a wide cover
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
-/** WCAG relative luminance and contrast ratio. */
 function lum([r, g, b]) {
-  const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const f = (v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
+
+/** WCAG contrast ratio between two RGB triples. */
 export function contrast(a, b) {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 }
 
-/** '400 112px "Rozha One"' -> (px) => '400 {px}px "Rozha One"' */
-function fontOf(spec) {
-  const m = /^\s*(\d{3}|normal|bold)?\s*\d+(?:\.\d+)?px\s+(.+)$/.exec(spec || "");
-  const weight = m && m[1] ? m[1] : "700", family = m ? m[2] : "sans-serif";
-  return (px) => `${weight} ${Math.round(px)}px ${family}`;
-}
-
-/** Break the headline into at most two lines that each fit `maxW` at `px`. */
-function layout(c, text, font, px, maxW) {
-  c.font = font(px);
-  if (c.measureText(text).width <= maxW) return [text];
-  const words = text.split(/\s+/);
-  if (words.length < 2) return [text];
-  let best = null;
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
-    const w = Math.max(c.measureText(a).width, c.measureText(b).width);
-    if (!best || w < best.w) best = { w, lines: [a, b] };
+function sampleBg(c, box, W, H) {
+  const ix = Math.max(0, box[0] | 0), iy = Math.max(0, box[1] | 0);
+  const iw = Math.max(1, Math.min(W, box[2] | 0) - ix);
+  const ih = Math.max(1, Math.min(H, box[3] | 0) - iy);
+  const px4 = c.getImageData(ix, iy, iw, ih).data;
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < px4.length; i += 16) {
+    r += px4[i]; g += px4[i + 1]; b += px4[i + 2]; n++;
   }
-  return best.lines;
+  return n ? [r / n, g / n, b / n] : [16, 20, 32];
 }
 
+function measureTracked(c, text, tracking = 0) {
+  const chars = [...text];
+  let w = 0, maxA = 0, maxD = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const m = c.measureText(chars[i]);
+    w += m.width + (i < chars.length - 1 ? tracking : 0);
+    maxA = Math.max(maxA, m.actualBoundingBoxAscent || 0);
+    maxD = Math.max(maxD, m.actualBoundingBoxDescent || 0);
+  }
+  const fullM = c.measureText(text);
+  return {
+    w,
+    ascent: Math.max(maxA, fullM.actualBoundingBoxAscent || 0),
+    descent: Math.max(maxD, fullM.actualBoundingBoxDescent || 0),
+  };
+}
+
+function drawTracked(c, text, xCenter, baselineY, tracking = 0) {
+  const m = measureTracked(c, text, tracking);
+  let x = xCenter - m.w / 2;
+  c.textAlign = "left";
+  c.textBaseline = "alphabetic";
+  for (const ch of [...text]) {
+    c.fillText(ch, x, baselineY);
+    x += c.measureText(ch).width + tracking;
+  }
+  return m;
+}
+
+function layoutPill(c, text, fontFam, weight, basePx, tracking, padX, padY, maxW) {
+  let px = basePx;
+  c.font = `${weight} ${px}px "${fontFam}"`;
+  let m = measureTracked(c, text, tracking);
+  if (m.w + padX * 2 > maxW) {
+    px = Math.max(20, Math.round(px * ((maxW - padX * 2) / Math.max(1, m.w))));
+    c.font = `${weight} ${px}px "${fontFam}"`;
+    m = measureTracked(c, text, tracking);
+  }
+  const capH = m.ascent + m.descent;
+  return { text, font: `${weight} ${px}px "${fontFam}"`, tracking, padX, padY, m, pw: Math.round(m.w + padX * 2), ph: Math.round(capH + padY * 2) };
+}
+
+function drawPillCentered(c, info, xCenter, topY, { fill, textCol, borderCol = null, borderW = 2.4 }) {
+  const { text, font, tracking, m, pw, ph } = info;
+  const px0 = Math.round(xCenter - pw / 2);
+  const pillMidY = topY + ph / 2;
+  const baselineY = pillMidY + (m.ascent - m.descent) / 2;
+
+  c.save();
+  c.font = font;
+  c.textBaseline = "alphabetic";
+  c.shadowColor = "rgba(0,0,0,0.45)";
+  c.shadowBlur = 14;
+  c.shadowOffsetY = 4;
+  c.beginPath();
+  c.roundRect(px0, topY, pw, ph, ph / 2);
+  c.fillStyle = Array.isArray(fill) ? css(fill, fill[3] ?? 1) : fill;
+  c.fill();
+  c.shadowBlur = 0;
+  c.shadowOffsetY = 0;
+
+  if (borderCol) {
+    c.lineWidth = borderW;
+    c.strokeStyle = Array.isArray(borderCol) ? css(borderCol, borderCol[3] ?? 1) : borderCol;
+    c.stroke();
+  }
+  c.fillStyle = css(textCol);
+  drawTracked(c, text, px0 + pw / 2, baselineY, tracking);
+  c.restore();
+  return [px0, topY, px0 + pw, topY + ph];
+}
+
+function splitHeadlineLines(c, text, weight, px, fontFam, maxW) {
+  const clean = String(text || "").trim().toUpperCase();
+  if (!clean) return [""];
+  if (clean.includes("\n")) return clean.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 2);
+
+  const words = clean.split(/\s+/);
+  if (words.length <= 1) return [clean];
+  c.font = `${weight} ${px}px "${fontFam}"`;
+  let best = null, bestDiff = 1e9;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" ");
+    const b = words.slice(i).join(" ");
+    const wa = c.measureText(a).width, wb = c.measureText(b).width;
+    const over = Math.max(0, Math.max(wa, wb) - maxW) * 4;
+    const score = Math.abs(wa - wb) + over;
+    if (score < bestDiff) { bestDiff = score; best = [a, b]; }
+  }
+  return best || [clean];
+}
+
+function measureHeadlineBlock(c, rawText, style, maxW) {
+  const fontFam = style.fontFam || "Poppins";
+  const weight = style.weight || 900;
+  const lineGap = style.lineGap ?? 20;
+  let px = style.px ?? 112;
+  const lines = splitHeadlineLines(c, rawText, weight, px, fontFam, maxW);
+  const measureAll = (size) => {
+    c.font = `${weight} ${size}px "${fontFam}"`;
+    return lines.map((t) => {
+      const m = c.measureText(t);
+      return { t, w: m.width, a: m.actualBoundingBoxAscent || size * 0.72, d: m.actualBoundingBoxDescent || size * 0.16 };
+    });
+  };
+  let ms = measureAll(px);
+  let widest = Math.max(...ms.map((m) => m.w), 1);
+  if (widest > maxW) {
+    px = Math.max(64, Math.floor(px * (maxW / widest)));
+    ms = measureAll(px);
+    widest = Math.max(...ms.map((m) => m.w), 1);
+  }
+  const h = ms.reduce((acc, m) => acc + m.a + m.d, 0) + lineGap * Math.max(0, ms.length - 1);
+  return { lines, ms, px, widest, h, fontFam, weight, lineGap };
+}
+
+/** Frame the hero cleanly in 9:16 portrait and render the P1-R1 3-tier Hinglish upper-sky lockup. */
 export function composePoster(src, spec, style, subjects = []) {
-  const W = spec.w, H = spec.h, aspect = W / H;
+  const W = spec.w || 1080, H = spec.h || 1920;
+  const SRC_W = src.width, SRC_H = src.height;
   const out = document.createElement("canvas");
   out.width = W; out.height = H;
   const c = out.getContext("2d", { willReadFrequently: true });
 
-  // what the picture is about: the key figures that are solid in this frame
-  const keys = subjects.filter((s) => s.key && (s.alpha ?? 1) > 0.5 && s.headC);
-  const focus = spec.focus ?? (keys.length
-    ? [keys.reduce((a, s) => a + s.headC[0], 0) / keys.length, keys.reduce((a, s) => a + s.headC[1], 0) / keys.length]
-    : [SRC_W / 2, SRC_H / 2]);
-
-  // crop: the widest window of this aspect, tightened by zoom, kept on the frame. A wide
-  // cover cut from a tall film would only show a strip through the figures' middles, so
-  // there the frame stands as a tall panel in the middle, the same picture blurred and
-  // darkened behind it out to the edges.
-  const zoom = Math.max(1, spec.zoom ?? 1);
-  const panel = aspect > 1 ? PANEL : aspect;
-  let cw = SRC_W / zoom, ch = cw / panel;
-  if (ch > SRC_H / zoom) { ch = SRC_H / zoom; cw = ch * panel; }
-  const cx = clamp(focus[0] - cw / 2, 0, SRC_W - cw), cy = clamp(focus[1] - ch * 0.45, 0, SRC_H - ch);
-  const k = H / ch, ox = (W - cw * k) / 2, map = ([x, y]) => [ox + (x - cx) * k, (y - cy) * k];
-
-  // a little more punch than the film: thumbnails are seen small and next to bright ones
-  if (ox > 0) {
-    c.filter = "blur(18px) brightness(0.55) saturate(1.1)";
-    const bw = cw, bh = bw / aspect, by = clamp(cy + ch / 2 - bh / 2, 0, SRC_H - bh);
-    c.drawImage(src, cx, by, bw, bh, -40, -40, W + 80, H + 80);
-  }
-  c.filter = "contrast(1.08) saturate(1.15)";
-  c.drawImage(src, cx, cy, cw, ch, ox, 0, cw * k, H);
-  c.filter = "none";
-  if (ox > 0) {
-    c.save(); c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 24; c.strokeStyle = "rgba(0,0,0,0.5)"; c.lineWidth = 2;
-    c.strokeRect(ox, -2, cw * k, H + 4); c.restore();
-  }
-  const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6);
-  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.38)");
-  c.fillStyle = vg; c.fillRect(0, 0, W, H);
-
-  // the figures in thumbnail pixels
-  const figs = keys.map((s) => {
-    const [x0, y0] = map([s.box[0], s.box[1]]), [x1, y1] = map([s.box[2], s.box[3]]);
-    return { id: s.id, box: [x0, y0, x1, y1], head: map(s.headC), headR: (s.headR ?? 40) * k };
+  const allKeys = subjects.filter((s) => s.key && (s.alpha ?? 1) > 0.5 && s.headC);
+  // Ignore partial edge silhouettes (< 35% width or face outside source frame) when auto-framing the hero
+  const onScreenKeys = allKeys.filter((s) => {
+    const bw = Math.max(1, s.box[2] - s.box[0]);
+    const visW = Math.max(0, Math.min(SRC_W, s.box[2]) - Math.max(0, s.box[0]));
+    const hr = s.headR ?? 40;
+    const faceOn = s.headC[0] >= hr && s.headC[0] <= SRC_W - hr && s.headC[1] >= hr && s.headC[1] <= SRC_H - hr;
+    return visW / bw >= 0.45 && faceOn;
   });
+  const keys = onScreenKeys.length ? onScreenKeys : allKeys;
+  const fill = style.fill || [255, 255, 255];
+  const gold = style.gold || [252, 206, 84];
+  const stroke = style.stroke || [12, 10, 14];
+  const gap = style.gap ?? 28;
+  const fontFam = style.fontFam || "Poppins";
+  const maxTextW = W * 0.74;
 
-  // the headline: as big as fits, top or bottom, wherever it covers less of the faces
-  const font = fontOf(style.font), portrait = H > W;
-  const maxPx = H * (portrait ? 0.105 : 0.2), minPx = H * (portrait ? 0.07 : 0.13), maxW = W * 0.9;
-  const text = (spec.headline || "").trim();
-  let px = maxPx, lines = layout(c, text, font, px, maxW);
-  c.font = font(px);
-  let widest = Math.max(...lines.map((l) => c.measureText(l).width), 1);
-  if (widest > maxW) { px = Math.max(minPx, px * (maxW / widest)); lines = layout(c, text, font, px, maxW); c.font = font(px); widest = Math.max(...lines.map((l) => c.measureText(l).width), 1); }
-  if (widest > maxW) { px *= maxW / widest; c.font = font(px); widest = Math.max(...lines.map((l) => c.measureText(l).width), 1); }
-  const lh = px * 1.22, kick = (spec.kicker || "").trim(), kpx = px * 0.42;
-  const blockH = lines.length * lh + (kick ? kpx * 1.5 : 0), pad = H * 0.045;
-  const boxAt = (place) => {
-    const y0 = place === "top" ? pad : H - pad - blockH;
-    return [W / 2 - widest / 2 - px * 0.12, y0, W / 2 + widest / 2 + px * 0.12, y0 + blockH];
-  };
-  const covers = (b) => figs.reduce((a, f) => {
-    const dx = clamp(f.head[0], b[0], b[2]) - f.head[0], dy = clamp(f.head[1], b[1], b[3]) - f.head[1];
-    return a + (Math.hypot(dx, dy) < f.headR * 1.15 ? 1 : 0);
-  }, 0);
-  let place = spec.place && spec.place !== "auto" ? spec.place : (covers(boxAt("top")) <= covers(boxAt("bottom")) ? "top" : "bottom");
-  const box = boxAt(place);
+  // Measure lockup height up front so upper-sky framing preserves crown & feet cleanly
+  const eyebrowText = (spec.eyebrow || "").trim().toUpperCase();
+  const kickerText = (spec.kicker || "").trim().toUpperCase();
+  const topPill = eyebrowText ? layoutPill(c, eyebrowText, fontFam, 800, 32, 2.8, 44, 16, maxTextW) : null;
+  const hl = measureHeadlineBlock(c, spec.headline, style, maxTextW);
+  const subPill = kickerText ? layoutPill(c, kickerText, fontFam, 700, 28, 2.0, 42, 15, maxTextW) : null;
+  const lockupH = (topPill ? topPill.ph + gap : 0) + hl.h + (subPill ? gap + subPill.ph : 0);
 
-  // a soft dark band behind the letters, so they read on any picture
-  const bandH = blockH + pad * 1.2 + H * 0.16, by = place === "top" ? 0 : H - bandH;
-  const band = c.createLinearGradient(0, by, 0, by + bandH);
-  // dark under the letters, fading out past them into the picture
-  const inner = (pad * 1.2 + blockH) / bandH;
-  const stops = [[0, 0.8], [inner, 0.66], [1, 0]];
-  for (const [o, a] of stops) band.addColorStop(place === "top" ? o : 1 - o, `rgba(10,6,4,${a})`);
-  c.fillStyle = band; c.fillRect(0, by, W, bandH);
-  // what is behind the letters now: the mean colour under the headline box
-  const ix = Math.max(0, box[0] | 0), iy = Math.max(0, box[1] | 0);
-  const iw = Math.max(1, Math.min(W, box[2] | 0) - ix), ih = Math.max(1, Math.min(H, box[3] | 0) - iy);
-  const px4 = c.getImageData(ix, iy, iw, ih).data;
-  let r = 0, g = 0, b = 0, n = 0;
-  for (let i = 0; i < px4.length; i += 16) { r += px4[i]; g += px4[i + 1]; b += px4[i + 2]; n++; }
-  const behind = [r / n, g / n, b / n];
+  // Horizontal framing: gentle hero zoom when characters cluster tightly; preserve wide two-shots & vertical headroom
+  let zoom = spec.zoom && spec.zoom > 1.001 ? spec.zoom : 1.0;
+  if (zoom <= 1.001 && keys.length) {
+    const minX = Math.min(...keys.map((s) => s.box[0]));
+    const maxX = Math.max(...keys.map((s) => s.box[2]));
+    const crownAll = Math.min(...keys.map((s) => Math.min(s.box[1], s.headC[1] - (s.headR ?? 40) * 1.45)));
+    const feetAll = Math.max(...keys.map((s) => s.box[3]));
+    const span = maxX - minX;
+    const availH = H - ((style.eyebrowY ?? 294) + lockupH + 56) - 24;
+    const maxVertZoom = feetAll > crownAll ? availH / (feetAll - crownAll) : 1.22;
+    if (span < 680) zoom = clamp(Math.min((W * 0.84) / Math.max(520, span + 320), maxVertZoom), 1.0, 1.22);
+  }
+  const cw = SRC_W / zoom;
+  const tallMain = [...keys].sort((a, b) => (b.box[3] - b.box[1]) - (a.box[3] - a.box[1]))[0];
+  const focusX = spec.focus
+    ? spec.focus[0]
+    : keys.length === 1
+    ? clamp((keys[0].box[0] + keys[0].box[2]) / 2, cw * 0.35, SRC_W - cw * 0.35)
+    : keys.length > 1
+    ? (Math.min(...keys.map((s) => s.box[0])) + Math.max(...keys.map((s) => s.box[2]))) / 2
+    : SRC_W / 2;
+  // Bias cx cleanly away from any excluded partial edge silhouette so its clipped limb doesn't creep in
+  let cx = clamp(focusX - cw / 2, 0, Math.max(0, SRC_W - cw));
+  for (const edge of allKeys) {
+    if (keys.includes(edge)) continue;
+    if (edge.box[0] > SRC_W * 0.65 && cx + cw > edge.box[0] + 4) {
+      cx = clamp(edge.box[0] - cw - 8, 0, Math.max(0, SRC_W - cw));
+    } else if (edge.box[2] < SRC_W * 0.35 && cx < edge.box[2] - 4) {
+      cx = clamp(edge.box[2] + 8, 0, Math.max(0, SRC_W - cw));
+    }
+  }
 
-  const fill = style.fill ?? [255, 212, 58], stroke = style.stroke ?? [22, 12, 8], kcol = style.kicker ?? [250, 244, 230];
-  c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.miterLimit = 2;
-  let y = box[1] + lh / 2;
-  if (kick && place === "bottom") { drawKicker(box[1] + kpx * 0.75); y += kpx * 1.5; }
-  for (const line of lines) {
-    c.font = font(px);
+  // Vertical headroom: extend deep atmospheric sky behind top scrim so tall crowns & feet both fit cleanly
+  const place = spec.place === "bottom" ? "bottom" : "top";
+  const k = W / cw;
+  const visKeys = keys.filter((s) => s.box[2] > cx + 20 && s.box[0] < cx + cw - 20);
+  const topEy = place === "top" ? (style.eyebrowY ?? 294) : H - 150 - lockupH;
+  const textBot = topEy + lockupH;
+  let dstY = 0, cy = 0;
+
+  if (visKeys.length) {
+    const crownSrc = Math.min(...visKeys.map((s) => Math.min(s.box[1], s.headC[1] - (s.headR ?? 40) * 1.45)));
+    const feetSrc = Math.max(...visKeys.map((s) => s.box[3]));
+    if (place === "top") {
+      const minShift = textBot + 52 - crownSrc * k;
+      const maxShift = H - 24 - feetSrc * k;
+      const preferred = crownSrc * k < textBot + 160 ? 220 : 120;
+      const shift = minShift <= maxShift ? clamp(preferred, minShift, Math.min(340, maxShift)) : clamp(maxShift, -320, 260);
+      if (shift >= 0) {
+        dstY = Math.round(clamp(shift, 0, 340));
+        cy = 0;
+      } else {
+        dstY = 0;
+        cy = clamp(-shift / k, 0, Math.max(0, SRC_H - H / k));
+      }
+    } else {
+      const focusY = spec.focus ? spec.focus[1] : tallMain ? tallMain.headC[1] : SRC_H * 0.45;
+      cy = clamp(focusY - (H / k) * 0.42, 0, Math.max(0, SRC_H - H / k));
+    }
+  }
+  const drawH = H - dstY;
+  const ch = drawH / k;
+  const map = ([x, y]) => [(x - cx) * k, (y - cy) * k + dstY];
+
+  // Continuous deep upper-sky gradient behind extended top strip + subtle vibrancy punch
+  const skyFill = c.createLinearGradient(0, 0, 0, Math.max(420, dstY + 260));
+  skyFill.addColorStop(0, "rgb(11, 14, 24)");
+  skyFill.addColorStop(1, "rgb(16, 20, 32)");
+  c.fillStyle = skyFill;
+  c.fillRect(0, 0, W, H);
+
+  c.filter = "contrast(1.10) saturate(1.16)";
+  c.drawImage(src, cx, cy, cw, ch, 0, dstY, W, drawH);
+  c.filter = "none";
+
+  // Warm rim halo behind main figure for mobile thumbnail pop
+  if (tallMain) {
+    const heroPt = map([(tallMain.box[0] + tallMain.box[2]) / 2, (tallMain.box[1] + tallMain.box[3]) * 0.52]);
+    const haloCol = style.haloCol || [255, 198, 92];
     c.save();
-    c.shadowColor = "rgba(0,0,0,0.55)"; c.shadowBlur = px * 0.18; c.shadowOffsetY = px * 0.06;
-    c.lineWidth = px * 0.16; c.strokeStyle = css(stroke); c.strokeText(line, W / 2, y);
+    c.globalCompositeOperation = "screen";
+    const g = c.createRadialGradient(heroPt[0], heroPt[1], 12, heroPt[0], heroPt[1], W * 0.48);
+    g.addColorStop(0, css(haloCol, 0.24));
+    g.addColorStop(0.5, css(haloCol, 0.10));
+    g.addColorStop(1, css(haloCol, 0));
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
     c.restore();
-    c.fillStyle = css(fill); c.fillText(line, W / 2, y);
-    y += lh;
-  }
-  if (kick && place === "top") drawKicker(y - lh / 2 + kpx * 0.9);
-  function drawKicker(yy) {
-    c.font = font(kpx); c.lineWidth = kpx * 0.14; c.strokeStyle = css(stroke);
-    c.strokeText(kick, W / 2, yy); c.fillStyle = css(kcol); c.fillText(kick, W / 2, yy);
   }
 
-  // the main figure: the tallest key figure whose face is in the picture (a body cut off at
-  // the neck is not what a thumbnail is about); on a wide cover, the picture is the panel
-  const L = ox, R = W - ox;
-  const inside = figs.map((f) => {
-    const x0 = clamp(f.box[0], L, R), x1 = clamp(f.box[2], L, R), y0 = clamp(f.box[1], 0, H), y1 = clamp(f.box[3], 0, H);
-    const faceIn = f.head[0] >= L && f.head[0] <= R && f.head[1] - f.headR >= 0 && f.head[1] + f.headR <= H;
+  // Soft perimeter vignette + subtle bottom leg-grounding shade
+  const vg = c.createRadialGradient(W / 2, H * 0.54, W * 0.34, W / 2, H * 0.54, Math.hypot(W, H) * 0.56);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(6,8,14,0.24)");
+  c.fillStyle = vg;
+  c.fillRect(0, 0, W, H);
+
+  const bg = c.createLinearGradient(0, H - 240, 0, H);
+  bg.addColorStop(0, "rgba(8,10,16,0)");
+  bg.addColorStop(1, "rgba(8,10,16,0.35)");
+  c.fillStyle = bg;
+  c.fillRect(0, H - 240, W, 240);
+
+  // Scrim behind the headline zone for crisp WCAG separation
+  if (place === "top") {
+    const bandH = Math.max(620, textBot + 60);
+    const sg = c.createLinearGradient(0, 0, 0, bandH);
+    sg.addColorStop(0, "rgba(10,14,26,0.92)");
+    sg.addColorStop(0.66, "rgba(10,14,26,0.52)");
+    sg.addColorStop(1, "rgba(10,14,26,0)");
+    c.fillStyle = sg;
+    c.fillRect(0, 0, W, bandH);
+  } else {
+    const sg = c.createLinearGradient(0, topEy - 80, 0, H);
+    sg.addColorStop(0, "rgba(10,14,26,0)");
+    sg.addColorStop(0.4, "rgba(10,14,26,0.58)");
+    sg.addColorStop(1, "rgba(10,14,26,0.92)");
+    c.fillStyle = sg;
+    c.fillRect(0, topEy - 80, W, H - (topEy - 80));
+  }
+
+  const sampleBox = [W * 0.14, Math.max(0, topEy - 4), W * 0.86, Math.min(H, textBot + 4)];
+  const behind = sampleBg(c, sampleBox, W, H);
+
+  // Draw P1-R1 3-Tier Lockup
+  const boxes = [];
+  let curY = topEy;
+  if (topPill) {
+    boxes.push(drawPillCentered(c, topPill, W / 2, curY, {
+      fill: style.eyebrowFill || gold,
+      textCol: style.eyebrowText || [18, 16, 20],
+    }));
+    curY = boxes[boxes.length - 1][3] + gap;
+  }
+
+  c.save();
+  c.font = `${hl.weight} ${hl.px}px "${hl.fontFam}"`;
+  c.textBaseline = "alphabetic";
+  c.textAlign = "center";
+  c.lineJoin = "round";
+  c.miterLimit = 2;
+  let hlTop = curY, hlBot = curY;
+  hl.ms.forEach((m, idx) => {
+    const baseY = curY + m.a;
+    if (idx === 0) hlTop = curY;
+    hlBot = baseY + m.d;
+    const lineCol = hl.lines.length === 1 || idx > 0 ? gold : fill;
+    c.save();
+    c.shadowColor = "rgba(0,0,0,0.72)";
+    c.shadowBlur = hl.px * 0.14;
+    c.shadowOffsetY = hl.px * 0.05;
+    c.lineWidth = hl.px * 0.088;
+    c.strokeStyle = css(stroke);
+    c.strokeText(m.t, W / 2, baseY);
+    c.restore();
+    c.fillStyle = css(lineCol);
+    c.fillText(m.t, W / 2, baseY);
+    curY = hlBot + hl.lineGap;
+  });
+  c.restore();
+  boxes.push([W / 2 - hl.widest / 2, hlTop, W / 2 + hl.widest / 2, hlBot]);
+
+  if (subPill) {
+    curY = hlBot + gap;
+    boxes.push(drawPillCentered(c, subPill, W / 2, curY, {
+      fill: style.kickerFill || [12, 16, 30, 0.92],
+      textCol: style.kicker || [246, 246, 252],
+      borderCol: style.kickerBorder || [120, 178, 220],
+      borderW: 2.4,
+    }));
+  }
+
+  const box = [
+    Math.min(...boxes.map((b) => b[0])),
+    Math.min(...boxes.map((b) => b[1])),
+    Math.max(...boxes.map((b) => b[2])),
+    Math.max(...boxes.map((b) => b[3])),
+  ];
+
+  // Subject & crown-clearance telemetry (exclude off-frame edge limbs; include mukut spires via box[1])
+  let minCrownGap = 9999;
+  const mappedFigs = keys.map((s) => {
+    const [x0, y0] = map([s.box[0], s.box[1]]), [x1, y1] = map([s.box[2], s.box[3]]);
+    const head = map(s.headC), headR = (s.headR ?? 40) * k;
+    return { id: s.id, box: [x0, y0, x1, y1], head, headR };
+  });
+  const inside = mappedFigs.map((f) => {
+    const x0 = clamp(f.box[0], 0, W), x1 = clamp(f.box[2], 0, W), y0 = clamp(f.box[1], 0, H), y1 = clamp(f.box[3], 0, H);
+    const faceIn = f.head[0] >= f.headR && f.head[0] <= W - f.headR && f.head[1] >= f.headR && f.head[1] <= H - f.headR;
     const dx = clamp(f.head[0], box[0], box[2]) - f.head[0], dy = clamp(f.head[1], box[1], box[3]) - f.head[1];
-    return { id: f.id, h: Math.max(0, y1 - y0) / H, area: (Math.max(0, x1 - x0) * Math.max(0, y1 - y0)) / (W * H),
-      face_in: faceIn, face_clear: Math.hypot(dx, dy) >= f.headR * 1.05, head_r: f.headR / H };
+    const crownTop = Math.min(f.box[1], f.head[1] - f.headR * 1.45);
+    const headBox = [f.head[0] - f.headR * 1.05, crownTop, f.head[0] + f.headR * 1.05, f.head[1] + f.headR];
+    const ovX = Math.min(box[2], headBox[2]) - Math.max(box[0], headBox[0]);
+    const ovY = Math.min(box[3], headBox[3]) - Math.max(box[1], headBox[1]);
+    if (f.box[2] > 0 && f.box[0] < W && faceIn) {
+      if (ovX > 0 && ovY > 0) minCrownGap = Math.min(minCrownGap, -Math.round(Math.min(ovX, ovY)));
+      else minCrownGap = Math.min(minCrownGap, Math.round(crownTop - box[3]));
+    }
+    return {
+      id: f.id,
+      h: +(Math.max(0, y1 - y0) / H).toFixed(4),
+      area: +((Math.max(0, x1 - x0) * Math.max(0, y1 - y0)) / (W * H)).toFixed(4),
+      face_in: faceIn,
+      face_clear: Math.hypot(dx, dy) >= f.headR * 1.05,
+      head_r: +(f.headR / H).toFixed(4),
+      feet_y: +f.box[3].toFixed(1),
+    };
   }).sort((p, q) => (q.face_in - p.face_in) || q.h - p.h);
 
   const report = {
-    w: W, h: H, place, lines, px: +px.toFixed(1), px_share: +(px / H).toFixed(4),
-    box: box.map((v) => +v.toFixed(1)), fill, stroke, behind: behind.map((v) => +v.toFixed(1)),
-    // an outlined letter stands apart by whichever of its two colours differs from the picture,
-    // and only as well as the fill differs from its own outline
-    contrast: +Math.min(contrast(fill, stroke), Math.max(contrast(fill, behind), contrast(stroke, behind))).toFixed(2),
-    fill_contrast: +contrast(fill, behind).toFixed(2), stroke_contrast: +contrast(fill, stroke).toFixed(2),
-    figures: inside, crop: [cx, cy, cw, ch].map((v) => +v.toFixed(1)),
+    w: W, h: H, place,
+    lines: hl.lines, eyebrow: eyebrowText, kicker: kickerText,
+    px: +hl.px.toFixed(1), px_share: +(hl.px / H).toFixed(4),
+    box: box.map((v) => +v.toFixed(1)),
+    margin_x: +Math.min(box[0], W - box[2]).toFixed(1),
+    fill: gold, stroke, behind: behind.map((v) => +v.toFixed(1)),
+    contrast: +Math.min(contrast(gold, stroke), Math.max(contrast(gold, behind), contrast(stroke, behind))).toFixed(2),
+    fill_contrast: +contrast(gold, behind).toFixed(2),
+    stroke_contrast: +contrast(gold, stroke).toFixed(2),
+    figures: inside,
+    crop: [cx, cy, cw, ch].map((v) => +v.toFixed(1)),
+    dst_y: dstY,
+    safe_2_3: box[1] >= 150 && box[3] <= 1770,
+    safe_4_5: box[1] >= 285 && box[3] <= 1635,
+    face_crown_clear: minCrownGap >= 0,
+    crown_gap_px: minCrownGap === 9999 ? 999 : minCrownGap,
   };
   return { url: out.toDataURL("image/png"), report };
 }

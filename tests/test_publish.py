@@ -47,7 +47,7 @@ RELEASE = {
     "pinned_comment": "Aapke hisaab se raja paidal kyon gaye, rath mein kyon nahi?",
     "tags": ["raja aur rishi", "aashirvaad", "kathputli", "Hindi kahani"],
     "hashtags": ["#Shorts", "#Kahani", "#Rishi"],
-    "thumbnail": {"headline": "राजा और ऋषि", "options": [{"t": 0.5}, {"t": 1.5}, {"t": 2.5}], "pick": 2},
+    "thumbnail": {"eyebrow": "Upanishad", "headline": "Raja aur Rishi", "kicker": "Subah Ki Katha", "options": [{"t": 0.5}, {"t": 1.5}, {"t": 2.5}], "pick": 2},
 }
 
 
@@ -64,8 +64,11 @@ def fake_thumbnails(root, release=RELEASE, **report):
             "t": it["t"],
             "w": it["w"],
             "h": it["h"],
-            "px_share": 0.1 if it["h"] > it["w"] else 0.18,
+            "px_share": 0.058,
             "contrast": 9.0,
+            "fill_contrast": 9.0,
+            "safe_2_3": True,
+            "face_crown_clear": True,
             "figures": [{"id": "raja", "h": 0.5, "area": 0.2, "face_in": True, "face_clear": True}],
             "file": f"{it['name']}.jpg",
         }
@@ -294,11 +297,12 @@ def test_the_slot_works_without_a_time_zone_database(monkeypatch):
 # ------------------------------------------------------------------ the release gate
 def test_a_good_release_packages_the_approved_film(packaged):
     rdir = R.release_dir(packaged, SAMPLE)
-    names = ["captions.srt", "cover-16x9.jpg", "cover.jpg", "manifest.json", "metadata.json", "metadata.md", "video.mp4"]
+    names = ["captions.srt", "cover.jpg", "manifest.json", "metadata.json", "metadata.md", "video.mp4"]
     assert sorted(p.name for p in rdir.iterdir()) == names
-    # the cover is the picked design, not a frame grab
+    assert not (rdir / "cover-16x9.jpg").exists()
+    # the cover is the picked 9:16 P1-R1 design, not a frame grab
     assert (rdir / "cover.jpg").read_bytes() == (TH.thumbs_dir(packaged, SAMPLE) / "option-2-9x16.jpg").read_bytes()
-    assert Image.open(rdir / "cover-16x9.jpg").size == (1280, 720)
+    assert Image.open(rdir / "cover.jpg").size == (1080, 1920)
     meta = json.loads((rdir / "metadata.json").read_text(encoding="utf-8"))
     sn, st = meta["snippet"], meta["status"]
     assert st == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False, "license": "youtube", "embeddable": True}
@@ -360,9 +364,10 @@ def test_the_metadata_sheet_is_kept_with_the_episode(root):
     md = R.write_metadata(root, SAMPLE, R.Release(**RELEASE), d)
     js = json.loads((md.parent / R.METADATA_JSON).read_text(encoding="utf-8"))
     assert js["title"] == RELEASE["title"] and len(js["title_options"]) == 3 and js["pinned_comment"]
-    assert "Sources:" in js["description"] and js["thumbnail"]["files"] == ["option-2-9x16.jpg", "option-2-16x9.jpg"]
+    assert "Sources:" in js["description"] and js["thumbnail"]["files"] == ["option-2-9x16.jpg"]
     text = md.read_text(encoding="utf-8")
-    for part in ("## Title", "## Description", "## Pinned comment", "## Thumbnail", "Option 2: frame at 1.5 s (picked)"):
+    assert "1280x720" not in text
+    for part in ("## Title", "## Description", "## Pinned comment", "## Thumbnail", "Eyebrow:", "Kicker:", "Option 2: frame at 1.5 s (picked)"):
         assert part in text
 
 
@@ -382,7 +387,7 @@ def test_every_field_on_the_metadata_sheet_copies_whole_and_alone(root):
             body.append(line)
     assert fence is None, "every fence is closed"
     fields = [s["title"], *[o for o in s["title_options"] if o != s["title"]], s["description"], ", ".join(s["tags"])]
-    fields += [" ".join(s["hashtags"]), s["pinned_comment"], s["thumbnail"]["headline"]]
+    fields += [" ".join(s["hashtags"]), s["pinned_comment"], s["thumbnail"]["eyebrow"], s["thumbnail"]["headline"], s["thumbnail"]["kicker"]]
     for f in fields:
         assert f in blocks, f"{f[:40]!r} is not a block of its own"
     assert R.copy_block("a ```` b")[0] == "`````text"
@@ -391,15 +396,19 @@ def test_every_field_on_the_metadata_sheet_copies_whole_and_alone(root):
 @pytest.mark.parametrize(
     "change, report, check",
     [
-        ({"headline": "राजा और ऋषि की एक बहुत लंबी कहानी"}, {}, "headline_short"),
-        ({"headline": "Raja aur Rishi"}, {}, "headline_devanagari"),
+        ({"headline": "Raja aur Rishi Ki Ek Bahut Lambi Kahani"}, {}, "headline_short"),
+        ({"headline": "राजा और ऋषि"}, {}, "headline_hinglish"),
+        ({"eyebrow": "Yeh Eyebrow Bahut Zyada Lamba Hai"}, {}, "pills_short"),
         ({"options": [{"t": 0.5}, {"t": 0.9}, {"t": 2.5}]}, {}, "options_to_choose"),
         ({"options": [{"t": 0.5}, {"t": 1.5}]}, {}, "options_to_choose"),
         ({"pick": 4}, {}, "pick_valid"),
+        ({}, {"w": 1280, "h": 720}, "portrait_only"),
         ({}, {"px_share": 0.03}, "headline_legible"),
         ({}, {"contrast": 2.1}, "headline_contrast"),
+        ({}, {"safe_2_3": False}, "headline_safe_crops"),
         ({}, {"figures": [{"id": "raja", "h": 0.2, "area": 0.05, "face_in": True, "face_clear": True}]}, "subject_big"),
         ({}, {"figures": [{"id": "raja", "h": 0.5, "area": 0.2, "face_in": True, "face_clear": False}]}, "face_clear"),
+        ({}, {"face_crown_clear": False}, "face_clear"),
     ],
 )
 def test_the_thumbnail_gate_refuses(root, change, report, check):
@@ -409,8 +418,14 @@ def test_the_thumbnail_gate_refuses(root, change, report, check):
     assert not g.passed and any(f.startswith(check) for f in g.failures()), g.failures()
 
 
+def test_thumbnail_allows_deliberate_devanagari_override(root):
+    rel = RELEASE | {"thumbnail": RELEASE["thumbnail"] | {"headline": "राजा और ऋषि", "allow_devanagari": True}}
+    fake_thumbnails(root, rel)
+    assert TH.gate_thumbnail(root, SAMPLE, R.Release(**rel), 3.0).passed
+
+
 def test_a_thumbnail_drawn_from_an_older_plan_is_drawn_again(root):
-    rel = RELEASE | {"thumbnail": RELEASE["thumbnail"] | {"headline": "ऋषि का आशीर्वाद"}}
+    rel = RELEASE | {"thumbnail": RELEASE["thumbnail"] | {"headline": "Rishi Ka Aashirwad"}}
     g = TH.gate_thumbnail(root, SAMPLE, R.Release(**rel), 3.0)
     assert any(f.startswith("thumbnails_drawn") for f in g.failures())
     with pytest.raises(R.ReleaseError, match="thumbnails_drawn"):

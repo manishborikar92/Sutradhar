@@ -136,7 +136,7 @@ def tags(direction: str) -> str:
 
 
 def spoken_text(text: str) -> str:
-    """The words a line speaks: a leading "Name:" speaker label is shown, not said."""
+    """The words a line speaks: a leading "Name:" speaker tag marks the speaker, not spoken aloud."""
     head, sep, rest = text.partition(":")
     return rest.strip() if sep and len(head) <= 24 and " " not in head.strip() else text.strip()
 

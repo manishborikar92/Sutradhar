@@ -67,6 +67,7 @@ from .picture import (  # noqa: F401
     sky_problems,
     subject_visibility,
     text_cover_problems,
+    text_safe_problems,
     visible,
 )
 from .preproduction import (  # noqa: F401

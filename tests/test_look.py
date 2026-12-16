@@ -303,3 +303,14 @@ def test_every_archetype_gets_its_own_shoulder_width():
     )
     for name, got, want in v:
         assert got == want and got > 14, name
+
+
+def test_v1_captions_and_p1_r1_poster_contract():
+    kit = (ENGINE / "look" / "kit.js").as_uri()
+    data = node(f"import('{kit}').then(m => console.log(JSON.stringify({{ fonts: m.FONTS, poster: m.POSTER }})))")
+    fonts_joined = " ".join(data["fonts"])
+    assert "Poppins" in fonts_joined and "Noto Sans Devanagari" in fonts_joined and "Rozha One" in fonts_joined
+    assert data["poster"]["fontFam"] == "Poppins" and data["poster"]["eyebrowY"] == 294
+
+    film_src = (ENGINE / "film.js").read_text(encoding="utf-8")
+    assert film_src.index("look.finish(") < film_src.index("opts.captionPass") < film_src.index("flash(ctx, fade")

@@ -224,6 +224,7 @@ export function createFilm(opts) {
     const G = { ...DEFAULT_GRADE, ...(look.grade || {}), ...(shots[idx].grade || {}) };
     const info = { shot: shots[idx], idx, lt, canvas, grade: G, bloom: bloomPass, gradePass, tone: tonePass, vignette: vignettePass, grain: (a) => grainPass(t, a) };
     look.finish(ctx, t, info);
+    if (opts.captionPass) opts.captionPass(ctx, t);
     const fade = Math.max(post.fadeIn > 0 ? 1 - ramp(t, 0, post.fadeIn) : 0, post.fadeOut > 0 ? ramp(t, duration - post.fadeOut, duration - 0.1) : 0);
     if (fade > 0) flash(ctx, fade, [0, 0, 0]);
     if (opts.overlay) opts.overlay(ctx, t);

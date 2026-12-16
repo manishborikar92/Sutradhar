@@ -188,8 +188,9 @@ painted leather puppets of Andhra: opaque jointed puppets in saturated flat colo
 vermilion, emerald, indigo, lac) with one warm-black ink line, gold borders, beaded jewellery
 and tall crowns; broad chests, big almond eyes and a strong profile; on a charcoal night stage
 whose lamp glows amber from behind faceted mountains, over a lit clearing. `look.js` holds the
-palette (`PAL`), the line, the sky, the caption plaques (Tiro Devanagari Hindi on a gold-ruled
-dark plaque, titles in Rozha One) and the finish; `figures.js` draws the puppets on the solved
+palette (`PAL`), the line, the sky, backgroundless Hindi captions (Noto Sans Devanagari with
+word sync, no box or speaker name, anchored above the Shorts bottom bar; titles in Rozha One)
+and the finish; `figures.js` draws the puppets on the solved
 joints; `cast.js` and `set.js` are the libraries; `kit.js` is the contract. Its own cuts are
 `lamp` (the lamp cupped and opened) and `curtain` (a painted cloth swept across). A film makes
 the look its own by what it stages in it: its palette accents, its set and sky, its camera and
@@ -423,9 +424,11 @@ still stand less than `audio.voice_clear_db` (6 dB) over the score in the speech
 line, a loud bar), the bed dips further under that line, by at most `audio.voice_clear_max_db`.
 The mix gate's `voices_clear_of_the_bed` holds every line at least `sound.min_voice_over_bed_db`
 (3 dB) over the rest of the mix for most of the time its words sound.
-Captions come from the timeline's texts (`output/captions.srt`). A spoken line longer than one
-glance (16 aksharas) is shown as phrases: the cartouche is painted on once and its words change
-as each phrase is heard, timed by the take's word times; the .srt gets one entry a phrase.
+Captions come from the timeline's texts (`output/captions.srt`, which retains speaker labels for
+CC accessibility). On screen, V1 renders pure backgroundless `Noto Sans Devanagari` text centred at
+`caption_style.bottom_y` (`1506 px`, above the Shorts bottom UI), stripping speaker prefixes and
+splitting lines longer than `caption_style.max_phrase_aksharas` (`21`) along Hindi postposition,
+genitive and compound-verb boundaries; each active spoken word highlights in gold from its word timestamp.
 
 Before `make`, `python -m sutradhar animatic <slug>` draws a frame every half second and one
 just inside each new take, holds each over the mastered sound with the narration, and writes
@@ -438,7 +441,7 @@ hour's.
 There is one look, `engine/look/`, and every film is drawn in it. Change it there, for every
 film, never with a per-film switch or a second kit:
 
-- `look.js`: the palette (`PAL`), the ink line, the sky, the caption plaques, the cuts
+- `look.js`: the palette (`PAL`), the ink line, the sky, the V1 caption and title renderers, the cuts
   (`look.transitions`) and the `finish(ctx, t, info)` (grade, bloom, tone, vignette, grain
   through `info`).
 - `figures.js`: the puppets drawn on the solved joints. Everything it draws registers itself

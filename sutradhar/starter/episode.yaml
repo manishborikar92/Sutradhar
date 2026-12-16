@@ -12,7 +12,7 @@ title:
 duration: 75.0
 fps: 30
 seed: 20261211
-fonts: ["Rozha One", "Tiro Devanagari Hindi"]
+fonts: ["Poppins", "Noto Sans Devanagari", "Rozha One"]
 cues: {}
 audio:
   ambience_duck_db: 1.0

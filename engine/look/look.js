@@ -145,10 +145,153 @@ export function plate(c, text, y, a, o = {}) {
   c.restore();
   if (a > 0.5) registerText(o.id ?? text, [x0 - 12, y0, x0 + w + 12, y0 + h], text, o.kind ?? "caption");
 }
-/** A timeline text: the title in Rozha One high on the screen, everything else low. */
-export function caption(c, x, a) {
-  if (x.kind === "title") plate(c, x.text, 420, a, { id: x.id, size: 112, font: "Rozha One", kind: "title", color: PAL.amber });
-  else plate(c, x.text, 1600, a, { id: x.id, kind: x.kind, held: x.held });
+const CAPTION_ACTIVE = [255, 222, 48];
+const CAPTION_SPOKEN = [255, 254, 248];
+const CAPTION_PENDING = [235, 229, 216];
+
+function stripSpeakerPrefix(raw) {
+  const s = String(raw || "").trim();
+  const colon = s.indexOf(":");
+  if (colon > 0 && colon < 28 && !/[।!?]/.test(s.slice(0, colon))) return s.slice(colon + 1).trim();
+  return s;
+}
+
+function measureCaptionLine(c, segs, fontFam, baseWeight, px) {
+  c.textBaseline = "alphabetic";
+  let w = 0, maxA = 0, maxD = 0;
+  const widths = segs.map((s) => {
+    c.font = `${s.active ? Math.min(900, baseWeight + 100) : baseWeight} ${px}px "${fontFam}"`;
+    const m = c.measureText(s.text);
+    maxA = Math.max(maxA, m.actualBoundingBoxAscent || 0);
+    maxD = Math.max(maxD, m.actualBoundingBoxDescent || 0);
+    w += m.width;
+    return m.width;
+  });
+  return { w, widths, ascent: maxA, descent: maxD };
+}
+
+/** A timeline text: the title in Rozha One high on the screen; everything else is backgroundless word-sync. */
+export function caption(c, x, a, t = null) {
+  if (x.kind === "title") {
+    plate(c, x.text, 420, a, { id: x.id, size: 112, font: "Rozha One", kind: "title", color: PAL.amber });
+    return;
+  }
+  if (a <= 0.01) return;
+
+  const fontFam = "Noto Sans Devanagari";
+  const baseWeight = 700;
+  const maxLineW = 760;
+  const yBottom = 1506;
+  const lineGap = 15;
+  const alignCenterX = W / 2;
+
+  let rawLines;
+  if (Array.isArray(x.lines) && x.lines.length) {
+    rawLines = x.lines.map((ln) => devaDigits(String(ln).trim())).filter(Boolean);
+  } else {
+    const clean = devaDigits(stripSpeakerPrefix(x.text));
+    rawLines = clean.split("\n").map((s) => s.trim()).filter(Boolean);
+    if (rawLines.length === 1 && rawLines[0].length > 22 && rawLines[0].includes(" ")) {
+      const ws = rawLines[0].split(/\s+/);
+      let best = [rawLines[0]], bestDiff = 1e9;
+      for (let i = 1; i < ws.length; i++) {
+        const l0 = ws.slice(0, i).join(" "), l1 = ws.slice(i).join(" ");
+        const d = Math.abs(l0.length - l1.length);
+        if (d < bestDiff) { bestDiff = d; best = [l0, l1]; }
+      }
+      rawLines = best;
+    }
+  }
+  if (!rawLines.length) return;
+
+  const wordsMeta = Array.isArray(x.words) ? x.words : [];
+  let wi = 0;
+  const segsLines = rawLines.map((line) => {
+    const segs = [];
+    const tokens = line.split(/\s+/);
+    tokens.forEach((tok, ti) => {
+      const wm = wordsMeta[wi++];
+      let col = CAPTION_SPOKEN;
+      let active = false;
+      if (wm && t !== null) {
+        const [, w0, w1] = wm;
+        if (t >= w0 - 0.04 && t <= w1 + 0.06) {
+          col = CAPTION_ACTIVE;
+          active = true;
+        } else if (t < w0 - 0.04) {
+          col = CAPTION_PENDING;
+        }
+      }
+      segs.push({ text: tok + (ti < tokens.length - 1 ? " " : ""), col, active });
+    });
+    return segs;
+  });
+
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = clamp01(a);
+
+  let usePx = 54;
+  let metrics = segsLines.map((ls) => measureCaptionLine(c, ls, fontFam, baseWeight, usePx));
+  let maxW = Math.max(...metrics.map((m) => m.w));
+  if (maxW > maxLineW) {
+    usePx = Math.max(46, Math.round(54 * (maxLineW / maxW)));
+    metrics = segsLines.map((ls) => measureCaptionLine(c, ls, fontFam, baseWeight, usePx));
+    maxW = Math.max(...metrics.map((m) => m.w));
+  }
+
+  c.font = `${baseWeight} ${usePx}px "${fontFam}"`;
+  const refM = c.measureText("कीमृदु");
+  const fixedA = Math.max(refM.actualBoundingBoxAscent || usePx * 0.72, ...metrics.map((m) => m.ascent));
+  const fixedD = Math.max(refM.actualBoundingBoxDescent || usePx * 0.24, ...metrics.map((m) => m.descent));
+  const rowH = fixedA + fixedD;
+  const totalInkH = rowH * segsLines.length + lineGap * (segsLines.length - 1);
+  const topInkY = yBottom - totalInkH;
+
+  const draws = [];
+  metrics.forEach((m, li) => {
+    const baseY = topInkY + li * (rowH + lineGap) + fixedA;
+    let curX = alignCenterX - m.w / 2;
+    segsLines[li].forEach((s, si) => {
+      draws.push({ text: s.text, col: s.col, active: s.active, x: curX, y: baseY });
+      curX += m.widths[si];
+    });
+  });
+
+  c.textAlign = "left";
+  c.textBaseline = "alphabetic";
+  c.lineJoin = "round";
+  c.miterLimit = 2;
+
+  for (const d of draws) {
+    c.font = `${d.active ? Math.min(900, baseWeight + 100) : baseWeight} ${usePx}px "${fontFam}"`;
+    c.save();
+    c.shadowColor = "rgba(6, 6, 10, 0.90)";
+    c.shadowBlur = 18;
+    c.shadowOffsetX = 0;
+    c.shadowOffsetY = 4;
+    c.lineWidth = 13.5;
+    c.strokeStyle = css(PAL.ink, 0.96);
+    c.strokeText(d.text, d.x, d.y);
+    c.restore();
+  }
+  for (const d of draws) {
+    c.font = `${d.active ? Math.min(900, baseWeight + 100) : baseWeight} ${usePx}px "${fontFam}"`;
+    c.lineWidth = 9.6;
+    c.strokeStyle = css(PAL.ink, 1);
+    c.strokeText(d.text, d.x, d.y);
+    c.fillStyle = css(d.col);
+    c.fillText(d.text, d.x, d.y);
+  }
+  c.restore();
+
+  const box = [
+    Math.round(alignCenterX - maxW / 2 - 8),
+    Math.round(topInkY - 8),
+    Math.round(alignCenterX + maxW / 2 + 8),
+    Math.round(yBottom + 8),
+  ];
+  if (a > 0.5) registerText(x.id ?? rawLines.join(" "), box, x.text ?? rawLines.join(" "), x.kind ?? "caption");
 }
 
 // ----------------------------------------------------------------- cuts and finish

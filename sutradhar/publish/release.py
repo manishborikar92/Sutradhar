@@ -7,7 +7,6 @@ cover from the approved video, and writes build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
     cover.jpg        the thumbnail: the picked 9:16 design (thumbnail.py), or the frame at cover_t
-    cover-16x9.jpg   the picked 16:9 design, for search and suggestions
     metadata.md      the metadata sheet, also kept in episodes/<slug>/ (metadata.md, metadata.json)
     captions.srt     the film's captions
     metadata.json    exactly what the upload will send (snippet and status, minus publishAt)
@@ -47,20 +46,23 @@ class ReleaseError(RuntimeError):
 
 
 class ThumbOption(BaseModel):
-    """One thumbnail to choose from: a frame of the film and where its headline goes."""
+    """One thumbnail to choose from: a frame of the film and its P1-R1 Hinglish framing/copy."""
 
     t: float = Field(ge=0)  # seconds into the film
     headline: str = ""  # default: the thumbnail's headline
-    kicker: str = ""
-    place: Literal["auto", "top", "bottom"] = "auto"  # auto: wherever it covers no face
+    eyebrow: str = ""  # optional gold top pill override (e.g. story source tag)
+    kicker: str = ""  # optional dark bottom sub-pill override
+    place: Literal["auto", "top", "bottom"] = "auto"  # top by default (upper-sky lockup)
     zoom: float = Field(1.0, ge=1.0, le=3.0)  # crop in on the figures
 
 
 class Thumbnail(BaseModel):
-    """A designed thumbnail, not a frame grab: drawn by the film itself with its captions off."""
+    """A 9:16 P1-R1 Hinglish upper-sky thumbnail drawn by the film itself with captions off."""
 
-    headline: str  # 2-4 words in Devanagari, the story's promise (e.g. "हनुमान की चतुराई")
-    kicker: str = ""  # an optional small line with the headline
+    headline: str  # 1-4 words in Hinglish, the story's hook (e.g. "Sab Kuch Thukraya!")
+    eyebrow: str = ""  # optional short Hinglish story pill above the headline (e.g. "Kathopanishad")
+    kicker: str = ""  # optional short Hinglish context pill below headline (e.g. "Nachiketa vs Yamraj")
+    allow_devanagari: bool = False  # deliberate per-story override when Devanagari script is needed
     options: list[ThumbOption]  # three frames to choose from
     pick: int = Field(1, ge=1)  # which option becomes the cover, counted from 1
 
@@ -247,9 +249,12 @@ def sheet(r: Release, d: dict, playlist: str) -> dict:
         "altered_or_synthetic_content": narrated(d),
         "made_for_kids": False,
         "thumbnail": None if th is None else {
-            "headline": th.headline, "kicker": th.kicker, "pick": th.pick,
-            "options": [{"option": i, "t": o.t, "headline": o.headline or th.headline} for i, o in enumerate(th.options, 1)],
-            "files": [f"option-{th.pick}-9x16.jpg", f"option-{th.pick}-16x9.jpg"],
+            "eyebrow": th.eyebrow, "headline": th.headline, "kicker": th.kicker, "pick": th.pick,
+            "options": [
+                {"option": i, "t": o.t, "headline": o.headline or th.headline, "eyebrow": o.eyebrow or th.eyebrow, "kicker": o.kicker or th.kicker}
+                for i, o in enumerate(th.options, 1)
+            ],
+            "files": [f"option-{th.pick}-9x16.jpg"],
         },
     }  # fmt: skip
 
@@ -282,11 +287,14 @@ def sheet_markdown(slug: str, s: dict) -> str:
     out += ["## Pinned comment", "", *copy_block(s["pinned_comment"])]
     if s["thumbnail"]:
         th = s["thumbnail"]
-        out += ["## Thumbnail", "", "Headline:", "", *copy_block(th["headline"])]
+        out += ["## Thumbnail", ""]
+        if th.get("eyebrow"):
+            out += ["Eyebrow:", "", *copy_block(th["eyebrow"])]
+        out += ["Headline:", "", *copy_block(th["headline"])]
         if th["kicker"]:
             out += ["Kicker:", "", *copy_block(th["kicker"])]
         out += [f"- Option {o['option']}: frame at {o['t']:.1f} s" + (" (picked)" if o["option"] == th["pick"] else "") for o in th["options"]]
-        out += ["", f"Files: build/{slug}/thumbnails/{th['files'][0]} (Shorts, 1080x1920) and {th['files'][1]} (1280x720).", ""]
+        out += ["", f"File: build/{slug}/thumbnails/{th['files'][0]} (Shorts 9:16, 1080x1920).", ""]
     out += ["## Settings", "", f"- Playlist: {s['playlist']}", "- Made for kids: no",
             f"- Altered or synthetic content: {'yes (AI narration)' if s['altered_or_synthetic_content'] else 'no'}", ""]  # fmt: skip
     return "\n".join(out)
@@ -335,9 +343,7 @@ def build(root: Path, slug: str, duration: float) -> dict:
     out.mkdir(parents=True)
     shutil.copyfile(mp4, out / "video.mp4")
     if r.thumbnail is not None:
-        tall, wide = TH.picked(root, slug, r)
-        shutil.copyfile(tall, out / "cover.jpg")
-        shutil.copyfile(wide, out / "cover-16x9.jpg")
+        shutil.copyfile(TH.picked(root, slug, r), out / "cover.jpg")
     else:
         cut_cover(mp4, r.cover_t or 0.0, out / "cover.jpg", config(root)["release"]["cover_max_bytes"])
     srt = build_dir(root, slug) / "output" / "captions.srt"

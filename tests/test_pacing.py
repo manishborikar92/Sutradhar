@@ -18,8 +18,18 @@ def take(name, du=2):
 
 
 def test_phrase_timing_matches_render_and_srt():
-    x = line()
-    alignment = [["पिताजी,", 1, 1.3], ["आप", 1.65, 1.8], ["मुझे", 2, 2.2], ["किसे", 2.3, 2.6], ["दान", 2.8, 3], ["करेंगे?", 3.2, 3.45]]
+    x = line(text="नचिकेता: पिताजी, बताइए। आप मुझे किस ऋषि को दान करेंगे?")
+    alignment = [
+        ["पिताजी,", 1, 1.3],
+        ["बताइए।", 1.35, 1.6],
+        ["आप", 1.65, 1.8],
+        ["मुझे", 2, 2.2],
+        ["किस", 2.25, 2.45],
+        ["ऋषि", 2.5, 2.75],
+        ["को", 2.78, 2.9],
+        ["दान", 2.95, 3.15],
+        ["करेंगे?", 3.2, 3.45],
+    ]
     words = {x.id: alignment}
     tl = timeline(x)
     new = timed_phrases(x, alignment, "dialogue")
@@ -32,6 +42,13 @@ def test_phrase_timing_matches_render_and_srt():
     assert gate_timeline(tl, 5, words=words).checks["text_reading_time"][0]
     assert not gate_timeline(timeline(x, timing="legacy"), 5, words=words).checks["text_reading_time"][0]
     assert not gate_timeline(tl, 5).checks["text_reading_time"][0]
+
+
+def test_a_short_sentence_under_21_aksharas_stays_one_v1_phrase():
+    x = line()
+    alignment = [["पिताजी,", 1, 1.3], ["आप", 1.65, 1.8], ["मुझे", 2, 2.2], ["किसे", 2.3, 2.6], ["दान", 2.8, 3], ["करेंगे?", 3.2, 3.45]]
+    ph = timed_phrases(x, alignment, "dialogue")
+    assert ph == [["पिताजी, आप मुझे किसे दान करेंगे?", 1.0, 4.0]]
 
 
 def test_caption_collisions_fail():

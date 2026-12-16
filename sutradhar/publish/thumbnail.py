@@ -1,17 +1,14 @@
-"""The thumbnail (packaging): designed, not grabbed.
+"""Designed Shorts thumbnails (9:16 portrait only): `python -m sutradhar thumbnail <slug>`.
 
-07_release.yaml `thumbnail` names a short Devanagari headline and three frames of the film.
-`render` has the film draw each frame with its captions off and the headline in the look's
-title lettering (engine/kit/poster.js), at 1080x1920 for the Shorts feed and 1280x720 for
-search and suggestions, into build/<slug>/thumbnails/:
+`07_release.yaml` picks three frames from the film (`thumbnail.options`) with a short Hinglish
+eyebrow/headline/kicker lockup (P1-R1 upper-sky hero layout). The browser renders the clean
+composition (captions off) at each frame and `poster.js` sets the headline, eyebrow gold pill,
+sub-pill, sky backdrop and rim halo at `1080x1920`.
 
-    option-<n>-9x16.jpg, option-<n>-16x9.jpg   one pair per option
-    contact.jpg                                 the options side by side, to choose from
-    report.json                                 what the gate reads, and the spec it was drawn from
-
-`gate_thumbnail` checks the report: a headline a phone can read (letter size and contrast),
-a main figure that fills a third of the picture with its face in it and clear of the words,
-and three different frames to choose from. Packaging copies the picked pair into the release.
+`gate_thumbnail` checks the report: a short Hinglish headline legible on a phone (letter size
+and contrast), safe 2:3/4:5 headline bounds, a prominent hero figure whose face and crown clear
+the typography, and distinct candidate frames. Packaging copies the chosen 9:16 image to
+`cover.jpg`.
 """
 
 from __future__ import annotations
@@ -27,7 +24,7 @@ from ..gates.common import GateResult
 from ..paths import build_dir
 from .release import Release, Thumbnail
 
-SIZES = {"9x16": (1080, 1920), "16x9": (1280, 720)}
+SIZES = {"9x16": (1080, 1920)}
 
 
 class ThumbnailError(RuntimeError):
@@ -43,15 +40,17 @@ def spec_hash(th: Thumbnail) -> str:
 
 
 def items(th: Thumbnail) -> list[dict]:
-    """What the browser draws: each option at each size."""
+    """What the browser draws: each option rendered as a 9:16 P1-R1 card."""
     out = []
+    w, h = SIZES["9x16"]
     for i, o in enumerate(th.options, 1):
-        for tag, (w, h) in SIZES.items():
-            out.append({
-                "name": f"option-{i}-{tag}", "option": i, "t": o.t, "w": w, "h": h,
-                "headline": (o.headline or th.headline).strip(), "kicker": (o.kicker or th.kicker).strip(),
-                "place": o.place, "zoom": o.zoom,
-            })  # fmt: skip
+        out.append({
+            "name": f"option-{i}-9x16", "option": i, "t": o.t, "w": w, "h": h,
+            "headline": (o.headline or th.headline).strip(),
+            "eyebrow": (o.eyebrow or th.eyebrow).strip(),
+            "kicker": (o.kicker or th.kicker).strip(),
+            "place": o.place, "zoom": o.zoom,
+        })  # fmt: skip
     return out
 
 
@@ -66,7 +65,7 @@ def _jpg(png: Path, jpg: Path, max_bytes: int) -> None:
 
 
 def _contact(out: Path, n: int, pick: int) -> None:
-    """The portrait options in a row, the pick framed, to choose from at a glance."""
+    """The 9:16 options in a row, the pick framed, to choose from at a glance."""
     tiles = [Image.open(out / f"option-{i}-9x16.jpg").resize((360, 640)) for i in range(1, n + 1)]
     sheet = Image.new("RGB", (len(tiles) * 380 + 20, 680), (24, 22, 20))
     for i, t in enumerate(tiles):
@@ -78,31 +77,30 @@ def _contact(out: Path, n: int, pick: int) -> None:
 
 
 def render(root: Path, slug: str, r: Release) -> dict:
-    """Draw every option from the built composition; returns the report."""
+    """Draw every 9:16 option from the built composition; returns the report."""
     from ..render import probe
 
     if r.thumbnail is None:
-        raise ThumbnailError("07_release.yaml has no thumbnail to draw")
+        raise ThumbnailError(f"episodes/{slug}/07_release.yaml has no thumbnail section")
     comp = build_dir(root, slug) / "composition"
     if not (comp / "index.html").exists():
-        raise ThumbnailError(f"build/{slug}/composition is missing: run make first")
+        raise ThumbnailError(f"{comp.relative_to(root)} is not built: run `python -m sutradhar make {slug}` first")
     out = thumbs_dir(root, slug)
     out.mkdir(parents=True, exist_ok=True)
-    for f in out.glob("option-*"):
-        f.unlink()
-    spec = {"dir": str(out), "items": items(r.thumbnail)}
-    (out / "posters.json").write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
-    data = probe(root, comp, times=[], extra=["--poster", str(out / "posters.json")])
-    posters = data.get("posters") or []
-    if len(posters) != len(spec["items"]):
-        raise ThumbnailError("the film drew no thumbnails: is it built on the stage kit (engine/kit/stage.js)?")
+    for old in out.glob("option-*"):
+        old.unlink()
+    spec_file = out / "spec.json"
+    spec_file.write_text(json.dumps({"dir": str(out), "items": items(r.thumbnail)}, ensure_ascii=False, indent=2), encoding="utf-8")
+    data = probe(root, comp, times=[], extra=["--poster", str(spec_file)])
+    spec_file.unlink(missing_ok=True)
     max_bytes = config(root)["release"]["cover_max_bytes"]
+    posters = data.get("posters", [])
     for p in posters:
         _jpg(out / f"{p['name']}.png", out / f"{p['name']}.jpg", max_bytes)
         p["file"] = f"{p['name']}.jpg"
     _contact(out, len(r.thumbnail.options), r.thumbnail.pick)
-    report = {"slug": slug, "spec": spec_hash(r.thumbnail), "pick": r.thumbnail.pick, "posters": posters}
-    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    report = {"spec": spec_hash(r.thumbnail), "posters": posters}
+    (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
 
 
@@ -121,45 +119,61 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
     g = GateResult("thumbnail")
     th = r.thumbnail if r else None
     if th is None:
-        g.add("thumbnail_planned", False, "07_release.yaml needs a thumbnail: a Devanagari headline and three frames")
+        g.add("thumbnail_planned", False, "07_release.yaml needs a thumbnail: a Hinglish headline and three 9:16 frames")
         return g
     heads = {(o.headline or th.headline).strip() for o in th.options} or {th.headline.strip()}
     long = [h for h in heads if not (1 <= len(h.split()) <= c["headline_max_words"]) or len(h) > c["headline_max_chars"]]
     g.add("headline_short", not long, f"headlines of 1-{c['headline_max_words']} words, at most {c['headline_max_chars']} characters: {long}")
-    g.add("headline_devanagari", all(_deva_share(h) >= 0.5 for h in heads), "write the headline in Devanagari, as the film's own lettering is")
+    eyes = {(o.eyebrow or th.eyebrow).strip() for o in th.options} | {th.eyebrow.strip()}
+    kicks = {(o.kicker or th.kicker).strip() for o in th.options} | {th.kicker.strip()}
+    bad_pills = [s for s in eyes if s and len(s) > c["eyebrow_max_chars"]] + [s for s in kicks if s and len(s) > c["kicker_max_chars"]]
+    g.add("pills_short", not bad_pills, f"eyebrow/kicker exceed {c['eyebrow_max_chars']}/{c['kicker_max_chars']} chars: {bad_pills}")
+    hinglish_texts = [s for s in (*heads, *eyes, *kicks) if s]
+    max_deva = c["max_devanagari_share"]
+    g.add(
+        "headline_hinglish",
+        th.allow_devanagari or all(_deva_share(s) <= max_deva for s in hinglish_texts),
+        "write thumbnail eyebrow/headline/kicker in Hinglish (Roman script), or set allow_devanagari: true only if the story requires it",
+    )
     ts = sorted(o.t for o in th.options)
     gaps = all(b - a >= c["min_option_gap"] for a, b in zip(ts, ts[1:], strict=False))
     g.add("options_to_choose", len(ts) >= c["options"] and gaps, f"{c['options']} options at least {c['min_option_gap']} s apart")
     g.add("options_inside_film", all(0 <= t < duration - 0.2 for t in ts), f"every option's frame is inside the {duration:.1f} s film")
     g.add("pick_valid", 1 <= th.pick <= len(th.options), f"pick is an option's number, 1..{len(th.options)}")
     report = report if report is not None else load_report(root, slug)
-    fresh = bool(report) and report.get("spec") == spec_hash(th) and len(report.get("posters", [])) == 2 * len(th.options)
+    fresh = bool(report) and report.get("spec") == spec_hash(th) and len(report.get("posters", [])) == len(th.options)
     g.add("thumbnails_drawn", fresh, f"draw them from the current 07_release.yaml: `python -m sutradhar thumbnail {slug}`")
     if not fresh:
         return g
     out = thumbs_dir(root, slug)
     g.add("thumbnail_files", all((out / p["file"]).exists() for p in report["posters"]), "a thumbnail file is missing: draw them again")
-    small, dim, little, hidden = [], [], [], []
+    non_portrait, small, dim, little, hidden, cropped = [], [], [], [], [], []
     for p in report["posters"]:
-        need = c["min_text_share_portrait"] if p["h"] > p["w"] else c["min_text_share_landscape"]
+        if not (p["h"] > p["w"]):
+            non_portrait.append(f"{p['name']} ({p['w']}x{p['h']})")
+        need = c["min_text_share_portrait"]
         if p["px_share"] < need:
             small.append(f"{p['name']} {p['px_share']:.3f} < {need}")
         if p["contrast"] < c["min_contrast"]:
             dim.append(f"{p['name']} {p['contrast']}")
+        if p.get("safe_2_3") is False:
+            cropped.append(p["name"])
         figs = p.get("figures") or []
         main = figs[0] if figs else None
         if not main or main["h"] < c["min_subject_height"]:
             little.append(f"{p['name']} {main['h'] if main else 0:.2f}")
-        if not main or not (main["face_in"] and main["face_clear"]):
+        if not main or not (main["face_in"] and main["face_clear"] and p.get("face_crown_clear", True)):
             hidden.append(p["name"])
-    g.add("headline_legible", not small, f"the headline reads at phone size (letter height share): {small}")
-    g.add("headline_contrast", not dim, f"letters at least {c['min_contrast']}:1 against what is behind them: {dim}")
-    g.add("subject_big", not little, f"the main figure fills a third of the picture; zoom in or pick a closer frame: {little}")
-    g.add("face_clear", not hidden, f"the main figure's face is in the picture and not under the headline: {hidden}")
+    g.add("portrait_only", not non_portrait, f"thumbnails must be 9:16 portrait: {non_portrait}")
+    g.add("headline_legible", not small, f"headline too small for a phone shelf: {small}")
+    g.add("headline_contrast", not dim, f"headline contrast under {c['min_contrast']}: {dim}")
+    g.add("headline_safe_crops", not cropped, f"headline falls outside 2:3 mobile crop bounds: {cropped}")
+    g.add("subject_big", not little, f"main figure too small (< {c['min_subject_height']}): {little}")
+    g.add("face_clear", not hidden, f"main figure's face/crown cut off or behind the words: {hidden}")
     return g
 
 
-def picked(root: Path, slug: str, r: Release) -> tuple[Path, Path]:
-    """The chosen option's 9:16 and 16:9 files."""
+def picked(root: Path, slug: str, r: Release) -> Path:
+    """The chosen option's 9:16 cover file."""
     out, n = thumbs_dir(root, slug), r.thumbnail.pick
-    return out / f"option-{n}-9x16.jpg", out / f"option-{n}-16x9.jpg"
+    return out / f"option-{n}-9x16.jpg"

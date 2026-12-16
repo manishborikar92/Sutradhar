@@ -64,3 +64,25 @@ def test_phrases_follow_the_spoken_words_and_cover_the_line():
     assert abs(ph[1][1] - (4.0 - 0.08)) < 1e-6 and ph[0][2] == ph[1][1]
     # the subtitles file gets one entry a phrase
     assert captions.srt(tl, words={"a": words}).count(" --> ") == 2
+
+
+def test_v1_captions_respect_hindi_postpositions_compound_verbs_and_strip_speakers():
+    parts = captions.split_phrases("नचिकेता: हनुमान के लिए विशाल समुद्र पार करना कठिन नहीं था, फिर भी वह आगे बढ़े।")
+    assert all(not p.startswith("नचिकेता:") for p in parts)
+    assert any("हनुमान के लिए" in p for p in parts)
+
+    lines = captions.wrap_lines("हनुमान जी लंका की ओर तेज़ी से उड़ रहे थे।")
+    assert len(lines) == 2
+    assert "उड़ रहे थे।" in lines[1], f"compound verb split awkwardly across lines: {lines}"
+
+    tl = Timeline(
+        bpm=90,
+        sections=[],
+        texts=[{"id": "q", "t0": 1.0, "t1": 4.0, "text": "नचिकेता: पिताजी, आप मुझे किसे दान करेंगे?", "kind": "subtitle"}],
+    )
+    spoken = [["पिताजी,", 1.1, 1.35], ["आप", 1.5, 1.7], ["मुझे", 1.8, 2.0], ["किसे", 2.1, 2.4], ["दान", 2.5, 2.8], ["करेंगे?", 2.9, 3.3]]
+    rc = captions.rich_cues(tl, words={"q": spoken})[0]
+    assert "नचिकेता" not in rc["body"]
+    assert rc["phrases"][0]["words"][0][0] == "पिताजी,"
+    assert rc["phrases"][0]["words"][-1][0] == "करेंगे?"
+    assert "नचिकेता: " in captions.srt(tl, words={"q": spoken})

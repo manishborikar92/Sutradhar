@@ -54,7 +54,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     cli.py                 voice status | plan | requests | make --spend | import | times | restore
   publish/                 release and YouTube
     release.py             07_release.yaml, the release gate, metadata.md, build/<slug>/release/
-    thumbnail.py           the three thumbnail options drawn by the film (engine/kit/poster.js) and their gate
+    thumbnail.py           the three 9:16 thumbnail options drawn by the film (engine/kit/poster.js) and their gate
     youtube.py             the YouTube Data API client: resumable upload, playlists, read-back
     schedule.py            the daily 6:30 PM IST slot
     publisher.py           plan, publish, check_upload (youtube verify), sync
@@ -74,12 +74,12 @@ engine/                    the picture engine, mounted into every composition as
   kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
   look/                    the house look, Bommalata: painted jointed puppets on a lamp-lit night
                            stage, on ones; the only look (kit.js is the stage's contract)
-    look.js                palette, ink line, sky, caption plaques, lamp and curtain cuts, finish
+    look.js                palette, ink line, sky, backgroundless word-sync captions, lamp and curtain cuts, finish
     figures.js             the puppets on the solved joints: faces, crowns, dhoti, sari, tail, coils
     cast.js                the cast library (ARCHETYPES)
     set.js                 mountains, earth, sea, tree, hut, altar, gate, cow, fort, pavilion, throne
     kit.js                 the kit contract: SET, TRANSITIONS, MOTION, FONTS, POSTER, backdrop, ground
-  fonts/, vendor/          Tiro Devanagari Hindi and Rozha One, and GSAP
+  fonts/, vendor/          Poppins, Noto Sans Devanagari, Rozha One (plus Tiro Devanagari Hindi), and GSAP
   index.html.jinja2        the composition page
 ledger/                    the channel's memory, in git
   catalog.yaml             every story we may make: id, titles, source anchors, cast, events, synopsis

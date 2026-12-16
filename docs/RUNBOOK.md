@@ -200,11 +200,12 @@ Write `episodes/<slug>/07_release.yaml` (the run copies a starter with the rules
 - `title_options`: three different titles, the pick among them; `keywords`: the names a viewer
   searches, one in the title's first 40 characters; `pinned_comment`: one question about the
   story a viewer would want to answer.
-- `thumbnail`: a Devanagari `headline` of 2 to 4 words (the story's promise, not its summary),
-  an optional `kicker`, three `options` at least a second apart (a clear face, the turn, the
-  payoff; each may carry its own headline) and the `pick`. The film itself draws them, captions
-  off: `python -m sutradhar thumbnail <slug>` writes 9:16 and 16:9 files and checks that the
-  headline is legible and the subject big and clear.
+- `thumbnail`: P1-R1 Hinglish upper-sky lockup in 9:16 only (`1080x1920`, Roman script): an
+  optional short `eyebrow` gold pill, a 1 to 4 word Hinglish `headline`, an optional dark
+  `kicker` sub-pill (`allow_devanagari: true` or `place: bottom` only when a story genuinely
+  needs an override), three `options` at least a second apart (each may override copy or crop),
+  and the `pick`. The film itself draws them, captions off: `python -m sutradhar thumbnail <slug>`
+  writes 9:16 images and checks legibility, contrast, `2:3` / `4:5` framing and clear face/crown.
 
 `python -m sutradhar metadata <slug>` checks the release text and writes `episodes/<slug>/metadata.md`
 and `episodes/<slug>/metadata.json`,
@@ -292,8 +293,8 @@ list's cuts, the blocking and the scene change.
    <slug>` and watch it twice at normal speed ([Pacing](PRODUCTION.md#pacing)); `python -m
    sutradhar make <slug>` and fix any failed gate at its source.
 8. The SHA-256 of `build/<slug>/audio/master_mix.wav` must equal step 2's.
-9. `python -m sutradhar thumbnail <slug>` with the same headline and kicker; pick the frames
-   at the same story moments in the new film.
+9. `python -m sutradhar thumbnail <slug>` with the Hinglish eyebrow, headline and kicker; pick
+   the frames at the same story moments in the new film.
 10. Watch the MP4, the review pack, the frame strips and `faces.jpg`; tick `review/REVIEW.md`
     only for what you checked; `python -m sutradhar approve <slug>` (it records the new film's
     hash and fingerprint over the old ones).

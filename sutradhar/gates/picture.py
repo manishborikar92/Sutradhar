@@ -56,6 +56,19 @@ def _above_ground(box, ground: dict | None):
     return None if y1 <= box[1] else [box[0], box[1], box[2], y1]
 
 
+def text_safe_problems(probe: dict) -> list[str]:
+    """Every text block must fit inside SAFE bounds (above YouTube Shorts bottom UI y=1530,
+    and left of the right-rail action buttons for bottom-zone captions)."""
+    unsafe = []
+    for t, data in probe.items():
+        for tx in data.get("texts", []):
+            x0, y0, x1, y1 = tx["box"]
+            right_max = (1080 - SAFE["left"]) if tx.get("kind") == "title" else SAFE["right"]
+            if x0 < SAFE["left"] - 1 or x1 > right_max + 1 or y0 < SAFE["top"] - 1 or y1 > SAFE["bottom"] + 1:
+                unsafe.append(f"{tx['id']}@{t}s")
+    return unsafe
+
+
 def text_cover_problems(probe: dict) -> list[str]:
     """Words must not sit on a face, or on the feet that carry the action, of a key subject.
     Words lying below the ground line cover only what the sea or the earth already hides."""
@@ -216,7 +229,8 @@ def gate_picture(
     key_ids = {s.id for s in shots.shots if s.key}
     end = max(s.end for s in shots.shots)
     cuts = [s.start for s in shots.shots if s.start > 0]
-    small, hidden, unsafe = [], [], []
+    small, hidden = [], []
+    unsafe = text_safe_problems(probe)
     covered = text_cover_problems(probe)
     behind = sky_problems(probe)
     for t, data in probe.items():
@@ -240,10 +254,6 @@ def gate_picture(
                 v = subject_visibility(L, sub["box"])
                 if not v["visible"]:
                     hidden.append(f"{sub['id']}@{t}s std {v['std']} sep {v['sep']}")
-        for tx in data.get("texts", []):
-            x0, y0, x1, y1 = tx["box"]
-            if x0 < SAFE["left"] - 1 or x1 > 1080 - SAFE["left"] + 1 or y0 < SAFE["top"] - 1 or y1 > SAFE["bottom"] + 1:
-                unsafe.append(f"{tx['id']}@{t}s")
     g.add("subject_big_enough_at_key_beats", not small, f"under a third of frame height: {small[:6]}")
     g.add("subject_visible_at_key_beats", not hidden, f"hidden or flat: {hidden[:6]}")
     g.add("text_inside_safe_zone", not unsafe, f"outside safe zone: {unsafe[:6]}")

@@ -66,13 +66,16 @@ def cues_js(root: Path, spec: EpisodeSpec) -> str:
     b = blocking.load(edir)
     staged = blocking.resolve(b, tl, sl, spec.duration, spec.cues) if b else None
     words = _film_words(root, spec.slug, tl)
-    cue_list = captions.cues(tl, words=words)
+    cue_list = captions.rich_cues(tl, words=words)
     timeline = tl.model_dump()
-    # a long spoken caption is drawn phrase by phrase, each up while its words are heard
-    split = {c["id"]: c["phrases"] for c in cue_list if c.get("phrases")}
+    # Each spoken caption carries Hindi-grammar-aware phrase splits, balanced lines, and word timestamps for sync
+    by_id = {c["id"]: c for c in cue_list}
     for x in timeline["texts"]:
-        if x["id"] in split:
-            x["phrases"] = split[x["id"]]
+        rc = by_id.get(x["id"])
+        if rc and rc.get("phrases"):
+            x["phrases"] = rc["phrases"]
+            if rc.get("body"):
+                x["text"] = rc["body"]
     return (
         "// Generated from the episode's documents by `python -m sutradhar`. Do not edit.\n"
         f"export const CUES = Object.freeze({json.dumps(spec.cues)});\n"

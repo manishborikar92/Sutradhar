@@ -239,7 +239,6 @@ export function stage(cues, sig = {}) {
     c.restore();
     if (sig.over) sig.over(c, t, cm, rig);
     if (L.over) L.over(c, E);
-    if (!quiet) captions(c, t, T.texts, L.caption);
   }
 
   // the model sheet: each of the cast in up to three of its poses, at one scale
@@ -272,9 +271,11 @@ export function stage(cues, sig = {}) {
     return composePoster(f.canvas, spec, style, frame.subjects);
   }
 
+  const captionPass = (c, t) => { if (!quiet) captions(c, t, T.texts, L.caption); };
+
   const film = createFilm({
-    duration: END, look: L.look, shots: cam.shotsFor(drawWorld), modelSheet, poster, cameraAt: cam.cameraAt,
-    post: B.post, fonts: L.FONTS, fontSample: META.title?.hi ?? "",
+    duration: END, look: L.look, shots: cam.shotsFor(drawWorld), modelSheet, poster, captionPass, cameraAt: cam.cameraAt,
+    post: B.post, fonts: L.FONTS, fontSample: `${META.title?.hi ?? ""} गंगा Aa0123!?`,
   });
   return { film, rig, light, cameraAt: cam.cameraAt, mount: () => (typeof window !== "undefined" ? film.mount() : null) };
 }

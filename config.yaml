@@ -120,14 +120,23 @@ release:
   pinned_comment_max: 500
 
 thumbnail:                 # 07_release.yaml `thumbnail`; `python -m sutradhar thumbnail <slug>`
-  options: 3               # three frames to choose from, each 1080x1920 and 1280x720
-  headline_max_words: 4    # Devanagari, read in a glance on a phone
+  options: 3               # three 9:16 (1080x1920) frames to choose from (P1-R1 Hinglish upper-sky lockup)
+  headline_max_words: 4    # Hinglish hook, read in a glance on a phone
   headline_max_chars: 28
+  eyebrow_max_chars: 28
+  kicker_max_chars: 28
+  max_devanagari_share: 0.25  # Hinglish default: Roman script (set allow_devanagari: true only if a story needs it)
   min_option_gap: 1.0      # seconds between the options' frames
-  min_text_share_portrait: 0.065   # headline letter size / height: ~21 px on a Shorts shelf
-  min_text_share_landscape: 0.12   # ~24 px when the 16:9 is shown 360 px wide
+  min_text_share_portrait: 0.05    # Poppins headline >= ~96 px (112 px target) / 1920
   min_contrast: 4.5        # letters against what is behind them (WCAG AA)
   min_subject_height: 0.33 # the main figure fills a third of the picture
+
+caption_style:             # Backgroundless Hindi word-sync standard (Noto Sans Devanagari)
+  style: backgroundless_word_sync
+  max_phrase_aksharas: 21  # Hindi-grammar-aware phrase budget (postpositions & compound verbs kept whole)
+  max_line_aksharas: 15
+  bottom_y: 1506           # clear of the YouTube Shorts bottom UI chrome (y >= 1540)
+  font: Noto Sans Devanagari
 
 publish:
   lead_minutes: 90                 # a slot closer than this goes to the next day

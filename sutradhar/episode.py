@@ -66,7 +66,7 @@ class EpisodeSpec(BaseModel):
     width: int = 1080
     height: int = 1920
     seed: int = 20261211
-    fonts: list[str] = ["Rozha One", "Tiro Devanagari Hindi"]
+    fonts: list[str] = ["Poppins", "Noto Sans Devanagari", "Rozha One"]
     cues: dict[str, float] = {}
     audio: AudioSpec = AudioSpec()
     master: MasterSpec = MasterSpec()

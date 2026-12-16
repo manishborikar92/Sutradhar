@@ -765,3 +765,18 @@ def test_a_narrated_script_is_read_through_on_its_own_words_before_voices():
     # the editor may ask questions of their own
     extra = good.model_copy(update={"answers": {**full, "pun": Answer(ok=True, note="the pun on 'yojan' lands in Hindi")}})
     assert gate_read_through(extra, s).passed
+
+
+def test_captions_must_clear_shorts_bottom_ui_and_right_rail():
+    assert G.SAFE["bottom"] <= 1530 and G.SAFE["right"] >= 920
+    # Bottom-center caption fits cleanly inside Shorts safe zone
+    v1 = frame(texts=[{"id": "c1", "kind": "subtitle", "box": [152, 1360, 928, 1514]}])
+    assert G.text_safe_problems({"1.0": v1}) == []
+    # Top title card uses upper sky where right-rail buttons do not sit
+    title = frame(texts=[{"id": "title", "kind": "title", "box": [110, 340, 970, 500]}])
+    assert G.text_safe_problems({"1.0": title}) == []
+    # Old y=1600 plaque (Shorts bottom chrome overlap) and x>935 caption (right-rail icons) fail
+    low = frame(texts=[{"id": "old", "kind": "subtitle", "box": [152, 1540, 928, 1660]}])
+    right = frame(texts=[{"id": "wide", "kind": "subtitle", "box": [152, 1360, 980, 1506]}])
+    assert G.text_safe_problems({"1.0": low}) == ["old@1.0s"]
+    assert G.text_safe_problems({"1.0": right}) == ["wide@1.0s"]

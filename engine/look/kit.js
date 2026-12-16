@@ -25,9 +25,32 @@ export { look, caption, plate, upmOf, castOf, drawFigure };
 export const TRANSITIONS = { lamp: 0.9, curtain: 0.8 };
 /** Puppets move on ones: a puppeteer's hand is continuous. */
 export const MOTION = { step: 1 };
-export const FONTS = ['400 64px "Tiro Devanagari Hindi"', '400 112px "Rozha One"'];
-/** The thumbnail's headline: gold letters with a dark outline, the kicker in cream. */
-export const POSTER = { fill: [240, 186, 70], stroke: [24, 14, 10], kicker: [246, 236, 210] };
+export const FONTS = [
+  '700 54px "Noto Sans Devanagari"',
+  '800 54px "Noto Sans Devanagari"',
+  '700 28px "Poppins"',
+  '800 32px "Poppins"',
+  '900 112px "Poppins"',
+  '400 112px "Rozha One"',
+];
+/** The thumbnail's P1-R1 Hinglish upper-sky lockup: white + warm-gold stacked headline with dark contour, gold eyebrow pill and dark bordered sub-pill. */
+export const POSTER = {
+  fontFam: "Poppins",
+  weight: 900,
+  px: 112,
+  lineGap: 20,
+  gap: 28,
+  eyebrowY: 294,
+  fill: [255, 255, 255],
+  gold: [252, 206, 84],
+  stroke: [12, 10, 14],
+  kicker: [246, 246, 252],
+  eyebrowFill: [252, 206, 84],
+  eyebrowText: [18, 16, 20],
+  kickerFill: [12, 16, 30, 0.92],
+  kickerBorder: [120, 178, 220],
+  haloCol: [255, 198, 92],
+};
 
 /** The night sky and the lamp's glow, rising from the horizon; the model sheet's plain stage. */
 export function surface(c, env) {
