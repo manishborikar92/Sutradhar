@@ -10,15 +10,15 @@ for the limits of reproducibility across toolchains.
 ```
 sutradhar/                 Python package: the pipeline (python -m sutradhar ...)
   cli.py                   the command line
-  config.py                config.yaml with defaults (duplicate thresholds, claims, runs, voice, script)
+  config.py                config.yaml with defaults (dedupe, claims, runs, voice, story, script, story_edit)
   pipeline.py              make, check, status: the steps in order, stopping at a failed gate
   paths.py                 where things live (repo root, engine, starter, build folders)
   episode.py               episode.yaml (EpisodeSpec)
-  documents.py             the production documents 00..05, dossier and script (pydantic models)
+  documents.py             production documents 00..05, dossier, beats, script, read_through (pydantic models)
   gates/                   quality gates
     common.py              GateResult, frame constants, the films already made (from the ledger)
-    preproduction.py       brief (checked against the ledger), story, bible, art, shots, timeline
-    research.py            the research dossier and the script: quoted facts, no cliffhangers
+    preproduction.py       brief (ledger dedupe), story (<=3s hook, bounded turn), bible, art, shots, timeline
+    research.py            dossier, script (hooks, anti-cliché, duration, facts, endings), 11-check approved read_through
     continuity.py          cue survival, bridges, ambience, mono and decoded AAC checks
     sound.py               the rendered sound (hushes, dead air, cuts, music bed, low end)
     picture.py             the probed frames (scale, ground, contact, camera, sky, faces, ...)
@@ -34,10 +34,10 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     master.py              FFmpeg mastering to target loudness and true peak
   composition.py           mounts build/<slug>/composition/ and writes cues.js
   render.py                HyperFrames snapshots, preview and render, and the frame probe
-  animatic.py              held frames over the finished sound, to judge a film before make
+  animatic.py              held frames over the finished sound, input-hashed with `--approve` before make
   probe.mjs                headless Chrome probe: frames plus what the scene registered
   art.py                   03_art: colour script, model sheet, style frames, storyboard
-  captions.py, lipsync.py  captions (phrase by phrase on the word times) and jaw tracks from the timeline's texts
+  captions.py, lipsync.py  V1 backgroundless Hindi phrases with word sync, plus jaw tracks from timeline texts
   qa.py                    format, loudness, motion and size checks on the MP4
   review.py                the review pack, REVIEW.md and sign-off
   starter/                 the episode `new` copies
@@ -55,15 +55,15 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     cli.py                 voice status | plan | requests | make | import | times | restore
   publish/                 release and YouTube
     release.py             07_release.yaml, the release gate, metadata.md, build/<slug>/release/
-    thumbnail.py           the three 9:16 thumbnail options drawn by the film (engine/kit/poster.js) and their gate
+    thumbnail.py           9:16 P1-R1 Hinglish upper-sky thumbnail options drawn by the film (engine/kit/poster.js) and their gate
     youtube.py             the YouTube Data API client: resumable upload, playlists, read-back
     schedule.py            the daily 6:30 PM IST slot
     publisher.py           plan, publish, check_upload (youtube verify), sync
     auth.py                youtube auth: loopback sign-in with PKCE
   run/                     python -m sutradhar run
-    state.py               episodes/<slug>/state.json, input hashes, the run lock
+    state.py               episodes/<slug>/state.json (13 ordered STAGES), input hashes, the run lock
     preflight.py           tools, disk, ledger, kill switch, branch, voice budget
-    orchestrator.py        the stages, needs_author stops, resume, repairs, parking, costs
+    orchestrator.py        unified stages (preflight..story..animatic..package), repairs, parking, costs
 engine/                    the picture engine, mounted into every composition as ./engine/
   runtime.js               the paused GSAP timeline HyperFrames seeks
   core.js                  canvas size, easing, ramps, seeded prng, camera noise

@@ -27,6 +27,18 @@ for `voice plan` cost review and explicit owner approval before `voice make <slu
 never runs `git add/commit/push` or `youtube publish` automatically: those happen only when
 explicitly authorized by the owner (see AGENTS.md).
 
+```mermaid
+flowchart TD
+    Pre["preflight -> ideate -> claim"] --> Res["research (dossier.yaml)"]
+    Res --> Story["story (beats.yaml: <=3s hook, bounded turn)"]
+    Story --> Scr["script + read_through (3+ hooks, 11 checks, approved: true)"]
+    Scr --> Voice{"voice: cached or confirm?"}
+    Voice -->|"Direct REST / Connector"| Pln["plan (bible, art, shots, timeline) -> animate"]
+    Pln --> Anim["animatic -> --approve (Checkpoint 3)"]
+    Anim --> Make["make -> review (Checkpoint 4) -> package"]
+    Make --> Out(["build/<slug>/release/"])
+```
+
 A run keeps its place in `episodes/<slug>/state.json`. A stage is done for the inputs it ran
 on; edit an input and that stage and the ones after it run again, nothing earlier. A run that
 is stopped or killed carries on where it was, and a finished render is never paid for twice.

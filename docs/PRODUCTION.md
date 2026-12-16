@@ -14,6 +14,8 @@ python -m sutradhar board <slug>     03_art/storyboard.png, one panel per take
 python -m sutradhar score <slug>     make and master the sound only
 python -m sutradhar preview <slug>   sound, composition and a contact sheet
 python -m sutradhar animatic <slug>  the film as held frames (every 0.5 s and each shot) over the finished sound
+python -m sutradhar animatic <slug> --approve
+                                     sign off on the built animatic (Checkpoint 3) before rendering
 python -m sutradhar make <slug>      gates, score, sound gate, master, art, picture gate, render, QA, review pack
 python -m sutradhar qa <slug>        re-check build/<slug>/output/<slug>.mp4
 python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
@@ -24,7 +26,8 @@ Exit code 0 means success, 2 a failed gate or QA check, 1 an error.
 ## Hard rules
 
 - Draw the visuals in code. Synthesize music and effects in `sutradhar/audio/` without
-  samples. Only the optional spoken performances may use ElevenLabs.
+  samples. Only narration and character voices use ElevenLabs (`elevenlabs.model_id` `eleven_v4`;
+  see [ElevenLabs](INTEGRATIONS.md#elevenlabs)).
 - No 3D libraries, no Blender, no image generation.
 - Every frame is a pure function of time: no `Math.random()`, no `Date.now()`; use
   `prng(seed)`. Seed the sound generators too. See [Determinism](ARCHITECTURE.md#determinism).
@@ -34,21 +37,21 @@ Exit code 0 means success, 2 a failed gate or QA check, 1 an error.
 
 ```
 episodes/<slug>/
-  episode.yaml        title, duration, fps, seed, fonts, extra cues, optional voice, master target, notes
-  00_brief.yaml       Producer: topic, audience, limits
-  01_story/beats.yaml Story Writer: structure, hook, turn, beats with feelings, sourced facts
-  02_bible.yaml       Creative Director: references, palette, camera grammar, the film's identity
-  03_art/             art makes the colour script, model sheet and style frames. board adds the storyboard.
-  04_shots.yaml       Cinematographer: shot design, camera path keys and cut reasons
-  05_timeline.yaml    Editor and Music Director: tempo, sections, cues, events, texts, hushes, bridges
-  06_blocking.yaml    Animation Director: cast, set, walks, acting, feelings, sky, light, camera (the scene kit)
-  scene.js            the picture: the starter stages 06_blocking.yaml with the kit; signature hooks only
-  score.py            compose(s, cues): music, effects and beds from the timeline
+  00_brief.yaml             Producer: topic, story_id, duration, audience, voice: true, limits
   01_research/dossier.yaml  Researcher: sources, quoted facts, variants (before any story document)
-  01_story/script.yaml      every line the film says or shows, each citing its facts
-  01_story/read_through.yaml  Story Editor: the script read through as a newcomer hears it (narrated films)
-  voice/              narration takes and manifest.json (made by the voice stage; narrated films)
-  07_release.yaml     Hinglish title, description, tags, hashtags, cover frame (before publishing)
+  01_story/beats.yaml       Story Writer: structure, <=3s hook, bounded turn, beats with feelings, sourced facts
+  01_story/script.yaml      Story Writer: 3+ hooks_considered, every line citing facts, concise direction tags
+  01_story/read_through.yaml Story Editor + Owner: 11-question read-through and Checkpoint 1 approved flag
+  voice/                    voice takes (eleven_v4) and manifest.json (Direct REST or connector import)
+  02_bible.yaml             Creative Director: references, palette, camera grammar, sound world, identity
+  03_art/                   art makes the colour script, model sheet and style frames. board adds the storyboard.
+  04_shots.yaml             Cinematographer: shot design, camera path keys and cut reasons
+  05_timeline.yaml          Editor and Music Director: tempo, sections, cues, events, texts, hushes, bridges
+  06_blocking.yaml          Animation Director: cast, set, walks, acting, feelings, sky, light, camera (the scene kit)
+  episode.yaml              title, duration, fps, seed, fonts, extra cues, audio mix settings, notes
+  scene.js                  the picture: the starter stages 06_blocking.yaml with the kit; signature hooks only
+  score.py                  compose(s, cues): music, effects and beds from the timeline
+  07_release.yaml           Hinglish title, description, tags, hashtags, 9:16 P1-R1 cover spec (before packaging)
 ```
 
 Any other file in the folder (a prop, an image) is copied into the composition as it is.
@@ -59,13 +62,13 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 |---|---|---|
 | `00_brief.yaml` | Producer | topic set, `story_id` a free catalog story not made before (the ledger), allowed fps |
 | `01_research/dossier.yaml` | Researcher | 2+ sources incl. the text or a translation, 3+ facts quoted word for word with refs, variants decided, verdict go |
-| `01_story/script.yaml` | Story Writer | every line rests on quoted facts, numbers come from them, no cliffhanger, Devanagari, spoken lines present for narrated films |
-| `01_story/read_through.yaml` | Story Editor | before any take: this very script read through, each question in `story_edit.questions` answered yes with its reason (narrated films) |
-| `01_story/beats.yaml` | Story Writer | chosen structure, opening interest and turn placed within the film, contiguous beats with colours, every fact has a source, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
+| `01_story/beats.yaml` | Story Writer | chosen structure, opening hook placed inside `story.max_hook_s` (`<= 3.0 s`), `turn_at` within `0.35..0.85` of duration, contiguous beats with colours, sourced facts, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
+| `01_story/script.yaml` | Story Writer | `3+` opening hooks in `hooks_considered`, no cliché openings, spoken duration within `script.max_speech_share`, every line rests on quoted facts, numbers match sources, no cliffhanger, Devanagari, spoken lines present |
+| `01_story/read_through.yaml` | Story Editor + Owner | before any voice spend: this script digest read through aloud, all 11 questions in `story_edit.questions` answered yes with reasons, and owner Checkpoint 1 `approved: true` |
 | `02_bible.yaml` | Creative Director | references say what to learn and what not to copy, 3 to 8 colours, text contrast 4.5:1, camera approach, playable ensemble, sound world, native move and distinct identity |
 | `03_art/` (generated) | Art Director | colour script, model sheet, 2 to 3 style frames exist |
 | `04_shots.yaml` | Cinematographer | named takes with positive durations cover the film, reasons for shots and cuts, ordered camera path keys inside their takes, a key take for visibility checks, the signature take exists |
-| `05_timeline.yaml` | Editor + Music Director | beat and offbeat cues match the grid, readable captions, ordered sections, valid action timings, an environment per section and an audio plan for each cut in v2 |
+| `05_timeline.yaml` | Editor + Music Director | beat and offbeat cues match the grid, readable captions, ordered sections, valid action timings, an environment per section and an audio bridge plan for each cut |
 | `06_blocking.yaml` | Animation Director | every actor is cast from the kit's archetypes and named in the cast, every time resolves (a number, a cue, `cue+0.5`, `step:sage#3`, `shot:arrive`, `end`) and sits inside the film, every move and feeling is in the vocabulary, walks have steps that the camera can see, camera takes are in the shot list and their keys inside their take, and every key holds an actor who is on stage |
 | sound gate (after the score) | Sound Designer | every timeline event has its sound within 15 ms, the held second half of each exceptional silence measures -38 dB or quieter, no dead air (the mix never drops to digital silence), no abrupt cuts (no 30 dB fall within 0.1 s), sound falls no faster than a room lets it (config `sound.max_fall_db_per_s`) outside a declared cut, no effect stops dead while ringing, the music bed never drops out for more than 1.5 s outside a hush, the low end is not heavier than the rest |
 | mix gate (after the master) | Re-recording Mixer | the finished mix with its voices: no dead air, no cut that stays down, no fall faster than a room, every line clear of the score under it |
@@ -388,10 +391,12 @@ to compare a new render with the original.
 4. File at most 55 MiB.
 5. No take frozen longer than 2.5 s; no black gaps except the fades at the ends.
 
-## Narration (optional)
+## Narration
 
-A brief with `voice: true` is narrated: missing takes are generated via `python -m sutradhar voice make <slug>`
-after owner cost approval (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)), the voice gate checks each at
+A brief with `voice: true` (the production default) is narrated with ElevenLabs `eleven_v4`:
+missing takes are synthesized via `python -m sutradhar voice make <slug>` (Direct REST API, or
+`voice requests` + connector + `voice import` when no API key is set) after explicit owner cost
+confirmation (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)). The voice gate checks each take at
 its timeline text's `t0`, and `make` renders the narration track and mixes the score's stems
 under it. Every film processes each take separately and keeps speaker stems (`audio/layered.py`). The starter
 sets a 4.5 dB music ride, a 1 dB environmental ride, lighter Foley and protected story
@@ -417,11 +422,11 @@ CC accessibility). On screen, V1 renders pure backgroundless `Noto Sans Devanaga
 splitting lines longer than `caption_style.max_phrase_aksharas` (`21`) along Hindi postposition,
 genitive and compound-verb boundaries; each active spoken word highlights in gold from its word timestamp.
 
-Before `make`, `python -m sutradhar animatic <slug>` draws a frame every half second and one
-just inside each new take, holds each over the mastered sound with the narration, and writes
-`build/<slug>/animatic/animatic.mp4` (540x960) and a contact sheet. Watch it for the story,
-the pacing, the voices and the framing: a change there is a minute's work, after the render an
-hour's.
+Before `make`, the `animatic` stage runs `python -m sutradhar animatic <slug>` to draw a frame
+every half second and inside each take over the mastered sound (`build/<slug>/animatic/animatic.mp4`,
+540x960, and `contact_sheet.jpg`). Inspect it twice at normal speed for hook immediacy, clarity,
+and rhythm: any timing edit clears prior sign-off and rebuilds; once approved (`Checkpoint 3`), run
+`python -m sutradhar animatic <slug> --approve` before `make` begins the full render.
 
 ## Changing the house look
 
