@@ -61,13 +61,13 @@ elevenlabs:
   voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj - Calm Devotional Narrator", the channel's narrator (Manish's pick, 2026-12-12)
   voice_name: Viraj
   # Assign recurring character voices in 01_story/script.yaml under voices (who -> voice id).
-  credits_per_char: 0.55           # measured through the ElevenLabs connector (REST costs about 1.0)
+  credits_per_char: 1.0            # ElevenLabs REST API rate (characters include direction tags)
   film_credit_budget: 1200         # most a film may spend on voice, retakes included, until the channel earns
   output_format: mp3_44100_128
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
   seed: 20261211
   stitch: true                     # pass the previous line's request id so tone carries over
-  commercial_tiers_only: true      # free-tier audio may not be used commercially: set voice: false for a captioned film instead
+  commercial_tiers_only: true      # free-tier audio may not be used commercially: upgrade to a paid plan
   timeout_s: 120
 
 voice_qa:

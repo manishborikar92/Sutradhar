@@ -105,13 +105,14 @@ def timeline(**kw):
     d = dict(
         bpm=90,
         sections=[
-            {"id": "a", "t": 0, "pace": "slow", "instruments": ["veena"]},
-            {"id": "b", "t": 12, "pace": "fast", "instruments": ["mridangam", "veena"]},
-            {"id": "c", "t": 30, "pace": "still", "instruments": ["reed"]},
+            {"id": "a", "t": 0, "environment": "hearth", "pace": "slow", "instruments": ["veena"]},
+            {"id": "b", "t": 12, "environment": "hearth", "pace": "fast", "instruments": ["mridangam", "veena"]},
+            {"id": "c", "t": 30, "environment": "hearth", "pace": "still", "instruments": ["reed"]},
         ],
         events=[{"t": 2.0, "type": "step", "sync": "beat"}, {"t": 2.333, "type": "tap", "sync": "offbeat"}],
         texts=[{"id": "title", "t0": 1, "t1": 4, "text": "सावित्री", "kind": "title"}],
         silences=[(11.0, 11.6), (27.4, 28.0)],
+        silence_reasons=["hush before entering", "hush before blessing"],
         bridges=[{"t": 12, "kind": "J", "sound": "drum"}, {"t": 28, "kind": "L", "sound": "lamp"}],
         key_actions=[{"name": "kneel", "t0": 14, "t1": 15}, {"name": "rise", "t0": 30, "t1": 31}],
     )
@@ -630,7 +631,6 @@ def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
 
 def test_one_musical_texture_and_intentional_quiet_are_valid():
     tl = timeline(
-        sound_version=2,
         sections=[dict(t=0, id="room", environment="hearth", pace="still", instruments=["veena"])],
         silences=[(1, 6)],
         silence_reasons=["A long wait in the dark"],

@@ -341,7 +341,6 @@ def test_a_narrated_film_discloses_the_ai_voice(root):
         ({"tags": ["a <b>"]}, "no_angle_brackets"),
         ({"hashtags": ["#Shorts"]}, "hashtags_count"),
         ({"hashtags": ["#Shorts", "#two words"]}, "hashtags_valid"),
-        ({"thumbnail": None, "cover_t": 9.0}, "cover_inside_film"),
         ({"thumbnail": None}, "thumbnail_planned"),
         ({"title_options": []}, "title_options"),
         ({"title_options": ["Raja aur rishi ki katha hai yeh", "Ek doosri katha jo alag hai", "Teesri katha jo alag hai"]}, "title_options"),
@@ -482,18 +481,18 @@ def test_errors_say_what_went_wrong_without_secrets(root):
 
 
 # ------------------------------------------------------------------ publishing
-def test_a_dry_run_plans_without_any_network(packaged, monkeypatch):
+def test_plan_runs_offline_without_network(packaged, monkeypatch):
     def no_network(*a, **k):
-        raise AssertionError("a dry run must not reach the network")
+        raise AssertionError("publish plan must not reach the network")
 
     monkeypatch.setattr(net, "transport", no_network)
     p = PB.plan(packaged, SAMPLE, at=AT)
-    assert p["publish_at"] == SLOT and p["made_for_kids"] is False and p["mode"] == "dry_run"
+    assert p["publish_at"] == SLOT and p["made_for_kids"] is False and p["mode"] == "off"
     assert p["privacy"].startswith("private") and p["marker"].startswith("sutradhar-r")
 
 
 def test_publishing_refuses_unless_it_is_on_and_the_channel_is_pinned(packaged, google):
-    with pytest.raises(PB.PublishError, match="dry_run"):
+    with pytest.raises(PB.PublishError, match="off"):
         PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
     turn_on(packaged, channel="UCsomeoneelse")
     with pytest.raises(PB.PublishError, match="UCsomeoneelse"):

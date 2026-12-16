@@ -3,8 +3,8 @@
 voice status                      the account: tier, characters left, licensed to publish (spends nothing)
 voice plan <slug>                 which lines need a take, and the characters and credits that costs
 voice requests <slug>             what to voice for each missing line (voice, model, prompt with its
-                                  direction tags), for making takes through the ElevenLabs connector
-voice make <slug> --spend         make the missing takes (spends characters, within what is left)
+                                  direction tags), for making takes with an external voice tool
+voice make <slug>                 make the missing takes (spends characters, within what is left)
 voice import <slug> <line> <file> use a take made elsewhere for one line (--made made.json: how;
                                   --words words.json: the provider's word timings)
 voice times <slug>                a first timeline (t0, t1) for every spoken line, from its take
@@ -21,12 +21,13 @@ from pathlib import Path
 from ..config import config
 from ..documents import load_doc
 from ..paths import episode_dir
+from ..run.state import load_state, save_state, state_path
 from . import ElevenLabs, VoiceError, status
 from . import takes as T
 from .assemble import suggest_times
 
 
-def main(root: Path, action: str, args: list[str], *, spend: bool = False, made: str | None = None, words: str | None = None) -> int:
+def main(root: Path, action: str, args: list[str], *, made: str | None = None, words: str | None = None) -> int:
     def script(slug: str):
         return load_doc(episode_dir(root, slug), "script")
 
@@ -63,20 +64,31 @@ def main(root: Path, action: str, args: list[str], *, spend: bool = False, made:
         print(json.dumps({"credits": T.credits(p.chars, root), "lines": out}, indent=2, ensure_ascii=False))
         return 0
     if action == "make":
-        need(1, "make <slug> --spend")
+        need(1, "make <slug>")
         sc = script(args[0])
         p = T.plan(root, args[0], sc)
         if not p.make:
             print(json.dumps({"made": [], "chars_spent": 0, "note": "every take is current"}))
             return 0
-        if not spend:
-            print(f"{len(p.make)} lines need takes ({p.chars} characters). Add --spend to make them.", file=sys.stderr)
+        cap = int(config(root)["elevenlabs"].get("film_credit_budget", 0))
+        cost = T.credits(p.chars, root)
+        if cap and cost > cap:
+            print(
+                f"sutradhar: {len(p.make)} lines would cost about {cost} credits, over film_credit_budget {cap}: "
+                "narrow the story to one incident and cut lines, never speed them up",
+                file=sys.stderr,
+            )
             return 2
         r = status(root, needed_chars=p.chars)
         if not r.ok:
             print(f"sutradhar: narration cannot be made: {r.reason}", file=sys.stderr)
             return 2
         res = T.synthesize(root, args[0], sc, ElevenLabs.from_env(root), budget=r.usage.left)
+        edir = episode_dir(root, args[0])
+        if res.chars_spent and state_path(edir).exists():
+            st = load_state(edir, args[0])
+            st.add_cost("voice_chars", res.chars_spent)
+            save_state(edir, st)
         print(json.dumps({"made": res.made, "reused": res.reused, "chars_spent": res.chars_spent, "problems": res.problems}, indent=2, ensure_ascii=False))
         return 2 if res.problems else 0
     if action == "import":

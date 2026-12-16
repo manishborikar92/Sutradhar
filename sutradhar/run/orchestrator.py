@@ -17,7 +17,8 @@ stops with status "needs_author", names the file to write and the RUNBOOK sectio
 agent or person writes it and runs the same command again. Each stage is kept done for the
 inputs it ran on (state.json), so a run stopped or killed anywhere resumes without repeating
 paid work. A stage whose gate still fails after run.max_repairs fixes parks the episode as
-failed in the ledger. Missing voice takes spend credits only with explicit `--spend`; YouTube
+failed in the ledger. `run` never buys ElevenLabs credits directly; missing takes pause
+for explicit owner confirmation before `voice make <slug>`. YouTube
 publishing and Git commits remain explicit separate actions under user approval.
 """
 
@@ -59,7 +60,6 @@ class Ctx:
     slug: str
     state: RunState
     workers: int = 4
-    spend: bool = False
     log: object = print
 
     @property
@@ -72,9 +72,7 @@ class Ctx:
 
 # ------------------------------------------------------------------ stages
 def _preflight(c: Ctx) -> Outcome:
-    brief = _docs(c).get("brief")
-    voice_chars = config(c.root)["voice"]["default_chars_per_video"] if c.spend and brief and brief.voice else 0
-    g = preflight(c.root, voice_chars=voice_chars)
+    g = preflight(c.root)
     if g.passed:
         return Outcome("done", "ready")
     return Outcome("blocked", "pre-flight checks failed", failures=g.failures())
@@ -165,9 +163,7 @@ def _script(c: Ctx) -> Outcome:
 
 
 def _voice(c: Ctx) -> Outcome:
-    """Make or reuse a take for every spoken line. Missing takes require `--spend` (or
-    `voice import` / `voice make --spend`)."""
-    from .. import voice as V
+    """Reuse valid cached/imported takes at zero cost; pause cleanly when new generation is needed."""
     from ..voice import takes as T
 
     d = _docs(c)
@@ -182,31 +178,20 @@ def _voice(c: Ctx) -> Outcome:
         if cap and cost > cap:
             why = f"the takes would cost about {cost} credits, over the film's {cap}: narrow the story to one incident and cut lines, never speed them up"
             return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], [why], repair=True)
-        if not c.spend:
-            return Outcome(
-                "blocked",
-                f"{len(p.make)} lines need takes ({p.chars} characters, about {cost} credits). Spending requires approval: "
-                f"run `python -m sutradhar voice make {c.slug} --spend` or `python -m sutradhar run {c.slug} --spend`, "
-                "import existing recordings, or set voice: false in 00_brief.yaml for a captioned film.",
-            )
-        ready = V.status(c.root, needed_chars=p.chars)
-        if not ready.ok:
-            return Outcome("blocked", f"narration cannot be made: {ready.reason}; set voice: false in 00_brief.yaml for a captioned film")
-        try:
-            res = T.synthesize(c.root, c.slug, sc, V.ElevenLabs.from_env(c.root), budget=ready.usage.left, log=c.log)
-        except V.VoiceError as e:
-            return Outcome("blocked", f"narration failed: {e}")
-        c.state.add_cost("voice_chars", res.chars_spent)
-        save_state(c.edir, c.state)
-        if res.problems:
-            why = "takes fail the voice check after retakes: rewrite the lines or change the voice settings"
-            return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], res.problems, repair=True)
-        takes = res.takes
-    else:
-        takes = T.load_manifest(c.root, c.slug)
-        bad = [x for t in takes.values() for x in T.check(t, c.root)]
-        if bad:
-            return Outcome("needs_author", "a take fails the voice check: replace it or rewrite the line", [c.rel("voice/manifest.json")], bad, repair=True)
+        lines_preview = ", ".join(r.id for r in p.make)
+        return Outcome(
+            "blocked",
+            f"{len(p.make)} lines need takes ({lines_preview}: {p.chars} characters, about {cost} credits of {cap or 'unlimited'} budget). "
+            f"Explain what needs generating and the estimated credit cost, check `python -m sutradhar voice status`, and ask for confirmation before running "
+            f"`python -m sutradhar voice make {c.slug}` (or `voice import` / `voice restore`). "
+            "If declined, pause production without changing voice: true.",
+            failures=[f"{r.id}: {len(r.prompt)} chars" for r in p.make],
+            outputs={"make": [r.id for r in p.make], "chars": p.chars, "estimated_credits": cost, "film_credit_budget": cap},
+        )
+    takes = T.load_manifest(c.root, c.slug)
+    bad = [x for t in takes.values() for x in T.check(t, c.root)]
+    if bad:
+        return Outcome("needs_author", "a take fails the voice check: replace it or rewrite the line", [c.rel("voice/manifest.json")], bad, repair=True)
     speech = sum(t.speech for t in takes.values())
     return Outcome("done", f"{len(takes)} takes, {speech:.1f} s of speech", outputs={"lines": len(takes), "speech_s": round(speech, 2)})
 
@@ -387,7 +372,7 @@ def _free_slug(led: Ledger, story_id: str, root: Path) -> str:
 
 def _result(c: Ctx, stage: str, out: Outcome) -> dict:
     st = c.state.stages.get(stage)
-    nxt = f"python -m sutradhar run {c.slug}" + (" --spend" if c.spend else "")
+    nxt = f"python -m sutradhar run {c.slug}"
     return {
         "run_id": c.state.run_id,
         "slug": c.slug,
@@ -405,7 +390,7 @@ def _result(c: Ctx, stage: str, out: Outcome) -> dict:
 
 
 # ------------------------------------------------------------------ the run
-def run(root: Path, slug: str | None = None, *, story: str | None = None, workers: int = 4, spend: bool = False, log=print) -> dict:
+def run(root: Path, slug: str | None = None, *, story: str | None = None, workers: int = 4, log=print) -> dict:
     """Start a film (no slug: pick or take `story`, claim it, scaffold it) or carry one on."""
     if slug and (episode_dir(root, slug) / "state.json").exists():
         st = load_state(episode_dir(root, slug), slug)
@@ -416,7 +401,7 @@ def run(root: Path, slug: str | None = None, *, story: str | None = None, worker
         st = _start(root, slug, story)
         if isinstance(st, dict):
             return st
-    c = Ctx(root, st.slug, st, workers, spend, log)
+    c = Ctx(root, st.slug, st, workers, log)
     c.edir.mkdir(parents=True, exist_ok=True)
     with Lock(c.edir):
         res = _loop(c)

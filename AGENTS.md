@@ -10,10 +10,9 @@ pipeline or the engine.
 
 | The request | What to do |
 |---|---|
-| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run`, writing what it asks for until it prints `done`, `blocked` or `failed` (pass `--spend` only when voice credit spending is approved) |
-| "Make it a test video without spending" | `python -m sutradhar run` (without `--spend`, or set `voice: false` in `00_brief.yaml` for a captioned film) |
+| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run`, writing what it asks for until it prints `done`, `blocked` or `failed` |
 | "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
-| "Carry on with <slug>" | Resume using the run's `next` command (pass `--spend` only with spending approval). Check `episodes/<slug>/state.json` if unsure. |
+| "Carry on with <slug>" | Resume using the run's `next` command. Check `episodes/<slug>/state.json` if unsure. |
 | "Publish <slug>" | `python -m sutradhar youtube publish <slug>` (needs `publishing: on`) |
 | "What should we make next?" | `python -m sutradhar ideate` |
 | "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
@@ -23,8 +22,18 @@ pipeline or the engine.
 - **No AI-generated visuals, music or effects.** Draw everything in Canvas2D, DOM or SVG.
   Synthesize all music and effects in `sutradhar/audio/` without samples.
 - **No 3D.** No Three.js, no Blender, no WebGL scenes.
-- **ElevenLabs is for voice only**, never music or effects. Characters are bought only with
-  `run --spend` or `voice make --spend`, only on a paid plan, and only within the characters left.
+- **ElevenLabs is for voice only**, never music or effects. Every narrated video uses ElevenLabs
+  (starter briefs default to `voice: true`): never silently skip narration or switch to
+  `voice: false` without explicit user instruction. Valid existing takes in `episodes/<slug>/voice/`
+  are reused automatically at zero credit cost. `python -m sutradhar run` never calls ElevenLabs
+  generation directly; whenever missing or modified lines need new audio, run zero-cost
+  `python -m sutradhar voice plan <slug>` and `python -m sutradhar voice status`, explain what
+  needs generating and the estimated credit cost, and ask the owner for explicit confirmation
+  before running `python -m sutradhar voice make <slug>`. Once confirmed, generate all required
+  audio with `voice make` (only on a paid plan and within the characters left and
+  `elevenlabs.film_credit_budget`) and continue `python -m sutradhar run <slug>` without
+  re-asking for the same authorized lines. If declined, pause production without generating
+  audio or removing narration.
 - **Deterministic frames.** No `Math.random()` or `Date.now()` in the engine or a scene; use
   `prng(seed)` from `engine/core.js`. Audio generators stay seeded.
 - **Git.** Never run `git add`, `git commit`, `git push`, `git reset` or `git rm` without the

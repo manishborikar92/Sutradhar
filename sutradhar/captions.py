@@ -144,10 +144,10 @@ def minimum_display(text: str) -> float:
     return max(0.85, aksharas(text) / 8)
 
 
-def timed_phrases(x, words: list | None, caption_timing: str) -> list[list]:
+def timed_phrases(x, words: list | None) -> list[list]:
     """Keep every word in its cue. Only move an internal boundary if a phrase needs time."""
     original = phrases(x, words)
-    if caption_timing == "legacy" or not words or len(original) < 2:
+    if not words or len(original) < 2:
         return original
     durations = [minimum_display(p[0]) for p in original]
     latest = [x.t1] * (len(original) + 1)
@@ -364,7 +364,7 @@ def cues(tl: Timeline, kinds=KINDS, words: dict | None = None) -> list[dict]:
     for x in sorted((t for t in tl.texts if t.kind in kinds), key=lambda t: t.t0):
         cue = {"id": x.id, "t0": x.t0, "t1": x.t1, "text": x.text, "kind": x.kind}
         if x.kind in ("caption", "subtitle"):
-            ph = timed_phrases(x, words.get(x.id), tl.caption_timing)
+            ph = timed_phrases(x, words.get(x.id))
             if len(ph) > 1:
                 cue["phrases"] = ph
         out.append(cue)
@@ -389,7 +389,7 @@ def rich_cues(tl: Timeline, kinds=KINDS, words: dict | None = None) -> list[dict
             )
             continue
         _, body = strip_speaker(x.text)
-        ph = timed_phrases(x, words.get(x.id), tl.caption_timing)
+        ph = timed_phrases(x, words.get(x.id))
         spoken = words.get(x.id) or []
         word_timings = align_words(body.split(), spoken, x.t0, x.t1)
         cursor = 0

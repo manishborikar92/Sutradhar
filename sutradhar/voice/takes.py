@@ -12,7 +12,7 @@ ids, so `restore` can fetch a lost take back from the account's history without 
 
 A take is reused while its key is unchanged (same text, voice, model, settings, seed and
 format); change any of those and only that line is made again. Takes made
-elsewhere (the ElevenLabs app, a connector, a studio) come in with `import_take` and are
+elsewhere (the ElevenLabs app or a studio) come in with `import_take` and are
 measured and checked the same way.
 """
 
@@ -119,8 +119,6 @@ class Request:
         """What the take is: the words and how they are voiced. The neighbouring lines only
         guide the joins, so changing one line never pays again for the lines around it."""
         body = vars(self) | {"id": None, "previous_text": None, "next_text": None}
-        if not self.direction:
-            body.pop("direction")  # keys made before directions existed stay valid
         blob = json.dumps(body, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

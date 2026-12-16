@@ -14,11 +14,13 @@ seed: 20261211
 fonts: ["Poppins", "Noto Sans Devanagari", "Rozha One"]
 cues: {}
 audio:
-  voice_duck_db: 9.0      # how far music and beds dip under the voices
-  duck_effects: 0.4       # effects dip this share of that, so they stay heard
+  ambience_duck_db: 1.0
+  voice_duck_db: 4.5      # how far music dips under the voices
+  duck_effects: 0.35       # effects dip this share of that, so they stay heard
   voice_clarity: 1.0      # clean-up EQ on the voice (0 = as recorded)
   de_ess_db: 6.0          # most the "s" band is turned down (0 = off)
   voice_clear_db: 6.0     # a line that would stand less than this over the score gets the bed dipped further
+  voice_clear_max_db: 5.0
   voice_rooms: []         # the space the voice is in: [{t: seconds or cue, room: open | chamber | hall | cave | dry}]
 master:
   lufs: -14.0

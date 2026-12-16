@@ -41,7 +41,7 @@ DEFAULTS: dict = {
         "model_id": "eleven_v4",
         "voice_id": "uuyFQegRan8rpIQCGu9K",
         "voice_name": "Viraj",
-        "credits_per_char": 0.55,
+        "credits_per_char": 1.0,
         "film_credit_budget": 1200,
         "output_format": "mp3_44100_128",
         "settings": {"stability": 0.55, "similarity_boost": 0.8, "style": 0.1, "use_speaker_boost": True},

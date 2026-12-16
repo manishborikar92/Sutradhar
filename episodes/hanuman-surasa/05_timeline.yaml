@@ -5,16 +5,16 @@ bpm: 120
 beats_per_bar: 16
 offset: 0.0
 sections:
-  - { id: flight, t: 0, mood: "flying fast and alone over the painted sea", pace: fast, instruments: [bansuri, low drum, manjira, tanpura] }
-  - { id: charge, t: 13.5, mood: "the gods' question: strength or wit", pace: slow, instruments: [tanpura, bansuri] }
-  - { id: surasa, t: 24.0, mood: "the serpent mother rises across his way", pace: slow, instruments: [low drum, tanpura, shankh] }
-  - { id: word, t: 37.0, mood: "folded hands and a messenger's promise", pace: mid, instruments: [tanpura, bansuri] }
-  - { id: refusal, t: 50.5, mood: "Brahma's boon: no one passes", pace: slow, instruments: [low drum, tanpura] }
-  - { id: contest, t: 56.5, mood: "he grows, her mouth grows wider", pace: fast, instruments: [low drum, manjira, shankh] }
-  - { id: hush, t: 68.5, mood: "he understands", pace: still, instruments: [tanpura] }
-  - { id: trick, t: 75.0, mood: "smaller than a thumb, in and out like lightning", pace: fast, instruments: [bansuri, manjira] }
-  - { id: blessing, t: 85.0, mood: "her boon kept, her own form, her blessing", pace: mid, instruments: [tanpura, bansuri, swarmandal] }
-  - { id: sadhu, t: 102.0, mood: "every creature cries sadhu, and he flies on", pace: fast, instruments: [low drum, manjira, bansuri, shankh] }
+  - { id: flight, t: 0, environment: sea, mood: "flying fast and alone over the painted sea", pace: fast, instruments: [bansuri, low drum, manjira, tanpura] }
+  - { id: charge, t: 13.5, environment: sea, mood: "the gods' question: strength or wit", pace: slow, instruments: [tanpura, bansuri] }
+  - { id: surasa, t: 24.0, environment: sea, mood: "the serpent mother rises across his way", pace: slow, instruments: [low drum, tanpura, shankh] }
+  - { id: word, t: 37.0, environment: sea, mood: "folded hands and a messenger's promise", pace: mid, instruments: [tanpura, bansuri] }
+  - { id: refusal, t: 50.5, environment: sea, mood: "Brahma's boon: no one passes", pace: slow, instruments: [low drum, tanpura] }
+  - { id: contest, t: 56.5, environment: sea, mood: "he grows, her mouth grows wider", pace: fast, instruments: [low drum, manjira, shankh] }
+  - { id: hush, t: 68.5, environment: sea, mood: "he understands", pace: still, instruments: [tanpura] }
+  - { id: trick, t: 75.0, environment: sea, mood: "smaller than a thumb, in and out like lightning", pace: fast, instruments: [bansuri, manjira] }
+  - { id: blessing, t: 85.0, environment: sea, mood: "her boon kept, her own form, her blessing", pace: mid, instruments: [tanpura, bansuri, swarmandal] }
+  - { id: sadhu, t: 102.0, environment: sea, mood: "every creature cries sadhu, and he flies on", pace: fast, instruments: [low drum, manjira, bansuri, shankh] }
 cues:
   title_in: 10.5
   dark: 18.0
@@ -109,13 +109,16 @@ texts:
   - {id: true-form, t0: 92.0, t1: 95.92, text: सुरसा अपने असली रूप में लौट आईं।, kind: caption}
   - {id: bless, t0: 96.0, t1: 100.42, text: 'सुरसा: जाओ हनुमान। सीता को श्रीराम से मिलाओ।', kind: subtitle, who: surasa}
   - {id: sadhu, t0: 100.5, t1: 107.73, text: 'सब बोल उठे, साधु! साधु! और हनुमान उड़ चले, लंका की ओर।', kind: caption}
-silences:
-  - [68.8, 70.4]
-  - [84.0, 84.9]
+pauses:
+  - { start: 68.8, end: 70.4, depth_db: 8, reason: "Hanuman pauses and sees that strength alone cannot win" }
+  - { start: 84.0, end: 84.9, depth_db: 7, reason: "A quiet breath after the dart before Surasa's true form appears" }
 bridges:
-  - { t: 24.0, kind: J, sound: "Surasa's hiss starts under the open sea before the cloth rolls up on her" }
-  - { t: 56.0, kind: L, sound: "the low drum of her refusal rings on as the lamp steps back for the contest" }
-  - { t: 85.0, kind: L, sound: "the bansuri run of the dart hangs on as the lamp takes in the two of them" }
+  - { t: 24.0, kind: J, sound: "low drum" }
+  - { t: 37.0, kind: carry, sound: "sea" }
+  - { t: 56.0, kind: L, sound: "low drum" }
+  - { t: 70.5, kind: carry, sound: "sea" }
+  - { t: 85.0, kind: L, sound: "bansuri" }
+  - { t: 100.0, kind: carry, sound: "sea" }
 key_actions:
   - { name: rise, t0: 25.5, t1: 27.0 }
   - { name: shrink, t0: 75.0, t1: 76.0 }

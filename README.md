@@ -59,7 +59,7 @@ without buying takes, publishing, or touching Git automatically. Once approved, 
 explicitly under user authorization (credentials and setup: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)):
 
 ```
-python -m sutradhar run --spend             # authorize ElevenLabs credit spending when needed
+python -m sutradhar voice make my-story      # generate missing takes after owner cost approval
 python -m sutradhar youtube plan my-story   # preview upload metadata and slot with no network call
 python -m sutradhar youtube publish my-story
 ```

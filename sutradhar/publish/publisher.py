@@ -33,7 +33,7 @@ class PublishError(RuntimeError):
 
 
 def publishing_mode(led: Ledger) -> str:
-    return getattr(led.control, "publishing", "dry_run")
+    return getattr(led.control, "publishing", "off")
 
 
 def _taken(led: Ledger, slug: str) -> list[str]:

@@ -6,7 +6,7 @@ brief, so they are never forgotten or invented. `build` checks it all (gate_rele
 cover from the approved video, and writes build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
-    cover.jpg        the thumbnail: the picked 9:16 design (thumbnail.py), or the frame at cover_t
+    cover.jpg        the thumbnail: the picked 9:16 P1-R1 design (thumbnail.py)
     metadata.md      the metadata sheet, also kept in episodes/<slug>/ (metadata.md, metadata.json)
     captions.srt     the film's captions
     metadata.json    exactly what the upload will send (snippet and status, minus publishAt)
@@ -21,7 +21,6 @@ import hashlib
 import json
 import re
 import shutil
-import subprocess
 from pathlib import Path
 from typing import Literal
 
@@ -78,7 +77,6 @@ class Release(BaseModel):
     tags: list[str] = []
     hashtags: list[str] = []  # shown above the title; 2-5, the first is usually #Shorts
     thumbnail: Thumbnail | None = None
-    cover_t: float | None = Field(None, ge=0)  # without a thumbnail: the frame grabbed as the cover
     playlist: str = ""  # default: config channel.playlist
 
 
@@ -210,25 +208,8 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     tag_chars = sum(len(x) + (2 if " " in x else 0) for x in r.tags) + max(0, len(r.tags) - 1) + 25  # + the marker tag
     g.add("tags_length", tag_chars <= c["tags_max_chars"], f"tags take {tag_chars} characters, want <= {c['tags_max_chars']}")
     if r.thumbnail is None:
-        g.add("thumbnail_planned", False, "plan a thumbnail: a Devanagari headline and three frames to choose from (`thumbnail`)")
-        if r.cover_t is not None:
-            g.add("cover_inside_film", 0 <= r.cover_t < duration - 0.2, f"cover_t {r.cover_t} is outside the {duration:.1f} s film")
+        g.add("thumbnail_planned", False, "plan a thumbnail: a Hinglish headline and three 9:16 frames to choose from (`thumbnail`)")
     return g
-
-
-def cut_cover(mp4: Path, t: float, out: Path, max_bytes: int) -> Path:
-    for q in (2, 4, 6, 9, 12):
-        p = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{t:.3f}", "-i", str(mp4), "-frames:v", "1", "-q:v", str(q), str(out)],
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        if p.returncode != 0 or not out.exists():
-            raise ReleaseError("cover frame could not be cut: " + p.stderr[-300:])
-        if out.stat().st_size <= max_bytes:
-            return out
-    raise ReleaseError(f"cover is over {max_bytes} bytes even at low quality")
 
 
 METADATA_MD, METADATA_JSON = "metadata.md", "metadata.json"
@@ -342,10 +323,9 @@ def build(root: Path, slug: str, duration: float) -> dict:
         shutil.rmtree(out)
     out.mkdir(parents=True)
     shutil.copyfile(mp4, out / "video.mp4")
-    if r.thumbnail is not None:
-        shutil.copyfile(TH.picked(root, slug, r), out / "cover.jpg")
-    else:
-        cut_cover(mp4, r.cover_t or 0.0, out / "cover.jpg", config(root)["release"]["cover_max_bytes"])
+    if r.thumbnail is None:
+        raise ReleaseError("07_release.yaml has no thumbnail plan")
+    shutil.copyfile(TH.picked(root, slug, r), out / "cover.jpg")
     srt = build_dir(root, slug) / "output" / "captions.srt"
     if srt.exists():
         shutil.copyfile(srt, out / "captions.srt")

@@ -5,8 +5,8 @@ from sutradhar.voice.assemble import gate_voice_fit, suggest_times
 from sutradhar.voice.takes import TakeInfo
 
 
-def timeline(*texts, timing="words", **kwargs):
-    return Timeline(caption_timing=timing, sound_version=2, bpm=80, sections=[], texts=list(texts), **kwargs)
+def timeline(*texts, **kwargs):
+    return Timeline(bpm=80, sections=[], texts=list(texts), **kwargs)
 
 
 def line(name="question", start=1, end=4, text="नचिकेता: पिताजी, आप मुझे किसे दान करेंगे?"):
@@ -32,22 +32,19 @@ def test_phrase_timing_matches_render_and_srt():
     ]
     words = {x.id: alignment}
     tl = timeline(x)
-    new = timed_phrases(x, alignment, "dialogue")
+    new = timed_phrases(x, alignment)
     assert new[0][2] == new[1][1] == 1.875
     assert new[0][1] == 1 and new[-1][2] == 4
     assert cues(tl, words=words)[0]["phrases"] == new
-    previous = Timeline(pacing_profile="dialogue", bpm=80, sections=[], texts=[x])
-    assert cues(previous, words=words) == cues(tl, words=words)
     assert "00:00:01,875" in srt(tl, words=words)
     assert gate_timeline(tl, 5, words=words).checks["text_reading_time"][0]
-    assert not gate_timeline(timeline(x, timing="legacy"), 5, words=words).checks["text_reading_time"][0]
     assert not gate_timeline(tl, 5).checks["text_reading_time"][0]
 
 
 def test_a_short_sentence_under_21_aksharas_stays_one_v1_phrase():
     x = line()
     alignment = [["पिताजी,", 1, 1.3], ["आप", 1.65, 1.8], ["मुझे", 2, 2.2], ["किसे", 2.3, 2.6], ["दान", 2.8, 3], ["करेंगे?", 3.2, 3.45]]
-    ph = timed_phrases(x, alignment, "dialogue")
+    ph = timed_phrases(x, alignment)
     assert ph == [["पिताजी, आप मुझे किसे दान करेंगे?", 1.0, 4.0]]
 
 

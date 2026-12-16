@@ -57,7 +57,7 @@ SCRIPT = Script(
 def timeline(a=(1.0, 3.0), b=(4.0, 6.0)) -> Timeline:
     return Timeline(
         bpm=60,
-        sections=[Section(id="s", t=0)],
+        sections=[Section(id="s", environment="hearth", t=0)],
         texts=[Text(id="a", t0=a[0], t1=a[1], text="आज यम आएंगे।"), Text(id="b", t0=b[0], t1=b[1], text="यम: लौट जाओ, पुत्री।", who="yama")],
     )
 
@@ -297,12 +297,15 @@ def episode(root, monkeypatch):
     return O.Ctx(root, "film", O.RunState(slug="film"), log=lambda *a: None)
 
 
-def test_voice_requires_spend_authorization_for_missing_takes(episode, monkeypatch):
+def test_run_pauses_cleanly_for_missing_takes_and_never_disables_voice(episode, monkeypatch):
     from sutradhar import voice as V
 
     monkeypatch.setattr(V, "status", lambda *args, **kwargs: pytest.fail("unexpected account access"))
     out = O.STAGE_FUNCS["voice"](episode)
-    assert out.status == "blocked" and "--spend" in out.message
+    assert out.status == "blocked"
+    assert "voice make film" in out.message and "--spend" not in out.message and "voice: false" not in out.message
+    assert "voice: true" in (episode.edir / "00_brief.yaml").read_text(encoding="utf-8")
+    assert out.outputs["make"] == ["a", "b"] and out.outputs["chars"] > 0 and out.outputs["estimated_credits"] > 0
 
 
 def test_cached_voice_takes_need_no_spending(episode, tmp_path):
@@ -311,24 +314,43 @@ def test_cached_voice_takes_need_no_spending(episode, tmp_path):
     assert out.status == "done" and out.outputs["lines"] == 2
 
 
-def test_spend_without_a_paid_voice_plan_stops_with_the_reason(episode):
-    episode.spend = True
-    out = O.STAGE_FUNCS["voice"](episode)
-    assert out.status == "blocked" and "ELEVENLABS_API_KEY is not set" in out.message and "captioned film" in out.message
+def test_voice_make_stops_cleanly_without_a_paid_voice_plan(episode, capsys):
+    from sutradhar.voice import cli
+
+    assert cli.main(episode.root, "make", ["film"]) == 2
+    assert "ELEVENLABS_API_KEY is not set" in capsys.readouterr().err
+    assert "voice: true" in (episode.edir / "00_brief.yaml").read_text(encoding="utf-8")
 
 
-def test_spend_makes_the_takes_and_records_the_characters(episode, tmp_path, monkeypatch):
+def test_voice_make_enforces_budget_cap(episode, capsys):
+    import yaml
+
+    from sutradhar.config import _load
+    from sutradhar.voice import cli
+
+    cfg = yaml.safe_load((episode.root / "config.yaml").read_text(encoding="utf-8"))
+    cfg["elevenlabs"]["film_credit_budget"] = 5
+    (episode.root / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
+    _load.cache_clear()
+    assert cli.main(episode.root, "make", ["film"]) == 2
+    assert "film_credit_budget" in capsys.readouterr().err
+
+
+def test_voice_make_creates_takes_and_run_reuses_them(episode, tmp_path, monkeypatch):
     from sutradhar import voice as V
+    from sutradhar.run.state import save_state
+    from sutradhar.voice import cli
 
-    episode.spend = True
+    save_state(episode.edir, episode.state)
     v = FakeVoice(tmp_path)
-    monkeypatch.setattr(V, "status", lambda root, needed_chars=0: V.Readiness(True, "starter plan", Usage("starter", 0, 30000)))
-    monkeypatch.setattr(V.ElevenLabs, "from_env", classmethod(lambda cls, root, timeout=120: v))
+    monkeypatch.setattr(cli, "status", lambda root, needed_chars=0: V.Readiness(True, "starter plan", Usage("starter", 0, 30000)))
+    monkeypatch.setattr(cli.ElevenLabs, "from_env", classmethod(lambda cls, root, timeout=120: v))
+    assert cli.main(episode.root, "make", ["film"]) == 0
+    assert len(v.calls) == 2
+    st = O.load_state(episode.edir, "film")
+    assert st.costs["voice_chars"] == sum(len(c["text"]) for c in v.calls)
     out = O.STAGE_FUNCS["voice"](episode)
-    assert out.status == "done" and len(v.calls) == 2
-    assert episode.state.costs["voice_chars"] == sum(len(c["text"]) for c in v.calls)
-    again = O.STAGE_FUNCS["voice"](episode)
-    assert again.status == "done" and len(v.calls) == 2  # nothing paid twice
+    assert out.status == "done" and len(v.calls) == 2  # nothing paid twice
 
 
 def test_the_voice_stage_runs_again_when_the_voice_settings_change(episode):
@@ -451,16 +473,14 @@ def test_the_restore_command_fails_while_a_take_is_missing(root, tmp_path, monke
     assert cli.main(root, "restore", ["film"]) == 2
 
 
-# ---------------------------------------------------------------- direction, budget, connector takes
-def test_direction_is_voiced_as_tags_and_keyed_but_old_keys_hold():
+# ---------------------------------------------------------------- direction, budget, imported takes
+def test_direction_is_voiced_as_tags_and_keyed_in_request_hash():
     plain = T.Request(id="a", text="नमस्ते", voice_id="v", model_id="m", settings={}, seed=1, output_format="mp3", language="hi")
     directed = T.Request(**(vars(plain) | {"direction": "warmly, slowly"}))
     assert directed.prompt == "[warmly] [slowly] नमस्ते"
     assert plain.prompt == "नमस्ते"
     assert directed.key != plain.key
-    # a request with no direction hashes exactly as before the field existed
     body = vars(plain) | {"id": None, "previous_text": None, "next_text": None}
-    body.pop("direction")
     import hashlib
 
     assert plain.key == hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -476,7 +496,14 @@ def test_requests_carry_the_line_direction_and_cast(root):
 
 
 def test_credits_priced_from_config(root):
-    assert T.credits(1000, root) == 550
+    assert T.credits(1000, root) == 1000
+    cfg = (root / "config.yaml").read_text(encoding="utf-8")
+    (root / "config.yaml").write_text(cfg.replace("credits_per_char: 1.0", "credits_per_char: 0.5"), encoding="utf-8")
+    from sutradhar.config import _load
+
+    _load.cache_clear()
+    assert T.credits(1000, root) == 500
+    _load.cache_clear()
 
 
 def test_normalize_words_reads_provider_shapes_and_drops_tags():
@@ -487,11 +514,11 @@ def test_normalize_words_reads_provider_shapes_and_drops_tags():
     assert T.normalize_words(None) == []
 
 
-def test_import_keeps_connector_word_timings(root, tmp_path):
+def test_import_keeps_provider_word_timings(root, tmp_path):
     src = tmp_path / "take.mp3"
     src.write_bytes(mp3(tmp_path))
     words = [{"word": "आज", "start": 0.1, "end": 0.5}, {"word": "यम", "start": 0.55, "end": 0.9}, {"word": "आएंगे।", "start": 0.95, "end": 1.4}]
-    info = T.import_take(root, "film", SCRIPT, "a", src, made={"voice_id": "uuyFQegRan8rpIQCGu9K", "model_id": "eleven_v4", "note": "connector"}, words=words)
+    info = T.import_take(root, "film", SCRIPT, "a", src, made={"voice_id": "uuyFQegRan8rpIQCGu9K", "model_id": "eleven_v4", "note": "studio"}, words=words)
     assert info.words == [["आज", 0.1, 0.5], ["यम", 0.55, 0.9], ["आएंगे", 0.95, 1.4]]
     assert T.load_manifest(root, "film")["a"].words == info.words
-    assert info.source == "import" and info.note == "connector"
+    assert info.source == "import" and info.note == "studio"

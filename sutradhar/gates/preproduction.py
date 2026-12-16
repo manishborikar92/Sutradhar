@@ -225,8 +225,8 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, 
     short = []
     for t in tl.texts:
         aligned = (words or {}).get(t.id)
-        if tl.caption_timing != "legacy" and aligned and t.kind in ("caption", "subtitle"):
-            parts = timed_phrases(t, aligned, tl.caption_timing)
+        if aligned and t.kind in ("caption", "subtitle"):
+            parts = timed_phrases(t, aligned)
             if [p[0] for p in parts] != split_phrases(t.text):
                 short.append(f"{t.id} lost words in phrase timing")
             for i, (text, start, end) in enumerate(parts):
@@ -234,34 +234,29 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, 
                     short.append(f"{t.id} phrase {i + 1} needs {minimum_display(text):.2f}s")
         elif t.read and t.t1 - t.t0 < read_time_needed(t) - 1e-6:
             short.append(f"{t.id} {t.t1 - t.t0:.1f}s<{read_time_needed(t):.1f}s")
-    if tl.caption_timing != "legacy":
-        cues = sorted((t for t in tl.texts if t.kind in KINDS), key=lambda x: x.t0)
-        conflicts = [f"{a.id}/{b.id}" for a, b in pairwise(cues) if a.t1 > b.t0 + 1e-6]
-        g.add("caption_slots", not conflicts and len({t.id for t in cues}) == len(cues), f"overlapping captions or duplicate IDs {conflicts}")
+    cues = sorted((t for t in tl.texts if t.kind in KINDS), key=lambda x: x.t0)
+    conflicts = [f"{a.id}/{b.id}" for a, b in pairwise(cues) if a.t1 > b.t0 + 1e-6]
+    g.add("caption_slots", not conflicts and len({t.id for t in cues}) == len(cues), f"overlapping captions or duplicate IDs {conflicts}")
     g.add("text_reading_time", not short, f"too short to read: {short}")
     starts = [s.t for s in tl.sections]
     g.add(
         "section_times", bool(starts) and starts == sorted(set(starts)) and 0 <= starts[0] <= starts[-1] < duration, "place sections in order inside the film"
     )
-    if tl.sound_version == 1:
-        g.add("two_silences", len(tl.silences) >= 2 and all(0.3 <= b - a <= 3.0 for a, b in tl.silences), f"{tl.silences}: need 2+ silences of 0.3..3 s")
-        g.add("two_sound_bridges", len(tl.bridges) >= 2, f"{len(tl.bridges)} J/L cuts, need 2+")
-    else:
-        g.add("environments_named", all(s.environment.strip() for s in tl.sections), "describe the environment in each section")
-        g.add("pause_bounds", all(0 <= p.start < p.end <= duration for p in tl.pauses), "emotional pause outside film")
+    g.add("environments_named", all(s.environment.strip() for s in tl.sections), "describe the environment in each section")
+    g.add("pause_bounds", all(0 <= p.start < p.end <= duration for p in tl.pauses), "emotional pause outside film")
+    g.add(
+        "silence_justified",
+        len(tl.silence_reasons) == len(tl.silences) and all(r.strip() for r in tl.silence_reasons) and all(0 <= a < b <= duration for a, b in tl.silences),
+        "give each exceptional silence a reason and valid bounds",
+    )
+    ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
+    g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
+    if shots:
         g.add(
-            "silence_justified",
-            len(tl.silence_reasons) == len(tl.silences) and all(r.strip() for r in tl.silence_reasons) and all(0 <= a < b <= duration for a, b in tl.silences),
-            "give each exceptional silence a reason and valid bounds",
+            "every_cut_planned",
+            sorted(b.t for b in tl.bridges) == sorted(s.start for s in shots.shots if s.start > 0) and all(b.sound.strip() for b in tl.bridges),
+            "give each picture cut one J, L, carry or crossfade and name its sound",
         )
-        ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
-        g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
-        if shots:
-            g.add(
-                "every_cut_planned",
-                sorted(b.t for b in tl.bridges) == sorted(s.start for s in shots.shots if s.start > 0) and all(b.sound.strip() for b in tl.bridges),
-                "give each picture cut one J, L, carry or crossfade and name its sound",
-            )
     if shots:
         cuts = [s.start for s in shots.shots if s.start > 0]
         bad = [b.t for b in tl.bridges if min((abs(b.t - c) for c in cuts), default=9) > 0.1]

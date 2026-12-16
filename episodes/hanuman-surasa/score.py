@@ -22,7 +22,7 @@ def compose(s, cues):
     h, b, tl, end = s.hz, s.beat, s.timeline, s.duration
     sec = {x["id"]: x["t"] for x in tl["sections"]}
     beat = b(1) - b(0)
-    hush = tl["silences"]
+    hush = [(p["start"], p["end"]) for p in tl["pauses"]]
 
     def deg(k, octave=0):
         return h(BILAWAL[k % 7] + 12 * (octave + k // 7))
@@ -47,7 +47,7 @@ def compose(s, cues):
             if st != "-":
                 big = st == "B"
                 stroke = I.drum_low(f0=(120 if big else 160) * low, f1=62 * low, dec=0.5 if big else 0.3, click=0.65 if big else 0.5)
-                s.music(stroke, t, 0.27 * g * (1.0 if big else 0.7), 0.0, 0.15, label="low drum")
+                s.music(stroke, t, 0.23 * g * (1.0 if big else 0.7), 0.0, 0.15, label="low drum")
             n += 1
             t += step
 
@@ -78,6 +78,7 @@ def compose(s, cues):
         s.music(I.swarmandal([deg(k, 1) for k in range(0, 9)], dur=3.4, up=up), t, g, 0.1, 0.6, label="swarmandal")
 
     # ---- foley: one sound per timeline event (the sound gate checks each one)
+    s.levels["ambience"] = -4.0
     s.foley(tl["events"])
 
     # ---- the sea under the whole film; each hush takes it out the way it takes out everything
@@ -139,7 +140,7 @@ def compose(s, cues):
 
     # ---- the blessing (85-102): her boon kept, her true form a swarmandal, the bansuri home to Sa
     flute([(4, 2), (5, 1), (4, 1), (2, 2), (0, 2)], cues["bow"], o=1, g=0.3)
-    harp(cues["gold"], up=True, g=0.55)
+    harp(cues["gold"], up=True, g=0.42)
     harp(cues["own_form"] + beat, up=False, g=0.4)
     harp(cues["bless"], up=True, g=0.42)
     flute([(2, 2), (4, 2), (5, 1), (4, 1), (2, 2), (0, 4)], cues["bless"] + 2 * beat, o=1, g=0.3)
@@ -149,7 +150,3 @@ def compose(s, cues):
     drum(sec["sadhu"], end - 0.8, "B-b-B-bbB-b-B-bb", beat / 2, g=0.46)
     manjira(sec["sadhu"], end - 0.8, "O-c-O-c-", beat / 2, g=0.28)
     flute([(0, 1), (2, 1), (4, 1), (5, 1), (7, 3), (5, 1), (4, 2), (2, 2), (0, 4)], cues["fly_on"] - beat, o=1, g=0.38)
-
-    # ---- the editor's hushes, last, so nothing rings into them
-    for a, z in hush:
-        s.silence(a, z)

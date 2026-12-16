@@ -190,7 +190,7 @@ def gate_sound(
     missing = [f"{e.type}@{e.t}" for e in tl.events if not any(abs(p - e.t) <= 0.015 for p in placed)]
     g.add("every_event_has_a_sound", not missing, f"no foley for {missing[:6]}")
     sil = measure_silences(premix, sr, tl.silences)
-    g.add("silences_are_silent", all(s["ok"] for s in sil) and (tl.sound_version == 2 or len(sil) >= 2), f"{sil}")
+    g.add("silences_are_silent", all(s["ok"] for s in sil), f"{sil}")
     dead = dead_air(premix, sr)
     g.add("no_dead_air", not dead, f"the mix drops to digital silence (keep room tone under a hush): {dead[:6]}")
     cuts = abrupt_cuts(premix, sr)
@@ -234,8 +234,7 @@ def gate_mix(mix: np.ndarray, sr: int, score_report: dict, voice: np.ndarray | N
     g.add("no_abrupt_cuts", not cuts, f"the finished mix switches off: {cuts[:6]}")
     _falls(g, mix, sr, score_report)
     if voice is not None and bed is not None:
-        from ..audio.dialogue import buried_lines
-        from ..audio.duck import speech_spans
+        from ..audio.dialogue import buried_lines, speech_spans
 
         st = sound_settings()
         buried = buried_lines(voice, bed, speech_spans(voice, sr), float(st.get("min_voice_over_bed_db", 6.0)), float(st.get("buried_share", 0.25)), sr)

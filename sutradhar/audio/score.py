@@ -17,10 +17,10 @@ peak-normalizes; mastering to -14 LUFS happens afterwards in ``master.py``.
 
 from __future__ import annotations
 
-import wave
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 
 from . import instruments as I
 from . import sfx as X
@@ -68,10 +68,6 @@ class Score:
         self.spots = []
         self.environments = []
 
-    @property
-    def layered(self):
-        return (self.timeline or {}).get("sound_version") == 2
-
     # -------------------------------------------------------------- pitch
     def hz(self, semi: float) -> float:
         """Frequency `semi` semitones from the tonic (Sa)."""
@@ -98,7 +94,7 @@ class Score:
             self.bus[bus] = np.zeros_like(self.rev)
         self.bus[bus][s:e] += x[: e - s] * g
         if send:
-            if self.layered and bus == "music":
+            if bus == "music":
                 if self.music_send is None:
                     self.music_send = np.zeros_like(self.rev)
                 self.music_send[s:e] += x[: e - s] * g * send
@@ -224,8 +220,7 @@ class Score:
         x = X.BEDS[bed](self.n, self.ts)
         weights = curve(self.ts, points) * g
         self.bus["ambience"] += x * weights[:, None]
-        if self.layered:
-            self.environments.append({"name": bed, "points": points, "gain": g})
+        self.environments.append({"name": bed, "points": points, "gain": g})
 
     def duck(self, t0: float, depth: float = 0.5, release: float = 0.8) -> None:
         """Pull music and ambience down to `depth` at t0, recovering over `release` s."""
@@ -282,33 +277,33 @@ class Score:
         if kind not in ("J", "L"):
             raise ValueError("bridge kind must be J or L")
         t0 = t_cut - length if kind == "J" else t_cut - 0.25
-        if self.layered:
-            if not 0 < length < len(x) / SR:
-                raise ValueError("bridge must sound on both sides of the cut")
-            if kind == "L":
-                t0 = t_cut + length - len(x) / SR
-            if t0 < 0 or t_cut >= self.duration:
-                raise ValueError("bridge outside film")
+        if not 0 < length < len(x) / SR:
+            raise ValueError("bridge must sound on both sides of the cut")
+        if kind == "L":
+            t0 = t_cut + length - len(x) / SR
+        if t0 < 0 or t_cut >= self.duration:
+            raise ValueError("bridge outside film")
         self.put(bus, x, t0, g, send=0.25, label=label or f"bridge:{kind}")
-        entry = {"t": round(t_cut, 3), "kind": kind}
-        if self.layered:
-            k = samples(t_cut - t0)
-            source = ring_out(np.asarray(x), self.tail_floor_db, self.tail_release) * g
-            entry.update(
-                sound=label,
-                start=t0,
-                end=t0 + len(x) / SR,
-                bus=bus,
-                before=rms_db(source[max(0, k - samples(0.18)) : k]),
-                after=rms_db(source[k : k + samples(0.18)]),
-            )
-        self.bridges.append(entry)
+        k = samples(t_cut - t0)
+        source = ring_out(np.asarray(x), self.tail_floor_db, self.tail_release) * g
+        self.bridges.append(
+            {
+                "t": round(t_cut, 3),
+                "kind": kind,
+                "sound": label,
+                "start": t0,
+                "end": t0 + len(x) / SR,
+                "bus": bus,
+                "before": rms_db(source[max(0, k - samples(0.18)) : k]),
+                "after": rms_db(source[k : k + samples(0.18)]),
+            }
+        )
 
     def foley(self, events: list[dict]) -> None:
         """Place a sound for every timeline event ({t, type, gain, pan}) so picture and sound
         come from one source of times. Each one is labelled foley:<type> for the sound gate."""
         for i, e in enumerate(events):
-            sound = (e.get("material") or e["type"]) if self.layered else e["type"]
+            sound = e.get("material") or e["type"]
             make = X.FOLEY.get(sound)
             if make is None:
                 raise ValueError(f"no foley sound for event type {sound!r} (known: {sorted(X.FOLEY)})")
@@ -316,18 +311,17 @@ class Score:
             gain = float(e.get("gain", 1.0))
             pan = float(e.get("pan", 0.0))
             start = float(e["t"]) - 0.004
-            bus = "story" if self.layered and e.get("priority") == "story" else "sfx"
+            bus = "story" if e.get("priority") == "story" else "sfx"
             self.put(bus, x, start, gain, pan, 0.18, label=f"foley:{e['type']}")
-            if self.layered:
-                self.spots.append(
-                    (
-                        self.events[-1],
-                        e.get("id") or f"{e['type']}-{i}",
-                        sound,
-                        samples(start),
-                        ring_out(to_stereo(x, pan), self.tail_floor_db, self.tail_release) * gain,
-                    )
+            self.spots.append(
+                (
+                    self.events[-1],
+                    e.get("id") or f"{e['type']}-{i}",
+                    sound,
+                    samples(start),
+                    ring_out(to_stereo(x, pan), self.tail_floor_db, self.tail_release) * gain,
                 )
+            )
 
     def beat(self, n: float) -> float:
         """Time of beat n on the episode's tempo map (needs the timeline)."""
@@ -349,14 +343,13 @@ class Score:
             "ambience": self.bus["ambience"] * duck[:, None] * db(L["ambience"]),
             "sfx": self.bus["sfx"] * db(L["sfx"]),
             "reverb": wet * db(L["reverb"]),
+            "story": self.bus.get("story", np.zeros_like(self.rev)) * db(L["sfx"]),
+            "music_room": convolve_stereo(self.music_send, ir) * db(L["reverb"]) if self.music_send is not None else np.zeros_like(self.rev),
         }
-        if self.layered:
-            parts["story"] = self.bus.get("story", np.zeros_like(self.rev)) * db(L["sfx"])
-            parts["music_room"] = convolve_stereo(self.music_send, ir) * db(L["reverb"]) if self.music_send is not None else np.zeros_like(self.rev)
-            for p in self.timeline.get("pauses", []):
-                a, b = p["start"], p["end"]
-                w = np.clip(np.minimum((self.ts - a + 0.65) / 0.65, (b + 0.8 - self.ts) / 0.8), 0, 1)
-                parts["music"] *= db(-p["depth_db"] * (0.5 - 0.5 * np.cos(w * np.pi)))[:, None]
+        for p in (self.timeline or {}).get("pauses", []):
+            a, b = p["start"], p["end"]
+            w = np.clip(np.minimum((self.ts - a + 0.65) / 0.65, (b + 0.8 - self.ts) / 0.8), 0, 1)
+            parts["music"] *= db(-p["depth_db"] * (0.5 - 0.5 * np.cos(w * np.pi)))[:, None]
         fx = None
         if self.silences:
             bed, fx = np.ones(self.n), np.ones(self.n)
@@ -376,35 +369,28 @@ class Score:
         fade = curve(self.ts, [(0, 0), (self.fade_in, 1), (self.duration - self.fade_out, 1), (self.duration, 0)])
         mix *= fade[:, None]
         peak = float(np.abs(mix).max()) or 1.0
-        norm = 0.89 / peak
-        if self.layered:
-            # Keep authored bus trims relative to dialogue. A quiet score must stay quiet.
-            norm = min(norm, 1.4)
-            for event, ident, sound, start, x in self.spots:
-                lo = max(start, 0)
-                hi = min(start + len(x), self.n)
-                source = x[lo - start : hi - start] * db(L["sfx"]) * norm
-                rendered = source * fade[lo:hi, None]
-                if fx is not None:
-                    rendered *= fx[lo:hi, None]
-                # Preserve a cue-specific energy trace, even when several events coincide.
-                n = samples(0.02)
-                trace = [rms_db(rendered[k : k + n]) for k in range(0, len(rendered), n)]
-                event.update(id=ident, sound=sound, start=lo / SR, end=hi / SR, source_db=rms_db(source), rendered_db=rms_db(rendered), trace_db=trace)
-            for bridge in self.bridges:
-                for side in ("before", "after"):
-                    bridge[side] += 20 * np.log10(norm)
-        _write_wav(out_path, mix * norm)
+        # Keep authored bus trims relative to dialogue. A quiet score must stay quiet.
+        norm = min(0.89 / peak, 1.4)
+        for event, ident, sound, start, x in self.spots:
+            lo = max(start, 0)
+            hi = min(start + len(x), self.n)
+            source = x[lo - start : hi - start] * db(L["sfx"]) * norm
+            rendered = source * fade[lo:hi, None]
+            if fx is not None:
+                rendered *= fx[lo:hi, None]
+            # Preserve a cue-specific energy trace, even when several events coincide.
+            n = samples(0.02)
+            trace = [rms_db(rendered[k : k + n]) for k in range(0, len(rendered), n)]
+            event.update(id=ident, sound=sound, start=lo / SR, end=hi / SR, source_db=rms_db(source), rendered_db=rms_db(rendered), trace_db=trace)
+        for bridge in self.bridges:
+            for side in ("before", "after"):
+                bridge[side] += 20 * np.log10(norm)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        sf.write(str(out_path), mix * norm, SR, subtype="FLOAT")
         if stems_dir:
             stems_dir.mkdir(parents=True, exist_ok=True)
             for name, x in parts.items():
-                path = stems_dir / f"{name}.wav"
-                if self.layered:
-                    import soundfile as sf
-
-                    sf.write(path, x * fade[:, None] * norm, SR, subtype="FLOAT")
-                else:
-                    _write_wav(path, x * fade[:, None] * norm)
+                sf.write(str(stems_dir / f"{name}.wav"), x * fade[:, None] * norm, SR, subtype="FLOAT")
         return {
             "raw_peak": round(peak, 4),
             "duration_sec": self.duration,
@@ -415,7 +401,6 @@ class Score:
             "bridges": self.bridges,
             "instruments": sorted(I.PLAYED),
             "environments": self.environments,
-            "sound_version": 2 if self.layered else 1,
             "pauses": (self.timeline or {}).get("pauses", []),
         }
 
@@ -468,16 +453,6 @@ def room_tone(n: int, mix: np.ndarray, rel_db: float = -48.0) -> np.ndarray:
     rms = np.sqrt((mono[: k * win].reshape(k, win) ** 2).mean(axis=1) + 1e-12)
     ref = float(np.percentile(rms, 95)) or 1e-3
     return x / (float(np.sqrt((x**2).mean())) + 1e-12) * ref * db(rel_db)
-
-
-def _write_wav(path: Path, x: np.ndarray) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(2)
-        w.setsampwidth(2)
-        w.setframerate(SR)
-        w.writeframes(pcm.tobytes())
 
 
 __all__ = ["Score", "I", "X", "SCALES", "hz", "tt", "SR"]

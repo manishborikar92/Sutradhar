@@ -145,5 +145,5 @@ class Control(BaseModel):
     channel_id: str = ""  # the YouTube channel publishing goes to, pinned by `youtube check`
     channel_title: str = ""
     playlist_id: str = ""  # the series playlist, found or made on the first upload
-    publishing: Literal["on", "dry_run", "off"] = "dry_run"  # on: youtube publish can upload and schedule
+    publishing: Literal["on", "off"] = "off"  # on: youtube publish can upload and schedule
     notes: str = ""

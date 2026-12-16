@@ -25,14 +25,14 @@ has a narrator and, where the story has dialogue, its characters speak in their 
 
 Takes can be made two ways, and both end in the same committed takes:
 
-1. **API key** (on a computer with `.env.local`): put the key there as `ELEVENLABS_API_KEY`;
-   `python -m sutradhar voice status` reads the plan, the characters left and whether the
-   plan allows commercial use, and `voice make <slug> --spend` makes the takes.
-2. **ElevenLabs connector** (in Claude, no key needed): `python -m sutradhar voice requests
-   <slug>` prints, for each missing line, the voice, model and prompt (the line's direction
-   tags, then its words). Each is voiced through the connector with one take, the audio and
-   the connector's word timings are saved, and `voice import <slug> <line> <file> --words
-   words.json --made made.json` brings it in.
+1. **API key** (`.env.local` or environment as `ELEVENLABS_API_KEY`): `python -m sutradhar voice status`
+   reads the plan, characters left, and whether the plan allows commercial use; `python -m sutradhar voice plan <slug>`
+   prices any missing takes; after explicit owner confirmation, `python -m sutradhar voice make <slug>`
+   synthesizes them.
+2. **External voice import** (if takes were voiced in an external studio tool): `python -m sutradhar voice requests <slug>`
+   prints, for each missing line, the voice, model and prompt (its direction tags, then its words).
+   Each take and its word timings can be brought in with
+   `voice import <slug> <line> <file> --words words.json --made made.json`.
 
 The narrator, model, settings and seed are pinned in `config.yaml` under `elevenlabs` (the
 narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Characters are cast in the script's `voices`
@@ -55,8 +55,8 @@ toward the take's key, and is never shown on screen.
 
 The free plan does not include a commercial licence, and a monetised channel needs a paid
 plan: the commercial right covers takes made while subscribed. With `elevenlabs.commercial_tiers_only: true` (the
-default) a free plan never narrates a film: the voice stage stops with that reason, and the
-film can be made captioned instead (`voice: false` in the brief).
+default), `voice make` refuses a free plan with that reason so the account can be upgraded
+instead of spending unlicenced credits or silently disabling narration.
 
 ### How narration is made
 
@@ -66,9 +66,15 @@ film can be made captioned instead (`voice: false` in the brief).
   model, settings and seed. A take is never bought twice, and editing one line buys only
   that line. The manifest is saved after every paid take, so a run killed halfway keeps
   what it paid for.
-- Spending happens only with `python -m sutradhar run <slug> --spend` or
-  `python -m sutradhar voice make <slug> --spend`, and only when the characters left cover the
-  film with the margin in `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing speech) and retaken once with the next seed if it fails. Review speaking rate in context during the animatic.
+- `run` never calls ElevenLabs TTS synthesis directly. Existing valid takes in
+  `episodes/<slug>/voice/manifest.json` are reused automatically at zero credit cost.
+  Whenever new or changed takes need synthesis, explain what lines need generating plus the
+  estimated credit cost and ask the owner for confirmation before running
+  `python -m sutradhar voice make <slug>` (if declined, pause without generating audio or
+  turning off `voice: true`). Synthesis checks that characters left cover the film with
+  `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing
+  speech) and retaken once with the next seed if it fails. Review speaking rate in context
+  during the animatic.
 - The API returns each character's timing. Those times place the lines on the timeline
   (`python -m sutradhar voice times <slug>` suggests start times), drive the captions and
   the puppets' mouths, and the voice gate checks that no line overlaps another or runs past
@@ -122,7 +128,8 @@ OAuth client.
 4. `python -m sutradhar youtube check` signs in, reads the channel and pins its id and title
    in `ledger/control.yaml`. Every later upload refuses any other channel.
 5. `python -m sutradhar youtube check --enable` turns publishing on (`publishing: on`). Until
-   then it is `dry_run`: runs check everything and say what they would upload.
+   then it is `off`: `python -m sutradhar youtube plan <slug>` checks everything locally and
+   shows what would upload without touching the network.
 
 Check thumbnail eligibility in YouTube Studio. If the configured thumbnail request fails,
 the run reports a blocked publish. A private upload may already have a scheduled time.

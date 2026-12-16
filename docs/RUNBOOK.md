@@ -10,7 +10,6 @@ the same command again.
 python -m sutradhar run                       # start: picks the best available story
 python -m sutradhar run --story <id>          # choose an available catalog story
 python -m sutradhar run <slug>                # resume an interrupted run
-python -m sutradhar run --spend               # allow ElevenLabs spending when missing takes need generation
 ```
 
 Each call prints JSON. When resuming, copy the returned `next` command.
@@ -18,12 +17,13 @@ Each call prints JSON. When resuming, copy the returned `next` command.
 | status | exit | what to do |
 |---|---|---|
 | `needs_author` | 3 | write or fix the files in `write`, using `failures` and the section of this runbook named in `runbook`, then run `next` |
-| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a missing key or sign-in, or unapproved `--spend`): fix it or ask for authorization |
+| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a missing key or sign-in, or missing voice takes awaiting owner approval): fix it or ask for confirmation |
 | `failed` | 2 | the episode is parked in the ledger (dropped by research, or a gate still failing after `run.max_repairs` fixes); tell the person why |
 | `done` | 0 | the film is approved, packaged in `build/<slug>/release/`, and recorded in the ledger |
 
-One unified workflow takes every film cleanly through `package` (`build/<slug>/release/`). It
-never buys ElevenLabs credits unless `--spend` (or `voice make <slug> --spend`) is passed, and
+One unified workflow takes every film cleanly through `package` (`build/<slug>/release/`). `run`
+never buys ElevenLabs credits directly (cached valid takes reuse for free; missing takes pause
+for `voice plan` cost review and explicit owner approval before `voice make <slug>`), and
 never runs `git add/commit/push` or `youtube publish` automatically: those happen only when
 explicitly authorized by the owner (see AGENTS.md).
 
@@ -39,8 +39,8 @@ frames; never commit, publish or buy voice outside what the mode allows (see AGE
 
 Python 3.11+, Node 22+, FFmpeg, HyperFrames installed, at least `run.min_free_gb` free, a valid
 ledger, the kill switch off (`ledger/control.yaml`), no claim older than `claims.ttl_hours`,
-and on `main` (never `master` or another branch). A run with `--spend` on a narrated brief also
-checks the voice budget before spending. With
+and on `main` (never `master` or another branch). Passing `--voice-chars N` to `preflight` also
+checks the voice budget manually. With
 `ELEVENLABS_API_KEY` set, the account is read live (`python -m sutradhar voice status`).
 Without a key, a budget can be recorded by hand: `python -m sutradhar preflight --voice-left
 <N>` writes `build/_voice_usage.json`, which counts for `voice.usage_max_age_minutes`. Either
@@ -108,14 +108,18 @@ direction does not.
 
 ## voice
 
-Only for a brief with `voice: true` (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)).
+Only for a brief with `voice: true` (default for all narrated films; see [ElevenLabs](INTEGRATIONS.md#elevenlabs)).
 
-1. Every run reuses cached or imported takes in `episodes/<slug>/voice/`. Missing takes require
-   explicit spending approval via `python -m sutradhar voice make <slug> --spend` or
-   `python -m sutradhar run <slug> --spend`, or importing recordings with `voice import`.
-2. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
-3. If the stage is `blocked` (no key, a free plan, too few characters), either set
-   `voice: false` in the brief to make the film captioned, or tell the person what to fix.
+1. Every run reuses valid cached or imported takes in `episodes/<slug>/voice/manifest.json` at
+   zero credit cost. When takes are missing or modified, `run` pauses with the missing lines and
+   estimated credit cost. Run zero-cost `python -m sutradhar voice plan <slug>` and
+   `python -m sutradhar voice status`, explain what needs generating and the estimated credit
+   cost, and ask the owner for explicit confirmation before running
+   `python -m sutradhar voice make <slug>` (or `voice import` / `voice restore`).
+2. Once confirmed, `voice make <slug>` generates all missing takes and `run <slug>` continues
+   uninterrupted. If the owner declines, pause production without generating audio; never silently
+   skip narration or switch to `voice: false` without explicit owner instruction.
+3. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
 4. In `05_timeline.yaml`, each spoken line has a text with the script line's id; its `t0` is
    where the line starts speaking and its caption shows from `t0` to `t1`.
    `python -m sutradhar voice times <slug>` suggests times from the take lengths. The voice
@@ -165,7 +169,7 @@ score or the documents, never the gate. Each failed attempt counts toward `run.m
 
 ## review
 
-For v2, inspect `audio/continuity.json`, the mix gate and the encoded QA report.
+Inspect `audio/continuity.json`, the mix gate and the encoded QA report.
 Audition the film in stereo and mono including every cut, soft line, masked cue and decay.
 Watch `build/<slug>/output/<slug>.mp4` with sound. In `build/<slug>/review/` check the strips, `faces.jpg`,
 `shots.jpg` and `timeline.jpg`, then `motion/`: the shots at half speed and the onion skins, for the Motion line. Tick a line of `REVIEW.md` only for what you checked across the
@@ -236,50 +240,6 @@ python -m sutradhar make <slug>
 not the approved file, or a font is not shipped. A missing take comes back with
 `python -m sutradhar voice restore <slug>` (needs `ELEVENLABS_API_KEY`, spends nothing).
 Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`.
-
-## Remaking a film in the house look
-
-Every film is drawn in the one house look (`engine/look/`, Bommalata). A film made in an older
-look is remade **picture only**: the story, research, script, voice takes, timeline times,
-`score.py` and the audio stay exactly as they are; only the bible's look notes, the shot
-list's cuts, the blocking and the scene change.
-
-1. `python -m sutradhar status <slug>`; confirm the voice takes are present
-   (`python -m sutradhar voice restore <slug>` if not; never regenerate one).
-2. Hash the sound before you start: `python -m sutradhar score <slug>`, then record the
-   SHA-256 of `build/<slug>/audio/master_mix.wav`.
-3. `02_bible.yaml`: delete `look` and `identity.medium`, `identity.motion` and
-   `identity.lettering` (the house look decides them). Keep the music and the story's
-   identity. Keep the palette unless it no longer describes the film's accents (colours from
-   `engine/look/look.js` `PAL`).
-4. `04_shots.yaml`: every transition must be `cut`, `dissolve`, `flash`, `whip`, `dip`, `lamp`
-   or `curtain` (an old look's own cut, such as `cloth`, `unroll`, `panel`, `fold` or `slide`,
-   becomes the nearest of these). Keep every take's times.
-5. `06_blocking.yaml`: delete `look` and `params`. Cast from `engine/look/cast.js`, the set
-   from `engine/look/kit.js` `SET`, `backdrop` and `ground` in the fields
-   [the production guide](PRODUCTION.md#the-scene-kit) lists (the sea is
-   `ground: { kind: sea }`). Every time stays a timeline name.
-6. `scene.js`: import nothing from an old look. Signature moments use the stage's hooks and
-   the kit (`rig.look`), drawing in the house palette (`import { PAL } from
-   "./engine/look/look.js"`).
-7. `python -m sutradhar check <slug>` and fix what it reports; `python -m sutradhar animatic
-   <slug>` and watch it twice at normal speed ([Pacing](PRODUCTION.md#pacing)); `python -m
-   sutradhar make <slug>` and fix any failed gate at its source.
-8. The SHA-256 of `build/<slug>/audio/master_mix.wav` must equal step 2's.
-9. `python -m sutradhar thumbnail <slug>` with the Hinglish eyebrow, headline and kicker; pick
-   the frames at the same story moments in the new film.
-10. Watch the MP4, the review pack, the frame strips and `faces.jpg`; tick `review/REVIEW.md`
-    only for what you checked; `python -m sutradhar approve <slug>` (it records the new film's
-    hash and fingerprint over the old ones).
-11. `python -m sutradhar package <slug>`. Stop and report to the owner: no upload, no change
-    to a schedule and no commit without their go-ahead in that conversation.
-
-Every film shares the house look, so the identity gate's `PICTURE_MAX`
-(`sutradhar/identity.py`) is set from what two different stories in it measure: the first
-two (hanuman-surasa and nachiketa) scored 0.715 in picture, and the threshold is 0.85. If two
-different stories in the house look ever fail it, measure them
-(`sutradhar.identity.similarity` on their `fingerprint` in `ledger/videos.yaml`) before
-moving it, and say in the comment what was measured.
 
 ## When something goes wrong
 

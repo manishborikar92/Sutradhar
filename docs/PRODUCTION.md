@@ -297,18 +297,13 @@ best carries it. Use the recorded takes at their natural speed. At normal playba
 where attention drifts or an idea needs more time. Change only what helps the story.
 
 `voice times` lists recorded speech slots. Allow for caption reading and sound tails in the
-edit. The starter uses word timings to keep caption phrases readable within their line.
-Older films retain their original caption formatting.
+edit. Captions automatically stay word-aligned and readable within their line.
 
-## Audio version 2
+## Layered audio
 
-The starter sets `sound_version: 2` in the timeline. Unversioned films use the legacy
-score, word tracks, two silences and mix for reproducibility. To revise an existing film,
-preserve the source and output first. Set the version, add a location to every section,
-choose each cut's sound, remove obsolete silence calls and adopt the starter audio settings.
-
-**Plan by ear.** Name each section's `environment` using a bed from `sfx.BEDS`. Shape each
-location with `s.ambience` over the whole film. Keep it stable across camera changes.
+Every episode uses the unified layered score and dialogue mix. Name each section's
+`environment` using a bed from `sfx.BEDS`. Shape each location with `s.ambience` over the
+whole film. Keep it stable across camera changes.
 Crossfade different locations with overlapping ramps. Give every picture cut exactly one
 `bridges` entry at its shot start. A `carry` names the continuing bed. A `crossfade` names
 the pair as `hearth to breeze`. A `J` or `L` names a matching `s.bridge` label. For J the
@@ -328,14 +323,14 @@ An explicit ID stays stable when other events move. Mark key effects `priority: 
 Use `sync: word` with line, word, optional occurrence and the actual time t from that take.
 A wrong word or time fails the voice gate. Gestures, contacts, anticipation and beat-grid
 cues have different intentions. Write an effect only when the action or story calls for it.
-The timeline carries all times. For v2 use the current starter settings in episode.yaml.
+The timeline carries all times. Adopt the starter audio settings in `episode.yaml`.
 
 **Listening checks.** Review `audio/continuity.json` for effect levels, masking warnings,
 pauses, line adjustments and cut measurements. Cue levels estimate each source's strongest
 20 ms after automation. The mixed bus is checked at that point as well. Listen to verify
 whether the effect actually reads. Check the full movie, including the end, at fixed volume
 in stereo and mono. Review every exception and listen through every transition before sign-off.
-The legacy ringing, fall-rate, dead-air, voice clarity and musical coverage tests still apply.
+The ringing, fall-rate, dead-air, voice clarity and musical coverage checks apply to every mix.
 The AAC delivery check compares duration, envelope and alignment against the master,
 checks mono compatibility, clipping, sustained holes and the configured true peak ceiling.
 
@@ -378,7 +373,7 @@ its own film, and two checks hold that line (`sutradhar/identity.py`):
   fingerprint and compared with every approved film's. At 0.85 or more in picture, or 0.75 or
   more in sound (0 nothing alike, 1 the same), the film fails, whatever its bible says. Every
   film shares the house look, so the picture threshold sits above what two different stories in
-  it measure (0.715 for the first two; see the runbook, "Remaking a film in the house look").
+  it measure (`PICTURE_MAX = 0.85` vs `0.715` measured between `hanuman-surasa` and `nachiketa` in `sutradhar/identity.py`).
 
 `approve` writes the bible's identity and the film's fingerprint (`output/fingerprint.json`)
 into the ledger (`ledger/videos.yaml`), so the next film is checked against it. A film that is
@@ -395,31 +390,25 @@ to compare a new render with the original.
 
 ## Narration (optional)
 
-A brief with `voice: true` is narrated: the voice stage makes one ElevenLabs take per spoken
-line of `01_story/script.yaml` (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)), the voice gate checks each at
+A brief with `voice: true` is narrated: missing takes are generated via `python -m sutradhar voice make <slug>`
+after owner cost approval (see [ElevenLabs](INTEGRATIONS.md#elevenlabs)), the voice gate checks each at
 its timeline text's `t0`, and `make` renders the narration track and mixes the score's stems
-under it. Version 2 processes each take separately and keeps speaker stems. The starter
+under it. Every film processes each take separately and keeps speaker stems (`audio/layered.py`). The starter
 sets a 4.5 dB music ride, a 1 dB environmental ride, lighter Foley and protected story
 effects. A delay-compensated speech-band adjustment on music makes extra space for words.
 Use speaker_trim_db and line_trim_db mappings for expressive exceptions. Inspect
 audio/dialogue_report.json for the applied gain. Direction tags are excluded from the
 spoken times used by captions, the jaw track and word cues.
 
-For legacy episodes (audio/duck.py), the voice track is known in advance, so
-music and beds start to dip 0.3 s before a line, hold through the short pauses inside it, and
-come back over 0.7 s after it. `audio.voice_duck_db` in `episode.yaml` (9 dB) sets how far music
-and beds dip and `audio.duck_effects` (0.4) the share of that for effects, so a wave or a whoosh
-under a line is still heard. The take's own word times drive the captions' check and the
-puppets' mouths.
-Before the mix the voice is prepared the way a dialogue editor would (audio/dialogue.py), each
-pass a setting the film may change: `audio.voice_clarity` scales a clean-up EQ (high-pass at
-80 Hz, a small dip in the boxy low mids, a lift around 3 kHz so words read on a phone speaker);
-`audio.de_ess_db` is the most the "s" band (5-9.5 kHz) is turned down, and only while it
-outweighs the body of the voice; `audio.voice_rooms` puts the voice in the scene's space over
-time (keys `{t: seconds or cue, room: open | chamber | hall | cave | dry}` or a room of the
-film's own `{size, wet, bright}`; more presets in config.yaml `sound.rooms`). Where a line would
-still stand less than `audio.voice_clear_db` (6 dB) over the score in the speech band (a quiet
-line, a loud bar), the bed dips further under that line, by at most `audio.voice_clear_max_db`.
+Before the mix each voice is prepared the way a dialogue editor would (audio/dialogue.py):
+`audio.voice_clarity` scales a clean-up EQ (high-pass at 80 Hz, a small dip in the boxy low mids,
+a lift around 3 kHz so words read on a phone speaker); `audio.de_ess_db` is the most the "s"
+band (5-9.5 kHz) is turned down, and only while it outweighs the body of the voice;
+`audio.voice_rooms` puts the voice in the scene's space over time (keys
+`{t: seconds or cue, room: open | chamber | hall | cave | dry}` or a room of the film's own
+`{size, wet, bright}`; more presets in config.yaml `sound.rooms`). Where a line would still
+stand less than `audio.voice_clear_db` (6 dB) over the score in the speech band (a quiet line,
+a loud bar), the bed dips further under that line, by at most `audio.voice_clear_max_db`.
 The mix gate's `voices_clear_of_the_bed` holds every line at least `sound.min_voice_over_bed_db`
 (3 dB) over the rest of the mix for most of the time its words sound.
 Captions come from the timeline's texts (`output/captions.srt`, which retains speaker labels for

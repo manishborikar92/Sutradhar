@@ -5,7 +5,7 @@ topic: ""                 # one line in plain words; checked against every film 
 language: hi
 duration: 75.0           # placeholder only. Choose for this story and audience, matching episode.yaml
 fps: 30
-voice: false              # set true for narrated stories (within elevenlabs.film_credit_budget)
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
 audience: ""
 must_have: []
 limits:

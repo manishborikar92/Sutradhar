@@ -22,7 +22,7 @@ def root(tmp_path, monkeypatch):
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
     shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
     led = Ledger.load(tmp_path)
-    led.control.publishing = "dry_run"  # whatever the studio's own switch says, no test publishes
+    led.control.publishing = "off"  # whatever the studio's own switch says, no test publishes
     led.save()
     (tmp_path / "episodes").mkdir()
     ok = GateResult("preflight")
@@ -53,10 +53,19 @@ def fake(monkeypatch):
 
         return f
 
+    def claim_non_narrated(c):
+        out = orig_claim(c)
+        bf = c.edir / "00_brief.yaml"
+        if bf.exists():
+            bf.write_text(bf.read_text(encoding="utf-8").replace("voice: true", "voice: false"), encoding="utf-8")
+        return out
+
+    orig_claim = O.STAGE_FUNCS["claim"]
     for name in ("research", "plan", "animate", "review"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name))
     monkeypatch.setitem(O.STAGE_FUNCS, "make", stage("make", paid=True))
-    for name in ("preflight", "claim", "script", "voice"):
+    monkeypatch.setitem(O.STAGE_FUNCS, "claim", stage("claim", real=claim_non_narrated))
+    for name in ("preflight", "script", "voice"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name, real=O.STAGE_FUNCS[name]))
     return calls, kill
 
@@ -71,7 +80,7 @@ def test_a_new_run_claims_the_top_story_and_waits_for_research(root):
     assert v.story_id == res["story_id"] == top and v.status == "in_production"
     assert led.stories[top].status == "claimed"
     brief = (root / "episodes" / res["slug"] / "00_brief.yaml").read_text(encoding="utf-8")
-    assert f"story_id: {top}" in brief and led.stories[top].title_en.split()[0] in brief
+    assert f"story_id: {top}" in brief and "voice: true" in brief and led.stories[top].title_en.split()[0] in brief
     assert O.EXIT[res["status"]] == 3
     again = O.run(root, res["slug"])
     assert again["stage"] == "research" and Ledger.load(root).video(res["slug"]).status == "in_production"
@@ -184,13 +193,17 @@ def test_the_run_command_prints_the_next_step(root, monkeypatch, capsys):
     assert cli.main(["run", "--story", "kaliya"]) == 3
     out = json.loads(capsys.readouterr().out)
     assert out["next"] == "python -m sutradhar run kaliya" and out["runbook"] == "docs/RUNBOOK.md#research"
-    assert cli.main(["run", "kaliya", "--spend"]) == 3
-    out_spend = json.loads(capsys.readouterr().out)
-    assert out_spend["next"] == "python -m sutradhar run kaliya --spend"
 
 
-def test_cli_drops_mode_and_commit_flags(tmp_path):
-    for bad in (["run", "--mode", "auto"], ["run", "--commit"], ["preflight", "--mode", "semi"], ["preflight", "--commit"]):
+def test_cli_drops_mode_commit_and_spend_flags(tmp_path):
+    for bad in (
+        ["run", "--mode", "auto"],
+        ["run", "--commit"],
+        ["run", "--spend"],
+        ["voice", "make", "kaliya", "--spend"],
+        ["preflight", "--mode", "semi"],
+        ["preflight", "--commit"],
+    ):
         with pytest.raises(SystemExit):
             cli.build_parser().parse_args(bad)
 

@@ -1,9 +1,24 @@
 # Publisher: how the film appears on YouTube, in natural Hinglish, never clickbait.
 title: "Raja ne rishi se aashirvaad kaise paaya | ek chhoti katha"
+title_options:
+  - "Raja ne rishi se aashirvaad kaise paaya | ek chhoti katha"
+  - "Raja aur rishi: subah ki ek chhoti katha"
+  - "Rishi ki kutiya tak raja ka safar"
+keywords: [raja, rishi]
 description: |
+  Ek subah raja apne sainik ke saath rishi ki kutiya par aashirvaad lene gaye.
   Subah ki pehli roshni mein raja apne ek sainik ke saath jungle se rishi ki kutiya tak paidal
   gaye. Unhone rishi ko pranaam kiya, aur rishi ne haath utha kar aashirvaad diya.
   Chamde ki kathputliyon jaisi chitrakari mein, shruti, veena aur mridangam ke saath.
+pinned_comment: "Aapko kya lagta hai, raja rishi ke paas paidal kyon gaye?"
 tags: ["raja aur rishi", "aashirvaad", "kathputli", "Hindi kahani"]
 hashtags: ["#Shorts", "#Kahani"]
-cover_t: 13.0
+thumbnail:
+  eyebrow: "Kathputli Katha"
+  headline: "Raja Ka Safar"
+  kicker: "Subah Ka Aashirwad"
+  options:
+    - {t: 1.5}
+    - {t: 9.0, headline: "Rishi Ko Pranaam"}
+    - {t: 13.0, headline: "Aashirwad Mila"}
+  pick: 2

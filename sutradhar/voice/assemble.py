@@ -59,22 +59,20 @@ def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], dur
     g = GateResult("voice")
     placed, missing = place(script, tl, takes)
     g.add("every_line_has_take_and_slot", not missing, "; ".join(missing))
-    if tl.sound_version == 2:
-        aligned = film_words(script, tl, takes)
-        bad = []
-        for event in tl.events:
-            if event.sync != "word":
-                continue
-            try:
-                word_anchor(event, aligned)
-            except ValueError as error:
-                bad.append(str(error))
-        g.add("spoken_cue_alignment", not bad, str(bad))
+    aligned = film_words(script, tl, takes)
+    bad = []
+    for event in tl.events:
+        if event.sync != "word":
+            continue
+        try:
+            word_anchor(event, aligned)
+        except ValueError as error:
+            bad.append(str(error))
+    g.add("spoken_cue_alignment", not bad, str(bad))
     over = [f"{a.take.id}->{b.take.id} by {a.end - b.speak:.2f} s" for a, b in zip(placed, placed[1:], strict=False) if a.end > b.speak + 1e-6]
     g.add("lines_do_not_overlap", not over, f"move the later line or shorten the earlier: {over}")
-    if tl.caption_timing != "legacy":
-        early_off = [p.take.id for p in placed if p.caption[1] < p.end - 1 / 30]
-        g.add("caption_through_speech", not early_off, f"captions end before their spoken lines {early_off}")
+    early_off = [p.take.id for p in placed if p.caption[1] < p.end - 1 / 30]
+    g.add("caption_through_speech", not early_off, f"captions end before their spoken lines {early_off}")
     late = [f"{p.take.id} ends {p.end:.2f} s" for p in placed if p.end > duration + 1e-6]
     g.add("speech_inside_film", not late, f"film is {duration:.1f} s: {late}")
     early = [p.take.id for p in placed if p.start < 0]
@@ -142,6 +140,5 @@ def film_words(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> dict
     aligned = {}
     for p in placed:
         if p.take.words:
-            words = spoken_words(p.take.words) if tl.sound_version == 2 else p.take.words
-            aligned[p.take.id] = [[w, round(p.start + a, 3), round(p.start + b, 3)] for w, a, b in words]
+            aligned[p.take.id] = [[w, round(p.start + a, 3), round(p.start + b, 3)] for w, a, b in spoken_words(p.take.words)]
     return aligned

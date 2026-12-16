@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import AliasChoices, BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 
 FRAMINGS = ("ews", "ws", "fs", "ms", "mcu", "cu", "ecu", "insert")
 ANGLES = ("eye", "low", "high", "top", "ots", "dutch")
@@ -38,7 +38,7 @@ class Brief(BaseModel):
     language: str = "hi"
     duration: float = Field(gt=3, le=180)
     fps: int = 30
-    voice: bool = False
+    voice: bool = True
     audience: str = ""
     must_have: list[str] = []
     limits: list[str] = []
@@ -237,9 +237,6 @@ class KeyAction(BaseModel):
 
 
 class Timeline(BaseModel):
-    # Accept the original review timeline key for backwards compatibility.
-    caption_timing: Literal["legacy", "words", "dialogue", "visual"] = Field("legacy", validation_alias=AliasChoices("caption_timing", "pacing_profile"))
-    sound_version: Literal[1, 2] = 1  # unversioned films reproduce the original mix
     pauses: list[Pause] = []
     silence_reasons: list[str] = []
     bpm: float = Field(gt=20, lt=300)

@@ -1,8 +1,6 @@
 # Editor + Music Director: the one source of time for picture and sound. 80 bpm, one beat =
 # 0.75 s, misra chapu (7). Every spoken line starts speaking at its text's t0 (the voice takes
 # are laid there); cues sit on the words they illustrate.
-sound_version: 2
-caption_timing: words
 bpm: 80
 beats_per_bar: 7
 offset: 0.0

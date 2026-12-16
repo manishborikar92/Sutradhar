@@ -126,10 +126,9 @@ def test_a_hush_shorter_than_the_effects_fade_still_ends_in_quiet(tmp_path):
     s.silence(3.0, 3.3)
     out = tmp_path / "mix.wav"
     s.render(out, tmp_path / "stems")
-    import wave
+    import soundfile as sf
 
-    with wave.open(str(out)) as w:
-        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float).reshape(-1, 2) / 32767
+    x, _ = sf.read(str(out))
     assert not G.abrupt_cuts(x, 48000)
     assert np.abs(x[int(3.0 * 48000) : int(3.3 * 48000)]).max() < np.abs(x[int(2.0 * 48000) : int(2.9 * 48000)]).max()
 

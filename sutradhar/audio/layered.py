@@ -1,4 +1,4 @@
-"""Version 2 dialogue and stems. All times refer to the untrimmed film clock."""
+"""Dialogue and stems. All times refer to the untrimmed film clock."""
 
 from __future__ import annotations
 
@@ -11,9 +11,8 @@ from scipy.ndimage import gaussian_filter1d
 
 from ..voice.assemble import place
 from ..voice.takes import decode, load_manifest, voice_dir
-from .dialogue import _fir_band, clarity, clearing_dip, de_ess, place_in_rooms, room_keys
+from .dialogue import _fir_band, clarity, clearing_dip, de_ess, duck_envelope, place_in_rooms, room_keys, speech_spans
 from .dsp import SR, db, hp, samples, seed
-from .duck import duck_envelope, speech_spans
 from .score import rms_db
 
 

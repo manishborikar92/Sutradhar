@@ -14,13 +14,13 @@ Episodes
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
 Runs (docs/RUNBOOK.md)
-    python -m sutradhar run [<slug>] [--story ID] [--spend]
+    python -m sutradhar run [<slug>] [--story ID]
                                          start the next film, or carry one on; prints the next step
     python -m sutradhar preflight [--voice-left N] [--voice-chars N]
     python -m sutradhar ideate [-n 5]    the best available stories for variety
 
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
-    python -m sutradhar voice status | plan <slug> | make <slug> --spend
+    python -m sutradhar voice status | plan <slug> | make <slug>
     python -m sutradhar voice requests <slug> | import <slug> <line> <file> [--made made.json] [--words words.json]
     python -m sutradhar voice times <slug> | restore <slug>
 
@@ -181,7 +181,7 @@ def run_cmd(a) -> int:
     from .run import run as run_film
     from .run.orchestrator import EXIT
 
-    res = run_film(ROOT, a.slug, story=a.story, workers=a.workers, spend=a.spend)
+    res = run_film(ROOT, a.slug, story=a.story, workers=a.workers)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return EXIT.get(res["status"], 1)
 
@@ -232,7 +232,6 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("slug", nargs="?")
     r.add_argument("--story", help="a catalog story id instead of the top pick")
     r.add_argument("--workers", type=int, default=4)
-    r.add_argument("--spend", action="store_true", help="authorize spending ElevenLabs credits for missing voice takes")
     f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
     f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
@@ -251,7 +250,6 @@ def build_parser() -> argparse.ArgumentParser:
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
     vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore"))
     vc.add_argument("args", nargs="*")
-    vc.add_argument("--spend", action="store_true", help="allow `voice make` to spend characters")
     vc.add_argument("--made", help="import: a JSON file saying how the take was made (voice_id, model_id, settings, seed, history_item_id, note)")
     vc.add_argument("--words", help="import: a JSON file of the take's word timings from the provider")
     rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
@@ -299,7 +297,7 @@ def main(argv=None) -> int:
         if a.command == "voice":
             from .voice.cli import main as voice_main
 
-            return voice_main(ROOT, a.action, a.args, spend=a.spend, made=a.made, words=a.words)
+            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words)
         return run(a.command, a.slug, a.workers)
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)

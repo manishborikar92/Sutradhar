@@ -21,7 +21,8 @@ def compose(s, cues):
     # one sound for every timeline event (the sound gate checks each one)
     s.foley(tl["events"])
 
-    # a shruti drone under the whole film, and a veena phrase opening each section
+    # a breeze bed, a shruti drone under the whole film, and a veena phrase opening each section
+    s.ambience("breeze", [(0.0, 0.14), (end, 0.14)])
     s.shruti(0.0, end, (0, 7, 12), g=0.55)
     for i, sec in enumerate(tl["sections"]):
         phrase = [0, 2, 4, 3, 2] if i % 2 == 0 else [4, 3, 1, 0]

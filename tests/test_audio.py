@@ -1,7 +1,6 @@
 """Sound engine: the synthesized score is deterministic, finite and masters to spec."""
 
 import shutil
-import wave
 
 import numpy as np
 import pytest
@@ -24,8 +23,8 @@ def _short_score(seed=7):
 
 
 def _read(path):
-    with wave.open(str(path)) as w:
-        return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+    x, _ = sf.read(str(path), dtype="float32")
+    return x
 
 
 @pytest.mark.parametrize(
@@ -65,9 +64,9 @@ def test_render_writes_stems_and_peak(tmp_path):
     out = tmp_path / "mix.wav"
     info = _short_score().render(out, tmp_path / "stems")
     x = _read(out)
-    assert x.size == 6 * 48000 * 2
-    assert np.abs(x).max() / 32767 == pytest.approx(0.89, abs=0.01)
-    assert {p.stem for p in (tmp_path / "stems").glob("*.wav")} == {"music", "ambience", "sfx", "reverb"}
+    assert len(x) == 6 * 48000
+    assert np.abs(x).max() == pytest.approx(0.89, abs=0.01)
+    assert {p.stem for p in (tmp_path / "stems").glob("*.wav")} == {"music", "ambience", "sfx", "reverb", "story", "music_room"}
     assert info["events"]
 
 
@@ -83,17 +82,17 @@ def test_master_hits_loudness_and_true_peak(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
-def test_voice_premix_keeps_length(tmp_path):
-    """A narrated episode: the score ducks under the voice and the length stays the score's."""
-    from sutradhar.audio.duck import premix_voice
-    from sutradhar.audio.score import _write_wav
+def test_layered_mix_keeps_length(tmp_path):
+    """A silent/minimal layered mix keeps the score's exact length."""
+    from sutradhar.audio.layered import layered_mix
+    from sutradhar.documents import Timeline
+    from sutradhar.episode import EpisodeSpec
 
-    pre, voice, out = tmp_path / "pre.wav", tmp_path / "voice.wav", tmp_path / "with_voice.wav"
-    _short_score().render(pre, tmp_path / "stems")
-    t = np.arange(int(3.0 * 48000)) / 48000
-    v = (0.3 * np.sin(2 * np.pi * 220 * t) * (np.sin(2 * np.pi * 3 * t) > 0))[:, None].repeat(2, 1)
-    _write_wav(voice, v)
-    premix_voice(tmp_path / "stems", voice, out)
+    (tmp_path / "stems").mkdir(parents=True)
+    rep = _short_score().render(tmp_path / "score_pre.wav", tmp_path / "stems")
+    (tmp_path / "score_report.json").write_text(__import__("json").dumps(rep))
+    tl = Timeline(bpm=80, sections=[dict(id="dawn", environment="wind", t=0)])
+    out = layered_mix(tmp_path, EpisodeSpec(slug="test", duration=6.0), tl, None, tmp_path)
     x, sr = sf.read(str(out))
     assert abs(len(x) / sr - 6.0) < 0.05
 
@@ -106,7 +105,7 @@ def test_a_silence_is_a_hush_not_a_hole(tmp_path):
     s.silence(3.4, 4.3)
     out = tmp_path / "mix.wav"
     s.render(out, tmp_path / "stems")
-    x = _read(out).reshape(-1, 2) / 32767
+    x = _read(out)
     assert not G.dead_air(x, 48000)
     assert not G.abrupt_cuts(x, 48000)
     res = G.measure_silences(x, 48000, [(3.4, 4.3)])
@@ -120,9 +119,9 @@ def test_room_tone_can_be_turned_off(tmp_path):
     s.room_tone_db = None
     s.silence(3.4, 4.3)
     s.render(tmp_path / "mix.wav")
-    x = _read(tmp_path / "mix.wav").reshape(-1, 2)
+    x = _read(tmp_path / "mix.wav")
     # what was sounding has rung down to a whisper by the end of the hush, and nothing else is there
-    assert np.abs(x[int(4.15 * 48000) : int(4.28 * 48000)]).max() <= 16
+    assert np.abs(x[int(4.15 * 48000) : int(4.28 * 48000)]).max() <= 5e-4
 
 
 def test_the_sea_has_its_bed_and_its_foley():
@@ -157,7 +156,7 @@ def test_effects_placed_on_the_score_never_stop_dead(tmp_path):
     t = np.arange(int(1.0 * 48000)) / 48000
     s.sfx(0.4 * np.sin(2 * np.pi * 200 * t), 1.0)  # a whole second of tone with no tail of its own
     s.render(tmp_path / "m.wav", tmp_path / "stems")
-    x = _read(tmp_path / "stems" / "sfx.wav").reshape(-1, 2) / 32767
+    x = _read(tmp_path / "stems" / "sfx.wav")
     assert not G.stops_while_ringing(x, 48000)
     cut = x.copy()
     cut[int(1.5 * 48000) :] = 0.0
@@ -175,39 +174,36 @@ def test_a_hush_dies_like_a_room_unless_it_is_a_declared_cut(tmp_path):
     s = _short_score()
     s.silence(3.4, 4.6)
     s.render(tmp_path / "m.wav")
-    x = _read(tmp_path / "m.wav").reshape(-1, 2) / 32767
+    x = _read(tmp_path / "m.wav")
     assert not G.fast_falls(x, 48000, 90.0)
     assert G.measure_silences(x, 48000, [(3.4, 4.6)])[0]["ok"]
     c = _short_score()
     c.silence(3.4, 4.6, cut=True)
     report = c.render(tmp_path / "c.wav")
-    y = _read(tmp_path / "c.wav").reshape(-1, 2) / 32767
+    y = _read(tmp_path / "c.wav")
     assert G.fast_falls(y, 48000, 90.0)  # a smash to quiet is fast...
     assert G.gate_mix(y, 48000, report).checks["falls_like_a_room"][0]  # ...and accepted where declared
 
 
 def test_the_score_steps_aside_for_a_voice_ahead_of_it():
-    """The bed starts to dip before a line, holds through its pauses, and effects dip less."""
+    """Duck envelope eases in before a line and holds smoothly through short pauses."""
     from sutradhar import gates as G
-    from sutradhar.audio.duck import mix_under_voice, speech_spans
+    from sutradhar.audio.dialogue import duck_envelope, speech_spans
 
     sr, n = 48000, 6 * 48000
     t = np.arange(n) / sr
     bed = np.stack([0.2 * np.sin(2 * np.pi * 110 * t)] * 2, 1)
-    fx = np.stack([0.2 * np.sin(2 * np.pi * 1500 * t)] * 2, 1)
     v = np.zeros(n)
     for a, b in [(2.0, 2.8), (3.1, 3.9)]:  # one line with a short breath in it
         k = (t >= a) & (t < b)
         v[k] = 0.3 * np.sin(2 * np.pi * 220 * t[k])
-    assert speech_spans(v) == [(2.0, 3.9)]
-    mix_bed = mix_under_voice({"music": bed}, np.zeros(n), 9.0)
-    ducked = mix_under_voice({"music": bed}, v, 9.0) - v[:, None]
+    spans = speech_spans(v)
+    assert spans == [(2.0, 3.9)]
+    env = duck_envelope(n, spans, sr, lead=0.24, release=0.88)
+    ducked = bed * (10.0 ** (-4.5 * env / 20.0))[:, None]
     lvl = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * sr) : int(b * sr)] ** 2).mean()))  # noqa: E731
-    assert lvl(ducked, 1.82, 1.9) < lvl(mix_bed, 1.82, 1.9) - 1.0  # already easing down before the line
-    assert abs((lvl(mix_bed, 3.0, 3.1) - lvl(ducked, 3.0, 3.1)) - 9.0) < 0.6  # held through the breath
-    fx_d = mix_under_voice({"sfx": fx}, v, 9.0) - v[:, None]
-    fx_0 = mix_under_voice({"sfx": fx}, np.zeros(n), 9.0)
-    assert abs((lvl(fx_0, 3.0, 3.1) - lvl(fx_d, 3.0, 3.1)) - 3.6) < 0.6  # effects dip a share of it
+    assert lvl(ducked, 1.82, 1.9) < lvl(bed, 1.82, 1.9) - 0.5  # already easing down before the line
+    assert abs((lvl(bed, 3.0, 3.1) - lvl(ducked, 3.0, 3.1)) - 4.5) < 0.4  # held through the breath
     assert not G.fast_falls(ducked, sr, 90.0)
 
 

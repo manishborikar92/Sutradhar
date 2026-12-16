@@ -2,9 +2,8 @@
 
 import numpy as np
 
-from sutradhar.audio.dialogue import buried_lines, clarity, de_ess, place_in_rooms, prepare, room_keys, speech_band_db
+from sutradhar.audio.dialogue import buried_lines, clarity, clearing_dip, de_ess, place_in_rooms, room_keys, speech_band_db, speech_spans
 from sutradhar.audio.dsp import SR
-from sutradhar.audio.duck import clear_bed, speech_spans
 
 
 def tone(f, sec, amp=0.3):
@@ -56,10 +55,11 @@ def test_rooms_follow_the_films_keys_and_a_cave_rings_longer_than_open_air():
     assert room_keys([])[0][1] == room_keys(None)[0][1]
 
 
-def test_prepare_gives_stereo_and_reports_what_it_did():
-    y, rep = prepare(tone(300, 1), 1.0, 6.0)
-    assert y.shape == (SR, 2)
-    assert set(rep) >= {"clarity", "de_ess_db", "de_ess_active", "rooms"}
+def test_clarity_de_ess_and_room_prepare_voice_for_mix():
+    y = clarity(tone(300, 1), 1.0)
+    y, worked = de_ess(y, 6.0)
+    out = place_in_rooms(y, room_keys([]))
+    assert out.shape == (SR, 2) and 0.0 <= worked <= 0.01
 
 
 def _line_over(bed_amp):
@@ -80,13 +80,14 @@ def test_a_line_under_a_loud_bed_is_buried_and_one_over_a_quiet_bed_is_not():
 
 def test_the_mix_dips_the_bed_further_only_where_a_line_needs_it():
     v, loud = _line_over(0.2)
-    cleared = clear_bed(loud, v, 6.0, 12.0)
+    dip = clearing_dip(v, loud, speech_spans(v), 6.0, 12.0)
+    cleared = loud * (10.0 ** (-dip / 20.0))[:, None]
     assert not buried_lines(v, cleared, speech_spans(v))
     assert np.allclose(cleared[: int(0.5 * SR)], loud[: int(0.5 * SR)])
     assert np.allclose(cleared[int(5 * SR) :], loud[int(5 * SR) :])
     _, quiet = _line_over(0.01)
-    assert np.allclose(clear_bed(quiet, v, 6.0), quiet)
-    assert clear_bed(loud, v, 0.0) is loud
+    assert not clearing_dip(v, quiet, speech_spans(v), 6.0, 12.0).any()
+    assert not clearing_dip(v, loud, speech_spans(v), 0.0, 12.0).any()
 
 
 def test_the_mix_gate_holds_each_line_clear_of_the_bed():
@@ -94,6 +95,7 @@ def test_the_mix_gate_holds_each_line_clear_of_the_bed():
 
     v, loud = _line_over(0.25)
     assert not gate_mix(loud + v, SR, {}, voice=v, bed=loud).checks["voices_clear_of_the_bed"][0]
-    cleared = clear_bed(loud, v, 6.0, 12.0)
+    dip = clearing_dip(v, loud, speech_spans(v), 6.0, 12.0)
+    cleared = loud * (10.0 ** (-dip / 20.0))[:, None]
     assert gate_mix(cleared + v, SR, {}, voice=v, bed=cleared).checks["voices_clear_of_the_bed"][0]
     assert "voices_clear_of_the_bed" not in gate_mix(loud + v, SR, {}).checks

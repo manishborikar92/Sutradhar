@@ -2,7 +2,7 @@
  * The house look, Bommalata: painted, jointed puppets on a lamp-lit night stage. Opaque mineral
  * colour with one ink line round every piece, brass rivets at the joints, rich gold ornament;
  * a charcoal-indigo night with a warm amber glow rising from the horizon behind faceted
- * mountains; captions on dark plaques ruled in gold.
+ * mountains; backgroundless word-synced Hindi captions.
  *
  * Everything is flat vector in Canvas2D: no textures, no images. Shared drawing helpers
  * (palette, ink line, pieces, beads) live here so the figures, the set and a film's own scene

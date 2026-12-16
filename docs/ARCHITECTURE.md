@@ -29,8 +29,9 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     instruments.py         physically modelled and additive instruments
     sfx.py                 effects, ambience beds and puppet-theatre foley
     score.py               Score: buses, cue-sheet verbs, hushes, bridges, foley, render
-    layered.py             v2 speaker tracks, independent rides and selective music ducking
-    master.py              FFmpeg mastering and the optional voice premix
+    dialogue.py            clarity EQ, de-esser, voice rooms, speech spans and clearing dip
+    layered.py             speaker tracks, independent rides and selective music ducking
+    master.py              FFmpeg mastering to target loudness and true peak
   composition.py           mounts build/<slug>/composition/ and writes cues.js
   render.py                HyperFrames snapshots, preview and render, and the frame probe
   animatic.py              held frames over the finished sound, to judge a film before make
@@ -51,7 +52,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     eleven.py              the API client: usage, voice, text to speech with timestamps
     takes.py               cached takes keyed by text, voice, model, settings and seed; voice QA
     assemble.py            takes on the timeline: the voice gate, the narration track, word times
-    cli.py                 voice status | plan | requests | make --spend | import | times | restore
+    cli.py                 voice status | plan | requests | make | import | times | restore
   publish/                 release and YouTube
     release.py             07_release.yaml, the release gate, metadata.md, build/<slug>/release/
     thumbnail.py           the three 9:16 thumbnail options drawn by the film (engine/kit/poster.js) and their gate

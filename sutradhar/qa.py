@@ -88,13 +88,12 @@ def qa(spec: EpisodeSpec, mp4: Path) -> dict:
     path = adir / "score_report.json"
     score = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
     audio_metrics = {}
-    if score.get("sound_version") == 2:
+    checks["true_peak_ok"] = bool(loud) and loud["true_peak_dbtp"] <= spec.master.true_peak
+    if a and score:
         from .gates.continuity import delivery
 
-        checks["true_peak_ok"] = bool(loud) and loud["true_peak_dbtp"] <= spec.master.true_peak
-        if a:
-            encoded, audio_metrics = delivery(mp4, adir, score)
-            checks.update(encoded)
+        encoded, audio_metrics = delivery(mp4, adir, score)
+        checks.update(encoded)
     tmp = out / "_frames"
     if tmp.exists():
         shutil.rmtree(tmp)

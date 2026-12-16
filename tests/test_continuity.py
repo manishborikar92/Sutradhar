@@ -21,7 +21,7 @@ from sutradhar.voice.assemble import spoken_words, word_anchor
 
 
 def timeline(**kw):
-    return Timeline(sound_version=2, bpm=80, sections=[dict(id="home", environment="hearth", t=0)], **kw)
+    return Timeline(bpm=80, sections=[dict(id="home", environment="hearth", t=0)], **kw)
 
 
 def test_multiword_direction_never_reaches_animation():

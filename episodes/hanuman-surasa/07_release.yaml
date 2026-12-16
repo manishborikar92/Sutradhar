@@ -14,10 +14,11 @@ pinned_comment: "Aapko kya lagta hai, Hanuman ne Surasa se ladne ki jagah chhota
 tags: ["Hanuman Surasa", "Hanuman Surasa story", "Sundar Kand", "Ramayan ki kahani", "Hanuman ki kahani"]
 hashtags: ["#Shorts", "#Hanuman", "#Ramayan"]
 thumbnail:
-  headline: "हनुमान की चतुराई"
-  kicker: "सुरसा के मुँह से कैसे निकले?"
+  eyebrow: "Sundar Kand"
+  headline: "Bal Nahi, Buddhi!"
+  kicker: "Hanuman vs Surasa"
   options:
-    - {t: 66.5}                                         # the contest: Hanuman grown huge, her mouth wider still
-    - {t: 80.6, headline: "अँगूठे जितने हनुमान"}       # the turn: the golden mote at her open mouth
-    - {t: 71.6, headline: "बल नहीं, बुद्धि"}            # his face as he understands
+    - {t: 66.5, headline: "Nabbe Yojan Jang!"}   # the contest: Hanuman grown huge, her mouth wider still
+    - {t: 80.6}                                   # the turn: the golden mote at her open mouth
+    - {t: 71.6, headline: "Buddhi Ki Jeet!"}      # his face as he understands
   pick: 2

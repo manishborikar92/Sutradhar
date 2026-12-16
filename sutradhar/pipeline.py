@@ -28,7 +28,7 @@ from . import captions
 from . import gates as G
 from .art import make_art, storyboard
 from .audio.dsp import SR
-from .audio.duck import premix_voice
+from .audio.layered import layered_mix
 from .audio.master import master as master_audio
 from .audio.score import Score
 from .audio.theory import tonic_hz
@@ -73,7 +73,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     if written and b and b.voice:  # read through before any voice is recorded
         extra.append(G.gate_read_through(d["read_through"], d["script"], root))
     words = {}
-    if b and b.voice and written and d["timeline"] and d["timeline"].caption_timing != "legacy":
+    if b and b.voice and written and d["timeline"]:
         from .composition import _film_words
 
         words = _film_words(root, slug, d["timeline"])
@@ -148,7 +148,7 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
         raise GateFailed(f"{edir / 'score.py'} must define compose(s, cues)")
     tl = load_doc(edir, "timeline")
     bible = load_doc(edir, "bible")
-    if tl.sound_version == 2 and any(event.sync == "word" for event in tl.events):
+    if any(event.sync == "word" for event in tl.events):
         from .composition import _film_words
 
         words = _film_words(root, spec.slug, tl)
@@ -161,8 +161,7 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
     s.timeline = tl.model_dump()
     mod.compose(s, {**tl.cues, **spec.cues})
     report = s.render(adir / "score_pre.wav", adir / "stems")
-    if tl.sound_version == 2:
-        report["cuts"] = [b.model_dump() for b in tl.bridges]
+    report["cuts"] = [b.model_dump() for b in tl.bridges]
     (adir / "score_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
 
@@ -176,10 +175,9 @@ def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResul
     ensemble = load_doc(edir, "bible").identity.music.ensemble
     tl = load_doc(edir, "timeline")
     g = G.gate_sound(tl, score_report, pre, SR, music=music, ensemble=ensemble, effects=effects)
-    if tl.sound_version == 2:
-        from .gates.continuity import check_score
+    from .gates.continuity import check_score
 
-        check_score(g, tl, score_report, adir)
+    check_score(g, tl, score_report, adir)
     return g
 
 
@@ -193,33 +191,17 @@ def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
         voice, _ = sf.read(str(adir / "voice_mixed.wav"))
         bed, _ = sf.read(str(adir / "bed.wav"))
     g = G.gate_mix(mix, sr, score_report, voice=voice, bed=bed)
-    if score_report.get("sound_version") == 2:
-        from .gates.continuity import check_mix
+    from .gates.continuity import check_mix
 
-        check_mix(g, load_doc(episode_dir(root, spec.slug), "timeline"), score_report, adir, mix)
+    check_mix(g, load_doc(episode_dir(root, spec.slug), "timeline"), score_report, adir, mix)
     return g
 
 
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
     adir = build_dir(root, spec.slug) / "audio"
-    src = adir / "score_pre.wav"
     tl = load_doc(episode_dir(root, spec.slug), "timeline")
-    if tl.sound_version == 2:
-        from .audio.layered import layered_mix
-
-        script = load_doc(episode_dir(root, spec.slug), "script") if narrated(root, spec.slug) else None
-        src = layered_mix(root, spec, tl, script, adir)
-    elif narrated(root, spec.slug):
-        from .voice.assemble import render_track
-
-        d = load_all(episode_dir(root, spec.slug))
-        track = render_track(root, spec.slug, d["script"], d["timeline"], spec.duration, adir / "voice.wav")
-        a = spec.audio
-        cues = dict(d["timeline"].cues)
-        dialogue = {"clarity_amount": a.voice_clarity, "de_ess_db": a.de_ess_db, "rooms": a.voice_rooms, "cues": cues}
-        rep = premix_voice(adir / "stems", track, adir / "with_voice.wav", a.voice_duck_db, a.duck_effects, dialogue, a.voice_clear_db, a.voice_clear_max_db)
-        (adir / "dialogue_report.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
-        src = adir / "with_voice.wav"
+    script = load_doc(episode_dir(root, spec.slug), "script") if narrated(root, spec.slug) else None
+    src = layered_mix(root, spec, tl, script, adir)
     res = master_audio(src, adir / "master_mix.wav", spec.master.lufs, spec.master.true_peak)
     (adir / "master_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res

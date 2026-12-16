@@ -138,17 +138,42 @@ def place_in_rooms(x: np.ndarray, keys: list[tuple[float, dict]], sr: int = SR, 
     return out
 
 
-def prepare(
-    voice: np.ndarray, clarity_amount: float = 1.0, de_ess_db: float = 6.0, rooms=None, cues: dict | None = None, sr: int = SR
-) -> tuple[np.ndarray, dict]:
-    """The voice track ready for the mix: clarity, de-essing and its rooms. Returns stereo
-    and a report."""
+def speech_spans(voice: np.ndarray, sr: int = SR, floor_db: float = -40.0, bridge: float = 0.5) -> list[tuple[float, float]]:
+    """Where someone is speaking: 20 ms windows within `floor_db` of the voice's loudest,
+    with pauses shorter than `bridge` s joined, so a line is one span, not a stutter."""
     mono = voice.mean(axis=1) if voice.ndim == 2 else voice
-    y = clarity(mono.astype(np.float64), clarity_amount, sr)
-    y, worked = de_ess(y, de_ess_db, sr=sr)
-    keys = room_keys(rooms, cues)
-    out = place_in_rooms(y, keys, sr)
-    return out, {"clarity": clarity_amount, "de_ess_db": de_ess_db, "de_ess_active": round(worked, 3), "rooms": [[round(t, 2), r] for t, r in keys]}
+    w = int(sr * 0.02)
+    k = len(mono) // w
+    if k == 0:
+        return []
+    rms = np.sqrt((mono[: k * w].reshape(k, w) ** 2).mean(axis=1) + 1e-12)
+    if rms.max() < 1e-4:  # an empty track (under -80 dBFS): nobody speaks
+        return []
+    on = 20 * np.log10(rms / rms.max() + 1e-12) > floor_db
+    spans: list[list[float]] = []
+    for i in np.flatnonzero(on):
+        a, b = i * 0.02, (i + 1) * 0.02
+        if spans and a - spans[-1][1] < bridge:
+            spans[-1][1] = b
+        else:
+            spans.append([a, b])
+    return [(a, b) for a, b in spans]
+
+
+def duck_envelope(n: int, spans: list[tuple[float, float]], sr: int = SR, lead: float = 0.3, release: float = 0.7) -> np.ndarray:
+    """0..1 per sample: how far into the duck the mix is. Each span eases in over `lead` s
+    before it starts and out over `release` s after it ends, on raised cosines."""
+    ts = np.arange(n) / sr
+    env = np.zeros(n)
+    for a, b in spans:
+        e = np.zeros(n)
+        e[(ts >= a) & (ts <= b)] = 1.0
+        i = (ts > a - lead) & (ts < a)
+        e[i] = 0.5 - 0.5 * np.cos(np.pi * (ts[i] - (a - lead)) / lead)
+        o = (ts > b) & (ts < b + release)
+        e[o] = 0.5 + 0.5 * np.cos(np.pi * (ts[o] - b) / release)
+        env = np.maximum(env, e)
+    return env
 
 
 def speech_band_db(x: np.ndarray, sr: int = SR, win: float = 0.4) -> np.ndarray:

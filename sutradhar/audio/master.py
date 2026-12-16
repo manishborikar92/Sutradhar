@@ -1,4 +1,4 @@
-"""Mastering: gentle glue compression (the voices are mixed in first, see duck.py),
+"""Mastering: gentle glue compression (voices and stems are layered before mastering),
 static gain to the loudness target, and a 4x-oversampled peak limiter (FFmpeg).
 
 Targets are the arguments of :func:`master`: -14 LUFS integrated and
