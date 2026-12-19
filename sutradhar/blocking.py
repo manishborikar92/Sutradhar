@@ -17,7 +17,9 @@ Every time may be written as the timeline names it, so blocking moves with the m
     shot:door          the start of a take in 04_shots.yaml
     end                the end of the film
 
-Positions are metres along the ground (x) and up from it (y). This module validates the
+Positions are metres along the ground (x), up from it (y) and back from the front of the stage
+(depth: an actor's `lane`, a set piece's `d`, a pond's `near` and `far`; 0 is the line the picture was drawn on
+before depth, farther is smaller and higher toward the horizon, engine/world.js). This module validates the
 document, resolves every time and hands the engine plain numbers (cues.js BLOCKING).
 """
 
@@ -27,7 +29,7 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .documents import FRAMINGS, ShotList, Timeline, read_yaml
 
@@ -95,6 +97,10 @@ class Actor(Strict):
     tremor: float = 0.4  # how much the hide shivers on its sticks
     lag: float = 0.06  # how far the hands trail the body (seconds)
     life: float = 1.0  # breathing and weight shift while it stands still (0: a body with no life in it)
+    lane: float = Field(0.0, ge=-2.0, le=40.0)  # depth on the stage floor, metres (0: the old picture's line)
+    lanes: list[tuple[Time, float, float]] = []  # [t, depth, seconds]: walks into another lane
+    wade: bool = False  # stands in the water: the lake closes over the legs
+    touching: list[tuple[Time, Time, str]] = []  # [from, to, other actor]: hand on hand, a body held
 
 
 class Piece(BaseModel):
@@ -106,6 +112,7 @@ class Piece(BaseModel):
     x: float = 0.0
     y: float = 0.0
     on: tuple[Time, Time] | None = None
+    d: float = Field(0.0, ge=-5.0, le=60.0)  # depth on the stage floor, metres
 
 
 class SkyBody(Strict):
@@ -146,37 +153,54 @@ class Motion(Strict):
 
 
 class Backdrop(Strict):
-    """The far scenery (engine/look/set.js hills)."""
+    """The far scenery (engine/look/vista.js vista on earth; engine/look/set.js hills at sea)."""
 
     height: float = Field(default=1.0, ge=0.0, le=2.0)  # the mountains' scale (0: none)
-    ridge: bool | None = None  # the low dark ridge (default: on, off at sea)
-    bushes: bool | None = None  # the bushes at the edge of the clearing (default: on, off at sea)
+    ridge: bool | None = None  # the forested hills (at sea a low dark ridge; default: on, off at sea)
+    bushes: bool | None = None  # the tree line and far bushes (default: on, off at sea)
 
 
 class Pond(Strict):
-    """A lake lying in the clearing in front of the ground line (engine/look/set.js pond)."""
+    """A lake lying on the floor between its near and far shores (engine/look/vista.js lake)."""
 
     x0: float  # metres along the ground where the water begins
     x1: float  # and ends
-    deep: float = Field(default=1.0, gt=0.0, le=1.1)  # how far it reaches toward the eye, metres
+    near: float = Field(default=2.0, ge=0.0, le=40.0)  # depth of the near shore, metres
+    far: float = Field(default=12.0, le=60.0)  # depth of the far shore, metres
     dye: str | list[float] | None = None  # the water's colour (a palette name or [r, g, b])
     lotus: int = Field(default=6, ge=0, le=20)  # lotus pads on it
     seed: int = 41
 
+    @model_validator(mode="after")
+    def _shores(self):
+        if self.far < self.near + 1:
+            raise ValueError(f"the far shore ({self.far}) must lie at least 1 m beyond the near shore ({self.near})")
+        return self
+
+
+class Air(Strict):
+    """How much air the stage has (engine/look/air.js): 0 is none, 1 the house default, 2 heavy."""
+
+    fog: float = Field(default=1.0, ge=0.0, le=2.0)
+    dust: float = Field(default=1.0, ge=0.0, le=2.0)
+    rays: float = Field(default=1.0, ge=0.0, le=2.0)
+    motes: float = Field(default=1.0, ge=0.0, le=2.0)
+
 
 class Ground(Strict):
-    """The ground (engine/look/set.js earth or sea)."""
+    """The ground (engine/look/vista.js floor on earth, engine/look/set.js sea)."""
 
     kind: Literal["earth", "sea"] = "earth"
     dye: str | list[float] | None = None  # a palette name (engine/look/look.js PAL) or [r, g, b]
     flow: Literal[-1, 1] = -1  # the sea: waves roll left (-1) or right (1)
     swell: float = Field(default=1.0, ge=0.0, le=3.0)  # the sea: how high the waves stand
-    pond: list[Pond] = []  # earth: lakes lying in the clearing
+    pond: list[Pond] = []  # earth: lakes lying on the floor
 
 
 class Blocking(Strict):
     backdrop: Backdrop = Field(default_factory=Backdrop)
     ground: Ground = Field(default_factory=Ground)
+    air: Air = Field(default_factory=Air)
     sky: list[SkyBody] = []
     light: Light = Field(default_factory=lambda: Light(keys=[(0.0, 0.1, 0.4), ("end", 0.1, 0.4)]))
     cast: dict[str, Member]
@@ -250,6 +274,13 @@ class Times:
         return ts
 
 
+def staged_in_depth(b: Blocking) -> bool:
+    """Does the blocking stage in depth (an actor's `lane` or `lanes`, a set piece's `d`)? One written
+    before the stage had depth has its cast always in front of its set, so its set takes no room on
+    the floor (engine/kit/stage.js solidsAt)."""
+    return any({"lane", "lanes"} & a.model_fields_set for a in b.actors.values()) or any("d" in p.model_fields_set for p in b.set)
+
+
 def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, cues: dict | None = None) -> dict:
     """The blocking with every time in seconds: what the engine reads (cues.js BLOCKING)."""
     T = Times(tl, shots, duration, cues)
@@ -283,11 +314,17 @@ def resolve(b: Blocking, tl: Timeline, shots: ShotList | None, duration: float, 
             "tremor": a.tremor,
             "lag": a.lag,
             "life": a.life,
+            "lane": a.lane,
+            "lanes": [[T(x[0]), x[1], x[2]] for x in a.lanes],
+            "wade": a.wade,
+            "touching": [[T(x[0]), T(x[1]), x[2]] for x in a.touching],
         }
     cams = {tid: [{**k.model_dump(exclude_none=True), "t": T(k.t)} for k in keys] for tid, keys in b.camera.takes.items()}
     return {
+        "depth": staged_in_depth(b),
         "backdrop": b.backdrop.model_dump(exclude_none=True),
         "ground": b.ground.model_dump(exclude_none=True),
+        "air": b.air.model_dump(),
         "sky": [{"body": s.body, "r": s.r, "path": [{"t": T(p[0]), "x": p[1], "y": p[2]} for p in s.path]} for s in b.sky],
         "light": {"at": list(b.light.at), "keys": [[T(k[0]), k[1], k[2]] for k in b.light.keys], "flutter": [T(x) for x in b.light.flutter]},
         "cast": {n: m.model_dump() for n, m in b.cast.items()},

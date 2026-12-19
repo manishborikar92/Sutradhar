@@ -40,6 +40,35 @@ def _world(cam: dict, p) -> tuple[float, float]:
     return cam["x"] + (c * d0 + s * d1) / cam["zoom"], cam["y"] + (-s * d0 + c * d1) / cam["zoom"]
 
 
+def ds_of(e: dict) -> float:
+    """How big a thing is drawn at its depth (1 at the front of the stage, or in older probe data)."""
+    return float(e.get("ds") or 1)
+
+
+def ground_y(gr: dict, x: float) -> float:
+    """Screen y of the front floor line (depth 0) at screen x."""
+    (ax, ay), (bx, by) = gr["a"], gr["b"]
+    if abs(bx - ax) < 1e-6:
+        return ay
+    return ay + (by - ay) * (x - ax) / (bx - ax)
+
+
+def depth_y(gr: dict, y: float, ds: float) -> float:
+    """A front-plane screen y moved back to depth scale ds, toward the horizon. Older probe data
+    (no horizon, `hz`) or a thing at the front (ds 1) keeps y as it is."""
+    hz = gr.get("hz")
+    return y if hz is None or ds == 1 else hz + (y - hz) * ds
+
+
+def floor_y(gr: dict, sub: dict, x: float | None = None) -> float:
+    """Screen y of the floor a subject stands on, at its own depth: the ground line drawn back to
+    its depth scale (`hz + (ground_y(x) - hz) * ds`). Without `hz` or `ds`, the ground line. x is
+    the subject's middle unless given (a foot)."""
+    if x is None:
+        x = (sub["box"][0] + sub["box"][2]) / 2
+    return depth_y(gr, ground_y(gr, x), ds_of(sub))
+
+
 def _judged(sub: dict) -> bool:
     box = sub["box"]
     w, h = box[2] - box[0], box[3] - box[1]
@@ -107,7 +136,9 @@ def jerk_problems(probe: dict, cuts=(), contacts=(), step: int = 1, jerk: float 
 
 def foot_slides(probe: dict, cuts=(), slide: float = SLIDE_M, plant: float = PLANT_M, hold: float = PLANT_S) -> list[str]:
     """A foot on the ground, still in height for at least `hold` s (a stance), that drifts more
-    than `slide` metres along the ground meanwhile. A stance ends at a cut or a flip of facing."""
+    than `slide` metres along the ground meanwhile. A stance ends at a cut or a flip of facing.
+    A figure at depth (ds < 1) stands on its own floor, nearer the horizon, and a metre there is
+    `ppm * ds` px: height and drift are measured on that floor, in metres at its depth."""
     have = {float(t): t for t, d in probe.items() if d.get("joints") and d.get("camera") and d.get("ground")}
     runs: dict[str, list] = {}
     out: list[str] = []
@@ -133,18 +164,19 @@ def foot_slides(probe: dict, cuts=(), slide: float = SLIDE_M, plant: float = PLA
                 for k in [k for k in runs if k.startswith(who + ".")]:
                     close(k)
             prev_face[who] = sub.get("face", 1)
+            ds = ds_of(sub)
             for foot in ("footF", "footB"):
                 key = f"{who}.{foot}"
                 if key not in J:
                     continue
-                (ax, ay), (bx, by) = gr["a"], gr["b"]
                 x, y = J[key]
-                gy = ay if abs(bx - ax) < 1e-6 else ay + (by - ay) * (x - ax) / (bx - ax)
-                up = (gy - y) / gr["ppm"]
+                up = (floor_y(gr, sub, x) - y) / (gr["ppm"] * ds)
                 if abs(up) > plant:
                     close(key)
                     continue
-                wx, _ = _world(cam, J[key])
+                wx, _ = _world(cam, J[key])  # front-plane world x; at depth it is drawn toward cam.x by ds
+                if ds != 1:
+                    wx = cam["x"] + (wx - cam["x"]) / ds
                 metres = wx * cam["zoom"] / gr["ppm"]
                 runs.setdefault(key, []).append((t, metres))
                 here.add(key)

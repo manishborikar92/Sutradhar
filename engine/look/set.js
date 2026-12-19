@@ -1,13 +1,14 @@
 /**
  * The stage and its pieces, painted in the same flat colour and ink line as the puppets.
- * The backdrop works in screen space (it stays far away); grounds and set pieces in world px
- * (UNIT px per metre) at their real sizes, each registered with the size check.
+ * The sea's backdrop works in screen space (it stays far away; on earth the vista, look/vista.js,
+ * is the backdrop); the sea and set pieces in world px (UNIT px per metre) at their real sizes,
+ * each registered with the size check.
  */
 import { lerp, clamp01, prng } from "../core.js";
 import { UNIT, m, registerScale } from "../world.js";
 import { PAL, css, shape, line, dot, beads, shade, tint, mix, inkW, ink, trace, colour } from "./look.js";
 
-// ----------------------------------------------------------------- the far mountains
+// ----------------------------------------------------------------- the far mountains at sea
 function range(seed, n, amp, half) {
   const r = prng(seed), out = [];
   for (let i = 0; i < n; i++) out.push({ x: -500 + (i + 0.5) * (2700 / n) + (r() - 0.5) * 220, h: amp * (0.62 + r() * 0.38), w: half * (0.8 + r() * 0.4),
@@ -25,8 +26,9 @@ function peaksFor(cam, k, height) {
     return R.P.map((q) => { let x = q.x - shift; if (x < -1000) x += 2700; return { ...q, x, h: q.h * height }; });
   });
 }
-/** The height of the backdrop above the horizon at screen x, in screen px (a sun or moon sets
- *  behind it). o: the blocking's backdrop; sea: whether the ground is the sea. */
+/** The height of the sea's backdrop above the horizon at screen x, in screen px (a sun or moon
+ *  sets behind it; on earth vista.js skylineAt). o: the blocking's backdrop; sea: whether the
+ *  ground is the sea (ridge and bushes are off there unless asked for). */
 export function skyline(cam, k, o = {}, sea = false) {
   const peaks = peaksFor(cam, k, o.height ?? 1), low = (o.ridge ?? !sea) ? 200 : (o.bushes ?? !sea) ? 120 : 0;
   return (sx) => {
@@ -52,9 +54,10 @@ function mountain(L, at, gy, q, dark, lit, lx) {
   trace(L, outline, false); ink(L);
 }
 /**
- * The far scenery in screen space: the faceted mountains (each range slower than the camera,
- * the lamp-side face of every peak lit), then a dark low ridge and leafy bushes at the edge of
- * the clearing. o (blocking `backdrop`): { height (1), ridge, bushes (both on, off at sea) }.
+ * The far scenery at sea in screen space (on earth the vista, look/vista.js): the faceted
+ * mountains (each range slower than the camera, the lamp-side face of every peak lit), then a
+ * dark low ridge and leafy bushes. o (blocking `backdrop`): { height (1), ridge, bushes (both
+ * off at sea unless asked for) }.
  */
 export function hills(L, env, at, groundY, k, o = {}) {
   const { cam, light } = env, dim = light.dim ?? 0, warm = light.warm ?? 0, lx = (light.at ?? [540])[0];
@@ -96,34 +99,7 @@ function leaf(L, x, y, s, rot, fill) {
   L.restore();
 }
 
-// ----------------------------------------------------------------- grounds
-/** Earth: a clearing lit in a pool where the lamp is, grass tufts, a darker band in front.
- *  o: { dye, pond: { x0, x1, deep, dye, lotus } (metres; or a list): a lake lying in the clearing } */
-export function earth(L, y, env, o = {}) {
-  const [x0, , x1] = env.view, dim = env.light.dim ?? 0, lx = (env.light.at ?? [540])[0], dye = colour(o.dye) ?? PAL.earth;
-  const base = shade(dye, 1 - dim * 0.35), lit = shade(mix(dye, [196, 152, 94], 0.85), 1 - dim * 0.4);
-  const M = L.getTransform(), cx = (lx - M.e) / (M.a || 1);
-  L.fillStyle = css(base); L.fillRect(x0, y, x1 - x0, m(20));
-  L.save(); L.translate(cx, y + m(0.4)); L.scale(1, 0.32);
-  const g = L.createRadialGradient(0, 0, 0, 0, 0, m(6));
-  g.addColorStop(0, css(lit)); g.addColorStop(0.55, css(lit, 0.55)); g.addColorStop(1, css(lit, 0));
-  L.fillStyle = g; L.fillRect(x0 - cx, -m(1.3), x1 - x0 + 2 * Math.abs(cx), m(12)); L.restore();
-  line(L, [[x0, y], [x1, y]], { w: 0.8, color: shade(base, 0.6) });
-  // a lake lying in the clearing (o.pond: { x0, x1 } metres, or a list of them)
-  const ponds = [].concat(o.pond ?? []);
-  for (const p of ponds) pond(L, m(p.x0), m(p.x1), y, env.t, { ...p, dim });
-  const wet = (x) => ponds.some((p) => x > m(p.x0) - m(0.3) && x < m(p.x1) + m(0.3));
-  const step = m(0.9), i0 = Math.floor(x0 / step) - 1, i1 = Math.ceil(x1 / step) + 1, grass = shade([60, 92, 56], 1 - dim * 0.4);
-  for (let i = i0; i <= i1; i++) {
-    const r = prng(9000 + i), gx = i * step + r() * step * 0.6, gy = y + m(0.08 + r() * 0.9), s = m(0.12 + r() * 0.1);
-    if (wet(gx)) continue;
-    for (const a of [-0.5, -0.15, 0.2, 0.55]) line(L, [[gx, gy], [gx + Math.sin(a) * s, gy - Math.cos(a) * s]], { w: 0.5, color: grass });
-  }
-  const fy = y + m(1.15), pts = [[x0, fy + m(4)]];
-  for (let x = Math.floor(x0 / m(0.5)) * m(0.5); x <= x1 + m(0.5); x += m(0.5)) pts.push([x, fy + Math.sin(x / m(1.7)) * m(0.08)]);
-  pts.push([x1 + m(0.5), fy + m(4)]);
-  shape(L, pts, shade(base, 0.62), { smooth: false, line: 0.6 });
-}
+// ----------------------------------------------------------------- the sea
 /** The sea: rows of curling waves in teal and slate with cream crests, each row nearer the
  *  eye bigger and faster, rolling the way `flow` says (+1 right, -1 left). o: { dye, flow, swell } */
 export function sea(L, y, env, o = {}) {
@@ -333,48 +309,7 @@ export function emblem(L, x, y, r, kind = "lotus") {
   dot(L, x, y, r * 0.3, PAL.vermilion, { line: 0.5 });
 }
 
-// ----------------------------------------------------------------- a forest lake and its creatures
-/**
- * A lake lying in the clearing in front of the ground line (earth's `pond`): still dark water
- * between banks with rounded ends, slow light ripples, lotus pads and a few reeds at its edges.
- * x0, x1: world px along the ground; y: the ground line; deep: how far it reaches toward the eye.
- */
-export function pond(L, x0, x1, y, t, o = {}) {
-  const deep = m(o.deep ?? 1.0), dim = o.dim ?? 0, dye = colour(o.dye) ?? PAL.teal, r = Math.min(deep * 0.9, (x1 - x0) / 3);
-  const water = shade(mix(dye, [30, 60, 70], 0.35), 1 - dim * 0.35), rim = shade([110, 86, 60], 1 - dim * 0.35);
-  const edge = [[x0 + r, y + m(0.04)], [x1 - r, y + m(0.04)], [x1 - r * 0.2, y + deep * 0.35], [x1 - r * 0.5, y + deep * 0.92], [x1 - r * 1.4, y + deep], [x0 + r * 1.4, y + deep], [x0 + r * 0.5, y + deep * 0.92], [x0 + r * 0.2, y + deep * 0.35]];
-  shape(L, edge.map(([a, b]) => [a + (a < (x0 + x1) / 2 ? -m(0.12) : m(0.12)), b + m(0.06)]), rim, { line: 0.6 });
-  shape(L, edge, water, { line: 0.8 });
-  L.save(); trace(L, edge); L.clip();
-  // the lamp-lit sky on the water: a lighter band near the far bank, ripples sliding slowly
-  const g = L.createLinearGradient(0, y, 0, y + deep);
-  g.addColorStop(0, css(tint(water, 0.28), 0.9)); g.addColorStop(0.5, css(water, 0)); L.fillStyle = g; L.fillRect(x0, y, x1 - x0, deep);
-  const R = prng(o.seed ?? 41);
-  for (let i = 0; i < 18; i++) {
-    const rx = x0 + (R() * 1.1 - 0.05) * (x1 - x0), ry = y + deep * (0.12 + R() * 0.8), w = m(0.25 + R() * 0.5);
-    const drift = ((t * m(0.06) * (0.6 + R())) % (x1 - x0));
-    const px = x0 + ((rx - x0 + drift) % (x1 - x0));
-    line(L, [[px - w / 2, ry], [px + w / 2, ry]], { w: 0.5, color: tint(water, 0.4), a: 0.55 + 0.25 * Math.sin(t * 1.3 + i) });
-  }
-  // lotus pads with a few closed buds
-  for (let i = 0; i < (o.lotus ?? 6); i++) {
-    const lx = x0 + r + R() * (x1 - x0 - 2 * r), ly = y + deep * (0.3 + R() * 0.55), pr = m(0.14 + R() * 0.08);
-    L.save(); L.translate(lx, ly); L.scale(1, 0.42);
-    L.beginPath(); L.arc(0, 0, pr, 0.25, Math.PI * 2 - 0.05); L.lineTo(0, 0); L.closePath(); L.fillStyle = css(shade(PAL.green, 1 - dim * 0.35)); L.fill(); ink(L, 0.5);
-    L.restore();
-    if (R() < 0.45) shape(L, [[lx - m(0.04), ly - m(0.02)], [lx, ly - m(0.18)], [lx + m(0.04), ly - m(0.02)]], shade(PAL.rose, 1 - dim * 0.3), { line: 0.5 });
-  }
-  L.restore();
-  // reeds at both ends of the bank
-  for (const [ex, sgn] of [[x0 + r * 0.4, -1], [x1 - r * 0.4, 1]]) {
-    for (let k = 0; k < 7; k++) {
-      const bx = ex + sgn * m(0.05 * k) - sgn * m(0.15), h = m(0.6 + 0.5 * ((k * 37) % 7) / 7), lean = sgn * (0.06 + 0.04 * Math.sin(t * 0.9 + k));
-      line(L, [[bx, y + m(0.1)], [bx + Math.sin(lean) * h, y + m(0.1) - h]], { w: 0.7, color: shade([92, 120, 64], 1 - dim * 0.35) });
-      if (k % 3 === 0) shape(L, [[bx + Math.sin(lean) * h - m(0.025), y + m(0.1) - h + m(0.04)], [bx + Math.sin(lean) * h, y + m(0.1) - h - m(0.12)], [bx + Math.sin(lean) * h + m(0.025), y + m(0.1) - h + m(0.04)]], shade([120, 84, 52], 1 - dim * 0.35), { line: 0.4 });
-    }
-  }
-}
-
+// ----------------------------------------------------------------- the forest's creatures
 /**
  * A sarus crane standing in the shallows: ash-grey body, long dark legs, a bare red head and a
  * long bill. h: metres to the crown (about 1.2); face: 1 right, -1 left; call: 0..1, how far the

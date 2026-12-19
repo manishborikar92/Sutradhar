@@ -22,35 +22,72 @@
  *                                         (the drawing on screen), now the frame's own time, for a
  *                                         figure carried smoothly across the picture (a flight)
  *                                         while its drawing holds
- *   behind(L, t, cam, rig)                draw in the set layer, behind the cast
+ *   behind(L, t, cam, rig)                draw in world space over the backdrop and the floor,
+ *                                         behind the set and the cast
  *   front(c, t, cam, rig)                 draw in world space in front of the cast
  *   over(c, t, cam, rig)                  draw in screen space under the captions
  *   light(t, base) -> { dim, warm }       change the light
  * rig gives them the stage: rig.actor(name, t), rig.spec[name], rig.x(name, t), rig.env(t, cam),
- * rig.look (the kit), m, ground.
+ * rig.look (the kit), m, ground, and rig.withDepth(c, d, fn) / rig.atDepth(c, d) to draw d metres
+ * back with the frame's camera (a figure a hook draws at depth must go through them, so the probe
+ * knows its depth).
+ *
+ * The stage has depth (engine/world.js): an actor stands in a lane (`lane`, metres back, moving on
+ * `lanes`), a set piece at `d`. Everything that stands on the floor is drawn far to near, each at
+ * its depth; depth 0 is the picture as it was before depth. A set kind may declare `foot(p)`, the
+ * half-width in metres of what it puts on the floor, and the probe learns it as a solid (not in a
+ * blocking written before depth, `depth: false`, whose cast always stood in front of its set).
  *
  * The kit contract (engine/look/kit.js exports these):
  *   look, FONTS, TRANSITIONS { name: seconds }, MOTION { step, boil }, SET, castOf, upmOf,
- *   surface(c, env), layer(c, fn, env), backdrop(L, env), ground(L, y, env),
+ *   optionally shadow(c, x0, x1, groundY, lift, env, alpha), lakeAt(env, x, lane),
+ *   veils(env) -> [{ d, draw(c) }] (fog layers, drawn in the depth sort at d),
+ *   dust(c, puffs, groundY, env, span) (dust an actor raises, drawn after it),
+ *   wade(c, x, groundY, lane, env, alpha), foreground(c, env) (drawn over the cast, nearest the eye),
+ *   surface(c, env), backdrop(L, env), ground(L, y, env),
  *   drawFigure(c, pose, spec, o), enter(t, t0) -> depth, caption(c, text, a), plate(c, text, y, a, o),
  *   and optionally over(c, env): drawn in screen space over the picture, under the captions
- * env: { t, cam, light: { at, dim, warm }, backdrop, ground, sky, groundY, view, drawing }
+ * env: { t, cam, light: { at, dim, warm }, backdrop, ground, sky, air, groundY, view, drawing }
  * (drawing: the index of the drawing on screen at t, which changes every MOTION.step frames).
  */
 import { lerp, smoother, ramp } from "../core.js";
 import { createFilm } from "../film.js";
 import { composePoster } from "./poster.js";
 import { applyCamera } from "../camera.js";
-import { resolve, act, tremor, withFeel, life, POSES, stature } from "../puppet.js";
+import { resolve, act, tremor, withFeel, life, POSES, stature, solve } from "../puppet.js";
 import { place } from "../figure.js";
 import { dragAt } from "./follow.js";
-import { m, registerGround, viewOf } from "../world.js";
+import { m, UNIT, registerGround, registerPlace, registerSolid, viewOf, atDepth, withDepth, depthScale, horizonY } from "../world.js";
 import { stepper, armSwing } from "./walk.js";
 import { hit, turnTo, jawFrom, lightTrack } from "./tracks.js";
 import { takes, captions, enterTable } from "./takes.js";
 import * as L from "../look/kit.js";
 
 const GROUND = 0, FPS = 30;
+/** Padding (metres) round the part of a body near the floor, for the room it takes there. */
+export const BODY_PAD = 0.1;
+
+/** Far to near: the deepest first; z only orders things at the same depth. */
+export const byDepth = (items) => items.sort((a, b) => b.d - a.d || a.z - b.z);
+
+/** What the set puts on the floor at t, for the gate that keeps bodies out of it: each piece whose
+ *  kind declares foot(p), as { id, kind, span (metres), d }. A blocking written before the stage had
+ *  depth (B.depth false: no lane, lanes or d anywhere) takes no room: its cast always stood in front
+ *  of its set, and still does. */
+export function solidsAt(B, SET, t) {
+  if (B.depth === false) return [];
+  const out = [];
+  B.set.forEach((p, pi) => {
+    if (p.on && (t < p.on[0] || t > p.on[1])) return;
+    const kind = SET[p.kind];
+    if (!kind?.foot) return;
+    const x = m(p.x) + (kind.at ? kind.at(p, t) : 0), f = kind.foot(p);
+    out.push({ id: p.id ?? `${p.kind}${pi}`, kind: p.kind, span: [x / UNIT - f, x / UNIT + f], d: p.d ?? 0 });
+  });
+  return out;
+}
+
+const probing = () => typeof window !== "undefined" && !!window.__probeFrame;
 
 /** Does this key's pose place its own feet (a kneel, a plead) rather than stand on the walk's? */
 const ownFeet = (k) => k.feet;
@@ -73,6 +110,23 @@ export function actorTrack(name, a, spec, o = {}) {
   });
   if (!keys.length) keys.push(Object.assign([0, resolve("stand"), 0.45, "back"], { feet: false }));
   const feel = a.feel.map(([t, e, d]) => [t, e, d]);
+  // dust raised from the floor: each footfall (0.9 s), and a body dropping to lie (1.6 s, from
+  // 0.85 of the way into its fall)
+  const falls = walks.flatMap((wk) => wk.falls ?? []);
+  const drops = a.acts.filter(([, pose], i) => pose === "lie" && a.acts[i - 1]?.[1] !== "lie").map(([t, , , dur]) => t + (dur ?? 0.45) * 0.85);
+  const dustAt = (t, x) => {
+    const out = [];
+    falls.forEach(([tf, fx], i) => { if (t >= tf && t < tf + 0.9) out.push({ age: t - tf, x: fx, size: 1, seed: i }); });
+    drops.forEach((td, i) => { if (t >= td && t < td + 1.6) out.push({ age: t - td, x, size: 3.2, seed: 50 + i }); });
+    return out;
+  };
+  // its depth on the stage (metres back from the front): a lane, and moves between lanes
+  // [[t, depth, seconds], ...] eased, so a character can step back to the water or forward
+  const laneAt = (t) => {
+    let d = a.lane ?? 0;
+    for (const [t0, to, dur] of a.lanes ?? []) d = lerp(d, to, smoother(ramp(t, t0, t0 + Math.max(0.001, dur))));
+    return d;
+  };
   return (t) => {
     const p = act(keys, t, { lagHands: a.lag });
     // where the body is: the last walk that has begun (or, before any, standing at the first's start)
@@ -95,6 +149,7 @@ export function actorTrack(name, a, spec, o = {}) {
       if (wgt > 0) {
         p.footF = [lerp(p.footF[0], s.footF[0], wgt), lerp(p.footF[1], s.footF[1], wgt)];
         p.footB = [lerp(p.footB[0], s.footB[0], wgt), lerp(p.footB[1], s.footB[1], wgt)];
+        p.rollF = lerp(p.rollF ?? 0, s.rollF ?? 0, wgt); p.rollB = lerp(p.rollB ?? 0, s.rollB ?? 0, wgt);
         p.y += s.y * wgt;
       }
       if (w.swing && t > w.start && t < w.end) {
@@ -116,7 +171,7 @@ export function actorTrack(name, a, spec, o = {}) {
     }
     p.jaw = Math.max(p.jaw ?? 0, jaw(name, t));
     const alpha = a.on ? ramp(t, a.on[0], a.on[0] + 0.3) * (1 - ramp(t, a.on[1] - 0.3, a.on[1])) : 1;
-    return { pose: feel.length ? withFeel(p, feel, t) : p, x: rx, y: 0, alpha, depth: 0, enter: a.enter, air: false };
+    return { pose: feel.length ? withFeel(p, feel, t) : p, x: rx, y: 0, alpha, depth: 0, enter: a.enter, air: false, lane: laneAt(t), dust: dustAt(t, rx) };
   };
 }
 
@@ -179,17 +234,26 @@ export function stage(cues, sig = {}) {
   const baseLight = lightTrack(B.light.keys, B.light.flutter);
   const light = sig.light ? (t) => sig.light(t, baseLight(t)) : baseLight;
   const env = (t, cam) => ({
-    t, cam, light: { at: B.light.at, ...light(t) }, backdrop: B.backdrop, ground: B.ground, sky: B.sky,
+    t, cam, light: { at: B.light.at, ...light(t) }, backdrop: B.backdrop, ground: B.ground, sky: B.sky, air: B.air,
     groundY: GROUND, view: viewOf(cam, 300), drawing: Math.floor(t * FPS / stepAt(t) + 1e-6),
   });
-  const rig = { actor, drawn, spec, x: xOf, m, ground: GROUND, env, look: L, light, stepAt };
+  // the camera of the frame being drawn, for hooks drawing at a depth
+  let camNow = null;
+  const rig = {
+    actor, drawn, spec, x: xOf, m, ground: GROUND, env, look: L, light, stepAt,
+    atDepth: (c, d) => atDepth(c, camNow, d), withDepth: (c, d, fn) => withDepth(c, camNow, d, fn),
+  };
 
   // the camera: the blocking's keys for a take, or the shot list's path following the cast
   const onstage = (t) => names.filter((n) => actor(n, t).alpha > 0.5);
   const onOf = (on, y, dx = 0) => {
     // an actor, followed wherever it is, lifted into the air too (a flight, a fall); dx (metres)
     // leads it, for a body that lies along the way it is going
-    if (typeof on === "string" && B.actors[on]) return (t) => [xOf(on, t) + m(dx), GROUND - (actor(on, t).y ?? 0) - (y != null ? m(y) : chest(on))];
+    // where it is drawn: its target moved toward the horizon by its lane
+    if (typeof on === "string" && B.actors[on]) return (t) => {
+      const s = actor(on, t), k = depthScale(s.lane ?? 0), vy = horizonY(), wy = GROUND - (s.y ?? 0) - (y != null ? m(y) : chest(on));
+      return [xOf(on, t) + m(dx), vy + (wy - vy) * k];
+    };
     if (Array.isArray(on)) return [m(on[0]), GROUND - m(on[1])];
     // level (metres): follow the actor along the way but hold the camera at that height,
     // so a flight keeps the ground or the sea under it in frame
@@ -213,29 +277,71 @@ export function stage(cues, sig = {}) {
   let quiet = false; // true while the thumbnail is drawn: no captions
   function drawWorld(c, t, cm) {
     const E = env(t, cm);
+    camNow = cm;
+    // no depth carried in from a hook that set one bare (rig.atDepth) in the last frame
+    c.__depth = undefined; c.__ds = undefined;
     const inView = (x, half) => x + half > E.view[0] && x - half < E.view[2];
     L.surface(c, E);
     c.save(); applyCamera(c, cm);
     registerGround(c, GROUND, E.view[0], E.view[2]);
-    L.layer(c, (Ly) => {
-      L.backdrop(Ly, E);
-      for (const p of B.set) {
-        if (p.on && (t < p.on[0] || t > p.on[1])) continue;
-        const kind = L.SET[p.kind], x = m(p.x) + (kind.at ? kind.at(p, t) : 0);
-        if (inView(x, kind.half(p))) kind.draw(Ly, p, x, GROUND - m(p.y ?? 0), t, E);
-      }
-      L.ground(Ly, GROUND, E);
-      if (sig.behind) sig.behind(Ly, t, cm, rig);
-    }, E);
-    for (const n of names) {
+    // far to near: the backdrop and the floor, then everything that stands on the stage sorted by
+    // its depth, farthest first, each drawn at its depth with its shadow on the floor under it and
+    // the fog's layers among them
+    L.backdrop(c, E);
+    L.ground(c, GROUND, E);
+    if (sig.behind) sig.behind(c, t, cm, rig);
+    const items = [];
+    // what the set puts on the floor, for the gate that keeps bodies out of it
+    for (const s of solidsAt(B, L.SET, t)) registerSolid(c, s);
+    B.set.forEach((p) => {
+      if (p.on && (t < p.on[0] || t > p.on[1])) return;
+      const kind = L.SET[p.kind], x = m(p.x) + (kind.at ? kind.at(p, t) : 0), d = p.d ?? 0, k = depthScale(d);
+      if (!inView(cm.x + (x - cm.x) * k, kind.half(p) * k)) return;
+      items.push({ d, z: -100, draw: () => kind.draw(c, p, x, GROUND - m(p.y ?? 0), t, E) });
+    });
+    names.forEach((n, i) => {
       const s = drawn(n, t);
-      if (s.alpha <= 0.001 || s.hidden) continue;
-      L.drawFigure(c, s.pose, spec[n], {
-        t: heldTime(t, stepAt(t)), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
-        id: n, prop: s.prop, air: s.air || undefined, size: s.size, env: E,
-      });
-    }
+      if (s.alpha <= 0.001 || s.hidden) return;
+      const lane = s.lane ?? 0, ba = B.actors[n];
+      items.push({ d: lane, z: i, draw: () => {
+        const wet = !!(L.lakeAt && !(s.y > m(0.05)) && L.lakeAt(E, s.x, lane));
+        // what of the body is near the floor: where its shadow falls and the room it takes
+        let span = null, feet = null;
+        if (L.shadow || probing()) {
+          const j = solve(s.pose, spec[n].bones), P = place(spec[n], s.pose, { x: s.x, y: GROUND - (s.y ?? 0), size: s.size });
+          const pts = [j.legF.end, j.legB.end, j.legF.mid, j.legB.mid, j.hip, j.headC, j.armF.end, j.armB.end].map(P.toWorld);
+          const low = pts.filter(([, y]) => y > GROUND - (s.y ?? 0) - m(0.42));
+          if (low.length) span = [Math.min(...low.map((q) => q[0])), Math.max(...low.map((q) => q[0]))];
+          feet = [P.toWorld(j.legF.end)[0] / UNIT, P.toWorld(j.legB.end)[0] / UNIT];
+          if (!wet && span && L.shadow && (s.alpha ?? 1) > 0.05) L.shadow(c, span[0], span[1], GROUND, s.air ? m(1) : (s.y ?? 0), E, s.alpha ?? 1);
+        }
+        if (probing()) {
+          const M = c.getTransform();
+          // a body in flight or lifted off the floor (a leap, a drop) takes no room there; its span
+          // is still measured from its own root, for the shadow above
+          registerPlace(c, {
+            id: n, lane, ds: depthScale(lane), floor: M.b * s.x + M.d * GROUND + M.f,
+            air: !!s.air || (s.y ?? 0) > m(0.05),
+            span: span && [span[0] / UNIT - BODY_PAD, span[1] / UNIT + BODY_PAD], feet,
+            lying: Math.abs(s.pose.rot ?? 0) > 1.0, wet, wade: !!ba.wade,
+            touching: (ba.touching ?? []).filter(([a, b]) => t >= a && t <= b).map(([, , other]) => other),
+          });
+        }
+        L.drawFigure(c, s.pose, spec[n], {
+          t: heldTime(t, stepAt(t)), x: s.x, y: GROUND - (s.y ?? 0), depth: s.depth, alpha: s.alpha < 1 ? s.alpha : undefined,
+          id: n, prop: s.prop, air: s.air || undefined, size: s.size, env: E,
+        });
+        if (wet && L.wade) L.wade(c, s.x, GROUND, lane, E, s.alpha ?? 1);
+        else if (L.dust && s.dust?.length && (s.alpha ?? 1) > 0.05) L.dust(c, s.dust, GROUND, E, span);
+      } });
+    });
+    // the fog lying on the floor at several depths, so what stands farther back stands deeper in it
+    if (L.veils) for (const v of L.veils(E)) items.push({ d: v.d, z: 1000, draw: () => v.draw(c) });
+    for (const it of byDepth(items)) withDepth(c, cm, it.d, it.draw);
+    if (L.foreground) L.foreground(c, E);
     if (sig.front) sig.front(c, t, cm, rig);
+    // nothing drawn after the world (screen-space hooks, captions) inherits a hook's depth
+    c.__depth = undefined; c.__ds = undefined;
     c.restore();
     if (sig.over) sig.over(c, t, cm, rig);
     if (L.over) L.over(c, E);

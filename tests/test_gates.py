@@ -675,6 +675,148 @@ def test_a_figure_held_dead_still_fails_and_a_breathing_one_passes():
     assert not frozen_figures(_held_probe(0.0, secs=2.0))  # too short a hold to read as a cut-out
 
 
+# ---------------------------------------------------------------- the gates judge each figure at its depth
+def test_scale_check_compares_things_at_their_depth():
+    kinds = G.world_kinds()
+    far = dict(ent("bhima", "person", 1.9, 300 * 0.7), ds=0.7)
+    assert G.scale_problems({"1": frame(scale=[ent("arjuna", "person", 1.82, 300), far])}, kinds)[0] == []
+    assert G.scale_problems({"1": frame(scale=[ent("arjuna", "person", 1.82, 300), dict(far, ds=1)])}, kinds)[0]
+
+
+def test_ground_check_measures_feet_from_their_own_floor():
+    gr = {"a": [0, 1500], "b": [1080, 1500], "ppm": 300, "hz": 700}
+    sub = lambda low, ds: {"id": "s", "box": [400, 900, 600, 1500], "low": low, "ds": ds}
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[sub(700 + 800 * 0.8, 0.8)])}) == ([], [])
+    assert G.ground_problems({"1": frame(ground=gr, subjects=[sub(1500, 0.8)])})[1]  # sunk below its floor
+    # older probe data, with no horizon or depth, is judged on the ground line as before
+    old = {"a": [0, 1500], "b": [1080, 1500], "ppm": 300}
+    assert G.ground_problems({"1": frame(ground=old, subjects=[{"id": "s", "box": [400, 900, 600, 1500], "low": 1500}])}) == ([], [])
+
+
+def test_heads_and_clothes_at_different_depths_do_not_collide():
+    a = {"id": "a", "headC": [500, 700], "headR": 40, "lane": 0}
+    b = {"id": "b", "headC": [530, 700], "headR": 40, "lane": 1.7}
+    assert not G.head_collisions({"1": frame(subjects=[a, b])})
+    assert G.head_collisions({"1": frame(subjects=[a, dict(b, lane=0.2)])})
+    # the head inside the sari, but the head's owner stands 1.7 m behind the wearer: no body in cloth
+    sari = [[300, 1200], [700, 1200], [700, 1500], [300, 1500]]
+    wearer = {"id": "savitri", "box": [300, 800, 700, 1500], "headC": [480, 850], "headR": 40, "cloth": sari, "lane": 0}
+    inside = {"id": "satyavan", "box": [400, 1200, 900, 1500], "headC": [500, 1350], "headR": 40, "lane": 1.7}
+    assert not G.cloth_overlaps({"1.0000": frame(subjects=[wearer, inside])})
+    assert G.cloth_overlaps({"1.0000": frame(subjects=[wearer, dict(inside, lane=0.3)])})
+
+
+def place(i, lane, span, **kw):
+    return {
+        "id": i,
+        "lane": lane,
+        "ds": 7.5 / (7.5 + lane),
+        "span": span,
+        "feet": [span[0] + 0.1, span[1] - 0.1],
+        "lying": False,
+        "wet": False,
+        "wade": False,
+        "touching": [],
+        **kw,
+    }
+
+
+def subj(i):
+    return {"id": i, "box": [300, 600, 700, 1500]}
+
+
+def test_two_bodies_in_one_lane_may_not_overlap_unless_they_touch():
+    a, b = place("a", 0, [1.0, 1.5]), place("b", 0.2, [1.2, 1.7])
+    fr = lambda *ps: {"1": frame(subjects=[subj(p["id"]) for p in ps], places=list(ps))}
+    assert G.room_problems(fr(a, b))
+    assert not G.room_problems(fr(a, dict(b, lane=1.7)))
+    assert not G.room_problems(fr(dict(a, touching=["b"]), b))
+
+
+def test_nobody_stands_on_a_body():
+    lying = place("nakula", 1.7, [3.0, 4.8], lying=True)
+    assert G.standing_on_bodies({"1": frame(subjects=[subj("nakula"), subj("bhima")], places=[lying, place("bhima", 1.6, [3.6, 4.0])])})
+    assert not G.standing_on_bodies({"1": frame(subjects=[subj("nakula"), subj("bhima")], places=[lying, place("bhima", -0.3, [3.6, 4.0])])})
+
+
+def test_a_figure_may_not_stand_inside_a_tree():
+    tree = {"id": "tree7", "kind": "tree", "span": [-1.97, -1.03], "d": 1.2}
+    fr = lambda lane: {"1": frame(subjects=[subj("arjuna")], places=[place("arjuna", lane, [-1.6, -1.2])], solids=[tree])}
+    assert G.set_piece_clashes(fr(1.3)) and not G.set_piece_clashes(fr(-0.3))
+
+
+def test_only_an_actor_told_to_wade_stands_in_water():
+    fr = lambda **kw: {"1": frame(subjects=[subj("yaksha")], places=[place("yaksha", 3.0, [14, 15], wet=True, **kw)])}
+    assert G.wading_problems(fr()) and not G.wading_problems(fr(wade=True))
+
+
+def test_staging_checks_judge_only_visible_sharp_bodies_on_the_floor():
+    a, b = place("a", 0, [1.0, 1.5]), place("b", 0.2, [1.2, 1.7])
+    soft = dict(subj("b"), soft=True)
+    assert not G.room_problems({"1": frame(subjects=[subj("a"), soft], places=[a, b])})
+    assert not G.room_problems({"1": frame(subjects=[subj("a")], places=[a, b])})  # b not on screen
+    assert not G.room_problems({"1": frame(subjects=[subj("a"), subj("b")], places=[a, dict(b, span=None)])})
+    tree = {"id": "tree7", "kind": "tree", "span": [1.2, 1.6], "d": 0.1}
+    assert not G.set_piece_clashes({"1": frame(subjects=[subj("a")], places=[dict(a, span=None)], solids=[tree])})
+    lying = place("n", 0, [0.5, 2.5], lying=True)
+    assert not G.standing_on_bodies({"1": frame(subjects=[subj("n"), subj("a")], places=[lying, dict(a, feet=None)])})
+    # older probe data, with no places at all, is not judged
+    assert G.room_problems({"1": frame()}) == []
+
+
+def test_a_body_in_the_air_takes_no_room_on_the_floor():
+    """A leap or a flight over someone is not standing in them: an airborne place (the stage marks
+    `air` when the figure flies or its root is lifted off the floor) is judged by none of the
+    staging checks, whether the place itself or its subject says so."""
+    a, b = place("a", 0, [1.0, 1.5]), place("b", 0.2, [1.2, 1.7])
+    lying = place("n", 0, [0.5, 2.5], lying=True)
+    tree = {"id": "tree7", "kind": "tree", "span": [1.2, 1.6], "d": 0.1}
+    flying = dict(subj("b"), air=True)
+    # grounded, the same spans clash: the checks are not loosened
+    assert G.room_problems({"1": frame(subjects=[subj("a"), subj("b")], places=[a, b])})
+    assert G.standing_on_bodies({"1": frame(subjects=[subj("n"), subj("b")], places=[lying, b])})
+    assert G.set_piece_clashes({"1": frame(subjects=[subj("b")], places=[b], solids=[tree])})
+    for subs, pb in (([subj("a"), subj("b")], dict(b, air=True)), ([subj("a"), flying], b)):
+        assert not G.room_problems({"1": frame(subjects=subs, places=[a, pb])})
+        assert not G.standing_on_bodies({"1": frame(subjects=[subj("n"), *subs[1:]], places=[lying, pb])})
+        assert not G.set_piece_clashes({"1": frame(subjects=subs[1:], places=[pb], solids=[tree])})
+    # the grounded body under the leap is still judged against the others on the floor
+    assert G.room_problems({"1": frame(subjects=[subj("a"), subj("b"), subj("c")], places=[a, dict(b, air=True), place("c", 0, [1.1, 1.6])])})
+
+
+def test_staging_problems_collapse_into_spans_of_time_and_say_how_far():
+    a, b = place("a", 0, [1.0, 1.5]), place("b", 0.2, [1.2, 1.7])
+    probe = {f"{t / 30:.4f}": frame(subjects=[subj("a"), subj("b")], places=[a, b]) for t in range(60)}
+    probe["2.5000"] = frame(subjects=[subj("a"), subj("b")], places=[a, b])
+    out = G.room_problems(probe)
+    assert len(out) == 1 and "a" in out[0] and "b" in out[0] and "0.30 m" in out[0] and "0.0-2.5s" in out[0]
+
+
+def test_a_far_figure_breathing_is_not_frozen():
+    from sutradhar.gates.picture import frozen_figures
+
+    def at(ds):
+        pr = _held_probe(0.65)  # a breath of about 1.3 px on screen
+        for d in pr.values():
+            d["subjects"][0]["ds"] = ds
+        return pr
+
+    assert frozen_figures(at(1))  # as now: under 1.5 px reads as a cut-out
+    assert not frozen_figures(at(0.8))  # 1.3 px drawn at 0.8 is 1.6 px of the figure's own movement
+
+
+def test_words_cover_the_feet_of_a_figure_standing_in_front_of_the_floor_line():
+    cap = {"id": "line", "box": [200, 1480, 880, 1600]}
+    gr = {"a": [0, 1500], "b": [1080, 1500], "ppm": 300, "hz": 700}
+    near = {"id": "s", "box": [480, 1000, 600, 1560], "headC": [540, 1060], "headR": 40, "ds": 1.15}
+    front = frame(texts=[cap], subjects=[near], ground=gr, joints={"s.footF": [560, 1560]})
+    hit = G.text_cover_problems({"1": front})
+    assert hit and "feet" in hit[0]
+    far = {"id": "s", "box": [480, 900, 600, 1340], "headC": [540, 950], "headR": 30, "ds": 0.8}
+    back = frame(texts=[cap], subjects=[far], ground=gr, joints={"s.footF": [560, 1340]})
+    assert G.text_cover_problems({"1": back}) == []
+
+
 def test_a_flash_never_hides_a_key_action():
     s = shots()
     s.shots[1].transition = "flash"  # into s3 at 12 s

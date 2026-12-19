@@ -13,7 +13,15 @@ import numpy as np
 from ..documents import ShotList, Story, Timeline
 from .common import FRAME, SAFE, GateResult, H
 from .engine_data import emotion_faces, motion_step, transitions, world_kinds
-from .motion import _world, foot_slides, jerk_problems, silhouette_problems
+from .motion import _world, depth_y, ds_of, floor_y, foot_slides, jerk_problems, silhouette_problems
+from .motion import ground_y as _ground_y
+
+LANE_GAP = 0.45  # metres of depth between two figures beyond which one passes behind the other, not into it
+
+
+def _same_lane(a: dict, b: dict) -> bool:
+    """Are two things near enough in depth to touch? Older probe data has no `lane`: all at 0."""
+    return abs((a.get("lane") or 0) - (b.get("lane") or 0)) <= LANE_GAP
 
 
 def luma(img) -> np.ndarray:
@@ -41,18 +49,15 @@ def _circle_in_box(c, r: float, box) -> bool:
     return (c[0] - nx) ** 2 + (c[1] - ny) ** 2 <= r * r
 
 
-def _above_ground(box, ground: dict | None):
-    """The part of a text's box above the ground line: words lying on the sea or the earth
-    cover only what is under it, which the ground painted over the figure hides anyway (a
-    head still under the water as she rises). None when the whole box is below the line."""
+def _above_ground(box, ground: dict | None, ds: float = 1):
+    """The part of a text's box above the floor a subject drawn at depth scale ds stands on:
+    words lying on the sea or the earth in front of it cover only what is under that floor,
+    which the ground painted over the figure hides anyway (a head still under the water as she
+    rises). A figure in front of the floor line (ds > 1) stands lower, one far back higher.
+    None when the whole box is below the floor."""
     if not ground:
         return box
-    (ax, ay), (bx, by) = ground["a"], ground["b"]
-
-    def gy(x):
-        return ay if bx == ax else ay + (by - ay) * (x - ax) / (bx - ax)
-
-    y1 = min(box[3], max(gy(box[0]), gy(box[2])))
+    y1 = min(box[3], depth_y(ground, max(_ground_y(ground, box[0]), _ground_y(ground, box[2])), ds))
     return None if y1 <= box[1] else [box[0], box[1], box[2], y1]
 
 
@@ -71,14 +76,15 @@ def text_safe_problems(probe: dict) -> list[str]:
 
 def text_cover_problems(probe: dict) -> list[str]:
     """Words must not sit on a face, or on the feet that carry the action, of a key subject.
-    Words lying below the ground line cover only what the sea or the earth already hides."""
+    Words lying below a subject's own floor (at its depth) cover only what the sea or the earth
+    already hides."""
     out = []
     for t, data in probe.items():
         for tx in data.get("texts", []):
             for sub in data.get("subjects", []):
                 if sub.get("soft") or not sub.get("key", True):
                     continue
-                box = _above_ground(tx["box"], data.get("ground"))
+                box = _above_ground(tx["box"], data.get("ground"), ds_of(sub))
                 if box is None:
                     continue
                 hit = []
@@ -289,6 +295,15 @@ def gate_picture(
     g.add("feet_on_the_ground", not flo and not sink, f"floating {flo[:4]} sunk {sink[:4]}")
     hits = head_collisions(probe)
     g.add("no_character_overlap", not hits, f"heads overlapping: {hits[:5]}")
+    # staging: each body keeps its own room on the floor, in metres at its own depth
+    crowd = room_problems(probe)
+    g.add("bodies_keep_their_room", not crowd, f"two bodies in one lane share the floor (more than {OVERLAP_M} m): {crowd[:5]}")
+    onto = standing_on_bodies(probe)
+    g.add("nobody_stands_on_a_body", not onto, f"a foot inside a lying body: {onto[:5]}")
+    clash = set_piece_clashes(probe)
+    g.add("clear_of_set_pieces", not clash, f"a body inside a set piece's footprint: {clash[:5]}")
+    wade = wading_problems(probe)
+    g.add("wades_only_where_told", not wade, f"{wade[:5]}")
     miss = contact_problems(probe, tl)
     g.add("tools_meet_targets", not miss, f"contacts that miss: {miss[:6]}")
     # acting and costume
@@ -384,17 +399,122 @@ def bare_legs(probe: dict) -> list[str]:
 
 def cloth_overlaps(probe: dict) -> list[str]:
     """A head inside another character's garment is a body passing through cloth, unless the
-    garment's owner is drawn passing behind that character (`behind`), so the head covers it."""
+    garment's owner is drawn passing behind that character (`behind`), so the head covers it,
+    or the two stand more than LANE_GAP apart in depth (one passes behind the other)."""
     out = []
     for t, d in probe.items():
         subs = [s for s in d.get("subjects", []) if visible(s)]
         for a in subs:
             for b in subs:
-                if a is b or not a.get("headC") or not b.get("cloth") or a["id"] in b.get("behind", []):
+                if a is b or not a.get("headC") or not b.get("cloth") or a["id"] in b.get("behind", []) or not _same_lane(a, b):
                     continue
                 if _in_poly(a["headC"], b["cloth"]) and _poly_depth(a["headC"], b["cloth"]) > 0.5 * a["headR"]:
                     out.append(f"{a['id']} head in {b['id']}'s clothes @{t}s")
     return out
+
+
+# ---------------------------------------------------------------- staging (places in metres)
+OVERLAP_M = 0.15  # metres two bodies in one lane may share of the floor before one stands in the other
+BODY_PAD = 0.10  # metres the stage pads each body's floor span by (engine/kit/stage.js BODY_PAD)
+
+
+def _overlap(a, b) -> float:
+    return min(a[1], b[1]) - max(a[0], b[0])
+
+
+def _judged_places(d: dict) -> list[dict]:
+    """The places of the frame whose subject (same id) is on screen, sharp and on the floor. A body
+    in the air (the place's `air`: flying or lifted off the floor; or its subject's `air`) takes no
+    room there: a leap or a flight over someone is not standing in them."""
+    shown = {s["id"] for s in d.get("subjects", []) if visible(s) and not s.get("air")}
+    return [p for p in d.get("places") or [] if p.get("id") in shown and not p.get("air")]
+
+
+def _spans_of_time(probe: dict, hits) -> list[str]:
+    """hits(t, frame) -> {key: metres or None}; a key's hits in consecutive probed frames collapse
+    into one span of time, reported with the worst distance: "<key> by 0.30 m @1.0s" or
+    "<key> by up to 0.30 m 1.0-3.0s" (no distance when metres is None)."""
+    times = sorted(probe, key=float)
+    runs: dict[str, list[list]] = {}  # key -> [[first index, last index, t0, t1, worst metres]]
+    for i, t in enumerate(times):
+        for key, metres in hits(float(t), probe[t]).items():
+            rs = runs.setdefault(key, [])
+            if rs and rs[-1][1] == i - 1:
+                rs[-1][1], rs[-1][3] = i, float(t)
+                rs[-1][4] = None if metres is None else max(rs[-1][4], metres)
+            else:
+                rs.append([i, i, float(t), float(t), metres])
+    out = []
+    for key, rs in runs.items():
+        for _, _, t0, t1, worst in rs:
+            far = "" if worst is None else f" by {worst:.2f} m" if t0 == t1 else f" by up to {worst:.2f} m"
+            out.append(f"{key}{far} @{t0:.1f}s" if t0 == t1 else f"{key}{far} {t0:.1f}-{t1:.1f}s")
+    return out
+
+
+def room_problems(probe: dict) -> list[str]:
+    """Two bodies within LANE_GAP of each other in depth may share no more than OVERLAP_M of the
+    floor (a lying body spans head to feet), unless a `touching` span of either covers the pair."""
+
+    def hits(t, d):
+        ps = [p for p in _judged_places(d) if p.get("span")]
+        found = {}
+        for i, a in enumerate(ps):
+            for b in ps[i + 1 :]:
+                if not _same_lane(a, b) or b["id"] in (a.get("touching") or []) or a["id"] in (b.get("touching") or []):
+                    continue
+                o = _overlap(a["span"], b["span"])
+                if o > OVERLAP_M:
+                    found[f"{a['id']} and {b['id']} overlap"] = o
+        return found
+
+    return _spans_of_time(probe, hits)
+
+
+def standing_on_bodies(probe: dict) -> list[str]:
+    """A standing body's foot may not fall inside a lying body's span (shrunk by BODY_PAD to the
+    body itself) within LANE_GAP of it in depth."""
+
+    def hits(t, d):
+        ps = _judged_places(d)
+        found = {}
+        for low in (p for p in ps if p.get("lying") and p.get("span")):
+            x0, x1 = low["span"][0] + BODY_PAD, low["span"][1] - BODY_PAD
+            for up in ps:
+                if up is low or up.get("lying") or not up.get("span") or not up.get("feet") or not _same_lane(up, low):
+                    continue
+                inside = [min(f - x0, x1 - f) for f in up["feet"] if f is not None and x0 < f < x1]
+                if inside:
+                    found[f"{up['id']} stands on {low['id']}"] = max(inside)
+        return found
+
+    return _spans_of_time(probe, hits)
+
+
+def set_piece_clashes(probe: dict) -> list[str]:
+    """A body's floor span may not overlap a set piece's footprint within LANE_GAP of its depth."""
+
+    def hits(t, d):
+        found = {}
+        for p in (p for p in _judged_places(d) if p.get("span")):
+            for s in d.get("solids") or []:
+                if abs((p.get("lane") or 0) - (s.get("d") or 0)) > LANE_GAP:
+                    continue
+                o = _overlap(p["span"], s["span"])
+                if o > 0:
+                    found[f"{p['id']} inside {s['id']} ({s.get('kind', 'set piece')})"] = o
+        return found
+
+    return _spans_of_time(probe, hits)
+
+
+def wading_problems(probe: dict) -> list[str]:
+    """Only an actor whose blocking says `wade: true` may stand in water."""
+
+    def hits(t, d):
+        return {f"{p['id']} stands in water without wade: true": None for p in _judged_places(d) if p.get("wet") and not p.get("wade")}
+
+    return _spans_of_time(probe, hits)
 
 
 def _in_poly(p, poly) -> bool:
@@ -419,6 +539,9 @@ def _poly_depth(p, poly) -> float:
 
 
 def scale_problems(probe: dict, kinds: dict) -> tuple[list[str], list[str]]:
+    """Every physical thing in a frame drawn at one px per metre once its depth is taken out
+    (a thing at depth scale ds is drawn ds times as big), the front floor's included; and each
+    kind of thing its real size."""
     mixed, odd = [], []
     seen = set()
     for t, d in probe.items():
@@ -432,7 +555,8 @@ def scale_problems(probe: dict, kinds: dict) -> tuple[list[str], list[str]]:
             elif not rng[0] <= e["metres"] <= rng[1] and key not in seen:
                 odd.append(f"{e['id']} {e['metres']:.2f} m (a {e['kind']} is {rng[0]}-{rng[1]} m)")
             seen.add(key)
-        ppm = [(e["px"] / e["metres"], e["id"]) for e in ents if not e.get("soft") and e["kind"] not in NOT_PHYSICAL and e["metres"] > 0 and e["px"] > 8]
+        real = [e for e in ents if not e.get("soft") and e["kind"] not in NOT_PHYSICAL and e["metres"] > 0 and e["px"] > 8]
+        ppm = [(e["px"] / e["metres"] / ds_of(e), e["id"]) for e in real]
         gr = d.get("ground")
         if gr and ppm:
             ppm.append((gr["ppm"], "ground"))
@@ -443,14 +567,8 @@ def scale_problems(probe: dict, kinds: dict) -> tuple[list[str], list[str]]:
     return mixed, odd
 
 
-def _ground_y(gr: dict, x: float) -> float:
-    (ax, ay), (bx, by) = gr["a"], gr["b"]
-    if abs(bx - ax) < 1e-6:
-        return ay
-    return ay + (by - ay) * (x - ax) / (bx - ax)
-
-
 def ground_problems(probe: dict) -> tuple[list[str], list[str]]:
+    """Feet on the floor at the subject's own depth (`floor_y`), the gap in metres there."""
     flo, sink = [], []
     for t, d in probe.items():
         gr = d.get("ground")
@@ -459,8 +577,7 @@ def ground_problems(probe: dict) -> tuple[list[str], list[str]]:
         for sub in d.get("subjects", []):
             if sub.get("air") or sub.get("soft") or sub.get("low") is None:
                 continue
-            x = (sub["box"][0] + sub["box"][2]) / 2
-            gap = (_ground_y(gr, x) - sub["low"]) / gr["ppm"]
+            gap = (floor_y(gr, sub) - sub["low"]) / (gr["ppm"] * ds_of(sub))
             if gap > GROUND_UP_M:
                 flo.append(f"{sub['id']}@{t}s {gap * 100:.0f} cm up")
             elif gap < -GROUND_DOWN_M:
@@ -469,12 +586,13 @@ def ground_problems(probe: dict) -> tuple[list[str], list[str]]:
 
 
 def head_collisions(probe: dict) -> list[str]:
+    """Two heads drawn into each other, among figures within LANE_GAP of each other in depth."""
     out = []
     for t, d in probe.items():
         subs = [s for s in d.get("subjects", []) if s.get("headC") and not s.get("soft")]
         for i, a in enumerate(subs):
             for b in subs[i + 1 :]:
-                if math.dist(a["headC"], b["headC"]) < 0.85 * (a["headR"] + b["headR"]):
+                if _same_lane(a, b) and math.dist(a["headC"], b["headC"]) < 0.85 * (a["headR"] + b["headR"]):
                     out.append(f"{a['id']}/{b['id']}@{t}s")
     return out
 
@@ -538,7 +656,9 @@ FROZEN_PX = 1.5  # how far its body may shift (head to feet, hands to head) and 
 def frozen_figures(probe: dict, window: float = FROZEN_S, px: float = FROZEN_PX) -> list[str]:
     """Key figures on screen for `window` seconds whose body shape does not change at all: the
     head against the feet and the hands against the head, in screen pixels, so a camera move
-    does not hide a dead pose. A figure with its eyes shut (asleep, dead) may lie still."""
+    does not hide a dead pose. A figure with its eyes shut (asleep, dead) may lie still. A figure
+    at depth is drawn smaller: its movement is divided by its depth scale (the largest in the
+    stretch) before it is compared with `px`."""
     times = sorted(float(t) for t in probe)
     runs: dict[str, list] = {}
     for t in times:
@@ -553,7 +673,7 @@ def frozen_figures(probe: dict, window: float = FROZEN_S, px: float = FROZEN_PX)
                 continue
             h, f, a, b = (J[k] for k in keys)
             shape = (h[0] - f[0], h[1] - f[1], a[0] - h[0], a[1] - h[1], b[0] - h[0], b[1] - h[1])
-            runs.setdefault(who, []).append((t, shape))
+            runs.setdefault(who, []).append((t, shape, ds_of(sub)))
     out = []
     for who, run in runs.items():
         i = 0
@@ -563,7 +683,7 @@ def frozen_figures(probe: dict, window: float = FROZEN_S, px: float = FROZEN_PX)
             span = run[i : j + 1]
             if run[j][0] - run[i][0] >= window - 1e-6 and len(span) >= 4:
                 spread = max(max(s[1][k] for s in span) - min(s[1][k] for s in span) for k in range(6))
-                if spread < px:
+                if spread / max(s[2] for s in span) < px:
                     out.append(f"{who} {run[i][0]:.1f}-{run[j][0]:.1f}s")
                     break
     return out

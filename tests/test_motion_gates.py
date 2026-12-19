@@ -71,6 +71,24 @@ def test_a_planted_foot_holds_its_place_and_one_that_skates_is_caught():
     assert foot_slides(turn) == []
 
 
+def test_a_planted_foot_at_depth_is_judged_on_its_own_floor():
+    # a figure 1.875 m back (drawn at 0.8): its floor is at y 700 + 800 * 0.8 = 1340, not the
+    # ground line, and 0.8 px of screen there is 1 cm of floor. Its front foot drifts 0.8 px a
+    # frame for a second: 23 px on screen, 29 cm on its own floor.
+    def deep(i):
+        key, d = frame(10.0 + i * FRAME, foot=(500 + 0.8 * i, 1340), box=(400, 940, 700, 1340))
+        d["subjects"][0].update(ds=0.8, lane=1.875)
+        d["joints"]["hero.footB"] = [580, 1340]
+        d["ground"] = dict(GROUND, hz=700)
+        return key, d
+
+    hit = foot_slides(dict(deep(i) for i in range(30)))
+    assert hit and hit[0].startswith("hero.footF") and "29 cm" in hit[0]
+    # the same drift on the ground line with no depth is 23 cm, as before
+    flat = foot_slides(probe_of(lambda i: {"foot": (500 + 0.8 * i, 1500)}))
+    assert flat and "23 cm" in flat[0]
+
+
 def test_a_key_pose_must_read_as_a_shape_at_phone_size():
     act = [KeyAction(name="reach", t0=10.0, t1=10.5)]
     # arms held flat against the body: the shape says nothing

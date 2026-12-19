@@ -156,6 +156,13 @@ export function life(t, seed = 1, amt = 1) {
   return { y: amt * (2.5 + 2.5 * breath), lean: amt * (0.006 * breath + 0.012 * shift), head: amt * 0.025 * drift, hand: -amt * 5 * breath };
 }
 
+/** The drawn foot's toe tip and heel (foot-local units, before scale) and its scale for a spec: the look's
+ * foot() draws its outline to FOOT_TIP and scales by footScale(spec), and the walk rolls the foot
+ * about those same points, so a planted toe or heel never slides. */
+export const FOOT_TIP = [80, 4];
+export const FOOT_HEEL = [-40, 6];
+export const footScale = (spec) => 1.15 * Math.max(0.85, (spec.child ? 0.8 : 1) * (spec.build ?? 1));
+
 /** Standing height in local units, ground to the top of the head (crowns and hair knots not
  * counted): the number a character's real height in metres is measured against. */
 export function stature(bones = {}) {
@@ -297,6 +304,7 @@ export function registerSubject(ctx, id, j, extra = {}) {
     // the size the story gives the figure now (1 its own height): a hero shrunk smaller than a
     // thumb is small on purpose
     size: extra.size ?? 1,
+    lane: ctx.__depth ?? 0, ds: ctx.__ds ?? 1,
   });
   const tag = (name, p) => { window.__probeFrame.joints[`${id}.${name}`] = S(p); };
   tag("handF", j.armF.end); tag("handB", j.armB.end); tag("head", j.headC); tag("footF", j.legF.end); tag("footB", j.legB.end); tag("hip", j.hip);

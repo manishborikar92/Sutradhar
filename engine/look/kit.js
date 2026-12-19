@@ -1,24 +1,31 @@
 /**
  * The house look's kit for the stage (engine/kit/stage.js): Bommalata, painted jointed puppets
- * on a lamp-lit night stage. The surface is the night sky and the amber glow of the lamp
- * behind the hills; the backdrop is faceted mountains, a low ridge and bushes; the ground is a
- * lit clearing of earth or the sea; the set and the cast are opaque painted pieces with one ink
- * line; captions sit on gold-ruled plaques. The kit contract is in engine/kit/stage.js.
+ * on a lamp-lit night stage. The surface is the night sky, its clouds and the amber glow of the
+ * lamp behind the hills; on earth the backdrop is the vista (look/vista.js: mountains, forested
+ * hills, a tree line on the far bank) and the ground a floor receding to it, with its lakes; at
+ * sea, the waves under a haze on the horizon and drifting mist, and only the mountains, ridge or
+ * bushes the blocking asks for (set.js hills); the air (look/air.js) is fog lying on the floor in
+ * layers, shafts of glow, motes and dust; the set and the cast are opaque painted pieces with
+ * one ink line; captions sit on gold-ruled plaques. The kit contract is in engine/kit/stage.js.
  *
  * Blocking fields read here:
  *   light.at  [x, y]: where the lamp is on the screen (the glow rises behind the hills at x)
- *   backdrop  { height (1: the mountains' scale, 0 none), ridge, bushes (on, off at sea) }
+ *   backdrop  { height (1: the mountains' scale, 0 none), ridge (the forested hills), bushes
+ *               (the tree line and far bushes): on, off at sea }
  *   ground    { kind: earth | sea, dye, flow (sea: +1 waves roll right, -1 left), swell,
- *               pond (earth: { x0, x1, deep } metres, a lake lying in the clearing) }
+ *               pond (earth: [{ x0, x1 metres along, near, far the shores' depths }], lakes on the floor) }
  *   sky       [{ body: sun | moon, r, path }]
+ *   air       { fog, dust, rays, motes }: 0 none, 1 the house air, 2 heavy (env.air)
  */
 import { clamp01, smoother } from "../core.js";
-import { m, registerSky, skyPath } from "../world.js";
+import { m, registerSky, skyPath, horizonY } from "../world.js";
+import { vista, floor, floorDetail, lake, shadow as floorShadow, foreground as front, clouds, wade, lakeAt, skylineAt } from "./vista.js";
+import { fogVeils, dust, seaAir } from "./air.js";
 import { upmOf } from "../figure.js";
 import { look, caption, plate, stageSky, PAL } from "./look.js";
 import { drawFigure } from "./figures.js";
 import { castOf } from "./cast.js";
-import { hills, skyline, earth, sea, tree, hut, altar, gate, cow, fire, fort, pavilion, throne, sky, emblem, crane, deer, volley } from "./set.js";
+import { hills, skyline, sea, tree, hut, altar, gate, cow, fire, fort, pavilion, throne, sky, emblem, crane, deer, volley } from "./set.js";
 
 export { look, caption, plate, upmOf, castOf, drawFigure };
 
@@ -53,32 +60,47 @@ export const POSTER = {
   haloCol: [255, 198, 92],
 };
 
-/** The night sky and the lamp's glow, rising from the horizon; the model sheet's plain stage. */
+/** The night sky and the lamp's glow, rising from the horizon (on earth the floor's, at sea the
+ *  waterline), and its clouds; the model sheet's plain stage. */
 export function surface(c, env) {
   if (env.sheet) return stageSky(c, 0, { lamp: [540], horizon: 1100, warm: 0.1, reach: 900 });
-  const k = env.cam.zoom, horizon = 960 + (env.groundY - env.cam.y) * k - 40;
+  const k = env.cam.zoom, atSea = env.ground?.kind === "sea";
+  const horizon = atSea ? 960 + (env.groundY - env.cam.y) * k - 40 : 960 + (horizonY() - env.cam.y) * k;
   stageSky(c, env.t, { lamp: env.light.at, horizon, reach: 820 + 120 * Math.min(2, k), warm: env.light.warm, dim: env.light.dim });
+  clouds(c, env, horizon);
 }
-/** The set is painted straight onto the stage. */
-export const layer = (c, fn) => fn(c);
 /** A puppet coming on: lifted from the dark (soft and faint) for 0.4 s, then sharp. */
 export const enter = (t, t0) => (t >= t0 ? 0 : smoother(clamp01((t0 - t) / 0.4)));
 
+/** The sea's waves under the haze and mist, or the floor with its lakes and, near the front, its
+ *  stones and weeds. */
 export function ground(L, y, env) {
   const g = env.ground ?? {};
-  if (g.kind === "sea") sea(L, y, env, g);
-  else earth(L, y, env, g);
+  if (g.kind === "sea") { sea(L, y, env, g); seaAir(L, y, env); return; }
+  floor(L, env, g);
+  for (const p of [].concat(g.pond ?? [])) lake(L, env, p);
+  floorDetail(L, env, g);
 }
+/** A soft shadow on the floor under what stands on it; none on the sea (nothing to fall on at
+ *  the waterline). */
+export function shadow(L, x0, x1, y, air, env, alpha = 1) { if (env.ground?.kind !== "sea") floorShadow(L, x0, x1, y, air, env, alpha); }
+/** The fog's layers for the stage's depth sort ([{ d, draw(c) }]); none at sea. */
+export const veils = (env) => fogVeils(env);
+export { wade, lakeAt, dust };
+/** Nearest the eye, over the cast: tall grass at the front of the stage, fireflies at night. */
+export function foreground(c, env) { if (env.ground?.kind !== "sea") front(c, env); }
 
 /**
  * The far backdrop: sky bodies (far away, so fixed on the screen; they rise and set behind
- * the mountains and never fade), then the mountains, ridge and bushes that hide them.
+ * the scenery and never fade), then the scenery that hides them: on earth the vista, at sea
+ * whatever mountains, ridge and bushes the blocking asks for (set.js hills, none by default).
  */
 export function backdrop(L, env) {
+  if (env.ground?.kind !== "sea") return depthBackdrop(L, env);
   const { cam, t, groundY: ground, sky: bodies = [], backdrop: o = {} } = env;
   const k = cam.zoom, at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k];
-  const groundY = 960 + (ground - cam.y) * k, isSea = env.ground?.kind === "sea";
-  const top = skyline(cam, k, o, isSea);
+  const groundY = 960 + (ground - cam.y) * k;
+  const top = skyline(cam, k, o, true);
   for (const [i, b] of bodies.entries()) {
     const r = b.r ?? 80, p = skyPath(b.path, t, (sx) => groundY - top(sx) + r * 1.2);
     if (!p) continue;
@@ -93,6 +115,27 @@ export function backdrop(L, env) {
   hills(L, env, at, groundY, k, o);
 }
 
+/** The backdrop on the floor: sky bodies above the floor's horizon (vis: the share of the disc
+ *  above the vista's skyline; a "set" key sits just hidden behind it), then the vista. */
+function depthBackdrop(L, env) {
+  const { cam, t, sky: bodies = [], backdrop: o = {} } = env;
+  if (bodies.length) {
+    const k = cam.zoom, at = (sx, sy) => [cam.x + (sx - 540) / k, cam.y + (sy - 960) / k], top = skylineAt(env), hy = horizonY();
+    for (const [i, b] of bodies.entries()) {
+      const r = b.r ?? 80, p = skyPath(b.path, t, (sx) => top(sx) + r * 1.2);
+      if (!p) continue;
+      const [x, y] = at(p[0], p[1]);
+      L.save();
+      L.beginPath(); L.rect(cam.x - 1e5, hy - 1e5, 2e5, 1e5); L.clip(); // nothing of it below the horizon
+      sky(L, x, y, r / k, t, { moon: b.body === "moon" });
+      L.restore();
+      const shown = clamp01((top(p[0]) - p[1]) / (2 * r) + 0.5); // share of the disc above the vista
+      if (shown > 0) registerSky(L, `${b.body}${i || ""}`, [x, y], r / k, { vis: +shown.toFixed(2) });
+    }
+  }
+  vista(L, env, o);
+}
+
 /** fire: a number, or [[t, amount], ...] eased between. */
 function fireAt(f, t) {
   if (!Array.isArray(f)) return f;
@@ -104,17 +147,26 @@ function fireAt(f, t) {
 /**
  * The set library. Each piece is drawn at world px (x, y on the ground) from its blocking
  * fields (metres). The blocking gate reads the kinds from this table. half(p): half its width
- * in world px, to skip pieces outside the frame; at(p, t): how far it has moved by t.
+ * in world px, to skip pieces outside the frame; at(p, t): how far it has moved by t; foot(p):
+ * half the width in metres of what it puts on the floor (read from its drawing in set.js), the
+ * room a body must keep out of. A piece without foot takes no room: a pavilion frames the stage
+ * and the cast stands between its posts.
  */
 export const SET = {
-  tree: { half: (p) => m((p.h ?? 8) * 0.5), draw: (L, p, x, y, t) => tree(L, x, y, { ...p, h: p.h ?? 8, seed: p.seed ?? 3, sway: 0.012 * Math.sin(t * 0.7 + (p.seed ?? 3)), id: p.id ?? `tree${p.seed ?? 3}` }) },
-  hut: { half: (p) => m((p.h ?? 3.6) * 0.66), draw: (L, p, x, y) => hut(L, x, y, { ...p, h: p.h ?? 3.6 }) },
-  altar: { half: (p) => m(p.w ?? 1), draw: (L, p, x, y, t) => altar(L, x, y, t, { h: p.h ?? 0.5, w: p.w ?? 1.0, s: p.flame ?? 2.6, fire: fireAt(p.fire ?? 1, t), seed: p.seed ?? 2 }) },
-  gate: { half: () => m(1.6), draw: (L, p, x, y) => gate(L, x, y, p) },
-  cow: { half: () => m(1.4), at: (p, t) => -m((p.speed ?? 1.22) * t), draw: (L, p, x, y, t) => cow(L, x, y, t, { seed: p.seed ?? 3, dye: p.dye, speed: p.speed, id: p.id }) },
+  // the trunk: 42 of the tree's 800 units each side of the centre at the base
+  tree: { half: (p) => m((p.h ?? 8) * 0.5), foot: (p) => 0.0525 * (p.h ?? 8), draw: (L, p, x, y, t) => tree(L, x, y, { ...p, h: p.h ?? 8, seed: p.seed ?? 3, sway: 0.012 * Math.sin(t * 0.7 + (p.seed ?? 3)), id: p.id ?? `tree${p.seed ?? 3}` }) },
+  // the plinth: 170 of the hut's 334 units (ground to ridge) each side of the centre
+  hut: { half: (p) => m((p.h ?? 3.6) * 0.66), foot: (p) => ((p.h ?? 3.6) * 170) / 334, draw: (L, p, x, y) => hut(L, x, y, { ...p, h: p.h ?? 3.6 }) },
+  // the lower step: 1.25 times the half-width w / 2
+  altar: { half: (p) => m(p.w ?? 1), foot: (p) => (p.w ?? 1) * 0.625, draw: (L, p, x, y, t) => altar(L, x, y, t, { h: p.h ?? 0.5, w: p.w ?? 1.0, s: p.flame ?? 2.6, fire: fireAt(p.fire ?? 1, t), seed: p.seed ?? 2 }) },
+  // the pillars' outer edges and the back wall: 120 units of 0.01 m each side
+  gate: { half: () => m(1.6), foot: () => 1.2, draw: (L, p, x, y) => gate(L, x, y, p) },
+  // its legs, outer edges standing: 72 units of 1.3 / 150 m from the centre
+  cow: { half: () => m(1.4), foot: () => (72 * 1.3) / 150, at: (p, t) => -m((p.speed ?? 1.22) * t), draw: (L, p, x, y, t) => cow(L, x, y, t, { seed: p.seed ?? 3, dye: p.dye, speed: p.speed, id: p.id }) },
   fort: { half: (p) => m((p.w ?? 6) / 2 + 0.6), draw: (L, p, x, y) => fort(L, x, y, p) },
   pavilion: { half: (p) => m((p.w ?? 4) / 2 + 0.8), draw: (L, p, x, y, t) => pavilion(L, x, y, t, p) },
-  throne: { half: (p) => m((p.w ?? 1.1) * 0.7), draw: (L, p, x, y) => throne(L, x, y, p) },
+  // the dais: 0.7 of the seat's width each side
+  throne: { half: (p) => m((p.w ?? 1.1) * 0.7), foot: (p) => (p.w ?? 1.1) * 0.7, draw: (L, p, x, y) => throne(L, x, y, p) },
   emblem: { half: (p) => m(p.r ?? 0.15), draw: (L, p, x, y) => emblem(L, x, y, m(p.r ?? 0.15), p.emblem ?? "lotus") },
   flame: { half: () => m(0.6), draw: (L, p, x, y, t) => fire(L, x, y, p.size ?? 1.5, t, p.seed ?? 1) },
   /** a sarus crane in the shallows; calls: [[t0, t1], ...] when its bill opens; peck: [[t0, t1], ...] */

@@ -64,7 +64,7 @@ export function registerScale(ctx, id, kind, a, b, metres, o = {}) {
   const fr = probeFrame();
   if (!fr) return;
   const M = ctx.getTransform(), A = apply(M, a), B = apply(M, b);
-  (fr.scale ||= []).push({ id, kind, metres, px: Math.hypot(B[0] - A[0], B[1] - A[1]), soft: !!o.soft });
+  (fr.scale ||= []).push({ id, kind, metres, px: Math.hypot(B[0] - A[0], B[1] - A[1]), soft: !!o.soft, lane: ctx.__depth ?? 0, ds: ctx.__ds ?? 1 });
 }
 
 /** Report the ground line (world y under the current transform) for this frame. */
@@ -72,7 +72,7 @@ export function registerGround(ctx, y, x0 = -1e5, x1 = 1e5) {
   const fr = probeFrame();
   if (!fr) return;
   const M = ctx.getTransform();
-  fr.ground = { a: apply(M, [x0, y]), b: apply(M, [x1, y]), ppm: Math.hypot(M.a, M.b) * UNIT };
+  fr.ground = { a: apply(M, [x0, y]), b: apply(M, [x1, y]), ppm: Math.hypot(M.a, M.b) * UNIT, hz: apply(M, [0, horizonY()])[1] };
 }
 
 /** Report a tool point and the target surface point it should meet (world points). */
@@ -80,7 +80,7 @@ export function registerContact(ctx, id, tool, target) {
   const fr = probeFrame();
   if (!fr) return;
   const M = ctx.getTransform();
-  (fr.contacts ||= []).push({ id, tool: apply(M, tool), target: apply(M, target), ppm: Math.hypot(M.a, M.b) * UNIT });
+  (fr.contacts ||= []).push({ id, tool: apply(M, tool), target: apply(M, target), ppm: Math.hypot(M.a, M.b) * UNIT, lane: ctx.__depth ?? 0, ds: ctx.__ds ?? 1 });
 }
 
 /** Report a sun or moon (a world centre and radius under the current transform): far away,
@@ -133,3 +133,54 @@ export function keyed(v, t, d = 0) {
   return out;
 }
 
+// ----------------------------------------------------------------- depth on the stage
+/**
+ * The stage has depth: the floor runs back from the front of the stage (depth 0) to the
+ * horizon, and everything on it stands at a depth in metres. A thing d metres back is drawn
+ * smaller and higher, toward the horizon, as a camera EYE_D metres in front of the stage with
+ * its eye HORIZON_M above the floor sees it, and slides less as the camera pans. Depth 0 is
+ * drawn exactly as before.
+ *
+ *   withDepth(c, cam, 1.5, () => drawFigure(c, ...));   // 1.5 m back
+ */
+export const HORIZON_M = 3.0, EYE_D = 7.5;
+/** How big a thing d metres back is drawn (1 at the front of the stage). */
+export const depthScale = (d) => EYE_D / (EYE_D + Math.max(-EYE_D * 0.7, d));
+/** The world y of the horizon (the ground is y 0; up is -y). */
+export const horizonY = () => -m(HORIZON_M);
+/** Move the drawing d metres back (world space, after applyCamera) and tell the probe how far. */
+export function atDepth(c, cam, d) {
+  c.__depth = d; c.__ds = depthScale(d);
+  if (!d) return;
+  const s = c.__ds, vy = horizonY();
+  c.translate(cam.x, vy); c.scale(s, s); c.translate(-cam.x, -vy);
+}
+/** Run fn at depth d, then put back the transform and the depth the context had before. */
+export function withDepth(c, cam, d, fn) {
+  const had = [c.__depth, c.__ds];
+  c.save();
+  try { atDepth(c, cam, d); return fn(); } finally { c.restore(); c.__depth = had[0]; c.__ds = had[1]; }
+}
+/** Where world point (x, y) at depth d is drawn, in world px of the front plane. */
+export function project(cam, x, y, d) {
+  const s = depthScale(d), vy = horizonY();
+  return [cam.x + (x - cam.x) * s, vy + (y - vy) * s];
+}
+/** The depth of the floor drawn at world y (front-plane px): Infinity at or above the horizon. */
+export function floorDepth(y) {
+  const vy = horizonY(), s = (y - vy) / -vy;
+  return s <= 1e-4 ? Infinity : EYE_D * (1 / s - 1);
+}
+
+/** Report a place (a pool, a path, a clearing) a figure may stand on or must keep out of. */
+export function registerPlace(ctx, place) {
+  const fr = probeFrame();
+  if (!fr) return;
+  (fr.places ||= []).push(place);
+}
+/** Report a solid (a trunk, a rock, a wall) a figure must not overlap. */
+export function registerSolid(ctx, solid) {
+  const fr = probeFrame();
+  if (!fr) return;
+  (fr.solids ||= []).push(solid);
+}

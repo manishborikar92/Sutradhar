@@ -270,6 +270,15 @@ not the approved file, or a font is not shipped. A missing take comes back with
 `python -m sutradhar voice restore <slug>` (needs `ELEVENLABS_API_KEY`, spends nothing).
 Compare the result with `python -m sutradhar repro compare <original.mp4> <new.mp4>`.
 
+The engine and the house look change over time (the stage gained depth, a new environment and
+a softer finish), so a film made again on today's code is the same film in a newer look. To
+remake an older film exactly as it was, check out the commit that holds its sources before
+`make`, then compare. Use the commit its ledger record names (`made_with.commit` in
+`ledger/videos.yaml`) only as a starting point: it is the head when the film was approved, and
+the film is committed after that, so take the commit that added its sources, at or after it
+(`git log -- episodes/<slug>`). A record from before that key was added has none: find the
+commit with `git log -- episodes/<slug>` alone.
+
 ## When something goes wrong
 
 - **A stage keeps failing.** After `run.max_repairs` fixes the episode is parked (`failed` in

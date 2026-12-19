@@ -33,6 +33,7 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
             outside.append(f"{where}@{t:g}")
         return t
 
+    strangers_touched = []
     bad_moves, bad_feel, empty_walks, unseen = [], [], [], []
     for name, a in b.actors.items():
         for i, k in enumerate(a.acts):
@@ -50,6 +51,12 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
             when(x.t, f"{name}.turns[{i}]")
         for i, h in enumerate(a.hits):
             when(h.t, f"{name}.hits[{i}]")
+        for i, ln in enumerate(a.lanes):
+            when(ln[0], f"{name}.lanes[{i}]")
+        for i, tc in enumerate(a.touching):
+            when(tc[0], f"{name}.touching[{i}]"), when(tc[1], f"{name}.touching[{i}]")
+            if tc[2] not in b.actors:
+                strangers_touched.append(f"{name}.touching[{i}]: {tc[2]}")
         if a.on:
             when(a.on[0], f"{name}.on"), when(a.on[1], f"{name}.on")
         if a.enter is not None:
@@ -71,6 +78,7 @@ def gate_blocking(b: Blocking, tl: Timeline, shots: ShotList | None, duration: f
         heard = {round(t, 4) for t in T.select("step", name)}
         if heard - used:
             unseen.append(f"{name}: {sorted(heard - used)[:4]}")
+    g.add("touching_names_the_cast", not strangers_touched, f"touching someone who is not an actor: {strangers_touched[:4]}")
     g.add("times_resolve", not bad_times, "; ".join(bad_times[:4]))
     g.add("times_inside_film", not outside, f"outside 0..{duration}: {outside[:6]}")
     g.add("moves_in_vocabulary", not bad_moves, f"{bad_moves[:6]} (poses: {sorted(poses)})")

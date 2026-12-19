@@ -13,7 +13,7 @@ import { registerText } from "../film.js";
 
 /** The palette: mineral and lacquer colours. A blocking may name any of these instead of [r, g, b]. */
 export const PAL = {
-  night: [20, 23, 34], ink: [31, 26, 23], ivory: [239, 227, 198], cream: [246, 236, 210],
+  night: [20, 23, 34], ink: [44, 35, 30], ivory: [239, 227, 198], cream: [246, 236, 210],
   gold: [224, 172, 64], amber: [230, 168, 69], saffron: [217, 146, 43], turmeric: [226, 170, 60],
   vermilion: [200, 66, 43], lac: [168, 44, 36], maroon: [122, 34, 30], rose: [206, 96, 88], terracotta: [168, 80, 52],
   emerald: [46, 139, 103], leaf: [58, 104, 62], green: [62, 128, 74], teal: [36, 104, 110],
@@ -32,9 +32,13 @@ export const colour = (v) => (typeof v === "string" && PAL[v] ? PAL[v] : v);
 /** The ink line, in screen pixels: thin in a wide shot, a little bolder close up. px scales it. */
 export function inkW(c, px = 1) {
   const m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1;
-  const target = Math.min(8.5, Math.max(2.6, 2.8 + 2.4 * Math.log2(Math.max(1, k / 0.4)))) * px;
+  const target = Math.min(6.2, Math.max(2.0, 2.2 + 1.8 * Math.log2(Math.max(1, k / 0.4)))) * px;
   return target / k;
 }
+/** The line's colour: a warm umber, softer than black; round a painted piece it takes a little
+ *  of the piece's own colour, so the edge reads without cutting. */
+export const LINE = [58, 44, 37];
+export const lineFor = (fill) => (fill ? mix(LINE, shade(fill, 0.42), 0.42) : LINE);
 /** Trace a closed polygon, or a smooth closed curve through points. */
 export function trace(c, pts, smooth = true) {
   c.beginPath();
@@ -48,14 +52,14 @@ export function trace(c, pts, smooth = true) {
 export function shape(c, pts, fill, o = {}) {
   trace(c, pts, o.smooth ?? true);
   c.fillStyle = Array.isArray(fill) ? css(fill) : fill; c.fill();
-  if (!o.noLine) ink(c, o.line ?? 1);
+  if (!o.noLine) ink(c, o.line ?? 1, Array.isArray(fill) ? fill : null);
 }
 /** Stroke the current path in ink. */
-export function ink(c, px = 1) { c.lineJoin = "round"; c.lineCap = "round"; c.lineWidth = inkW(c, px); c.strokeStyle = css(PAL.ink); c.stroke(); }
+export function ink(c, px = 1, fill = null) { c.lineJoin = "round"; c.lineCap = "round"; c.lineWidth = inkW(c, px); c.strokeStyle = css(lineFor(fill), 0.9); c.stroke(); }
 /** An open line through points. o: { w (x ink width, 0.7), color, a } */
 export function line(c, pts, o = {}) {
   c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = inkW(c, o.w ?? 0.7); c.strokeStyle = css(o.color ?? PAL.ink, o.a ?? 1); c.stroke();
+  c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = inkW(c, o.w ?? 0.7); c.strokeStyle = css(o.color ?? LINE, o.a ?? (o.color ? 1 : 0.9)); c.stroke();
 }
 export function dot(c, x, y, r, fill, o = {}) {
   c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = css(fill, o.a ?? 1); c.fill();
@@ -320,7 +324,7 @@ export const look = {
   finish(ctx, t, info) {
     info.gradePass(info.grade);
     info.bloom(info.grade.bloom);
-    info.tone({ contrast: 1.04, saturate: 1.04 });
+    info.tone({ contrast: 0.99, saturate: 0.82 });
     info.vignette(0.42, [10, 10, 18]);
     info.grain(0.016);
     if (GRAIN) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.1; ctx.fillStyle = ctx.createPattern(GRAIN, "repeat"); ctx.fillRect(0, 0, W, H); ctx.restore(); }

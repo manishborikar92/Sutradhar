@@ -163,7 +163,7 @@ export function createFilm(opts) {
   // record, so the gates see only the shot coming in
   const drawOutgoing = (c, i, t) => {
     const w = typeof window !== "undefined" ? window : null, fr = w && w.__probeFrame;
-    if (fr) w.__probeFrame = { t: fr.t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null };
+    if (fr) w.__probeFrame = { t: fr.t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null, places: [], solids: [] };
     try { drawShot(c, i, t); } finally { if (fr) w.__probeFrame = fr; }
   };
 
@@ -234,7 +234,7 @@ export function createFilm(opts) {
     mountDeterministicRuntime({ compositionId: opts.compositionId ?? "main", duration, renderWorld: renderAt });
     // QA probe: render one frame and return what it registered (subjects, texts, joints)
     window.__probe = (t) => {
-      window.__probeFrame = { t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null };
+      window.__probeFrame = { t, subjects: [], texts: [], joints: {}, scale: [], contacts: [], ground: null, camera: null, places: [], solids: [] };
       try { renderAt(t); return window.__probeFrame; } finally { window.__probeFrame = null; }
     };
     // dense camera track for the camera gate (speed, zoom rate, jerk): cheap, no drawing

@@ -20,5 +20,5 @@ thumbnail:
   options:
     - {t: 64.0, headline: "Yaksha Ke Sawaal"}             # the man and the palm-tall giant across the lake
     - {t: 101.5}                                          # signature: he names Nakul while the giant leans over the water
-    - {t: 146.0, headline: "Asli Roop: Dharma", place: bottom}  # Dharma on one leg in the lake, the brothers risen
+    - {t: 138.8, headline: "Asli Roop: Dharma"}  # Dharma on one leg in the lake, the brothers risen around him
   pick: 2

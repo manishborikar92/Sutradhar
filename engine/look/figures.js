@@ -1,7 +1,7 @@
 /**
- * The puppets, on the shared rig (puppet.js solve): the classical Bommalata convention, chest
- * from the front, head and legs in profile. Broad shoulders (the rig's shoulderW) with the arms
- * hanging from them, full limbs, big hands and feet, brass rivets at shoulder and elbow, gold
+ * The puppets, on the shared rig (puppet.js solve): the whole body in profile, turned one way,
+ * head, chest and legs together. The arms hang from shoulders by the spine (the rig's
+ * shoulderW), full limbs, big hands and feet, brass rivets at shoulder and elbow, gold
  * armlets and bangles; a draped dhoti on each leg or a sari; a large profile head with a
  * painted almond eye, kohl wing, ear disc and long hair under its crown.
  *
@@ -17,7 +17,7 @@
  * swings what hangs: hair, tail, sash, hem, coils.
  */
 import { lerp, clamp01, mkCanvas, W, H } from "../core.js";
-import { solve, blinkAt } from "../puppet.js";
+import { solve, blinkAt, FOOT_TIP, FOOT_HEEL } from "../puppet.js";
 import { garment, placement, registerFigure, seedOf, lerp2, upmOf } from "../figure.js";
 import { PAL, css, shape, line, dot, beads, shade, tint, inkW, ink, trace } from "./look.js";
 
@@ -32,8 +32,8 @@ export function frame(spec) {
   const S = (spec.child ? 0.8 : 1) * (spec.build ?? 1);
   return { sw: (spec.female ? 112 : 134) * S, ww: (spec.female ? 70 : 76) * S, S };
 }
-/** The shoulder joint's distance from the spine that the drawn chest needs (bones.shoulderW). */
-export const shoulderOf = (spec) => Math.round(frame(spec).sw * 0.8);
+/** The shoulder joint's distance from the spine (bones.shoulderW): in profile, close by it. */
+export const shoulderOf = (spec) => Math.round(20 * frame(spec).S); // in profile both shoulders sit by the spine
 
 /** Convex hull (monotone chain) of points. */
 function hull(P) {
@@ -77,8 +77,8 @@ function hand(c, p, ang, fill, grip = 0, size = 1) {
   c.restore();
 }
 function foot(c, p, fill, o = {}) {
-  c.save(); c.translate(p[0], p[1]); c.scale(1.15 * (o.k ?? 1), 1.15 * (o.k ?? 1));
-  shape(c, [[-38, -30], [10, -36], [50, -18], [78, -8], [80, 4], [-40, 6]], fill);
+  c.save(); c.translate(p[0], p[1]); if (o.rot) c.rotate(o.rot); c.scale(1.15 * (o.k ?? 1), 1.15 * (o.k ?? 1));
+  shape(c, [[-38, -30], [10, -36], [50, -18], [78, -8], FOOT_TIP, FOOT_HEEL], fill);
   line(c, [[52, -6], [70, -4]], { w: 0.35 });
   if (o.anklet !== false) { shape(c, [[-30, -46], [16, -48], [18, -34], [-32, -32]], PAL.gold, { smooth: false, line: 0.6 }); beads(c, [[-26, -40], [14, -42]], 12, 3.6, PAL.vermilion); }
   c.restore();
@@ -222,95 +222,191 @@ function crown(c, spec) {
 }
 
 // ------------------------------------------------------------------ the body
+/** How much of the lean each height of the spine takes (u: 0 at the hip joint, 1 at the
+ *  shoulders): the pelvis tips a little, the waist more and the chest the whole lean, so a body
+ *  that bows curves through its back instead of tipping over like a plank. */
+const bendAt = (u) => 0.15 + 0.85 * (1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 2));
+/** A point on the torso in the figure's local space: u up the spine (0 the hip joint, 1 the
+ *  shoulders), w across the body in profile (+ toward the front, the way the figure faces;
+ *  - toward the back), the bend applied. */
+function torsoPt(j, u, w) {
+  const L0 = j.B.shoulderY - j.B.hipY, a = j.lean * bendAt(u), c = Math.cos(a), s = Math.sin(a), y = L0 * u;
+  return [j.hip[0] + w * c - y * s, j.hip[1] + w * s + y * c];
+}
+/** The torso in profile, turned the same way as the head and legs: the front of the body (the
+ *  way the figure faces, +) and the back (-) at each height up the spine (u), in local units at
+ *  build 1: the seat, the lumbar curve in at the waist, the ribcage and the chest swelling
+ *  forward, the shoulder blade behind, the slope of the shoulders into the neck. */
+export const PROFILE_M = [[-0.02, 74, -96], [0.15, 70, -82], [0.3, 70, -66], [0.45, 78, -68], [0.6, 92, -76], [0.73, 108, -82], [0.86, 100, -84], [0.95, 76, -76], [1.02, 50, -58], [1.08, 28, -34]];
+export const PROFILE_F = [[-0.02, 78, -102], [0.15, 66, -86], [0.32, 56, -58], [0.48, 63, -60], [0.62, 94, -64], [0.72, 112, -66], [0.84, 90, -68], [0.95, 64, -62], [1.02, 44, -48], [1.08, 24, -30]];
+/** The front (side 1) or back (side 2) of the torso at height u, scaled by the figure's build. */
+export function profileAt(spec, u, side) {
+  const T = spec.female ? PROFILE_F : PROFILE_M, { S } = frame(spec);
+  if (u <= T[0][0]) return T[0][side] * S;
+  for (let i = 1; i < T.length; i++) if (u <= T[i][0]) { const a = T[i - 1], b = T[i]; return lerp(a[side], b[side], (u - a[0]) / (b[0] - a[0])) * S; }
+  return T[T.length - 1][side] * S;
+}
+const frontAt = (spec, u) => profileAt(spec, u, 1), backAt = (spec, u) => profileAt(spec, u, 2);
 function torsoBody(c, j, spec) {
-  c.save(); c.translate(j.hip[0], j.hip[1]); c.rotate(j.lean);
-  const L0 = j.B.shoulderY - j.B.hipY, { sw, ww } = frame(spec), ny = L0;
-  shape(c, [[-30, ny - 60], [30, ny - 60], [34, ny + 30], [-34, ny + 30]], spec.skin, { smooth: false });
-  const pts = [[-ww, 10], [-ww * 0.96, L0 * 0.34], [-sw * 0.8, L0 * 0.72], [-sw, L0 * 0.9], [-sw * 0.86, L0 * 1.03], [-32, L0 * 1.08], [32, L0 * 1.08],
-    [sw * 0.86, L0 * 1.03], [sw, L0 * 0.9], [sw * 0.8, L0 * 0.72], [ww * 0.96, L0 * 0.34], [ww, 10]];
+  const T = spec.female ? PROFILE_F : PROFILE_M, { S } = frame(spec), P = (u, w) => torsoPt(j, u, w);
+  // the neck, under the head: the throat in front, the nape behind
+  shape(c, [P(0.9, -34 * S), P(1.2, -26 * S), P(1.2, 28 * S), P(0.9, 36 * S)], spec.skin, { smooth: false });
+  const front = T.map(([u, f]) => P(u, f * S)), back = T.map(([u, , b]) => P(u, b * S));
+  const pts = front.concat(back.reverse());
   shape(c, pts, spec.skin);
   c.save(); trace(c, pts); c.clip();
-  shape(c, [[-sw * 1.2, 20], [-sw * 1.2, L0 * 1.2], [-sw * 0.66, L0 * 1.2], [-ww * 0.72, 20]], shade(spec.skin, 0.88), { noLine: true, smooth: false });
-  if (spec.female) { // the blouse
+  // the back and the far side in shade: a band along the back, softening toward the chest
+  shape(c, [...T.map(([u, , b]) => P(u, b * S - 40)), ...T.map(([u, , b]) => P(u, b * S + 34 * S)).reverse()], shade(spec.skin, 0.86), { noLine: true });
+  if (spec.female) { // the blouse, over the bust and round the back
     const top = spec.topDye ?? PAL.vermilion;
-    shape(c, [[-sw * 1.2, L0 * 0.5], [sw * 1.2, L0 * 0.5], [sw * 1.2, L0 * 1.0], [20, L0 * 0.94], [-20, L0 * 0.94], [-sw * 1.2, L0 * 1.0]], top, { smooth: false, line: 0.8 });
-    beads(c, [[-sw * 0.9, L0 * 0.54], [sw * 0.9, L0 * 0.54]], 16, 3.6, PAL.gold);
+    shape(c, [P(0.54, -140), P(1.2, -140), P(1.2, 160), P(0.56, 160), P(0.6, frontAt(spec, 0.6) - 10)], top, { line: 0.8, smooth: false });
+    beads(c, [P(0.55, backAt(spec, 0.55) + 12), P(0.58, 0), P(0.6, frontAt(spec, 0.6) - 8)], 16, 3.6, PAL.gold);
   }
   c.restore();
   if (!spec.female) {
-    c.beginPath(); c.moveTo(-sw * 0.62, L0 * 0.7); c.quadraticCurveTo(-sw * 0.3, L0 * 0.56, 0, L0 * 0.66); c.quadraticCurveTo(sw * 0.3, L0 * 0.56, sw * 0.62, L0 * 0.7);
-    c.lineWidth = inkW(c, 0.55); c.strokeStyle = css(shade(spec.skin, 0.5)); c.stroke();
-    for (const sx of [-1, 1]) dot(c, sx * sw * 0.36, L0 * 0.7, 4, shade(spec.skin, 0.45));
+    // the lower edge of the chest, the nipple, the line of the belly and the navel, all in front
+    const f = (u) => frontAt(spec, u);
+    c.beginPath(); c.moveTo(...P(0.79, f(0.79) - 52 * S)); c.quadraticCurveTo(...P(0.64, f(0.64) - 26 * S), ...P(0.67, f(0.67) + 1));
+    c.lineWidth = inkW(c, 0.55); c.strokeStyle = css(shade(spec.skin, 0.55)); c.stroke();
+    dot(c, ...P(0.71, f(0.71) - 12 * S), 4, shade(spec.skin, 0.45));
+    c.beginPath(); c.moveTo(...P(0.6, f(0.6) - 22 * S)); c.quadraticCurveTo(...P(0.48, f(0.48) - 16 * S), ...P(0.36, f(0.36) - 18 * S));
+    c.lineWidth = inkW(c, 0.4); c.strokeStyle = css(shade(spec.skin, 0.66)); c.stroke();
+    // the shoulder blade, a soft curve on the back
+    c.beginPath(); c.moveTo(...P(0.92, backAt(spec, 0.92) + 26 * S)); c.quadraticCurveTo(...P(0.8, backAt(spec, 0.8) + 34 * S), ...P(0.68, backAt(spec, 0.68) + 14 * S));
+    c.lineWidth = inkW(c, 0.4); c.strokeStyle = css(shade(spec.skin, 0.66)); c.stroke();
   }
-  dot(c, 0, L0 * 0.2, 4.5, shade(spec.skin, 0.45));
-  c.restore();
+  dot(c, ...P(0.4, frontAt(spec, 0.4) - 10 * S), 4.5, shade(spec.skin, 0.45)); // the navel
 }
 /** What lies over the chest: the sacred thread, the sari's end, the collar of beads. */
 function torsoFront(c, j, spec, drag) {
-  c.save(); c.translate(j.hip[0], j.hip[1]); c.rotate(j.lean);
-  const L0 = j.B.shoulderY - j.B.hipY, { sw, ww } = frame(spec);
-  if (spec.thread) { c.beginPath(); c.moveTo(-sw * 0.7, L0 * 1.02); c.quadraticCurveTo(-sw * 0.1, L0 * 0.5, ww * 0.85, -10); c.lineWidth = inkW(c, 0.75); c.strokeStyle = css(PAL.cream); c.stroke(); }
-  if (spec.female && spec.pallu !== false) { // the sari's end, over the chest and the back shoulder, falling behind
+  const { S } = frame(spec), P = (u, w) => torsoPt(j, u, w), f = (u) => frontAt(spec, u), b = (u) => backAt(spec, u);
+  // the sacred thread, from over the shoulder down across the chest to the waist in front
+  if (spec.thread) { c.beginPath(); c.moveTo(...P(1.0, -26 * S)); c.quadraticCurveTo(...P(0.66, f(0.66) * 0.35), ...P(0.33, f(0.33) - 4)); c.lineWidth = inkW(c, 0.75); c.strokeStyle = css(PAL.cream); c.stroke(); }
+  if (spec.female && spec.pallu !== false) { // the sari's end: up over the bust, over the shoulder, falling down the back
     const dye = spec.cloth, sw2 = drag ? [-drag[0] * 0.3, 0] : [0, 0];
-    shape(c, [[ww * 0.9, 0], [ww * 0.4, -20], [-sw * 0.9, L0 * 0.92], [-sw * 0.7, L0 * 1.06], [-sw * 0.5, L0 * 1.0]], dye);
-    shape(c, [[-sw * 0.9, L0 * 0.92], [-sw * 0.7, L0 * 1.06], add([-sw * 1.3, L0 * 0.3], sw2), add([-sw * 1.5, L0 * 0.36], sw2)], shade(dye, 0.86));
-    line(c, [[ww * 0.9 - 8, 4], [-sw * 0.5 - 8, L0 * 1.0 - 4]], { w: 1.6, color: spec.border ?? PAL.gold });
+    shape(c, [P(0.02, f(0.02) + 4), P(0.5, f(0.5) + 6), P(0.72, f(0.72) + 6), P(0.96, f(0.96) * 0.5), P(1.04, -8 * S), P(0.9, b(0.9) * 0.4), P(0.3, f(0.3) * 0.2)], dye);
+    shape(c, [P(1.04, -8 * S), P(0.92, b(0.92) - 6), add(P(0.3, b(0.3) - 30 * S), sw2), add(P(0.38, b(0.38) - 64 * S), sw2)], shade(dye, 0.86));
+    line(c, [P(0.04, f(0.04) - 4), P(0.72, f(0.72) - 4), P(0.96, f(0.96) * 0.45)], { w: 1.6, color: spec.border ?? PAL.gold });
   }
-  const y = L0 * 1.02;
-  c.beginPath(); c.moveTo(-36, y); c.quadraticCurveTo(0, y + 34, 36, y);
+  // the collar of beads hangs from the back of the neck round to the chest in front
+  const a = P(1.03, -22 * S), m = P(0.92, f(0.92) * 0.55), e = P(0.86, f(0.86) - 6 * S);
+  c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...m, ...e);
   c.lineWidth = inkW(c, 2.6); c.strokeStyle = css(PAL.ink); c.stroke(); c.lineWidth = inkW(c, 1.6); c.strokeStyle = css(PAL.gold); c.stroke();
-  if (spec.pendant !== false) { beads(c, [[-40, y + 10], [-20, y + 36], [0, y + 44], [20, y + 36], [40, y + 10]], 13, 4.6, PAL.gold, { line: 0.3 }); dot(c, 0, y + 48, 9, PAL.vermilion, { line: 0.5 }); }
-  c.restore();
+  if (spec.pendant !== false) { beads(c, [P(1.0, -10 * S), P(0.93, f(0.93) * 0.5), P(0.87, f(0.87) - 10 * S)], 13, 4.6, PAL.gold, { line: 0.3 }); dot(c, ...P(0.83, f(0.83) - 8 * S), 9, PAL.vermilion, { line: 0.5 }); }
 }
 
-/** One leg of the dhoti: a baggy cloth tube from the hip past the knee, folds, a bordered hem.
- *  Returns its outline (for the cloth the probe is told about). */
+/** One leg of the dhoti: cloth from the hip past the knee to the hem, close enough to the leg
+ *  to show it, folds and a bordered hem. Returns its outline and the points that build it. */
 function dhotiLeg(h, leg, spec, k) {
-  const hem = lerp2(leg.mid, leg.end, spec.dhotiLen ?? 0.8);
+  const short = (spec.dhotiLen ?? 0.8) < 0.5, hem = lerp2(leg.mid, leg.end, spec.dhotiLen ?? 0.8);
+  const W0 = 80 * k, W1 = 56 * k, W2 = short ? 60 * k : 52 * k;
   const side = (a, b, wa, wb, s) => { const n = nrm(sub(b, a)); return [add(a, mul(n, wa * s)), add(b, mul(n, wb * s))]; };
-  const W0 = 84 * k, W1 = 78 * k, W2 = (spec.dhotiLen ?? 0.8) < 0.5 ? 74 * k : 56 * k;
   // at the knee each side is mitred between the thigh's and the shin's, so a bent knee stays
-  // wrapped on its outside (the side the cloth is pulled taut over)
+  // wrapped on its outside
   const n1 = nrm(sub(leg.mid, h)), n2 = nrm(sub(hem, leg.mid)), sum = add(n1, n2), sl = Math.hypot(...sum) || 1;
   const kn = [sum[0] / sl, sum[1] / sl];
   const knee = (s) => add(leg.mid, mul(kn, (s * W1) / Math.max(0.5, kn[0] * n1[0] + kn[1] * n1[1])));
   const [a1] = side(h, leg.mid, W0, W1, 1), [, c1] = side(leg.mid, hem, W1, W2, 1), b1 = knee(1);
   const [a2] = side(h, leg.mid, W0, W1, -1), [, c2] = side(leg.mid, hem, W1, W2, -1), b2 = knee(-1);
-  return { pts: [add(h, [0, -30 * k]), a1, b1, c1, c2, b2, a2], h, hem, mid: leg.mid, W0, W1, W2, a2, b2, c2 };
+  // the back of the thigh rounds out a little below the seat
+  const t1 = add(lerp2(a1, b1, 0.35), mul(n1, 8 * k));
+  return { pts: [add(h, [0, -40 * k]), a1, t1, b1, c1, c2, b2, a2], h, hem, mid: leg.mid, W0, W1, W2, a2, b2, c2 };
 }
 function drawDhotiLeg(c, D, spec, dye, k) {
   shape(c, D.pts, dye);
   c.save(); trace(c, D.pts); c.clip();
   const n = nrm(sub(D.hem, D.h));
-  shape(c, [D.a2, D.b2, D.c2, add(D.c2, mul(n, 26 * k)), add(D.b2, mul(n, 30 * k)), add(D.a2, mul(n, 30 * k))], shade(dye, 0.84), { noLine: true, smooth: false });
-  for (const f of [-0.45, 0, 0.45]) {
-    const p0 = add(D.h, mul(n, D.W0 * f)), p1 = add(D.mid, mul(n, D.W1 * (f + 0.15))), p2 = add(D.hem, mul(n, D.W2 * f));
-    c.beginPath(); c.moveTo(...p0); c.quadraticCurveTo(...p1, ...p2); c.lineWidth = inkW(c, 0.45); c.strokeStyle = css(shade(dye, 0.55)); c.stroke();
+  shape(c, [D.a2, D.b2, D.c2, add(D.c2, mul(n, 20 * k)), add(D.b2, mul(n, 22 * k)), add(D.a2, mul(n, 24 * k))], shade(dye, 0.84), { noLine: true, smooth: false });
+  // folds: from the hip round the thigh, and gathered at the knee
+  for (const f of [-0.5, 0.05, 0.5]) {
+    const p0 = add(D.h, mul(n, D.W0 * f)), p1 = add(D.mid, mul(n, D.W1 * (f + 0.25))), p2 = add(lerp2(D.mid, D.hem, 0.6), mul(n, D.W2 * f));
+    c.beginPath(); c.moveTo(...p0); c.quadraticCurveTo(...p1, ...p2); c.lineWidth = inkW(c, 0.4); c.strokeStyle = css(shade(dye, 0.55)); c.stroke();
   }
   c.restore();
-  band(c, D.mid, D.hem, 0.93, D.W2 * 2.05, 22 * k, spec.border ?? PAL.gold);
+  band(c, D.mid, D.hem, 0.94, D.W2 * 2.0, 16 * k, spec.border ?? PAL.gold);
 }
-/** The hip wrap, the belt, the front sash, the medallion and the bead chain. */
-function waist(c, j, spec, drag) {
-  c.save(); c.translate(j.hip[0], j.hip[1]); c.rotate(j.lean);
-  const { ww, S } = frame(spec), cloth = spec.cloth;
-  if (cloth && !spec.female) {
-    shape(c, [[-ww - 14, -20], [ww + 14, -20], [ww + 26, 70 * S], [0, 96 * S], [-ww - 26, 70 * S]], cloth);
-    line(c, [[-ww * 0.7, 20], [-ww * 0.2, 80 * S]], { w: 0.45, color: shade(cloth, 0.55) });
-    line(c, [[ww * 0.7, 20], [ww * 0.2, 80 * S]], { w: 0.45, color: shade(cloth, 0.55) });
-  }
-  shape(c, [[-ww - 8, -30], [ww + 8, -30], [ww + 10, 14], [-ww - 10, 14]], spec.bandDye ?? spec.panel ?? PAL.vermilion, { smooth: false });
-  line(c, [[-ww - 8, -24], [ww + 8, -24]], { w: 1.4, color: PAL.gold }); line(c, [[-ww - 8, 8], [ww + 8, 8]], { w: 1.4, color: PAL.gold });
-  if (spec.panel) {
-    const L = (spec.dhotiLen ?? 0.8) < 0.5 ? 150 * S : 250 * S, w0 = 34 * S, w1 = 50 * S, sw = drag ? -drag[0] * 0.2 : 0;
-    shape(c, [[-w0, 6], [w0, 6], [w1 + sw, L], [-w1 + sw, L]], spec.panel, { smooth: false });
-    shape(c, [[-w1 + sw, L - 22 * S], [w1 + sw, L - 22 * S], [w1 + sw, L], [-w1 + sw, L]], spec.border ?? PAL.gold, { smooth: false, line: 0.6 });
-    for (const x of [-0.5, 0, 0.5]) line(c, [[x * w0, 20], [x * w1 + sw, L - 26 * S]], { w: 0.45, color: shade(spec.panel, 0.55) });
-  }
-  dot(c, 0, -8, 30 * S, PAL.gold, { line: 0.9 }); dot(c, 0, -8, 18 * S, shade(PAL.gold, 0.8), { line: 0.5 }); dot(c, 0, -8, 8 * S, PAL.vermilion);
-  if (!spec.child) { c.beginPath(); c.moveTo(-ww - 10, 0); c.quadraticCurveTo(-ww * 0.5, 120 * S, -30 * S, 10); c.setLineDash([inkW(c, 2.2), inkW(c, 1.8)]); c.lineWidth = inkW(c, 1.6); c.strokeStyle = css(PAL.gold); c.stroke(); c.setLineDash([]); }
+/** The dhoti's wrap round the hips, seen from the side (the legs are in profile): the seat
+ *  behind, the belly in front, from the waist down into the thighs. Its lower edge is left
+ *  without a line so it runs on into the legs as one cloth. */
+function hipWrap(c, j, spec, dye) {
+  const { S } = frame(spec), hd = 92 * S, L0 = j.B.shoulderY - j.B.hipY, tilt = j.lean * bendAt(0), co = Math.cos(tilt), si = Math.sin(tilt);
+  const P = ([x, y]) => [j.hip[0] + x * co - y * si, j.hip[1] + x * si + y * co];
+  const top = L0 * 0.31;
+  const front = [[hd * 0.8, top], [hd * 1.02, L0 * 0.12], [hd * 0.92, 50 * S]].map(P), back = [[-hd * 1.0, 70 * S], [-hd * 1.26, L0 * 0.06], [-hd * 0.9, top]].map(P);
+  const pts = [...front, ...back];
+  shape(c, pts, dye, { noLine: true });
+  c.save(); trace(c, pts); c.clip();
+  shape(c, [P([-hd * 1.4, top]), P([-hd * 0.3, top]), P([-hd * 0.45, 60]), P([-hd * 1.4, 60])], shade(dye, 0.86), { noLine: true });
+  for (const f of [-0.6, -0.1, 0.4]) line(c, [P([hd * f, top + 10]), P([hd * (f + 0.18), 30 * S])], { w: 0.4, color: shade(dye, 0.55) });
   c.restore();
+  // the outline: down the front and up the back, open along the bottom
+  const smoothLine = (Q) => { c.beginPath(); c.moveTo(...Q[0]); for (let i = 1; i < Q.length - 1; i++) { const m = lerp2(Q[i], Q[i + 1], 0.5); c.quadraticCurveTo(...Q[i], ...m); } c.lineTo(...Q[Q.length - 1]); ink(c); };
+  smoothLine([lerp2(back[2], front[0], 0.5), front[0], front[1], front[2]]);
+  smoothLine([back[0], back[1], back[2], lerp2(back[2], front[0], 0.5)]);
 }
+/** The waistband, its medallion, the pleated front fall (hanging straight down whatever the
+ *  body does) and the bead chain. down: the way down in the figure's local space. */
+function waist(c, j, spec, drag, down) {
+  const { S } = frame(spec), P = (u, w) => torsoPt(j, u, w);
+  const f0 = frontAt(spec, 0.24) + 12, f1 = frontAt(spec, 0.36) + 8, b0 = backAt(spec, 0.24) - 14, b1 = backAt(spec, 0.36) - 8;
+  shape(c, [P(0.36, b1), P(0.36, f1), P(0.24, f0), P(0.24, b0)], spec.bandDye ?? spec.panel ?? PAL.vermilion, { smooth: false });
+  line(c, [P(0.345, b1), P(0.345, f1)], { w: 1.4, color: PAL.gold }); line(c, [P(0.255, b0), P(0.255, f0)], { w: 1.4, color: PAL.gold });
+  // the pleated fall hangs from the front of the waist, straight down whatever the body does
+  if (spec.panel && !spec.female) {
+    const L = (spec.dhotiLen ?? 0.8) < 0.5 ? 150 * S : 240 * S, a0 = 18 * S, a1 = 30 * S, top = P(0.27, f0 - 22 * S);
+    const sway = drag ? -drag[0] * 0.2 : 0, d = [down[0] + sway / L, down[1]], dl = Math.hypot(...d) || 1, u = [d[0] / dl, d[1] / dl], n = [-u[1], u[0]];
+    const at = (k, w) => add(add(top, mul(u, L * k)), mul(n, w));
+    shape(c, [at(0, -a0), at(0, a0), at(1, a1), at(1, -a1)], spec.panel, { smooth: false });
+    shape(c, [at(0.9, -a1), at(0.9, a1), at(1, a1), at(1, -a1)], spec.border ?? PAL.gold, { smooth: false, line: 0.6 });
+    for (const x of [-0.5, 0, 0.5]) line(c, [at(0.05, x * a0), at(0.88, x * a1)], { w: 0.45, color: shade(spec.panel, 0.55) });
+  }
+  const mc = P(0.3, f0 - 14 * S);
+  dot(c, ...mc, 24 * S, PAL.gold, { line: 0.9 }); dot(c, ...mc, 14 * S, shade(PAL.gold, 0.8), { line: 0.5 }); dot(c, ...mc, 6.5 * S, PAL.vermilion);
+  // a bead chain swags from the back of the band down over the hip and up to the medallion
+  if (!spec.child) { c.beginPath(); c.moveTo(...P(0.27, b0 * 0.7)); c.quadraticCurveTo(...P(0.06, (b0 + f0) * 0.1), ...P(0.27, f0 - 34 * S)); c.setLineDash([inkW(c, 2.2), inkW(c, 1.8)]); c.lineWidth = inkW(c, 1.6); c.strokeStyle = css(PAL.gold); c.stroke(); c.setLineDash([]); }
+}
+/** A bare leg from the hip joint: the thigh tapering to the knee, the calf swelling behind the
+ *  shin and narrowing to the ankle. */
+function legShape(c, h, leg, fill, k, thigh = true) {
+  const seg = (a, b, wa, wm, wb, bulge) => {
+    const n = nrm(sub(b, a)), m = lerp2(a, b, 0.32);
+    return { L: [add(a, mul(n, wa)), add(m, mul(n, wm + bulge)), add(b, mul(n, wb))], R: [add(a, mul(n, -wa)), add(m, mul(n, -wm)), add(b, mul(n, -wb))] };
+  };
+  const ankle = add(leg.end, [0, -26 * k]);
+  if (thigh) {
+    const T = seg(h, leg.mid, 46 * k, 42 * k, 32 * k, 4 * k);
+    shape(c, [...T.L, ...T.R.reverse()], fill);
+  }
+  const C = seg(leg.mid, ankle, 32 * k, 30 * k, 19 * k, 9 * k);
+  shape(c, [...C.L, ...C.R.reverse()], fill);
+}
+
+/** An arm from its shoulder joint: upper arm, forearm, hand; rivets and gold bands. */
+function arm(c, sh, a, skin, grip, k) {
+  capsule(c, sh, a.mid, 74 * k, 58 * k, skin);
+  capsule(c, a.mid, a.end, 56 * k, 42 * k, skin);
+  band(c, sh, a.mid, 0.3, 62 * k, 16 * k); band(c, a.mid, a.end, 0.84, 44 * k, 14 * k);
+  hand(c, a.end, a.a2, skin, grip, 1.0 * k);
+  rivet(c, sh, 9, skin); rivet(c, a.mid, 8, skin);
+}
+
+/** A dhoti's two legs and its hip wrap for solved joints j: { legs, g }, where g is what the
+ *  probe is told is cloth (poly: the outline of both legs and the wrap; cover: points along the
+ *  bare legs from the hip to the hem, every one of which must lie inside it). */
+export function dhotiCloth(j, spec) {
+  const { S } = frame(spec), hB = add(j.hip, [-22 * S, 0]), hF = add(j.hip, [22 * S, 0]);
+  const legs = [dhotiLeg(hB, j.legB, spec, S), dhotiLeg(hF, j.legF, spec, S)], cover = [];
+  for (const [h, leg, D] of [[hB, j.legB, legs[0]], [hF, j.legF, legs[1]]]) {
+    for (let i = 0; i <= 6; i++) {
+      const k = i / 6, a = k < 0.5 ? h : leg.mid, b = k < 0.5 ? leg.mid : D.hem, kk = k < 0.5 ? k * 2 : (k - 0.5) * 1.9, p = lerp2(a, b, kk), n = nrm(sub(b, a)), w = lerp(40, 26, k) * S;
+      cover.push(p, add(p, mul(n, w)), add(p, mul(n, -w)));
+    }
+  }
+  const hd = 92 * S, L0 = j.B.shoulderY - j.B.hipY;
+  const wrap = [[hd * 0.8, L0 * 0.31], [hd * 1.02, L0 * 0.12], [hd * 0.92, 50 * S], [-hd, 70 * S], [-hd * 1.26, L0 * 0.06], [-hd * 0.9, L0 * 0.31]].map(([x, y]) => add(j.hip, [x, y]));
+  return { legs, g: { poly: hull(legs[0].pts.concat(legs[1].pts, wrap)), cover } };
+}
+
 /** The sari's skirt: the garment hull to the ankle, pleats in front, a gold border at the hem. */
 function sari(c, spec, g) {
   shape(c, g.poly, spec.cloth, { smooth: false });
@@ -354,31 +450,6 @@ function tail(c, j, spec, drag) {
   dot(c, P[4][0], P[4][1], 30, fur, { line: 1 });
 }
 
-/** An arm from its shoulder joint: upper arm, forearm, hand; rivets and gold bands. */
-function arm(c, sh, a, skin, grip, k) {
-  capsule(c, sh, a.mid, 86 * k, 70 * k, skin);
-  capsule(c, a.mid, a.end, 68 * k, 52 * k, skin);
-  band(c, sh, a.mid, 0.3, 72 * k, 18 * k); band(c, a.mid, a.end, 0.84, 54 * k, 16 * k);
-  hand(c, a.end, a.a2, skin, grip, 1.12 * k);
-  rivet(c, sh, 12, skin); rivet(c, a.mid, 11, skin);
-}
-
-/** A dhoti's two baggy legs and its hip wrap for solved joints j: { legs, g }, where g is what
- *  the probe is told is cloth (poly: the outline of both legs and the wrap; cover: points along
- *  the bare legs from the hip to the hem, every one of which must lie inside it). */
-export function dhotiCloth(j, spec) {
-  const { S, ww } = frame(spec), hB = add(j.hip, [-22 * S, 0]), hF = add(j.hip, [22 * S, 0]);
-  const legs = [dhotiLeg(hB, j.legB, spec, S), dhotiLeg(hF, j.legF, spec, S)], cover = [];
-  for (const [h, leg, D] of [[hB, j.legB, legs[0]], [hF, j.legF, legs[1]]]) {
-    for (let i = 0; i <= 6; i++) {
-      const k = i / 6, a = k < 0.5 ? h : leg.mid, b = k < 0.5 ? leg.mid : D.hem, kk = k < 0.5 ? k * 2 : (k - 0.5) * 1.9, p = lerp2(a, b, kk), n = nrm(sub(b, a)), w = lerp(48, 30, k) * S;
-      cover.push(p, add(p, mul(n, w)), add(p, mul(n, -w)));
-    }
-  }
-  const wrap = [[-1, -20], [1, -20], [1, 70], [-1, 70]].map(([sx, y]) => add(j.hip, [sx * (ww + 26), y * S]));
-  return { legs, g: { poly: hull(legs[0].pts.concat(legs[1].pts, wrap)), cover } };
-}
-
 const POOL = [];
 let level = 0;
 const layer = (i) => (POOL[i] ??= mkCanvas(W, H));
@@ -406,18 +477,19 @@ export function drawFigure(c, pose, spec, o = {}) {
     arm(L, j.shB, j.armB, shade(skin, 0.9), pose.gripB ?? 0, S);
     if (spec.coils) coils(L, j, spec, drag);
     else {
-      capsule(L, add(j.hip, [-22 * S, 0]), j.legB.mid, 96 * S, 74 * S, shade(legs, 0.9));
-      capsule(L, j.legB.mid, add(j.legB.end, [0, -26 * S]), 74 * S, 54 * S, shade(legs, 0.9));
-      foot(L, j.legB.end, shade(legs, 0.9), { k: Math.max(0.85, S) });
+      const hB = add(j.hip, [-22 * S, 0]), hF = add(j.hip, [22 * S, 0]);
+      legShape(L, hB, j.legB, shade(legs, 0.9), S);
+      foot(L, j.legB.end, shade(legs, 0.9), { k: Math.max(0.85, S), rot: pose.rollB ?? 0 });
       if (legsCloth) drawDhotiLeg(L, legsCloth[0], spec, shade(cloth, 0.9), S);
-      capsule(L, add(j.hip, [22 * S, 0]), j.legF.mid, 96 * S, 74 * S, legs);
-      capsule(L, j.legF.mid, add(j.legF.end, [0, -26 * S]), 74 * S, 54 * S, legs);
-      foot(L, j.legF.end, legs, { k: Math.max(0.85, S) });
+      legShape(L, hF, j.legF, legs, S);
+      foot(L, j.legF.end, legs, { k: Math.max(0.85, S), rot: pose.rollF ?? 0 });
       if (legsCloth) drawDhotiLeg(L, legsCloth[1], spec, cloth, S);
       if (spec.female && g) sari(L, spec, g);
     }
     torsoBody(L, j, spec);
-    if (cloth || spec.panel) waist(L, j, spec, drag);
+    if (legsCloth) hipWrap(L, j, spec, cloth);
+    const down = [face * Math.sin(pose.rot ?? 0), Math.cos(pose.rot ?? 0)];
+    if (cloth || spec.panel) waist(L, j, spec, drag, down);
     if (spec.scarf) spec.scarf(L, j, o);
     head(L, j, spec, { blink: bl ? bl.lid : 0, drag });
     torsoFront(L, j, spec, drag);

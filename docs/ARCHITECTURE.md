@@ -69,7 +69,7 @@ engine/                    the picture engine, mounted into every composition as
   core.js                  canvas size, easing, ramps, seeded prng, camera noise
   film.js                  createFilm: takes, transitions, the look's finish, probe hooks
   camera.js                pathCamera: smooth long takes through the world
-  world.js                 one world in metres: scale, ground, contact and sky registration
+  world.js                 one world in metres and depth: scale, ground, contact, sky, place and solid registration
   puppet.js                the rig: poses, acting keys, emotions, blinks, IK, lip sync
   figure.js                shared geometry, clothing, turn width and subject registration
   kit/                     the scene kit: stage.js (06_blocking.yaml to a film), walk, tracks, takes
@@ -78,7 +78,9 @@ engine/                    the picture engine, mounted into every composition as
     look.js                palette, ink line, sky, backgroundless word-sync captions, lamp and curtain cuts, finish
     figures.js             the puppets on the solved joints: faces, crowns, dhoti, sari, tail, coils
     cast.js                the cast library (ARCHETYPES)
-    set.js                 mountains, earth, sea, tree, hut, altar, gate, cow, fort, pavilion, throne
+    set.js                 the sea and its backdrop, tree, hut, altar, gate, cow, fort, pavilion, throne
+    vista.js               the far scenery, the floor, the lakes, the clouds and the foreground, in depth
+    air.js                 fog veils, shafts of glow, motes and the dust a step raises
     kit.js                 the kit contract: SET, TRANSITIONS, MOTION, FONTS, POSTER, backdrop, ground
   fonts/, vendor/          Poppins, Noto Sans Devanagari, Rozha One (plus Tiro Devanagari Hindi), and GSAP
   index.html.jinja2        the composition page
@@ -147,8 +149,26 @@ cannot drift apart.
 The engine's draw calls register what they drew while the probe runs: `registerSubject`
 (joints, face, clothes, depth), `registerScale` (pixels per metre of every physical thing),
 `registerGround`, `registerContact` (a tool point and its target), `registerSky` (a sun or moon
-and how much of it shows) and `registerText`. `cameraAt(t)` exports the camera track. The
+and how much of it shows), `registerPlace` (a body's floor) and `registerSolid` (a set piece's
+footprint) and `registerText`. `cameraAt(t)` exports the camera track. The
 picture gate measures those numbers rather than guessing from pixels.
+
+The stage has depth (`world.js`: `HORIZON_M` 3 m, `EYE_D` 7.5 m, `depthScale`). Each probed frame
+carries it: each scale item, contact and subject carries its `lane` (metres back) and `ds` (the scale
+that depth is drawn at); the ground carries `hz`, the horizon's
+screen y; `places` lists each body on the floor (its id, `lane`, `ds`, floor y, `span` in metres
+along the ground padded by 0.10 m (`nobody_stands_on_a_body` shrinks it back to the body), `feet`, whether it is `lying`, `wet` or `wade`, who it is
+`touching`, and whether it is in the `air`: flying, or its root more than 5 cm off the floor, so
+the staging checks leave it out); `solids` lists each set piece's footprint (`id`, `kind`, `span`, `d`). A blocking
+with no `lane`, `lanes` or `d` anywhere was written before depth (it resolves to `depth: false`,
+`blocking.staged_in_depth`): its cast always stood in front of its set, so the stage registers no
+solids for it. Adding any one of those fields to such a film switches solids on for every piece
+in it, each at its own `d` (0 by default), and `clear_of_set_pieces` then judges the old staging
+against them. So `clear_of_set_pieces` applies only to a blocking staged in depth; the starter
+(`sutradhar/starter/06_blocking.yaml`) names its depths so every new film is. The picture
+gate takes the depth out before it compares pixels per metre, and judges two figures as one
+space only within `LANE_GAP` (0.45 m) of each other in depth. A frame from before depth, with
+none of these, is judged as it was.
 
 ## Determinism
 

@@ -532,12 +532,102 @@ videos:
     why: 'retired YBt3bREReeE: deleted'
 - slug: yaksha-prashna
   story_id: yaksha-prashna
-  status: in_production
+  status: packaged
   claim:
     by: run-20261216T134040
     at: '2026-12-16T13:40:41Z'
     slug: yaksha-prashna
-  topic: Yudhishthira and the Yaksha's questions
+  topic: Four Pandavas drink from a forbidden forest lake and fall dead; Yudhishthira answers the Yaksha's questions,
+    chooses his stepbrother Nakula over Bhima and Arjuna when offered one life, and the Yaksha, revealed as Dharma,
+    raises all four
+  identity:
+    music:
+      ensemble:
+      - tanpura
+      - jaltarang
+      - sitar
+      - tabla
+      - ravanhatta
+      - santoor
+      mode: marwa
+      tonic: C#
+      tempo: 72
+      meter: 10 (jhaptaal)
+      form: jaltarang drops over the tanpura on the still lake, sitar and a quick tabla for the chase, the sitar
+        alone in the thirst, the ravanhatta's rasp under the voice and each fall with a low tabla stroke, the ravanhatta
+        alone in the grief, the tabla rolling up as the giant rises, santoor and jaltarang trading calls for question
+        and answer, a held tanpura for the choice, the sitar for the reason, the full band for the rising, and jaltarang
+        and santoor shimmering home for Dharma
+    sound_world:
+    - still lake water lapping at a reedy bank
+    - a sarus crane's bugling call
+    - a deer's hooves bounding through the forest
+    - a longbow loosing arrows into the sky
+    - bodies dropping softly onto the earth
+    structure: a test at water where strength fails and wisdom answers, turned by one choice of kindness, ending
+      in the tester revealed as the father
+    opening: a still dark lake at dusk with a lone crane in its shallows
+    signature: a man kneeling with his hand on his fallen brother's chest while a palm-tall giant leans over the
+      water toward him
+    ending: four brothers risen at the lake's edge and a white and gold god standing on one leg in the water, blessing
+      the eldest
+    palette:
+    - '#0E2A2C'
+    - '#2C6E68'
+    - '#D9A84A'
+    - '#EFE3C2'
+    - '#6B3C7A'
+    - '#B8402E'
+    camera:
+    - the camera is the audience before the cloth, level with the puppets; it slides and steps back but never tilts
+      or rolls
+    - the screen reads left to right from the banyan to the lake; the brothers always come from the left, the Yaksha
+      and later Dharma always stand on the right beyond the water
+    - step back wide for the falls so each new brother arrives past those already lying still, and wider still when
+      the giant rises, so a man and a palm-tall Yaksha share one frame
+    - lean in close on Yudhishthira's face for each answer and for the choice, keeping the giant's feet or the water
+      at the frame's edge so the viewer never forgets who asks
+    - after the brothers rise, settle into one long wide take of all five before the lake and the god in the water
+    transitions:
+    - curtain
+    - cut
+    - flash
+    - lamp
+  fingerprint:
+    picture:
+      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0e-05, 0.00011, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00802,
+        0.01409, 0.00961, 0.0, 0.0, 0.0, 0.0, 0.0, 0.09658, 0.21627, 0.01878, 0.00071, 0.0004, 0.00051, 0.00037,
+        0.00828, 0.08228, 0.29316, 0.1955, 0.02908, 0.00925, 0.00347, 0.0, 0.0, 1.0e-05, 0.00018, 0.00218, 0.0033,
+        0.00151, 0.0006, 0.0, 0.0, 0.0, 1.0e-05, 0.00229, 0.00176, 0.00015, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0e-05, 0.00144,
+        3.0e-05, 0.0, 0.0, 0.0219, 0.12189, 0.21813, 0.1024, 0.01619, 0.01456, 0.00424, 0.00069]
+      edges: 2.096
+      texture: 0.888
+      motion: 2.194
+      chroma: 11.861
+    sound:
+      chroma: [0.0649, 0.1187, 0.0481, 0.1196, 0.1633, 0.111, 0.0171, 0.0364, 0.1482, 0.038, 0.0595, 0.0752]
+      shape: [0.1633, 0.111, 0.0171, 0.0364, 0.1482, 0.038, 0.0595, 0.0752, 0.0649, 0.1187, 0.0481, 0.1196]
+      centroid: 1734.2
+      centroid_spread: 361.3
+      onsets: 0.644
+      spectrum: [-2.16, -0.87, -0.41, 0.0, -5.24, -7.62, -7.45, -3.07, -4.72, -5.8, -6.14, -11.09, -12.02, -14.41,
+        -18.69, -21.4, -22.92, -24.2, -26.28, -29.19, -31.83, -33.13, -37.72, -40.76]
+  approved_at: '2026-12-19T16:42:36Z'
+  sha256: f8611aa75eab30487a3133316061c533b596024797f3d07b2fcf8461d1412580
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    hyperframes: 0.9.70
+  youtube:
+    title: 'Yaksha Prashna: chaar bhai jheel par gire, Yudhishthir ne kya jawab diya?'
+  costs:
+    voice_chars: 1751.0
+    renders: 1.0
+    render_seconds: 2234.188
   history:
   - at: '2026-12-16T13:40:41Z'
     status: claimed
@@ -545,3 +635,9 @@ videos:
   - at: '2026-12-16T13:40:41Z'
     status: in_production
     why: run run-20261216T134040
+  - at: '2026-12-19T16:42:36Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-19T16:44:05Z'
+    status: packaged
+    why: release folder built

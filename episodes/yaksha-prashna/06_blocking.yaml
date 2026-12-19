@@ -1,13 +1,15 @@
 # Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js).
 # One cloth from left to right: the banyan where the brothers rest (x about -1.5), the lake
-# (x 3.8 to 13.2) with its near bank where they drink and fall, and the far bank where the
-# Yaksha rises (x 14.8). Each brother kneels at the water facing right and falls forward toward
-# it, so the bodies lie head toward the lake: Nakula from 4.6, Sahadeva 6.35, Arjuna 8.1, Bhima
-# 9.85. Every time is a timeline name or a time in 05_timeline.yaml.
+# (x 2.6 to 15.8) lying back from the near bank (2 m to 28 m deep into the stage), and the
+# Yaksha and later Dharma standing in it, 3 m back (lane 3.0, wading). The brothers sit and walk
+# in lanes (metres back from the front of the stage); each steps back to the water's edge on the
+# last steps of his walk, kneels there facing right and falls forward, a body's length clear of
+# the next, so Yudhishthira can kneel between them: Nakula at 3.9, Sahadeva 7.2, Arjuna 9.45,
+# Bhima 12.3. Every time is a timeline name or a time in 05_timeline.yaml.
 backdrop: { height: 0.8 }
 ground:
   kind: earth
-  pond: [{ x0: 3.8, x1: 13.2, deep: 1.0, lotus: 8, seed: 41 }]
+  pond: [{ x0: 2.6, x1: 15.8, near: 2.0, far: 28.0, lotus: 8, seed: 47 }]
 light:
   at: [560, 700]
   keys: [[0.0, 0.24, 0.6], [chase_cut, 0.06, 0.55], [lake_cut, 0.2, 0.3], [falls_cut, 0.22, 0.28], [grief_cut, 0.3, 0.22], [giant_cut, 0.28, 0.72], [questions_cut, 0.26, 0.5], [wonder_cut, 0.34, 0.36], [choice_cut, 0.38, 0.3], [life_cut, 0.22, 0.7], [flash, 0.08, 0.92], [end_cut, 0.14, 0.85], [end, 0.2, 0.8]]
@@ -21,34 +23,47 @@ cast:
   bhima: { archetype: warrior, name: भीम, dress: { build: 1.3, height: 1.9 } }
   dharma: { archetype: deity, name: धर्म, dress: { skin: [222, 178, 120], legDye: [222, 178, 120], cloth: [242, 232, 204], border: [214, 168, 72], panel: [214, 168, 72], fierce: false, fang: false, eyeRed: false, moustache: false, height: 2.1 } }
 set:
-  - { kind: tree, x: -1.5, h: 9, seed: 7 }
-  - { kind: tree, x: -7.5, h: 7, seed: 12 }
-  - { kind: tree, x: 17.5, h: 8, seed: 5 }
-  - { kind: deer, x: -4.2, y: 0, face: 1, speed: 1.3, from: 8.0, sticks: true, on: [8.0, 14.6] }
-  - { kind: crane, x: 13.05, h: 1.2, face: -1, seed: 3, calls: [[18.0, 18.7], [21.0, 21.5], [52.7, 58.3]], peck: [[2.0, 3.6], [44.5, 46.0]], on: [0.0, appear] }
-  - { kind: crane, x: 15.6, h: 1.05, face: -1, seed: 8, calls: [[18.2, 18.8]], on: [0.0, 22.0] }
-  - { kind: volley, x: 8.35, y: 1.75, angle: 0.3, speed: 30, times: [37.5, 37.85, 38.2, 38.55], seed: 13, on: [37.4, 39.6] }
+  - { kind: tree, x: -1.5, d: 1.2, h: 9, seed: 7 }
+  - { kind: tree, x: -7.5, d: 2.6, h: 7, seed: 12 }
+  - { kind: tree, x: 17.5, d: 1.6, h: 8, seed: 5 }
+  - { kind: deer, x: -4.2, d: 0.8, y: 0, face: 1, speed: 1.3, from: 8.0, sticks: true, on: [8.0, 14.6] }
+  - { kind: crane, x: 13.05, d: 2.7, h: 1.2, face: -1, seed: 3, calls: [[18.0, 18.7], [21.0, 21.5], [52.7, 58.3]], peck: [[2.0, 3.6], [44.5, 46.0]], on: [0.0, appear] }
+  - { kind: crane, x: 15.6, d: 2.9, h: 1.05, face: -1, seed: 8, calls: [[18.2, 18.8]], on: [0.0, 22.0] }
+  - { kind: volley, x: 9.7, d: 1.65, y: 1.75, angle: 0.3, speed: 30, times: [37.5, 37.85, 38.2, 38.55], seed: 13, on: [37.4, 39.6] }
 actors:
   yudhishthira:
     x: -8.9
     face: right
     z: 3
+    lane: 0.0
+    lanes: [[arrive_grief-1.4, 0.6, 1.0], [rise_grief-0.2, 0.0, 1.2], [kneel_nakula-2.0, 0.6, 1.6]]
     walks:
       - { to: -3.4, steps: "step:yudhishthira", between: [9.0, 14.0] }
-      - { to: 6.9, steps: "step:yudhishthira", between: [38.5, 47.0] }
+      - { to: 6.25, steps: "step:yudhishthira", between: [38.5, 47.0] }
       - { to: 12.5, steps: "step:yudhishthira", between: [51.0, 56.0] }
-      - { to: 6.9, steps: "step:yudhishthira", between: [95.5, 100.0] }
-      - { to: 7.7, steps: "step:yudhishthira", between: [120.5, 121.5] }
-    turns: [{ t: 95.4, to: left, dur: 0.4 }, { t: turn_back, to: right, dur: 0.5 }]
+      - { to: 6.6, steps: "step:yudhishthira", between: [95.5, 100.0] }
+      - { to: 7.4, steps: "step:yudhishthira", between: [120.5, 121.5] }
+    turns: [{ t: 94.95, to: left, dur: 0.4 }, { t: turn_back, to: right, dur: 0.5 }]
     acts:
       - { t: 0.0, pose: stand }
       - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.08, dur: 0.9, ease: smooth }
       - { t: 22.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: -0.05, dur: 0.8, ease: smooth }
       - { t: 38.0, pose: stand, dur: 0.6, ease: smooth }
       - { t: arrive_grief, pose: stand, head: 0.25, dur: 0.6, ease: smooth }
-      - { t: kneel_grief, pose: grief, dur: 1.0, ease: smooth }
-      - { t: 49.6, pose: kneel, head: 0.3, handF: [210, 250], dur: 0.9, ease: smooth }
-      - { t: rise_grief, pose: stand, head: 0.0, dur: 0.8, ease: smooth }
+      # a stepped kneel among his brothers (see Nakula): footB ahead stays put, footF lifts and
+      # goes down behind; rising, footF steps through beside it, then footB steps back, so his
+      # feet stand as his next walk sets off (footF ahead) with nothing sliding
+      - { t: 46.5, pose: stand, head: 0.25, footF: [-44, 0], footB: [44, 0], dur: 0.1, ease: smooth }
+      - { t: 46.75, pose: stand, y: 60, x: -25, head: 0.25, footF: [-55, -60], footB: [69, 0], dur: 0.25, ease: smooth }
+      - { t: kneel_grief, pose: stand, y: 200, x: -80, lean: 0.2, head: 0.3, footF: [-200, -35], footB: [124, 0], dur: 0.25, ease: smooth }
+      - { t: 47.6, pose: grief, x: -96, footF: [-200, 0], footB: [140, 0], dur: 0.6, ease: smooth }
+      - { t: 49.6, pose: kneel, x: -106, head: 0.3, handF: [210, 250], footF: [-190, 0], footB: [150, 0], dur: 0.9, ease: smooth }
+      - { t: 49.95, pose: kneel, y: 200, x: -106, head: 0.2, footF: [-179, -60], footB: [150, 0], dur: 0.2, ease: smooth }
+      - { t: 50.2, pose: stand, y: 120, x: -60, head: 0.1, footF: [60, -50], footB: [104, 0], dur: 0.25, ease: smooth }
+      - { t: 50.4, pose: stand, y: 60, x: -30, head: 0.05, footF: [74, 0], footB: [74, 0], dur: 0.2, ease: smooth }
+      - { t: 50.6, pose: stand, y: 20, x: -10, footF: [54, 0], footB: [35, -60], dur: 0.2, ease: smooth }
+      - { t: 50.8, pose: stand, footF: [44, 0], footB: [-44, 0], dur: 0.2, ease: smooth }
+      - { t: rise_grief, pose: stand, head: 0.0, dur: 0.55, ease: smooth }
       - { t: halt, pose: attend, head: 0.12, dur: 0.5, ease: smooth }
       - { t: 57.6, pose: attend, head: -0.05, dur: 0.4, ease: smooth }
       - { t: appear, pose: stand, lean: -0.1, head: -0.3, handF: [120, 120], dur: 0.5, ease: smooth }
@@ -64,13 +79,26 @@ actors:
       - { t: 91.4, pose: stand, head: -0.26, handF: [140, 40], dur: 0.8, ease: smooth }
       - { t: 94.6, pose: attend, head: -0.25, dur: 0.5, ease: smooth }
       - { t: 95.6, pose: stand, head: 0.1, dur: 0.4, ease: smooth }
-      - { t: kneel_nakula, pose: kneel, head: 0.3, dur: 0.9, ease: smooth }
-      - { t: 100.4, pose: kneel, head: 0.34, handF: [230, 250], dur: 0.6, ease: smooth }
-      - { t: name, pose: kneel, head: 0.12, handF: [230, 250], dur: 0.6, ease: smooth }
-      - { t: 104.2, pose: kneel, head: 0.3, handF: [230, 250], dur: 0.8, ease: smooth }
-      - { t: turn_back, pose: kneel, head: -0.2, dur: 0.6, ease: smooth }
-      - { t: 113.6, pose: kneel, head: -0.22, handF: [180, 40], dur: 0.6, ease: smooth }
-      - { t: stand_up, pose: stand, head: -0.2, dur: 0.9, ease: smooth }
+      # he kneels by Nakula in steps (see the grief kneel): the walk ends with footB ahead; it stays
+      # put, footF lifts and goes down behind; risen, footF steps through and footB steps back, so
+      # his feet stand as his last walk sets off (footF ahead) with nothing sliding
+      - { t: kneel_nakula, pose: stand, head: 0.3, dur: 0.6, ease: smooth }
+      - { t: 99.5, pose: stand, head: 0.3, footF: [-44, 0], footB: [44, 0], dur: 0.1, ease: smooth }
+      - { t: 99.75, pose: stand, y: 60, x: -25, head: 0.3, footF: [-55, -60], footB: [69, 0], dur: 0.25, ease: smooth }
+      - { t: 100.0, pose: kneel, y: 200, x: -80, head: 0.3, footF: [-200, -35], footB: [124, 0], dur: 0.25, ease: smooth }
+      - { t: 100.4, pose: kneel, x: -106, footF: [-190, 0], footB: [150, 0], head: 0.34, handF: [230, 250], dur: 0.4, ease: smooth }
+      - { t: name, pose: kneel, x: -106, footF: [-190, 0], footB: [150, 0], head: 0.12, handF: [230, 250], dur: 0.6, ease: smooth }
+      - { t: 104.2, pose: kneel, x: -106, footF: [-190, 0], footB: [150, 0], head: 0.3, handF: [230, 250], dur: 0.8, ease: smooth }
+      # he turns back to the Yaksha on his knees: the foot behind lifts off the floor while he
+      # turns (a turning figure narrows, which would drag a planted foot) and sets down after
+      - { t: turn_back, pose: kneel, x: -106, footF: [-190, -40], footB: [150, 0], head: -0.2, dur: 0.6, ease: smooth }
+      - { t: turn_back+0.7, pose: kneel, x: -106, footF: [-190, 0], footB: [150, 0], head: -0.2, dur: 0.25, ease: smooth }
+      - { t: 113.6, pose: kneel, x: -106, footF: [-190, 0], footB: [150, 0], head: -0.22, handF: [180, 40], dur: 0.6, ease: smooth }
+      - { t: 119.3, pose: kneel, y: 200, x: -106, head: -0.2, footF: [-179, -60], footB: [150, 0], dur: 0.2, ease: smooth }
+      - { t: 119.55, pose: stand, y: 120, x: -60, head: -0.2, footF: [60, -50], footB: [104, 0], dur: 0.25, ease: smooth }
+      - { t: 119.75, pose: stand, y: 60, x: -30, head: -0.2, footF: [74, 0], footB: [74, 0], dur: 0.2, ease: smooth }
+      - { t: 119.95, pose: stand, y: 20, x: -10, head: -0.2, footF: [54, 0], footB: [35, -60], dur: 0.2, ease: smooth }
+      - { t: 120.15, pose: stand, head: -0.2, footF: [44, 0], footB: [-44, 0], dur: 0.2, ease: smooth }
       - { t: 122.0, pose: stand, head: -0.28, handF: [170, 60], dur: 0.6, ease: smooth }
       - { t: bless, pose: namaste, head: -0.3, dur: 0.6, ease: smooth }
       - { t: 130.0, pose: attend, head: 0.05, dur: 0.8, ease: smooth }
@@ -78,100 +106,145 @@ actors:
       - { t: flash, pose: stand, lean: -0.08, head: -0.2, handF: [120, 40], dur: 0.4, ease: smooth }
       - { t: bow, pose: bow, dur: 1.0, ease: smooth }
       - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
-    feel: [[0.0, resolve], [rest, effort, 0.6], [22.6, content, 0.6], [43.0, sorrow, 0.6], [arrive_grief, surprise, 0.4], [kneel_grief, grief, 0.8], [rise_grief, resolve, 0.8], [appear, fear, 0.3], [63.0, resolve, 0.8], [65.2, content, 0.6], [kneel_nakula, sorrow, 0.6], [name, resolve, 0.5], [turn_back, tender, 0.8], [stand_up, resolve, 0.6], [bless, joy, 0.6], [flash, surprise, 0.3], [bow, joy, 0.8]]
+    feel: [[0.0, resolve], [rest, effort, 0.6], [22.6, content, 0.6], [43.0, sorrow, 0.6], [arrive_grief, surprise, 0.4], [kneel_grief, grief, 0.8], [rise_grief, resolve, 0.8], [appear, fear, 0.3], [63.0, resolve, 0.8], [wonder_cut, tender, 0.6], [94.8, resolve, 0.5], [kneel_nakula, sorrow, 0.6], [name, resolve, 0.5], [turn_back, tender, 0.8], [stand_up, resolve, 0.6], [bless, joy, 0.6], [flash, surprise, 0.3], [bow, joy, 0.8]]
   nakula:
     x: -6.5
     face: right
     z: 2
+    lane: 0.72
+    lanes: [[arrive_bank-1.9, 1.8, 1.5]]
     walks:
       - { to: -1.0, steps: "step:nakula", between: [9.0, 14.0] }
-      - { to: 4.6, steps: "step:nakula", between: [20.5, 27.0] }
+      - { to: 3.9, steps: "step:nakula", between: [20.5, 27.0] }
     acts:
       - { t: 0.0, pose: stand }
       - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
       - { t: 16.4, pose: stand, dur: 0.5, ease: smooth }
       - { t: look_out, pose: stand, head: -0.18, handF: [90, -150], dur: 0.5, ease: smooth }
       - { t: 19.8, pose: stand, head: 0.0, dur: 0.4, ease: smooth }
-      - { t: kneel_drink, pose: kneel, head: 0.2, dur: 0.6, ease: smooth }
-      - { t: look_up, pose: kneel, head: -0.3, dur: 0.5, ease: smooth }
-      - { t: 28.9, pose: kneel, head: 0.15, dur: 0.6, ease: smooth }
-      - { t: drink, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.5, ease: smooth }
-      - { t: 30.7, pose: kneel, lean: 0.3, head: 0.1, handF: [150, 120], handB: [130, 130], dur: 0.4, ease: smooth }
-      - { t: "fall:nakula#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.55, ease: smooth }
-      - { t: "cloth:nakula#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
-      - { t: "cloth:nakula#0+2.2", pose: stand, dur: 0.8, ease: smooth }
-      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
-      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
-    feel: [[0.0, resolve], [rest, effort, 0.6], [look_out, surprise, 0.4], [19.8, joy, 0.5], [22.4, effort, 0.6], [look_up, surprise, 0.3], [28.9, resolve, 0.5], [31.3, asleep, 0.6], [130.4, surprise, 0.6], [132.0, joy, 0.8]]
+      # the kneel at the bank is stepped, so no planted foot slides: the walk ends with footB
+      # ahead (local +46); it stays where it stands while the hip settles back over it (x) and
+      # footF lifts, steps back and goes down behind (x + foot is the foot's place on the floor)
+      - { t: 26.5, pose: stand, footF: [-46, 0], footB: [46, 0], dur: 0.1, ease: smooth }
+      - { t: 26.75, pose: stand, y: 60, x: -25, footF: [-80, -60], footB: [71, 0], dur: 0.25, ease: smooth }
+      - { t: kneel_drink, pose: kneel, y: 200, x: -80, head: 0.2, footF: [-220, -35], footB: [126, 0], dur: 0.25, ease: smooth }
+      - { t: kneel_drink+0.2, pose: kneel, x: -104, head: 0.2, footF: [-200, 0], footB: [150, 0], dur: 0.2, ease: smooth }
+      - { t: look_up+0.2, pose: kneel, x: -104, head: -0.3, footF: [-200, 0], footB: [150, 0], dur: 0.4, ease: smooth }
+      - { t: 28.9, pose: kneel, x: -104, head: 0.15, footF: [-200, 0], footB: [150, 0], dur: 0.6, ease: smooth }
+      - { t: drink, pose: kneel, x: -104, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], footF: [-200, 0], footB: [150, 0], dur: 0.5, ease: smooth }
+      - { t: 30.7, pose: kneel, x: -104, lean: 0.3, head: 0.1, handF: [150, 120], handB: [130, 130], footF: [-200, 0], footB: [150, 0], dur: 0.4, ease: smooth }
+      - { t: "fall:nakula#0", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footB: [126, 0], footF: [126, 0], dur: 0.55, ease: smooth }
+      - { t: "fall:nakula#0+0.45", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footB: [80, 0], footF: [80, 0], dur: 0.4, ease: smooth }
+      - { t: "cloth:nakula#0+1.3", pose: stand, handF: [170, 110], footF: [0, 0], footB: [0, 0], dur: 1.3, ease: smooth }
+      - { t: "cloth:nakula#0+2.2", pose: stand, footF: [0, 0], footB: [0, 0], dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, footF: [0, 0], footB: [0, 0], dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, footF: [0, 0], footB: [0, 0], dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [look_out, surprise, 0.4], [19.8, joy, 0.5], [22.4, effort, 0.6], [look_up, surprise, 0.3], [28.9, resolve, 0.5], [31.3, asleep, 0.6], [129.4, surprise, 0.4], [134.6, joy, 0.8]]
   sahadeva:
     x: -5.7
     face: right
     z: 2
+    lane: 0.0
+    lanes: [[falls_cut+0.4, 1.85, 1.2]]
     walks:
       - { to: -0.2, steps: "step:sahadeva", between: [9.0, 14.0] }
-      - { to: 6.35, steps: "step:sahadeva", between: [28.0, 35.0] }
+      - { to: 7.2, steps: "step:sahadeva", between: [28.0, 35.0] }
     acts:
       - { t: 0.0, pose: stand }
       - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
+      # he gets up to watch Nakula come down out of the tree
+      - { t: 20.6, pose: attend, head: -0.1, dur: 0.7, ease: smooth }
       - { t: 28.0, pose: stand, dur: 0.5, ease: smooth }
-      - { t: 34.8, pose: kneel, head: 0.25, dur: 0.5, ease: smooth }
-      - { t: 35.3, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.4, ease: smooth }
-      - { t: "fall:sahadeva#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.55, ease: smooth }
-      - { t: "cloth:sahadeva#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
-      - { t: "cloth:sahadeva#0+2.2", pose: stand, dur: 0.8, ease: smooth }
-      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
-      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
-    feel: [[0.0, resolve], [rest, effort, 0.6], [28.0, sorrow, 0.6], [36.4, asleep, 0.6], [130.8, surprise, 0.6], [132.4, joy, 0.8]]
+      # as Nakula drinks and falls he hurries on, a hand out toward him
+      - { t: 30.7, pose: stand, head: -0.08, handF: [170, 50], dur: 0.4, ease: smooth }
+      - { t: 33.8, pose: stand, dur: 0.6, ease: smooth }
+      # a stepped kneel (see Nakula): footF ahead stays put, footB lifts and goes down behind
+      - { t: 34.7, pose: stand, footF: [46, 0], footB: [-46, 0], dur: 0.1, ease: smooth }
+      - { t: 34.95, pose: stand, y: 60, x: -25, footF: [71, 0], footB: [-80, -60], dur: 0.25, ease: smooth }
+      - { t: 35.2, pose: kneel, y: 200, x: -80, head: 0.25, footF: [126, 0], footB: [-220, -35], dur: 0.25, ease: smooth }
+      - { t: 35.4, pose: kneel, x: -104, head: 0.25, dur: 0.2, ease: smooth }
+      - { t: 35.65, pose: kneel, x: -104, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.25, ease: smooth }
+      - { t: "fall:sahadeva#0", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footF: [126, 0], footB: [126, 0], dur: 0.55, ease: smooth }
+      - { t: "fall:sahadeva#0+0.45", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footF: [80, 0], footB: [80, 0], dur: 0.4, ease: smooth }
+      - { t: "cloth:sahadeva#0+1.3", pose: stand, handF: [170, 110], footF: [0, 0], footB: [0, 0], dur: 1.3, ease: smooth }
+      - { t: "cloth:sahadeva#0+2.2", pose: stand, footF: [0, 0], footB: [0, 0], dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, footF: [0, 0], footB: [0, 0], dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, footF: [0, 0], footB: [0, 0], dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [28.0, sorrow, 0.6], [36.4, asleep, 0.6], [129.5, joy, 0.4]]
   arjuna:
     x: -7.3
     face: right
     z: 2
+    lane: 0.25
+    lanes: [[drink-0.8, -0.3, 1.2], ["fall:sahadeva#0-1.0", 1.65, 1.2]]
     walks:
       - { to: -1.8, steps: "step:arjuna", between: [9.0, 14.0] }
-      - { to: 8.1, steps: "step:arjuna", between: [28.8, 37.0] }
+      - { to: 9.45, steps: "step:arjuna", between: [28.8, 37.0] }
     acts:
       - { t: 0.0, pose: stand }
       - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
       - { t: 28.5, pose: stand, dur: 0.5, ease: smooth }
       - { t: 36.8, pose: stand, lean: -0.08, head: -0.3, handF: [170, -230], handB: [60, -120], dur: 0.6, ease: smooth }
-      - { t: 38.75, pose: stand, head: 0.1, dur: 0.2, ease: smooth }
-      - { t: 39.2, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.45, ease: smooth }
-      - { t: "fall:arjuna#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.55, ease: smooth }
-      - { t: "cloth:arjuna#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
-      - { t: "cloth:arjuna#0+2.2", pose: stand, dur: 0.8, ease: smooth }
-      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
-      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
-    feel: [[0.0, resolve], [rest, effort, 0.6], [28.5, anger, 0.5], [38.7, resolve, 0.3], [39.9, asleep, 0.6], [131.2, surprise, 0.6], [132.8, joy, 0.8]]
+      # shooting, he braces: footF ahead stays put, footB lifts and plants far behind (a lunge);
+      # then he drops to his knee over it (x + foot is the foot's place on the floor)
+      - { t: 37.6, pose: stand, lean: -0.08, head: -0.3, handF: [170, -230], handB: [60, -120], footF: [43, 0], footB: [-43, 0], dur: 0.1, ease: smooth }
+      - { t: 37.95, pose: stand, lean: -0.08, head: -0.3, handF: [170, -230], handB: [60, -120], y: 40, x: -20, footF: [63, 0], footB: [-80, -60], dur: 0.3, ease: smooth }
+      - { t: 38.25, pose: stand, lean: -0.08, head: -0.3, handF: [170, -230], handB: [60, -120], y: 60, x: -30, footF: [73, 0], footB: [-260, -40], dur: 0.3, ease: smooth }
+      - { t: 38.5, pose: stand, lean: -0.08, head: -0.3, handF: [170, -230], handB: [60, -120], y: 60, x: -40, footF: [83, 0], footB: [-267, 0], dur: 0.25, ease: smooth }
+      - { t: 38.85, pose: stand, y: 80, x: -60, head: 0.1, footF: [103, 0], footB: [-247, 0], dur: 0.35, ease: smooth }
+      - { t: 39.25, pose: kneel, x: -107, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.4, ease: smooth }
+      - { t: "fall:arjuna#0", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footF: [123, 0], footB: [123, 0], dur: 0.5, ease: smooth }
+      - { t: "fall:arjuna#0+0.45", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footF: [80, 0], footB: [80, 0], dur: 0.4, ease: smooth }
+      - { t: "cloth:arjuna#0+1.3", pose: stand, handF: [170, 110], footF: [0, 0], footB: [0, 0], dur: 1.3, ease: smooth }
+      - { t: "cloth:arjuna#0+2.2", pose: stand, footF: [0, 0], footB: [0, 0], dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, footF: [0, 0], footB: [0, 0], dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, footF: [0, 0], footB: [0, 0], dur: 0.9, ease: smooth }
+    feel: [[0.0, resolve], [rest, effort, 0.6], [28.5, anger, 0.5], [38.7, resolve, 0.3], [39.9, asleep, 0.6], [129.5, surprise, 0.3], [136.8, joy, 0.6]]
   bhima:
     x: -8.1
     face: right
     z: 2
+    lane: 0.9
+    lanes: [["fall:nakula#0-0.2", -0.6, 1.5], ["scoop:bhima#0-1.0", 1.75, 0.7]]
     walks:
       - { to: -2.6, steps: "step:bhima", between: [9.0, 14.0] }
-      - { to: 6.9, steps: "step:bhima", between: [30.8, 38.6] }
-      - { to: 10.3, steps: "step:bhima", between: [39.9, 42.4] }
+      - { to: 8.0, steps: "step:bhima", between: [30.8, 38.6] }
+      - { to: 12.3, steps: "step:bhima", between: [39.9, 42.4] }
     acts:
       - { t: 0.0, pose: stand }
       - { t: rest+0.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, dur: 0.9, ease: smooth }
-      - { t: 30.5, pose: stand, dur: 0.5, ease: smooth }
+      # the chase left him on footB ahead; his next walk sets off from footF ahead, so before he
+      # springs up he gathers his feet, one lifted step each, and nothing swaps or slides
+      - { t: 29.4, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, footF: [-41, 0], footB: [41, 0], dur: 0.1, ease: smooth }
+      - { t: 29.6, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, footF: [0, -50], footB: [41, 0], dur: 0.2, ease: smooth }
+      - { t: 29.8, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, footF: [41, 0], footB: [41, 0], dur: 0.2, ease: smooth }
+      - { t: 30.0, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, footF: [41, 0], footB: [0, -50], dur: 0.2, ease: smooth }
+      - { t: 30.2, pose: attend, y: 232, handF: [90, 190], handB: [70, 200], head: 0.1, footF: [41, 0], footB: [-41, 0], dur: 0.2, ease: smooth }
+      - { t: 30.5, pose: stand, footF: [41, 0], footB: [-41, 0], dur: 0.3, ease: smooth }
       - { t: 37.4, pose: stand, lean: -0.05, head: -0.2, handF: [160, 40], dur: 0.5, ease: smooth }
       - { t: 39.9, pose: stand, head: 0.05, dur: 0.4, ease: smooth }
-      - { t: 42.35, pose: kneel, head: 0.2, dur: 0.35, ease: smooth }
-      - { t: 42.6, pose: kneel, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], dur: 0.25, ease: smooth }
-      - { t: "fall:bhima#0", pose: lie, rot: 1.5708, handF: [250, 80], handB: [60, 300], dur: 0.4, ease: smooth }
-      - { t: "cloth:bhima#0+1.3", pose: stand, handF: [170, 110], dur: 1.3, ease: smooth }
-      - { t: "cloth:bhima#0+2.2", pose: stand, dur: 0.8, ease: smooth }
-      - { t: bow, pose: bow, dur: 1.0, ease: smooth }
-      - { t: 146.0, pose: namaste, head: -0.15, dur: 0.9, ease: smooth }
+      # he drops to his knees: footF ahead stays put, footB lifts and goes down behind
+      - { t: 42.34, pose: stand, head: 0.05, footF: [41, 0], footB: [-41, 0], dur: 0.03, ease: smooth }
+      - { t: 42.52, pose: stand, y: 100, x: -30, head: 0.2, footF: [71, 0], footB: [-90, -60], dur: 0.18, ease: smooth }
+      - { t: 42.72, pose: kneel, y: 220, x: -60, lean: 0.45, head: 0.4, handF: [230, 330], handB: [200, 320], footF: [101, 0], footB: [-120, 0], dur: 0.2, ease: smooth }
+      - { t: "fall:bhima#0", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footF: [121, 0], footB: [121, 0], dur: 0.28, ease: smooth }
+      - { t: "fall:bhima#0+0.45", pose: lie, rot: 1.5708, x: -80, handF: [250, 80], handB: [60, 300], footF: [80, 0], footB: [80, 0], dur: 0.4, ease: smooth }
+      - { t: "cloth:bhima#0+1.3", pose: stand, handF: [170, 110], footF: [0, 0], footB: [0, 0], dur: 1.3, ease: smooth }
+      - { t: "cloth:bhima#0+2.2", pose: stand, footF: [0, 0], footB: [0, 0], dur: 0.8, ease: smooth }
+      - { t: bow, pose: bow, footF: [0, 0], footB: [0, 0], dur: 1.0, ease: smooth }
+      - { t: 146.0, pose: namaste, head: -0.15, footF: [0, 0], footB: [0, 0], dur: 0.9, ease: smooth }
     feel: [[0.0, resolve], [rest, effort, 0.6], [30.5, anger, 0.6], [43.1, asleep, 0.5], [131.6, surprise, 0.6], [133.2, joy, 0.8]]
   yaksha:
     x: 14.8
     face: left
     z: 1
+    lane: 3.0
+    wade: true
     on: [58.9, flash]
     enter: appear
     walks:
-      - { to: 11.0, steps: "step:yaksha", lift: 0.16, stance: 0.14 }
+      # wading: he slides his feet low through the water, never both off the lake bed at once
+      - { to: 11.0, steps: "step:yaksha", lift: 0.06, stance: 0.14 }
     acts:
       - { t: 0.0, pose: stand, head: 0.2 }
       - { t: 62.0, pose: stand, head: 0.25, handB: [-40, 300], dur: 0.8, ease: smooth }
@@ -190,11 +263,13 @@ actors:
       - { t: 120.6, pose: stand, lean: 0.06, head: 0.36, handF: [150, 160], dur: 1.0, ease: smooth }
       - { t: bless, pose: bless, head: 0.3, dur: 0.7, ease: smooth }
       - { t: 132.0, pose: stand, head: 0.3, dur: 0.8, ease: smooth }
-    feel: [[0.0, stern], [62.0, stern, 0.4], [65.2, surprise, 0.4], [70.2, stern, 0.5], [87.2, surprise, 0.6], [95.0, content, 0.6], [103.8, surprise, 0.5], [114.0, tender, 0.8], [bless, joy, 0.6]]
+    feel: [[0.0, stern], [62.0, stern, 0.4], [70.2, stern, 0.5], [87.2, surprise, 0.6], [95.0, content, 0.6], [100.4, stern, 0.4], [103.8, surprise, 0.5], [114.0, tender, 0.8], [bless, joy, 0.6], [137.0, content, 0.3]]
   dharma:
     x: 11.4
     face: left
     z: 1
+    lane: 3.0
+    wade: true
     on: [137.6, end]
     enter: flash
     acts:
@@ -205,68 +280,72 @@ actors:
     feel: [[0.0, tender], [142.8, content, 0.6], [146.2, joy, 0.8]]
 camera:
   seed: 23
+  # every take is framed so the captions (a band low in the frame) lie on open floor, clear of
+  # the faces and feet, through the whole take
   takes:
     omen:
       - { t: 0.0, on: [9.6, 2.0], metres: 6.4 }
       - { t: 3.0, on: [10.8, 1.56], metres: 5.0 }
       - { t: 7.0, on: [12.2, 1.12], metres: 3.6 }
     chase:
-      - { t: chase_cut, on: [-4.6, 2.25], metres: 7.2 }
-      - { t: 11.0, on: [-2.6, 2.25], metres: 7.2 }
-      - { t: rest, on: [-1.8, 2.0], metres: 6.4 }
-      - { t: 16.4, on: [-1.8, 1.94], metres: 6.2 }
+      - { t: chase_cut, on: [-4.6, 2.6], metres: 7.2 }
+      - { t: 11.0, on: [-2.6, 2.59], metres: 7.2 }
+      - { t: rest, on: [-1.8, 2.33], metres: 6.4 }
+      - { t: 16.4, on: [-1.8, 2.23], metres: 6.2 }
     cranes:
       - { t: cranes_cut, on: [-0.7, 3.45], metres: 3.0 }
-      - { t: 19.6, on: [-0.6, 3.45], metres: 3.2 }
-      - { t: 21.4, on: [0.2, 1.38], metres: 4.4 }
+      - { t: 19.6, on: [-0.6, 3.58], metres: 3.2 }
+      - { t: 21.4, on: [0.2, 1.68], metres: 4.4 }
     warning:
-      - { t: lake_cut, on: { actor: nakula, y: 1.44, dx: 0.6 }, metres: 4.6 }
-      - { t: 26.4, on: { actor: nakula, y: 1.38, dx: 0.5 }, metres: 4.4 }
-      - { t: drink, on: { actor: nakula, y: 1.06, dx: 0.45 }, metres: 3.4 }
-      - { t: 32.4, on: { actor: nakula, y: 1.19, dx: 0.85 }, metres: 3.8 }
+      - { t: lake_cut, on: { actor: nakula, y: 1.31, dx: 0.6 }, metres: 4.6 }
+      - { t: 26.4, on: { actor: nakula, y: 1.08, dx: 0.5 }, metres: 4.4 }
+      - { t: drink, on: { actor: nakula, y: 0.87, dx: 0.45 }, metres: 3.4 }
+      - { t: 32.4, on: { actor: nakula, y: 1.15, dx: 0.85 }, metres: 3.8 }
     falls:
-      - { t: falls_cut, on: [5.6, 1.88], metres: 6.0 }
-      - { t: 35.2, on: [6.4, 1.8], metres: 6.2 }
-      - { t: 37.2, on: [7.6, 2.9], metres: 7.6 }
-      - { t: 39.6, on: [8.8, 2.06], metres: 6.6 }
-      - { t: 42.4, on: [9.6, 2.69], metres: 8.6 }
+      - { t: falls_cut, on: [5.6, 1.91], metres: 6.0 }
+      - { t: 35.2, on: [6.4, 0.84], metres: 6.2 }
+      - { t: 37.2, on: [8.6, 1.32], metres: 7.6 }
+      - { t: 39.6, on: [9.8, 0.79], metres: 6.6 }
+      - { t: 42.4, on: [10.6, 1.97], metres: 8.6 }
     grief:
-      - { t: grief_cut, on: [5.0, 2.25], metres: 7.2 }
-      - { t: arrive_grief, on: [6.6, 1.56], metres: 5.0 }
-      - { t: 48.6, on: [6.8, 1.2], metres: 3.6 }
+      - { t: grief_cut, on: [4.5, 1.76], metres: 7.2 }
+      - { t: arrive_grief, on: [6.1, 1.22], metres: 5.0 }
+      - { t: 48.6, on: [6.3, 0.94], metres: 3.6 }
     crane:
       - { t: crane_cut, on: [9.4, 1.56], metres: 5.0 }
-      - { t: halt, on: [12.65, 1.19], metres: 3.8 }
+      - { t: halt, on: [12.65, 1.25], metres: 3.8 }
       - { t: 57.8, on: [12.65, 1.19], metres: 3.8 }
     giant:
-      - { t: giant_cut, on: [13.65, 2.81], metres: 9.0 }
-      - { t: 61.0, on: [13.65, 2.94], metres: 9.4 }
-      - { t: 65.0, on: [13.65, 3.0], metres: 9.6 }
+      - { t: giant_cut, on: [13.65, 2.2], metres: 9.0 }
+      - { t: 61.0, on: [13.65, 2.3], metres: 9.4 }
+      - { t: 65.0, on: [13.65, 2.35], metres: 9.6 }
     questions:
-      - { t: questions_cut, on: [13.65, 3.0], metres: 9.6 }
-      - { t: 73.8, on: { actor: yudhishthira, y: 1.0, dx: 0.35 }, metres: 3.2 }
+      - { t: questions_cut, on: [13.65, 3.75], metres: 9.6 }
+      - { t: 73.8, on: { actor: yudhishthira, y: 1.55, dx: 0.35 }, metres: 3.2 }
       - { t: 79.6, on: { actor: yudhishthira, y: 1.06, dx: 0.35 }, metres: 3.4 }
     wonder:
-      - { t: wonder_cut, on: { actor: yudhishthira, y: 1.2, dx: 0.3 }, metres: 2.6 }
+      - { t: wonder_cut, on: { actor: yudhishthira, y: 1.33, dx: 0.3 }, metres: 2.6 }
       - { t: 86.8, on: { actor: yudhishthira, y: 1.42, dx: 0.25 }, metres: 1.6 }
       - { t: 94.4, on: { actor: yudhishthira, y: 1.42, dx: 0.25 }, metres: 1.5 }
     choice:
-      - { t: choice_cut, on: { actor: yudhishthira, y: 1.75, dx: 0.0 }, metres: 5.6 }
-      - { t: 98.6, on: [8.9, 3.0], metres: 9.6 }
-      - { t: name, on: [8.9, 3.12], metres: 10.0 }
-      - { t: 106.0, on: [9.0, 3.25], metres: 10.4 }
+      - { t: choice_cut, on: { actor: yudhishthira, y: 2.42, dx: 0.0 }, metres: 5.6 }
+      - { t: 98.6, on: [8.9, 3.9], metres: 9.6 }
+      - { t: name, on: [8.9, 3.9], metres: 10.0 }
+      - { t: 106.0, on: [9.0, 4.06], metres: 10.4 }
     reason:
-      - { t: reason_cut, on: { actor: yudhishthira, y: 1.0, dx: 0.35 }, metres: 3.0 }
-      - { t: stand_up, on: { actor: yudhishthira, y: 1.3, dx: 0.35 }, metres: 2.8 }
-      - { t: 125.6, on: { actor: yudhishthira, y: 1.35, dx: 0.35 }, metres: 2.6 }
+      - { t: reason_cut, on: { actor: yudhishthira, y: 1.39, dx: 0.35 }, metres: 3.0 }
+      # held on fixed points (his place before and after his two steps, at his depth) so the
+      # camera eases across the steps instead of jerking with them
+      - { t: stand_up, on: [6.95, 1.543], metres: 2.8 }
+      - { t: 125.6, on: [7.75, 1.472], metres: 2.6 }
     life:
-      - { t: life_cut, on: [9.2, 3.12], metres: 10.0 }
-      - { t: 129.4, on: [7.2, 3.12], metres: 10.0 }
-      - { t: 136.8, on: [7.6, 2.94], metres: 9.4 }
+      - { t: life_cut, on: [9.2, 2.7], metres: 10.0 }
+      - { t: 129.4, on: [7.2, 2.24], metres: 10.0 }
+      - { t: 136.8, on: [7.6, 2.11], metres: 9.4 }
     dharma:
       - { t: dharma_cut, on: [11.0, 1.38], metres: 4.4 }
       - { t: 142.6, on: [9.7, 2.25], metres: 7.2 }
       - { t: 148.8, on: [9.3, 2.5], metres: 8.0 }
     end:
-      - { t: end_cut, on: [8.3, 4.38], metres: 14.0 }
-      - { t: end, on: [8.3, 4.5], metres: 14.4 }
+      - { t: end_cut, on: [8.3, 3.65], metres: 14.0 }
+      - { t: end, on: [8.3, 3.83], metres: 14.4 }
