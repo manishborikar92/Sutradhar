@@ -169,6 +169,46 @@ events:
   t: 9.07
   type: chime
   gain: 0.5
+- id: palace-stars
+  t: 12.5
+  type: soul
+  gain: 0.32
+- id: wedding-chime
+  t: 14.2
+  type: chime
+  gain: 0.3
+- id: rohini-star
+  t: 18.4
+  type: soul
+  gain: 0.28
+- id: swing-creak-1
+  t: 22.5
+  type: creak
+  gain: 0.22
+- id: swing-creak-2
+  t: 24.4
+  type: creak
+  gain: 0.2
+- id: sisters-step-1
+  t: 28.25
+  type: step
+  gain: 0.22
+- id: sisters-step-2
+  t: 28.85
+  type: step
+  gain: 0.2
+- id: sisters-step-3
+  t: 29.45
+  type: step
+  gain: 0.22
+- id: complaint-kneel
+  t: 30.45
+  type: cloth
+  gain: 0.3
+- id: daksha-rises
+  t: 36.7
+  type: stamp
+  gain: 0.42
 - id: curse-strike
   t: 39.72
   type: vajra
@@ -178,10 +218,46 @@ events:
   line: curse
   word: श्राप
   occurrence: 1
+- id: curse-rumble
+  t: 39.95
+  type: rumble
+  gain: 0.45
 - id: wane-wind
   t: 46.23
   type: whoosh
   gain: 0.35
+- id: fields-wind
+  t: 48.4
+  type: whoosh
+  gain: 0.22
+- id: gods-step-1
+  t: 56.5
+  type: step
+  gain: 0.2
+- id: gods-step-2
+  t: 57.15
+  type: step
+  gain: 0.2
+- id: gods-step-3
+  t: 57.8
+  type: step
+  gain: 0.2
+- id: word-seal
+  t: 61.95
+  type: impact
+  gain: 0.32
+- id: map-unroll
+  t: 68.15
+  type: unroll
+  gain: 0.32
+- id: shore-wave
+  t: 70.3
+  type: wave
+  gain: 0.3
+- id: tapas-sits
+  t: 74.8
+  type: cloth
+  gain: 0.24
 - id: shiva-appears
   t: 82.58
   type: soul
@@ -191,6 +267,18 @@ events:
   line: shiva
   word: प्रकट
   occurrence: 1
+- id: trident-ring
+  t: 84.2
+  type: clink
+  gain: 0.26
+- id: moon-healed
+  t: 86.7
+  type: soul
+  gain: 0.34
+- id: phases-chime
+  t: 88.6
+  type: chime
+  gain: 0.28
 - id: boon-wave
   t: 94.79
   type: wave
@@ -203,6 +291,22 @@ events:
   line: somnath
   word: सोमनाथ
   occurrence: 1
+- id: lamps-flutter
+  t: 100.7
+  type: lamp
+  gain: 0.3
+- id: light-returns
+  t: 102.95
+  type: soul
+  gain: 0.32
+- id: crescent-set
+  t: 111.9
+  type: chime
+  gain: 0.38
+- id: wives-appear
+  t: 122.1
+  type: soul
+  gain: 0.28
 - id: curtain-cloth
   t: 134.12
   type: cloth
