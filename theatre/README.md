@@ -84,6 +84,20 @@ Garments follow the legs (`rig/humanoid.mjs`, `drape()`): a skirt or dhoti is dr
 the waist and the legs it covers, so it drapes over a kneel or a seat; legs under an ankle-length
 skirt are never drawn, so they cannot poke through it.
 
+`stage/direct.mjs` is the director. A plate says only what it shows: its place, who to look at
+(`on: [x, ground, scale]`) or a point (`focus`), and, where it matters, a size, angle, move or
+transition. From the story's beats (intensity and emotion, exported from `01_story/beats.yaml`)
+the director chooses the rest: a new place opens wide; inside it the camera comes closer as the
+beat's intensity rises (wide, full, medium, close, extreme); a god arrives from below, anger tilts
+the frame, loss looks down; the camera pushes in on tension, pulls back or rises on release, pans
+across a group, and never repeats the move before; cuts stay inside a place, a new place
+dissolves in, time passing dips through black, a divine light flashes. The frame keeps a figure's
+head in and never leaves the painted set. `COVERAGE=1` prints the plan, and
+`tools/cuesheet.mjs` writes it to `build/theatre/<slug>/picture.json`, which the score reads to
+sound each transition (`Score.transitions`). The score's lead line comes from
+`sutradhar/audio/melody.py`: `Score.lead()` composes a raag line for a mood and hands its last
+note to the next section, so the melody runs unbroken across cuts.
+
 `films/chandra-kshaya.mjs` is a chain of plates, each starting on a word of the narration.
 `films/yaksha-prashna.mjs` directs its camera with segments: `on(subject)` frames a figure's crown
 to feet (or crown to waist for a close shot) so it fills the frame, trails it with a little lag and

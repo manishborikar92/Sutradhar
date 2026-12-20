@@ -6,7 +6,11 @@ export function view(ctx, cam, depth = 1) {
   const z = 1 + (cam.zoom - 1) * depth;
   const cx = W / 2 + (cam.x - W / 2) * depth;
   const cy = H / 2 + (cam.y - H / 2) * depth;
-  ctx.setTransform(z, 0, 0, z, W / 2 - cx * z, H / 2 - cy * z);
+  // a tilted (dutch) frame turns about the screen's centre, less for the far layers so the sky's
+  // edges never show
+  const r = (cam.rot || 0) * Math.min(1, depth);
+  const c = Math.cos(r) * z, s = Math.sin(r) * z;
+  ctx.setTransform(c, s, -s, c, W / 2 - (c * cx - s * cy), H / 2 - (s * cx + c * cy));
 }
 
 /** Where a stage point lands on screen, for a layer depth. */
@@ -14,7 +18,9 @@ export function toScreen(cam, [x, y], depth = 1) {
   const z = 1 + (cam.zoom - 1) * depth;
   const cx = W / 2 + (cam.x - W / 2) * depth;
   const cy = H / 2 + (cam.y - H / 2) * depth;
-  return [W / 2 + (x - cx) * z, H / 2 + (y - cy) * z];
+  const r = (cam.rot || 0) * Math.min(1, depth);
+  const dx = (x - cx) * z, dy = (y - cy) * z;
+  return [W / 2 + dx * Math.cos(r) - dy * Math.sin(r), H / 2 + dx * Math.sin(r) + dy * Math.cos(r)];
 }
 
 /** A camera pointed at a stage point with a zoom. */
