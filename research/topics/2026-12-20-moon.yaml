@@ -6,7 +6,7 @@ method: >-
   Searched the web for questions people ask about everyday Hindu beliefs and sights (the moon on
   Shiva's head, why a flower is kept from Shiva's worship, why the Ganga has another name), read
   the Mahabharata (Ganguli's translation, an ibiblio mirror), the Shiva Purana (J. L. Shastri's
-  translation on wisdomlib, and a Koti Rudra Samhita retelling page) and the Valmiki Ramayana
+  translation on wisdomlib, first a Koti Rudra Samhita retelling page, then Shastri's chapter 14) and the Valmiki Ramayana
   (valmikiramayan.net prose), and checked every idea against ledger/videos.yaml (Hanuman and
   Surasa, Nachiketa, Yaksha Prashna made; Gangavataran withdrawn).
 proposals:
@@ -52,8 +52,11 @@ proposals:
     ref: '9.35'
     quote: For half the month Soma shall wane every day, and for half the month (following) he will wax every day!
     primary: true
-  - title: Shiva Purana, Koti Rudra Samhita, chapter 14 (a retelling page; read for the Somnath ending, not quoted)
-    ref: '4.14'
+  - title: Shiva Purana, Koti Rudra Samhita, chapter 14 (J. L. Shastri, wisdomlib)
+    ref: '4.14.45'
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226515.html
+    quote: O moon, let your digit decline day by day in one fortnight and increase steadily in another.
+    primary: true
   scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 5}
   reasons:
     hook: a question about something everyone sees every month, answered with a story
@@ -63,7 +66,7 @@ proposals:
     visual: night sky palace, 27 star-wives, a fading moon, withering fields, the sea at Prabhasa
   risks:
   - Shiva wearing the moon on his head is tradition; the Mahabharata section does not say it, so the narration attributes it
-  - the Shiva Purana page read is a retelling, so its numbers (six months, ten crore mantras) are kept out of the film
+  - the retelling page first read gave ten crore mantras; Shastri's translation gives a hundred million, and the film follows the translation
 - story:
     id: ketaki-curse
     title_en: Why the Ketaki flower is kept from Shiva's worship

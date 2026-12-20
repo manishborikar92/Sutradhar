@@ -735,3 +735,52 @@ videos:
   - at: '2026-12-19T16:44:05Z'
     status: packaged
     why: release folder built
+- slug: chandra-kshaya
+  story:
+    id: chandra-kshaya
+    title_en: Why the moon wanes and waxes
+    title_hi: चंद्रमा क्यों घटता-बढ़ता है
+    aliases:
+    - Soma's curse
+    - Daksha curses the moon
+    - Somnath
+    - सोमनाथ
+    - चंद्र और रोहिणी
+    anchors:
+    - text: mahabharata
+      start: '9.35'
+      end: '9.35'
+      edition: Ganguli translation
+    - text: shiva-purana
+      start: '4.14'
+      end: '4.14'
+      edition: Koti Rudra Samhita chapter 14
+    characters:
+    - Chandra|Soma|Sasin|चंद्र|सोम
+    - Daksha|दक्ष
+    - Rohini|रोहिणी
+    - Shiva|शिव|Somanatha
+    - Brahma|ब्रह्मा
+    events:
+    - Daksha gives his twenty-seven daughters to the moon
+    - the moon loves only Rohini
+    - the other wives complain to their father
+    - Daksha curses the moon with a wasting sickness
+    - the moon wanes and the herbs and creatures waste with him
+    - the moon bathes at Prabhasa where the Sarasvati meets the sea and worships Shiva
+    - the curse is softened so he wanes half the month and waxes the other half
+    - Shiva stays there as Somanatha
+    synopsis: The moon marries Daksha's twenty-seven daughters but loves only Rohini. The neglected wives complain,
+      Daksha curses him with a wasting sickness, and as he fades the plants and creatures of the world fade too.
+      Daksha's word cannot be taken back, so the moon goes to Prabhasa, where the Sarasvati meets the western sea,
+      and worships Shiva; the curse is softened so that he wanes for half the month and waxes for the other half,
+      and Shiva stays there as Somanatha.
+  claim:
+    by: experiment
+    at: '2026-12-20T16:40:47Z'
+    slug: chandra-kshaya
+  topic: Why the moon wanes and waxes
+  history:
+  - at: '2026-12-20T16:40:47Z'
+    status: claimed
+    why: claimed by experiment

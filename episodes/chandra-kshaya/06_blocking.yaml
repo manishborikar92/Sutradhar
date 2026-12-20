@@ -1,0 +1,58 @@
+# Blocking: who is where, doing what, when (sutradhar/blocking.py; drawn by engine/kit/stage.js).
+# Positions are metres along the ground (x) and up from it (y). A time is seconds, a cue
+# ("greet"), a cue and an offset ("greet+0.4"), an event ("step:sage#2", "stamp#0-0.1"),
+# "shot:<take id>" or "end". `python -m sutradhar check <slug>` runs the blocking gate.
+#
+# Depth: x runs along the ground, y up from it, and depth back from the front of the stage
+# (metres; 0 is the front line, farther is smaller and higher toward the horizon, engine/world.js).
+# Write a depth on the cast and set (an actor's `lane`, a piece's `d`), as below: a blocking that
+# names none is read as one made before depth, its set takes no room on the floor, and the picture
+# gate's clear_of_set_pieces judges nothing. Within 0.45 m of depth two bodies, or a body and a set
+# piece, share the floor: they may not stand in each other (unless `touching`), and nobody stands
+# on a lying body. Farther apart, one passes behind the other.
+#
+# The house look's kit draws everything (engine/look/kit.js documents its fields).
+# backdrop: { height (1: the mountains' scale, 0: none), ridge, bushes (both on, off at sea) }
+# ground:   { kind: earth | sea, dye (a PAL name or [r, g, b]), flow (sea: -1 left, 1 right), swell,
+#             pond: [{ x0, x1, near, far (depths of its shores), dye, lotus }] (earth only) }
+# air:      { fog, dust, rays, motes }: 0 none, 1 the house default, 2 heavy (engine/look/air.js)
+# light:    at (the lamp's point on the screen), keys [[t, dim, warm]], flutter [times]
+# cast:     archetypes from engine/look/cast.js ARCHETYPES, dressed with `dress`
+#           (cloth, border, skin, crown, height ...; colours are PAL names or [r, g, b])
+# set:      kinds from engine/look/kit.js SET (tree, hut, altar, gate, cow, fort, pavilion,
+#           throne, emblem, flame), each at x and its depth d (a tree, hut, altar, gate, cow or
+#           throne takes room on the floor there; a pavilion frames the stage and takes none)
+# actors:   x, lane (depth), lanes [[t, depth, seconds]] (walks into another lane), face (left|right),
+#           on [t0, t1], enter (lifted from the dark), z (draw order at the same depth),
+#           wade (stands in a pond's water), touching [[t0, t1, other]] (hand on hand, a body held),
+#           walks [{ to, steps: "step:<who>" or [times], between, lift, stance, swing }],
+#           turns [{ t, to, dur }], acts [{ t, pose, dur, ease, ...pose fields }],
+#           feel [[t, emotion, blend]], hits [{ t, px, dur }], tremor, lag
+#           poses: engine/puppet.js POSES; emotions: EMOTIONS; pose fields: STAND
+# camera:   takes { <take id in 04_shots.yaml>: [{ t, on, framing | metres, eyeline, hold }] };
+#           on: an actor, [x, y], { actor, y, dx } (y above the actor, dx metres ahead),
+#           { actor, level, dx } (follows along, held at `level` metres up) or { mid: [a, b], y }.
+#           A take with no keys here
+#           follows its 04_shots.yaml path (an actor named in `on`, else the whole cast).
+sky:
+  - { body: sun, r: 80, path: [[0, 860, set], [8, 850, 420], [end, 840, 340]] }
+light:
+  at: [540, 700]
+  keys: [[0, 0.3, 0.0], [27, 0.0, 1.0], [end, 0.0, 1.0]]
+cast:
+  sage: { archetype: sage, name: ऋषि }
+set:
+  - { kind: tree, x: 1.6, d: 0, h: 7, seed: 4 }
+actors:
+  sage:
+    x: -3.2
+    lane: 0
+    face: right
+    walks:
+      # heel strikes: replace with "step:sage" once the timeline has the sage's step events
+      - { to: 0.6, steps: [1.4, 2.15, 2.9, 3.65, 4.4, 5.15] }
+    acts:
+      - { t: 0, pose: stand }
+      - { t: 5.4, pose: attend, dur: 0.5 }
+      - { t: 7.0, pose: namaste, browUp: 0.4, mouth: 0.3, dur: 0.8, ease: smooth }
+    feel: [[0, content], [7.0, joy, 0.8]]
