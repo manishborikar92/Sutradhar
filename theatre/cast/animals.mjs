@@ -1,11 +1,12 @@
-// Animal puppets on the same pin rig: a crane that can turn its neck and open its beak, and a
-// deer that gallops.
+// Animal puppets on the same pin rig: a heron (the bagula, a white egret) that can turn its neck
+// and open its beak, and a deer that gallops.
 import { Rig } from '../rig/rig.mjs';
 import { INK, paint, topLight, curve, poly, line, dots, limb, pin } from '../rig/paint.mjs';
 import { shade, rgba, TAU } from '../core/math.mjs';
 
-export function crane() {
-  const grey = '#9aa3a6', white = '#e9e6dc', dark = '#4a4f55';
+export function heron() {
+  // all white, with a breeding plume, a yellow bill and black legs: not the red-capped sarus crane
+  const grey = '#e4e2d8', white = '#f4f2ea', dark = '#cfcbbe';
   const parts = [
     { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
       curve(c, [[-96, -6], [-60, -30], [0, -40], [52, -26], [64, -6], [40, 22], [-20, 26], [-80, 12]], true, 0.4);
@@ -16,24 +17,26 @@ export function crane() {
         curve(c, [[-60 + k * 14, -4], [-110 - k * 4, 8 + k * 5], [-70 + k * 12, 14]], true, 0.3);
         paint(c, shade(dark, k * 0.05), o, { width: 2 });
       }
-      dots(c, [[-40, -18], [16, -20]], 10, 1.8, '#ffffff', o);
+      dots(c, [[-40, -18], [16, -20]], 10, 1.8, '#d8d4c8', o);
     }, contacts: [] },
-    { id: 'legB', parent: 'body', at: [-6, 18], z: 1, draw: (c, p, pose, o) => { limb(c, 92, 8, 7, '#6b5f55', o); }, },
-    { id: 'shinB', parent: 'legB', at: [0, 92], z: 1.1, draw: (c, p, pose, o) => { limb(c, 92, 7, 6, '#6b5f55', o); line(c, [[0, 92], [26, 96]], o.mono || INK, 4, o); }, contacts: [[0, 96]] },
-    { id: 'legF', parent: 'body', at: [10, 18], z: 2, draw: (c, p, pose, o) => { limb(c, 92, 8, 7, '#7b6f65', o); }, },
-    { id: 'shinF', parent: 'legF', at: [0, 92], z: 2.1, draw: (c, p, pose, o) => { limb(c, 92, 7, 6, '#7b6f65', o); line(c, [[0, 92], [28, 96]], o.mono || INK, 4, o); }, contacts: [[0, 96]] },
+    { id: 'legB', parent: 'body', at: [-6, 18], z: 1, draw: (c, p, pose, o) => { limb(c, 92, 8, 7, '#23201c', o); }, },
+    { id: 'shinB', parent: 'legB', at: [0, 92], z: 1.1, draw: (c, p, pose, o) => { limb(c, 92, 7, 6, '#23201c', o); line(c, [[0, 92], [26, 96]], o.mono || INK, 4, o); }, contacts: [[0, 96]] },
+    { id: 'legF', parent: 'body', at: [10, 18], z: 2, draw: (c, p, pose, o) => { limb(c, 92, 8, 7, '#2b2722', o); }, },
+    { id: 'shinF', parent: 'legF', at: [0, 92], z: 2.1, draw: (c, p, pose, o) => { limb(c, 92, 7, 6, '#2b2722', o); line(c, [[0, 92], [28, 96]], o.mono || INK, 4, o); }, contacts: [[0, 96]] },
     { id: 'neck1', parent: 'body', at: [50, -20], z: 6, draw: (c, p, pose, o) => { limb(c, 70, 22, 16, white, o); } },
     { id: 'neck2', parent: 'neck1', at: [0, 70], z: 6.1, draw: (c, p, pose, o) => { limb(c, 64, 16, 14, white, o); pin(c, 4, white, o); } },
     { id: 'head', parent: 'neck2', at: [0, 64], z: 7, draw: (c, p, pose, o) => {
       curve(c, [[-14, 6], [-12, -12], [6, -16], [20, -6], [18, 8], [0, 14]], true, 0.4);
       paint(c, white, o);
       if (!o.mono) {
-        c.beginPath(); c.ellipse(-2, -10, 11, 7, 0, 0, TAU); c.fillStyle = '#c8392e'; c.fill();
+        // two plume feathers trailing from the back of the head
+        c.strokeStyle = '#fbf9f2'; c.lineWidth = 2.4; c.lineCap = 'round';
+        for (const k of [0, 1]) { c.beginPath(); c.moveTo(-10, -8 + k * 4); c.quadraticCurveTo(-40, -12 + k * 6, -58, 4 + k * 8); c.stroke(); }
         c.beginPath(); c.arc(8, -3, 3.4, 0, TAU); c.fillStyle = '#f2c94c'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke();
         c.beginPath(); c.arc(8.6, -3, 1.5, 0, TAU); c.fillStyle = INK; c.fill();
       }
     } },
-    { id: 'beakU', parent: 'head', at: [16, -2], z: 7.2, draw: (c, p, pose, o) => { poly(c, [[0, -5], [66, 2], [0, 4]]); paint(c, '#d8a43a', o, { width: 2 }); } },
+    { id: 'beakU', parent: 'head', at: [16, -2], z: 7.2, draw: (c, p, pose, o) => { poly(c, [[0, -5], [66, 2], [0, 4]]); paint(c, '#e6b93a', o, { width: 2 }); } },
     { id: 'beakL', parent: 'head', at: [16, 3], z: 7.1, draw: (c, p, pose, o) => { poly(c, [[0, -2], [60, 0], [0, 5]]); paint(c, '#b8862a', o, { width: 2 }); } },
   ];
   const rig = new Rig(parts);
