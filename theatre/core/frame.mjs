@@ -3,6 +3,7 @@
 import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
 
 export const W = 1080;
 export const H = 1920;
@@ -14,10 +15,9 @@ let fontsReady = false;
 
 export function registerFonts() {
   if (fontsReady) return;
-  GlobalFonts.registerFromPath(path.join(FONTS, 'tiro-devanagari-hindi-devanagari.woff2'), 'Tiro Devanagari Hindi');
-  GlobalFonts.registerFromPath(path.join(FONTS, 'tiro-devanagari-hindi-latin.woff2'), 'Tiro Devanagari Hindi');
-  GlobalFonts.registerFromPath(path.join(FONTS, 'rozha-one-devanagari.woff2'), 'Rozha One');
-  GlobalFonts.registerFromPath(path.join(FONTS, 'rozha-one-latin.woff2'), 'Rozha One');
+  // every face the house look uses, named by the file's prefix
+  const family = (f) => (f.startsWith('noto') ? 'Noto Sans Devanagari' : f.startsWith('tiro') ? 'Tiro Devanagari Hindi' : f.startsWith('rozha') ? 'Rozha One' : 'Poppins');
+  for (const f of fs.readdirSync(FONTS).filter((x) => x.endsWith('.woff2'))) GlobalFonts.registerFromPath(path.join(FONTS, f), family(f));
   fontsReady = true;
 }
 
