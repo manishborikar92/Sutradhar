@@ -1,0 +1,28 @@
+---
+description: Create a new Sutradhar video, from topic research to a packaged release
+argument-hint: "[optional: a subject to research, or a slug to carry on]"
+---
+
+Create a new Sutradhar video. Follow [AGENTS.md](../../AGENTS.md) and work through
+[the runbook](../../docs/RUNBOOK.md), stage by stage, until `python -m sutradhar run` prints
+`done`, `blocked` or `failed`. Do not stop to ask what the next step is: the run says it.
+
+Arguments: $ARGUMENTS
+
+1. **Start.** If the arguments name an episode under `episodes/`, carry it on with
+   `python -m sutradhar run <slug>`. Otherwise research topics afresh, about the subject the
+   arguments name or any you judge best ([ideate](../../docs/RUNBOOK.md#ideate)), write
+   `research/topics/<date>-<subject>.yaml` and run `python -m sutradhar run --topics <file>`.
+2. **Write what the run asks for.** Each call prints JSON: write or fix the files in `write`,
+   using `failures` and the runbook section named in `runbook`, then run its `next` command.
+   [The production guide](../../docs/PRODUCTION.md) says how each document, the film and the
+   score are made.
+3. **Stop only where the owner decides.** The run pauses, and you ask the owner, at three
+   points: approving the beats, script and read-through before any voice is bought; buying the
+   narration (show the `voice plan` cost first); and anything that spends, publishes or commits.
+4. **Look before you sign off.** At `storyboard` and `review`, look at every sheet and watch the
+   film yourself; sign off only what you checked.
+5. **Report** in a few lines: the story, the status, where the film and the release are, what the
+   film added to the theatre library or the sound library, the test results, and anything you
+   could not check. Give the metadata as `episodes/<slug>/metadata.md` does: each field in its
+   own fenced block, its name above it. On `blocked` or `failed`, say why and what would unblock it.
