@@ -12,6 +12,7 @@ import { drawFigure, perform } from '../stage/actor.mjs';
 import { hang, cloud, motes, glowDisc, gradient } from '../props/sky.mjs';
 import { flame, pool, diya } from '../props/lamps.mjs';
 import { lake } from '../props/water.mjs';
+import { nagaraTemple, baanStambh } from '../props/temple.mjs';
 import { haze, godRays, CloudBank } from '../props/atmosphere.mjs';
 import { moonPhase, moonGlow, paperStar, pothi, shrineLantern, starfield } from '../props/celestial.mjs';
 import { cloth, silhouette, frameScreen } from '../sets/shadowplay.mjs';
@@ -290,42 +291,28 @@ function seaShore(fr, t, S, { moon = 0.5, moonX = 760, moonY = 420, moonR = 100,
     ctx.beginPath(); ctx.moveTo(-100, 1360); ctx.bezierCurveTo(200, 1330, 260, 1420, 0, 1560); ctx.lineTo(-100, 1560); ctx.closePath();
     paint(ctx, '#3a3020', {}, { width: 2.4 });
   }
-  if (temple > 0) somnath(fr, ctx, 250, 1110, 0.9, temple, t);
+  if (temple > 0) somnath(fr, ctx, temple, t);
   if (linga > 0) shoreLinga(fr, ctx, 540, 1560, 1.1, linga, t);
   if (drapes) dress(fr, t, { leaves: true });
 }
 
-/** The temple of Somnath by the sea: a stacked shikhara with its flag, its lamps lit by `lit`. */
-function somnath(fr, ctx, x, y, s, lit, t) {
+/** The temple of Somnath on the shore at Prabhasa, as rebuilt in the Maru-Gurjara style: the sea
+ * wall and its arrow pillar in front of the open sea, the temple rising behind them, its lamps
+ * lit. `show` (0..1) brings it out of the night mist. */
+function somnath(fr, ctx, show, t) {
   ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  // the plinth and the hall
-  ctx.beginPath(); ctx.roundRect(-220, -60, 440, 60, 4); paint(ctx, '#c9b48a', {}, { width: 3 });
-  ctx.beginPath(); ctx.roundRect(-180, -230, 200, 170, 4); paint(ctx, '#d8c49a', {}, { width: 3 });
-  for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.roundRect(-170 + k * 50, -200, 22, 140, 4); paint(ctx, '#3a2a1a', {}, { width: 2 }); }
-  // the shikhara: tiers narrowing upward
-  for (let k = 0; k < 9; k++) {
-    const w = 200 - k * 18, yy = -240 - k * 46;
-    ctx.beginPath(); ctx.roundRect(40 - w / 2 + 60, yy - 46, w, 50, 10);
-    paint(ctx, k % 2 ? '#d8c49a' : '#cbb68c', {}, { width: 2.6 });
-    dots(ctx, [[40 - w / 2 + 70, yy - 20], [40 + w / 2 + 50, yy - 20]], 18, 2.6, '#8a6a3a', {});
-  }
-  // the amalaka, the kalash and the flag
-  ctx.beginPath(); ctx.ellipse(100, -660, 46, 18, 0, 0, TAU); paint(ctx, '#cbb68c', {}, { width: 2.6 });
-  ctx.beginPath(); ctx.ellipse(100, -692, 18, 20, 0, 0, TAU); paint(ctx, '#e2b13a', {}, { width: 2.4 });
-  ctx.beginPath(); ctx.moveTo(100, -712); ctx.lineTo(100, -820); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
-  const wv = drift(3, t, 0.6) * 10;
-  ctx.beginPath(); ctx.moveTo(100, -820); ctx.lineTo(190, -800 + wv); ctx.lineTo(100, -770); ctx.closePath();
-  paint(ctx, '#e0662a', {}, { width: 2 });
+  ctx.globalAlpha *= show;
+  // the shore and its sea wall
+  const G = 1440;
+  // the paved courtyard on the shore, its sea wall of dressed stone along the water
+  ctx.beginPath(); ctx.rect(-200, G - 150, W + 400, H); paint(ctx, '#6a5438', {}, { width: 0 });
+  for (let k = 0; k < 8; k++) { const y = G - 150 + k * k * 9; ctx.beginPath(); ctx.moveTo(-200, y); ctx.lineTo(W + 200, y); ctx.strokeStyle = rgba(INK, 0.25); ctx.lineWidth = 1.6; ctx.stroke(); }
+  ctx.beginPath(); ctx.rect(-200, G - 170, W + 400, 26); paint(ctx, '#9a8058', {}, { width: 2.4 });
+  for (let x = -180; x < W + 200; x += 60) { ctx.beginPath(); ctx.moveTo(x, G - 168); ctx.lineTo(x, G - 146); ctx.strokeStyle = rgba(INK, 0.4); ctx.lineWidth = 2; ctx.stroke(); }
+  nagaraTemple(fr, ctx, 620, G, 0.84, { t, lit: show, lamp: (c, lx, ly, k, i) => { c.save(); c.translate(lx, ly); flame(c, 0.6 * k, t, i); c.restore(); } });
+  baanStambh(ctx, 90, G - 150, 0.9);
   ctx.restore();
-  // lamps along the plinth
-  for (let k = 0; k < 7; k++) {
-    const lx = x + (-190 + k * 63) * s, ly = y - 66 * s;
-    ctx.save(); ctx.translate(lx, ly); flame(ctx, 0.5 * s * (0.4 + 0.6 * lit), t, k); ctx.restore();
-    glowDisc(fr, ctx, lx, ly - 6, 40 * s, '#ffc86a', 0.5 * lit);
-  }
-  glowDisc(fr, ctx, x + 100 * s, y - 300 * s, 380 * s, '#ffcf8a', 0.2 * lit);
+  glowDisc(fr, ctx, 640, 1100, 420, '#ffcf8a', 0.18 * show);
 }
 
 /** A linga on its base, on the shore, with lamps; it glows when `glow` grows. */
@@ -864,7 +851,7 @@ plate(['somnath', 0, -0.4], { place: 'sea', on: [540, 1420, 1.0], shot: 'wide', 
 });
 plate(['somnath', 6], { place: 'sea', move: 'panL' }, (fr, t, S, sh) => {
   shoot(fr, sh, t);
-  seaShore(fr, t, S, { moon: 0.5, moonX: 800, moonY: 380, moonR: 90, river: false, temple: smooth(inv(sh.t0, sh.t0 + 1.4, t)) });
+  seaShore(fr, t, S, { moon: 0.5, moonX: 250, moonY: 360, moonR: 80, river: false, temple: smooth(inv(sh.t0, sh.t0 + 1.4, t)) });
 });
 plate(['somnath', 11], { place: 'lamps', move: 'push' }, (fr, t, S, sh) => {
   shoot(fr, sh, t);
@@ -888,7 +875,7 @@ plate(['prabhasa', 0, -0.4], { place: 'sea', on: [540, 1600, 1.3], shot: 'full',
 });
 plate(['prabhasa', 6], { place: 'sea', move: 'pull' }, (fr, t, S, sh) => {
   shoot(fr, sh, t);
-  seaShore(fr, t, S, { moon: 0.5, moonX: 640, moonY: 420, moonR: 140, river: true, temple: 1 });
+  seaShore(fr, t, S, { moon: 0.5, moonX: 250, moonY: 380, moonR: 110, river: false, temple: 1 });
 });
 
 // ---- the crescent on Shiva's head, as tradition tells
