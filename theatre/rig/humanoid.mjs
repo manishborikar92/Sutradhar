@@ -368,12 +368,79 @@ function torso(ctx, id, d, opts) {
   necklace(ctx, opts);
 }
 
-function hips(ctx, id, d, opts) {
+
+// ------------------------------------------------------------------ garments that follow the legs
+// A garment hangs from the waist and covers each leg down to its length along the leg (thigh, then
+// shin). Its outline is the hull of the waist, the hips and both covered leg runs, so it drapes over
+// a bent knee or a folded leg instead of hanging straight while the leg pokes out through it.
+function hull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+
+/** The garment's outline in the pelvis frame for this pose: [[x, y], ...], plus its hem points. */
+export function drape(pose, dims, { waist = 36, hip = 46, len = 330, flare = 56, legW = 40, rootX = 18 } = {}) {
+  const j = pose.j || {};
+  const pts = [[-waist, -6], [waist, -6], [-hip, 36], [hip, 36]];
+  const hem = [];
+  for (const [side, sx] of [['F', 1], ['B', -1]]) {
+    const a1 = j['thigh' + side] || 0, a2 = j['shin' + side] || 0;
+    const root = [sx * rootX, 40];
+    const knee = [root[0] - Math.sin(a1 * DEG) * dims.TH, root[1] + Math.cos(a1 * DEG) * dims.TH];
+    const ankle = [knee[0] - Math.sin((a1 + a2) * DEG) * dims.SH, knee[1] + Math.cos((a1 + a2) * DEG) * dims.SH];
+    let left = len - 40, last = null;
+    const run = [[root, knee, dims.TH], [knee, ankle, dims.SH]];
+    for (const [a, b, L] of run) {
+      if (left <= 0) break;
+      const f = Math.min(1, left / L);
+      const e = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      const dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L;
+      // the cloth stands off the leg: a little at the thigh, flaring toward the hem
+      const end = f < 1 || b === ankle;
+      const r0 = legW * 0.75, r1 = end ? flare : legW * 0.8 + (flare - legW * 0.8) * 0.5;
+      for (const [q, r] of [[a, r0], [e, r1]]) { pts.push([q[0] - dy * r, q[1] + dx * r]); pts.push([q[0] + dy * r, q[1] - dx * r]); }
+      last = { e, dx, dy, r: r1 };
+      left -= L;
+    }
+    if (last) {
+      const { e, dx, dy, r } = last;
+      hem.push([e[0] - dy * r, e[1] + dx * r], [e[0] + dy * r, e[1] - dx * r]);
+      pts.push([e[0] + dx * 8, e[1] + dy * 8]);
+    }
+  }
+  return { outline: hull(pts), hem };
+}
+
+/** A border along the hem: the outline's edge near the hem points, with red and cream teeth. */
+function hemBorder(ctx, shape, color, width) {
+  const o = shape.outline;
+  if (!shape.hem.length) return;
+  const near = (q) => Math.min(...shape.hem.map((h) => Math.hypot(h[0] - q[0], h[1] - q[1])));
+  // the run of outline points close to the hem, in outline order
+  const idx = o.map((q, i) => [i, near(q)]).filter(([, dd]) => dd < width * 2.2).map(([i]) => i);
+  if (idx.length < 2) return;
+  let start = idx[0];
+  for (const i of idx) if (!idx.includes((i - 1 + o.length) % o.length)) { start = i; break; }
+  const run = [];
+  for (let k = 0, i = start; k < o.length && idx.includes(i); k++, i = (i + 1) % o.length) run.push(o[i]);
+  if (run.length < 2) return;
+  ctx.beginPath(); ctx.moveTo(run[0][0], run[0][1]);
+  for (const q of run.slice(1)) ctx.lineTo(q[0], q[1]);
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+  ctx.strokeStyle = rgba(RED, 0.85); ctx.lineWidth = 2.4; ctx.setLineDash([5, 6]); ctx.stroke(); ctx.setLineDash([]);
+}
+
+function hips(ctx, id, d, opts, pose, dims) {
   const g = id.garment;
   const len = g.length ?? 112;
   const w = d.waist * 1.08;
   const flare = (g.flare ?? 1) * 1.12;
-  const outline = () => curve(ctx, [[-40 * w, 0], [-54 * w * flare, len * 0.55], [-50 * w * flare, len], [-10, len - 8], [10, len - 8], [50 * w * flare, len], [54 * w * flare, len * 0.55], [40 * w, 0]], true, 0.3);
+  const shape = drape(pose, dims, { waist: 40 * w, hip: 54 * w * flare, len, flare: 52 * w * flare, legW: dims.lw, rootX: 18 * d.waist });
+  const outline = () => curve(ctx, shape.outline, true, 0.25);
   outline();
   paint(ctx, g.color, opts, { grad: opts.mono ? null : topLight(ctx, g.color, 0, len, 0.18), width: 3.6 });
   if (!opts.mono) {
@@ -395,19 +462,15 @@ function hips(ctx, id, d, opts) {
         }
       }
     }
-    // the hem: a gold border with red and cream teeth
-    ctx.beginPath(); ctx.moveTo(-70 * w, len + 2); ctx.quadraticCurveTo(-30, len - 12, 0, len - 10); ctx.quadraticCurveTo(30, len - 12, 70 * w, len + 2);
-    ctx.strokeStyle = g.border || GOLD; ctx.lineWidth = 20; ctx.stroke();
-    for (let x = -60; x <= 60; x += 9) {
-      const yy = len - 7 + Math.abs(x) * 0.05;
-      poly(ctx, [[x - 4, yy - 7], [x, yy - 13], [x + 4, yy - 7]]);
-      ctx.fillStyle = Math.round(x / 9) % 2 ? RED : CREAM; ctx.fill();
-    }
+    // the hem: a gold border along the drape's lower edge, with red and cream teeth
+    hemBorder(ctx, shape, g.border || GOLD, 20);
     ctx.restore();
   }
-  poly(ctx, [[-10, 6], [10, 6], [5, len + 26], [0, len + 36], [-5, len + 26]]);
+  // the front pleat hangs from the waist, but never below the drape (a seated figure tucks it in)
+  const pl = Math.min(len + 26, Math.max(...shape.outline.map((q) => q[1])) - 10);
+  poly(ctx, [[-10, 6], [10, 6], [5, pl], [0, pl + 10], [-5, pl]]);
   paint(ctx, g.pleat || g.border || GOLD, opts, { width: 2.6 });
-  if (!opts.mono) dots(ctx, [[0, 14], [0, len + 22]], 9, 1.7, RED, opts);
+  if (!opts.mono) dots(ctx, [[0, 14], [0, pl - 4]], 9, 1.7, RED, opts);
   poly(ctx, [[-42 * w, -9], [42 * w, -9], [41 * w, 8], [-41 * w, 8]]);
   paint(ctx, GOLD, opts, { grad: opts.mono ? null : topLight(ctx, GOLD, -9, 8, 0.22), width: 2.8 });
   if (!opts.mono) {
@@ -416,18 +479,23 @@ function hips(ctx, id, d, opts) {
   }
 }
 
-function skirt(ctx, id, d, opts) {
+function skirt(ctx, id, d, opts, pose, dims) {
   const g = id.garment;
   const len = g.length ?? 330;
-  const outline = () => curve(ctx, [[-34, -4], [-54, len * 0.5], [-74, len], [74, len], [56, len * 0.5], [34, -4]], true, 0.3);
+  const shape = drape(pose, dims, { waist: 34, hip: 50, len, flare: 74 * (g.flare ?? 1), legW: dims.lw, rootX: 18 * d.waist });
+  const outline = () => curve(ctx, shape.outline, true, 0.25);
   outline();
-  paint(ctx, g.color, opts, { grad: opts.mono ? null : topLight(ctx, g.color, 0, len, 0.16), width: 3.6 });
+  const ys = shape.outline.map((q) => q[1]);
+  paint(ctx, g.color, opts, { grad: opts.mono ? null : topLight(ctx, g.color, Math.min(...ys), Math.max(...ys), 0.16), width: 3.6 });
   if (opts.mono) return;
   ctx.save(); outline(); ctx.clip();
-  for (const x of [-30, -10, 12, 34]) line(ctx, [[x * 0.6, 4], [x * 1.4, len]], rgba(INK, 0.2), 2, opts);
-  ctx.fillStyle = g.border || GOLD; ctx.fillRect(-90, len - 40, 180, 40);
-  for (let x = -80; x <= 80; x += 10) { poly(ctx, [[x - 4, len - 40], [x, len - 50], [x + 4, len - 40]]); ctx.fillStyle = Math.round(x / 10) % 2 ? RED : CREAM; ctx.fill(); }
-  dots(ctx, [[-80, len - 20], [80, len - 20]], 10, 2.2, RED, opts);
+  // folds run from the waist toward the hem, wherever the hem has gone
+  const [h0, h1] = shape.hem.length ? [shape.hem[0], shape.hem[shape.hem.length - 1]] : [[-60, len], [60, len]];
+  for (const f of [0.15, 0.35, 0.6, 0.85]) {
+    const hx = h0[0] + (h1[0] - h0[0]) * f, hy = h0[1] + (h1[1] - h0[1]) * f;
+    line(ctx, [[-20 + 40 * f, 4], [hx, hy]], rgba(INK, 0.2), 2, opts);
+  }
+  hemBorder(ctx, shape, g.border || GOLD, 40);
   ctx.restore();
   poly(ctx, [[-38, -9], [38, -9], [37, 7], [-37, 7]]);
   paint(ctx, GOLD, opts, { width: 2.6 });
@@ -488,6 +556,9 @@ export function humanoid(id) {
   const aw = (fem ? 30 : 38) * d.limb, lw = (fem ? 36 : 44) * d.limb;
   const HS = id.headScale ?? 1.08;
   const back = shade(sk, -0.14);
+  const dims = { TH, SH, lw };
+  // a skirt that reaches the ankles hides the legs: they are never drawn, so they cannot poke out
+  const covered = fem && (id.garment?.length ?? 330) - 40 >= TH + SH * 0.85;
   const armlet = (c, o, w) => {
     band(c, 20, w, 10, o);
     if (o.mono) return;
@@ -498,16 +569,16 @@ export function humanoid(id) {
   const face = (pose) => ({ open: 1, look: 0.4, brow: 'calm', mouth: 0, smile: 0, ...(pose.face || {}) });
   const parts = [
     { id: 'pelvis', parent: null, at: [0, 0], z: 0, contacts: [[0, 60]] },
-    { id: 'thighB', parent: 'pelvis', at: [-18 * d.waist, 40], z: 1, draw: (c, p, pose, o) => limb(c, TH, lw, lw * 0.8, back, o), contacts: [[0, TH + 8]] },
-    { id: 'shinB', parent: 'thighB', at: [0, TH], z: 1.1, draw: (c, p, pose, o) => { limb(c, SH, lw * 0.8, lw * 0.6, back, o); band(c, SH - 10, lw * 0.66, 8, o); pin(c, 5.5, back, o); } },
+    { id: 'thighB', parent: 'pelvis', at: [-18 * d.waist, 40], z: 1, draw: (c, p, pose, o) => covered ? null : limb(c, TH, lw, lw * 0.8, back, o), contacts: [[0, TH + 8]] },
+    { id: 'shinB', parent: 'thighB', at: [0, TH], z: 1.1, draw: (c, p, pose, o) => { if (covered) return; limb(c, SH, lw * 0.8, lw * 0.6, back, o); band(c, SH - 10, lw * 0.66, 8, o); pin(c, 5.5, back, o); } },
     { id: 'footB', parent: 'shinB', at: [0, SH], z: 1.2, draw: (c, p, pose, o) => foot(c, back, o), contacts: [[-8, 16], [46, 16]] },
-    { id: 'thighF', parent: 'pelvis', at: [18 * d.waist, 40], z: 2, draw: (c, p, pose, o) => limb(c, TH, lw, lw * 0.8, sk, o), contacts: [[0, TH + 8]] },
-    { id: 'shinF', parent: 'thighF', at: [0, TH], z: 2.1, draw: (c, p, pose, o) => { limb(c, SH, lw * 0.8, lw * 0.6, sk, o); band(c, SH - 10, lw * 0.66, 8, o); if (!o.mono) dots(c, [[-lw * 0.3, SH - 3], [lw * 0.3, SH - 3]], 5, 1.6, GOLD, o); pin(c, 5.5, sk, o); } },
+    { id: 'thighF', parent: 'pelvis', at: [18 * d.waist, 40], z: 2, draw: (c, p, pose, o) => covered ? null : limb(c, TH, lw, lw * 0.8, sk, o), contacts: [[0, TH + 8]] },
+    { id: 'shinF', parent: 'thighF', at: [0, TH], z: 2.1, draw: (c, p, pose, o) => { if (covered) return; limb(c, SH, lw * 0.8, lw * 0.6, sk, o); band(c, SH - 10, lw * 0.66, 8, o); if (!o.mono) dots(c, [[-lw * 0.3, SH - 3], [lw * 0.3, SH - 3]], 5, 1.6, GOLD, o); pin(c, 5.5, sk, o); } },
     { id: 'footF', parent: 'shinF', at: [0, SH], z: 2.2, draw: (c, p, pose, o) => foot(c, sk, o), contacts: [[-8, 16], [46, 16]] },
     { id: 'armB', parent: 'torso', at: [-56 * d.chest, -132 * TS], z: 3, draw: (c, p, pose, o) => { limb(c, UA, aw, aw * 0.84, back, o, -1); armlet(c, o, aw * 0.9); pin(c, 6, back, o); } },
     { id: 'foreB', parent: 'armB', at: [0, UA], z: 3.1, draw: (c, p, pose, o) => { limb(c, FA, aw * 0.8, aw * 0.66, back, o, -1); bangles(c, o, FA, aw * 0.72); pin(c, 5.5, back, o); } },
     { id: 'handB', parent: 'foreB', at: [0, FA], z: 3.2, draw: (c, p, pose, o) => { hand(c, pose.hands?.B || 'open', back, o); if (pose.hold?.B) weapon(c, pose.hold.B, o); pin(c, 4.5, back, o); } },
-    { id: 'hips', parent: 'pelvis', at: [0, 0], z: 4, draw: (c, p, pose, o) => (fem ? skirt(c, id, d, o) : hips(c, id, d, o)) },
+    { id: 'hips', parent: 'pelvis', at: [0, 0], z: 4, draw: (c, p, pose, o) => (fem ? skirt(c, id, d, o, pose, dims) : hips(c, id, d, o, pose, dims)) },
     { id: 'torso', parent: 'pelvis', at: [0, -2], z: 5, draw: (c, p, pose, o) => { c.scale(1, TS); torso(c, id, d, o); }, contacts: [[-44, -140 * TS], [44, -140 * TS], [0, 0]] },
     { id: 'head', parent: 'torso', at: [6, -166 * TS], z: 9, scale: HS, draw: (c, p, pose, o) => head(c, id, o, face(pose)), contacts: [[0, -80], [-32, -44], [30, -46]] },
     { id: 'hair', parent: 'head', at: [-20, -40], z: 4.8, draw: (c, p, pose, o) => {
