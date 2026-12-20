@@ -65,7 +65,8 @@ async function main() {
     }
     return;
   }
-  const t0 = Number(args.from || 0), t1 = Number(args.to || film.duration);
+  // a film may take its length from the episode's data (its narration sets it)
+  const t0 = Number(args.from || 0), t1 = Number(args.to || data?.duration || film.duration);
   const n = Number(args.workers || 4);
   const F0 = Math.round(t0 * fps), F1 = Math.round(t1 * fps);
   const video = args.video;

@@ -33,11 +33,15 @@ def test_every_film_in_the_repository_is_one_the_ledger_records():
     no entry in ledger/videos.yaml is a leftover, and a recorded film must have its sources."""
     films = {p.name for p in (ROOT / "episodes").iterdir() if p.is_dir()} if (ROOT / "episodes").exists() else set()
     videos = yaml.safe_load((ROOT / "ledger" / "videos.yaml").read_text(encoding="utf-8")).get("videos") or []
-    recorded = {v["slug"] for v in videos if v.get("status") not in (None, "withdrawn")}
+    # a record written without a status is a claim (the ledger leaves defaults out)
+    recorded = {v["slug"] for v in videos if v.get("status", "claimed") != "withdrawn"}
     assert films <= recorded, f"films with no ledger record: {sorted(films - recorded)}"
     for slug in films:
-        for name in ("episode.yaml", "scene.js", "score.py", "06_blocking.yaml"):
+        for name in ("episode.yaml", "score.py", "06_blocking.yaml"):
             assert (ROOT / "episodes" / slug / name).exists(), f"{slug} lacks {name}"
+        # the picture: a scene for the engine, or a film for the theatre renderer
+        picture = [ROOT / "episodes" / slug / "scene.js", ROOT / "theatre" / "films" / f"{slug}.mjs"]
+        assert any(p.exists() for p in picture), f"{slug} has no picture source (scene.js or theatre/films/{slug}.mjs)"
 
 
 def test_cue_outside_duration_rejected():

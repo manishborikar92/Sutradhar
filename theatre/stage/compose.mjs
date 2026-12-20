@@ -71,6 +71,26 @@ export class Composer {
           ol.save(); ol.beginPath(); ol.arc(cx * LIGHT_SCALE, cy * LIGHT_SCALE, r * LIGHT_SCALE, 0, Math.PI * 2);
           ol.strokeStyle = 'rgba(255,214,140,0.9)'; ol.lineWidth = 3; ol.stroke(); ol.restore();
         }
+      } else if (kind === 'doors') {
+        // two dark doors close over A to a thin gold seam, then part on B (the references' join
+        // from one telling to the next)
+        const first = act.k < 0.5;
+        const src = first ? A : B;
+        oc.drawImage(src.cv, 0, 0); ol.drawImage(src.light, 0, 0);
+        const m = ease.inOut(clamp(first ? act.k * 2 : 2 - act.k * 2)); // 0 open .. 1 shut
+        const gap = (W / 2) * (1 - m);
+        oc.save(); oc.setTransform(1, 0, 0, 1, 0, 0);
+        oc.fillStyle = '#0d0907';
+        oc.fillRect(0, 0, W / 2 - gap, H); oc.fillRect(W / 2 + gap, 0, W / 2 - gap + 1, H);
+        oc.fillStyle = `rgba(236,190,96,${0.35 + 0.5 * m})`;
+        oc.fillRect(W / 2 - gap - 3, 0, 3, H); oc.fillRect(W / 2 + gap, 0, 3, H);
+        oc.restore();
+        ol.save(); ol.setTransform(1, 0, 0, 1, 0, 0);
+        ol.globalCompositeOperation = 'destination-out';
+        ol.fillRect(0, 0, (W / 2 - gap) * LIGHT_SCALE, H * LIGHT_SCALE); ol.fillRect((W / 2 + gap) * LIGHT_SCALE, 0, W * LIGHT_SCALE, H * LIGHT_SCALE);
+        ol.globalCompositeOperation = 'source-over';
+        ol.fillStyle = `rgba(255,214,140,${0.6 * m})`; ol.fillRect((W / 2 - gap - 4) * LIGHT_SCALE, 0, (2 * gap + 8) * LIGHT_SCALE, H * LIGHT_SCALE);
+        ol.restore();
       } else {
         // dip (to dark), flash (to light), curtain: the first half shows A, the second B
         const first = act.k < 0.5;

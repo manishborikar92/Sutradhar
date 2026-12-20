@@ -14,6 +14,19 @@ pipeline (`engine/`, `sutradhar/`): it reads an episode's timing and reuses its 
 
 ## Make the experimental film
 
+The current experiment is `chandra-kshaya` (the moon's curse, narrator only):
+
+```
+python theatre/tools/export_episode.py chandra-kshaya --audio   # timing + soundtrack, no ElevenLabs calls
+node theatre/render.mjs --film chandra-kshaya --data build/theatre/chandra-kshaya/episode.json \
+  --video build/theatre/chandra-kshaya/chandra-kshaya.mp4 \
+  --audio build/chandra-kshaya/audio/master_mix.wav --workers 4
+python theatre/tools/audit.py build/theatre/chandra-kshaya/chandra-kshaya.mp4 \
+  --ref reference-a.mp4 --ref reference-b.mp4   # motion, walls, music gaps and pace against the references
+```
+
+The earlier experiment, still renderable:
+
 ```
 python theatre/tools/export_episode.py yaksha-prashna --audio   # timing + soundtrack, no ElevenLabs calls
 node theatre/render.mjs --film yaksha-prashna \
@@ -58,6 +71,20 @@ head's tilt.
 
 ## How a shot is framed
 
+`stage/plate.mjs` holds what the reference films do in every plate, for any film to use:
+`camera()` never stands still (a push, pull or pan over the plate with a slow drift on top),
+`layer()` draws a part of the set at a depth so near things slide past far ones, `garland()` and
+`foliage()` dress the frame edge to edge, and `dust()` keeps light motes drifting over every frame.
+The frame is never boxed in by walls or drapes; curtains appear only at the curtain call, where
+`stage/curtain.mjs` slides rigid velvet panels shut (they never stretch). `stage/compose.mjs` joins
+plates with cuts, dissolves, a dip, a flash, or `doors` (dark doors close to a gold seam and part
+on the next plate).
+
+Garments follow the legs (`rig/humanoid.mjs`, `drape()`): a skirt or dhoti is drawn as the hull of
+the waist and the legs it covers, so it drapes over a kneel or a seat; legs under an ankle-length
+skirt are never drawn, so they cannot poke through it.
+
+`films/chandra-kshaya.mjs` is a chain of plates, each starting on a word of the narration.
 `films/yaksha-prashna.mjs` directs its camera with segments: `on(subject)` frames a figure's crown
 to feet (or crown to waist for a close shot) so it fills the frame, trails it with a little lag and
 pushes in slowly; `ct(keys)` is a keyed move; each new segment is a cut.

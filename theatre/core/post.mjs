@@ -96,7 +96,7 @@ export class Finish {
    */
   apply(frame, t, fi, opts = {}) {
     const { ctx } = frame;
-    const o = { bloom: 0.75, vignette: 0.85, focus: [0.5, 0.48], warmth: 0.5, fade: 0, flash: 0, paper: 1, ...opts };
+    const o = { bloom: 0.75, vignette: 0.85, focus: [0.5, 0.48], warmth: 0.5, fade: 0, flash: 0, paper: 1, coarse: 0, flicker: 0, lift: 0, ...opts };
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.filter = 'none';
@@ -143,6 +143,16 @@ export class Finish {
     ctx.fillStyle = lg;
     ctx.fillRect(0, 0, W, H);
 
+    // lift: a warm haze screened over the frame raises the blacks, the references' hazy look
+    if (o.lift > 0) {
+      ctx.globalAlpha = o.lift;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = '#4a3624';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
     // paper: big soft stains multiplied, fine fibres overlaid; the sheet itself never moves
     if (o.paper > 0) {
       ctx.globalAlpha = 0.12 * o.paper;
@@ -165,6 +175,26 @@ export class Finish {
     ctx.fillStyle = ctx.createPattern(tile, 'repeat');
     ctx.fillRect(0, 0, W + 256, H + 256);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // coarse grain: the same noise three times larger, so the frame boils softly the way the
+    // references' printed, filmed-paper look does (fine grain alone vanishes on a phone screen)
+    if (o.coarse > 0) {
+      const t2 = this.grain[(fi + 3) % this.grain.length];
+      ctx.globalAlpha = 0.11 * o.coarse;
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.imageSmoothingEnabled = true;
+      ctx.setTransform(3, 0, 0, 3, -oy, -ox);
+      ctx.fillStyle = ctx.createPattern(t2, 'repeat');
+      ctx.fillRect(0, 0, W / 3 + 256, H / 3 + 256);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    // the lamps breathe: a slow, slight flicker of the whole exposure
+    if (o.flicker > 0) {
+      const f = noise1(17, fi * 0.21) * 0.5 + noise1(29, fi * 0.9) * 0.2;
+      ctx.globalAlpha = Math.abs(f) * 0.06 * o.flicker;
+      ctx.globalCompositeOperation = f > 0 ? 'screen' : 'multiply';
+      ctx.fillStyle = f > 0 ? '#ffd9a0' : '#5a4030';
+      ctx.fillRect(0, 0, W, H);
+    }
 
     if (o.flash > 0) {
       ctx.globalAlpha = o.flash;
