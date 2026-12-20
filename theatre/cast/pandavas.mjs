@@ -54,7 +54,7 @@ export const sahadeva = {
 export const yaksha = {
   id: 'yaksha',
   skin: '#4f8a4a',
-  headScale: 1.8,
+  headScale: 1.24,
   build: { chest: 1.3, waist: 1.2, limb: 1.35, arm: 1.08, leg: 1.04 },
   hair: { color: '#c8471f', wild: true },
   face: { moustache: 2.6, fierce: true, fangs: true, earJewel: '#2b8a7a' },
@@ -69,7 +69,7 @@ export const dharma = {
   hair: { color: '#2a2420' },
   face: { tilak: 'namam', beard: '#f3eee0' },
   crown: { type: 'tiered', tiers: 6, color: '#f0c44c', plume: '#fff3d0' },
-  garment: { color: '#fbf5e4', border: '#e9b640', pleat: '#e9b640', length: 132, flare: 1.15 },
+  garment: { color: '#fbf5e4', border: '#e9b640', pleat: '#e9b640', length: 176, flare: 1.15 },
   sash: '#e9b640',
   thread: '#e9b640',
 };

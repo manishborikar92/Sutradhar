@@ -370,7 +370,7 @@ function torso(ctx, id, d, opts) {
 
 function hips(ctx, id, d, opts) {
   const g = id.garment;
-  const len = g.length ?? 84;
+  const len = g.length ?? 112;
   const w = d.waist * 1.08;
   const flare = (g.flare ?? 1) * 1.12;
   const outline = () => curve(ctx, [[-40 * w, 0], [-54 * w * flare, len * 0.55], [-50 * w * flare, len], [-10, len - 8], [10, len - 8], [50 * w * flare, len], [54 * w * flare, len * 0.55], [40 * w, 0]], true, 0.3);
@@ -418,7 +418,7 @@ function hips(ctx, id, d, opts) {
 
 function skirt(ctx, id, d, opts) {
   const g = id.garment;
-  const len = g.length ?? 250;
+  const len = g.length ?? 330;
   const outline = () => curve(ctx, [[-34, -4], [-54, len * 0.5], [-74, len], [74, len], [56, len * 0.5], [34, -4]], true, 0.3);
   outline();
   paint(ctx, g.color, opts, { grad: opts.mono ? null : topLight(ctx, g.color, 0, len, 0.16), width: 3.6 });
@@ -481,9 +481,12 @@ export function humanoid(id) {
   const d = { chest: b.chest ?? 1, waist: b.waist ?? 1, limb: b.limb ?? 1, arm: b.arm ?? 1, leg: b.leg ?? 1 };
   const sk = id.skin;
   const fem = !!id.female;
-  const UA = 72 * d.arm, FA = 64 * d.arm, TH = 82 * d.leg, SH = 84 * d.leg;
+  // natural proportions: the head about a seventh of the height (crown aside), the hands reaching
+  // mid-thigh, the legs about half the figure
+  const UA = 96 * d.arm, FA = 84 * d.arm, TH = 118 * d.leg, SH = 122 * d.leg;
+  const TS = 1.16 * (b.torso ?? 1);
   const aw = (fem ? 30 : 38) * d.limb, lw = (fem ? 36 : 44) * d.limb;
-  const HS = id.headScale ?? 1.5;
+  const HS = id.headScale ?? 1.08;
   const back = shade(sk, -0.14);
   const armlet = (c, o, w) => {
     band(c, 20, w, 10, o);
@@ -501,12 +504,12 @@ export function humanoid(id) {
     { id: 'thighF', parent: 'pelvis', at: [18 * d.waist, 40], z: 2, draw: (c, p, pose, o) => limb(c, TH, lw, lw * 0.8, sk, o), contacts: [[0, TH + 8]] },
     { id: 'shinF', parent: 'thighF', at: [0, TH], z: 2.1, draw: (c, p, pose, o) => { limb(c, SH, lw * 0.8, lw * 0.6, sk, o); band(c, SH - 10, lw * 0.66, 8, o); if (!o.mono) dots(c, [[-lw * 0.3, SH - 3], [lw * 0.3, SH - 3]], 5, 1.6, GOLD, o); pin(c, 5.5, sk, o); } },
     { id: 'footF', parent: 'shinF', at: [0, SH], z: 2.2, draw: (c, p, pose, o) => foot(c, sk, o), contacts: [[-8, 16], [46, 16]] },
-    { id: 'armB', parent: 'torso', at: [-56 * d.chest, -132], z: 3, draw: (c, p, pose, o) => { limb(c, UA, aw, aw * 0.84, back, o, -1); armlet(c, o, aw * 0.9); pin(c, 6, back, o); } },
+    { id: 'armB', parent: 'torso', at: [-56 * d.chest, -132 * TS], z: 3, draw: (c, p, pose, o) => { limb(c, UA, aw, aw * 0.84, back, o, -1); armlet(c, o, aw * 0.9); pin(c, 6, back, o); } },
     { id: 'foreB', parent: 'armB', at: [0, UA], z: 3.1, draw: (c, p, pose, o) => { limb(c, FA, aw * 0.8, aw * 0.66, back, o, -1); bangles(c, o, FA, aw * 0.72); pin(c, 5.5, back, o); } },
     { id: 'handB', parent: 'foreB', at: [0, FA], z: 3.2, draw: (c, p, pose, o) => { hand(c, pose.hands?.B || 'open', back, o); if (pose.hold?.B) weapon(c, pose.hold.B, o); pin(c, 4.5, back, o); } },
     { id: 'hips', parent: 'pelvis', at: [0, 0], z: 4, draw: (c, p, pose, o) => (fem ? skirt(c, id, d, o) : hips(c, id, d, o)) },
-    { id: 'torso', parent: 'pelvis', at: [0, -2], z: 5, draw: (c, p, pose, o) => torso(c, id, d, o), contacts: [[-44, -140], [44, -140], [0, 0]] },
-    { id: 'head', parent: 'torso', at: [6, -166], z: 9, scale: HS, draw: (c, p, pose, o) => head(c, id, o, face(pose)), contacts: [[0, -80], [-32, -44], [30, -46]] },
+    { id: 'torso', parent: 'pelvis', at: [0, -2], z: 5, draw: (c, p, pose, o) => { c.scale(1, TS); torso(c, id, d, o); }, contacts: [[-44, -140 * TS], [44, -140 * TS], [0, 0]] },
+    { id: 'head', parent: 'torso', at: [6, -166 * TS], z: 9, scale: HS, draw: (c, p, pose, o) => head(c, id, o, face(pose)), contacts: [[0, -80], [-32, -44], [30, -46]] },
     { id: 'hair', parent: 'head', at: [-20, -40], z: 4.8, draw: (c, p, pose, o) => {
       // hair hangs: it turns against the head's and the body's tilt and sways a little
       const tilt = -((pose.j && pose.j.head) || 0) * 0.5 - ((pose.j && pose.j.torso) || 0) * 0.4 + drift(7, pose.t || 0, 0.6) * 3;
@@ -518,7 +521,7 @@ export function humanoid(id) {
       if (h.topknot) topknot(c, h, o);
     } },
     { id: 'crown', parent: 'head', at: [0, 0], z: 10, draw: (c, p, pose, o) => { c.translate(0, -16); c.scale(0.94, 0.94); return (id.crown?.type === 'flame' ? crownFlame(c, id.crown, o) : id.crown?.type === 'tiered' ? crownTiered(c, { seed: id.id?.length || 3, ...id.crown }, o, pose.t || 0) : null); } },
-    { id: 'armF', parent: 'torso', at: [56 * d.chest, -132], z: 11, draw: (c, p, pose, o) => { limb(c, UA, aw, aw * 0.84, sk, o); armlet(c, o, aw * 0.9); pin(c, 6, sk, o); } },
+    { id: 'armF', parent: 'torso', at: [56 * d.chest, -132 * TS], z: 11, draw: (c, p, pose, o) => { limb(c, UA, aw, aw * 0.84, sk, o); armlet(c, o, aw * 0.9); pin(c, 6, sk, o); } },
     { id: 'foreF', parent: 'armF', at: [0, UA], z: 11.1, draw: (c, p, pose, o) => { limb(c, FA, aw * 0.8, aw * 0.66, sk, o); bangles(c, o, FA, aw * 0.72); pin(c, 5.5, sk, o); } },
     { id: 'handF', parent: 'foreF', at: [0, FA], z: 11.2, draw: (c, p, pose, o) => { hand(c, pose.hands?.F || 'open', sk, o); if (pose.hold?.F) weapon(c, pose.hold.F, o); pin(c, 4.5, sk, o); } },
   ];
