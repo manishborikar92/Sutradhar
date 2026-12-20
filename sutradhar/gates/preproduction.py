@@ -254,6 +254,14 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, 
         len(tl.silence_reasons) == len(tl.silences) and all(r.strip() for r in tl.silence_reasons) and all(0 <= a < b <= duration for a, b in tl.silences),
         "give each exceptional silence a reason and valid bounds",
     )
+    from .sound import MAX_HUSH_S
+
+    long_hush = [(a, b) for a, b in tl.silences if b - a > MAX_HUSH_S]
+    g.add(
+        "music_flows_on",
+        not long_hush,
+        f"the music never stops: a hush is a held breath of at most {MAX_HUSH_S} s, these are stops: {long_hush}",
+    )
     ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
     g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
     if shots:

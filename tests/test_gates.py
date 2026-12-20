@@ -111,7 +111,7 @@ def timeline(**kw):
         ],
         events=[{"t": 2.0, "type": "step", "sync": "beat"}, {"t": 2.333, "type": "tap", "sync": "offbeat"}],
         texts=[{"id": "title", "t0": 1, "t1": 4, "text": "सावित्री", "kind": "title"}],
-        silences=[(11.0, 11.6), (27.4, 28.0)],
+        silences=[(11.0, 11.35), (27.4, 27.75)],
         silence_reasons=["hush before entering", "hush before blessing"],
         bridges=[{"t": 12, "kind": "J", "sound": "drum"}, {"t": 28, "kind": "L", "sound": "lamp"}],
         key_actions=[{"name": "kneel", "t0": 14, "t1": 15}, {"name": "rise", "t0": 30, "t1": 31}],
@@ -617,9 +617,13 @@ def test_sound_continuity_checks():
     music[int(sr * 1.5) : int(sr * 4.6)] = 0.0
     gaps = G.music_gaps(music, sr, [(4.0, 4.6)])
     assert len(gaps) == 1 and gaps[0].startswith("1.50-")
+    # a hush is a held breath (at most MAX_HUSH_S): the bed may dip through it, never stop for longer
+    music = tone.copy()
+    music[int(sr * 4.0) : int(sr * 4.35)] = 0.0
+    assert not G.music_gaps(music, sr, [(4.0, 4.35)])
     music = tone.copy()
     music[int(sr * 3.6) : int(sr * 4.6)] = 0.0
-    assert not G.music_gaps(music, sr, [(4.0, 4.6)])
+    assert G.music_gaps(music, sr, [(4.0, 4.6)]), "a long declared silence no longer excuses the music stopping"
 
 
 def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
@@ -631,14 +635,17 @@ def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
     assert not G.gate_story(story(beats=beats), DUR).checks["beat_intervals"][0]
 
 
-def test_one_musical_texture_and_intentional_quiet_are_valid():
+def test_one_musical_texture_and_a_held_breath_are_valid():
     tl = timeline(
         sections=[dict(t=0, id="room", environment="hearth", pace="still", instruments=["veena"])],
-        silences=[(1, 6)],
-        silence_reasons=["A long wait in the dark"],
+        silences=[(1, 1.4)],
+        silence_reasons=["A held breath in the dark"],
         key_actions=[],
     )
     assert G.gate_timeline(tl, DUR).passed
+    tl.silences = [(1, 6)]
+    assert not G.gate_timeline(tl, DUR).checks["music_flows_on"][0], "the music never stops for seconds"
+    tl.silences = [(1, 1.4)]
     tl.sections[0].t = DUR
     assert not G.gate_timeline(tl, DUR).checks["section_times"][0]
     tl.key_actions = timeline().key_actions
