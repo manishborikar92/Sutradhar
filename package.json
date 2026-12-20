@@ -9,9 +9,11 @@
   },
   "scripts": {
     "browser": "hyperframes browser ensure",
-    "doctor": "hyperframes doctor"
+    "doctor": "hyperframes doctor",
+    "theatre": "node theatre/render.mjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "hyperframes": "^0.9.70",
     "puppeteer-core": "^25.18.1"
   }
