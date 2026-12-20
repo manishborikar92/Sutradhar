@@ -6,24 +6,24 @@ import { drift, mix, lerp, clamp, smooth } from '../core/math.mjs';
 export const POSES = {
   stand: { j: { armB: 10, foreB: -8, armF: -10, foreF: -12, thighB: 3, thighF: -3, shinB: 0, shinF: 0, head: 0, torso: 0 } },
   standHold: { j: { armB: 12, foreB: -6, armF: -18, foreF: -40, thighB: 4, thighF: -4 }, hands: { F: 'fist' } },
-  namaste: { j: { armB: -25, foreB: -114, armF: 25, foreF: 137, head: 6, torso: 2, thighB: 3, thighF: -3 } },
-  bless: { j: { armB: 10, foreB: -10, armF: -40, foreF: -112, head: 0, thighB: 3, thighF: -3 } },
-  blessHigh: { j: { armB: 14, foreB: -12, armF: -118, foreF: -22, head: -10, torso: -3, thighB: 3, thighF: -3 } },
-  point: { j: { armB: 10, foreB: -6, armF: -84, foreF: -6, head: 0, thighB: 3, thighF: -3 } },
-  lookUp: { j: { armB: 14, foreB: -10, armF: -28, foreF: -30, head: -24, torso: -4, thighB: 3, thighF: -3 } },
-  shade: { j: { armB: 12, foreB: -8, armF: -40, foreF: -128, head: -8, torso: -2, thighB: 3, thighF: -3 } },
-  shoot: { j: { armF: -92, foreF: 2, armB: -64, foreB: -118, head: -16, torso: -8, thighB: 12, thighF: -16 }, hands: { B: 'fist', F: 'fist' } },
-  shootUp: { j: { armF: -142, foreF: 2, armB: -112, foreB: -86, head: -38, torso: -12, thighB: 12, thighF: -16 }, hands: { B: 'fist', F: 'fist' } },
+  namaste: { j: { armB: -25, foreB: -114, armF: 25, foreF: 137, head: 6, torso: 2, thighB: 3, thighF: -3 }, face: { open: 0.85, brow: 'calm' } },
+  bless: { j: { armB: 10, foreB: -10, armF: -40, foreF: -112, head: 0, thighB: 3, thighF: -3 }, face: { open: 0.85, smile: 0.3 } },
+  blessHigh: { j: { armB: 14, foreB: -12, armF: -118, foreF: -22, head: -10, torso: -3, thighB: 3, thighF: -3 }, face: { open: 0.8, smile: 0.4 } },
+  point: { j: { armB: 10, foreB: -6, armF: -84, foreF: -6, head: 0, thighB: 3, thighF: -3 }, face: { brow: 'stern' } },
+  lookUp: { j: { armB: 14, foreB: -10, armF: -28, foreF: -30, head: -24, torso: -4, thighB: 3, thighF: -3 }, face: { lookY: -1, brow: 'lift', look: 0.6 } },
+  shade: { j: { armB: 12, foreB: -8, armF: -40, foreF: -128, head: -8, torso: -2, thighB: 3, thighF: -3 }, face: { look: 1, brow: 'lift' } },
+  shoot: { j: { armF: -92, foreF: 2, armB: -64, foreB: -118, head: -16, torso: -8, thighB: 12, thighF: -16 }, hands: { B: 'fist', F: 'fist' }, face: { brow: 'stern' } },
+  shootUp: { j: { armF: -142, foreF: 2, armB: -112, foreB: -86, head: -38, torso: -12, thighB: 12, thighF: -16 }, hands: { B: 'fist', F: 'fist' }, face: { brow: 'stern', lookY: -1 } },
   kneel: { j: { thighF: -86, shinF: 88, thighB: 18, shinB: 96, footB: -70, torso: 4, armB: 8, foreB: -18, armF: -16, foreF: -26 } },
-  kneelDrink: { j: { thighF: -92, shinF: 96, thighB: 22, shinB: 104, footB: -70, torso: 50, head: 24, armB: -40, foreB: -20, armF: -62, foreF: -14 } },
-  kneelGrief: { j: { thighF: -90, shinF: 98, thighB: 22, shinB: 100, footB: -70, torso: 22, head: 30, armB: -30, foreB: -110, armF: -40, foreF: -112 } },
-  kneelTouch: { j: { thighF: -88, shinF: 92, thighB: 20, shinB: 98, footB: -70, torso: 32, head: 20, armB: 6, foreB: -30, armF: -78, foreF: -4 } },
+  kneelDrink: { j: { thighF: -92, shinF: 96, thighB: 22, shinB: 104, footB: -70, torso: 50, head: 24, armB: -40, foreB: -20, armF: -62, foreF: -14 }, face: { open: 0.25, lookY: 1 } },
+  kneelGrief: { j: { thighF: -90, shinF: 98, thighB: 22, shinB: 100, footB: -70, torso: 22, head: 30, armB: -30, foreB: -110, armF: -40, foreF: -112 }, face: { open: 0.5, brow: 'sad', lookY: 1, look: 0.1 } },
+  kneelTouch: { j: { thighF: -88, shinF: 92, thighB: 20, shinB: 98, footB: -70, torso: 32, head: 20, armB: 6, foreB: -30, armF: -78, foreF: -4 }, face: { open: 0.6, brow: 'sad', lookY: 1 } },
   sit: { j: { thighF: -90, shinF: 158, thighB: -88, shinB: 160, footF: -60, footB: -60, torso: 0, armB: -10, foreB: -40, armF: 6, foreF: -52 } },
-  sitTired: { j: { thighF: -122, shinF: 128, thighB: -90, shinB: 160, footB: -60, torso: 12, head: 16, armB: -6, foreB: -40, armF: -46, foreF: -36 } },
-  lie: { root: { rot: -90 }, j: { thighF: 4, shinF: 6, thighB: -2, shinB: 4, armF: 6, foreF: -6, armB: -8, foreB: -4, head: -4, torso: 0 } },
-  lieCurl: { root: { rot: -90 }, j: { thighF: -20, shinF: 30, thighB: -10, shinB: 24, armF: -20, foreF: -30, armB: 10, foreB: -20, head: 8, torso: 0 } },
-  onLeg: { j: { thighB: -4, thighF: -64, shinF: 140, footF: 10, armB: 14, foreB: -12, armF: -40, foreF: -112, torso: 0 } },
-  bow: { j: { torso: 36, head: 18, armB: -25, foreB: -114, armF: 25, foreF: 137, thighB: 4, thighF: -4 } },
+  sitTired: { j: { thighF: -122, shinF: 128, thighB: -90, shinB: 160, footB: -60, torso: 12, head: 16, armB: -6, foreB: -40, armF: -46, foreF: -36 }, face: { open: 0.6, brow: 'sad', lookY: 0.6 } },
+  lie: { root: { rot: -90 }, j: { thighF: 4, shinF: 6, thighB: -2, shinB: 4, armF: 6, foreF: -6, armB: -8, foreB: -4, head: -4, torso: 0 }, face: { open: 0 } },
+  lieCurl: { root: { rot: -90 }, j: { thighF: -20, shinF: 30, thighB: -10, shinB: 24, armF: -20, foreF: -30, armB: 10, foreB: -20, head: 8, torso: 0 }, face: { open: 0 } },
+  onLeg: { j: { thighB: -4, thighF: -64, shinF: 140, footF: 10, armB: 14, foreB: -12, armF: -40, foreF: -112, torso: 0 }, face: { open: 0.7, smile: 0.4 } },
+  bow: { j: { torso: 36, head: 18, armB: -25, foreB: -114, armF: 25, foreF: 137, thighB: 4, thighF: -4 }, face: { open: 0.1 } },
 };
 
 /** Blend named or literal poses: blend([[pose, weight], ...]). */
@@ -40,6 +40,7 @@ export function blendPose(a, b, k) {
     j: mix(A.j || {}, B.j || {}, k),
     root: mix(A.root || {}, B.root || {}, k),
     hands: k < 0.5 ? A.hands : B.hands,
+    face: k < 0.5 ? A.face : B.face,
   };
 }
 

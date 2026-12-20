@@ -1,7 +1,7 @@
 // Putting a puppet on the stage: its contact shadow, its lamp-lit halo, then the figure itself,
 // and the performance helpers that turn timed keys into poses.
 import { POSES, alive, addJ } from '../rig/poses.mjs';
-import { mix, inv, ease, rgba } from '../core/math.mjs';
+import { mix, inv, ease, rgba, hash } from '../core/math.mjs';
 
 export function drawFigure(fr, rig, pose, { halo = 0.45, haloColor = '#ffcf7a', haloRadius = 22, shadow = 0.5, ground = null, opts = {}, occlude = 0.9 } = {}) {
   const { ctx } = fr;
@@ -45,7 +45,7 @@ export function drawFigure(fr, rig, pose, { halo = 0.45, haloColor = '#ffcf7a', 
  * A performance: keys [[t, pose, ease?], ...] where pose is a POSES name or {j, hands, hold}.
  * Moves use a back ease by default, the swing of a limb on its pin.
  */
-export function perform(keys, t, { seed = 1, life = 1 } = {}) {
+export function perform(keys, t, { seed = 1, life = 1, face = null, speak = null } = {}) {
   const ks = keys.map(([kt, p, e]) => [kt, typeof p === 'string' ? POSES[p] : p, e]);
   let a = ks[0], b = ks[0];
   for (let i = 0; i < ks.length; i++) {
@@ -55,11 +55,39 @@ export function perform(keys, t, { seed = 1, life = 1 } = {}) {
   const k = a === b ? 0 : (ease[b[2] || 'back'])(inv(a[0], b[0], t));
   const j = mix(a[1].j || {}, b[1].j || {}, k);
   const lv = alive(seed, t, life);
+  const near = k < 0.5 ? a[1] : b[1];
+  const f = { ...(a[1].face || {}), ...(face || {}) };
+  if (f.open == null || f.open > 0.2) f.open = (f.open ?? 1) * blink(seed, t);
+  if (speak) f.mouth = Math.max(f.mouth || 0, speak(t));
   return {
     j: addJ(j, lv.j),
-    hands: (k < 0.5 ? a[1] : b[1]).hands,
+    hands: near.hands,
+    hold: near.hold,
     root: mix(a[1].root || {}, b[1].root || {}, k),
+    face: f,
     sway: lv,
+    t,
+  };
+}
+
+/** Eye openness for a blink every 2.5 to 5 s, closed for about 0.12 s. */
+export function blink(seed, t) {
+  const period = 2.6 + (hash(seed) % 100) / 40;
+  const ph = ((t + (hash(seed + 7) % 100) / 37) % period + period) % period;
+  const d = Math.abs(ph - 0.06);
+  return d > 0.07 ? 1 : d / 0.07;
+}
+
+/** A mouth track from word timings: [{start, end}] in seconds. Opens and closes on each syllable. */
+export function lips(words, { rate = 7.5, amt = 0.8 } = {}) {
+  return (t) => {
+    for (const w of words) {
+      if (t >= w.start - 0.02 && t <= w.end + 0.04) {
+        const u = (t - w.start) * rate;
+        return amt * (0.35 + 0.65 * Math.abs(Math.sin(u * Math.PI)));
+      }
+    }
+    return 0;
   };
 }
 

@@ -54,6 +54,7 @@ export const sahadeva = {
 export const yaksha = {
   id: 'yaksha',
   skin: '#4f8a4a',
+  headScale: 1.8,
   build: { chest: 1.3, waist: 1.2, limb: 1.35, arm: 1.08, leg: 1.04 },
   hair: { color: '#c8471f', wild: true },
   face: { moustache: 2.6, fierce: true, fangs: true, earJewel: '#2b8a7a' },
