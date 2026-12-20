@@ -61,7 +61,7 @@ def fake(monkeypatch):
         return out
 
     orig_claim = O.STAGE_FUNCS["claim"]
-    for name in ("research", "story", "plan", "animate", "animatic", "review"):
+    for name in ("research", "story", "plan", "film", "storyboard", "review"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name))
     monkeypatch.setitem(O.STAGE_FUNCS, "make", stage("make", paid=True))
     monkeypatch.setitem(O.STAGE_FUNCS, "claim", stage("claim", real=claim_non_narrated))
@@ -116,7 +116,7 @@ def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeyp
     calls, _ = fake
     res = O.run(root, topics=TOPICS)
     assert res["status"] == "needs_author" and res["stage"] == "package"
-    assert res["write"] == ["episodes/kaliya/07_release.yaml"] and (root / "episodes/kaliya/07_release.yaml").exists()
+    assert res["write"] == ["episodes/kaliya/04_release.yaml"] and (root / "episodes/kaliya/04_release.yaml").exists()
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     res = O.run(root, "kaliya")
     assert res["status"] == "done", res
@@ -129,7 +129,7 @@ def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeyp
     assert calls["make"] == 1, "a finished film is not rendered again"
 
 
-@pytest.mark.parametrize("stage", ["claim", "research", "story", "plan", "animate", "animatic", "make", "review"])
+@pytest.mark.parametrize("stage", ["claim", "research", "story", "plan", "film", "storyboard", "make", "review"])
 def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fake, monkeypatch, stage):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     calls, kill = fake
@@ -152,11 +152,11 @@ def test_a_changed_input_reruns_only_from_that_stage(root, fake, monkeypatch):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     calls, _ = fake
     O.run(root, topics=TOPICS)
-    scene = root / "episodes" / "kaliya" / "scene.js"
-    scene.write_text(scene.read_text(encoding="utf-8") + "\n// tightened the leap\n", encoding="utf-8")
+    picture = root / "episodes" / "kaliya" / "film.mjs"
+    picture.write_text(picture.read_text(encoding="utf-8") + "\n// tightened the leap\n", encoding="utf-8")
     O.run(root, "kaliya")
     assert calls["research"] == 1 and calls["plan"] == 1
-    assert calls["animate"] == 2 and calls["make"] == 2 and calls["review"] == 2
+    assert calls["film"] == 2 and calls["storyboard"] == 2 and calls["make"] == 2 and calls["review"] == 2
 
 
 def test_a_stale_lock_is_taken_over_and_a_live_one_refused(root, fake, monkeypatch):
@@ -255,92 +255,58 @@ def test_preflight_requires_main_in_git_repo_and_allows_non_git_dir(tmp_path):
     assert not preflight(tmp_path, needs_render=False).checks["on_branch"][0]
 
 
-def test_animate_waits_for_the_blocking_and_the_score(tmp_path):
-    """A film is blocked for the scene kit: the run waits for 06_blocking.yaml and score.py to
-    differ from the starter, then runs the blocking gate. A film with its own scene.js needs no
-    blocking."""
-    from sutradhar.paths import STARTER
-
-    (tmp_path / "episodes").mkdir()
-    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
-    edir = tmp_path / "episodes" / SAMPLE
-    shutil.copytree(STARTER, edir)
-    for f in ("episode.yaml", "04_shots.yaml", "05_timeline.yaml"):
-        shutil.copy(SAMPLE_DIR / f, edir / f)
-    c = O.Ctx(tmp_path, SAMPLE, state=None)
-    out = O._animate(c)
-    assert out.status == "needs_author" and out.write == ["episodes/sample/06_blocking.yaml", "episodes/sample/score.py"]
-
-    shutil.copy(SAMPLE_DIR / "06_blocking.yaml", edir / "06_blocking.yaml")
-    (edir / "score.py").write_text((edir / "score.py").read_text(encoding="utf-8") + "\n# the film's own score\n", encoding="utf-8")
-    assert O._animate(c).status == "done"
-
-    b = edir / "06_blocking.yaml"
-    b.write_text(b.read_text(encoding="utf-8").replace("archetype: king", "archetype: emperor"), encoding="utf-8")
-    out = O._animate(c)
-    assert out.status == "needs_author" and out.repair and any("cast_from_library" in f for f in out.failures)
-
-    b.unlink()
-    (edir / "scene.js").write_text("// this film draws itself\n", encoding="utf-8")
-    assert O._animate(c).status == "done"
-
-
-def test_story_runs_before_script_and_animatic_requires_approve_before_make(tmp_path, monkeypatch, capsys):
-    from sutradhar import animatic as A
-    from sutradhar.paths import STARTER, build_dir
-
-    assert STAGES.index("story") < STAGES.index("script") < STAGES.index("animatic") < STAGES.index("make")
-
+def _film_episode(tmp_path):
+    """The sample film in a project of its own, with the theatre library beside it."""
     (tmp_path / "episodes").mkdir()
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
     shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
-    edir = tmp_path / "episodes" / SAMPLE
+    (tmp_path / "theatre").symlink_to(ROOT / "theatre", target_is_directory=True)
+    return tmp_path / "episodes" / SAMPLE
+
+
+def test_the_film_stage_waits_for_the_film_and_the_score(tmp_path):
+    """The run waits until film.mjs and score.py differ from the starter, then runs the plan gate."""
+    from sutradhar.paths import STARTER
+
+    edir = _film_episode(tmp_path)
+    shutil.copytree(STARTER, edir)
+    for f in ("episode.yaml", "02_bible.yaml", "03_timeline.yaml", "01_story/beats.yaml"):
+        shutil.copy(SAMPLE_DIR / f, edir / f)
+    c = O.Ctx(tmp_path, SAMPLE, state=None)
+    out = O._film(c)
+    assert out.status == "needs_author" and out.write == ["episodes/sample/film.mjs", "episodes/sample/score.py"]
+    shutil.copy(SAMPLE_DIR / "film.mjs", edir / "film.mjs")
+    shutil.copy(SAMPLE_DIR / "score.py", edir / "score.py")
+    assert O._film(c).status == "done"
+    f = edir / "film.mjs"
+    f.write_text(f.read_text(encoding="utf-8").replace("place: 'hut'", "place: 'palace'"), encoding="utf-8")
+    out = O._film(c)
+    assert out.status == "needs_author" and out.repair and any("places_in_bible" in x for x in out.failures)
+    f.write_text("export default {};\n// not a film\n", encoding="utf-8")
+    out = O._film(c)
+    assert out.status == "needs_author" and "does not run" in out.message
+
+
+def test_story_runs_before_script_and_the_storyboard_is_signed_off_before_make(tmp_path, monkeypatch):
+    from sutradhar import film
+    from sutradhar.paths import STARTER
+
+    assert STAGES.index("story") < STAGES.index("script") < STAGES.index("film") < STAGES.index("storyboard") < STAGES.index("make")
+    edir = _film_episode(tmp_path)
     shutil.copytree(STARTER, edir)
     shutil.copy(SAMPLE_DIR / "00_brief.yaml", edir / "00_brief.yaml")
     shutil.copy(SAMPLE_DIR / "01_research/dossier.yaml", edir / "01_research/dossier.yaml")
-
     c = O.Ctx(tmp_path, SAMPLE, state=load_state(edir, SAMPLE))
-    # Untouched starter beats.yaml blocks at story before script
     out_story = O._story(c)
     assert out_story.status == "needs_author" and out_story.write == ["episodes/sample/01_story/beats.yaml"]
 
-    # Mock heavy score/render for animatic stage flow
     shutil.copytree(SAMPLE_DIR, edir, dirs_exist_ok=True)
-    monkeypatch.setattr(O.P, "build_score", lambda root, spec: None)
-    monkeypatch.setattr(O.P, "build_master", lambda root, spec: None)
-
-    def fake_anim(root, spec):
-        adir = build_dir(root, spec.slug) / "animatic"
-        adir.mkdir(parents=True, exist_ok=True)
-        mp4 = adir / "animatic.mp4"
-        mp4.write_bytes(b"fake-animatic-mp4")
-        (adir / "contact_sheet.jpg").write_bytes(b"fake-jpg")
-        cur = A.scene_inputs(root, spec.slug)
-        import hashlib
-
-        (adir / "meta.json").write_text(
-            json.dumps({"slug": spec.slug, "inputs": cur, "sha256": hashlib.sha256(mp4.read_bytes()).hexdigest()}),
-            encoding="utf-8",
-        )
-        return {"animatic": str(mp4), "contact_sheet": str(adir / "contact_sheet.jpg")}
-
-    monkeypatch.setattr(A, "animatic", fake_anim)
     monkeypatch.setattr(cli, "ROOT", tmp_path)
-
-    # First animatic run builds animatic and waits cleanly (repair=False)
-    out = O._animatic(c)
+    out = O._storyboard(c)
     assert out.status == "needs_author" and not out.repair and "--approve" in out.message
-    assert not A.animatic_approved(tmp_path, SAMPLE)
-
-    # Approving via CLI signs off and unblocks stage
-    assert cli.main(["animatic", SAMPLE, "--approve"]) == 0
-    assert A.animatic_approved(tmp_path, SAMPLE)
-    assert O._animatic(c).status == "done"
-
-    # Editing timeline invalidates prior animatic approval
-    tl = edir / "05_timeline.yaml"
+    assert out.outputs["storyboard"].endswith("storyboard.jpg")
+    assert cli.main(["storyboard", SAMPLE, "--approve"]) == 0
+    assert film.storyboard_approved(tmp_path, SAMPLE) and O._storyboard(c).status == "done"
+    tl = edir / "03_timeline.yaml"
     tl.write_text(tl.read_text(encoding="utf-8") + "\n# retimed\n", encoding="utf-8")
-    assert not A.animatic_approved(tmp_path, SAMPLE)
-    capsys.readouterr()
-    assert cli.main(["animatic", SAMPLE, "--approve"]) == 1
-    assert "re-run" in capsys.readouterr().err
+    assert not film.storyboard_approved(tmp_path, SAMPLE), "a retimed film is looked at again"

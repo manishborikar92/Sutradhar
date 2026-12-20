@@ -33,7 +33,7 @@ from ..gates import aksharas
 from ..paths import episode_dir
 from .eleven import ElevenLabs, VoiceError, VoiceQuotaError
 
-SPOKEN = ("narration", "dialogue", "framing")  # captions are read on screen, never spoken
+SPOKEN = ("narration", "framing")  # captions are read on screen, never spoken
 SR = 48000
 SILENCE_DB = -45.0
 
@@ -136,9 +136,8 @@ def tags(direction: str) -> str:
 
 
 def spoken_text(text: str) -> str:
-    """The words a line speaks: a leading "Name:" speaker tag marks the speaker, not spoken aloud."""
-    head, sep, rest = text.partition(":")
-    return rest.strip() if sep and len(head) <= 24 and " " not in head.strip() else text.strip()
+    """The words a line speaks, as the narrator says them."""
+    return text.strip()
 
 
 def requests(script: Script, root: Path) -> list[Request]:

@@ -1,9 +1,5 @@
-# A Sutradhar episode. Fill the production documents (00_brief to 06_blocking), then:
-#   python -m sutradhar check <slug>     the pre-production gates
-#   python -m sutradhar preview <slug>   a contact sheet of the picture
-#   python -m sutradhar make <slug>      the finished, QA-checked MP4 and its review pack
-# Every time lives in 05_timeline.yaml; scene.js and score.py read it, so picture and sound
-# always move together. cues here are extra named times shared by both (optional).
+# The test suite's own film: its length, frame rate, seed and mix. Every time the picture and the
+# sound share lives in 03_timeline.yaml.
 slug: sample
 title:
   hi: राजा और ऋषि
@@ -11,7 +7,6 @@ title:
 duration: 24.0
 fps: 30
 seed: 20261211
-fonts: ["Poppins", "Noto Sans Devanagari", "Rozha One"]
 cues: {}
 audio:
   ambience_duck_db: 1.0

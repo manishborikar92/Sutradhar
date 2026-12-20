@@ -1,20 +1,18 @@
 """The production documents: what each studio role hands to the next.
 
-Every episode folder has, next to episode.yaml, scene.js and score.py:
+Every episode folder holds episode.yaml, film.mjs (the picture) and score.py (the sound) next to:
 
     00_brief.yaml               Producer            what we are making and the limits
     01_research/dossier.yaml    Researcher          sources and quoted facts the film may state
-    01_story/script.yaml        Story Writer        every line said or shown, each resting on dossier facts
-    01_story/read_through.yaml  Story Editor        script read-through before any voice is recorded
-    01_story/beats.yaml         Story Writer        logline, structure, arc, beat sheet, facts
-    02_bible.yaml               Creative Director   references, palette, camera grammar, sound palette
-    03_art/                     Art Director        color_script.png, model_sheet.png, style frames (generated)
-    04_shots.yaml               Cinematographer     shot list with framing, angle, move and why
-    05_timeline.yaml            Music Director      tempo grid, sections, cues, events, texts, silences, bridges
-    06_blocking.yaml            Animation Director  cast, set, walks, acting, sky, light, camera for the scene kit (sutradhar/blocking.py)
+    01_story/beats.yaml         Story Writer        logline, arc, beat sheet (intensity and feeling), facts
+    01_story/script.yaml        Story Writer        every line the narrator says, each resting on dossier facts
+    01_story/read_through.yaml  Story Editor        the script read as a newcomer hears it, before any voice
+    02_bible.yaml               Creative Director   tone, palette, the cast and places from the libraries, music
+    03_timeline.yaml            Editor              tempo grid, sections, events, texts, silences, bridges
+    04_release.yaml             Publisher           titles, description, tags, thumbnail lockup
 
-The timeline is the single source of truth for time: scene.js receives it through the
-generated cues.js (CUES, TIMELINE) and score.py receives the same object.
+The timeline is the one source of time: film.mjs anchors every plate to a word of the narration
+the timeline places, and score.py receives the same timeline.
 """
 
 from __future__ import annotations
@@ -25,10 +23,6 @@ from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field, model_validator
-
-FRAMINGS = ("ews", "ws", "fs", "ms", "mcu", "cu", "ecu", "insert")
-ANGLES = ("eye", "low", "high", "top", "ots", "dutch")
-MOVES = ("static", "push", "pull", "pan", "tilt", "track", "crane", "zoom", "handheld", "rack", "whip", "orbit")
 
 
 class Brief(BaseModel):
@@ -56,8 +50,9 @@ class Beat(BaseModel):
     emotion: float = Field(ge=-1, le=1, default=0.0)  # valence
     intensity: float = Field(ge=0, le=1, default=0.5)
     colors: list[str] = []
-    # what each character feels in this beat: {character id: emotion or [emotions]}, names from
-    # puppet.js EMOTIONS. The picture gate checks the faces on screen against it.
+    # who is in this beat and what each feels: {cast id: feeling}. The director frames the beat by
+    # its intensity and emotion; the continuity check sees every character named here on screen
+    # during the beat.
     feel: dict[str, str | list[str]] = {}
 
 
@@ -98,87 +93,48 @@ class Story(BaseModel):
     facts: list[Fact] = []
 
 
-class Reference(BaseModel):
-    work: str
-    learn: str
-    avoid: str
-
-
 class Music(BaseModel):
-    """The film's own band and harmony: the score must play exactly this ensemble."""
+    """The film's band and harmony: the score plays exactly this ensemble, led by `lead`."""
 
     ensemble: list[str]  # instrument names, as sutradhar.audio.instruments.NAMES spells them
+    lead: str = "bansuri"  # the instrument that carries the melody through the film
     mode: str  # a scale from sutradhar.audio.theory.SCALES
     tonic: str = "D"  # the Sa the whole score is pitched on: C, C#, D ... B (octave 3)
     tempo: int = 0  # beats a minute; 0 for free time
-    meter: str = "free"  # e.g. "4 (teental feel)", "7 (rupak)", "free"
+    meter: str = "free"  # e.g. "8 (keherwa)", "7 (rupak)", "free"
     form: str  # how the music is shaped over the film, in a sentence
 
 
-class Identity(BaseModel):
-    """What makes this film its own film. Every field is compared with every film already made
-    (sutradhar.identity): a new film must not share its band, mode, sound world or story shape.
-    The picture's medium, motion and lettering are the house look's (engine/look), the same in
-    every film, so a film differs by its story, staging, palette, camera and music."""
+class CastMember(BaseModel):
+    """A character of the film, cast from the library (theatre/cast). `id` is the name the beats
+    and the film use, the id the puppet carries on screen (a cast entry that takes an argument,
+    like nakshatra(k), is seen as any of its figures); `names` are how the narration names the
+    character, each form as spoken, so the continuity check can see who a line is about;
+    `not_in` are phrases where a name means something else (a source's title, a place)."""
 
-    music: Music
-    sound_world: list[str]  # the places and materials the effects come from
-    structure: str  # the shape of the story
-    opening: str  # the first image
-    signature: str  # the image people remember
-    ending: str  # the last image
+    id: str
+    identity: str  # the library entry: "shiva", or "nakshatra(3)" for one that takes an argument
+    role: str = ""
+    names: list[str] = []
+    not_in: list[str] = []
+
+
+class Place(BaseModel):
+    """A place the film's plates use (a plate's spec.place) and the library set that draws it
+    (a function exported from theatre/sets), or "film" for a place drawn in film.mjs alone."""
+
+    id: str
+    set: str
+    what: str = ""
 
 
 class Bible(BaseModel):
     tone: str
-    references: list[Reference]
     palette: list[str]
-    text_color: str = "#F4E6C8"
-    text_bg: str = "#2A1608"
-    camera_grammar: list[str] = []
-    native_move: str
-    signature_shot: str
-    style_frames: list[float] = []
-    identity: Identity
-
-    def declared(self, shots: list | None = None) -> dict:
-        """The identity as the ledger keeps it and the declared check compares it: the bible's
-        identity plus its palette, camera grammar and the cuts the shot list uses."""
-        d = self.identity.model_dump()
-        d.update(palette=list(self.palette), camera=list(self.camera_grammar))
-        if shots is not None:
-            d["transitions"] = sorted({s.transition for s in shots})
-        return d
-
-
-class CamKey(BaseModel):
-    """One key of a continuous camera inside a take (scene.js pathCamera uses the same keys)."""
-
-    t: float
-    framing: Literal[FRAMINGS]  # type: ignore[valid-type]
-    on: str = ""  # what the camera holds: a character id or a place in the world
-    hold: bool = False
-
-
-class Shot(BaseModel):
-    """A take and the story reason for its framing and transition."""
-
-    id: str
-    start: float
-    end: float
-    framing: Literal[FRAMINGS]  # type: ignore[valid-type]
-    angle: Literal[ANGLES] = "eye"  # type: ignore[valid-type]
-    move: Literal[MOVES] = "static"  # type: ignore[valid-type]
-    transition: str = "cut"  # cut, dissolve, flash, whip, dip, or the look's own lamp or curtain (engine/look/kit.js TRANSITIONS)
-    subject: str = ""
-    key: bool = False
-    why: str
-    path: list[CamKey] = []  # camera keys inside the take, in time order
-    cut_reason: str = ""  # why this take starts with a cut (every take after the first)
-
-
-class ShotList(BaseModel):
-    shots: list[Shot]
+    cast: list[CastMember]
+    places: list[Place]
+    music: Music
+    sound_world: list[str] = []  # the places and materials the effects come from
 
 
 class Section(BaseModel):
@@ -201,9 +157,7 @@ class Event(BaseModel):
     material: str = ""
     gain: float = 1.0
     pan: float = 0.0
-    sync: Literal["beat", "offbeat", "free", "gesture", "contact", "word", "anticipation"] = "free"
-    who: str = ""
-    target: str = ""  # what a contact event hits (e.g. "trunk"): the picture gate checks the tool meets it
+    sync: Literal["beat", "offbeat", "free", "word"] = "free"
 
 
 class Text(BaseModel):
@@ -213,7 +167,6 @@ class Text(BaseModel):
     text: str
     kind: Literal["title", "subtitle", "caption", "label"] = "subtitle"
     read: bool = True  # False: not meant to be read in full
-    who: str = ""  # speaker: their mouth moves with the line (lip-sync track in cues.js)
 
 
 class Bridge(BaseModel):
@@ -229,13 +182,6 @@ class Pause(BaseModel):
     reason: str = Field(min_length=4)
 
 
-class KeyAction(BaseModel):
-    name: str
-    t0: float
-    t1: float
-    who: list[str] = []  # the figures who play it; left out, the biggest key figure on screen carries it
-
-
 class Timeline(BaseModel):
     pauses: list[Pause] = []
     silence_reasons: list[str] = []
@@ -248,7 +194,6 @@ class Timeline(BaseModel):
     texts: list[Text] = []
     silences: list[tuple[float, float]] = []
     bridges: list[Bridge] = []
-    key_actions: list[KeyAction] = []
 
     @model_validator(mode="after")
     def _names(self):
@@ -261,7 +206,7 @@ class Timeline(BaseModel):
 # ---------------------------------------------------------------- loading
 class _Loader(yaml.SafeLoader):
     """YAML 1.2 booleans: only true and false. YAML 1.1 also reads on, off, yes and no as
-    booleans, which turned every camera key's `on:` into the key True and lost what it held."""
+    booleans, which would turn a key named `on:` into True and lose what it held."""
 
 
 _Loader.yaml_implicit_resolvers = {k: [r for r in v if r[0] != "tag:yaml.org,2002:bool"] for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
@@ -314,13 +259,16 @@ class Dossier(BaseModel):
 class Line(BaseModel):
     id: str
     text: str
-    kind: Literal["narration", "dialogue", "caption", "framing"] = "narration"
-    who: str = "narrator"
+    kind: Literal["narration", "caption", "framing"] = "narration"
+    who: Literal["narrator"] = "narrator"  # one narrator tells every film; no character speaks
     facts: list[str] = []  # dossier fact ids this line rests on; framing lines state no fact
     t: float | None = None
     # how a spoken line is performed, as ElevenLabs v4 audio tags without brackets, e.g.
     # "warmly" or "whispering, awed". Voiced as leading [tags]; never shown on screen.
     direction: str = ""
+    # cast ids this line names without showing them, on purpose: a source's title ("शिव पुराण"),
+    # reported speech, a promise of someone yet to come. Everyone else it names is on screen.
+    offscreen: list[str] = []
 
 
 class Script(BaseModel):
@@ -331,7 +279,7 @@ class Script(BaseModel):
     hooks_considered: list[str] = []  # candidate opening hooks compared before choosing lines[0]
     lines: list[Line]
     ending: str = ""  # how the last line closes the story
-    voices: dict[str, str] = {}  # who -> ElevenLabs voice id; unlisted speakers use config elevenlabs.voice_id
+    voices: dict[str, str] = {}  # narrator -> ElevenLabs voice id, to override config elevenlabs.voice_id
 
 
 class Answer(BaseModel):
@@ -344,7 +292,7 @@ class ReadThrough(BaseModel):
     recorded, as a newcomer would hear it. `script` is the digest of the script it was read
     on (`python -m sutradhar check` prints the current one), so a changed script is read
     again. `answers` answers each question in config.yaml story_edit.questions; a film may add
-    questions of its own. `approved` locks owner Checkpoint 1 before any voice credits spend."""
+    questions of its own. `approved` is the owner's sign-off on the story and script, before any voice credits are spent."""
 
     script: str = ""
     reader: str = "story editor"
@@ -369,8 +317,7 @@ FILES = {
     "story": "01_story/beats.yaml",
     "read_through": "01_story/read_through.yaml",
     "bible": "02_bible.yaml",
-    "shots": "04_shots.yaml",
-    "timeline": "05_timeline.yaml",
+    "timeline": "03_timeline.yaml",
 }
 MODELS = {
     "brief": Brief,
@@ -379,7 +326,6 @@ MODELS = {
     "story": Story,
     "read_through": ReadThrough,
     "bible": Bible,
-    "shots": ShotList,
     "timeline": Timeline,
 }
 

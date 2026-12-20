@@ -1,7 +1,7 @@
 """Lay the takes on the film's timeline: each spoken line starts speaking at its timeline
 text's t0 (the text with the same id as the script line), and the whole narration is written
-as one WAV the master ducks the score under. The same placement gives word times for the
-captions' timing check and the puppets' lip-sync.
+as one WAV the master ducks the score under. The same placement gives the word times the
+captions and the film's plates are timed to.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def place(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> tuple[lis
             missing.append(f"{ln.id}: no take")
             continue
         if x is None:
-            missing.append(f"{ln.id}: no timeline text with this id (05_timeline.yaml texts)")
+            missing.append(f"{ln.id}: no timeline text with this id (03_timeline.yaml texts)")
             continue
         placed.append(Placed(t, x.t0 - t.lead, x.t0, x.t0 + t.speech, (x.t0, x.t1)))
     placed.sort(key=lambda p: p.speak)
@@ -135,7 +135,7 @@ def spoken_words(words):
 
 
 def film_words(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> dict[str, list[list]]:
-    """{line id: [[word, start, end], ...]} in film time, for lip-sync and caption timing."""
+    """{line id: [[word, start, end], ...]} in film time, for the captions and the plates."""
     placed, _ = place(script, tl, takes)
     aligned = {}
     for p in placed:

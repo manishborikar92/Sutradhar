@@ -6,7 +6,7 @@
 # and a changed script must be read again.
 script: ""
 reader: story editor
-approved: false         # owner Checkpoint 1: set true only after reviewing beats, script and read-through
+approved: false         # the owner's sign-off: set true only after they review the beats, script and read-through
 answers:
   hook: { ok: null, note: "" }
   curiosity_gap: { ok: null, note: "" }

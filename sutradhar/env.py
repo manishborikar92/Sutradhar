@@ -2,8 +2,8 @@
 root (gitignored). Values are never logged, printed or written anywhere else; errors name the
 variable, never its value.
 
-    ELEVENLABS_API_KEY       voice (phase 4)
-    YOUTUBE_CLIENT_ID        Google Cloud OAuth desktop client (phase 7)
+    ELEVENLABS_API_KEY       narration
+    YOUTUBE_CLIENT_ID        Google Cloud OAuth desktop client (publishing)
     YOUTUBE_CLIENT_SECRET
     YOUTUBE_REFRESH_TOKEN    written by `python -m sutradhar youtube auth`
 """

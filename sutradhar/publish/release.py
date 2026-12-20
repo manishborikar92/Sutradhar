@@ -1,12 +1,12 @@
-"""Packaging (phase 6): everything the upload needs, checked before anything leaves the machine.
+"""Packaging: everything the upload needs, checked before anything leaves the machine.
 
-The author writes episodes/<slug>/07_release.yaml (title, description, tags, hashtags, the
+The author writes episodes/<slug>/04_release.yaml (title, description, tags, hashtags, the
 cover frame). The sources block and the AI disclosure are generated from the dossier and the
 brief, so they are never forgotten or invented. `build` checks it all (gate_release), cuts the
 cover from the approved video, and writes build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
-    cover.jpg        the thumbnail: the picked 9:16 P1-R1 design (thumbnail.py)
+    cover.jpg        the thumbnail: the picked 9:16 design (thumbnail.py)
     metadata.md      the metadata sheet, also kept in episodes/<slug>/ (metadata.md, metadata.json)
     captions.srt     the film's captions
     metadata.json    exactly what the upload will send (snippet and status, minus publishAt)
@@ -34,7 +34,7 @@ from ..ledger import Ledger, now
 from ..paths import build_dir, episode_dir
 from ..review import file_sha256
 
-RELEASE_FILE = "07_release.yaml"
+RELEASE_FILE = "04_release.yaml"
 ANGLE = re.compile(r"[<>]")
 HASHTAG = re.compile(r"^#[\wऀ-ॿ]{2,40}$")
 LOUD = ("shocking", "you won't believe", "must watch", "100%", "gone wrong", "!!!")
@@ -45,7 +45,7 @@ class ReleaseError(RuntimeError):
 
 
 class ThumbOption(BaseModel):
-    """One thumbnail to choose from: a frame of the film and its P1-R1 Hinglish framing/copy."""
+    """One thumbnail to choose from: a frame of the film and its Hinglish lettering."""
 
     t: float = Field(ge=0)  # seconds into the film
     headline: str = ""  # default: the thumbnail's headline
@@ -56,7 +56,7 @@ class ThumbOption(BaseModel):
 
 
 class Thumbnail(BaseModel):
-    """A 9:16 P1-R1 Hinglish upper-sky thumbnail drawn by the film itself with captions off."""
+    """A 9:16 Hinglish thumbnail lettered in the upper sky, drawn from the film with captions off."""
 
     headline: str  # 1-4 words in Hinglish, the story's hook (e.g. "Sab Kuch Thukraya!")
     eyebrow: str = ""  # optional short Hinglish story pill above the headline (e.g. "Kathopanishad")
@@ -67,7 +67,7 @@ class Thumbnail(BaseModel):
 
 
 class Release(BaseModel):
-    """07_release.yaml, written by the author in natural Hinglish (Roman-script Hindi)."""
+    """04_release.yaml, written by the author in natural Hinglish (Roman-script Hindi)."""
 
     title: str
     title_options: list[str] = []  # the titles considered; `title` is the pick and one of them
@@ -256,7 +256,7 @@ def sheet_markdown(slug: str, s: dict) -> str:
     title, each other title, the description, tags, hashtags, the pinned comment and the
     thumbnail headline) sits in its own fenced block, so each copies whole and alone; notes
     and settings stay plain text. Show metadata the same way wherever it is shared."""
-    out = [f"# {s['title']}", "", f"Metadata for `{slug}`, written by `python -m sutradhar metadata {slug}` from 07_release.yaml.", ""]
+    out = [f"# {s['title']}", "", f"Metadata for `{slug}`, written by `python -m sutradhar metadata {slug}` from 04_release.yaml.", ""]
     out += ["## Title", "", *copy_block(s["title"])]
     others = [o for o in s["title_options"] if o != s["title"]]
     if others:
@@ -324,7 +324,7 @@ def build(root: Path, slug: str, duration: float) -> dict:
     out.mkdir(parents=True)
     shutil.copyfile(mp4, out / "video.mp4")
     if r.thumbnail is None:
-        raise ReleaseError("07_release.yaml has no thumbnail plan")
+        raise ReleaseError("04_release.yaml has no thumbnail plan")
     shutil.copyfile(TH.picked(root, slug, r), out / "cover.jpg")
     srt = build_dir(root, slug) / "output" / "captions.srt"
     if srt.exists():

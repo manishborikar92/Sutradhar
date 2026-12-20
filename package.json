@@ -1,20 +1,16 @@
 {
   "name": "sutradhar",
   "version": "2.0.0",
-  "description": "Code-only animation studio for vertical shorts: HyperFrames renders the engine's canvas films",
+  "description": "The theatre renderer: puppet-theatre films drawn in code with a canvas, frame by frame",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
-    "browser": "hyperframes browser ensure",
-    "doctor": "hyperframes doctor",
-    "theatre": "node theatre/render.mjs"
+    "render": "node theatre/render.mjs"
   },
   "dependencies": {
-    "@napi-rs/canvas": "^1.2.1",
-    "hyperframes": "^0.9.70",
-    "puppeteer-core": "^25.18.1"
+    "@napi-rs/canvas": "^1.2.1"
   }
 }

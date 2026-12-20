@@ -12,7 +12,7 @@ claimed, in production, produced or published. Every verdict carries its evidenc
 "review" means an agent must decide and record why (`sutradhar ledger judge`); unattended
 runs treat review as duplicate and move on. Thresholds: config.yaml `dedupe`.
 
-The live-channel layer (titles of uploads made by hand) joins in the publishing phase.
+The live channel (titles of uploads made by hand) is read in by `youtube sync`.
 """
 
 from __future__ import annotations

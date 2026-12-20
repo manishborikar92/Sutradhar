@@ -2,13 +2,13 @@
 
 `check` answers for one episode: every file the film is made from must be committed and
 unchanged, every voice take must be on disk and be the very file that was approved, and the
-fonts the film names must ship with the engine. Renders, sound files and review packs are
+theatre library (with its fonts) must be committed. Renders, sound files and review packs are
 not kept in git: they are rebuilt from these sources by `python -m sutradhar make`.
 
 `toolchain` lists the tools a render was made with; the ledger keeps it with an approved film.
 `compare` measures a re-render against the original: frame by frame (SSIM, PSNR) and the
-sound sample by sample. Renders are not bit-identical across machines (FFmpeg, Chrome and the
-encoders differ), so the bar is "looks and sounds the same", not "same bytes".
+sound sample by sample. Renders are not bit-identical across machines (FFmpeg, the canvas
+library and the encoders differ), so the bar is "looks and sounds the same", not "same bytes".
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from .episode import load_episode
 from .paths import episode_dir
 
 # what a film is made from besides its own folder: a change here changes every film
-SHARED = ("engine", "sutradhar", "config.yaml", "package.json", "package-lock.json", "pyproject.toml", "constraints.txt")
+SHARED = ("theatre", "sutradhar", "config.yaml", "package.json", "package-lock.json", "pyproject.toml", "constraints.txt")
 # files in an episode folder that are rebuilt or belong to one run on one PC
-LOCAL = ("state.json", ".run.lock", "03_art/", "__pycache__/")
+LOCAL = ("state.json", ".run.lock", "__pycache__/")
 
 
 @dataclass
@@ -75,12 +75,10 @@ def check(root: Path, slug: str) -> Report:
     if changed:
         rep.problems.append(f"changed since the last commit: {', '.join(changed)}")
 
-    spec = load_episode(root, slug)
+    load_episode(root, slug)
     _check_takes(root, slug, rep)
-    css = (root / "engine" / "fonts" / "fonts.css").read_text(encoding="utf-8") if (root / "engine" / "fonts" / "fonts.css").exists() else ""
-    for font in spec.fonts:
-        if f"'{font}'" not in css and f'"{font}"' not in css:
-            rep.problems.append(f"font {font} is not in engine/fonts/fonts.css")
+    if not any((root / "theatre" / "fonts").glob("*.woff2")):
+        rep.problems.append("theatre/fonts has no fonts: the captions and posters cannot be drawn")
     last = _git(root, "log", "-1", "--format=%h %cs", "--", ep).strip()
     rep.notes.append(f"sources last committed in {last}" if last else "the episode has never been committed")
     rep.notes += _ledger_note(root, slug)
@@ -144,9 +142,9 @@ def toolchain(root: Path) -> dict:
     out = {"python": platform.python_version(), "numpy": numpy.__version__, "scipy": scipy.__version__, "os": f"{platform.system()} {platform.machine()}"}
     out["node"] = _version(["node", "-v"])
     out["ffmpeg"] = _version(["ffmpeg", "-version"], r"ffmpeg version (\S+)")
-    pkg = root / "node_modules" / "hyperframes" / "package.json"
+    pkg = root / "node_modules" / "@napi-rs" / "canvas" / "package.json"
     if pkg.exists():
-        out["hyperframes"] = json.loads(pkg.read_text(encoding="utf-8")).get("version", "")
+        out["canvas"] = json.loads(pkg.read_text(encoding="utf-8")).get("version", "")
     try:
         out["commit"] = _git(root, "rev-parse", "--short", "HEAD").strip()
     except (RuntimeError, FileNotFoundError):

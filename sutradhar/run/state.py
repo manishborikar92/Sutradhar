@@ -2,7 +2,7 @@
 how many tries and at what cost, so a run that is stopped or killed carries on where it was.
 
 A stage counts as done only for the inputs it ran on. When an input file changes (a fixed
-dossier, an edited scene.js), that stage and every stage after it run again; a done stage
+dossier, an edited film.mjs), that stage and every stage after it run again; a done stage
 whose inputs are unchanged is never repeated, so paid work (voice, renders) is not paid twice.
 """
 
@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 from ..ledger import now
 
-STAGES = ("preflight", "ideate", "claim", "research", "story", "script", "voice", "plan", "animate", "animatic", "make", "review", "package")
+STAGES = ("preflight", "ideate", "claim", "research", "story", "script", "voice", "plan", "film", "storyboard", "make", "review", "package")
 StageStatus = Literal["pending", "done", "skipped", "needs_author", "blocked", "failed"]
 STATE_FILE = "state.json"
 LOCK_FILE = ".run.lock"

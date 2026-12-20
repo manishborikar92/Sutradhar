@@ -7,8 +7,9 @@
     audio: { voice_duck_db: 9.0, duck_effects: 0.4 }   # how far the score steps aside for the voices, if the film speaks
     master: { lufs: -14.0, true_peak: -1.5 }
 
-Named times live in 05_timeline.yaml; scene.js and score.py both receive them, so every
-hit in the picture and the sound lands on the same frame.
+Named times live here (cues) and in 03_timeline.yaml (sections, events anchored to the
+narration's words); film.mjs and score.py both receive them, so every hit in the picture and
+the sound lands on the same frame.
 """
 
 from __future__ import annotations
@@ -66,7 +67,6 @@ class EpisodeSpec(BaseModel):
     width: int = 1080
     height: int = 1920
     seed: int = 20261211
-    fonts: list[str] = ["Poppins", "Noto Sans Devanagari", "Rozha One"]
     cues: dict[str, float] = {}
     audio: AudioSpec = AudioSpec()
     master: MasterSpec = MasterSpec()
@@ -95,7 +95,7 @@ def load_episode(root: Path, slug: str) -> EpisodeSpec:
     spec = EpisodeSpec(**data)
     if spec.slug != slug:
         raise ValueError(f"episode.yaml slug {spec.slug!r} does not match folder {slug!r}")
-    for f in ("scene.js", "score.py"):
+    for f in ("film.mjs", "score.py"):
         if not (d / f).exists():
             raise FileNotFoundError(f"{d / f} is missing")
     return spec

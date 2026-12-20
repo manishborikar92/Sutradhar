@@ -9,9 +9,8 @@ from itertools import pairwise
 from pathlib import Path
 
 from ..config import config
-from ..documents import Bible, Brief, ShotList, Story, Timeline
+from ..documents import Bible, Brief, Story, Timeline
 from .common import FRAME, GateResult
-from .engine_data import emotion_faces, transitions
 
 
 def _norm(s: str) -> str:
@@ -82,92 +81,47 @@ def gate_story(s: Story, duration: float, root: Path | None = None) -> GateResul
     )
     g.add("facts_sourced", all(f.source.strip() for f in s.facts), "every fact needs a source")
     g.add("beats_have_colors", all(b.colors for b in beats), "each beat needs colors for the color script")
-    # acting is planned with the story: every beat says what its characters feel, by name
+    # who is in each beat is planned with the story, by the characters' ids
     if s.characters:
-        ids, names = {c.id for c in s.characters}, set(emotion_faces())
+        ids = {c.id for c in s.characters}
         bare = [b.beat for b in beats if not b.feel]
-        bad = [
-            f"{b.beat}: {who}={v}"
-            for b in beats
-            for who, v in b.feel.items()
-            if who not in ids or any(n not in names for n in ([v] if isinstance(v, str) else v))
-        ]
-        g.add(
-            "beats_declare_feelings", not bare and not bad, f"beats without feel {bare[:4]}; unknown character or emotion {bad[:4]} (emotions: {sorted(names)})"
-        )
+        bad = [f"{b.beat}: {who}" for b in beats for who in b.feel if who not in ids]
+        g.add("beats_declare_who", not bare and not bad, f"beats without feel {bare[:4]}; characters not in the story {bad[:4]}")
     return g
 
 
 # ---------------------------------------------------------------- 2 creative director
-def gate_bible(b: Bible, registry: list[dict], slug: str, shots: ShotList | None = None) -> GateResult:
+def gate_bible(b: Bible, story: Story | None = None, root: Path | None = None) -> GateResult:
+    """The bible casts from the library and places its plates in the library's sets, plays a
+    known ensemble led by its lead, and casts everyone the story has."""
+    from .. import library as L
     from ..audio.instruments import NAMES
     from ..audio.theory import NOTES, SCALES
-    from ..identity import declared_clashes, rivals
 
+    root = root or L.ROOT
     g = GateResult("bible")
-    limited = bool(b.references) and all(r.learn.strip() and r.avoid.strip() for r in b.references)
-    g.add("references_with_limits", limited, "each reference needs what to learn and what not to copy")
     g.add("palette_size", 3 <= len(b.palette) <= 8, f"{len(b.palette)} colours")
-    cr = contrast_ratio(b.text_color, b.text_bg)
-    g.add("text_contrast", cr >= 4.5, f"text on its plate {cr:.1f}:1, want 4.5:1")
-    g.add("native_move_named", bool(b.native_move.strip()), "name the climax's native move")
-    g.add("camera_grammar", any(x.strip() for x in b.camera_grammar), "describe how the camera directs attention")
-    m = b.identity.music
+    known = L.characters(root)
+    missing = [c.identity for c in b.cast if L.cast_entry(c.identity) not in known]
+    g.add("cast_in_library", bool(b.cast) and not missing, f"add these characters to theatre/cast first (docs/PRODUCTION.md): {missing}")
+    ids = [c.id for c in b.cast]
+    g.add("cast_ids_distinct", len(ids) == len(set(ids)), f"duplicate cast ids {ids}")
+    if story is not None:
+        need = {c.id for c in story.characters} | {who for x in story.beats for who in x.feel}
+        uncast = sorted(need - set(ids))
+        g.add("story_cast", not uncast, f"the story's characters missing from the cast: {uncast}")
+        named = {c.id for c in story.characters}
+        unnamed = [c.id for c in b.cast if c.id in named and not c.names]
+        g.add("cast_named", not unnamed, f"say how the narration names each of the story's characters (names): {unnamed}")
+    sets = L.sets(root)
+    bad = [f"{p.id}: {p.set}" for p in b.places if p.set != "film" and p.set not in sets]
+    g.add("places_in_library", bool(b.places) and not bad, f"no such set in theatre/sets (add it, or draw the place in film.mjs as set: film): {bad}")
+    m = b.music
     unknown = [x for x in m.ensemble if x not in NAMES]
     g.add("ensemble_playable", bool(m.ensemble) and not unknown, f"choose instruments from {sorted(NAMES)}; unknown {unknown}")
+    g.add("lead_in_ensemble", m.lead in m.ensemble, f"the lead {m.lead!r} must be in the ensemble")
     g.add("mode_known", m.mode in SCALES and m.tonic in NOTES, f"mode {m.mode!r} (one of {sorted(SCALES)}), tonic {m.tonic!r} (one of {NOTES})")
-    g.add("sound_world", any(x.strip() for x in b.identity.sound_world), "describe the sound world")
-    mine = b.declared(shots.shots if shots else None)
-    others = [e for e in rivals(registry, slug) if e.get("identity")]
-    clashes = [f"{e['slug']}: {c}" for e in others for c in declared_clashes(mine, e["identity"])]
-    g.add("identity_its_own", not clashes, "; ".join(clashes)[:600])
-    return g
-
-
-def _lum(hexcol: str) -> float:
-    c = [int(hexcol.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
-    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
-
-
-def contrast_ratio(a: str, b: str) -> float:
-    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
-    return (la + 0.05) / (lb + 0.05)
-
-
-# ---------------------------------------------------------------- 3 art director
-def gate_art(art_dir: Path, bible: Bible) -> GateResult:
-    g = GateResult("art")
-    for f in ("color_script.png", "model_sheet.png"):
-        g.add(f"{f}_exists", (art_dir / f).exists(), f"run `python -m sutradhar art` to make 03_art/{f}")
-    frames = sorted(art_dir.glob("style_frame_*.png"))
-    g.add("style_frames", len(frames) >= max(2, min(3, len(bible.style_frames))), f"{len(frames)} style frames")
-    return g
-
-
-# ---------------------------------------------------------------- 4 cinematographer
-def gate_shots(sl: ShotList, duration: float, bible: Bible | None = None) -> GateResult:
-    g = GateResult("shots")
-    shots = sorted(sl.shots, key=lambda s: s.start)
-    gaps = [s.id for a, s in pairwise(shots) if abs(s.start - a.end) > 0.02]
-    g.add("shots_cover_film", shots and abs(shots[0].start) < 0.02 and abs(shots[-1].end - duration) < 0.1 and not gaps, f"gaps before {gaps}")
-    invalid = [s.id for s in shots if not (s.id.strip() and 0 <= s.start < s.end <= duration)]
-    g.add("valid_takes", not invalid and len({s.id for s in shots}) == len(shots), f"invalid takes {invalid} or duplicate shot IDs")
-    unexplained = [s.id for s in shots[1:] if not s.cut_reason.strip()]
-    g.add("every_cut_has_reason", not unexplained, f"say why each cut is needed (cut_reason): {unexplained}")
-    bad_paths = []
-    for s in shots:
-        ts = [k.t for k in s.path]
-        if s.path and (ts != sorted(ts) or ts[0] < s.start - 0.01 or ts[-1] > s.end + 0.01):
-            bad_paths.append(s.id)
-    g.add("camera_paths_inside_takes", not bad_paths, f"path keys out of order or outside the take: {bad_paths}")
-    g.add("key_shots", sum(s.key for s in shots) >= 1, "mark at least one key take (checked for subject size and contrast)")
-    g.add("every_shot_has_reason", all(s.why.strip() for s in shots), "every take needs a why")
-    known = transitions()
-    odd = [f"{s.id}: {s.transition}" for s in shots if s.transition not in known]
-    g.add("transitions_known", not odd, f"not a transition: {odd} (one of {sorted(known)})")
-    if bible:
-        g.add("signature_shot_exists", any(s.id == bible.signature_shot for s in shots), f"{bible.signature_shot!r} not in shot list")
+    g.add("sound_world", any(x.strip() for x in b.sound_world), "describe the sound world")
     return g
 
 
@@ -207,7 +161,7 @@ def _grid_err(t: float, tl: Timeline, half: bool = False) -> float:
     return abs(round(k) - k) * step
 
 
-def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, *, words: dict | None = None) -> GateResult:
+def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None) -> GateResult:
     g = GateResult("timeline")
     outside = [k for k, v in tl.cues.items() if not 0 <= v <= duration] + [f"event@{e.t}" for e in tl.events if not 0 <= e.t <= duration]
     outside += [t.id for t in tl.texts if not (0 <= t.t0 < t.t1 <= duration)]
@@ -264,27 +218,4 @@ def gate_timeline(tl: Timeline, duration: float, shots: ShotList | None = None, 
     )
     ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
     g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
-    if shots:
-        g.add(
-            "every_cut_planned",
-            sorted(b.t for b in tl.bridges) == sorted(s.start for s in shots.shots if s.start > 0) and all(b.sound.strip() for b in tl.bridges),
-            "give each picture cut one J, L, carry or crossfade and name its sound",
-        )
-    if shots:
-        cuts = [s.start for s in shots.shots if s.start > 0]
-        bad = [b.t for b in tl.bridges if min((abs(b.t - c) for c in cuts), default=9) > 0.1]
-        g.add("bridges_sit_on_cuts", not bad, f"bridges not on a cut: {bad}")
-        # a flash, dip or whip hides the picture while it plays: never over a key action
-        from .engine_data import base_transitions
-
-        hide = {k: v for k, v in base_transitions().items() if k in ("flash", "dip", "whip")}
-        hidden = [
-            f"{a.name} under the {s.transition} into {s.id}"
-            for s in shots.shots
-            if s.transition in hide and s.start > 0
-            for a in tl.key_actions
-            if a.t0 < s.start + hide[s.transition] and a.t1 > s.start - 0.05
-        ]
-        g.add("key_actions_seen", not hidden, f"move the cut or the action: {hidden[:4]}")
-    g.add("key_action_times", all(0 <= a.t0 < a.t1 <= duration for a in tl.key_actions), "place each key action inside the film")
     return g

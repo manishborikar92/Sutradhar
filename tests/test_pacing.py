@@ -9,7 +9,7 @@ def timeline(*texts, **kwargs):
     return Timeline(bpm=80, sections=[], texts=list(texts), **kwargs)
 
 
-def line(name="question", start=1, end=4, text="नचिकेता: पिताजी, आप मुझे किसे दान करेंगे?"):
+def line(name="question", start=1, end=4, text="पिताजी, आप मुझे किसे दान करेंगे?"):
     return Text(id=name, text=text, t0=start, t1=end, kind="subtitle")
 
 
@@ -18,7 +18,7 @@ def take(name, du=2):
 
 
 def test_phrase_timing_matches_render_and_srt():
-    x = line(text="नचिकेता: पिताजी, बताइए। आप मुझे किस ऋषि को दान करेंगे?")
+    x = line(text="पिताजी, बताइए। आप मुझे किस ऋषि को दान करेंगे?")
     alignment = [
         ["पिताजी,", 1, 1.3],
         ["बताइए।", 1.35, 1.6],
@@ -41,7 +41,7 @@ def test_phrase_timing_matches_render_and_srt():
     assert not gate_timeline(tl, 5).checks["text_reading_time"][0]
 
 
-def test_a_short_sentence_under_21_aksharas_stays_one_v1_phrase():
+def test_a_short_sentence_under_21_aksharas_stays_one_phrase():
     x = line()
     alignment = [["पिताजी,", 1, 1.3], ["आप", 1.65, 1.8], ["मुझे", 2, 2.2], ["किसे", 2.3, 2.6], ["दान", 2.8, 3], ["करेंगे?", 3.2, 3.45]]
     ph = timed_phrases(x, alignment)

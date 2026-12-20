@@ -46,7 +46,7 @@ def _read(p: Path) -> dict:
 
 
 class _Dumper(yaml.SafeDumper):
-    """Lists of numbers (a fingerprint's histograms) on one line; everything else block style."""
+    """Lists of numbers on one line; everything else block style."""
 
 
 def _list(dumper: yaml.SafeDumper, data: list) -> yaml.Node:
@@ -209,12 +209,11 @@ class Ledger:
 
 
 def load_registry(root: Path) -> list[dict]:
-    """Films already made, oldest approval first, each with its declared identity and its measured
-    fingerprint: a new film is compared with every one (sutradhar.identity). Read from
-    ledger/videos.yaml."""
+    """Films already made, oldest approval first: the brief gate refuses a topic one of them has
+    already told. Read from ledger/videos.yaml."""
     try:
         led = Ledger.load(root)
     except (LedgerError, FileNotFoundError):
         return []
-    made = sorted((v for v in led.videos if v.status in LIVE and v.identity), key=lambda v: v.approved_at)
-    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id, "identity": v.identity, "fingerprint": v.fingerprint} for v in made]
+    made = sorted((v for v in led.videos if v.status in LIVE and v.approved_at), key=lambda v: v.approved_at)
+    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id} for v in made]

@@ -7,7 +7,7 @@
    stretched file and keeps the original's name, so the step can be redone or undone (tempo 1)
    from the paid audio at any time, and the original is never re-encoded twice.
 2. The timeline is laid out again: each line starts `gap` s after the previous line ends (never
-   later than it started before), and every time in 05_timeline.yaml (sections, cues, events,
+   later than it started before), and every time in 03_timeline.yaml (sections, cues, events,
    texts, pauses, key actions) moves with the words it was placed against, through one
    piecewise-linear map of old time to new time. The episode's duration follows.
 
@@ -167,7 +167,7 @@ def retime(root: Path, slug: str, tempo: float, gap: float) -> dict:
     if not old:
         raise VoiceError(f"{slug}: no takes to retime")
     new = {k: retake(root, slug, t, tempo) for k, t in old.items()}
-    tl_path = edir / "05_timeline.yaml"
+    tl_path = edir / "03_timeline.yaml"
     raw = yaml.safe_load(tl_path.read_text(encoding="utf-8"))
     out, end, f = relay(raw, old, new, gap)
     head = "".join(ln for ln in tl_path.read_text(encoding="utf-8").splitlines(keepends=True) if ln.startswith("#"))

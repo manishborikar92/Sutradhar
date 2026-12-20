@@ -3,14 +3,13 @@
 Episodes
     python -m sutradhar new <slug>       scaffold episodes/<slug>/ from the starter
     python -m sutradhar status <slug>    which documents exist and whether each gate passes
-    python -m sutradhar check <slug>     run every pre-production gate (brief .. timeline)
-    python -m sutradhar score <slug>     make and master the sound only
-    python -m sutradhar art <slug>       03_art: colour script, model sheet, style frames
-    python -m sutradhar board <slug>     03_art/storyboard.png, one panel per shot
-    python -m sutradhar preview <slug>   sound, composition and a contact sheet
-    python -m sutradhar animatic <slug> [--approve]
-                                         held frames over finished sound; --approve signs off before make
-    python -m sutradhar make <slug>      the whole film: gates, sound, picture, render, QA, review
+    python -m sutradhar check <slug>     run every pre-production gate (brief .. timeline, takes)
+    python -m sutradhar plan <slug>      the director's shots for film.mjs, and the plan gate
+    python -m sutradhar storyboard <slug> [--approve]
+                                         a frame per shot, the cast sheet and the continuity gate;
+                                         --approve signs it off once looked at
+    python -m sutradhar score <slug>     make and master the sound only (after plan)
+    python -m sutradhar make <slug>      the whole film: gates, plan, sound, storyboard, render, QA, review
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
@@ -29,7 +28,7 @@ Narration (ElevenLabs; docs/INTEGRATIONS.md)
 Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar thumbnail <slug> draw the three thumbnail options and check them
     python -m sutradhar metadata <slug>  check the release text, write episodes/<slug>/metadata.md
-    python -m sutradhar package <slug>   check 07_release.yaml, build build/<slug>/release
+    python -m sutradhar package <slug>   check 04_release.yaml, build build/<slug>/release
     python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | verify <slug> | sync
 
 Making a film again (docs/RUNBOOK.md, "Making a film again")
@@ -56,19 +55,17 @@ import shutil
 import sys
 from pathlib import Path
 
+from . import film
 from . import pipeline as P
-from .art import make_art, storyboard
-from .composition import mount
 from .episode import load_episode
 from .gates import report_text
 from .ledger import Candidate, Ledger, LedgerError, check, load_research, resolve, select
 from .ledger.model import LIVE
 from .paths import ROOT, STARTER, build_dir, episode_dir
 from .qa import qa
-from .render import preview
 from .review import approve, record_approval
 
-COMMANDS = ("new", "status", "check", "score", "art", "board", "preview", "animatic", "make", "qa", "approve")
+COMMANDS = ("new", "status", "check", "plan", "storyboard", "score", "make", "qa", "approve")
 
 
 def new(slug: str) -> int:
@@ -87,11 +84,6 @@ def new(slug: str) -> int:
 def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
     if cmd == "new":
         return new(slug)
-    if cmd == "animatic" and approve_flag:
-        from .animatic import approve_animatic
-
-        print(json.dumps(approve_animatic(ROOT, slug), indent=2))
-        return 0
     if cmd == "approve":
         bd = build_dir(ROOT, slug)
         rec = approve(bd / "review", bd / "output" / f"{slug}.mp4")
@@ -100,6 +92,9 @@ def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
     if cmd == "make":
         res = P.make(ROOT, slug, workers=workers)
         return 0 if res["qa"]["passed"] else 2
+    if cmd == "storyboard" and approve_flag:
+        print(json.dumps(film.approve_storyboard(ROOT, slug), indent=2))
+        return 0
     spec = load_episode(ROOT, slug)
     if cmd == "status":
         print(json.dumps(P.status(ROOT, slug, spec.duration), indent=2, ensure_ascii=False))
@@ -107,22 +102,22 @@ def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
     if cmd == "check":
         rs = P.check(ROOT, slug, spec.duration)
         print(report_text(rs))
-        return 0 if all(r.passed for r in rs if r.stage != "art") else 2
-    if cmd in ("art", "board"):
-        comp = mount(ROOT, spec, audio=False)
-        out = make_art(ROOT, spec, comp) if cmd == "art" else str(storyboard(ROOT, spec, comp))
-        print(json.dumps(out, indent=2) if isinstance(out, dict) else out)
-        return 0
-    if cmd in ("score", "preview", "animatic"):
+        return 0 if all(r.passed for r in rs) else 2
+    if cmd in ("plan", "storyboard"):
+        g, plan = P.plan_gate(ROOT, slug)
+        gates = [g]
+        if cmd == "storyboard":
+            cont, board = P.continuity_gate(ROOT, slug, plan["shots"])
+            gates.append(cont)
+            print(json.dumps({k: board[k] for k in ("sheet", "cast", "shots")}, indent=2))
+        else:
+            print(json.dumps({"shots": len(plan["shots"]), "plan": str(build_dir(ROOT, slug) / "film" / "plan.json")}, indent=2))
+        print(report_text(gates))
+        return 0 if all(x.passed for x in gates) else 2
+    if cmd == "score":
+        film.plan(ROOT, slug)
         P.build_score(ROOT, spec)
         print(json.dumps(P.build_master(ROOT, spec)))
-        if cmd == "animatic":
-            from .animatic import animatic
-
-            print(json.dumps(animatic(ROOT, spec), indent=2))
-        if cmd == "preview":
-            mount(ROOT, spec)
-            print(preview(ROOT, spec))
         return 0
     rep = qa(spec, build_dir(ROOT, slug) / "output" / f"{slug}.mp4")
     print(json.dumps(rep, indent=2))
@@ -245,8 +240,8 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(cmd)
         p.add_argument("slug")
         p.add_argument("--workers", type=int, default=4, help="render workers (make)")
-        if cmd == "animatic":
-            p.add_argument("--approve", action="store_true", help="approve the built animatic before make")
+        if cmd == "storyboard":
+            p.add_argument("--approve", action="store_true", help="sign off the storyboard before make")
     r = sub.add_parser("run", help="start the next film or carry one on")
     r.add_argument("slug", nargs="?")
     r.add_argument("--topics", help="the topic research file to choose the story from (research/topics/)")

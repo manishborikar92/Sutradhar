@@ -12,7 +12,6 @@ import pytest
 import soundfile as sf
 
 from sutradhar import net
-from sutradhar.composition import lip_tracks
 from sutradhar.documents import Line, Script, Section, Text, Timeline
 from sutradhar.gates import aksharas
 from sutradhar.paths import ROOT
@@ -49,7 +48,7 @@ SCRIPT = Script(
     lines=[
         Line(id="a", text="आज यम आएंगे।", facts=["f1"]),
         Line(id="cap", text="सावित्री", kind="caption", facts=["f1"]),
-        Line(id="b", text="यम: लौट जाओ, पुत्री।", kind="dialogue", who="yama", facts=["f2"]),
+        Line(id="b", text="यम बोले, लौट जाओ, पुत्री।", facts=["f2"]),
     ]
 )
 
@@ -58,7 +57,7 @@ def timeline(a=(1.0, 3.0), b=(4.0, 6.0)) -> Timeline:
     return Timeline(
         bpm=60,
         sections=[Section(id="s", environment="hearth", t=0)],
-        texts=[Text(id="a", t0=a[0], t1=a[1], text="आज यम आएंगे।"), Text(id="b", t0=b[0], t1=b[1], text="यम: लौट जाओ, पुत्री।", who="yama")],
+        texts=[Text(id="a", t0=a[0], t1=a[1], text="आज यम आएंगे।"), Text(id="b", t0=b[0], t1=b[1], text="यम बोले, लौट जाओ, पुत्री।")],
     )
 
 
@@ -174,13 +173,12 @@ def test_usage_reads_the_subscription(monkeypatch):
 
 
 # ------------------------------------------------------------------ takes
-def test_only_spoken_lines_are_voiced_and_speaker_labels_are_not_said(root):
+def test_only_spoken_lines_are_voiced_and_stitched_to_their_neighbours(root):
     reqs = T.requests(SCRIPT, root)
     assert [r.id for r in reqs] == ["a", "b"]
-    assert reqs[1].text == "लौट जाओ, पुत्री।" and reqs[0].next_text == reqs[1].text  # one voice reads both: stitched
-    two = SCRIPT.model_copy(update={"voices": {"yama": "VOICE_Y"}})
-    a, b = T.requests(two, root)
-    assert b.voice_id == "VOICE_Y" and a.next_text == "" and b.previous_text == ""  # another voice is not stitched
+    assert reqs[1].text == "यम बोले, लौट जाओ, पुत्री।" and reqs[0].next_text == reqs[1].text  # one narrator reads both: stitched
+    own = SCRIPT.model_copy(update={"voices": {"narrator": "VOICE_N"}})
+    assert {r.voice_id for r in T.requests(own, root)} == {"VOICE_N"}
 
 
 def test_words_come_from_character_times():
@@ -192,7 +190,7 @@ def test_words_come_from_character_times():
 def test_a_rerun_with_every_take_made_costs_nothing(root, tmp_path):
     v = FakeVoice(tmp_path)
     res = T.synthesize(root, "film", SCRIPT, v)
-    assert res.made == ["a", "b"] and not res.problems and res.chars_spent == len("आज यम आएंगे।") + len("लौट जाओ, पुत्री।")
+    assert res.made == ["a", "b"] and not res.problems and res.chars_spent == len("आज यम आएंगे।") + len("यम बोले, लौट जाओ, पुत्री।")
     man = json.loads((root / "episodes/film/voice/manifest.json").read_text(encoding="utf-8"))
     assert set(man["lines"]) == {"a", "b"} and man["lines"]["a"]["words"]
     again = T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path))
@@ -203,10 +201,10 @@ def test_a_rerun_with_every_take_made_costs_nothing(root, tmp_path):
 def test_changing_one_line_pays_for_that_line_only(root, tmp_path):
     T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path))
     changed = SCRIPT.model_copy(deep=True)
-    changed.lines[2].text = "यम: लौट जाओ।"
+    changed.lines[2].text = "यम बोले, लौट जाओ।"
     v = FakeVoice(tmp_path)
     res = T.synthesize(root, "film", changed, v)
-    assert [c["text"] for c in v.calls] == ["लौट जाओ।"] and res.reused == ["a"]
+    assert [c["text"] for c in v.calls] == ["यम बोले, लौट जाओ।"] and res.reused == ["a"]
     files = sorted(p.name for p in (root / "episodes/film/voice").glob("*.mp3"))
     assert len(files) == 2  # the old take of b is gone
 
@@ -217,7 +215,7 @@ def test_a_killed_voice_run_keeps_what_it_paid_for(root, tmp_path):
     assert set(T.load_manifest(root, "film")) == {"a"}
     v = FakeVoice(tmp_path)
     T.synthesize(root, "film", SCRIPT, v)
-    assert [c["text"] for c in v.calls] == ["लौट जाओ, पुत्री।"]
+    assert [c["text"] for c in v.calls] == ["यम बोले, लौट जाओ, पुत्री।"]
 
 
 def test_a_take_with_long_silence_is_retaken_with_the_next_seed(root, tmp_path):
@@ -277,12 +275,11 @@ def test_the_track_puts_each_first_word_at_its_caption(root, tmp_path):
     assert env[int(3.2 * sr) : int(3.9 * sr)].max() < 0.01  # the gap between lines
 
 
-def test_lip_sync_follows_the_words_of_the_take(root, tmp_path):
+def test_word_times_follow_the_take_in_film_time(root, tmp_path):
     T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path))
     words = A.film_words(SCRIPT, timeline(), T.load_manifest(root, "film"))
-    lips = lip_tracks(timeline(), words)
     assert words["b"][0][1] == pytest.approx(4.0, abs=0.01)
-    assert lips["yama"][0][0] == pytest.approx(4.0 - 0.05, abs=0.01)
+    assert all(a <= b for _, a, b in words["b"])
 
 
 # ------------------------------------------------------------------ the run's voice stage
@@ -492,13 +489,11 @@ def test_direction_is_voiced_as_tags_and_keyed_in_request_hash():
     assert plain.key == hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def test_requests_carry_the_line_direction_and_cast(root):
-    sc = SCRIPT.model_copy(
-        update={"voices": {"yama": "VOICE_YAMA"}, "lines": [ln.model_copy(update={"direction": "stern"}) if ln.id == "b" else ln for ln in SCRIPT.lines]}
-    )
+def test_requests_carry_the_line_direction_and_the_narrator(root):
+    sc = SCRIPT.model_copy(update={"lines": [ln.model_copy(update={"direction": "stern"}) if ln.id == "b" else ln for ln in SCRIPT.lines]})
     rs = {r.id: r for r in T.requests(sc, root)}
-    assert rs["b"].voice_id == "VOICE_YAMA" and rs["b"].prompt.startswith("[stern] ")
-    assert rs["a"].voice_id == "uuyFQegRan8rpIQCGu9K"  # the narrator from config
+    assert rs["b"].prompt.startswith("[stern] ")
+    assert rs["a"].voice_id == rs["b"].voice_id == "uuyFQegRan8rpIQCGu9K"  # the narrator from config
 
 
 def test_credits_priced_from_config(root):

@@ -1,12 +1,12 @@
 """What the ledger holds. Three files under ledger/, all YAML, all tracked in git:
 
     videos.yaml     every production: the story it tells (as research chose and verified it),
-                    status, identity and fingerprint, costs, YouTube id
+                    status, source commit, costs, YouTube id
     research.yaml   duplicate judgments and stories researched and dropped, with reasons
     control.yaml    the kill switch, the daily publish slot and the budgets
 
-The live YouTube channel is the ground truth for what is published; the publishing phase
-reconciles videos.yaml with it.
+The live YouTube channel is the ground truth for what is published; publishing
+reconciles videos.yaml with it (`youtube sync`).
 """
 
 from __future__ import annotations
@@ -106,12 +106,11 @@ class Video(BaseModel):
     status: Literal[VIDEO_STATUS] = "claimed"  # type: ignore[valid-type]
     claim: Claim | None = None
     topic: str = ""
-    identity: dict = {}  # the bible's declared identity (Bible.declared), for the next film's check
-    fingerprint: dict = {}  # what the approved film measured as (sutradhar.identity.fingerprint)
+    source_commit: str = ""  # the commit its sources were made at: check it out and `make` to make it again
     approved_at: str = ""
     sha256: str = ""  # of the approved video
     made_with: dict = {}  # tool versions the approved video was rendered with (python -m sutradhar repro)
-    youtube: dict = {}  # id, url, privacy, publish_at, playlist (publishing phase)
+    youtube: dict = {}  # id, url, privacy, publish_at, playlist
     costs: dict = {}  # voice_chars, ... per run
     notes: str = ""
     history: list[dict] = []  # status changes: {at, status, why}

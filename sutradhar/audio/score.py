@@ -1,7 +1,8 @@
 """The Score: a timeline of music, effects and ambience, rendered to a pre-master WAV.
 
 An episode's ``score.py`` defines ``compose(s, cues)`` and places sounds on four
-buses at exact times (the same cue times the picture uses, from episode.yaml):
+buses at exact times (the same cue times the picture uses, from episode.yaml and the
+timeline's events):
 
     def compose(s, cues):
         s.drone(0, s.duration)                           # tanpura bed (Pa Sa Sa Sa)
@@ -64,7 +65,8 @@ class Score:
         self.silences: list[tuple[float, float]] = []
         self.hush_shapes: list[dict] = []
         self.bridges: list[dict] = []
-        self.timeline: dict | None = None  # set by the pipeline from 05_timeline.yaml
+        self.timeline: dict | None = None  # set by the pipeline from 03_timeline.yaml
+        self.shots: list[dict] = []  # set by the pipeline from the director's plan (film/plan.json)
         self.music_send = None
         self.spots = []
         self.environments = []
@@ -177,12 +179,12 @@ class Score:
             t += b * beat
         return last
 
-    def transitions(self, shots: list[dict], g: float = 1.0) -> None:
+    def transitions(self, shots: list[dict] | None = None, g: float = 1.0) -> None:
         """A sound for each picture transition the director chose, so a change of place is heard as
         well as seen: a soft air swell under a dissolve, a breath in and a low touch through a dip to
         black, a shimmer with a divine flash, the creak and swish of the doors, and the cloth of the
-        closing curtain. `shots` is the film's cue sheet: [{t0, in: {kind, dur}}]."""
-        for sh in shots:
+        closing curtain. `shots` is the director's plan, [{t0, in: {kind, dur}}]; by default the film's own."""
+        for sh in self.shots if shots is None else shots:
             tr = sh.get("in") or {}
             kind, dur, t = tr.get("kind"), float(tr.get("dur") or 0.0), float(sh["t0"])
             if kind == "dissolve":
@@ -389,7 +391,7 @@ class Score:
     def beat(self, n: float) -> float:
         """Time of beat n on the episode's tempo map (needs the timeline)."""
         if not self.timeline:
-            raise ValueError("no tempo map: this episode has no 05_timeline.yaml")
+            raise ValueError("no tempo map: this episode has no 03_timeline.yaml")
         return float(self.timeline.get("offset", 0.0)) + n * 60.0 / float(self.timeline["bpm"])
 
     # -------------------------------------------------------------- render

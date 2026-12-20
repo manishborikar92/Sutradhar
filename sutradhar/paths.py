@@ -1,14 +1,13 @@
 """Where things live. Every function takes the repository root so tests can point the
-studio at a temporary copy; the engine always ships with the package's own repository."""
+studio at a temporary copy; the theatre library always ships with the package's own repository."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENGINE = ROOT / "engine"
+THEATRE = ROOT / "theatre"
 STARTER = Path(__file__).resolve().parent / "starter"
-PROBE = Path(__file__).resolve().parent / "probe.mjs"
 
 
 def episode_dir(root: Path, slug: str) -> Path:
@@ -17,3 +16,8 @@ def episode_dir(root: Path, slug: str) -> Path:
 
 def build_dir(root: Path, slug: str) -> Path:
     return root / "build" / slug
+
+
+def film_dir(root: Path, slug: str) -> Path:
+    """build/<slug>/film: the exported episode data, the shot plan and the storyboard."""
+    return build_dir(root, slug) / "film"

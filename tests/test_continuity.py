@@ -72,16 +72,13 @@ def test_cut_requires_correct_sound_and_carry_length():
     assert bridge_errors(tl, score)
 
 
-def test_no_mandatory_pause_and_no_unplanned_cuts():
-    shots = SimpleNamespace(shots=[SimpleNamespace(start=2, transition="cut")])
-    g = gate_timeline(timeline(), 5, shots)
+def test_no_mandatory_pause_and_every_silence_justified():
+    g = gate_timeline(timeline(), 5)
     assert g.checks["silence_justified"][0]
-    assert not g.checks["every_cut_planned"][0]
     tl = timeline(silences=[(1, 2)], bridges=[dict(t=2, kind="carry", sound="hearth")], events=[dict(t=1, type="step", gain=0)])
-    g = gate_timeline(tl, 5, shots)
+    g = gate_timeline(tl, 5)
     assert not g.checks["silence_justified"][0]
     assert not g.checks["distinct_cues"][0]
-    assert g.checks["every_cut_planned"][0]
 
 
 def test_false_room_tone_and_encodes():

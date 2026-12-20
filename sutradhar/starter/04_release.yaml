@@ -12,7 +12,7 @@ description: |
 pinned_comment: ""        # one question about the story that a viewer would want to answer
 tags: []                  # a few search phrases: the story, its characters, its text
 hashtags: ["#Shorts"]     # 2-5, one word each
-thumbnail:                # 9:16 P1-R1 Hinglish upper-sky lockup, drawn captions off (`python -m sutradhar thumbnail <slug>`)
+thumbnail:                # 9:16 Hinglish lockup in the upper sky, drawn captions off (`python -m sutradhar thumbnail <slug>`)
   eyebrow: ""             # optional short Hinglish story tag for the gold top pill (e.g. "Kathopanishad")
   headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
   kicker: ""              # optional short Hinglish context pill below the headline (e.g. "Nachiketa vs Yamraj")

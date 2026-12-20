@@ -136,6 +136,19 @@ DEFAULTS: dict = {
         "captions_name": "Hindi",
         "max_retries": 5,
     },
+    "film": {
+        "shot_s": [1.8, 4.5],
+        "max_shot_s": 9.0,
+        "max_transition_share": 0.45,
+        "storyboard_at": 0.6,
+        "reference": {
+            "motion_median": [1.6, 2.57],
+            "motion_tolerance": 0.8,
+            "still_share": [0.149, 0.294],
+            "still_tolerance": 1.3,
+            "max_walled_share": 0.08,
+        },
+    },
     "sound": {"max_fall_db_per_s": 90.0, "min_voice_over_bed_db": 3.0, "buried_share": 0.4, "rooms": {}},
     "git": {"branch": "main"},
 }

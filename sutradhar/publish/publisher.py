@@ -1,4 +1,4 @@
-"""Publishing (phase 7): upload a packaged film as a private video scheduled to go public at the
+"""Publishing: upload a packaged film as a private video scheduled to go public at the
 next free daily slot, and keep the ledger in step with the channel.
 
 Never a duplicate: before uploading, the ledger is set to `uploading` and the release's marker

@@ -44,10 +44,12 @@ def fresh_ledger(root: Path) -> Ledger:
 
 
 def sample_root(root: Path, *, made: bool = False) -> Path:
-    """Copy the ledger (with no films recorded), config and the sample film
-    into `root`. made=True records the film as
-    approved, with its declared identity and a measured fingerprint, as `approve` would."""
+    """Copy the ledger (with no films recorded), config and the sample film into `root`, with the
+    theatre library linked beside it so the film's imports resolve. made=True records the film
+    as approved, as `approve` would."""
     shutil.copytree(ROOT / "ledger", root / "ledger", dirs_exist_ok=True)
+    if not (root / "theatre").exists():
+        (root / "theatre").symlink_to(ROOT / "theatre", target_is_directory=True)
     if not (root / "config.yaml").exists():
         shutil.copy(ROOT / "config.yaml", root / "config.yaml")
     shutil.copytree(SAMPLE_DIR, root / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("__pycache__"))
@@ -59,8 +61,6 @@ def sample_root(root: Path, *, made: bool = False) -> Path:
 
         d = load_all(root / "episodes" / SAMPLE)
         v.approved_at, v.sha256 = "2026-12-12T10:00:00Z", "0" * 64
-        v.identity = d["bible"].declared(d["shots"].shots)
-        v.fingerprint = {"picture": [0.0] * 8, "sound": [0.0] * 8}
         v.topic = d["brief"].topic
         led.progress(SAMPLE, "produced", "approved after review")
     led.save()
