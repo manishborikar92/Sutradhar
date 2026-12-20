@@ -42,9 +42,10 @@ export const brahma = {
 export const shiva = {
   id: 'shiva',
   skin: '#9db4d4',
-  hair: { color: '#2a1f18', length: 300 },
-  face: { tilak: 'lines', earJewel: '#e2b13a', thirdEye: true, throat: '#4f6fa8', calm: true },
-  crown: { type: 'jata', color: '#3e2a1c', height: 96, moon: 1 },
+  hair: { color: '#221a16', mane: true, length: 96 },
+  face: { tilak: 'lines', earJewel: '#c8322a', thirdEye: true, throat: '#3c5a9a', calm: true, eye: 1.18, liner: true, lips: '#a5484a' },
+  headScale: 1.2,
+  crown: { type: 'jata', color: '#2a201c', height: 72, moon: 1 },
   serpent: '#3f8a5a',
   garment: { color: '#d99a3a', border: '#3a2a1c', pleat: '#3a2a1c', pattern: 'tiger', length: 150 },
   thread: '#d8c8a0',

@@ -92,40 +92,32 @@ function plume(ctx, c, opts, t) {
  * Drawn the way the reference films cut him: a tall dark column leaning slightly back.
  */
 function crownJata(ctx, c, opts, moon = 1) {
-  const col = c.color || '#2a1f18', lit = shade(col, 0.28);
-  const H = c.height ?? 96;
-  // a high knot of matted locks over the crown: full at the base, narrowing to a rounded top and
-  // leaning a little back, as the jata of the reference's Shiva
-  const outline = () => curve(ctx, [[-44, -58], [-50, -58 - H * 0.45], [-40, -66 - H], [-8, -74 - H], [16, -62 - H * 0.6], [24, -72]], true, 0.32);
+  const col = c.color || '#2a1f18', lit = shade(col, 0.3);
+  const H = c.height ?? 84;
+  // the jata as the reference films' Shiva wears it: the locks gathered into one column above the
+  // forehead, full at the base and narrowing a little to a rounded dome, bound in rows of beads
+  const outline = () => curve(ctx, [[-38, -60], [-38, -62 - H * 0.45], [-32, -62 - H * 0.85], [-14, -66 - H], [6, -64 - H], [20, -62 - H * 0.85], [26, -62 - H * 0.45], [28, -62]], true, 0.3);
   outline();
-  paint(ctx, col, opts, { width: 3, grad: opts.mono ? null : topLight(ctx, col, -70 - H, -58, 0.2) });
-  if (opts.mono) {
-    ctx.beginPath(); ctx.ellipse(-20, -80 - H, 20, 15, -0.2, 0, TAU); paint(ctx, col, opts, { width: 2.6 });
-    return;
-  }
-  // the locks wound round it: soft wavy bands
+  paint(ctx, col, opts, { width: 3, grad: opts.mono ? null : topLight(ctx, col, -72 - H, -58, 0.16) });
+  if (opts.mono) return;
+  // the locks wound round it, then the beads
   ctx.save(); outline(); ctx.clip();
-  for (let y = -70; y > -64 - H; y -= 16) {
+  for (let y = -70; y > -70 - H; y -= 13) {
     ctx.beginPath();
-    for (let x = -50; x <= 26; x += 4) ctx.lineTo(x, y + Math.sin(x * 0.18 + y) * 3);
-    ctx.strokeStyle = rgba(lit, 0.6); ctx.lineWidth = 2.2; ctx.stroke();
+    for (let x = -42; x <= 30; x += 4) ctx.lineTo(x, y + Math.sin(x * 0.16 + y * 0.3) * 2.6);
+    ctx.strokeStyle = rgba(lit, 0.5); ctx.lineWidth = 1.8; ctx.stroke();
+  }
+  for (const u of [0.06, 0.4, 0.72]) {
+    const y = -64 - u * H;
+    for (let x = -34; x <= 26; x += 7) { ctx.beginPath(); ctx.arc(x, y + Math.sin((x + 5) * 0.06) * 3, 2.7, 0, TAU); ctx.fillStyle = '#efe4c8'; ctx.fill(); }
   }
   ctx.restore();
-  // a gold band at the base and a string of rudraksha higher up
-  ctx.beginPath(); ctx.roundRect(-46, -74, 70, 12, 5); paint(ctx, GOLD, opts, { width: 2 });
-  for (let x = -40; x < 18; x += 9) { ctx.beginPath(); ctx.arc(x, -68, 2.6, 0, TAU); ctx.fillStyle = RED; ctx.fill(); }
-  { const y = -64 - 0.62 * H;
-    for (let x = -42; x < 12; x += 8) { ctx.beginPath(); ctx.arc(x, y + (x + 14) * 0.08, 3.6, 0, TAU); ctx.fillStyle = '#7a3a1e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); } }
-  // the knot on top, and a lock falling at the back
-  ctx.beginPath(); ctx.ellipse(-22, -80 - H, 22, 15, -0.2, 0, TAU);
-  paint(ctx, col, opts, { width: 2.6 });
-  ctx.beginPath(); ctx.arc(-22, -80 - H, 9, Math.PI * 1.1, Math.PI * 2.1); ctx.strokeStyle = rgba(lit, 0.7); ctx.lineWidth = 2; ctx.stroke();
-  // the crescent, at the front of the jata
+  // the crescent, set in the front of the column, high
   if (moon > 0) {
     ctx.save(); ctx.globalAlpha *= moon;
-    ctx.translate(30, -66 - H * 0.62); ctx.rotate(0.45);
-    ctx.beginPath(); ctx.arc(0, 0, 24, Math.PI * 0.15, Math.PI * 1.85); ctx.arc(9, 0, 19, Math.PI * 1.8, Math.PI * 0.2, true); ctx.closePath();
-    paint(ctx, '#f3f6ff', opts, { width: 2.4 });
+    ctx.translate(14, -64 - H * 0.56); ctx.rotate(-0.5);
+    ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI * 0.2, Math.PI * 1.8); ctx.arc(7, -1, 14.5, Math.PI * 1.75, Math.PI * 0.25, true); ctx.closePath();
+    paint(ctx, '#f6f8ff', opts, { width: 2.2 });
     ctx.restore();
   }
 }
@@ -182,6 +174,15 @@ function hairFall(ctx, h, opts) {
   if (!opts.mono) for (const dx of [-34, -28]) line(ctx, [[dx + 4, -30], [dx, len * 0.8]], rgba('#ffffff', 0.10), 1.8, opts);
 }
 
+function mane(ctx, h, opts) {
+  // long hair let down behind the head, a dark mass from the crown to the shoulders (an ascetic's
+  // or a god's), with a few strands catching the light
+  const len = h.length ?? 90;
+  curve(ctx, [[10, -84], [-26, -82], [-50, -54], [-56, 0], [-54, len * 0.6], [-44, len], [-14, len + 8], [-6, len * 0.55], [-8, 0], [-2, -46]], true, 0.36);
+  paint(ctx, h.color, opts, { width: 3 });
+  if (!opts.mono) for (const dx of [-40, -30, -20]) line(ctx, [[dx + 6, -50], [dx, len * 0.85]], rgba('#ffffff', 0.08), 1.8, opts);
+}
+
 function braid(ctx, h, opts) {
   // a woman's braid: a long plait with jasmine flowers, down the back
   const len = h.length ?? 200;
@@ -234,7 +235,8 @@ function eye(ctx, f, opts, face) {
     line(ctx, [[cx - 16, cy - 0.5], [cx - 11, cy]], INK, 2.6, opts);
     return;
   }
-  const hw = fierce ? 11 : 15, hh = (fierce ? 10 : 7.5) * open;
+  const es = f.eye ?? 1;
+  const hw = (fierce ? 11 : 15) * es, hh = (fierce ? 10 : 7.5) * open * es;
   const almond = () => {
     ctx.beginPath();
     if (fierce) { ctx.ellipse(cx, cy, hw, hh, 0, 0, TAU); return; }
@@ -257,6 +259,12 @@ function eye(ctx, f, opts, face) {
   if (fierce) ctx.ellipse(cx, cy, hw, hh, 0, Math.PI, TAU);
   else ctx.quadraticCurveTo(cx - 1, cy - hh * 1.5, cx + hw, cy - 1.2);
   ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.stroke();
+  if (f.liner) {
+    // kohl: a lower lid line and a wing drawn out toward the ear
+    ctx.beginPath(); ctx.moveTo(cx + hw - 2, cy); ctx.quadraticCurveTo(cx, cy + hh * 1.25, cx - hw, cy + 1);
+    ctx.lineTo(cx - hw - 10, cy - 2.5);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
+  }
 }
 
 function brow(ctx, f, face) {
@@ -276,6 +284,12 @@ function mouth(ctx, f, face, hair) {
   if (m > 0.05) {
     ctx.beginPath(); ctx.ellipse(38, -13 + m * 2, 3.4, 1 + m * 4.2, 0, 0, TAU);
     ctx.fillStyle = '#4a1a14'; ctx.fill();
+  }
+  if (f.lips) {
+    // full lips, tinted: an upper bow and a rounder lower lip
+    ctx.beginPath(); ctx.moveTo(33.5, -14.6); ctx.quadraticCurveTo(37, -17.5, 39, -15.6); ctx.quadraticCurveTo(41, -17, 42.6, -14.8);
+    ctx.quadraticCurveTo(39, -13.2, 33.5, -14.6); ctx.fillStyle = f.lips; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(34.5, -12); ctx.quadraticCurveTo(38.5, -6.5 + m * 5, 41, -11.5); ctx.quadraticCurveTo(38, -12.6, 34.5, -12); ctx.fillStyle = f.lips; ctx.fill();
   }
   ctx.beginPath(); ctx.moveTo(34, -14.5 - s * 2.4); ctx.quadraticCurveTo(38, -15.5, 42, -14.8);
   ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
@@ -336,6 +350,11 @@ function head(ctx, id, opts, face) {
     ctx.beginPath(); ctx.arc(30, -66, 3, 0, TAU); ctx.fillStyle = RED; ctx.fill();
   }
   line(ctx, [[42, -21], [46, -20]], rgba(INK, 0.55), 1.4, opts);
+  if (f.throat) {
+    // the blue throat (Neelkantha): a dark-blue patch under the jaw, where the poison was held
+    ctx.beginPath(); ctx.ellipse(14, 12, 16, 10, -0.15, 0, TAU);
+    ctx.fillStyle = f.throat; ctx.fill(); ctx.strokeStyle = rgba(INK, 0.35); ctx.lineWidth = 1.4; ctx.stroke();
+  }
   if (f.noseRing) { ctx.beginPath(); ctx.arc(44, -18, 4.4, -0.4, 4.2); ctx.strokeStyle = GOLD; ctx.lineWidth = 1.8; ctx.stroke(); }
   mouth(ctx, f, face, hair);
   if (f.fangs) {
@@ -370,7 +389,8 @@ function torso(ctx, id, d, opts) {
   const c = d.chest, sk = id.skin;
   const fem = id.female;
   poly(ctx, [[-11, -146], [-10, -178], [20, -178], [21, -146]]);
-  paint(ctx, id.face?.throat || shade(sk, -0.1), opts);
+  paint(ctx, shade(sk, -0.1), opts);
+
   const P = fem
     ? [[-30 * d.waist, 0], [-34 * c, -70], [-44 * c, -110], [-50 * c, -132], [-40 * c, -148], [-14, -156], [16, -156], [42 * c, -148], [52 * c, -132], [46 * c, -110], [36 * c, -70], [30 * d.waist, 0]]
     : [[-34 * d.waist, 0], [-46 * c, -96], [-60 * c, -124], [-54 * c, -146], [-16, -158], [16, -158], [54 * c, -146], [60 * c, -124], [46 * c, -96], [34 * d.waist, 0]];
@@ -430,12 +450,12 @@ function serpent(ctx, color, c, opts) {
     ctx.fillStyle = '#7a3a1e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
   }
   // the body: a thick band over the collarbones, its tail hanging at the left
-  const path = () => { ctx.beginPath(); ctx.moveTo(-50 * c, -96); ctx.quadraticCurveTo(-62 * c, -140, -26, -152); ctx.quadraticCurveTo(10, -160, 40 * c, -146); ctx.quadraticCurveTo(58 * c, -138, 54 * c, -152); };
+  const path = () => { ctx.beginPath(); ctx.moveTo(-50 * c, -92); ctx.quadraticCurveTo(-62 * c, -134, -26, -146); ctx.quadraticCurveTo(10, -152, 38 * c, -136); ctx.quadraticCurveTo(52 * c, -122, 44 * c, -112); };
   path(); ctx.strokeStyle = INK; ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.stroke();
   path(); ctx.strokeStyle = color; ctx.lineWidth = 11; ctx.stroke();
   path(); ctx.setLineDash([3, 7]); ctx.strokeStyle = shade(color, 0.35); ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
   // the cobra's spread hood rising beside the neck, with its spectacle mark and eyes
-  ctx.save(); ctx.translate(56 * c, -170); ctx.rotate(0.12 * c);
+  ctx.save(); ctx.translate(44 * c, -118); ctx.rotate(0.35 * c);
   ctx.beginPath(); ctx.moveTo(0, 22); ctx.bezierCurveTo(-24, 8, -20, -26, 0, -30); ctx.bezierCurveTo(20, -26, 24, 8, 0, 22); ctx.closePath();
   paint(ctx, color, opts, { width: 2.4 });
   ctx.beginPath(); ctx.ellipse(0, -4, 9, 14, 0, 0, TAU); ctx.fillStyle = shade(color, 0.35); ctx.fill();
@@ -666,6 +686,7 @@ export function humanoid(id) {
       c.rotate(tilt * DEG); c.translate(20, 40);
       const h = id.hair || { color: '#1c1612' };
       if (h.wild) hairWild(c, h, o);
+      else if (h.mane) mane(c, h, o);
       else if (fem) braid(c, h, o);
       else if (h.fall !== false) hairFall(c, h, o);
       if (h.topknot) topknot(c, h, o);
