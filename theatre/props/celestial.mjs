@@ -15,6 +15,7 @@ const SHADE = '#2b3350';
 export function moonPhase(fr, ctx, x, y, r, phase, { glow = 1, ring = true, face = false, opts = {} } = {}) {
   const p = ((phase % 1) + 1) % 1;
   const lit = 1 - Math.abs(1 - 2 * p); // 0 new .. 1 full
+  fr.appear(ctx, 'chandra', x, y, r, { alpha: ctx.globalAlpha }); // in every Puranic telling the moon is Chandra
   ctx.save();
   ctx.translate(x, y);
   if (glow > 0) glowDisc(fr, ctx, 0, 0, r * (1.4 + 0.6 * lit), '#eaf2ff', 0.3 * glow * (0.25 + 0.75 * lit));

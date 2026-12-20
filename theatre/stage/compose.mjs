@@ -6,8 +6,9 @@ import { inv, smooth, ease, clamp } from '../core/math.mjs';
 import { curtains } from './curtain.mjs';
 
 export class Composer {
-  constructor(film, data) {
+  constructor(film, data, { clean = false } = {}) {
     this.film = film;
+    this.clean = clean; // a clean frame has no captions over it (thumbnails)
     this.A = new Frame();
     this.B = new Frame();
     this.O = new Frame();
@@ -105,12 +106,15 @@ export class Composer {
         }
       }
     }
+    // who is on screen: the figures of the shot that holds the frame
+    this.subjects = (act.b && act.k >= 0.5 ? B : A).subjects || [];
     const post = { ...(this.film.finish?.(t, this.state) || {}) };
     post.fade = Math.max(post.fade || 0, dip);
     post.flash = Math.max(post.flash || 0, flash);
     this.finish.apply(O, t, fi, post);
     oc.setTransform(1, 0, 0, 1, 0, 0);
-    this.film.overlay?.(O, t, this.state);
+    O.clean = this.clean;
+    this.texts = this.film.overlay?.(O, t, this.state) || [];
     return O.cv;
   }
 }

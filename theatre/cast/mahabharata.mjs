@@ -1,5 +1,5 @@
-// The Yaksha Prashna cast. Each identity is one figure's own cut and paint; the rig underneath is
-// the shared humanoid. Brothers share a family likeness (crown style, ornaments) but never colours.
+// Characters of the Mahabharata: the Pandavas, the Yaksha and Dharma. Each identity is one
+// figure's cut and paint on the shared humanoid; brothers share a family likeness, never colours.
 export const yudhishthira = {
   id: 'yudhishthira',
   skin: '#d6a86a',

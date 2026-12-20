@@ -1,32 +1,40 @@
 #!/usr/bin/env node
-// Render a theatre film: stills for review, or the whole film in parallel workers, muxed with its
-// soundtrack. Every frame is a pure function of time, so workers can split the film freely.
+// Render an episode's film (episodes/<slug>/film.mjs) with its exported data
+// (build/<slug>/film/episode.json, written by `python -m sutradhar film <slug>`). Every frame is a
+// pure function of time, so the film splits freely across workers.
 //
-//   node theatre/render.mjs --film yaksha-prashna --stills 3,12.5,40 --out build/theatre/stills
-//   node theatre/render.mjs --film yaksha-prashna --video build/theatre/film.mp4 --audio mix.wav
+//   node theatre/render.mjs --episode <slug> --plan out.json           the director's shot plan
+//   node theatre/render.mjs --episode <slug> --stills 3,12.5 --out dir  frames, with who is on screen
+//   node theatre/render.mjs --episode <slug> --video out.mp4 --audio mix.wav [--workers 4]
+//   node theatre/render.mjs --episode <slug> --posters spec.json        the thumbnail options
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, fork } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Composer } from './stage/compose.mjs';
+import { composePoster, POSTER } from './stage/poster.mjs';
 import { W, H } from './core/frame.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
   if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true]);
   return acc;
 }, []));
+const slug = args.episode;
+const edir = args.dir || path.join(root, 'episodes', slug);
+const dataFile = args.data || path.join(root, 'build', slug, 'film', 'episode.json');
 
 async function load() {
-  const film = (await import(pathToFileURL(path.join(here, 'films', `${args.film}.mjs`)).href)).default;
-  const data = args.data ? JSON.parse(fs.readFileSync(args.data, 'utf8')) : null;
+  const film = (await import(pathToFileURL(path.join(edir, 'film.mjs')).href)).default;
+  const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
   return { film, data };
 }
 
 function ffmpegSink(out, fps) {
-  const p = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(fps), '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '9M', '-bufsize', '18M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-  return p;
+  // capped so a film of a few minutes stays a phone-sized upload
+  return spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(fps), '-i', '-',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
 }
 
 async function renderRange(f0, f1, out) {
@@ -39,10 +47,21 @@ async function renderRange(f0, f1, out) {
     const cv = comp.frame(fi / fps, fi);
     const buf = cv.getContext('2d').getImageData(0, 0, W, H).data;
     if (!sink.stdin.write(Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength))) await new Promise((r) => sink.stdin.once('drain', r));
-    if ((fi - f0) % 150 === 0) process.stderr.write(`[${f0}-${f1}] frame ${fi} ${((Date.now() - t0) / Math.max(1, fi - f0 + 1)).toFixed(0)} ms/frame\n`);
+    if ((fi - f0) % 300 === 0) process.stderr.write(`[${f0}-${f1}] frame ${fi} ${((Date.now() - t0) / Math.max(1, fi - f0 + 1)).toFixed(0)} ms/frame\n`);
   }
   sink.stdin.end();
   await new Promise((r) => sink.on('close', r));
+}
+
+/** The director's plan: every shot's start, end, place, size, angle, move and transition. */
+function plan(film) {
+  return {
+    duration: film.duration,
+    shots: film.shots.map((s) => ({
+      t0: +s.t0.toFixed(3), t1: +s.t1.toFixed(3), place: s.spec?.place ?? null, size: s.size ?? null,
+      angle: s.angle ?? null, move: s.move ?? null, in: s.in ?? { kind: 'cut', dur: 0 },
+    })),
+  };
 }
 
 async function main() {
@@ -53,20 +72,47 @@ async function main() {
   }
   const { film, data } = await load();
   const fps = film.fps || 30;
+  if (args.plan) {
+    film.setup(data);
+    fs.mkdirSync(path.dirname(args.plan), { recursive: true });
+    fs.writeFileSync(args.plan, JSON.stringify(plan(film), null, 1));
+    console.log(args.plan);
+    return;
+  }
   if (args.stills) {
+    // a frame at each time, and a sheet of who is on screen in each (the continuity check reads it)
     const comp = new Composer(film, data);
-    const out = args.out || 'build/theatre/stills';
+    const out = args.out;
     fs.mkdirSync(out, { recursive: true });
+    const seen = [];
     for (const s of String(args.stills).split(',')) {
       const t = Number(s);
       const fi = Math.round(t * fps);
       const cv = comp.frame(fi / fps, fi);
-      fs.writeFileSync(path.join(out, `${args.film}-${t.toFixed(2)}.png`), cv.toBuffer('image/png'));
+      const name = `${t.toFixed(2)}.png`;
+      fs.writeFileSync(path.join(out, name), cv.toBuffer('image/png'));
+      seen.push({ t, file: name, subjects: comp.subjects.map((x) => ({ id: x.id, box: x.box.map(Math.round), head: x.headC.map(Math.round), r: Math.round(x.headR), key: !!x.key })), texts: comp.texts });
     }
+    fs.writeFileSync(path.join(out, 'stills.json'), JSON.stringify(seen, null, 1));
     return;
   }
-  // a film may take its length from the episode's data (its narration sets it)
-  const t0 = Number(args.from || 0), t1 = Number(args.to || data?.duration || film.duration);
+  if (args.posters) {
+    // each thumbnail option: the clean frame (no captions), framed and lettered
+    const spec = JSON.parse(fs.readFileSync(args.posters, 'utf8'));
+    const comp = new Composer(film, data, { clean: true });
+    const posters = [];
+    for (const it of spec.items) {
+      const fi = Math.round(it.t * fps);
+      const src = comp.frame(fi / fps, fi);
+      const { canvas, report } = composePoster(src, it, POSTER, comp.subjects);
+      fs.writeFileSync(path.join(spec.dir, `${it.name}.png`), canvas.toBuffer('image/png'));
+      posters.push({ name: it.name, t: it.t, ...report });
+    }
+    fs.writeFileSync(path.join(spec.dir, 'posters.json'), JSON.stringify({ posters }, null, 1));
+    return;
+  }
+  // the whole film, split across workers, muxed with the soundtrack
+  const t0 = Number(args.from || 0), t1 = Number(args.to || data.duration || film.duration);
   const n = Number(args.workers || 4);
   const F0 = Math.round(t0 * fps), F1 = Math.round(t1 * fps);
   const video = args.video;
@@ -79,8 +125,7 @@ async function main() {
     if (a >= b) return null;
     const part = path.join(tmp, `part${i}.mp4`);
     parts.push(part);
-    const argv = ['--film', args.film, '--worker', part, '--range', `${a}:${b}`];
-    if (args.data) argv.push('--data', args.data);
+    const argv = ['--episode', slug, '--dir', edir, '--data', dataFile, '--worker', part, '--range', `${a}:${b}`];
     const ch = fork(fileURLToPath(import.meta.url), argv, { stdio: 'inherit' });
     return new Promise((res, rej) => ch.on('exit', (c) => (c === 0 ? res() : rej(new Error(`worker ${i} failed`)))));
   }));

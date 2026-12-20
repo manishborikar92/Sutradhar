@@ -31,9 +31,11 @@ export function cloth(fr, t, { flicker = 1, warm = '#f1d9a0', floor = 1490 } = {
 /**
  * Draw silhouettes as a lamp throws them: `draw(ctx, opts)` paints figures in the frame's current
  * transform; they are gathered at half size, then laid on the cloth soft, with a faint ghost.
+ * `who` names the characters whose shadows these are, so the continuity check sees them.
  */
-export function silhouette(fr, draw, { soft = 1.2, ghost = 0.16 } = {}) {
+export function silhouette(fr, draw, { soft = 1.2, ghost = 0.16, who = [] } = {}) {
   const { ctx, sx, scratch } = fr;
+  for (const id of who) fr.appear(ctx, id);
   const m = ctx.getTransform();
   sx.setTransform(1, 0, 0, 1, 0, 0);
   sx.clearRect(0, 0, scratch.width, scratch.height);

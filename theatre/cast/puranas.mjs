@@ -1,5 +1,6 @@
-// The cast of the moon's curse. Each identity is one figure's cut and paint on the shared
-// humanoid rig; the star wives share one cut and differ only in colour.
+// Characters of the Puranas: gods, the moon, the Prajapati Daksha and the nakshatras. Each identity
+// is one figure's cut and paint on the shared humanoid rig (rig/humanoid.mjs); a character looks
+// the same in every film that casts it.
 export const chandra = {
   id: 'chandra',
   skin: '#e6ebf2',
@@ -64,8 +65,9 @@ export const deva = (k) => ({
 
 const WIFE = ['#c8452e', '#2f7f86', '#7a3f8f', '#3f7a4a', '#e0a83a', '#8f2f3a', '#2f5f9a', '#d9822b', '#5a8a3a'];
 
-export const wife = (k, { rohini = false } = {}) => ({
-  id: rohini ? 'rohini' : `wife${k}`,
+/** The nakshatras, the moon's twenty-seven wives: one cut, each in her own colour; Rohini the brightest. */
+export const nakshatra = (k, { rohini = false } = {}) => ({
+  id: rohini ? 'rohini' : `nakshatra${k}`,
   female: true,
   skin: rohini ? '#e9c296' : ['#e2b98a', '#d6a86a', '#c99868', '#e9c296'][k % 4],
   hair: { color: '#1d1611', length: 220 },
@@ -73,3 +75,6 @@ export const wife = (k, { rohini = false } = {}) => ({
   crown: { type: 'tiered', tiers: 2, plume: rohini ? '#f2a7a0' : null },
   garment: { color: rohini ? '#c8452e' : WIFE[k % WIFE.length], border: '#e2b13a', pleat: '#e2b13a', dots: '#fff1c8' },
 });
+
+/** Rohini, the brightest of the nakshatras and the one the moon loved. */
+export const rohini = nakshatra(0, { rohini: true });

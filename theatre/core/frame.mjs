@@ -10,12 +10,12 @@ export const H = 1920;
 export const LIGHT_SCALE = 0.25;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const FONTS = path.resolve(here, '../../engine/fonts');
+const FONTS = path.resolve(here, '../fonts');
 let fontsReady = false;
 
 export function registerFonts() {
   if (fontsReady) return;
-  // every face the house look uses, named by the file's prefix
+  // every typeface the films use, named by the file's prefix
   const family = (f) => (f.startsWith('noto') ? 'Noto Sans Devanagari' : f.startsWith('tiro') ? 'Tiro Devanagari Hindi' : f.startsWith('rozha') ? 'Rozha One' : 'Poppins');
   for (const f of fs.readdirSync(FONTS).filter((x) => x.endsWith('.woff2'))) GlobalFonts.registerFromPath(path.join(FONTS, f), family(f));
   fontsReady = true;
@@ -50,9 +50,27 @@ export class Frame {
     ctx.fillRect(0, 0, W, H);
     lx.setTransform(1, 0, 0, 1, 0, 0);
     lx.clearRect(0, 0, this.light.width, this.light.height);
+    this.subjects = []; // who is on screen this frame: puppets (stage/puppet.mjs) and appear()
   }
 
   /** Run `draw(ctx)` on the main canvas and again, scaled down, on the light canvas. */
+  /**
+   * Say that a character is on screen though no puppet of theirs is drawn: the moon's face is
+   * Chandra, a jyotirlinga is Shiva, a shadow on the cloth is whoever casts it. (x, y, r) is
+   * where, in `ctx`'s current transform; with no place the whole frame. The continuity check
+   * reads it; a thumbnail frames only puppets (key).
+   */
+  appear(ctx, id, x = null, y = null, r = 80, { alpha = 1 } = {}) {
+    if (!this.subjects || alpha < 0.3) return;
+    if (x == null) {
+      this.subjects.push({ id, box: [0, 0, W, H], headC: [W / 2, H / 2], headR: 0, alpha, key: false });
+      return;
+    }
+    const m = ctx.getTransform();
+    const cx = m.a * x + m.c * y + m.e, cy = m.b * x + m.d * y + m.f, rr = r * Math.hypot(m.a, m.b);
+    this.subjects.push({ id, box: [cx - rr, cy - rr, cx + rr, cy + rr], headC: [cx, cy], headR: rr, alpha, key: false });
+  }
+
   emissive(draw) {
     const { ctx, lx } = this;
     const m = ctx.getTransform();
