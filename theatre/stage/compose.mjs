@@ -78,7 +78,7 @@ export class Composer {
         oc.drawImage(src.cv, 0, 0); ol.drawImage(src.light, 0, 0);
         const m = 1 - Math.abs(act.k - 0.5) * 2;
         if (kind === 'dip') dip = smooth(clamp(m * 1.15));
-        if (kind === 'flash') flash = smooth(clamp(m * 1.1));
+        if (kind === 'flash') flash = 0.78 * smooth(clamp(m * 1.1)); // a bloom of light that never whites out the frame
         if (kind === 'curtain') {
           oc.setTransform(1, 0, 0, 1, 0, 0);
           curtains(O, oc, ease.inOut(clamp(m * 1.25)), t);
