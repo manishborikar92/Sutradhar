@@ -1,0 +1,152 @@
+# Topic research for the next Sutradhar film (the new reference style: one narrator, a question
+# about something people see or do today, the hidden origin, a fact that ties it to the world).
+researched_at: '2026-12-20'
+by: claude (research for the style experiment)
+method: >-
+  Searched the web for questions people ask about everyday Hindu beliefs and sights (the moon on
+  Shiva's head, why a flower is kept from Shiva's worship, why the Ganga has another name), read
+  the Mahabharata (Ganguli's translation, an ibiblio mirror), the Shiva Purana (J. L. Shastri's
+  translation on wisdomlib, and a Koti Rudra Samhita retelling page) and the Valmiki Ramayana
+  (valmikiramayan.net prose), and checked every idea against ledger/videos.yaml (Hanuman and
+  Surasa, Nachiketa, Yaksha Prashna made; Gangavataran withdrawn).
+proposals:
+- story:
+    id: chandra-kshaya
+    title_en: Why the moon wanes and waxes
+    title_hi: चंद्रमा क्यों घटता-बढ़ता है
+    aliases: [Soma's curse, Daksha curses the moon, Somnath, सोमनाथ, चंद्र और रोहिणी]
+    kind: epic
+    anchors:
+    - {text: mahabharata, start: '9.35', end: '9.35', edition: Ganguli translation, Shalya Parva section numbering}
+    - {text: shiva-purana, start: '4.14', end: '4.14', edition: Koti Rudra Samhita chapter 14}
+    characters: ['Chandra|Soma|Sasin|चंद्र|सोम', 'Daksha|दक्ष', 'Rohini|रोहिणी', 'Shiva|शिव|Somanatha', 'Brahma|ब्रह्मा']
+    events:
+    - Daksha gives his twenty-seven daughters to the moon
+    - the moon loves only Rohini
+    - the other wives complain to their father
+    - Daksha curses the moon with a wasting sickness
+    - the moon wanes and the herbs and creatures waste with him
+    - the moon bathes at Prabhasa where the Sarasvati meets the sea and worships Shiva
+    - the curse is softened so he wanes half the month and waxes the other half
+    - Shiva stays there as Somanatha
+    synopsis: >-
+      The moon marries Daksha's twenty-seven daughters but loves only Rohini. The neglected wives
+      complain, Daksha curses him with a wasting sickness, and as he fades the plants and creatures
+      of the world fade too. Daksha's word cannot be taken back, so the moon goes to Prabhasa, where
+      the Sarasvati meets the western sea, and worships Shiva; the curse is softened so that he wanes
+      for half the month and waxes for the other half, and Shiva stays there as Somanatha.
+  hook: हर महीने चाँद घटता है, फिर बढ़ता है। क्यों? और शिव के सिर पर आधा चाँद ही क्यों?
+  real_world: >-
+    The moon takes about 27.3 days to circle the stars once (the sidereal month), so it passes
+    through the 27 nakshatras, the 27 wives, one each night; Somnath on the Gujarat coast is the
+    first of the twelve jyotirlingas.
+  interest:
+  - {signal: '"why does Shiva wear the moon" style questions turn up across many explainer pages and videos', source: web search, 2026-12-20}
+  - {signal: Somnath is a major pilgrimage, and Somvar and the monthly moon phases are watched by most households, source: common practice; Somnath temple trust pages}
+  sources:
+  - title: Mahabharata, Shalya Parva, section 35 (Ganguli)
+    ref: '9.35'
+    quote: Sasin began to waste away day by day
+    primary: true
+  - title: Mahabharata, Shalya Parva, section 35 (Ganguli)
+    ref: '9.35'
+    quote: For half the month Soma shall wane every day, and for half the month (following) he will wax every day!
+    primary: true
+  - title: Shiva Purana, Koti Rudra Samhita, chapter 14 (a retelling page; read for the Somnath ending, not quoted)
+    ref: '4.14'
+  scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 5}
+  reasons:
+    hook: a question about something everyone sees every month, answered with a story
+    curiosity: the moon phases, Shiva's crescent and Somnath are familiar; the reason is not
+    originality: rarely told in full as one incident with its cause and its cure
+    accuracy: the curse, the wasting, the remedy and the half-month rule are all in the Mahabharata
+    visual: night sky palace, 27 star-wives, a fading moon, withering fields, the sea at Prabhasa
+  risks:
+  - Shiva wearing the moon on his head is tradition; the Mahabharata section does not say it, so the narration attributes it
+  - the Shiva Purana page read is a retelling, so its numbers (six months, ten crore mantras) are kept out of the film
+- story:
+    id: ketaki-curse
+    title_en: Why the Ketaki flower is kept from Shiva's worship
+    title_hi: शिव पर केतकी क्यों नहीं चढ़ती
+    aliases: [the column of fire, Brahma and Vishnu search for the end of the linga, केतकी का श्राप]
+    kind: purana
+    anchors:
+    - {text: shiva-purana, start: '1.7', end: '1.8', edition: J. L. Shastri translation, Vidyeshvara Samhita}
+    characters: ['Brahma|ब्रह्मा', 'Vishnu|Hari|विष्णु', 'Shiva|शिव', 'the Ketaki flower|Ketaka|केतकी']
+    events:
+    - Brahma and Vishnu quarrel over who is greater
+    - a column of fire with no end appears between them
+    - Vishnu goes down and Brahma goes up to find its end
+    - Brahma meets a falling Ketaki flower and asks it to lie for him
+    - Brahma claims he saw the top, with the flower as his witness
+    - Shiva comes out of the column to punish the lie
+    synopsis: >-
+      Brahma and Vishnu quarrel over who is greater, and a column of fire without end rises between
+      them. Vishnu goes down and Brahma goes up to find its end; neither can. Brahma meets a falling
+      Ketaki flower, makes it his witness and claims he saw the top. Shiva comes out of the column to
+      punish the lie, and in the next chapter forgives Brahma.
+  hook: शिव को हर फूल चढ़ता है, पर केतकी नहीं। क्यों?
+  real_world: Many temples still keep the Ketaki flower out of Shiva's worship.
+  interest:
+  - {signal: several explainer pages on the Brahma and Vishnu quarrel came up on the first search, source: web search, 2026-12-20}
+  sources:
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 7 (J. L. Shastri, wisdomlib)
+    ref: '1.7.27-28'
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225552.html
+    quote: O Hari, the top of this column has been seen by me. This Ketakī flower is my witness.
+    primary: true
+  scores: {hook: 5, curiosity: 4, originality: 3, accuracy: 3, visual: 5}
+  reasons:
+    hook: a temple practice people notice and rarely know the reason for
+    curiosity: widely asked, but the column of fire is often told
+    originality: the column of fire story is common on YouTube
+    accuracy: the lie is in chapter 7; the flower's exclusion from worship was not found on the page read (chapter 8 still to read)
+    visual: a column of fire, two gods flying up and down, a falling flower
+  risks:
+  - the ban on the flower must be confirmed in chapter 8 before a script states it
+- story:
+    id: jahnu-jahnavi
+    title_en: Why the Ganga is called Jahnavi
+    title_hi: गंगा को जाह्नवी क्यों कहते हैं
+    aliases: [Jahnu drinks the Ganga, जह्नु ऋषि]
+    kind: epic
+    anchors:
+    - {text: valmiki-ramayana, start: '1.43', end: '1.43', edition: valmikiramayan.net prose}
+    characters: ['Jahnu|जह्नु', 'Ganga|गंगा|Jahnavi', 'Bhagiratha|भगीरथ']
+    events:
+    - the Ganga follows Bhagiratha down to the plains
+    - she floods the ritual ground of the sage Jahnu
+    - Jahnu drinks all of her water
+    - the gods and sages praise him and ask for her release
+    - he lets her out through his ears and she is called his daughter, Jahnavi
+    separate_from: [gangavataran]
+    synopsis: >-
+      As the Ganga follows Bhagiratha down to the plains she floods the ritual ground of the sage
+      Jahnu, who drinks her entirely. The gods and sages praise him, he releases her through his
+      ears, and because she became his daughter she is called Jahnavi.
+  hook: गंगा का एक नाम जाह्नवी है, यानी किसी ऋषि की बेटी। कौन था वो ऋषि?
+  real_world: The river is still called Jahnavi in prayers and in the names of people and places.
+  interest:
+  - {signal: the name comes up in prayers and given names, and pages explaining it appear on search, source: web search, 2026-12-20}
+  sources:
+  - title: Valmiki Ramayana, Bala Kanda, sarga 43 (valmikiramayan.net)
+    ref: '1.43'
+    url: https://valmikiramayan.net/utf8/baala/sarga43/bala_43_prose.htm
+    quote: that godly sage released Ganga from both of his ears
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 5, visual: 4}
+  reasons:
+    hook: a familiar name with a surprising origin
+    curiosity: less asked about than the moon or the Ketaki flower
+    originality: usually a line inside the Ganga's descent, rarely its own film
+    accuracy: told plainly in the Ramayana
+    visual: a river flooding a yajna ground, a sage drinking it, the river leaving through his ears
+  risks:
+  - its passage sits at the end of the withdrawn Gangavataran film's range; a later remake of that film must leave this incident out
+rejected:
+- title: Why Jagannath's idols are unfinished
+  why: not in the Skanda Purana chapter read; the episode comes from later Odia tradition with several versions
+- title: Why Brahma is worshipped only at Pushkar
+  why: the curse by Savitri is told mainly in folk and late sources, with versions that disagree
+- title: Why Kedarnath's linga is shaped like a bull's back
+  why: a folk telling with no early written source found
