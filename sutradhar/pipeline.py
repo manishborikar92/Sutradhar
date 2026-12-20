@@ -66,7 +66,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     b = d["brief"]
     story_res = [G.gate_story(d["story"], duration, root) if d["story"] else missing("story", "01_story/beats.yaml")]
     extra = []
-    if d["research"] or (b and b.story_id):  # a catalog story is researched before it is written
+    if d["research"] or (b and b.story_id):  # a claimed story is researched before it is written
         extra.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
     extra.extend(story_res)
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
@@ -130,7 +130,7 @@ def _ledger(root: Path):
     """The ledger if this tree has one; a broken ledger stops the check rather than passing it."""
     from .ledger import Ledger
 
-    return Ledger.load(root) if (root / "ledger" / "catalog.yaml").exists() else None
+    return Ledger.load(root) if (root / "ledger" / "videos.yaml").exists() else None
 
 
 def status(root: Path, slug: str, duration: float) -> dict:

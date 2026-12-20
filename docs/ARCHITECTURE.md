@@ -46,7 +46,7 @@ sutradhar/                 Python package: the pipeline (python -m sutradhar ...
     store.py               load, validate, claim, progress, judgments; atomic saves of changed files
     text.py                one spelling per name across Devanagari, IAST and English
     dedupe.py              is it made already: id, source range, fingerprint, synopsis, judgment
-    ideate.py              the next stories, ranked for variety
+    topics.py              topic research: proposals, sources, scores; the next story, ranked
   env.py, net.py           secrets from .env.local (never printed); a small HTTPS client with retries
   voice/                   narration (ElevenLabs)
     eleven.py              the API client: usage, voice, text to speech with timestamps
@@ -85,10 +85,11 @@ engine/                    the picture engine, mounted into every composition as
   fonts/, vendor/          Poppins, Noto Sans Devanagari, Rozha One (plus Tiro Devanagari Hindi), and GSAP
   index.html.jinja2        the composition page
 ledger/                    the channel's memory, in git
-  catalog.yaml             every story we may make: id, titles, source anchors, cast, events, synopsis
-  videos.yaml              every production: story, status, history, hash, identity, fingerprint, costs
+  videos.yaml              every production: the story it tells (id, titles, source anchors, cast,
+                           events, synopsis), status, history, hash, identity, fingerprint, costs
   research.yaml            judgments on near matches, and stories researched and dropped
   control.yaml             the kill switch, publish slot, publishing mode, pinned channel
+research/topics/           topic research, one file per search: proposals with sources and scores
 config.yaml                thresholds the ledger, runs and gates read
 episodes/
   <slug>/                  one film (see docs/PRODUCTION.md); state.json while a run makes it
@@ -97,10 +98,11 @@ tests/                     pytest, with fixtures/sample/: a small complete film 
 
 ## Not making a story twice
 
-`ledger/catalog.yaml` holds each story once, with a fixed id, its titles and aliases in any
-script, where the sources tell it (`anchors`: text and chapter range), its characters, key
-events and a synopsis. `ledger/videos.yaml` holds every production. A candidate (a catalog story
-or an idea in a sentence) is compared with every story already made or claimed, in this order:
+There is no list of stories to pick from. Each film's story is found by topic research
+(`research/topics/`) and recorded with its production in `ledger/videos.yaml`: a fixed id, its
+titles and aliases in any script, where the sources tell it (`anchors`: text and chapter range),
+its characters, key events and a synopsis. A candidate (a researched proposal or an idea in a
+sentence) is compared with every story already made or claimed, in this order:
 
 1. **Same id**: a duplicate.
 2. **Marked separate** (`separate_from`): different tales that share a chapter; not compared further.

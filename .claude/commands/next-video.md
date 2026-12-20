@@ -1,6 +1,6 @@
 ---
 description: Make the next Sutradhar video through packaging in one run
-argument-hint: "[story id or slug to carry on]"
+argument-hint: "[a subject to research, or a slug to carry on]"
 ---
 
 Make the next Sutradhar video. Read [AGENTS.md](../../AGENTS.md) and [the runbook](../../docs/RUNBOOK.md) first. Their rules hold
@@ -9,9 +9,10 @@ throughout. Continue without stopping until `run` reaches `done`, `blocked` (e.g
 Arguments: $ARGUMENTS
 
 1. Choose the command. If the arguments name an episode under `episodes/`, run
-   its saved `next` command. If they name a catalog story, run
-   `python -m sutradhar run --story <id>`. Otherwise run
-   `python -m sutradhar run`.
+   its saved `next` command. Otherwise research topics first, as
+   [the runbook's ideate section](../../docs/RUNBOOK.md#ideate) says (fresh research every time:
+   read sources, gather signs of interest, check the films already made), write
+   `research/topics/<date>-<subject>.yaml`, and run `python -m sutradhar run --topics <file>`.
 2. Read the JSON it prints and follow `runbook` / `failures` until `run` reaches `done`:
    - **Research (`01_research/dossier.yaml`):** read actual sources and quote facts word for word.
    - **Story before Script (`01_story/beats.yaml`):** shape one whole incident, `hook` inside

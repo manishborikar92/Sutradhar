@@ -19,9 +19,9 @@ def _norm(s: str) -> str:
 
 
 def gate_brief(b: Brief, registry: list[dict], ledger=None) -> GateResult:
-    """The topic is set and not made before. With a ledger, the brief's story_id must be a
-    catalog story that is free (or this episode's own) and not a duplicate of a made film; a
-    brief without a story_id has its topic checked as free text instead."""
+    """The topic is set and not made before. With a ledger, the brief's story_id must be the
+    story this episode claimed (from its topic research) and not a duplicate of another made
+    film; a brief without a story_id has its topic checked as free text instead."""
     g = GateResult("brief")
     g.add("topic_set", bool(b.topic.strip()), "topic is empty")
     g.add("fps_allowed", b.fps in (24, 25, 30, 60), f"fps {b.fps}")
@@ -38,15 +38,15 @@ def _brief_against_ledger(g: GateResult, b: Brief, led) -> None:
     fix = "record a judgment with `python -m sutradhar ledger judge` if a person decides they differ"
     if not b.story_id:
         v = check(Candidate.from_text(b.topic), led, own_slug=b.slug)
-        g.add("story_not_made_before", v.verdict == "distinct", f"topic looks like {_matches(v)}; set story_id from ledger/catalog.yaml")
+        g.add("story_not_made_before", v.verdict == "distinct", f"topic looks like {_matches(v)}; claim a researched story and set story_id")
         return
     s = led.stories.get(b.story_id)
-    g.add("story_in_catalog", s is not None, f"{b.story_id!r} is not in ledger/catalog.yaml")
+    g.add("story_recorded", s is not None, f"{b.story_id!r} is not a recorded story: claim it from topic research (`run --topics`)")
     if s is None:
         return
     live = led.live_video_for(s.id)
-    free = (live is None or live.slug == b.slug) and s.status not in ("rejected", "blocked")
-    g.add("story_free", free, f"{s.id} is {live.status + ' as ' + live.slug if live and live.slug != b.slug else s.status}")
+    free = (live is None or live.slug == b.slug) and not led.dropped(s.id)
+    g.add("story_free", free, f"{s.id} is {live.status + ' as ' + live.slug if live and live.slug != b.slug else 'researched and dropped'}")
     v = check(Candidate.from_story(s), led, own_slug=b.slug)
     g.add("story_not_made_before", v.verdict == "distinct", f"{v.verdict}: {_matches(v)}; {fix}")
 

@@ -256,16 +256,16 @@ def record_approval(root: Path, slug: str, rec: dict) -> dict:
     Returns the ledger entry, or {} for a tree with no ledger."""
     from .ledger import Ledger, now
 
-    if not (root / "ledger" / "catalog.yaml").exists():
+    if not (root / "ledger" / "videos.yaml").exists():
         return {}
     d = load_all(episode_dir(root, slug))
     led = Ledger.load(root)
     v = led.video(slug)
     if v is None:
         sid = d["brief"].story_id if d["brief"] else ""
-        if not sid:
-            raise ReviewError("00_brief.yaml has no story_id, so the ledger cannot record this film: set it from ledger/catalog.yaml")
-        v = led.claim(sid, slug, by="approve")
+        if not sid or sid not in led.stories:
+            raise ReviewError("this film has no claimed story, so the ledger cannot record it: claim it from topic research first")
+        v = led.claim(led.stories[sid], slug, by="approve")
     v.sha256, v.approved_at = rec["sha256"], now()
     from .repro import toolchain
 

@@ -1,6 +1,6 @@
 # Producer: what we are making and the limits. `python -m sutradhar check nachiketa` runs the gates.
 slug: nachiketa
-story_id: nachiketa              # ledger/catalog.yaml
+story_id: nachiketa              # recorded in ledger/videos.yaml
 topic: "When his father gives away worthless cows at a sacrifice, the boy Nachiketa asks whom he himself will be given to, is given to Death, waits three nights at Yama's door, and turns down sons, gold, a kingdom and music to ask what happens after death, until Death praises him and becomes his teacher"
 language: hi
 duration: 138.5          # one incident told whole; re-timed to the recorded takes

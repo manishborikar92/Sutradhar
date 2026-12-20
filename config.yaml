@@ -15,9 +15,17 @@ dedupe:
   text_block: 0.70
   text_review: 0.40
 
-ideate:
-  candidates: 5               # how many ranked stories `ideate` lists
+topics:                       # choosing a story from fresh topic research (research/topics/)
+  weights:                    # how much each 1..5 score counts
+    hook: 3                   # how strong the opening question is
+    curiosity: 3              # how much people want to know it now (the research's evidence)
+    originality: 2            # how rarely it is told well
+    accuracy: 2               # how firmly the sources support it
+    visual: 2                 # how well it can be shown in our animation
+  min_accuracy: 3             # under this a proposal is never made
   recent_window: 6            # how many recent films count as "recent" for variety
+  same_source: 0.5            # off the score per recent film from the same source text
+  same_lead: 0.75             # off the score per main character seen in a recent film
 
 claims:
   ttl_hours: 48               # a claim with no progress for this long is released

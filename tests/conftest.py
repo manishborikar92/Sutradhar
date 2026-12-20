@@ -1,8 +1,8 @@
 """The test suite's own sample film (tests/fixtures/sample) and a project root to make it in.
 
 Tests that need a clean studio copy the sample into a temporary root with a fresh ledger
-(no recorded films, every catalog story available) and config, and add its story to that
-ledger's catalog.
+(no recorded films) and config. Known stories for the duplicate check (tests/fixtures/stories.yaml)
+and topic research to start runs from (tests/fixtures/topics.yaml) are test data.
 """
 
 from __future__ import annotations
@@ -11,11 +11,15 @@ import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from sutradhar.ledger import Ledger, Story
 from sutradhar.paths import ROOT
 
-SAMPLE_DIR = Path(__file__).parent / "fixtures" / "sample"
+FIXTURES = Path(__file__).parent / "fixtures"
+SAMPLE_DIR = FIXTURES / "sample"
+TOPICS = FIXTURES / "topics.yaml"
+STORIES = {s["id"]: Story(**s) for s in yaml.safe_load((FIXTURES / "stories.yaml").read_text(encoding="utf-8"))["stories"]}
 SAMPLE = "sample"
 SAMPLE_STORY = Story(
     id="king-and-sage",
@@ -30,19 +34,17 @@ SAMPLE_STORY = Story(
 
 def fresh_ledger(root: Path) -> Ledger:
     """The ledger copied into `root` as a fresh project starts it: the films the repository
-    ships are not part of it, and every story is free. Saved, and returned for more changes."""
+    ships are not part of it. Saved, and returned for more changes."""
     led = Ledger.load(root)
     led.videos = []
     led.control.channel_id = led.control.channel_title = led.control.playlist_id = ""  # no channel pinned yet
     led.control.publishing = "off"  # as a new project starts, whatever the studio's own switch says
-    for st in led.stories.values():
-        st.status = "available"
     led.save()
     return led
 
 
 def sample_root(root: Path, *, made: bool = False) -> Path:
-    """Copy the ledger (with no films recorded and every story free), config and the sample film
+    """Copy the ledger (with no films recorded), config and the sample film
     into `root`. made=True records the film as
     approved, with its declared identity and a measured fingerprint, as `approve` would."""
     shutil.copytree(ROOT / "ledger", root / "ledger", dirs_exist_ok=True)
@@ -50,12 +52,12 @@ def sample_root(root: Path, *, made: bool = False) -> Path:
         shutil.copy(ROOT / "config.yaml", root / "config.yaml")
     shutil.copytree(SAMPLE_DIR, root / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("__pycache__"))
     led = fresh_ledger(root)
-    led.stories[SAMPLE_STORY.id] = SAMPLE_STORY.model_copy(deep=True)
+    v = led.claim(SAMPLE_STORY, SAMPLE, by="tests")  # as `run` claims it from topic research
+    led.progress(SAMPLE, "in_production", "the sample film")
     if made:
         from sutradhar.documents import load_all
 
         d = load_all(root / "episodes" / SAMPLE)
-        v = led.claim(SAMPLE_STORY.id, SAMPLE, by="approve")
         v.approved_at, v.sha256 = "2026-12-12T10:00:00Z", "0" * 64
         v.identity = d["bible"].declared(d["shots"].shots)
         v.fingerprint = {"picture": [0.0] * 8, "sound": [0.0] * 8}

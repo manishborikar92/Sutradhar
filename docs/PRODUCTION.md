@@ -60,7 +60,7 @@ Any other file in the folder (a prop, an image) is copied into the composition a
 
 | Folder / file | Role | The gate checks |
 |---|---|---|
-| `00_brief.yaml` | Producer | topic set, `story_id` a free catalog story not made before (the ledger), allowed fps |
+| `00_brief.yaml` | Producer | topic set, `story_id` the story this episode claimed from topic research, not made before (the ledger), allowed fps |
 | `01_research/dossier.yaml` | Researcher | 2+ sources incl. the text or a translation, 3+ facts quoted word for word with refs, variants decided, verdict go |
 | `01_story/beats.yaml` | Story Writer | chosen structure, opening hook placed inside `story.max_hook_s` (`<= 3.0 s`), `turn_at` within `0.35..0.85` of duration, contiguous beats with colours, sourced facts, and **every beat says what each character feels** (`feel: { savitri: [grief, resolve] }`, names from `EMOTIONS` in `puppet.js`) |
 | `01_story/script.yaml` | Story Writer | `3+` opening hooks in `hooks_considered`, no cliché openings, spoken duration within `script.max_speech_share`, every line rests on quoted facts, numbers match sources, no cliffhanger, Devanagari, spoken lines present |

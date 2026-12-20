@@ -1,6 +1,6 @@
 # Producer: what we are making and the limits. `python -m sutradhar check hanuman-surasa` runs the gates.
 slug: hanuman-surasa
-story_id: hanuman-surasa  # ledger/catalog.yaml
+story_id: hanuman-surasa              # recorded in ledger/videos.yaml
 topic: Flying over the ocean to Lanka, Hanuman is stopped by Surasa, mother of serpents, who says no one passes without entering her mouth; he grows and she opens wider, so he shrinks to the size of a thumb, darts in and out, keeps her boon and his errand, and she blesses him
 language: hi
 duration: 111.0           # re-timed to the recorded takes

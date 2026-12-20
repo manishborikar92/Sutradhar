@@ -1,6 +1,6 @@
 # Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
 slug: yaksha-prashna
-story_id: yaksha-prashna              # from ledger/catalog.yaml (`python -m sutradhar ideate` lists free ones)
+story_id: yaksha-prashna              # recorded in ledger/videos.yaml
 topic: "Four Pandavas drink from a forbidden forest lake and fall dead; Yudhishthira answers the Yaksha's questions, chooses his stepbrother Nakula over Bhima and Arjuna when offered one life, and the Yaksha, revealed as Dharma, raises all four"
 language: hi
 duration: 158.5          # timed to the recorded takes, with room for the falls, the giant and the rising

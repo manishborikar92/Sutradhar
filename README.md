@@ -29,13 +29,15 @@ and fill in your credentials (details in [docs/INTEGRATIONS.md](docs/INTEGRATION
 
 ## Making a film
 
-For a manual production, choose an available catalog story and claim it before scaffolding.
-Use its ID in the brief and research dossier. Follow [the production guide](docs/PRODUCTION.md)
+Every film starts from fresh topic research: what people want to know now, checked against the
+sources and against the films already made ([the runbook](docs/RUNBOOK.md#ideate)). There is no
+fixed list of stories. For a manual production, rank the research, claim the chosen story and
+use its ID in the brief and research dossier. Follow [the production guide](docs/PRODUCTION.md)
 for authoring and review.
 
 ```
-python -m sutradhar ideate
-python -m sutradhar ledger claim <story> my-story
+python -m sutradhar topics research/topics/2026-12-20-moon.yaml
+python -m sutradhar ledger claim <story> my-story --topics research/topics/2026-12-20-moon.yaml
 python -m sutradhar new my-story        # scaffold episodes/my-story/ from the starter
 python -m sutradhar check my-story      # pre-production gates: what is missing and why
 python -m sutradhar preview my-story    # sound, composition and a contact sheet
@@ -45,13 +47,13 @@ python -m sutradhar make my-story       # the finished film, QA report and revie
 python -m sutradhar approve my-story    # sign off once every line of REVIEW.md is ticked
 ```
 
-Or let the run do the bookkeeping: it picks a story nobody has made, claims it, checks each
-document as it is written, renders, and records the approved film in the ledger.
+Or let the run do the bookkeeping: it takes the best researched story nobody has made, claims
+it, checks each document as it is written, renders, and records the approved film in the ledger.
 
 ```
-python -m sutradhar run                 # start the next film; prints what to write next
+python -m sutradhar run --topics research/topics/<file>.yaml   # start; prints what to write next
 python -m sutradhar run my-story        # carry on after writing it
-python -m sutradhar ideate              # the best stories to make next
+python -m sutradhar topics research/topics/<file>.yaml         # rank the researched proposals
 python -m sutradhar ledger check "the idea in a sentence"    # made before?
 ```
 
@@ -89,7 +91,7 @@ Every film committed under `episodes/` can be made again this way.
 Each production document is one role's work: the brief, the research dossier, the story beats,
 the script and approved read-through, the art bible, the shot list and the timeline. A gate checks each one before the next step, then the sound, the
 picture (from data the scene reports while it is probed) and the rendered file are checked too.
-The ledger (`ledger/`) remembers every story in the catalog and every film made, so no story is
+The ledger (`ledger/`) remembers every film made and the story it tells, so no story is
 made twice under another name: a check compares ids, source ranges, characters and events, and
 the synopsis, in Devanagari, IAST or plain English spellings. The timeline is the only clock, so a step, a chop or a stamp moves the figure and lays its sound
 from the same event.

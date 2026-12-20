@@ -34,7 +34,7 @@ MOVES = ("static", "push", "pull", "pan", "tilt", "track", "crane", "zoom", "han
 class Brief(BaseModel):
     slug: str
     topic: str
-    story_id: str = ""  # the story's id in ledger/catalog.yaml; the duplicate check works from it
+    story_id: str = ""  # the claimed story's id (ledger/videos.yaml); the duplicate check works from it
     language: str = "hi"
     duration: float = Field(gt=3, le=180)
     fps: int = 30

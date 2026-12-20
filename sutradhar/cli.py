@@ -15,10 +15,11 @@ Episodes
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
 Runs (docs/RUNBOOK.md)
-    python -m sutradhar run [<slug>] [--story ID]
-                                         start the next film, or carry one on; prints the next step
+    python -m sutradhar run [<slug>] [--topics FILE [--pick ID] | --story ID]
+                                         start the next film from topic research (or make a recorded
+                                         story again), or carry one on; prints the next step
     python -m sutradhar preflight [--voice-left N] [--voice-chars N]
-    python -m sutradhar ideate [-n 5]    the best available stories for variety
+    python -m sutradhar topics <file>    check topic research and rank its proposals
 
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
     python -m sutradhar voice status | plan <slug> | make <slug>
@@ -53,13 +54,15 @@ import argparse
 import json
 import shutil
 import sys
+from pathlib import Path
 
 from . import pipeline as P
 from .art import make_art, storyboard
 from .composition import mount
 from .episode import load_episode
 from .gates import report_text
-from .ledger import Candidate, Ledger, LedgerError, check, rank, resolve
+from .ledger import Candidate, Ledger, LedgerError, check, load_research, resolve, select
+from .ledger.model import LIVE
 from .paths import ROOT, STARTER, build_dir, episode_dir
 from .qa import qa
 from .render import preview
@@ -132,29 +135,30 @@ def ledger_cmd(a) -> int:
     code = 0
     if a.action == "validate":
         problems = []
-        made = {s.id for s in led.made()}
-        for s in led.stories.values():
-            if s.id in made or s.status != "available":
+        for v in led.videos:
+            if v.status not in LIVE:
                 continue
-            v = check(Candidate.from_story(s), led)
-            if v.verdict in ("duplicate", "review"):
-                problems.append({"story": s.id, **v.as_dict()})
+            r = check(Candidate.from_story(v.story), led, own_slug=v.slug)
+            if r.verdict in ("duplicate", "review"):
+                problems.append({"slug": v.slug, **r.as_dict()})
         out = {"stories": len(led.stories), "videos": len(led.videos), "judgments": len(led.judgments), "paused": led.control.paused, "near_made": problems}
         code = 2 if any(p["verdict"] == "duplicate" for p in problems) else 0
     elif a.action == "list":
-        out = [f"{s.status:9} {s.id:28} {s.title_en}" for s in led.stories.values() if not a.status or s.status == a.status]
+        out = [f"{v.status:13} {v.slug:28} {v.story_id:28} {v.story.title_en}" for v in led.videos if not a.status or v.status == a.status]
         print("\n".join(out))
         return 0
     elif a.action == "show":
-        if a.args[0] not in led.stories:
-            raise ValueError(f"no story {a.args[0]!r}")
-        s = led.stories[a.args[0]]
-        out = {"story": s.model_dump(exclude_defaults=True), "videos": [v.model_dump(exclude_defaults=True) for v in led.videos if v.story_id == s.id]}
+        key = a.args[0] if a.args else ""
+        s = led.stories.get(key) or (led.video(key).story if led.video(key) else None)
+        if s is None:
+            raise ValueError(f"no recorded story or production {key!r}")
+        films = [v.model_dump(exclude={"story"}, exclude_defaults=True) for v in led.videos if v.story_id == s.id]
+        out = {"story": s.model_dump(exclude_defaults=True), "videos": films}
     elif a.action == "check":
         text = " ".join(a.args)
         c = Candidate.from_story(led.stories[text]) if text in led.stories else Candidate.from_text(text)
         v = check(c, led)
-        out = v.as_dict() | ({} if text in led.stories else {"closest_catalog_stories": resolve(text, led)})
+        out = v.as_dict() | ({} if text in led.stories else {"closest_made_stories": resolve(text, led)})
         code = 0 if v.verdict == "distinct" else 2
     elif a.action == "judge":
         if not a.args or a.args[0] not in ("same", "different", "dropped") or len(a.args) < 2:
@@ -164,8 +168,17 @@ def ledger_cmd(a) -> int:
         out = j.model_dump()
     elif a.action == "claim":
         if len(a.args) != 2:
-            raise ValueError("ledger claim <story> <slug>")
-        out = led.claim(a.args[0], a.args[1], by=a.by or "manual").model_dump(exclude_defaults=True)
+            raise ValueError("ledger claim <story> <slug> [--topics FILE]")
+        if a.topics:
+            hit = next((p for p in load_research(Path(a.topics)).proposals if p.story.id == a.args[0]), None)
+            if hit is None:
+                raise ValueError(f"no proposal {a.args[0]!r} in {a.topics}")
+            story = hit.story
+        elif a.args[0] in led.stories:
+            story = led.stories[a.args[0]]
+        else:
+            raise ValueError(f"{a.args[0]!r} is not a recorded story: name the topic research it comes from with --topics")
+        out = led.claim(story, a.args[1], by=a.by or "manual").model_dump(exclude_defaults=True)
         led.save()
     elif a.action == "release":
         if a.stale:
@@ -187,7 +200,7 @@ def run_cmd(a) -> int:
     from .run import run as run_film
     from .run.orchestrator import EXIT
 
-    res = run_film(ROOT, a.slug, story=a.story, workers=a.workers)
+    res = run_film(ROOT, a.slug, story=a.story, topics=Path(a.topics) if a.topics else None, pick=a.pick, workers=a.workers)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return EXIT.get(res["status"], 1)
 
@@ -203,8 +216,6 @@ def preflight_cmd(a) -> int:
 
 
 def repro_cmd(a) -> int:
-    from pathlib import Path
-
     from . import repro
 
     if a.action == "tools":
@@ -238,13 +249,15 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--approve", action="store_true", help="approve the built animatic before make")
     r = sub.add_parser("run", help="start the next film or carry one on")
     r.add_argument("slug", nargs="?")
-    r.add_argument("--story", help="a catalog story id instead of the top pick")
+    r.add_argument("--topics", help="the topic research file to choose the story from (research/topics/)")
+    r.add_argument("--pick", help="with --topics: this proposal instead of the top-ranked one")
+    r.add_argument("--story", help="a recorded story to make again (its earlier film withdrawn)")
     r.add_argument("--workers", type=int, default=4)
     f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
     f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
-    i = sub.add_parser("ideate", help="rank available stories")
-    i.add_argument("-n", type=int, default=0)
+    i = sub.add_parser("topics", help="check topic research and rank its proposals")
+    i.add_argument("file")
     pk = sub.add_parser("package", help="check the release text and build the release folder")
     pk.add_argument("slug")
     tn = sub.add_parser("thumbnail", help="draw the thumbnail options from the built film and check them")
@@ -270,6 +283,7 @@ def build_parser() -> argparse.ArgumentParser:
     lg.add_argument("--why")
     lg.add_argument("--by", default="")
     lg.add_argument("--stale", action="store_true")
+    lg.add_argument("--topics", help="claim: the topic research the story comes from")
     return ap
 
 
@@ -278,10 +292,10 @@ def main(argv=None) -> int:
     try:
         if a.command == "ledger":
             return ledger_cmd(a)
-        if a.command == "ideate":
-            picks = rank(Ledger.load(ROOT), a.n or None)
-            print(json.dumps([p.__dict__ for p in picks], indent=2, ensure_ascii=False))
-            return 0
+        if a.command == "topics":
+            picks = select(Ledger.load(ROOT), load_research(Path(a.file)))
+            print(json.dumps([p.as_dict() for p in picks], indent=2, ensure_ascii=False))
+            return 0 if any(p.ok for p in picks) else 2
         if a.command == "run":
             return run_cmd(a)
         if a.command == "preflight":

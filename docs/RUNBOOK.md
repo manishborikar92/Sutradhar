@@ -7,8 +7,9 @@ writes a document itself. Where writing is needed it stops, prints what to write
 the same command again.
 
 ```
-python -m sutradhar run                       # start: picks the best available story
-python -m sutradhar run --story <id>          # choose an available catalog story
+python -m sutradhar run --topics <file>       # start: the best story in the topic research
+python -m sutradhar run --topics <file> --pick <id>   # a lower-ranked proposal, with a reason
+python -m sutradhar run --story <id>          # make a recorded story again (its film withdrawn)
 python -m sutradhar run <slug>                # resume an interrupted run
 ```
 
@@ -63,15 +64,28 @@ lifts the kill switch, but only when the person who paused it says so.
 
 ## ideate
 
-`python -m sutradhar ideate` ranks the available catalog stories: priority first, then a
-penalty for a source or lead characters used in the last `ideate.recent_window` films. Stories
-already made, claimed, rejected or too close to a made film are left out. To add stories, edit
-`ledger/catalog.yaml` (its header lists the fields) and run `python -m sutradhar ledger
-validate`, which exits 2 if a new entry duplicates a made film.
+Every film starts from fresh research; there is no list of stories to pick from. Write what you
+found to `research/topics/<date>-<subject>.yaml` (the model is `sutradhar/ledger/topics.py`):
 
-Before proposing an idea that is not in the catalog, check it:
-`python -m sutradhar ledger check "<the idea in a sentence>"`. A `duplicate` is never made. A
-`review` needs a person's decision, recorded with
+- `method`: where you searched and what you read.
+- At least three `proposals`, each a `story` (id, titles, aliases, kind, source `anchors`,
+  `characters`, key `events`, `synopsis`), the `hook` the film would open on (a question about
+  something people believe or do), the `real_world` tie ("and truly ..."), `interest` (signs
+  people want it now, each with where it was seen: search suggestions, festivals, news, questions
+  people ask), `sources` (title, ref, url, a `quote` copied word for word, `primary: true` for
+  the text itself), `scores` 1..5 for `hook`, `curiosity`, `originality`, `accuracy` and
+  `visual` with `reasons`, and `risks` (disputed versions, what is folklore).
+- `rejected`: ideas looked at and set aside, and why.
+
+First check each idea against the films made: `python -m sutradhar ledger check "<the idea in a
+sentence>"`, and look at `ledger/videos.yaml` and `ledger/research.yaml` (stories dropped before). Then
+`python -m sutradhar topics <file>` ranks the proposals: the weighted mean of the scores
+(`topics.weights`), less `topics.same_source` and `topics.same_lead` for a source or lead used in
+the last `topics.recent_window` films. A proposal under `topics.min_accuracy`, with no primary
+text quoted (folk tales aside), dropped before, or not distinct from every made film is left out.
+`run --topics <file>` takes the top one and writes the ranking to `01_research/topic.yaml`.
+
+A `duplicate` is never made. A `review` needs a person's decision, recorded with
 `python -m sutradhar ledger judge same|different <idea or id> <story> --why "..."`.
 
 ## claim
@@ -84,9 +98,9 @@ write here.
 
 Write `episodes/<slug>/01_research/dossier.yaml` before any story document.
 
-1. Find the story in the source the catalog's `anchors` name. Read the text itself, or a
-   translation of it, not only retellings. The anchors are starting points: correct them in
-   the catalog if the story sits elsewhere, and set `verified: true` once quoted.
+1. Find the story in the source the topic research's `anchors` name. Read the text itself, or a
+   translation of it, not only retellings. The anchors are starting points: if the story sits
+   elsewhere, say so in the dossier.
 2. List at least `research.min_sources` sources with a url or an edition, and when you read
    them.
 3. Write each fact the film may state as a `claim` in your own words, with `ref` (chapter and

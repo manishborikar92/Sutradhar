@@ -1,7 +1,41 @@
-# Every production and where it stands. Written by the orchestrator, `approve` and publishing.
+# Every production, the story it tells and where it stands. Written by `claim` (from topic
+# research), the orchestrator, `approve` and publishing. There is no list of stories to pick
+# from: each story is researched fresh and recorded here when a film claims it.
 videos:
 - slug: hanuman-surasa
-  story_id: hanuman-surasa
+  story:
+    id: hanuman-surasa
+    title_en: Hanuman and Surasa
+    title_hi: हनुमान और सुरसा
+    aliases:
+    - Surasa
+    - the mother of serpents
+    - smaller than a thumb
+    anchors:
+    - text: valmiki-ramayana
+      start: '5.1'
+      end: '5.1'
+      edition: Baroda critical edition
+    characters:
+    - Hanuman|हनुमान|Hanumat|Maruti
+    - Surasa|सुरसा
+    events:
+    - the gods send Surasa, mother of serpents, to test Hanuman over the ocean
+    - she blocks his way and says he must enter her mouth
+    - each time he grows, she opens her mouth wider
+    - he becomes as small as a thumb, darts in and out, and keeps her boon true
+    - she blesses him and sends him on to Sita
+    synopsis: 'Over the ocean the gods send Surasa, mother of serpents, to test Hanuman. She demands that he enter
+      her mouth; he grows, she widens her jaws, again and again, until he shrinks to the size of a thumb, darts
+      in and out, and so keeps both her boon and his errand. She blesses him on his way.
+
+      '
+    separate_from:
+    - hanuman-ocean-leap
+    - hanuman-simhika
+    - hanuman-sanjeevani
+    - hanuman-sun
+    notes: One incident of the crossing (Sundara Kanda 1).
   status: scheduled
   claim:
     by: manual
@@ -235,7 +269,38 @@ videos:
     status: scheduled
     why: 'retired JXw4MBLm8bs: deleted'
 - slug: nachiketa
-  story_id: nachiketa
+  story:
+    id: nachiketa
+    title_en: Nachiketa at the door of death
+    title_hi: नचिकेता
+    aliases:
+    - Naciketas
+    - Nachiketa and Yama
+    - Katha Upanishad story
+    - नचिकेता और यमराज
+    kind: scripture
+    anchors:
+    - text: katha-upanishad
+      start: '1.1'
+      end: '1.3'
+    - text: taittiriya-brahmana
+      start: 3.11.8
+      end: 3.11.8
+    characters:
+    - Nachiketa|Naciketas|नचिकेता
+    - Yama|यम|Yamaraja
+    - Vajashravas|Uddalaka|वाजश्रवस
+    events:
+    - his father gives away old barren cows in a sacrifice
+    - the boy asks to whom he will be given and is told to death
+    - he waits three nights at Yama's house without food
+    - Yama grants three boons
+    - Nachiketa refuses every temptation and asks what happens after death
+    synopsis: 'When his father gives away worthless cows in a sacrifice, young Nachiketa asks to whom he himself
+      will be given, and in anger his father says to death. Nachiketa waits three nights at Yama''s door, is offered
+      three boons, and refuses wealth and long life to learn what lies beyond death.
+
+      '
   status: scheduled
   claim:
     by: auto-20261213T135920
@@ -531,7 +596,36 @@ videos:
     status: scheduled
     why: 'retired YBt3bREReeE: deleted'
 - slug: yaksha-prashna
-  story_id: yaksha-prashna
+  story:
+    id: yaksha-prashna
+    title_en: Yudhishthira and the Yaksha's questions
+    title_hi: यक्ष प्रश्न
+    aliases:
+    - Yaksha Prashna
+    - the poisoned lake
+    anchors:
+    - text: mahabharata
+      start: '3.295'
+      end: '3.299'
+      edition: BORI critical edition
+    characters:
+    - Yudhishthira|युधिष्ठिर
+    - the Yaksha|Dharma|यक्ष
+    - Bhima|भीम
+    - Arjuna|अर्जुन
+    - Nakula|नकुल
+    - Sahadeva|सहदेव
+    events:
+    - the thirsty brothers come to a lake one by one
+    - a voice forbids drinking before answering
+    - four brothers drink and fall dead
+    - Yudhishthira answers every riddle
+    - he asks for Nakula's life and all are restored
+    synopsis: 'Searching for water, four Pandava brothers drink from a lake despite a voice warning them, and fall
+      dead. Yudhishthira answers the Yaksha''s riddles instead, and when offered one brother''s life chooses Nakula,
+      his stepmother''s son; the Yaksha, Dharma himself, restores them all.
+
+      '
   status: packaged
   claim:
     by: run-20261216T134040

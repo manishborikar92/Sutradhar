@@ -10,11 +10,11 @@ pipeline or the engine.
 
 | The request | What to do |
 |---|---|
-| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: `python -m sutradhar run`, writing what it asks for until it prints `done`, `blocked` or `failed` |
-| "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is a catalog story, `run --story <id>`; a near match needs the person's decision |
+| "Make the next Sutradhar video", `/next-video` | follow `.claude/commands/next-video.md`: research topics, then `python -m sutradhar run --topics <file>`, writing what it asks for until it prints `done`, `blocked` or `failed` |
+| "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is distinct, research it as a proposal and `run --topics <file> --pick <id>`; a near match needs the person's decision |
 | "Carry on with <slug>" | Resume using the run's `next` command. Check `episodes/<slug>/state.json` if unsure. |
 | "Publish <slug>" | `python -m sutradhar youtube publish <slug>` (needs `publishing: on`) |
-| "What should we make next?" | `python -m sutradhar ideate` |
+| "What should we make next?" | research topics ([RUNBOOK](docs/RUNBOOK.md#ideate)), then `python -m sutradhar topics <file>` |
 | "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
 
 ## Non-negotiable
@@ -52,15 +52,16 @@ pipeline or the engine.
 - **Secrets.** Keys and tokens stay in `.env.local`; never read, print, log or commit it.
 
 - **Never make a story twice.** The ledger (`ledger/`) is the channel's memory. Every film starts
-  from a catalog story, and a story already made, claimed or judged the same is never started
-  again. Never edit `ledger/videos.yaml` by hand to get around a check.
+  from fresh topic research (`research/topics/`), never a fixed list, and a story already made,
+  claimed or judged the same is never started again. Never edit `ledger/videos.yaml` by hand to get around a check.
 
 ## Making an episode
 
 `python -m sutradhar run` does these steps in order and says which one needs writing; by hand:
 
-1. Pick a story (`python -m sutradhar ideate`), then `python -m sutradhar ledger claim <story>
-   <slug>` and `python -m sutradhar new <slug>`; set `story_id` in the brief. Fill the documents
+1. Research topics into `research/topics/<date>-<subject>.yaml` and rank them (`python -m
+   sutradhar topics <file>`), then `python -m sutradhar ledger claim <story> <slug> --topics
+   <file>` and `python -m sutradhar new <slug>`; set `story_id` in the brief. Fill the documents
    in order: brief, research dossier, story beat sheet (`01_story/beats.yaml`, hook `<= 3 s`),
    script + owner-approved read-through (`01_story/script.yaml`, `01_story/read_through.yaml`),
    bible, shots, timeline. Run `python -m sutradhar check <slug>` after each and fix what it reports.

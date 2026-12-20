@@ -6,11 +6,11 @@ import shutil
 from collections import Counter
 
 import pytest
-from conftest import SAMPLE, SAMPLE_DIR
+from conftest import SAMPLE, SAMPLE_DIR, STORIES, TOPICS
 
 from sutradhar import cli
 from sutradhar.gates import GateResult
-from sutradhar.ledger import Ledger, rank
+from sutradhar.ledger import Ledger, choose, load_research
 from sutradhar.paths import ROOT
 from sutradhar.run import orchestrator as O
 from sutradhar.run.preflight import preflight, record_voice_usage, voice_budget
@@ -70,15 +70,22 @@ def fake(monkeypatch):
     return calls, kill
 
 
-def test_a_new_run_claims_the_top_story_and_waits_for_research(root):
-    top = rank(Ledger.load(root), 1)[0].id
+def test_a_run_needs_topic_research_to_start(root):
     res = O.run(root)
+    assert res["status"] == "blocked" and res["stage"] == "ideate" and "research topics" in res["message"]
+    assert O.run(root, story="never-researched")["stage"] == "ideate"
+
+
+def test_a_new_run_claims_the_top_researched_story_and_waits_for_research(root):
+    top = choose(Ledger.load(root), load_research(TOPICS))[0].story.id
+    res = O.run(root, topics=TOPICS)
     assert res["status"] == "needs_author" and res["stage"] == "research"
     assert res["write"] == [f"episodes/{res['slug']}/01_research/dossier.yaml"]
     led = Ledger.load(root)
     v = led.video(res["slug"])
     assert v.story_id == res["story_id"] == top and v.status == "in_production"
-    assert led.stories[top].status == "claimed"
+    topic = (root / "episodes" / res["slug"] / "01_research" / "topic.yaml").read_text(encoding="utf-8")
+    assert f"id: {top}" in topic and "ranking:" in topic
     brief = (root / "episodes" / res["slug"] / "00_brief.yaml").read_text(encoding="utf-8")
     assert f"story_id: {top}" in brief and "voice: true" in brief and led.stories[top].title_en.split()[0] in brief
     assert O.EXIT[res["status"]] == 3
@@ -88,16 +95,17 @@ def test_a_new_run_claims_the_top_story_and_waits_for_research(root):
 
 def test_an_episode_started_over_keeps_its_story(root, fake, monkeypatch):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
-    O.run(root, story="kaliya")
+    O.run(root, topics=TOPICS)
     (root / "episodes" / "kaliya" / "state.json").unlink()
     res = O.run(root, "kaliya")
     assert res["story_id"] == "kaliya" and res["status"] == "done"
 
 
-def test_a_named_story_is_used_and_a_made_one_refused(root):
-    assert O.run(root, story="kaliya")["slug"] == "kaliya"
+def test_a_picked_proposal_is_used_and_a_made_story_refused(root):
+    assert O.run(root, topics=TOPICS, pick="gajendra-moksha")["slug"] == "gajendra-moksha"
+    assert O.run(root, topics=TOPICS, pick="ekalavya")["stage"] == "ideate"  # under the accuracy floor
     led = Ledger.load(root)
-    led.claim("savitri-satyavan", "savitri", by="run-a")
+    led.claim(STORIES["savitri-satyavan"], "savitri", by="run-a")
     led.progress("savitri", "produced", "approved")
     led.save()
     res = O.run(root, story="savitri-satyavan")
@@ -106,7 +114,7 @@ def test_a_named_story_is_used_and_a_made_one_refused(root):
 
 def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeypatch):
     calls, _ = fake
-    res = O.run(root, story="kaliya")
+    res = O.run(root, topics=TOPICS)
     assert res["status"] == "needs_author" and res["stage"] == "package"
     assert res["write"] == ["episodes/kaliya/07_release.yaml"] and (root / "episodes/kaliya/07_release.yaml").exists()
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
@@ -127,10 +135,10 @@ def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fak
     calls, kill = fake
     kill["at"] = stage
     with pytest.raises(KeyboardInterrupt):
-        O.run(root, story="kaliya")
+        O.run(root, topics=TOPICS)
     edir = root / "episodes" / "kaliya"
     first = Counter(calls)
-    res = O.run(root, "kaliya") if (edir / "state.json").exists() else O.run(root, story="kaliya")
+    res = O.run(root, "kaliya") if (edir / "state.json").exists() else O.run(root, topics=TOPICS)
     assert res["status"] == "done", res
     assert calls["make"] == 1 + (stage == "make"), "the render is paid for once (twice only if killed during it)"
     before = STAGES[STAGES.index("claim") : STAGES.index(stage)]
@@ -143,7 +151,7 @@ def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fak
 def test_a_changed_input_reruns_only_from_that_stage(root, fake, monkeypatch):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     calls, _ = fake
-    O.run(root, story="kaliya")
+    O.run(root, topics=TOPICS)
     scene = root / "episodes" / "kaliya" / "scene.js"
     scene.write_text(scene.read_text(encoding="utf-8") + "\n// tightened the leap\n", encoding="utf-8")
     O.run(root, "kaliya")
@@ -153,7 +161,7 @@ def test_a_changed_input_reruns_only_from_that_stage(root, fake, monkeypatch):
 
 def test_a_stale_lock_is_taken_over_and_a_live_one_refused(root, fake, monkeypatch):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
-    O.run(root, story="kaliya")
+    O.run(root, topics=TOPICS)
     lock = root / "episodes" / "kaliya" / LOCK_FILE
     lock.write_text(json.dumps({"pid": 999999999}), encoding="utf-8")
     assert O.run(root, "kaliya")["status"] == "done"
@@ -166,16 +174,16 @@ def test_a_stale_lock_is_taken_over_and_a_live_one_refused(root, fake, monkeypat
 
 def test_a_stage_that_keeps_failing_parks_the_episode(root, monkeypatch):
     monkeypatch.setitem(O.STAGE_FUNCS, "research", lambda c: O.Outcome("needs_author", "fix the dossier", failures=["facts_quoted"], repair=True))
-    res = O.run(root, story="kaliya")
+    res = O.run(root, topics=TOPICS)
     for _ in range(3):
         res = O.run(root, "kaliya")
     assert res["status"] == "failed" and "parked" in res["message"]
     led = Ledger.load(root)
-    assert led.video("kaliya").status == "failed" and led.stories["kaliya"].status == "available"
+    assert led.video("kaliya").status == "failed" and "kaliya" not in {s.id for s in led.made()}
 
 
 def test_a_dropped_story_is_recorded(root):
-    res = O.run(root, story="kaliya")
+    res = O.run(root, topics=TOPICS)
     p = root / "episodes" / "kaliya" / "01_research" / "dossier.yaml"
     p.write_text(
         "story_id: kaliya\nsources: []\nfacts:\n  - {id: a, claim: x, source: s, ref: '1', quote: y}\n"
@@ -185,12 +193,12 @@ def test_a_dropped_story_is_recorded(root):
     res = O.run(root, "kaliya")
     assert res["status"] == "failed"
     led = Ledger.load(root)
-    assert led.dropped("kaliya") and led.stories["kaliya"].status == "rejected"
+    assert led.dropped("kaliya") and O.run(root, topics=TOPICS)["slug"] == "gajendra-moksha"
 
 
 def test_the_run_command_prints_the_next_step(root, monkeypatch, capsys):
     monkeypatch.setattr(cli, "ROOT", root)
-    assert cli.main(["run", "--story", "kaliya"]) == 3
+    assert cli.main(["run", "--topics", str(TOPICS)]) == 3
     out = json.loads(capsys.readouterr().out)
     assert out["next"] == "python -m sutradhar run kaliya" and out["runbook"] == "docs/RUNBOOK.md#research"
 

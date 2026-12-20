@@ -1,7 +1,8 @@
 """`python -m sutradhar run`: one film from idea to a packaged deliverable, stage by stage.
 
     preflight  tools, disk, ledger, kill switch, main branch, optional voice budget
-    ideate     the best available story for variety (skipped when a story is named)
+    ideate     the best proposal in fresh topic research (`--topics`), checked against made
+               films; or a recorded story made again (`--story`); 01_research/topic.yaml
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
     story      01_story/beats.yaml passes the story gate (<=3s hook, arc, bounded turn, beats)
@@ -36,7 +37,7 @@ from ..config import config
 from ..documents import load_all
 from ..episode import load_episode
 from ..gates import report_text
-from ..ledger import Ledger, LedgerError, now, rank
+from ..ledger import Ledger, LedgerError, Story, choose, load_research, now
 from ..ledger.model import LIVE
 from ..paths import STARTER, build_dir, episode_dir
 from ..review import ReviewError, approve, record_approval
@@ -80,19 +81,35 @@ def _preflight(c: Ctx) -> Outcome:
     return Outcome("blocked", "pre-flight checks failed", failures=g.failures())
 
 
+TOPIC = "01_research/topic.yaml"
+
+
+def _chosen_story(c: Ctx, led: Ledger) -> Story | None:
+    """The story the ideate stage chose: from the episode's topic record, else the ledger's."""
+    f = c.edir / TOPIC
+    if f.exists():
+        import yaml
+
+        return Story(**yaml.safe_load(f.read_text(encoding="utf-8"))["chosen"]["story"])
+    return led.stories.get(c.state.story_id)
+
+
 def _claim(c: Ctx) -> Outcome:
     led = Ledger.load(c.root)
     v = led.video(c.slug)
-    if not (v and v.story_id == c.state.story_id and v.status in LIVE):
+    story = v.story if v and v.story_id == c.state.story_id else _chosen_story(c, led)
+    if story is None:
+        return Outcome("blocked", f"no story {c.state.story_id!r}: research topics and start with `run --topics <file>`")
+    if not (v and v.story_id == story.id and v.status in LIVE):
         try:
-            led.claim(c.state.story_id, c.slug, by=c.state.run_id)
+            led.claim(story, c.slug, by=c.state.run_id)
         except LedgerError as e:
             return Outcome("blocked", str(e))
     v = led.video(c.slug)
     if v.status == "claimed":
         led.progress(c.slug, "in_production", f"run {c.state.run_id}")
     led.save()
-    _scaffold(c, led.stories[c.state.story_id].title_en)
+    _scaffold(c, story.title_en)
     return Outcome("done", f"{c.state.story_id} claimed as {c.slug}", outputs={"story": c.state.story_id})
 
 
@@ -467,15 +484,17 @@ def _result(c: Ctx, stage: str, out: Outcome) -> dict:
 
 
 # ------------------------------------------------------------------ the run
-def run(root: Path, slug: str | None = None, *, story: str | None = None, workers: int = 4, log=print) -> dict:
-    """Start a film (no slug: pick or take `story`, claim it, scaffold it) or carry one on."""
+def run(
+    root: Path, slug: str | None = None, *, story: str | None = None, topics: Path | None = None, pick: str | None = None, workers: int = 4, log=print
+) -> dict:
+    """Start a film (from topic research, or a recorded story made again), or carry one on."""
     if slug and (episode_dir(root, slug) / "state.json").exists():
         st = load_state(episode_dir(root, slug), slug)
     else:
         if slug and not story:  # an existing episode without run state keeps its own story
             brief = _docs(Ctx(root, slug, RunState(slug=slug))).get("brief")
             story = brief.story_id if brief and brief.story_id else None
-        st = _start(root, slug, story)
+        st = _start(root, slug, story, topics, pick)
         if isinstance(st, dict):
             return st
     c = Ctx(root, st.slug, st, workers, log)
@@ -491,21 +510,34 @@ def _stop(stage: str, message: str, failures: list[str] | None = None) -> dict:
     return {"status": "blocked", "stage": stage, "message": message, "failures": failures or [], "runbook": f"docs/RUNBOOK.md#{stage}"}
 
 
-def _start(root: Path, slug: str | None, story: str | None) -> RunState | dict:
+def _start(root: Path, slug: str | None, story: str | None, topics: Path | None = None, pick: str | None = None) -> RunState | dict:
     pf = preflight(root)
     if not pf.passed:
         return _stop("preflight", "pre-flight checks failed", pf.failures())
     led = Ledger.load(root)
-    if story:
+    record = None
+    if topics:
+        try:
+            chosen, ranked = choose(led, load_research(Path(topics)), pick)
+        except (ValueError, OSError) as e:
+            return _stop("ideate", str(e))
+        story = chosen.story.id
+        top = next(r for r in ranked if r.id == story)
+        why, score = ("picked by the person who started the run; " if pick else "") + "; ".join(top.why), top.score
+        record = {"from": str(topics), "chosen": chosen.model_dump(exclude_defaults=True), "ranking": [r.as_dict() for r in ranked]}
+    elif story:
         if story not in led.stories:
-            return _stop("ideate", f"no story {story!r} in ledger/catalog.yaml")
-        why, score = "named by the person who started the run", None
+            return _stop("ideate", f"no recorded story {story!r}: research topics and start with `run --topics <file>`")
+        why, score = "a recorded story, named by the person who started the run", None
     else:
-        picks = rank(led, 1)
-        if not picks:
-            return _stop("ideate", "no available story: add stories to ledger/catalog.yaml")
-        story, why, score = picks[0].id, "; ".join(picks[0].why), picks[0].score
+        return _stop("ideate", "research topics first: write research/topics/<date>-<subject>.yaml and run `run --topics <file>`")
     slug = slug or _free_slug(led, story, root)
+    if record:
+        import yaml
+
+        f = episode_dir(root, slug) / TOPIC
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
     st = RunState(slug=slug, story_id=story, run_id=f"run-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
     ide = st.stage("ideate")
     ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "score": score}
