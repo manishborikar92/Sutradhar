@@ -1,10 +1,6 @@
-# A Sutradhar episode. Fill the production documents (00_brief to 06_blocking), then:
-#   python -m sutradhar check <slug>     the pre-production gates
-#   python -m sutradhar preview <slug>   a contact sheet of the picture
-#   python -m sutradhar animatic <slug>  review the story and timing with sound
-#   python -m sutradhar make <slug>      the finished, QA-checked MP4 and its review pack
-# Every time lives in 05_timeline.yaml; the blocking, scene.js and score.py read it, so picture and sound
-# always move together. cues here are extra named times shared by both (optional).
+# A Sutradhar episode: its length, frame rate, seed and mix. Every time the picture and the
+# sound share lives in 03_timeline.yaml (sections, events anchored to the narration's words);
+# cues here are extra named times both read. docs/PRODUCTION.md walks through the folder.
 slug: chandra-kshaya
 title:
   hi: चंद्रमा का श्राप
@@ -12,7 +8,6 @@ title:
 duration: 136.26
 fps: 30
 seed: 20261211
-fonts: ["Poppins", "Noto Sans Devanagari", "Rozha One"]
 cues: {}
 audio:
   ambience_duck_db: 1.0

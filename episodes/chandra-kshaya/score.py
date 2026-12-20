@@ -15,9 +15,6 @@ a low drum Daksha's anger and the gods' plea, the shruti box and temple bell the
 and the shankh, damru and swarmandal Shiva. Every time comes from 05_timeline.yaml.
 """
 
-import json
-from pathlib import Path
-
 from sutradhar.audio import instruments as I
 
 RAAG = [0, 2, 3, 7, 9]  # Sa Re ga Pa Dha
@@ -146,10 +143,8 @@ def compose(s, cues):
     # the bansuri doubles the ravanhatta an octave up through the withering, faintly
     s.lead(sec["world"] + 0.25, nxt["world"] + 0.5, "sorrow", lambda k: deg(k, 2), "bansuri", g=0.1, seed=7, beat=beat)
 
-    # ---- the picture's transitions, from the film's cue sheet
-    sheet = Path(__file__).resolve().parents[2] / "build" / "theatre" / Path(__file__).parent.name / "picture.json"
-    if sheet.exists():
-        s.transitions(json.loads(sheet.read_text(encoding="utf-8"))["shots"])
+    # ---- the picture's transitions, from the director's plan
+    s.transitions()
 
     # ---- the question: the sky shimmers, nothing else
     sweep(0.4, up=True, g=0.22)

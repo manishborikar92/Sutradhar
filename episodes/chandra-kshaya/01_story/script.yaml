@@ -15,6 +15,7 @@ lines:
     who: narrator
     text: "हर महीने चाँद घटता है... फिर बढ़ता है। पर क्यों? ये कहानी महाभारत और शिव पुराण में मिलती है।"
     facts: [boon-s, boon]
+    offscreen: [shiva]   # the Shiva Purana, a source
     direction: curious
   - id: title
     kind: framing
@@ -78,6 +79,7 @@ lines:
     who: narrator
     text: "तब शिव पुराण के अनुसार, ब्रह्मा ने राह दिखाई। प्रभास जाओ, जहाँ सरस्वती सागर से मिलती है, और शिव की शरण लो।"
     facts: [brahma, place]
+    offscreen: [shiva]   # Brahma sends him to Shiva, who is yet to appear
     direction: hopeful
   - id: tapas
     kind: narration
@@ -90,6 +92,7 @@ lines:
     who: narrator
     text: "आख़िर शिव प्रकट हुए। दक्ष का वचन मिट नहीं सकता था, पर शिव ने उसे बदल दिया।"
     facts: [boon, word]
+    offscreen: [daksha]   # Daksha's word, not Daksha
     direction: awed
   - id: boon
     kind: narration
