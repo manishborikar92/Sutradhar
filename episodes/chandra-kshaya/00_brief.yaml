@@ -3,7 +3,7 @@ slug: chandra-kshaya
 story_id: chandra-kshaya              # recorded in ledger/videos.yaml
 topic: "Daksha curses the moon, who loves only Rohini of his twenty-seven wives, with a wasting sickness; at Prabhasa Shiva softens it so the moon wanes half the month and waxes the other half, and stays there as Somnath"
 language: hi
-duration: 158.0          # timed to the recorded takes with breaths between lines
+duration: 136.26  # timed to the recorded takes with breaths between lines
 fps: 30
 voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
 audience: "Hindi-speaking Shorts viewers, families and young adults, who see the moon change every month and the crescent on Shiva but do not know why"

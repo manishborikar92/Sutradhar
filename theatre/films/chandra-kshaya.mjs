@@ -10,12 +10,14 @@ import { humanoid } from '../rig/humanoid.mjs';
 import { POSES } from '../rig/poses.mjs';
 import { drawFigure, perform } from '../stage/actor.mjs';
 import { hang, cloud, motes, glowDisc, gradient } from '../props/sky.mjs';
-import { flame, pool } from '../props/lamps.mjs';
+import { flame, pool, diya } from '../props/lamps.mjs';
 import { lake } from '../props/water.mjs';
 import { haze, godRays, CloudBank } from '../props/atmosphere.mjs';
 import { moonPhase, moonGlow, paperStar, pothi, shrineLantern, starfield } from '../props/celestial.mjs';
 import { cloth, silhouette, frameScreen } from '../sets/shadowplay.mjs';
-import { curtains as curtainsFn, pelmet } from '../stage/curtain.mjs';
+import { curtains as curtainsFn, pelmet, sideDrapes } from '../stage/curtain.mjs';
+import { camera, layer, garland, foliage, dust } from '../stage/plate.mjs';
+import { view } from '../stage/camera.mjs';
 import { caption } from '../../engine/look/look.js';
 import { captions } from '../../engine/kit/takes.js';
 import { INK, paint, dots, poly, curve } from '../rig/paint.mjs';
@@ -31,28 +33,23 @@ function sky(ctx, top, mid, bottom, y1 = H) {
   ctx.fillRect(-400, -400, W + 800, y1 + 400);
 }
 
-/** The side drapes of the proscenium with marigold strings, as the reference stages have. */
-function proscenium(ctx, t, { color = '#5e1416', garland = true, width = 74 } = {}) {
-  for (const side of [0, 1]) {
-    const x0 = side ? W - width : 0;
-    ctx.fillStyle = gradient(ctx, x0, 0, x0 + width, 0, side ? [[0, shade(color, -0.2)], [1, color]] : [[0, color], [1, shade(color, -0.2)]]);
-    ctx.fillRect(x0 - (side ? 0 : 40), -200, width + 40, H + 400);
-    for (let k = 0; k < 4; k++) {
-      const x = x0 + width * (0.2 + k * 0.2);
-      ctx.strokeStyle = rgba('#000', 0.18); ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x, -200); ctx.lineTo(x + drift(side * 9 + k, t, 0.2) * 3, H + 200); ctx.stroke();
-    }
-    ctx.fillStyle = '#d9a63a';
-    ctx.fillRect(side ? x0 : x0 + width - 8, -200, 8, H + 400);
-    if (garland) {
-      const gx = side ? x0 - 18 : x0 + width + 18;
-      for (let y = 30; y < H * 0.62; y += 22) {
-        ctx.beginPath(); ctx.arc(gx + drift(side * 3 + y, t, 0.3) * 2, y, 10, 0, TAU);
-        ctx.fillStyle = (y / 22) % 3 < 1 ? '#e0662a' : '#efa93a';
-        ctx.fill(); ctx.strokeStyle = rgba(INK, 0.6); ctx.lineWidth = 1.6; ctx.stroke();
-      }
-    }
+/**
+ * The dressing nearest the camera, as the reference frames have it: a marigold swag across the
+ * top, and dark leaves at the bottom corners where a scene is outdoors. It sits in a layer in front
+ * of the stage, so it slides past as the camera moves. The frame is never boxed in by a wall.
+ */
+function dress(fr, t, { color = null, top = false, leaves = false, leafColor = '#0d130f', y = -30 } = {}) {
+  void color;
+  const cam = fr.cam || { x: W / 2, y: H / 2, zoom: 1 };
+  if (top) {
+    // nearest of all: it hangs at the top of the frame and slides a little against the stage
+    fr.ctx.save();
+    fr.ctx.setTransform(1.06, 0, 0, 1.06, -0.06 * W / 2 - (cam.x - W / 2) * 0.25, 0);
+    garland(fr.ctx, t, { y, sag: 70, swags: 3, seed: 2 });
+    fr.ctx.restore();
+    view(fr.ctx, cam, 1);
   }
+  if (leaves) layer(fr, 1.3, (c) => foliage(c, t, { color: leafColor, size: 1.1 }));
 }
 
 /** The boards of the stage floor, lit from the front. */
@@ -81,7 +78,8 @@ function stand(ctx, x, y, w, s = 1) {
 /** A puppet on its stand: performance keys, a place on the stage, a size. */
 function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed = 3, halo = 0.45, haloColor = '#ffcf7a', face = null, board = true, alpha = 1, hold = null } = {}) {
   const k = typeof keys === 'string' ? [[0, keys]] : keys;
-  let p = perform(k, t, { seed, face });
+  // the references' puppets are never frozen: they breathe and sway between gestures
+  let p = perform(k, t, { seed, face, life: 1.6 });
   p.root = { ...(p.root || {}), x, y: 0, scale, flip };
   if (hold) p.hold = hold;
   p = rig.plant(p, ground);
@@ -94,13 +92,24 @@ function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed = 3, ha
   return p;
 }
 
-/** The camera: a slow push from z0 to z1 toward (cx, cy) over the plate, the reference's move. */
-function push(fr, sh, t, { cx = W / 2, cy = H / 2, z0 = 1, z1 = 1.07, x1 = null, y1 = null } = {}) {
-  const u = smooth(clamp((t - sh.t0) / Math.max(1, sh.t1 - sh.t0 + 0.4)));
-  const z = lerp(z0, z1, u);
-  const px = lerp(cx, x1 ?? cx, u), py = lerp(cy, y1 ?? cy, u);
-  fr.ctx.setTransform(z, 0, 0, z, W / 2 - px * z, H / 2 - py * z);
-  return u;
+/** A puppet's pose on the stage without drawing it (to aim the camera at a hand or a face). */
+function posed(rig, keys, t, x, ground, scale, { flip = false, seed = 3 } = {}) {
+  const k = typeof keys === 'string' ? [[0, keys]] : keys;
+  const p = perform(k, t, { seed, life: 1.6 });
+  p.root = { ...(p.root || {}), x, y: 0, scale, flip };
+  return rig.plant(p, ground);
+}
+
+/** The camera for a plate: from (cx, cy) at zoom z0 toward (x1, y1) at z1, never standing still.
+ * FRAME brings every plate closer than the old stage framing, as the references fill the frame with
+ * their figures; a plate that wants the whole set says so with wide. */
+const FRAME = 1.16;
+function push(fr, sh, t, { cx = W / 2, cy = H / 2, z0 = 1, z1 = 1.07, x1 = null, y1 = null, wide = false } = {}) {
+  const f = wide ? 1 : FRAME;
+  const a = z0 * f;
+  let b = z1 * f;
+  if (Math.abs(b - a) < 0.1 * a) b = a * 1.12; // a plate always travels, as the references' camera does
+  return camera(fr, sh, t, { x: cx, y: cy, z: a, z1: b, x1, y1 });
 }
 
 function glowText(fr, ctx, text, x, y, size, { color = '#ffd98a', alpha = 1, font = 'Tiro Devanagari Hindi' } = {}) {
@@ -126,7 +135,7 @@ function nightStage(fr, t, S, { moon = 0.5, moonX = 720, moonY = 520, moonR = 12
   }
   if (moon != null) hang(ctx, moonX, moonY, moonY + 60, t, 2, (c) => moonPhase(fr, c, 0, 0, moonR, moon, { glow, face: true }), { swing: 1.2 });
   if (floor != null) boards(ctx, floor, { color: '#2c2236' });
-  if (drapes) proscenium(ctx, t, { color: '#3a1020' });
+  if (drapes) dress(fr, t, { color: '#3a1020' });
 }
 
 /** The palace of the night sky: scalloped arches and pillars, lamps, a starry floor. */
@@ -168,7 +177,7 @@ function palace(fr, t, S, { lit = 1, warm = '#e8b04a' } = {}) {
   boards(ctx, 1530, { color: '#251d3a' });
   // stars set in the floor
   for (let i = 0; i < 9; i++) paperStar(fr, ctx, 80 + i * 115, 1700 + (i % 2) * 40, 10, 0.5 * lit);
-  proscenium(ctx, t, { color: '#3a1020' });
+  layer(fr, 1.1, (c) => garland(c, t, { y: 320, sag: 80, swags: 3, seed: 4 }));
 }
 
 /** Daksha's court: red drapes, a throne on a dais, lamps on stands. */
@@ -198,7 +207,7 @@ function court(fr, t, S, { anger = 0 } = {}) {
   }
   boards(ctx, 1500, { color: '#3a1e12' });
   if (anger > 0) glowDisc(fr, ctx, 540, 900, 700, '#ff3a1a', 0.35 * anger);
-  proscenium(ctx, t, { color: '#4a0e10' });
+  layer(fr, 1.1, (c) => garland(c, t, { y: 300, sag: 90, swags: 3, seed: 6 }));
 }
 
 /** Fields under a fading moon: rows of herbs that wilt from green to straw as `wilt` grows. */
@@ -292,7 +301,7 @@ function seaShore(fr, t, S, { moon = 0.5, moonX = 760, moonY = 420, moonR = 100,
   }
   if (temple > 0) somnath(fr, ctx, 250, 1110, 0.9, temple, t);
   if (linga > 0) shoreLinga(fr, ctx, 540, 1560, 1.1, linga, t);
-  if (drapes) proscenium(ctx, t, { color: '#2a1028' });
+  if (drapes) dress(fr, t, { leaves: true });
 }
 
 /** The temple of Somnath by the sea: a stacked shikhara with its flag, its lamps lit by `lit`. */
@@ -443,6 +452,24 @@ function trident(ctx, rig, p) {
   ctx.restore();
 }
 
+/** A wheel of gold and red petals that turns slowly behind a god (the references' divine halo). */
+function mandala(fr, ctx, x, y, r, t, { alpha = 1 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha *= alpha;
+  glowDisc(fr, ctx, 0, 0, r * 1.3, '#ffd9a0', 0.35);
+  for (const [rr, n, col, spin] of [[r, 24, '#c8452e', 0.04], [r * 0.82, 18, '#e2b13a', -0.06], [r * 0.6, 12, '#f2d38a', 0.08]]) {
+    ctx.save(); ctx.rotate(t * spin);
+    for (let k = 0; k < n; k++) {
+      ctx.save(); ctx.rotate((k / n) * TAU);
+      ctx.beginPath(); ctx.moveTo(0, -rr * 0.55); ctx.quadraticCurveTo(rr * 0.12, -rr * 0.8, 0, -rr); ctx.quadraticCurveTo(-rr * 0.12, -rr * 0.8, 0, -rr * 0.55);
+      paint(ctx, col, {}, { width: 2 });
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, TAU); ctx.strokeStyle = rgba('#f3d27a', 0.7); ctx.lineWidth = 4; ctx.setLineDash([3, 9]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+}
+
 // ------------------------------------------------------------------ the plates
 // Each plate starts on a word of the narration: [line id, word index], cut 0.12 s before it.
 // k is the plate's own progress (0 .. 1), used for its one gesture.
@@ -461,40 +488,38 @@ plate(['hook', 5], (fr, t, S, sh) => {
   seaShore(fr, t, S, { moon: 0.05 + 0.45 * smooth(inv(sh.t0, sh.t0 + 1.2, t)), river: false, moonX: 540, moonY: 600, moonR: 140 });
 });
 plate(['hook', 8], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 700, z0: 1.0, z1: 1.06 });
-  nightStage(fr, t, S, { moon: 0.25, moonX: 540, moonY: 760, moonR: 230, clouds: false });
-  glowText(fr, fr.ctx, '?', 540, 1240, 220, { color: '#efc458', alpha: smooth(inv(sh.t0 + 0.2, sh.t0 + 0.8, t)), font: 'Rozha One' });
+  push(fr, sh, t, { cy: 760, z0: 1.0, z1: 1.3 });
+  nightStage(fr, t, S, { moon: 0.25, moonX: 540, moonY: 760, moonR: 230, clouds: true });
 });
 plate(['hook', 10], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 880, z0: 1.0, z1: 1.06 });
-  const { ctx } = fr;
-  sky(ctx, '#1a120c', '#3a2616', '#1a0e08');
-  motes(ctx, fr, t, 7, { n: 30 });
-  const op = smooth(inv(sh.t0 + 1.0, sh.t0 + 2.0, t));
-  hang(ctx, 540, 650, 650, t, 31, (c) => pothi(fr, c, 620, 'महाभारत', t, { glow: smooth(inv(sh.t0 + 0.8, sh.t0 + 1.6, t)) }), { swing: 1.5 });
-  hang(ctx, 540, 1060, 1060, t, 37, (c) => pothi(fr, c, 620, 'शिव पुराण', t, { glow: smooth(inv(sh.t0 + 2.3, sh.t0 + 3.0, t)) }), { swing: 1.5 });
-  proscenium(ctx, t, { color: '#4a0e10' });
-  void op;
+  // the tale as the old texts keep it, shown first on the shadow screen: a father's raised hand,
+  // the moon before him, and the moon hanging between them
+  push(fr, sh, t, { cy: 1000, z0: 1.0, z1: 1.1 });
+  cloth(fr, t, { floor: 1490 });
+  const u = smooth(inv(sh.t0 + 0.3, sh.t0 + 1.6, t));
+  silhouette(fr, (c) => {
+    S.rig.daksha.draw(c, S.rig.daksha.plant({ j: { ...POSES.stand.j, armF: -40 - 90 * u, foreF: -40 }, root: { x: 300, y: 0, scale: 1.0 } }, 1420), { mono: '#140d07' });
+    S.rig.chandra.draw(c, S.rig.chandra.plant({ ...POSES.stand, root: { x: 790, y: 0, scale: 1.0, flip: true } }, 1420), { mono: '#140d07' });
+    c.save(); c.translate(545, 560 + Math.sin(t * 0.8) * 6); c.beginPath(); c.arc(0, 0, 70, 0, TAU); c.arc(26, -10, 62, 0, TAU, true); c.fillStyle = '#140d07'; c.fill('evenodd'); c.restore();
+  });
+  frameScreen(fr, t, { floor: 1490 });
 });
 
-// ---- the title on the closed curtain
-plate(9.66, (fr, t, S, sh) => {
-  const { ctx } = fr;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  nightStage(fr, t, S, { moon: 0.5, moonX: 540, moonY: 560, moonR: 110 });
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  curtainsFn(fr, ctx, 1, t);
-  hang(ctx, 540, 640, 500, t, 3, (c) => moonPhase(fr, c, 0, 0, 120, 0.5, { glow: 1, face: true }), { swing: 1 });
-}, { kind: 'curtain', dur: 1.0 });
+// ---- the story named: the moon himself, shining, the moon hanging behind him
+plate(['title', 0, -0.25], (fr, t, S, sh) => {
+  push(fr, sh, t, { cy: 820, z0: 1.12, z1: 1.26, y1: 760 });
+  nightStage(fr, t, S, { moon: 0.5, moonX: 600, moonY: 520, moonR: 230, clouds: true, floor: 1560 });
+  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.4, 'bless']], t, 470, 1560, 1.5, { seed: 5, haloColor: '#dfeeff', halo: 0.8 });
+}, dissolve(0.5));
 
 // ---- Daksha's twenty-seven daughters, wed to the moon
 plate(['daughters', 0, -0.3], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 1050, z0: 1.0, z1: 1.08 });
   court(fr, t, S);
   puppet(fr, S.rig.daksha, [[0, 'bless']], t, 540, 1385, 1.05, { seed: 4 });
-}, { kind: 'curtain', dur: 1.0 });
+}, { kind: 'doors', dur: 0.9 });
 plate(['daughters', 3], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 1000, z0: 1.0, z1: 1.05 });
+  push(fr, sh, t, { cy: 1180, z0: 1.0, z1: 1.1, y1: 1240 });
   palace(fr, t, S);
   const { ctx } = fr;
   // twenty-seven paper stars light one by one across the arches
@@ -503,10 +528,10 @@ plate(['daughters', 3], (fr, t, S, sh) => {
     const row = Math.floor(i / 9), col = i % 9;
     hang(ctx, 90 + col * 112, 480 + row * 120 + (col % 2) * 30, 480 + row * 120, t, 50 + i, (c) => paperStar(fr, c, 0, 0, 22, clamp(lit - i)), { swing: 2 });
   }
-  for (let i = 0; i < 5; i++) puppet(fr, S.wives[i], 'namaste', t, 150 + i * 195, 1560, 0.62, { seed: 10 + i, halo: 0.35 });
+  for (let i = 0; i < 5; i++) puppet(fr, S.wives[i], 'namaste', t, 130 + i * 205, 1640, 0.86, { seed: 10 + i, halo: 0.35, flip: i > 2 });
 });
 plate(['daughters', 6], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 1050, z0: 1.0, z1: 1.06 });
+  push(fr, sh, t, { cy: 1150, z0: 1.0, z1: 1.1 });
   palace(fr, t, S);
   const { ctx } = fr;
   // a marriage canopy of marigold strings above the moon and his brides
@@ -514,8 +539,8 @@ plate(['daughters', 6], (fr, t, S, sh) => {
     const x = 160 + k * 127;
     hang(ctx, x, 760 + Math.sin(k) * 20, 360, t, 70 + k, (c) => { for (let y = -300; y < 0; y += 22) { c.beginPath(); c.arc(0, y, 9, 0, TAU); c.fillStyle = y % 44 ? '#efa93a' : '#e0662a'; c.fill(); } }, { swing: 2, thread: false });
   }
-  for (let i = 0; i < 4; i++) puppet(fr, S.wives[i + 1], 'namaste', t, i < 2 ? 120 + i * 150 : 810 + (i - 2) * 150, 1580, 0.6, { seed: 20 + i, flip: i >= 2, halo: 0.3 });
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.5, 'bless']], t, 540, 1560, 0.82, { seed: 5, haloColor: '#dfeeff', halo: 0.7 });
+  for (let i = 0; i < 4; i++) puppet(fr, S.wives[i + 1], 'namaste', t, i < 2 ? 110 + i * 170 : 800 + (i - 2) * 170, 1640, 0.8, { seed: 20 + i, flip: i >= 2, halo: 0.3 });
+  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.5, 'bless']], t, 540, 1620, 1.08, { seed: 5, haloColor: '#dfeeff', halo: 0.7 });
 });
 plate(['daughters', 10], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 760, z0: 1.0, z1: 1.1 });
@@ -559,22 +584,22 @@ plate(['rohini', 11], (fr, t, S, sh) => {
 
 // ---- the other twenty-six sisters, alone, go weeping to their father
 plate(['sisters', 0, -0.3], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 1100, z0: 1.0, z1: 1.05 });
-  nightStage(fr, t, S, { moon: 0.5, moonX: 880, moonY: 360, moonR: 70, floor: 1560, stars: 0.4 });
+  push(fr, sh, t, { cy: 1250, z0: 1.0, z1: 1.08, x1: 600 });
+  nightStage(fr, t, S, { moon: 0.5, moonX: 880, moonY: 600, moonR: 70, floor: 1660, stars: 0.4 });
   const { ctx } = fr;
-  for (let i = 0; i < 6; i++) {
-    const x = 120 + i * 168;
-    hang(ctx, x, 760 + (i % 2) * 40, 760, t, 120 + i, (c) => paperStar(fr, c, 0, 0, 18, 0.15), { swing: 1.4 });
-    puppet(fr, S.wives[i + 1], [[0, { j: { ...POSES.stand.j, head: 18 }, face: { brow: 'sad', lookY: 1, open: 0.5 } }]], t, x, 1560, 0.6, { seed: 30 + i, halo: 0.15, haloColor: '#9fb0d0' });
+  for (let i = 0; i < 5; i++) {
+    const x = 120 + i * 210;
+    hang(ctx, x, 860 + (i % 2) * 40, 760, t, 120 + i, (c) => paperStar(fr, c, 0, 0, 18, 0.15), { swing: 1.4 });
+    puppet(fr, S.wives[i + 1], [[0, { j: { ...POSES.stand.j, head: 18 }, face: { brow: 'sad', lookY: 1, open: 0.5 } }]], t, x, 1660, 0.84, { seed: 30 + i, halo: 0.15, haloColor: '#9fb0d0' });
   }
 });
 plate(['sisters', 6], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 1100, z0: 1.0, z1: 1.06, x1: 600 });
+  push(fr, sh, t, { cy: 1150, z0: 1.05, z1: 1.14, x1: 600 });
   court(fr, t, S);
-  puppet(fr, S.rig.daksha, 'stand', t, 760, 1385, 0.9, { seed: 4, flip: true });
+  puppet(fr, S.rig.daksha, 'stand', t, 790, 1385, 1.0, { seed: 4, flip: true });
   for (let i = 0; i < 3; i++) {
-    const x = lerp(-120 + i * 150, 120 + i * 150, smooth(inv(sh.t0, sh.t1, t)));
-    puppet(fr, S.wives[i + 2], [[0, { j: { ...POSES.stand.j, head: 16, armF: -30, foreF: -120 }, face: { brow: 'sad', open: 0.5 } }]], t, x, 1560, 0.66, { seed: 40 + i, halo: 0.2 });
+    const x = lerp(-160 + i * 175, 110 + i * 175, smooth(inv(sh.t0, sh.t1, t)));
+    puppet(fr, S.wives[i + 2], [[0, { j: { ...POSES.stand.j, head: 16, armF: -30, foreF: -120 }, face: { brow: 'sad', open: 0.5 } }]], t, x, 1600, 0.86, { seed: 40 + i, halo: 0.2 });
   }
 });
 
@@ -650,14 +675,14 @@ plate(['wane', 6], (fr, t, S, sh) => {
     const on = smooth(inv(sh.t0 + i * 0.45, sh.t0 + i * 0.45 + 0.5, t));
     hang(ctx, 260 + i * 187, 820 + Math.sin(i * 1.7) * 50, 560, t, 140 + i, (c) => { c.globalAlpha = 0.25 + 0.75 * on; moonPhase(fr, c, 0, 0, 66, 0.5 + 0.12 * i, { glow: 0.6 * on }); }, { swing: 1.6 });
   }
-  proscenium(ctx, t, { color: '#3a1020' });
+  dress(fr, t, { color: '#3a1020' });
 });
 
 // ---- the world withers with him
 plate(['world', 0, -0.4], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 1100, z0: 1.0, z1: 1.06 });
   fields(fr, t, S, { wilt: 0.1 + 0.6 * smooth(inv(sh.t0, sh.t1, t)), moon: 0.85 });
-  proscenium(fr.ctx, t, { color: '#3a1a10' });
+  dress(fr, t, { color: '#3a1a10' });
 });
 plate(['world', 8], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 1450, z0: 1.6, z1: 1.75 });
@@ -668,7 +693,7 @@ plate(['world', 13], (fr, t, S, sh) => {
   fields(fr, t, S, { wilt: 1, moon: 0.93, crops: true });
   puppet(fr, S.villager, 'sitTired', t, 380, 1640, 0.85, { seed: 60, halo: 0.2 });
   puppet(fr, S.villager2, [[0, { j: { ...POSES.stand.j, head: 18, torso: 10 }, face: { brow: 'sad', lookY: 1, open: 0.5 } }]], t, 700, 1640, 0.82, { seed: 61, flip: true, halo: 0.2 });
-  proscenium(fr.ctx, t, { color: '#3a1a10' });
+  dress(fr, t, { color: '#3a1a10' });
 });
 
 // ---- the gods plead; Daksha's word cannot be undone
@@ -686,10 +711,10 @@ plate(['gods', 0, -0.3], (fr, t, S, sh) => {
   frameScreen(fr, t, { floor: 1490 });
 });
 plate(['gods', 6], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 1050, z0: 1.0, z1: 1.06 });
+  push(fr, sh, t, { cy: 1150, z0: 1.05, z1: 1.14 });
   court(fr, t, S);
-  puppet(fr, S.rig.daksha, 'stand', t, 800, 1385, 0.88, { seed: 4, flip: true });
-  for (let i = 0; i < 3; i++) puppet(fr, S.devas[i], 'namaste', t, 160 + i * 170, 1560, 0.68, { seed: 70 + i, halo: 0.35 });
+  puppet(fr, S.rig.daksha, 'stand', t, 810, 1385, 1.0, { seed: 4, flip: true });
+  for (let i = 0; i < 3; i++) puppet(fr, S.devas[i], 'namaste', t, 130 + i * 190, 1600, 0.86, { seed: 70 + i, halo: 0.35 });
 });
 plate(['word', 0, -0.3], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 900, z0: 1.15, z1: 1.24 });
@@ -697,28 +722,30 @@ plate(['word', 0, -0.3], (fr, t, S, sh) => {
   puppet(fr, S.rig.daksha, [[0, 'stand'], [sh.t0 + 0.4, { j: { ...POSES.stand.j, armF: -150, foreF: -30, head: -4 }, face: { brow: 'stern' } }]], t, 540, 1385, 1.15, { seed: 4, flip: true, haloColor: '#ff7a4a', halo: 0.6 });
 });
 plate(['word', 3], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 960, z0: 1.0, z1: 1.06 });
-  const { ctx } = fr;
-  sky(ctx, '#1a0606', '#3a1010', '#120606');
-  motes(ctx, fr, t, 5, { n: 30, color: '#ff9a6a' });
-  // the word, a seal of fire that does not break
+  // the word that cannot be taken back: Daksha, close, his raised palm burning like a seal
+  const keys = [[0, { j: { ...POSES.stand.j, armF: -150, foreF: -30, head: -4 }, face: { brow: 'stern' } }]];
+  const p = posed(S.rig.daksha, keys, t, 540, 1385, 1.15, { flip: true, seed: 4 });
+  const [hx, hy] = S.rig.daksha.point(p, 'handF', [0, 30]);
+  const [fx, fy] = S.rig.daksha.point(p, 'head', [0, 0]);
+  push(fr, sh, t, { cx: (hx + fx) / 2, cy: (hy + fy) / 2 + 60, z0: 1.55, z1: 1.72 });
+  court(fr, t, S, { anger: 0.6 });
+  puppet(fr, S.rig.daksha, keys, t, 540, 1385, 1.15, { seed: 4, flip: true, haloColor: '#ff7a4a', halo: 0.6 });
   const a = smooth(inv(sh.t0, sh.t0 + 0.6, t));
-  ctx.save(); ctx.translate(540, 900);
-  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, 160 + k * 40, 0, TAU); ctx.strokeStyle = rgba('#ff7a3a', 0.5 * a / (k + 1)); ctx.lineWidth = 6; ctx.stroke(); }
-  ctx.restore();
-  glowDisc(fr, ctx, 540, 900, 380, '#ff5a2a', 0.5 * a);
-  glowText(fr, ctx, 'वचन', 540, 900, 170, { color: '#ffcf7a', alpha: a });
-  proscenium(ctx, t, { color: '#4a0e10' });
+  glowDisc(fr, fr.ctx, hx, hy, 170, '#ff6a2a', 0.55 * a);
+  for (let k = 0; k < 3; k++) { fr.ctx.beginPath(); fr.ctx.arc(hx, hy, 70 + k * 34 + (t * 30) % 34, 0, TAU); fr.ctx.strokeStyle = rgba('#ffb04a', 0.35 * a / (k + 1)); fr.ctx.lineWidth = 4; fr.ctx.stroke(); }
+  dress(fr, t);
 });
 
 // ---- Brahma shows the way to Prabhasa
 plate(['brahma', 0, -0.4], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 900, z0: 1.0, z1: 1.06 });
+  // the creator, close, a wheel of light turning behind him, as the references show a god
   const { ctx } = fr;
-  sky(ctx, '#1a120c', '#3a2616', '#1a0e08');
-  motes(ctx, fr, t, 9, { n: 30 });
-  hang(ctx, 540, 900, 900, t, 37, (c) => pothi(fr, c, 760, 'शिव पुराण', t, { glow: 1, open: smooth(inv(sh.t0, sh.t1, t)) }), { swing: 1.2 });
-  proscenium(ctx, t, { color: '#4a0e10' });
+  push(fr, sh, t, { cy: 880, z0: 1.4, z1: 1.55 });
+  sky(ctx, '#2a1a3a', '#6a3a3a', '#2a1a1a');
+  starfield(fr, ctx, t, 43, { n: 60, alpha: 0.6 });
+  mandala(fr, ctx, 540, 820, 420, t);
+  puppet(fr, S.rig.brahma, [[0, 'stand'], [sh.t0 + 0.6, 'bless']], t, 540, 1540, 1.15, { seed: 8, board: false, haloColor: '#ffd27a', halo: 0.7 });
+  dress(fr, t);
 });
 plate(['brahma', 5], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 1000, z0: 1.05, z1: 1.12 });
@@ -731,24 +758,27 @@ plate(['brahma', 5], (fr, t, S, sh) => {
   ctx.restore();
   glowDisc(fr, ctx, 540, 1100, 520, '#ffd9a0', 0.35);
   puppet(fr, S.rig.brahma, [[0, 'stand'], [sh.t0 + 0.5, 'point']], t, 540, 1540, 1.15, { seed: 8, board: false, haloColor: '#ffd27a', halo: 0.7 });
-  proscenium(ctx, t, { color: '#4a0e10' });
+  dress(fr, t, { color: '#4a0e10' });
 });
 plate(['brahma', 9], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 960, z0: 1.0, z1: 1.08, x1: 470 });
   const { ctx } = fr;
-  // a painted map: the coast of the west, the Sarasvati, and a lantern at Prabhasa
-  sky(ctx, '#3a2a18', '#5a4426', '#2a1e10');
+  // a painted map on cloth: the coast of the west, the Sarasvati, and a lantern at Prabhasa
+  sky(ctx, '#d9c49a', '#e8d6ae', '#c9ae7e');
+  const r0 = prng(5);
+  for (let i = 0; i < 40; i++) { ctx.fillStyle = rgba('#8a6a3a', 0.06); ctx.beginPath(); ctx.arc(r0() * W, r0() * H, 40 + r0() * 120, 0, TAU); ctx.fill(); }
   ctx.beginPath(); ctx.moveTo(1200, -100); ctx.bezierCurveTo(820, 300, 900, 700, 640, 980); ctx.bezierCurveTo(520, 1100, 380, 1180, 300, 1380); ctx.bezierCurveTo(240, 1560, 420, 1760, 380, 2100); ctx.lineTo(-200, 2100); ctx.lineTo(-200, -100); ctx.closePath();
-  ctx.fillStyle = rgba('#1e2a3a', 0.85); ctx.fill(); ctx.strokeStyle = rgba('#e8d3a0', 0.6); ctx.lineWidth = 3; ctx.stroke();
-  ctx.font = '42px "Tiro Devanagari Hindi"'; ctx.fillStyle = rgba('#e8d3a0', 0.5); ctx.textAlign = 'center';
+  ctx.fillStyle = rgba('#3f6f86', 0.75); ctx.fill(); ctx.strokeStyle = rgba('#3a2614', 0.9); ctx.lineWidth = 5; ctx.stroke();
+  for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.arc(120 + (k % 3) * 90, 400 + k * 140, 30, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = rgba('#dfeef4', 0.45); ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.font = '46px "Tiro Devanagari Hindi"'; ctx.fillStyle = rgba('#f0e6cc', 0.85); ctx.textAlign = 'center';
   ctx.fillText('पश्चिमी सागर', 220, 700);
   ctx.beginPath(); ctx.moveTo(1100, 400); ctx.bezierCurveTo(900, 700, 760, 900, 560, 1220);
-  ctx.strokeStyle = rgba('#9fd7ff', 0.8); ctx.lineWidth = 6; ctx.stroke();
-  ctx.fillStyle = rgba('#cfe6ff', 0.7); ctx.fillText('सरस्वती', 900, 640);
+  ctx.strokeStyle = rgba('#2f5f7a', 0.9); ctx.lineWidth = 8; ctx.stroke();
+  ctx.fillStyle = rgba('#3a2614', 0.85); ctx.fillText('सरस्वती', 900, 640);
   const on = smooth(inv(sh.t0 + 0.3, sh.t0 + 1.0, t));
   hang(ctx, 520, 1200, 700, t, 141, (c) => shrineLantern(fr, c, 1.1, t, 1, on), { swing: 1.8 });
   glowText(fr, ctx, 'प्रभास', 520, 1400, 64, { alpha: on });
-  proscenium(ctx, t, { color: '#4a0e10' });
+  dress(fr, t, { color: '#4a0e10' });
 });
 plate(['brahma', 11], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 1050, z0: 1.0, z1: 1.06 });
@@ -761,28 +791,28 @@ plate(['brahma', 17], (fr, t, S, sh) => {
 
 // ---- the penance by the sea, months passing
 plate(['tapas', 0, -0.4], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 1150, z0: 1.0, z1: 1.06 });
+  push(fr, sh, t, { cy: 1250, z0: 1.15, z1: 1.26, x1: 440 });
   seaShore(fr, t, S, { moon: 0.94, moonX: 820, moonY: 380, moonR: 70, river: false, linga: 0.2 });
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.8, 'sit', 'inOut']], t, 300, 1640, 0.9, { seed: 5, haloColor: '#9fb0d0', halo: 0.3 });
+  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.8, 'sit', 'inOut']], t, 330, 1640, 1.15, { seed: 5, haloColor: '#9fb0d0', halo: 0.3 });
 }, dissolve(0.6));
 plate(['tapas', 6], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 900, z0: 1.0, z1: 1.04 });
+  push(fr, sh, t, { cy: 1050, z0: 0.95, z1: 1.04 });
   const { ctx } = fr;
   // the sky turning: sun and moon trade places on their threads, again and again
   const spin = (t - sh.t0) * 2.2;
   sky(ctx, '#080c1e', '#1a2448', '#2a3050', 1100);
   starfield(fr, ctx, t, 19, { n: 160, y1: 1000 });
-  ctx.save(); ctx.translate(540, 1100); ctx.rotate(spin * 0.25);
+  ctx.save(); ctx.translate(540, 1080); ctx.rotate(spin * 0.25);
   for (let i = 0; i < 6; i++) {
     const a = i * TAU / 6;
-    ctx.save(); ctx.translate(Math.cos(a) * 520, Math.sin(a) * 520);
+    ctx.save(); ctx.translate(Math.cos(a) * 430, Math.sin(a) * 430);
     if (i % 2) moonPhase(fr, ctx, 0, 0, 56, 0.93 + i * 0.008, { glow: 0.6 }); else { ctx.beginPath(); ctx.arc(0, 0, 50, 0, TAU); paint(ctx, '#e8b53e', {}, { width: 3 }); glowDisc(fr, ctx, 0, 0, 120, '#ffcf6a', 0.4); }
     ctx.restore();
   }
   ctx.restore();
   lake(ctx, fr, -200, W + 200, 1100, H, t, 13, { top: '#1f3e5a', bottom: '#0b1a2a' });
-  puppet(fr, S.rig.chandra, 'sit', t, 540, 1560, 0.8, { seed: 5, haloColor: '#9fb0d0', halo: 0.35, board: false });
-  proscenium(ctx, t, { color: '#2a1028' });
+  puppet(fr, S.rig.chandra, 'sit', t, 540, 1640, 1.05, { seed: 5, haloColor: '#9fb0d0', halo: 0.35, board: false });
+  dress(fr, t, { leaves: true });
 });
 plate(['tapas', 11], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 900, z0: 1.25, z1: 1.36 });
@@ -839,11 +869,12 @@ plate(['boon', 0, -0.4], (fr, t, S, sh) => {
   }
   const big = 0.5 + clamp(done / 30);
   moonPhase(fr, ctx, 540, 960, 150, big, { glow: 1, face: true });
-  proscenium(ctx, t, { color: '#2a1028' });
+  dress(fr, t, { leaves: true });
 });
 plate(['boon', 9], (fr, t, S, sh) => {
-  push(fr, sh, t, { cy: 900, z0: 1.0, z1: 1.06 });
-  seaShore(fr, t, S, { moon: (0.5 + (t - sh.t0) * 0.35) % 1, river: false, moonX: 540, moonY: 600, moonR: 140 });
+  // ever since: the moon over the sea thins and fills, thins and fills
+  push(fr, sh, t, { cy: 760, z0: 1.05, z1: 1.2 });
+  seaShore(fr, t, S, { moon: 0.5 + 0.36 * Math.sin((t - sh.t0) * 2.4), river: false, moonX: 540, moonY: 620, moonR: 190 });
 });
 
 // ---- Somnath
@@ -870,7 +901,7 @@ plate(['somnath', 11], (fr, t, S, sh) => {
     const x = 180 + col * 240, y = 520 + row * 430;
     hang(ctx, x, y, y, t, 200 + i, (c) => shrineLantern(fr, c, i === 0 ? 1.15 : 0.85, t, i, i === 0 ? smooth(inv(sh.t0 + 0.6, sh.t0 + 1.2, t)) : 0.12), { swing: 1.6 });
   }
-  proscenium(ctx, t, { color: '#4a0e10' });
+  dress(fr, t, { color: '#4a0e10' });
 });
 
 // ---- the light returns; Prabhasa named
@@ -882,8 +913,7 @@ plate(['prabhasa', 0, -0.4], (fr, t, S, sh) => {
 });
 plate(['prabhasa', 6], (fr, t, S, sh) => {
   push(fr, sh, t, { cy: 960, z0: 1.0, z1: 1.05 });
-  seaShore(fr, t, S, { moon: 0.5, moonX: 540, moonY: 420, moonR: 140, river: true, temple: 1 });
-  glowText(fr, fr.ctx, 'प्रभास', 540, 860, 150, { alpha: smooth(inv(sh.t0 + 1.6, sh.t0 + 2.6, t)) });
+  seaShore(fr, t, S, { moon: 0.5, moonX: 640, moonY: 420, moonR: 140, river: true, temple: 1 });
 });
 
 // ---- the crescent on Shiva's head, as tradition tells
@@ -950,20 +980,39 @@ plate(['ask', 8], (fr, t, S, sh) => {
   const { ctx } = fr;
   sky(ctx, '#05070f', '#141c3a', '#1a1a2a');
   starfield(fr, ctx, t, 59, { n: 160 });
-  const u = t - sh.t0;
-  moonPhase(fr, ctx, 540, 900, 260, u < 1.4 ? 0.7 : 0.3, { glow: 1, face: true });
-  glowText(fr, ctx, u < 1.4 ? '↓' : '↑', 540, 1300, 120, { color: '#efc458', alpha: 0.8, font: 'Poppins' });
+  // the question in the sky: the moon thins (waning), then fills (waxing)
+  const u = smooth(inv(sh.t0, sh.t1, t));
+  const ph = u < 0.5 ? lerp(0.5, 0.85, smooth(u * 2)) : lerp(0.15, 0.5, smooth(u * 2 - 1));
+  hang(ctx, 540, 860, 760, t, 41, (c) => moonPhase(fr, c, 0, 0, 250, ph, { glow: 0.8, face: true }), { swing: 1 });
 });
 
-// ---- the curtain
+// ---- the curtain call: the cast in a row on the lit stage, then the curtains close, as both
+// reference films end
 plate(['curtain', 0, -0.5], (fr, t, S, sh) => {
   const { ctx } = fr;
+  push(fr, sh, t, { cy: 1000, z0: 1.0, z1: 1.04, wide: true });
+  // the painted backdrop: a warm cloth with a mandala of the moon's phases and marigold strings
+  ctx.fillStyle = gradient(ctx, 0, 0, 0, H, [[0, '#3a1c10'], [0.45, '#d8b47a'], [0.8, '#b88a4e'], [1, '#3a2010']]);
+  ctx.fillRect(-200, -200, W + 400, H + 400);
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * TAU, r = 230;
+    moonPhase(fr, ctx, 540 + Math.cos(a) * r, 560 + Math.sin(a) * r, 34, k / 12, { glow: 0.2, ring: false });
+  }
+  moonPhase(fr, ctx, 540, 560, 120, 0.5, { glow: 0.5, face: true });
+  garland(ctx, t, { y: 200, sag: 60, swags: 4, seed: 9 });
+  boards(ctx, 1330, { color: '#4a2a14' });
+  // the cast, each on its stand, filling the stage as the references' curtain calls do
+  const row = [[S.rig.daksha, 150, 'bless'], [S.rohini, 345, 'namaste'], [S.rig.chandra, 540, 'bless'], [S.rig.shiva, 735, 'bless'], [S.rig.brahma, 930, 'bless']];
+  // footlights: a row of little lamps along the front of the stage
+  for (let k = 0; k < 9; k++) diya(fr, ctx, 70 + k * 117, 1500, 0.9, t, 90 + k);
+  // the cast stands above the captions, on the front of the stage
+  row.forEach(([rig, x, pose], i) => puppet(fr, rig, pose, t, x, 1350, 0.8, { seed: 80 + i, halo: 0.3, flip: x > 600 }));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  seaShore(fr, t, S, { moon: 0.5, moonX: 760, moonY: 420, moonR: 110, river: false, temple: 1 });
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const close = smooth(inv(sh.t0 + 2.6, sh.t0 + 4.6, t));
-  curtainsFn(fr, ctx, close, t, { title: close > 0.98 ? { text: 'सूत्रधार' } : null });
-}, dissolve(0.8));
+  sideDrapes(fr, ctx, t, { open: 0.86 });
+  pelmet(ctx, { mono: null });
+  const close = smooth(inv(sh.t1 - 1.6, sh.t1 - 0.2, t));
+  if (close > 0) curtainsFn(fr, ctx, close, t, { pelmetAlpha: 1 });
+}, { kind: 'dip', dur: 0.7 });
 
 /** The ring of twenty-seven nakshatras and the moon walking round it. */
 function starWheel(fr, t, sh, { travel = 0, step = false, wives = 0, S = null } = {}) {
@@ -988,9 +1037,8 @@ function starWheel(fr, t, sh, { travel = 0, step = false, wives = 0, S = null } 
   }
   const ma = -Math.PI / 2 + (pos / 27) * TAU;
   moonPhase(fr, ctx, cx + Math.cos(ma) * (R - 70), cy + Math.sin(ma) * (R - 70), 40, (0.5 + pos / 27) % 1, { glow: 1, ring: false });
-  if (wives === 0) glowText(fr, ctx, String(Math.min(27, Math.max(1, Math.round(pos)))), cx, cy, 160, { color: '#efc458', alpha: 0.85, font: 'Rozha One' });
-  else moonPhase(fr, ctx, cx, cy, 130, 0.5, { glow: 1, face: true });
-  proscenium(ctx, t, { color: '#2a1028' });
+  if (wives > 0) moonPhase(fr, ctx, cx, cy, 130, 0.5, { glow: 0.7, face: true });
+  dress(fr, t, { leaves: true });
 }
 
 // ------------------------------------------------------------------ the film
@@ -1001,6 +1049,7 @@ const FILM = {
   seed: 20261220,
   shots: [],
   setup(data) {
+    if (data?.duration) FILM.duration = data.duration;
     const cues = data?.cues || [];
     const words = {};
     for (const c of cues) words[c.id] = c.phrases.flatMap((p) => p.words);
@@ -1029,22 +1078,12 @@ const FILM = {
     };
   },
   finish() {
-    return { focus: [0.5, 0.5], bloom: 0.85, vignette: 1.05, warmth: 0.6 };
+    return { focus: [0.5, 0.5], bloom: 0.7, vignette: 0.9, warmth: 0.65, coarse: 1, flicker: 1, lift: 0.45 };
   },
   overlay(fr, t, S) {
     fr.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    dust(fr, t, { alpha: 0.45 });
     captions(fr.ctx, t, S.texts, caption);
-    // the title: on the closed curtain, in the house title face
-    const ti = 10.16;
-    if (t > ti - 0.2 && t < ti + 2.6) {
-      const a = envelope(t, ti - 0.2, ti + 2.6, 0.35, 0.4);
-      const { ctx } = fr;
-      ctx.save(); ctx.globalAlpha = a;
-      ctx.font = '132px "Rozha One"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 10; ctx.strokeStyle = '#3a0c0c'; ctx.strokeText('चंद्रमा का श्राप', W / 2, H * 0.62);
-      ctx.fillStyle = '#efc458'; ctx.fillText('चंद्रमा का श्राप', W / 2, H * 0.62);
-      ctx.restore();
-    }
   },
 };
 

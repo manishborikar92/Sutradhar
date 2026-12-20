@@ -1,6 +1,8 @@
 """चंद्रमा का श्राप score, after the reference films' sound: a low drone that carries the whole
-film (most of the energy under 200 Hz), a sparse melody that enters only at a turn of the story,
-and long rests where the narration breathes. All synthesized (no samples, no AI audio).
+film (most of the energy under 200 Hz), a chord pad and a soft tabla pulse that flow on under
+every line, and melody at the turns of the story. The music never stops: as in the reference
+films it only dips for a held breath at the curse and before the real sky. All synthesized (no
+samples, no AI audio).
 
 Raag Shivaranjani (Sa Re ga Pa Dha: 0 2 3 7 9) on F#, the raga of longing sung for Shiva:
 the tanpura and a low pad hold Sa and Pa; santoor and swarmandal are the night sky and its
@@ -58,12 +60,47 @@ def compose(s, cues):
         a, z = x["t"], nxt[x["id"]]
         s.ambience(x["environment"], [(max(0, a - 0.6), 0), (a + 0.6, 0.07), (z - 0.6, 0.07), (z + 0.6, 0)])
 
-    # ---- the drone: tanpura on low Sa and Pa nearly throughout, a low pad under the dark middle
+    # ---- the bed that never stops: the tanpura on Sa and Pa from the first frame to the last,
+    # and a chord pad that changes colour with each section, each crossfading into the next
     drone = [h(-5), h(0), h(0), h(-12)]
-    s.drone(0.0, sec["curse"] + 0.2, drone, g=0.5, period=1.3)
-    s.drone(sec["wane"] - 0.4, end, drone, g=0.45, period=1.4)
-    s.music(I.pad_tone(nxt["plea"] - sec["wane"], [h(-12), h(-5), h(0)], a=3.0, r=3.0, cutoff=700), sec["wane"], 0.22, 0.0, 0.3, label="synth pad")
-    s.music(I.pad_tone(end - sec["stars"], [h(-12), h(0), h(7)], a=3.0, r=4.0, cutoff=1200), sec["stars"], 0.16, 0.0, 0.4, label="synth pad")
+    s.drone(0.0, end, drone, g=0.46, period=1.3)
+    colour = {
+        "question": ([h(-12), h(0), h(7)], 1300),
+        "title": ([h(-12), h(0), h(7)], 1500),
+        "palace": ([h(-12), h(0), h(3), h(7)], 1700),
+        "rohini": ([h(-12), h(0), h(3), h(9)], 1700),
+        "sisters": ([h(-12), h(-5), h(3)], 1100),
+        "curse": ([h(-24), h(-12), h(-11)], 650),
+        "wane": ([h(-12), h(-5), h(0)], 700),
+        "world": ([h(-12), h(-5), h(-2)], 800),
+        "plea": ([h(-24), h(-12), h(-5)], 700),
+        "prabhasa": ([h(-12), h(0), h(7)], 1300),
+        "tapas": ([h(-12), h(-5), h(0)], 1000),
+        "shiva": ([h(-12), h(0), h(7), h(12)], 2200),
+        "boon": ([h(-12), h(0), h(4), h(7)], 2000),
+        "somnath": ([h(-12), h(0), h(7)], 1600),
+        "crescent": ([h(-12), h(0), h(9)], 1600),
+        "stars": ([h(-12), h(0), h(7)], 1800),
+        "curtain": ([h(-12), h(0), h(7)], 1500),
+    }
+    for x in tl["sections"]:
+        chord, cut = colour.get(x["id"], ([h(-12), h(0), h(7)], 1200))
+        a, z = max(0.0, x["t"] - 1.2), min(end, nxt[x["id"]] + 1.2)
+        s.music(I.pad_tone(z - a, chord, a=1.4, r=1.6, cutoff=cut), a, 0.2, 0.0, 0.4, label="synth pad")
+
+    # ---- the pulse: a soft keherwa on the tabla once the story starts, heavier through the curse,
+    # thinning to the bayan alone through the penance, and full again from Shiva to the curtain
+    step = beat / 2
+    soft = ("ge", "na", "-", "na", "ge", "-", "na", "-")
+    heavy = ("ge", "na", "ge", "na", "ge", "-", "na", "na")
+    bare = ("ge", "-", "-", "-", "-", "-", "-", "-")
+    s.theka(sec["palace"] + 0.2, sec["curse"], step, soft, g=0.5)
+    s.theka(sec["curse"], sec["prabhasa"], step, heavy, g=0.55)
+    s.theka(sec["prabhasa"], sec["shiva"], step, bare, g=0.5)
+    s.theka(sec["shiva"] + 1.6, sec["curtain"] + 1.5, step, soft, g=0.5)
+    # santoor stars twinkling over the night-sky sections
+    s.arpeggio(sec["palace"] + 0.2, sec["sisters"], [deg(0, 2), deg(2, 2), deg(3, 2), deg(4, 2)], step=beat, g=0.1)
+    s.arpeggio(sec["stars"] + 0.2, sec["curtain"], [deg(0, 2), deg(3, 2), deg(4, 2), deg(5, 2)], step=beat, g=0.09)
 
     # ---- the question: the sky shimmers, nothing else
     sweep(0.4, up=True, g=0.22)
@@ -79,7 +116,7 @@ def compose(s, cues):
     # ---- the sisters: the bansuri falls
     phrase("bansuri", [(4, 2), (3, 2), (2, 3), (1, 1), (0, 4)], sec["sisters"] + 0.6, o=1, g=0.24)
 
-    # ---- the curse: the drone stops, the drum and the ravanhatta
+    # ---- the curse: the drum and the ravanhatta over the dark pad
     boom(sec["curse"] + 0.2, g=0.5)
     boom(cues["curse_word"], g=0.75)
     phrase("ravanhatta", [(0, 2), (2, 1), (1, 2), (0, 3)], cues["curse_word"] + 0.4, o=0, g=0.3)
@@ -88,7 +125,7 @@ def compose(s, cues):
     phrase("ravanhatta", [(4, 3), (3, 2), (2, 4)], sec["wane"] + 0.8, o=0, g=0.22)
     phrase("ravanhatta", [(2, 3), (1, 2), (0, 5)], sec["world"] + 1.5, o=0, g=0.24)
 
-    # ---- the plea: two drum strokes, then nothing under Daksha's word
+    # ---- the plea: two drum strokes under Daksha's word
     boom(sec["plea"] + 0.1, g=0.4)
     boom(cues["word_cut"] + 0.2, g=0.55)
 

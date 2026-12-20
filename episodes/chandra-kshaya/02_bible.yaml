@@ -14,12 +14,12 @@ signature_shot: ""
 style_frames: []
 identity:
   music:
-    ensemble: [tanpura, synth pad, santoor, swarmandal, bansuri, ravanhatta, low drum, shruti box, temple bell, damru, shankh]
+    ensemble: [tanpura, synth pad, tabla, santoor, swarmandal, bansuri, ravanhatta, low drum, shruti box, temple bell, damru, shankh]
     mode: shivaranjani
     tonic: F#
     tempo: 66
     meter: "8 (keherwa)"
-    form: "a low drone carries the whole film; santoor and swarmandal for the night sky, the bansuri for the moon's love, sorrow and hope, the ravanhatta and a low drum for the curse and the withering, the shruti box and bell for the penance, and the shankh, damru and a swarmandal sweep when Shiva appears"
+    form: "a low drone, a chord pad that changes colour with each place, and a soft keherwa on the tabla carry the whole film without a break; santoor and swarmandal for the night sky, the bansuri for the moon's love, sorrow and hope, the ravanhatta and a low drum for the curse and the withering, the shruti box and bell for the penance, and the shankh, damru and a swarmandal sweep when Shiva appears"
   sound_world:
     - the night sea at Prabhasa
     - a dry wind over withered fields
