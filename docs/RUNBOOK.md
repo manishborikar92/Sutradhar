@@ -159,7 +159,12 @@ Only for a brief with `voice: true` (default for all narrated films; see [Eleven
 3. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
 4. In `05_timeline.yaml`, each spoken line has a text with the script line's id; its `t0` is
    where the line starts speaking and its caption shows from `t0` to `t1`.
-   `python -m sutradhar voice times <slug>` suggests times from the take lengths. The voice
+   `python -m sutradhar voice times <slug>` suggests times from the take lengths.
+   `python -m sutradhar voice retime <slug> --tempo 1.1 --gap 0.4` closes up a slow read without
+   voicing it again: every take is stretched from its recorded original (pitch kept), and the
+   timeline and beat sheet are laid out again with `gap` s between lines (a little more where the
+   scene changes). The music never stops under the narration: a declared silence is a held
+   breath of at most 0.4 s, and the sound gate fails any longer gap in the music bed. The voice
    gate checks that every line has a take and a slot, that no two lines overlap, that speech
    ends inside the film and that captions stay up about as long as their lines.
 5. Long lines are shown phrase by phrase on the take's word times; nothing to write for that.

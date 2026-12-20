@@ -48,8 +48,8 @@ script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
   min_hooks: 3                # opening hook candidates compared in 01_story/script.yaml (hooks_considered)
-  target_aksharas_per_second: 5.5  # unhurried Hindi pace used to estimate spoken duration
-  max_speech_share: 0.85      # estimated spoken speech may use at most this share of the film's duration
+  target_aksharas_per_second: 6.0  # the reference films' narration pace (measured), used to estimate spoken duration
+  max_speech_share: 0.92      # estimated speech with its breaths may use at most this share of the film (the references narrate nearly wall to wall)
   cliche_openings:
     - "एक बार की बात है"
     - "बहुत समय पहले"

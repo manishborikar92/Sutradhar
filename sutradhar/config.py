@@ -31,8 +31,8 @@ DEFAULTS: dict = {
         "max_segment_aksharas": 140,
         "min_devanagari_share": 0.85,
         "min_hooks": 3,
-        "target_aksharas_per_second": 5.5,
-        "max_speech_share": 0.85,
+        "target_aksharas_per_second": 6.0,
+        "max_speech_share": 0.92,
         "cliche_openings": [
             "एक बार की बात है",
             "बहुत समय पहले",

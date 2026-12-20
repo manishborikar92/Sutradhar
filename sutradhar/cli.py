@@ -269,10 +269,12 @@ def build_parser() -> argparse.ArgumentParser:
     yt.add_argument("args", nargs="*")
     yt.add_argument("--enable", action="store_true", help="check: turn publishing on")
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
-    vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore"))
+    vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore", "retime"))
     vc.add_argument("args", nargs="*")
     vc.add_argument("--made", help="import: a JSON file saying how the take was made (voice_id, model_id, settings, seed, history_item_id, note)")
     vc.add_argument("--words", help="import: a JSON file of the take's word timings from the provider")
+    vc.add_argument("--tempo", type=float, default=1.0, help="retime: narration speed against the recording (1.08 = 8%% quicker)")
+    vc.add_argument("--gap", type=float, default=0.4, help="retime: seconds between one line's last word and the next line's first")
     rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
     rp.add_argument("action", choices=("check", "compare", "tools"))
     rp.add_argument("args", nargs="*")
@@ -319,7 +321,7 @@ def main(argv=None) -> int:
         if a.command == "voice":
             from .voice.cli import main as voice_main
 
-            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words)
+            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words, tempo=a.tempo, gap=a.gap)
         return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False))
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)
