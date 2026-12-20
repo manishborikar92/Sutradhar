@@ -1,15 +1,351 @@
-# Editor + Music Director: the one source of time for picture and sound.
-# Use the recorded words, action and score as anchors. Mark key actions for review.
-bpm: 90
-beats_per_bar: 4
+# Editor + Music Director: the one source of time for picture and sound. 66 bpm, 8-beat bars
+# (keherwa). Every spoken line starts speaking at its text's t0 (the takes are laid there, with
+# breaths between, as the reference films let the narration rest); the picture changes on the
+# narration's phrases (scene cues), and the few sounds sit on the words they belong to.
+bpm: 66
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: breeze, mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds (shared with score.py and scene.js)
-events: []        # - { id, t, type: step, material: bare, priority: story, gain, pan, sync: contact, who }
-# For spoken anchors use sync: word, line: <id>, word: <spoken token>, occurrence: 1 and t from the take.
-texts: []         # - { id, t0, t1, text, kind: title|subtitle|caption|label, who }
-pauses: []        # - { start, end, depth_db: 8, reason: "a moment to listen" }
-silences: []      # exceptional only, one reason per interval
-silence_reasons: []
-bridges: []       # one per cut, e.g. { t: 12, kind: carry, sound: breeze } or J/L with a matching score label
-key_actions: []   # - { name, t0, t1 }
+sections:
+- id: question
+  environment: sea
+  t: 0.0
+  mood: a full moon over a dark sea shrinks to a crescent and fills again; why?
+  pace: still
+  instruments:
+  - tanpura
+  - swarmandal
+- id: title
+  environment: sea
+  t: 9.86
+  mood: the title glows on the curtain stage
+  pace: still
+  instruments:
+  - tanpura
+  - temple bell
+- id: palace
+  environment: crickets
+  t: 12.64
+  mood: Daksha gives twenty-seven star daughters to the moon in a palace of the night sky
+  pace: slow
+  instruments:
+  - santoor
+  - tanpura
+- id: rohini
+  environment: crickets
+  t: 19.34
+  mood: the moon turns only to Rohini, the brightest
+  pace: slow
+  instruments:
+  - bansuri
+  - santoor
+  - tanpura
+- id: sisters
+  environment: breeze
+  t: 28.24
+  mood: twenty-six sisters alone, weeping, go to their father
+  pace: slow
+  instruments:
+  - bansuri
+  - tanpura
+- id: curse
+  environment: wind
+  t: 40.86
+  mood: Daksha rises in anger and curses the moon
+  pace: mid
+  instruments:
+  - low drum
+  - ravanhatta
+  - tanpura
+- id: wane
+  environment: wind
+  t: 48.34
+  mood: the moon fades night by night
+  pace: still
+  instruments:
+  - tanpura
+  - synth pad
+- id: world
+  environment: wind
+  t: 54.02
+  mood: fields wither, creatures grow thin under a fading moon
+  pace: slow
+  instruments:
+  - ravanhatta
+  - tanpura
+- id: plea
+  environment: wind
+  t: 64.12
+  mood: the gods plead; Daksha will not take back his word
+  pace: mid
+  instruments:
+  - low drum
+  - tanpura
+- id: prabhasa
+  environment: sea
+  t: 74.54
+  mood: Brahma points west, where the Sarasvati meets the sea
+  pace: slow
+  instruments:
+  - bansuri
+  - tanpura
+- id: tapas
+  environment: sea
+  t: 84.8
+  mood: the moon sits by the sea in penance, chanting, months passing
+  pace: still
+  instruments:
+  - shruti box
+  - temple bell
+  - tanpura
+- id: shiva
+  environment: sea
+  t: 93.54
+  mood: Shiva appears in light and changes the curse into waning and waxing
+  pace: mid
+  instruments:
+  - shankh
+  - swarmandal
+  - damru
+  - tanpura
+- id: somnath
+  environment: sea
+  t: 110.36
+  mood: Shiva stays as Someshvara; the temple of Somnath by the sea today
+  pace: slow
+  instruments:
+  - temple bell
+  - bansuri
+  - tanpura
+- id: crescent
+  environment: sea
+  t: 125.66
+  mood: the crescent on Shiva's head, as tradition tells
+  pace: still
+  instruments:
+  - swarmandal
+  - tanpura
+- id: stars
+  environment: crickets
+  t: 132.28
+  mood: the moon passes twenty-seven stars, one each night
+  pace: slow
+  instruments:
+  - santoor
+  - swarmandal
+  - tanpura
+- id: curtain
+  environment: crickets
+  t: 144.78
+  mood: look at tonight's moon; the curtain closes
+  pace: still
+  instruments:
+  - bansuri
+  - tanpura
+cues:
+  title_cut: 9.86
+  palace_cut: 12.64
+  rohini_cut: 19.34
+  sisters_cut: 28.24
+  curse_cut: 40.86
+  curse_word: 44.9
+  wane_cut: 48.34
+  world_cut: 54.02
+  plea_cut: 64.12
+  word_cut: 68.86
+  brahma_cut: 74.54
+  tapas_cut: 84.8
+  shiva_cut: 93.54
+  shiva_word: 95.36
+  boon_cut: 102.16
+  somnath_cut: 110.36
+  prabhasa_cut: 118.76
+  crescent_cut: 125.66
+  stars_cut: 132.28
+  ask_cut: 144.78
+  curtain_cut: 151.5
+  end: 158.0
+events:
+- id: title-chime
+  t: 10.18
+  type: chime
+  gain: 0.5
+- id: curse-strike
+  t: 44.9
+  type: vajra
+  priority: story
+  gain: 0.8
+  sync: word
+  line: curse
+  word: श्राप
+  occurrence: 1
+- id: wane-wind
+  t: 52.64
+  type: whoosh
+  gain: 0.35
+- id: shiva-appears
+  t: 95.36
+  type: soul
+  priority: story
+  gain: 0.7
+  sync: word
+  line: shiva
+  word: प्रकट
+  occurrence: 1
+- id: boon-wave
+  t: 109.46
+  type: wave
+  gain: 0.5
+- id: somnath-bell
+  t: 114.66
+  type: chime
+  gain: 0.6
+  sync: word
+  line: somnath
+  word: सोमनाथ
+  occurrence: 1
+- id: curtain-cloth
+  t: 155.86
+  type: cloth
+  gain: 0.6
+texts:
+- id: hook
+  t0: 0.6
+  t1: 9.16
+  text: हर महीने चाँद घटता है... फिर बढ़ता है। पर क्यों? ये कहानी महाभारत और शिव पुराण में मिलती है।
+  kind: caption
+- id: title
+  t0: 10.16
+  t1: 12.76
+  text: चंद्रमा का श्राप
+  kind: title
+- id: daughters
+  t0: 12.94
+  t1: 18.94
+  text: प्रजापति दक्ष की सत्ताईस बेटियाँ थीं। और सबका विवाह हुआ... चंद्रमा से।
+  kind: caption
+- id: rohini
+  t0: 19.64
+  t1: 27.64
+  text: पर चंद्रमा का मन बस एक पर था, सबसे सुंदर, रोहिणी। वो हर रात रोहिणी के पास ही रहते।
+  kind: caption
+- id: sisters
+  t0: 28.54
+  t1: 34.06
+  text: बाकी छब्बीस बहनें अकेली रह गईं। वो रोती हुई पिता के पास पहुँचीं।
+  kind: caption
+- id: complaint
+  t0: 34.66
+  t1: 40.26
+  text: उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।
+  kind: caption
+- id: curse
+  t0: 41.16
+  t1: 47.24
+  text: दक्ष क्रोध से भर उठे। और उन्होंने चंद्रमा को श्राप दे दिया, क्षय रोग का।
+  kind: caption
+- id: wane
+  t0: 48.64
+  t1: 53.52
+  text: उसी पल से चंद्रमा की रोशनी, रात दर रात, घटने लगी।
+  kind: caption
+- id: world
+  t0: 54.32
+  t1: 63.12
+  text: और चाँद के साथ धरती भी मुरझाने लगी। जड़ी-बूटियाँ उगनी बंद हो गईं, और हर जीव दुबला होने लगा।
+  kind: caption
+- id: gods
+  t0: 64.42
+  t1: 68.66
+  text: घबराए देवता दक्ष के पास गए, श्राप वापस लेने की विनती की।
+  kind: caption
+- id: word
+  t0: 69.16
+  t1: 73.24
+  text: पर दक्ष बोले, मेरा वचन अब बदला नहीं जा सकता।
+  kind: caption
+- id: brahma
+  t0: 74.84
+  t1: 84.2
+  text: तब शिव पुराण के अनुसार, ब्रह्मा ने राह दिखाई। प्रभास जाओ, जहाँ सरस्वती सागर से मिलती है, और शिव की शरण लो।
+  kind: caption
+- id: tapas
+  t0: 85.1
+  t1: 92.54
+  text: चंद्रमा सागर के किनारे बैठ गए। छह महीने तक तप किया, और महामृत्युंजय मंत्र जपते रहे।
+  kind: caption
+- id: shiva
+  t0: 94.34
+  t1: 101.46
+  text: आख़िर शिव प्रकट हुए। दक्ष का वचन मिट नहीं सकता था, पर शिव ने उसे बदल दिया।
+  kind: caption
+- id: boon
+  t0: 102.46
+  t1: 109.26
+  text: एक पखवाड़ा चंद्रमा घटेंगे, और अगले पखवाड़े फिर बढ़ेंगे। तब से यही होता आया है।
+  kind: caption
+- id: somnath
+  t0: 110.66
+  t1: 118.26
+  text: शिव वहीं सोमेश्वर बनकर बस गए। आज वही जगह सोमनाथ है, बारह ज्योतिर्लिंगों में पहला।
+  kind: caption
+- id: prabhasa
+  t0: 119.06
+  t1: 125.06
+  text: चंद्रमा को वहाँ अपनी प्रभा लौटी, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।
+  kind: caption
+- id: crescent
+  t0: 125.96
+  t1: 131.08
+  text: और परंपरा कहती है, उसी चाँद को शिव ने अपने माथे पर सजा लिया।
+  kind: caption
+- id: truly
+  t0: 132.58
+  t1: 143.78
+  text: और सच में, चाँद को तारों का एक चक्कर लगाने में करीब सत्ताईस दिन लगते हैं। हर रात एक नया नक्षत्र। सत्ताईस
+    नक्षत्र, सत्ताईस पत्नियाँ।
+  kind: caption
+- id: ask
+  t0: 145.08
+  t1: 150.6
+  text: आज रात चाँद देखिए, और कमेंट में बताइए, वो घट रहा है या बढ़ रहा है?
+  kind: caption
+- id: curtain
+  t0: 151.8
+  t1: 155.56
+  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+  kind: caption
+pauses:
+- start: 47.24
+  end: 48.64
+  depth_db: 6
+  reason: the curse lands; a breath before the fading
+- start: 92.54
+  end: 94.34
+  depth_db: 6
+  reason: months of penance pass before Shiva appears
+- start: 131.08
+  end: 132.58
+  depth_db: 4
+  reason: a breath before the real sky
+silences:
+- - 47.4
+  - 48.5
+- - 92.7
+  - 93.4
+- - 131.2
+  - 132.4
+silence_reasons:
+- the curse lands, and the world holds its breath
+- months of penance end in stillness before Shiva
+- a breath before the real sky
+bridges: []
+key_actions:
+- name: curse
+  t0: 41.16
+  t1: 47.24
+- name: boon
+  t0: 94.34
+  t1: 109.26
+- name: stars
+  t0: 132.58
+  t1: 143.78

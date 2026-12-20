@@ -1,0 +1,2133 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-a96b7fdb6595.mp3",
+   "key": "a96b7fdb659520a9fc7abe56b7390e95694bb8a1107d1e9cf28646993148d877",
+   "text": "हर महीने चाँद घटता है... फिर बढ़ता है। पर क्यों? ये कहानी महाभारत और शिव पुराण में मिलती है।",
+   "chars": 92,
+   "duration": 8.56,
+   "lead": 0.1,
+   "tail": 0.28,
+   "peak_dbfs": -3.17,
+   "rate": 5.01,
+   "words": [
+    [
+     "हर",
+     0.16,
+     0.32
+    ],
+    [
+     "महीने",
+     0.4,
+     0.88
+    ],
+    [
+     "चाँद",
+     1.2,
+     1.52
+    ],
+    [
+     "घटता",
+     1.6,
+     2.0
+    ],
+    [
+     "है",
+     2.04,
+     2.72
+    ],
+    [
+     "फिर",
+     2.8,
+     2.92
+    ],
+    [
+     "बढ़ता",
+     2.96,
+     3.28
+    ],
+    [
+     "है",
+     3.32,
+     3.72
+    ],
+    [
+     "पर",
+     4.0,
+     4.16
+    ],
+    [
+     "क्यों",
+     4.2,
+     4.48
+    ],
+    [
+     "ये",
+     5.12,
+     5.28
+    ],
+    [
+     "कहानी",
+     5.32,
+     5.76
+    ],
+    [
+     "महाभारत",
+     6.0,
+     6.72
+    ],
+    [
+     "और",
+     6.8,
+     6.96
+    ],
+    [
+     "शिव",
+     7.2,
+     7.36
+    ],
+    [
+     "पुराण",
+     7.44,
+     7.68
+    ],
+    [
+     "में",
+     7.72,
+     7.84
+    ],
+    [
+     "मिलती",
+     7.867,
+     8.12
+    ],
+    [
+     "है",
+     8.16,
+     8.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "hPVNN3ke9zt77POihPIU",
+   "history_item_id": "Bz1nhvNIqvnZ7pTscDeL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8469fadf08d1463db208d5eda017dbc3456515217c7f085cab57a0b2290e7d33",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "curious"
+  },
+  "title": {
+   "id": "title",
+   "file": "title-8501559102d5.mp3",
+   "key": "8501559102d58c621289d90509e4d3db610a97ef0c5bcc6cb7f8c0208b639163",
+   "text": "चंद्रमा का श्राप",
+   "chars": 16,
+   "duration": 1.68,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -4.06,
+   "rate": 4.55,
+   "words": [
+    [
+     "चंद्रमा",
+     0.0,
+     0.56
+    ],
+    [
+     "का",
+     0.64,
+     0.72
+    ],
+    [
+     "श्राप",
+     0.88,
+     1.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "9FFsj2v19s0voWympgvf",
+   "history_item_id": "uyV0gj47Fn877z3c38Kq",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "974f86d1df9fac98a5fb339a0b19438ef12f6f3a0397a4889ad83bba9ef66f56",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": ""
+  },
+  "daughters": {
+   "id": "daughters",
+   "file": "daughters-2e0a0b21974e.mp3",
+   "key": "2e0a0b21974e1d731b7c0e226fa383bbe26c5fece626f6b41305dd0823cd931c",
+   "text": "प्रजापति दक्ष की सत्ताईस बेटियाँ थीं। और सबका विवाह हुआ... चंद्रमा से।",
+   "chars": 70,
+   "duration": 6.0,
+   "lead": 0.08,
+   "tail": 0.32,
+   "peak_dbfs": -3.63,
+   "rate": 5.18,
+   "words": [
+    [
+     "प्रजापति",
+     0.08,
+     0.64
+    ],
+    [
+     "दक्ष",
+     0.72,
+     1.04
+    ],
+    [
+     "की",
+     1.12,
+     1.36
+    ],
+    [
+     "सत्ताईस",
+     1.44,
+     2.0
+    ],
+    [
+     "बेटियाँ",
+     2.08,
+     2.4
+    ],
+    [
+     "थीं",
+     2.48,
+     3.12
+    ],
+    [
+     "और",
+     3.2,
+     3.44
+    ],
+    [
+     "सबका",
+     3.52,
+     3.8
+    ],
+    [
+     "विवाह",
+     3.84,
+     4.16
+    ],
+    [
+     "हुआ",
+     4.24,
+     4.96
+    ],
+    [
+     "चंद्रमा",
+     5.04,
+     5.44
+    ],
+    [
+     "से",
+     5.52,
+     6.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "mJe58kfHntFxKKw6Mm2n",
+   "history_item_id": "ReZtUjmj9f9Iwpbj2JIh",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "57774a7f82bfe65a75be8781721c2ff4dd49a7e4b8baeaca8f0e43fe33c38697",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "storytelling"
+  },
+  "rohini": {
+   "id": "rohini",
+   "file": "rohini-8a00f5a72580.mp3",
+   "key": "8a00f5a72580217073f1599890a2784a75b7568f637c2c713548ddc92d587cba",
+   "text": "पर चंद्रमा का मन बस एक पर था, सबसे सुंदर, रोहिणी। वो हर रात रोहिणी के पास ही रहते।",
+   "chars": 82,
+   "duration": 8.0,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -4.72,
+   "rate": 5.1,
+   "words": [
+    [
+     "पर",
+     0.08,
+     0.32
+    ],
+    [
+     "चंद्रमा",
+     0.4,
+     0.8
+    ],
+    [
+     "का",
+     0.88,
+     0.96
+    ],
+    [
+     "मन",
+     1.04,
+     1.28
+    ],
+    [
+     "बस",
+     1.36,
+     1.68
+    ],
+    [
+     "एक",
+     1.76,
+     1.92
+    ],
+    [
+     "पर",
+     2.0,
+     2.16
+    ],
+    [
+     "था",
+     2.24,
+     2.88
+    ],
+    [
+     "सबसे",
+     3.04,
+     3.44
+    ],
+    [
+     "सुंदर",
+     3.6,
+     4.48
+    ],
+    [
+     "रोहिणी",
+     4.56,
+     5.52
+    ],
+    [
+     "वो",
+     5.6,
+     5.76
+    ],
+    [
+     "हर",
+     5.84,
+     6.0
+    ],
+    [
+     "रात",
+     6.08,
+     6.4
+    ],
+    [
+     "रोहिणी",
+     6.44,
+     6.76
+    ],
+    [
+     "के",
+     6.8,
+     6.96
+    ],
+    [
+     "पास",
+     7.0,
+     7.28
+    ],
+    [
+     "ही",
+     7.307,
+     7.36
+    ],
+    [
+     "रहते",
+     7.4,
+     8.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "d35lOPN9BGKOUyOXV7QS",
+   "history_item_id": "EkTv7bom3iEF8EW3QRuX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "915e7f79934d03fbcd70e0e2624b3d86c5f23383373b46ff49fed0c5478da056",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "warm"
+  },
+  "sisters": {
+   "id": "sisters",
+   "file": "sisters-3c288358de30.mp3",
+   "key": "3c288358de309321231a2bb88fa19e8fb42b471b1b6507d6036ed92acd86bc51",
+   "text": "बाकी छब्बीस बहनें अकेली रह गईं। वो रोती हुई पिता के पास पहुँचीं।",
+   "chars": 64,
+   "duration": 5.52,
+   "lead": 0.18,
+   "tail": 0.34,
+   "peak_dbfs": -3.13,
+   "rate": 5.6,
+   "words": [
+    [
+     "बाकी",
+     0.24,
+     0.56
+    ],
+    [
+     "छब्बीस",
+     0.64,
+     1.08
+    ],
+    [
+     "बहनें",
+     1.12,
+     1.52
+    ],
+    [
+     "अकेली",
+     1.84,
+     2.16
+    ],
+    [
+     "रह",
+     2.24,
+     2.4
+    ],
+    [
+     "गईं",
+     2.44,
+     3.2
+    ],
+    [
+     "वो",
+     3.28,
+     3.36
+    ],
+    [
+     "रोती",
+     3.44,
+     3.76
+    ],
+    [
+     "हुई",
+     3.8,
+     4.0
+    ],
+    [
+     "पिता",
+     4.08,
+     4.32
+    ],
+    [
+     "के",
+     4.36,
+     4.48
+    ],
+    [
+     "पास",
+     4.56,
+     4.72
+    ],
+    [
+     "पहुँचीं",
+     4.8,
+     5.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "zungvGTlM8cxv4iokYsx",
+   "history_item_id": "uGUJv598WIZbtaH2Vuwe",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cef09cf21d16f85a1892ebb7fa683723c0606b964954cf2d87e19e42e18f0465",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "soft"
+  },
+  "complaint": {
+   "id": "complaint",
+   "file": "complaint-1de0a3440bf0.mp3",
+   "key": "1de0a3440bf0d25b34158cb35663582519ede9e7e9ea9e8fe8e018065af853dd",
+   "text": "उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।",
+   "chars": 63,
+   "duration": 5.6,
+   "lead": 0.2,
+   "tail": 0.18,
+   "peak_dbfs": -6.52,
+   "rate": 4.98,
+   "words": [
+    [
+     "उन्होंने",
+     0.16,
+     0.52
+    ],
+    [
+     "कहा",
+     0.56,
+     1.2
+    ],
+    [
+     "चंद्रमा",
+     1.52,
+     1.92
+    ],
+    [
+     "हमारे",
+     2.0,
+     2.32
+    ],
+    [
+     "साथ",
+     2.4,
+     2.64
+    ],
+    [
+     "नहीं",
+     2.68,
+     2.853
+    ],
+    [
+     "रहते",
+     2.88,
+     3.56
+    ],
+    [
+     "वो",
+     3.84,
+     4.0
+    ],
+    [
+     "बस",
+     4.08,
+     4.32
+    ],
+    [
+     "रोहिणी",
+     4.64,
+     5.04
+    ],
+    [
+     "के",
+     5.12,
+     5.2
+    ],
+    [
+     "हैं",
+     5.28,
+     5.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "78HLmkp3rcMpIUaSFR3p",
+   "history_item_id": "8SQU1LeqeQtV3V1h01aF",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c242baf707ae136b2728c20f1d9f7cb3a581d030090ab24f80eb64bcee0576e4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "sad"
+  },
+  "curse": {
+   "id": "curse",
+   "file": "curse-9bbd5cc3a652.mp3",
+   "key": "9bbd5cc3a652b017f80b3f7a39f2fb7278e5b4eeb513aeba629349c39c5c3553",
+   "text": "दक्ष क्रोध से भर उठे। और उन्होंने चंद्रमा को श्राप दे दिया, क्षय रोग का।",
+   "chars": 72,
+   "duration": 6.08,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -2.76,
+   "rate": 4.84,
+   "words": [
+    [
+     "दक्ष",
+     0.16,
+     0.56
+    ],
+    [
+     "क्रोध",
+     0.72,
+     1.04
+    ],
+    [
+     "से",
+     1.12,
+     1.28
+    ],
+    [
+     "भर",
+     1.36,
+     1.52
+    ],
+    [
+     "उठे",
+     1.6,
+     2.2
+    ],
+    [
+     "और",
+     2.48,
+     2.56
+    ],
+    [
+     "उन्होंने",
+     2.6,
+     3.04
+    ],
+    [
+     "चंद्रमा",
+     3.08,
+     3.44
+    ],
+    [
+     "को",
+     3.52,
+     3.68
+    ],
+    [
+     "श्राप",
+     3.76,
+     4.08
+    ],
+    [
+     "दे",
+     4.12,
+     4.24
+    ],
+    [
+     "दिया",
+     4.28,
+     4.88
+    ],
+    [
+     "क्षय",
+     4.96,
+     5.2
+    ],
+    [
+     "रोग",
+     5.28,
+     5.52
+    ],
+    [
+     "का",
+     5.6,
+     6.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "K14RELP4FLtoXjHyHP4A",
+   "history_item_id": "gClbJJqfnAYRBgyoj9dM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c6bdb0ec9405c5c4e6f66b0edcb8384fc686eb46246c31713daeac3a70d00d06",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "grave"
+  },
+  "wane": {
+   "id": "wane",
+   "file": "wane-2ad87218710a.mp3",
+   "key": "2ad87218710a1f06972df2636c7a5ed0bf1d3e11d6e6c17648386c6420b3f22a",
+   "text": "उसी पल से चंद्रमा की रोशनी, रात दर रात, घटने लगी।",
+   "chars": 49,
+   "duration": 4.88,
+   "lead": 0.12,
+   "tail": 0.3,
+   "peak_dbfs": -4.24,
+   "rate": 5.16,
+   "words": [
+    [
+     "उसी",
+     0.08,
+     0.4
+    ],
+    [
+     "पल",
+     0.48,
+     0.64
+    ],
+    [
+     "से",
+     0.72,
+     0.88
+    ],
+    [
+     "चंद्रमा",
+     0.96,
+     1.36
+    ],
+    [
+     "की",
+     1.44,
+     1.56
+    ],
+    [
+     "रोशनी",
+     1.6,
+     2.48
+    ],
+    [
+     "रात",
+     2.56,
+     2.88
+    ],
+    [
+     "दर",
+     2.96,
+     3.12
+    ],
+    [
+     "रात",
+     3.2,
+     3.92
+    ],
+    [
+     "घटने",
+     4.0,
+     4.28
+    ],
+    [
+     "लगी",
+     4.32,
+     4.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "rX3hSiT6lkFXwTGwyoAv",
+   "history_item_id": "AYMiNf04IEm0wjagphUE",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6ab3f156e81dfcfd2988d049ce1f1079722e1dd0b5f3f6f99f7410ac4bd03a78",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "hushed"
+  },
+  "world": {
+   "id": "world",
+   "file": "world-8eb424348ecf.mp3",
+   "key": "8eb424348ecffcbccc96c96ce7f40e5338d2c86711aff6afe101b5f8b000b74a",
+   "text": "और चाँद के साथ धरती भी मुरझाने लगी। जड़ी-बूटियाँ उगनी बंद हो गईं, और हर जीव दुबला होने लगा।",
+   "chars": 91,
+   "duration": 8.8,
+   "lead": 0.14,
+   "tail": 0.24,
+   "peak_dbfs": -4.31,
+   "rate": 5.11,
+   "words": [
+    [
+     "और",
+     0.16,
+     0.32
+    ],
+    [
+     "चाँद",
+     0.4,
+     0.68
+    ],
+    [
+     "के",
+     0.72,
+     0.88
+    ],
+    [
+     "साथ",
+     0.96,
+     1.28
+    ],
+    [
+     "धरती",
+     1.76,
+     2.08
+    ],
+    [
+     "भी",
+     2.16,
+     2.28
+    ],
+    [
+     "मुरझाने",
+     2.32,
+     2.8
+    ],
+    [
+     "लगी",
+     2.84,
+     3.6
+    ],
+    [
+     "जड़ी-बूटियाँ",
+     4.08,
+     4.72
+    ],
+    [
+     "उगनी",
+     4.8,
+     5.12
+    ],
+    [
+     "बंद",
+     5.2,
+     5.44
+    ],
+    [
+     "हो",
+     5.48,
+     5.56
+    ],
+    [
+     "गईं",
+     5.6,
+     6.16
+    ],
+    [
+     "और",
+     6.48,
+     6.64
+    ],
+    [
+     "हर",
+     6.72,
+     6.88
+    ],
+    [
+     "जीव",
+     7.04,
+     7.36
+    ],
+    [
+     "दुबला",
+     7.68,
+     8.0
+    ],
+    [
+     "होने",
+     8.04,
+     8.24
+    ],
+    [
+     "लगा",
+     8.28,
+     8.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "ZY0YxflovVGLaynj0nCn",
+   "history_item_id": "08wcl1KS874QCU8ASgE2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8781d99d1a2b36bbdec1deff567ebe477b8a747764b1f667ea48d5a2c901a7c1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "somber"
+  },
+  "gods": {
+   "id": "gods",
+   "file": "gods-0c870014e370.mp3",
+   "key": "0c870014e370cdf57160fdc3702f926e7a0087389790643bf235ae2aa0f3b686",
+   "text": "घबराए देवता दक्ष के पास गए, श्राप वापस लेने की विनती की।",
+   "chars": 56,
+   "duration": 4.24,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.04,
+   "rate": 6.53,
+   "words": [
+    [
+     "घबराए",
+     0.16,
+     0.56
+    ],
+    [
+     "देवता",
+     0.64,
+     0.96
+    ],
+    [
+     "दक्ष",
+     1.04,
+     1.28
+    ],
+    [
+     "के",
+     1.32,
+     1.44
+    ],
+    [
+     "पास",
+     1.48,
+     1.68
+    ],
+    [
+     "गए",
+     1.72,
+     2.16
+    ],
+    [
+     "श्राप",
+     2.24,
+     2.64
+    ],
+    [
+     "वापस",
+     2.693,
+     2.96
+    ],
+    [
+     "लेने",
+     3.04,
+     3.2
+    ],
+    [
+     "की",
+     3.28,
+     3.36
+    ],
+    [
+     "विनती",
+     3.44,
+     3.72
+    ],
+    [
+     "की",
+     3.76,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "X1MdNJq2Gpw6AtSJuGMz",
+   "history_item_id": "G2XdRsmmRNiNv3NPou5e",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a8e3592473406ef55d0d1c315544c0d860effbe58106c19ec5de08f9efaffe78",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "urgent"
+  },
+  "word": {
+   "id": "word",
+   "file": "word-4a4efc64ac9d.mp3",
+   "key": "4a4efc64ac9db7c7d56df59f45503d33be5c3e183473f4c74a88065489715d40",
+   "text": "पर दक्ष बोले, मेरा वचन अब बदला नहीं जा सकता।",
+   "chars": 44,
+   "duration": 4.08,
+   "lead": 0.1,
+   "tail": 0.26,
+   "peak_dbfs": -2.54,
+   "rate": 5.91,
+   "words": [
+    [
+     "पर",
+     0.08,
+     0.24
+    ],
+    [
+     "दक्ष",
+     0.32,
+     0.56
+    ],
+    [
+     "बोले",
+     0.64,
+     1.24
+    ],
+    [
+     "मेरा",
+     1.52,
+     1.84
+    ],
+    [
+     "वचन",
+     1.92,
+     2.32
+    ],
+    [
+     "अब",
+     2.36,
+     2.56
+    ],
+    [
+     "बदला",
+     2.6,
+     2.88
+    ],
+    [
+     "नहीं",
+     3.04,
+     3.24
+    ],
+    [
+     "जा",
+     3.28,
+     3.4
+    ],
+    [
+     "सकता",
+     3.44,
+     4.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "KiK3el2M3UiqZ2N87Pnx",
+   "history_item_id": "XSFmHtum5cLK0IZzJ7ty",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a92c051af6c4f4d08ea494f64b86e4cc22b1b8ef4ef955a7c6603ce31ed825d3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "firm"
+  },
+  "brahma": {
+   "id": "brahma",
+   "file": "brahma-d498f42397ea.mp3",
+   "key": "d498f42397eab5cdee25125c7c2412ba7c51cf70ddf81588bb344da14ee297ea",
+   "text": "तब शिव पुराण के अनुसार, ब्रह्मा ने राह दिखाई। प्रभास जाओ, जहाँ सरस्वती सागर से मिलती है, और शिव की शरण लो।",
+   "chars": 106,
+   "duration": 9.36,
+   "lead": 0.06,
+   "tail": 0.32,
+   "peak_dbfs": -2.61,
+   "rate": 5.35,
+   "words": [
+    [
+     "तब",
+     0.137,
+     0.24
+    ],
+    [
+     "शिव",
+     0.32,
+     0.52
+    ],
+    [
+     "पुराण",
+     0.56,
+     0.88
+    ],
+    [
+     "के",
+     0.96,
+     1.04
+    ],
+    [
+     "अनुसार",
+     1.08,
+     1.72
+    ],
+    [
+     "ब्रह्मा",
+     1.92,
+     2.24
+    ],
+    [
+     "ने",
+     2.32,
+     2.4
+    ],
+    [
+     "राह",
+     2.48,
+     2.64
+    ],
+    [
+     "दिखाई",
+     2.72,
+     3.32
+    ],
+    [
+     "प्रभास",
+     3.6,
+     4.08
+    ],
+    [
+     "जाओ",
+     4.64,
+     5.2
+    ],
+    [
+     "जहाँ",
+     5.44,
+     5.68
+    ],
+    [
+     "सरस्वती",
+     5.76,
+     6.32
+    ],
+    [
+     "सागर",
+     6.4,
+     6.68
+    ],
+    [
+     "से",
+     6.72,
+     6.84
+    ],
+    [
+     "मिलती",
+     6.88,
+     7.16
+    ],
+    [
+     "है",
+     7.2,
+     7.64
+    ],
+    [
+     "और",
+     7.76,
+     7.92
+    ],
+    [
+     "शिव",
+     8.0,
+     8.24
+    ],
+    [
+     "की",
+     8.32,
+     8.48
+    ],
+    [
+     "शरण",
+     8.56,
+     8.8
+    ],
+    [
+     "लो",
+     8.88,
+     9.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "wADhqL0oz9xjfUGfo2Oz",
+   "history_item_id": "DHe7TCrRpm1w1ttuxcKc",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7d8407edbf77416870e17d23c8c85a3b37ad7f043483beeaf5626cd3bbd4f4af",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "hopeful"
+  },
+  "tapas": {
+   "id": "tapas",
+   "file": "tapas-3f2341df0583.mp3",
+   "key": "3f2341df058320bf59004248f0d33a3a7dad33d77681faaac0f6b58a93a4f8a4",
+   "text": "चंद्रमा सागर के किनारे बैठ गए। छह महीने तक तप किया, और महामृत्युंजय मंत्र जपते रहे।",
+   "chars": 83,
+   "duration": 7.44,
+   "lead": 0.12,
+   "tail": 0.28,
+   "peak_dbfs": -2.4,
+   "rate": 5.68,
+   "words": [
+    [
+     "चंद्रमा",
+     0.16,
+     0.56
+    ],
+    [
+     "सागर",
+     0.72,
+     1.04
+    ],
+    [
+     "के",
+     1.12,
+     1.2
+    ],
+    [
+     "किनारे",
+     1.28,
+     1.68
+    ],
+    [
+     "बैठ",
+     1.72,
+     1.92
+    ],
+    [
+     "गए",
+     2.0,
+     2.8
+    ],
+    [
+     "छह",
+     2.88,
+     3.12
+    ],
+    [
+     "महीने",
+     3.2,
+     3.6
+    ],
+    [
+     "तक",
+     3.64,
+     3.84
+    ],
+    [
+     "तप",
+     3.88,
+     4.08
+    ],
+    [
+     "किया",
+     4.12,
+     4.8
+    ],
+    [
+     "और",
+     4.88,
+     5.04
+    ],
+    [
+     "महामृत्युंजय",
+     5.12,
+     6.0
+    ],
+    [
+     "मंत्र",
+     6.08,
+     6.4
+    ],
+    [
+     "जपते",
+     6.56,
+     6.84
+    ],
+    [
+     "रहे",
+     6.88,
+     7.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "OmqCcyro3AMAY1hgzE9b",
+   "history_item_id": "XA2vJoLXTwFWs5EmpacM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "749c49ceedf37c48590c347386223cbc04b21bb282fab089f2530c13ae641529",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "reverent"
+  },
+  "shiva": {
+   "id": "shiva",
+   "file": "shiva-b41e1aa05fc9.mp3",
+   "key": "b41e1aa05fc9e6e95ae5b4187f0e4113f36a8eb5963a17429739884354c2a762",
+   "text": "आख़िर शिव प्रकट हुए। दक्ष का वचन मिट नहीं सकता था, पर शिव ने उसे बदल दिया।",
+   "chars": 74,
+   "duration": 7.12,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -2.91,
+   "rate": 5.37,
+   "words": [
+    [
+     "आख़िर",
+     0.16,
+     0.64
+    ],
+    [
+     "शिव",
+     0.8,
+     1.04
+    ],
+    [
+     "प्रकट",
+     1.12,
+     1.44
+    ],
+    [
+     "हुए",
+     1.48,
+     2.12
+    ],
+    [
+     "दक्ष",
+     2.48,
+     2.72
+    ],
+    [
+     "का",
+     2.8,
+     2.92
+    ],
+    [
+     "वचन",
+     2.96,
+     3.28
+    ],
+    [
+     "मिट",
+     3.36,
+     3.52
+    ],
+    [
+     "नहीं",
+     3.56,
+     3.733
+    ],
+    [
+     "सकता",
+     3.76,
+     4.04
+    ],
+    [
+     "था",
+     4.08,
+     4.64
+    ],
+    [
+     "पर",
+     4.72,
+     4.88
+    ],
+    [
+     "शिव",
+     5.04,
+     5.28
+    ],
+    [
+     "ने",
+     5.36,
+     5.52
+    ],
+    [
+     "उसे",
+     5.84,
+     6.16
+    ],
+    [
+     "बदल",
+     6.24,
+     6.48
+    ],
+    [
+     "दिया",
+     6.56,
+     7.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "GoHrWNDYN8OVX9hXONSe",
+   "history_item_id": "ruAaj1dZRohKMtH1Wqax",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "73f121fe3d658754f9d1b06cbec273c9ed3ea2c435b50c854e9ed83bd56a273e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "awed"
+  },
+  "boon": {
+   "id": "boon",
+   "file": "boon-31972f0dfd4d.mp3",
+   "key": "31972f0dfd4dfea3705b9a085e4dc7d8bc1a5a2c0d823f4076325c74bf33c450",
+   "text": "एक पखवाड़ा चंद्रमा घटेंगे, और अगले पखवाड़े फिर बढ़ेंगे। तब से यही होता आया है।",
+   "chars": 78,
+   "duration": 6.8,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -5.13,
+   "rate": 5.56,
+   "words": [
+    [
+     "एक",
+     0.16,
+     0.32
+    ],
+    [
+     "पखवाड़ा",
+     0.4,
+     0.88
+    ],
+    [
+     "चंद्रमा",
+     0.96,
+     1.36
+    ],
+    [
+     "घटेंगे",
+     1.44,
+     2.2
+    ],
+    [
+     "और",
+     2.48,
+     2.6
+    ],
+    [
+     "अगले",
+     2.64,
+     2.84
+    ],
+    [
+     "पखवाड़े",
+     2.88,
+     3.44
+    ],
+    [
+     "फिर",
+     3.68,
+     3.8
+    ],
+    [
+     "बढ़ेंगे",
+     3.84,
+     4.6
+    ],
+    [
+     "तब",
+     4.88,
+     5.04
+    ],
+    [
+     "से",
+     5.12,
+     5.36
+    ],
+    [
+     "यही",
+     5.6,
+     5.84
+    ],
+    [
+     "होता",
+     5.88,
+     6.12
+    ],
+    [
+     "आया",
+     6.16,
+     6.4
+    ],
+    [
+     "है",
+     6.44,
+     6.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "PAkPsobflqdb2cVwARm8",
+   "history_item_id": "bg7BwVXohvCkGSuprkqW",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "68c82e33c006356fe8ed2b8368f56995e88b699dff2123bc9aa313df5bc0b0b2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "calm"
+  },
+  "somnath": {
+   "id": "somnath",
+   "file": "somnath-f6d98ce3624c.mp3",
+   "key": "f6d98ce3624c94740d71aeeffe29270e3ec53e37543569f7862e37d21d0283b5",
+   "text": "शिव वहीं सोमेश्वर बनकर बस गए। आज वही जगह सोमनाथ है, बारह ज्योतिर्लिंगों में पहला।",
+   "chars": 81,
+   "duration": 7.6,
+   "lead": 0.08,
+   "tail": 0.32,
+   "peak_dbfs": -1.71,
+   "rate": 5.42,
+   "words": [
+    [
+     "शिव",
+     0.24,
+     0.48
+    ],
+    [
+     "वहीं",
+     0.56,
+     0.88
+    ],
+    [
+     "सोमेश्वर",
+     0.96,
+     1.52
+    ],
+    [
+     "बनकर",
+     1.56,
+     1.84
+    ],
+    [
+     "बस",
+     1.92,
+     2.08
+    ],
+    [
+     "गए",
+     2.12,
+     2.6
+    ],
+    [
+     "आज",
+     2.88,
+     3.2
+    ],
+    [
+     "वही",
+     3.28,
+     3.52
+    ],
+    [
+     "जगह",
+     3.6,
+     3.92
+    ],
+    [
+     "सोमनाथ",
+     4.08,
+     4.64
+    ],
+    [
+     "है",
+     4.68,
+     5.08
+    ],
+    [
+     "बारह",
+     5.36,
+     5.68
+    ],
+    [
+     "ज्योतिर्लिंगों",
+     5.84,
+     6.48
+    ],
+    [
+     "में",
+     6.56,
+     6.76
+    ],
+    [
+     "पहला",
+     6.88,
+     7.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "DfAElAUamdby06Eq0UVh",
+   "history_item_id": "vIKs7IDGmVgAZaqoyJjY",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "39f1cd4f31d8f659f384704c62c77095f0e8d350df2e72d7165dd4bde2cd849a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "proud"
+  },
+  "prabhasa": {
+   "id": "prabhasa",
+   "file": "prabhasa-ffc379dda68b.mp3",
+   "key": "ffc379dda68b1ec8d1752bf4e3ddd614a5a691f1d876ed18e32f6c441d184174",
+   "text": "चंद्रमा को वहाँ अपनी प्रभा लौटी, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।",
+   "chars": 69,
+   "duration": 6.0,
+   "lead": 0.12,
+   "tail": 0.16,
+   "peak_dbfs": -3.52,
+   "rate": 5.07,
+   "words": [
+    [
+     "चंद्रमा",
+     0.16,
+     0.56
+    ],
+    [
+     "को",
+     0.64,
+     0.72
+    ],
+    [
+     "वहाँ",
+     0.8,
+     1.08
+    ],
+    [
+     "अपनी",
+     1.12,
+     1.44
+    ],
+    [
+     "प्रभा",
+     1.493,
+     1.76
+    ],
+    [
+     "लौटी",
+     1.8,
+     2.64
+    ],
+    [
+     "इसीलिए",
+     2.72,
+     3.28
+    ],
+    [
+     "उस",
+     3.32,
+     3.52
+    ],
+    [
+     "तीर्थ",
+     3.56,
+     3.84
+    ],
+    [
+     "का",
+     3.88,
+     4.0
+    ],
+    [
+     "नाम",
+     4.04,
+     4.24
+    ],
+    [
+     "पड़ा",
+     4.32,
+     4.96
+    ],
+    [
+     "प्रभास",
+     5.0,
+     6.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "SVyyAWMB9j8sSK1mrlPl",
+   "history_item_id": "FIUzOjiPb443Up7FoeE7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fe2e160a6fcdd7ce69b1ffec0ecc7cc4684b79eaf8e959264b3c6754b282edbd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "warm"
+  },
+  "crescent": {
+   "id": "crescent",
+   "file": "crescent-eb4a7f9574ad.mp3",
+   "key": "eb4a7f9574ad84f1241be23d9b34f7998761e32013c459d785bf324b881272a8",
+   "text": "और परंपरा कहती है, उसी चाँद को शिव ने अपने माथे पर सजा लिया।",
+   "chars": 60,
+   "duration": 5.12,
+   "lead": 0.08,
+   "tail": 0.28,
+   "peak_dbfs": -3.65,
+   "rate": 6.09,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.24
+    ],
+    [
+     "परंपरा",
+     0.32,
+     0.72
+    ],
+    [
+     "कहती",
+     0.8,
+     1.12
+    ],
+    [
+     "है",
+     1.2,
+     1.44
+    ],
+    [
+     "उसी",
+     1.84,
+     2.08
+    ],
+    [
+     "चाँद",
+     2.16,
+     2.48
+    ],
+    [
+     "को",
+     2.56,
+     2.8
+    ],
+    [
+     "शिव",
+     3.04,
+     3.2
+    ],
+    [
+     "ने",
+     3.28,
+     3.387
+    ],
+    [
+     "अपने",
+     3.413,
+     3.68
+    ],
+    [
+     "माथे",
+     3.76,
+     4.04
+    ],
+    [
+     "पर",
+     4.08,
+     4.24
+    ],
+    [
+     "सजा",
+     4.28,
+     4.48
+    ],
+    [
+     "लिया",
+     4.56,
+     5.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "gSyjGyciYjH5knzjg1qt",
+   "history_item_id": "f5R7fu3sXfxWwtglTLBa",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b5fdd478b1a751d7c0f7c4f1d77f9c11f4b60fd0aa2d8c824bf6a5b0aad0d1da",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "gentle"
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-6e5e1de531fe.mp3",
+   "key": "6e5e1de531fe7439c6058dbb53b9de1ae2abcfebb629df0175995c1e53568bb1",
+   "text": "और सच में, चाँद को तारों का एक चक्कर लगाने में करीब सत्ताईस दिन लगते हैं। हर रात एक नया नक्षत्र। सत्ताईस नक्षत्र, सत्ताईस पत्नियाँ।",
+   "chars": 131,
+   "duration": 11.2,
+   "lead": 0.1,
+   "tail": 0.34,
+   "peak_dbfs": -2.97,
+   "rate": 5.39,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.24
+    ],
+    [
+     "सच",
+     0.32,
+     0.56
+    ],
+    [
+     "में",
+     0.6,
+     1.08
+    ],
+    [
+     "चाँद",
+     1.36,
+     1.64
+    ],
+    [
+     "को",
+     1.68,
+     1.84
+    ],
+    [
+     "तारों",
+     1.92,
+     2.24
+    ],
+    [
+     "का",
+     2.28,
+     2.48
+    ],
+    [
+     "एक",
+     2.56,
+     2.72
+    ],
+    [
+     "चक्कर",
+     2.8,
+     3.08
+    ],
+    [
+     "लगाने",
+     3.12,
+     3.52
+    ],
+    [
+     "में",
+     3.56,
+     3.84
+    ],
+    [
+     "करीब",
+     3.88,
+     4.16
+    ],
+    [
+     "सत्ताईस",
+     4.24,
+     4.72
+    ],
+    [
+     "दिन",
+     4.8,
+     4.92
+    ],
+    [
+     "लगते",
+     4.96,
+     5.24
+    ],
+    [
+     "हैं",
+     5.28,
+     5.92
+    ],
+    [
+     "हर",
+     6.0,
+     6.16
+    ],
+    [
+     "रात",
+     6.24,
+     6.64
+    ],
+    [
+     "एक",
+     6.68,
+     6.88
+    ],
+    [
+     "नया",
+     6.96,
+     7.2
+    ],
+    [
+     "नक्षत्र",
+     7.24,
+     8.16
+    ],
+    [
+     "सत्ताईस",
+     8.24,
+     8.8
+    ],
+    [
+     "नक्षत्र",
+     8.84,
+     9.76
+    ],
+    [
+     "सत्ताईस",
+     9.84,
+     10.4
+    ],
+    [
+     "पत्नियाँ",
+     10.44,
+     11.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "IJF96FsQ8TprwONuPrLk",
+   "history_item_id": "JNzyny8WJRAclF13kCG4",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b7a198454c4b4a8e2d31a31fadcdabbbf7dbc8bab34ad4b07ae068349e4642eb",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "wonder"
+  },
+  "ask": {
+   "id": "ask",
+   "file": "ask-8ff847efcd94.mp3",
+   "key": "8ff847efcd9415331f316eadf219ad89474fbb1a3da29f9d267cdbecbce44c9e",
+   "text": "आज रात चाँद देखिए, और कमेंट में बताइए, वो घट रहा है या बढ़ रहा है?",
+   "chars": 66,
+   "duration": 5.52,
+   "lead": 0.08,
+   "tail": 0.14,
+   "peak_dbfs": -3.82,
+   "rate": 5.85,
+   "words": [
+    [
+     "आज",
+     0.16,
+     0.32
+    ],
+    [
+     "रात",
+     0.4,
+     0.72
+    ],
+    [
+     "चाँद",
+     0.8,
+     1.04
+    ],
+    [
+     "देखिए",
+     1.12,
+     1.84
+    ],
+    [
+     "और",
+     1.88,
+     2.08
+    ],
+    [
+     "कमेंट",
+     2.12,
+     2.4
+    ],
+    [
+     "में",
+     2.427,
+     2.52
+    ],
+    [
+     "बताइए",
+     2.56,
+     3.28
+    ],
+    [
+     "वो",
+     3.32,
+     3.52
+    ],
+    [
+     "घट",
+     3.6,
+     3.84
+    ],
+    [
+     "रहा",
+     3.88,
+     4.08
+    ],
+    [
+     "है",
+     4.16,
+     4.48
+    ],
+    [
+     "या",
+     4.52,
+     4.72
+    ],
+    [
+     "बढ़",
+     4.76,
+     4.933
+    ],
+    [
+     "रहा",
+     4.96,
+     5.12
+    ],
+    [
+     "है",
+     5.2,
+     5.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "zs7twI3aELFh8v1O51Pf",
+   "history_item_id": "2sQLL8GOw5uJYJlHdNTg",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "221e1e99cb199e3949f3a34c8755f2a38a82a9d1b40a6e7ac138828442679174",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "playful"
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.76,
+   "lead": 0.08,
+   "tail": 0.26,
+   "peak_dbfs": -3.28,
+   "rate": 6.14,
+   "words": [
+    [
+     "ऐसी",
+     0.16,
+     0.4
+    ],
+    [
+     "ही",
+     0.44,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.88
+    ],
+    [
+     "कहानियों",
+     0.96,
+     1.333
+    ],
+    [
+     "के",
+     1.36,
+     1.48
+    ],
+    [
+     "लिए",
+     1.52,
+     1.76
+    ],
+    [
+     "सूत्रधार",
+     2.08,
+     2.64
+    ],
+    [
+     "को",
+     2.72,
+     2.88
+    ],
+    [
+     "फ़ॉलो",
+     2.96,
+     3.16
+    ],
+    [
+     "करें",
+     3.2,
+     3.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "mRYdDYaJPjxLkKi1xQN7",
+   "history_item_id": "Zo6JiwQb0fKr7vdrWHyH",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "626bf9feecbf2f0953ed982189459631f3225cba54f17800cb424355a3f8a6f6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
+   "direction": "warm"
+  }
+ }
+}

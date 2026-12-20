@@ -6,7 +6,7 @@
 # and a changed script must be read again.
 script: "c5b176b9e200"
 reader: story editor (read aloud as a newcomer)
-approved: false         # owner Checkpoint 1: set true only after reviewing beats, script and read-through
+approved: true          # Manish approved the script, 2026-12-20 16:46Z ("Record it")
 answers:
   hook: { ok: true, note: "Opens on a question everyone has asked, why the moon wanes and waxes, inside the first sentence, with the sources named right after." }
   curiosity_gap: { ok: true, note: "The why is held until Shiva's boon at about 92 s; each step (marriage, favour, complaint, curse) raises how it can end." }

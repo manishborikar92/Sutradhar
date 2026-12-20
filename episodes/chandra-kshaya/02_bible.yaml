@@ -1,29 +1,31 @@
-# Creative Director. Every film is drawn in the house look, Bommalata (engine/look): painted
-# jointed puppets on a lamp-lit night stage. The bible chooses what this film makes of it.
-# identity: what makes this film its own film. The bible gate compares it with every film already
-# made (ledger/videos.yaml) and fails on a shared band, mode+meter, sound world, palette, set of
-# cuts, camera grammar, or a story shape (structure, opening, signature, ending) that reads the
-# same. After the render, the film's measured picture and sound are compared too
-# (sutradhar/identity.py).
-tone: ""
-references: []         # - { work, learn, avoid }
-palette: []            # 3..8 colours: this film's accents from the house palette (engine/look/look.js PAL)
+# Creative Director. This experiment follows the reference films (a chain of composed plates,
+# a narrator alone, a low drone and a sparse melody); the house caption style and thumbnail stay.
+tone: "a hushed night story told by one voice, warm and grave, with the sky itself as the proof"
+references:
+  - { work: "the 'Om Namah Shivaya' and 'Shani and the orphan boy' Shorts", learn: "a chain of still, composed plates that change on each spoken phrase; a low drone; one narrator", avoid: "their drawings, characters, layouts, titles and music; everything here is drawn and synthesized in code" }
+palette: ["#0B1230", "#101A44", "#F4E7C1", "#E8B04A", "#F2A7A0", "#9FD7FF", "#C8452E"]
 text_color: "#F4E6C8"
-text_bg: "#2A1608"     # contrast with text_color must be 4.5:1 or more
-camera_grammar: []     # how the camera guides attention
-native_move: ""        # the climax's move, native to a puppet stage
-signature_shot: ""     # a shot id in 04_shots.yaml
-style_frames: []       # 2-3 times rendered into 03_art/
+text_bg: "#2A1608"
+camera_grammar:
+  - "each plate is a still composition; the camera only pushes in slowly, so the eye stays on the one figure the phrase names"
+  - "a cut on every spoken phrase; dissolves only where time passes (nights, months)"
+native_move: "the curse becomes a cycle: the moon shrinks to a sliver and swells again in one turn of the sky"
+signature_shot: ""
+style_frames: []
 identity:
   music:
-    ensemble: []       # instrument names from sutradhar/audio/instruments.py; score.py must play exactly these
-    mode: ""           # a scale in sutradhar/audio/theory.py SCALES
-    tonic: D           # the Sa the score is pitched on (C .. B)
-    tempo: 0           # bpm, 0 for free time
-    meter: free
-    form: ""           # how the music is shaped over the film
-  sound_world: []      # places or materials the effects come from
-  structure: ""
-  opening: ""
-  signature: ""
-  ending: ""
+    ensemble: [tanpura, synth pad, santoor, swarmandal, bansuri, ravanhatta, low drum, shruti box, temple bell, damru, shankh]
+    mode: shivaranjani
+    tonic: F#
+    tempo: 66
+    meter: "8 (keherwa)"
+    form: "a low drone carries the whole film; santoor and swarmandal for the night sky, the bansuri for the moon's love, sorrow and hope, the ravanhatta and a low drum for the curse and the withering, the shruti box and bell for the penance, and the shankh, damru and a swarmandal sweep when Shiva appears"
+  sound_world:
+    - the night sea at Prabhasa
+    - a dry wind over withered fields
+    - crickets under a starry sky
+    - a temple bell by the shore
+  structure: "a question about the sky, its hidden origin told in order, and the sky again as the answer"
+  opening: "the moon over a dark sea, shrinking and filling, as a voice asks why"
+  signature: "twenty-seven star wives around a moon that turns to only one of them"
+  ending: "the moon above Somnath with twenty-seven stars lit around it, and the curtain closing"
