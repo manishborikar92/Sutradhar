@@ -8,17 +8,18 @@ import { humanoid } from '../rig/humanoid.mjs';
 import { POSES, walk, run, blendPose, addJ } from '../rig/poses.mjs';
 import { crane, deer, gallop } from '../cast/animals.mjs';
 import * as CAST from '../cast/pandavas.mjs';
-import { drawFigure, perform, travel } from '../stage/actor.mjs';
-import { view, aim } from '../stage/camera.mjs';
+import { drawFigure, perform, travel, blink, lips } from '../stage/actor.mjs';
+import { view, aim, toScreen } from '../stage/camera.mjs';
 import { hang, moon, star, cloud, motes, glowDisc, gradient } from '../props/sky.mjs';
 import { diya, lantern, flame, pool } from '../props/lamps.mjs';
 import { lotusFlower, lotusPad, reeds } from '../props/flora.mjs';
-import { drawCaption } from '../text/captions.mjs';
+import { caption } from '../../engine/look/look.js';
+import { captions } from '../../engine/kit/takes.js';
 import { INK, paint, curve, dots, poly } from '../rig/paint.mjs';
 import { track, span, envelope, inv, clamp, smooth, ease, mix, prng, drift, rgba, tint, TAU, lerp } from '../core/math.mjs';
 
 const BS = 0.66; // the brothers' cut size on the lake set
-const ROW = { nakula: 1735, sahadeva: 1655, arjuna: 1575, bhima: 1500 };
+const ROW = { nakula: 1790, sahadeva: 1680, arjuna: 1580, bhima: 1495 };
 const KNEELX = (g) => shoreX(g) - 128;
 // where each lies after he falls: thrown back from the water, one beyond the other
 const BACK = { nakula: 150, sahadeva: 280, arjuna: 410, bhima: 540 };
@@ -33,7 +34,7 @@ function walker(rig, t, keys, { scale = BS, seed = 1, base = 'stand', ground, st
   const w = walk(tr.phase, { stride, limp });
   const m = smooth(tr.moving);
   const j = mix(still.j, addJ(w.j, { torso: still.j.torso * 0.3 }), m);
-  let p = { j, hands: still.hands, root: { x: tr.x, y: 0, scale, flip } };
+  let p = { j, hands: still.hands, hold: still.hold, root: { x: tr.x, y: 0, scale, flip }, face: { ...(still.face || {}), open: (still.face?.open ?? 1) * blink(seed, t) }, t };
   p = rig.plant(p, ground);
   p.root.y += w.bob * m * scale;
   return p;
@@ -70,18 +71,21 @@ function arjunaShoot(t) {
   return blendPose('stand', { ...POSES.shootUp, hold: { F: 'bow' } }, k);
 }
 
+const PLAN = {
+  nakula: { enter: 22.4, arrive: 26.6, kneel: 27.0, drink: 29.8, fall: 31.2, rise: 129.6, from: 120 },
+  sahadeva: { enter: 33.0, arrive: 35.0, kneel: 35.1, drink: 35.6, fall: 36.3, rise: 130.0, from: 380 },
+  arjuna: { enter: 33.2, arrive: 37.1, kneel: 38.85, drink: 39.3, fall: 39.8, rise: 130.4, from: 120, extra: { t0: 37.1, t1: 38.85, pose: arjunaShoot } },
+  bhima: { enter: 33.2, arrive: 41.9, kneel: 42.0, drink: 42.6, fall: 43.0, rise: 130.8, from: -320 },
+};
+
 function bodies(S, t) {
   const out = [];
-  const add = (x) => x && out.push(x);
-  add(brother(S, 'nakula', t, { enter: 22.4, arrive: 26.6, kneel: 27.0, drink: 29.8, fall: 31.2, rise: 129.6, from: 120 }));
-  add(brother(S, 'sahadeva', t, { enter: 33.0, arrive: 35.0, kneel: 35.1, drink: 35.6, fall: 36.3, rise: 130.0, from: 380 }));
-  add(brother(S, 'arjuna', t, { enter: 33.2, arrive: 37.1, kneel: 38.85, drink: 39.3, fall: 39.8, rise: 130.4, from: 120,
-    extra: { t0: 37.1, t1: 38.85, pose: arjunaShoot } }));
-  add(brother(S, 'bhima', t, { enter: 33.2, arrive: 41.9, kneel: 42.0, drink: 42.6, fall: 43.0, rise: 130.8, from: -320 }));
-  if (out.length) {
-    const ar = out.find((b) => b.rig === S.rig.arjuna);
-    if (ar && t >= 37.1 && t < 38.85) ar.pose.hold = { F: 'bow' };
+  for (const n of ['nakula', 'sahadeva', 'arjuna', 'bhima']) {
+    const b = brother(S, n, t, PLAN[n]);
+    if (b) out.push(b);
   }
+  const ar = out.find((b) => b.rig === S.rig.arjuna);
+  if (ar && t >= 37.1 && t < 38.85) ar.pose.hold = { F: 'bow' };
   return out;
 }
 
@@ -90,10 +94,10 @@ function yudhi(S, t) {
   const seed = 11;
   // grief: he comes to the bank and kneels among his brothers
   if (t < 52.0) {
-    const g = 1700;
-    if (t < 47.0) return { rig, ground: g, pose: walker(rig, t, [[43.2, -300], [46.4, 470]], { seed, ground: g }) };
+    const g = 1910;
+    if (t < 47.0) return { rig, ground: g, pose: walker(rig, t, [[43.2, -300], [46.4, 560]], { seed, ground: g }) };
     let p = perform([[47.0, 'stand'], [47.6, 'kneelGrief', 'out'], [51.0, 'kneelGrief'], [51.6, 'stand']], t, { seed, life: 0.6 });
-    p.root = { x: 470, y: 0, scale: BS };
+    p.root = { x: 560, y: 0, scale: BS };
     return { rig, ground: g, pose: rig.plant(p, g) };
   }
   // to the water, the crane, the giant, the questions: he stands at the shore
@@ -101,10 +105,10 @@ function yudhi(S, t) {
     const g = 1610, x = KNEELX(g) - 30;
     let base = 'stand';
     if (t >= 59.6) base = perform([[59.6, 'stand'], [60.2, 'lookUp', 'back'], [65.2, 'lookUp'], [65.8, 'namaste', 'back'], [69.6, 'namaste'], [70.2, 'lookUp'], [74.2, 'lookUp'], [74.7, 'bless'], [79.6, 'bless'], [80.1, 'lookUp'], [81.4, 'lookUp'], [81.8, 'bless'], [86.9, 'bless'], [87.4, 'namaste'], [95, 'namaste']], t, { seed });
-    return { rig, ground: g, pose: walker(rig, t, [[52.0, 470], [55.4, x]], { seed, ground: g, base }) };
+    return { rig, ground: g, pose: walker(rig, t, [[52.0, 560], [55.4, x]], { seed, ground: g, base }) };
   }
   // the choice: he goes to Nakula and lays his hand on his chest
-  const gN = ROW.nakula + 30, xN = LIEX('nakula') - 230;
+  const gN = ROW.nakula + 95, xN = LIEX('nakula') - 200;
   if (t < 99.4) return { rig, ground: gN, pose: walker(rig, t, [[95.8, KNEELX(1610) - 30], [99.3, xN]], { seed, ground: gN, flip: false }) };
   if (t < 119.8) {
     let p = perform([[99.4, 'stand'], [99.9, 'kneel', 'out'], [100.6, 'kneel'], [101.0, 'kneelTouch', 'back'], [109.6, 'kneelTouch'], [110.2, { j: { ...POSES.kneel.j, head: -20, armF: -40, foreF: -60 } }]], t, { seed });
@@ -197,6 +201,7 @@ function drawYaksha(fr, S, t, cam, { rise = 1 } = {}) {
     ctx.beginPath(); ctx.rect(-4000, -4000, 9000, pl.ground - 40 * pl.scale + 4000); ctx.clip();
   }
   ctx.globalAlpha = 1 - gone;
+  p.face = { ...p.face, brow: p.face?.brow === 'calm' || !p.face?.brow ? 'stern' : p.face.brow, mouth: S.speak.yaksha(t) };
   drawFigure(fr, rig, p, { halo: 0.35, haloColor: '#ff9a4a', haloRadius: 30, shadow: 0 });
   ctx.restore();
   if (pl.inLake) {
@@ -246,6 +251,7 @@ function drawDharma(fr, S, t, cam) {
   ctx.save();
   ctx.globalAlpha = k;
   ctx.beginPath(); ctx.rect(-4000, -4000, 9000, ground - 40 + 4000); ctx.clip();
+  p.face = { ...p.face, mouth: S.speak.dharma(t) };
   drawFigure(fr, rig, p, { halo: 0.5, haloColor: '#fff0c0', haloRadius: 36, shadow: 0 });
   ctx.restore();
   // gold motes
@@ -277,13 +283,13 @@ function mid(fr, S, t, cam, { only = null, crane: showCrane = true, extra = [] }
   for (const it of items) {
     if (only && !only.includes(it.rig)) continue;
     const glow = it.glow ?? 0;
+    if (it.rig === S.rig.yudhishthira) it.pose.face = { ...(it.pose.face || {}), mouth: S.speak.yudhishthira(t) };
     drawFigure(fr, it.rig, it.pose, { ground: it.ground, halo: 0.42 + glow, haloColor: glow > 0 ? '#ffe08a' : '#ffcf7a' });
   }
   if (showCrane) drawCrane(fr, S, t);
 }
 
-function drawCrane(fr, S, t) {
-  if (t > 58.6 && t < 160) return;
+function cranePose(S, t) {
   const rig = S.crane;
   let p = { j: { ...rig.rest.j }, root: { x: 1340, y: 0, scale: 0.8, flip: true } };
   // it dips to fish now and then, and its beak moves with its words
@@ -294,7 +300,13 @@ function drawCrane(fr, S, t) {
   for (const [, a, b] of words) open = Math.max(open, envelope(t, a, b, 0.06, 0.1));
   p.j.beakU = -12 * open; p.j.beakL = 14 * open;
   p.j.head += drift(5, t, 0.4) * 6;
-  p = rig.plant(p, 1790);
+  return rig.plant(p, 1790);
+}
+
+function drawCrane(fr, S, t) {
+  if (t > 58.6 && t < 160) return;
+  const rig = S.crane;
+  const p = cranePose(S, t);
   const { ctx } = fr;
   ctx.save();
   ctx.beginPath(); ctx.rect(-4000, -4000, 9000, 1770 + 4000); ctx.clip();
@@ -357,13 +369,18 @@ function wonderSet(fr, S, t, cam) {
     }
   }
   // the eldest, at the front among the lamps, hands joined
-  const rig = S.rig.yudhishthira;
-  let p = perform([[83.2, 'namaste'], [90.4, 'namaste'], [91.0, { j: { ...POSES.namaste.j, head: 14, torso: 8 } }], [95, { j: { ...POSES.namaste.j, head: 14, torso: 8 } }]], t, { seed: 11, life: 0.7 });
-  p.root = { x: 250, y: 0, scale: 1.15 };
-  p = rig.plant(p, 1960);
+  const { rig, pose: p } = wonderYudhi(S, t);
+  p.face = { ...p.face, mouth: S.speak.yudhishthira(t) };
   drawFigure(fr, rig, p, { ground: 1960, halo: 0.45 });
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   motes(ctx, fr, t, 61, { n: 26 });
+}
+
+function wonderYudhi(S, t) {
+  const rig = S.rig.yudhishthira;
+  let p = perform([[83.2, 'namaste'], [90.4, 'namaste'], [91.0, { j: { ...POSES.namaste.j, head: 14, torso: 8 }, face: { open: 0.4 } }], [95, { j: { ...POSES.namaste.j, head: 14, torso: 8 }, face: { open: 0.4 } }]], t, { seed: 11, life: 0.7 });
+  p.root = { x: 250, y: 0, scale: 1.15 };
+  return { rig, ground: 1960, pose: rig.plant(p, 1960) };
 }
 
 function buildLampField() {
@@ -382,41 +399,8 @@ function buildLampField() {
   return out;
 }
 
-// ------------------------------------------------------------------ the title board
-
-function titleBoard(fr, t) {
-  if (t < 5.6 || t > 9) return;
-  const { ctx } = fr;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const drop = ease.settle(clamp((t - 5.7) / 1.4));
-  const y = 560 - (1 - drop) * 900;
-  const w = 640, h = 230;
-  ctx.save();
-  ctx.translate(W / 2, y);
-  ctx.rotate(drift(3, t, 0.5) * 0.02);
-  ctx.strokeStyle = 'rgba(24,16,10,0.6)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(-w * 0.35, -h / 2); ctx.lineTo(-w * 0.3, -y - 50); ctx.moveTo(w * 0.35, -h / 2); ctx.lineTo(w * 0.3, -y - 50); ctx.stroke();
-  // the board
-  curve(ctx, [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2 + 20, 0], [w / 2, h / 2], [-w / 2, h / 2], [-w / 2 - 20, 0]], true, 0.2);
-  const g = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-  g.addColorStop(0, '#7a4a26'); g.addColorStop(1, '#4a2a14');
-  paint(ctx, '#6a3e20', {}, { grad: g, width: 4 });
-  ctx.strokeStyle = '#e2b13a'; ctx.lineWidth = 5;
-  ctx.strokeRect(-w / 2 + 22, -h / 2 + 18, w - 44, h - 36);
-  dots(ctx, [[-w / 2 + 40, -h / 2 + 34], [w / 2 - 40, -h / 2 + 34]], 22, 3.5, '#f3d27a', {});
-  dots(ctx, [[-w / 2 + 40, h / 2 - 34], [w / 2 - 40, h / 2 - 34]], 22, 3.5, '#f3d27a', {});
-  ctx.font = '112px "Rozha One"';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineWidth = 8; ctx.strokeStyle = '#2a1408'; ctx.strokeText('यक्ष प्रश्न', 0, 8);
-  ctx.fillStyle = '#f2c95a'; ctx.fillText('यक्ष प्रश्न', 0, 8);
-  ctx.restore();
-  fr.emissive((c) => { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(255,200,110,0.35)'; c.fillRect(W / 2 - 280, y - 70, 560, 140); });
-}
-
 // ------------------------------------------------------------------ shots
 
-const CT = (keys) => track(keys.map(([t, x, y, z, e]) => [t, [x, y, z], e]));
-const camAt = (f, t) => { const [x, y, zoom] = f(t); return { x, y, zoom }; };
 
 function lakeShot(fr, t, S, cam, mood = {}, opts = {}) {
   const ripples = [{ t: 30.3, x: shoreX(ROW.nakula) + 10, y: ROW.nakula + 20 }, { t: 35.6, x: shoreX(ROW.sahadeva) + 10, y: ROW.sahadeva + 20 }, { t: 39.3, x: shoreX(ROW.arjuna) + 10, y: ROW.arjuna + 20 }, { t: 42.6, x: shoreX(ROW.bhima) + 10, y: ROW.bhima + 20 }];
@@ -425,18 +409,123 @@ function lakeShot(fr, t, S, cam, mood = {}, opts = {}) {
     glintX: opts.glintX ?? 900,
     behindBank: opts.giantRise != null ? () => drawYaksha(fr, S, t, cam, { rise: opts.giantRise }) : null,
     inWater: (opts.yaksha ? () => drawYaksha(fr, S, t, cam) : null) || (opts.dharma ? () => drawDharma(fr, S, t, cam) : null),
-    mid: () => { if (opts.mid !== false) mid(fr, S, t, cam, opts.midOpts || {}); if (opts.after) opts.after(fr); },
+    mid: () => { if (opts.mid !== false) mid(fr, S, t, cam, opts.midOpts || {}); bankFx(fr, S, t); if (opts.after) opts.after(fr); },
     lightPool: opts.lightPool,
   });
+}
+
+// ------------------------------------------------------------------ the camera's direction
+const CT = (keys) => track(keys.map(([t, x, y, z, e]) => [t, [x, y, z], e]));
+const camAt = (f, t) => { const [x, y, zoom] = f(t); return { x, y, zoom }; };
+// Shots frame their subjects: a figure's crown and feet set the zoom, so a figure fills the frame
+// as in the references. A segment follows its subject with a little lag and pushes in slowly; a new
+// segment is a cut.
+
+/** Points that bound a figure on the stage: crown top, feet, hands. */
+function fig(it, { waist = false } = {}) {
+  const r = it.rig, p = it.pose;
+  const pts = [r.point(p, 'head', [0, -118]), r.point(p, 'handF'), r.point(p, 'handB')];
+  if (waist) pts.push(r.point(p, 'pelvis', [0, 30]));
+  else pts.push(r.point(p, 'footF', [16, 16]), r.point(p, 'footB', [16, 16]), [r.point(p, 'pelvis')[0], it.ground ?? r.point(p, 'footF', [0, 16])[1]]);
+  return pts;
+}
+
+/** The camera that puts the points between `top` and `bottom` of the frame, centred at `xc`. */
+function frameOn(pts, { top = 0.3, bottom = 0.84, xc = 0.5, minZ = 1, maxZ = 3.2, wide = 0.86 } = {}) {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  let z = ((bottom - top) * H) / Math.max(40, y1 - y0);
+  z = Math.min(z, (wide * W) / Math.max(40, x1 - x0));
+  z = clamp(z, minZ, maxZ);
+  const cy = (y0 + y1) / 2 - (((top + bottom) / 2) * H - H / 2) / z;
+  const cx = (x0 + x1) / 2 - (xc * W - W / 2) / z;
+  return { x: cx, y: cy, zoom: z };
+}
+
+/** A camera that trails its subject: the mean of where it wanted to be over the last `lag` s. */
+function follow(fn, t, t0, lag = 0.7, n = 5) {
+  let x = 0, y = 0, z = 0;
+  for (let k = 0; k < n; k++) {
+    const c = fn(Math.max(t0, t - (lag * k) / (n - 1)));
+    x += c.x; y += c.y; z += c.zoom;
+  }
+  return { x: x / n, y: y / n, zoom: z / n };
+}
+
+/** A segment on subjects: pick(S, t) gives the points. */
+const on = (pick, o = {}) => (t, t0, S) => {
+  const c = follow((tt) => frameOn(pick(S, tt), o), t, t0, o.lag ?? 0.7);
+  c.zoom *= 1 + (o.push ?? 0.012) * (t - t0);
+  return c;
+};
+/** A segment on a keyed camera track. */
+const ct = (keys) => { const f = CT(keys); return (t) => camAt(f, t); };
+/** The direction of a shot: [[t0, segment], ...]; each new segment is a cut. */
+const dir = (segs) => (t, S) => {
+  let s = segs[0];
+  for (const g of segs) if (g[0] <= t) s = g;
+  return s[1](t, s[0], S);
+};
+
+const B = (n, o) => (S, t) => fig(brother(S, n, t, PLAN[n]), o);
+const Y = (o) => (S, t) => fig(yudhi(S, t), o);
+const CR = () => (S, t) => { const p = cranePose(S, t); return [S.crane.point(p, 'head', [0, -40]), [p.root.x - 90, 1800], [p.root.x + 90, 1800]]; };
+const BOTH = (...picks) => (S, t) => picks.flatMap((f) => f(S, t));
+const ALL = () => (S, t) => bodies(S, t).flatMap((b) => fig(b));
+
+// ------------------------------------------------------------------ effects on the bank
+// Water thrown up where a brother drinks, and the dust he raises when he falls.
+
+function splash(ctx, fr, x, y, age, seed) {
+  if (age < 0 || age > 0.9) return;
+  const r = prng(seed);
+  for (let i = 0; i < 16; i++) {
+    const a = -Math.PI / 2 + (r() - 0.5) * 2.2, v = 260 + r() * 260;
+    const px = x + Math.cos(a) * v * age, py = y + Math.sin(a) * v * age + 900 * age * age;
+    if (py > y + 6) continue;
+    ctx.save(); ctx.globalAlpha = 1 - age / 0.9;
+    ctx.fillStyle = '#dff1ec'; ctx.beginPath(); ctx.ellipse(px, py, 4 + r() * 4, 6 + r() * 5, a, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  for (const k of [0, 0.25]) {
+    const a2 = age - k;
+    if (a2 < 0) continue;
+    ctx.beginPath(); ctx.ellipse(x, y + 6, 30 + a2 * 160, 6 + a2 * 26, 0, 0, TAU);
+    ctx.strokeStyle = `rgba(225,240,235,${0.7 * (1 - a2 / 0.9)})`; ctx.lineWidth = 3; ctx.stroke();
+  }
+  fr.emissive((c) => { c.globalAlpha = 0.5 * (1 - age); c.fillStyle = '#cfe8ff'; c.beginPath(); c.arc(x, y - 30, 60, 0, TAU); c.fill(); });
+}
+
+function dust(ctx, x, y, age, seed, w = 220) {
+  if (age < 0 || age > 1.6) return;
+  const r = prng(seed);
+  for (let i = 0; i < 12; i++) {
+    const dx = (r() - 0.5) * w, rise = 20 + r() * 60;
+    const rad = (18 + r() * 26) * (0.6 + age * 1.4);
+    ctx.save(); ctx.globalAlpha = 0.32 * (1 - age / 1.6);
+    const g = ctx.createRadialGradient(x + dx * (1 + age), y - rise * age, 0, x + dx * (1 + age), y - rise * age, rad);
+    g.addColorStop(0, 'rgba(176,150,110,0.9)'); g.addColorStop(1, 'rgba(176,150,110,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x + dx * (1 + age), y - rise * age, rad, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function bankFx(fr, S, t) {
+  const { ctx } = fr;
+  for (const n of ['nakula', 'sahadeva', 'arjuna', 'bhima']) {
+    const P = PLAN[n], g = ROW[n];
+    splash(ctx, fr, shoreX(g) + 30, g + 14, t - P.drink - 0.1, n.length * 3);
+    dust(ctx, LIEX(n) - 120, g, t - P.fall - 0.45, n.length * 5);
+    if (t > P.rise - 0.2 && t < P.rise + 1.6) dust(ctx, LIEX(n) - 100, g, t - P.rise, n.length * 7, 180);
+  }
 }
 
 const shots = [];
 
 // 0: the still lake at dusk and the crane; the title hangs down
-const omenCam = CT([[0, 800, 1300, 0.9], [8.2, 1240, 1560, 1.35, 'sine']]);
+const omenCam = CT([[0, 760, 1160, 1.0], [8.2, 1250, 1600, 2.0, 'sine']]);
 shots.push({ id: 'omen', t0: 0, draw(fr, t, S) {
   lakeShot(fr, t, S, camAt(omenCam, t), { dusk: 1 });
-  titleBoard(fr, t);
 } });
 
 // 1: the chase, told in shadow on the screen
@@ -528,21 +617,33 @@ shots.push({ id: 'cranes', t0: 17.0, in: { kind: 'slide', dur: 0.9 }, draw(fr, t
 } });
 
 // 3: Nakula at the lake; the voice forbids the water; he drinks and falls
-const warnCam = CT([[22.4, 720, 1460, 1.05], [27.0, 950, 1520, 1.25], [29.4, 1060, 1600, 1.7], [31.0, 1020, 1610, 1.72], [33.0, 930, 1600, 1.45]]);
+const warnCam = dir([
+  [22.4, ct([[22.4, 640, 1330, 1.1], [23.2, 700, 1360, 1.2]])],
+  [23.2, on(CR(), { top: 0.24, bottom: 0.8, maxZ: 2.6, xc: 0.56 })],
+  [25.6, on(B('nakula'), { top: 0.32, bottom: 0.84, maxZ: 2.4 })],
+  [29.4, on(B('nakula', { waist: true }), { top: 0.3, bottom: 0.82, maxZ: 3.1, push: 0.03 })],
+  [31.1, on(B('nakula'), { top: 0.36, bottom: 0.8, maxZ: 2.2 })],
+]);
 shots.push({ id: 'warning', t0: 22.4, in: { kind: 'dip', dur: 0.9 }, draw(fr, t, S) {
   const voice = envelope(t, 23.1, 29.0, 0.3, 0.6);
-  lakeShot(fr, t, S, camAt(warnCam, t), { voice, dusk: 1 - voice * 0.5 });
+  lakeShot(fr, t, S, warnCam(t, S), { voice, dusk: 1 - voice * 0.5 });
 } });
 
 // 4: one wide take along the bank: Sahadeva, Arjuna at the sky, Bhima
-const fallsCam = CT([[33.0, 700, 1520, 1.12], [35.0, 930, 1560, 1.42], [36.7, 900, 1540, 1.3], [37.5, 880, 1400, 1.2], [38.9, 900, 1470, 1.3], [40.3, 800, 1500, 1.2], [42.2, 820, 1460, 1.38], [43.2, 780, 1480, 1.3]]);
+const fallsCam = dir([
+  [33.0, on(B('sahadeva'), { top: 0.34, bottom: 0.84, maxZ: 2.4 })],
+  [36.5, on(BOTH(B('arjuna'), (S, t) => [[S.rig.arjuna.point(brother(S, 'arjuna', t, PLAN.arjuna).pose, 'head')[0] + 160, 1050]]), { top: 0.16, bottom: 0.86, maxZ: 2.2 })],
+  [38.9, on(B('arjuna'), { top: 0.32, bottom: 0.84, maxZ: 2.4 })],
+  [40.0, on(B('bhima'), { top: 0.32, bottom: 0.84, maxZ: 2.3 })],
+  [42.4, on(ALL(), { top: 0.36, bottom: 0.78, maxZ: 1.8, push: 0.02 })],
+]);
 shots.push({ id: 'falls', t0: 33.0, draw(fr, t, S) {
-  lakeShot(fr, t, S, camAt(fallsCam, t), { dusk: 0.8 }, { after: (fr) => arrows(fr, t, S) });
+  lakeShot(fr, t, S, fallsCam(t, S), { dusk: 0.8 }, { after: (fr) => arrows(fr, t, S) });
 } });
 
 function arrows(fr, t, S) {
   const { ctx } = fr;
-  const ar = brother(S, 'arjuna', 37.5, { enter: 33.2, arrive: 37.1, kneel: 38.85, drink: 39.3, fall: 39.8, rise: 130.4, from: 120, extra: { t0: 37.1, t1: 38.85, pose: arjunaShoot } });
+  const ar = brother(S, 'arjuna', 37.5, PLAN.arjuna);
   if (!ar) return;
   const [bx, by] = S.rig.arjuna.point(ar.pose, 'handF', [0, 14]);
   for (const t0 of [37.5, 37.85, 38.2, 38.55]) {
@@ -560,15 +661,22 @@ function arrows(fr, t, S) {
 }
 
 // 5: the eldest comes and kneels among them
-const griefCam = CT([[43.2, 560, 1540, 1.08], [48.0, 520, 1600, 1.5], [52.0, 540, 1610, 1.55]]);
+const griefCam = dir([
+  [43.2, on(BOTH(ALL(), Y()), { top: 0.34, bottom: 0.8, maxZ: 1.7, push: 0.01 })],
+  [47.3, on(Y({ waist: true }), { top: 0.28, bottom: 0.8, maxZ: 3.0, push: 0.02, xc: 0.55 })],
+]);
 shots.push({ id: 'grief', t0: 43.2, draw(fr, t, S) {
-  lakeShot(fr, t, S, camAt(griefCam, t), { dusk: 0.6 }, { lightPool: [560, 1630, 300] });
+  lakeShot(fr, t, S, griefCam(t, S), { dusk: 0.6 }, { lightPool: [560, 1630, 300] });
 } });
 
 // 6: he goes to the water; the crane answers
-const craneCam = CT([[52.0, 700, 1500, 1.15], [55.6, 1080, 1520, 1.25], [58.6, 1110, 1520, 1.3]]);
+const craneCam = dir([
+  [52.0, on(Y(), { top: 0.32, bottom: 0.84, maxZ: 2.3 })],
+  [52.8, on(CR(), { top: 0.26, bottom: 0.8, maxZ: 2.7, xc: 0.55, push: 0.02 })],
+  [55.4, on(BOTH(Y(), CR()), { top: 0.3, bottom: 0.82, maxZ: 2.2 })],
+]);
 shots.push({ id: 'crane', t0: 52.0, draw(fr, t, S) {
-  lakeShot(fr, t, S, camAt(craneCam, t), { dusk: 0.6 }, { glintX: 1200 });
+  lakeShot(fr, t, S, craneCam(t, S), { dusk: 0.6 }, { glintX: 1200 });
 } });
 
 // 7: the giant rises on the far bank
@@ -592,21 +700,33 @@ shots.push({ id: 'questions', t0: 69.8, in: { kind: 'dissolve', dur: 0.6 }, draw
 } });
 
 // 9: the greatest wonder: lamps going out while the rest burn on
-const wonderCam = CT([[83.2, 540, 1250, 1.05], [94.8, 600, 1380, 1.3]]);
+const wonderCam = dir([
+  [83.2, ct([[83.2, 540, 1250, 1.05], [87.4, 560, 1300, 1.25]])],
+  [87.4, on((S, t) => fig(wonderYudhi(S, t), { waist: true }), { top: 0.3, bottom: 0.84, maxZ: 2.2, xc: 0.42, push: 0.015 })],
+  [91.2, ct([[91.2, 600, 1300, 1.15], [94.8, 620, 1380, 1.35]])],
+]);
 shots.push({ id: 'wonder', t0: 83.2, in: { kind: 'dissolve', dur: 0.8 }, draw(fr, t, S) {
-  wonderSet(fr, S, t, camAt(wonderCam, t));
+  wonderSet(fr, S, t, wonderCam(t, S));
 } });
 
 // 10: the choice: one brother to live; the giant leans over the water
-const choiceCam = CT([[94.8, 880, 1290, 0.9], [98.6, 820, 1420, 1.05], [100.6, 740, 1600, 1.55], [103.4, 760, 1590, 1.55], [104.6, 900, 1300, 0.95], [109.8, 880, 1320, 0.93]]);
+const choiceCam = dir([
+  [94.8, ct([[94.8, 880, 1290, 0.9], [98.6, 820, 1420, 1.05]])],
+  [98.6, on(Y(), { top: 0.32, bottom: 0.84, maxZ: 2.2 })],
+  [100.8, on(Y({ waist: true }), { top: 0.3, bottom: 0.82, maxZ: 3.0, push: 0.02 })],
+  [104.2, ct([[104.2, 900, 1300, 0.95], [109.8, 880, 1250, 1.05]])],
+]);
 shots.push({ id: 'choice', t0: 94.8, in: { kind: 'dissolve', dur: 0.8 }, draw(fr, t, S) {
-  lakeShot(fr, t, S, camAt(choiceCam, t), { fire: 0.6, dusk: 0.4 }, { yaksha: true, glintX: 1300, lightPool: [640, 1700, 260] });
+  lakeShot(fr, t, S, choiceCam(t, S), { fire: 0.6, dusk: 0.4 }, { yaksha: true, glintX: 1300, lightPool: [640, 1700, 260] });
 } });
 
 // 11: why Nakula: the two mothers, told in a shadow panel
-const reasonCam = CT([[109.8, 860, 1330, 0.94], [119.8, 780, 1430, 1.05], [126.0, 840, 1350, 0.94]]);
+const reasonCam = dir([
+  [109.8, ct([[109.8, 860, 1330, 0.94], [120.4, 780, 1430, 1.05]])],
+  [120.4, on(Y({ waist: true }), { top: 0.3, bottom: 0.82, maxZ: 2.8, push: 0.02 })],
+]);
 shots.push({ id: 'reason', t0: 109.8, draw(fr, t, S) {
-  lakeShot(fr, t, S, camAt(reasonCam, t), { fire: 0.55, dusk: 0.4 }, { yaksha: true, glintX: 1300, lightPool: [640, 1700, 300 + span(t, 120.6, 123) * 200] });
+  lakeShot(fr, t, S, reasonCam(t, S), { fire: 0.55, dusk: 0.4 }, { yaksha: true, glintX: 1300, lightPool: [640, 1700, 300 + span(t, 120.6, 123) * 200] });
   mothersPanel(fr, t, S);
 } });
 
@@ -651,10 +771,14 @@ function mothersPanel(fr, t, S) {
 }
 
 // 12: kindness above all; all four live and rise
-const lifeCam = CT([[126.0, 860, 1300, 0.9], [128.6, 720, 1500, 1.15], [131.6, 680, 1520, 1.2], [134.0, 760, 1440, 1.05], [137.4, 840, 1360, 0.94]]);
+const lifeCam = dir([
+  [126.0, ct([[126.0, 860, 1300, 0.9], [129.2, 760, 1440, 1.1]])],
+  [129.2, on(BOTH(ALL(), Y()), { top: 0.34, bottom: 0.8, maxZ: 1.9, push: 0.015 })],
+  [133.6, ct([[133.6, 760, 1440, 1.05], [137.4, 840, 1360, 0.94]])],
+]);
 shots.push({ id: 'life', t0: 126.0, in: { kind: 'dissolve', dur: 0.6 }, draw(fr, t, S) {
   const warm = span(t, 126.4, 129.6);
-  lakeShot(fr, t, S, camAt(lifeCam, t), { fire: 0.4 * (1 - warm), gold: warm * 0.6, dusk: 0.6 }, { yaksha: true, glintX: 1100, lightPool: [760, 1600, 520], after: (fr) => blessing(fr, t, S) });
+  lakeShot(fr, t, S, lifeCam(t, S), { fire: 0.4 * (1 - warm), gold: warm * 0.6, dusk: 0.6 }, { yaksha: true, glintX: 1100, lightPool: [760, 1600, 520], after: (fr) => blessing(fr, t, S) });
 } });
 
 function blessing(fr, t, S) {
@@ -678,9 +802,13 @@ function blessing(fr, t, S) {
 }
 
 // 13: the true form: Dharma on one leg in the lake
-const dharmaCam = CT([[137.4, 980, 1260, 0.95], [140.0, 880, 1330, 0.88], [149.2, 860, 1320, 0.86]]);
+const dharmaCam = dir([
+  [137.4, ct([[137.4, 980, 1260, 0.95], [142.9, 900, 1320, 0.9]])],
+  [142.9, (t, t0) => { const c = aim(1180, 1240, 1.75, 0.93); c.zoom *= 1 + 0.015 * (t - t0); return c; }],
+  [146.6, on(BOTH(Y(), (S, t) => risenRow(S, t).flatMap((b) => fig(b))), { top: 0.36, bottom: 0.82, maxZ: 1.9, push: 0.012 })],
+]);
 shots.push({ id: 'dharma', t0: 137.4, in: { kind: 'flash', dur: 0.7 }, draw(fr, t, S) {
-  lakeShot(fr, t, S, camAt(dharmaCam, t), { gold: 1, dusk: 0.8 }, { dharma: true, glintX: 1330, lightPool: [900, 1600, 600] });
+  lakeShot(fr, t, S, dharmaCam(t, S), { gold: 1, dusk: 0.8 }, { dharma: true, glintX: 1330, lightPool: [900, 1600, 600] });
 } });
 
 // 14: the end: the five before the lake and the god; the curtains close
@@ -703,18 +831,29 @@ export default {
   setup(data) {
     const rig = {};
     for (const n of ['yudhishthira', 'bhima', 'arjuna', 'nakula', 'sahadeva']) rig[n] = humanoid(CAST[n]);
-    const crane = (data?.cues || []).find((c) => c.id === 'crane');
-    const beakWords = crane ? crane.phrases.flatMap((p) => p.words) : [];
+    const cues = data?.cues || [];
+    const wordsOf = (ids) => cues.filter((c) => ids.includes(c.id)).flatMap((c) => c.phrases.flatMap((p) => p.words));
+    const beakWords = wordsOf(['forbid', 'crane']);
+    const mouth = (ids) => lips(wordsOf(ids).map(([, start, end]) => ({ start, end })));
+    const speak = {
+      yudhishthira: mouth(['a-earth', 'a-wind', 'a-wonder', 'nakula-chosen', 'mothers', 'kindness']),
+      yaksha: mouth(['ask', 'q-earth', 'q-wind', 'q-wonder', 'choose', 'why', 'all-live']),
+      dharma: mouth(['dharma']),
+    };
+    // the house captions: each on-screen text with its cue's phrases and word timings
+    const texts = (data?.timeline?.texts || []).map((tx) => ({ ...tx, ...(cues.find((q) => q.id === tx.id) || {}) }));
     const queen = humanoid({ ...CAST.nakula, id: 'kunti', crown: { type: 'tiered', tiers: 2 }, face: { tilak: 'dot' }, garment: { color: '#777', length: 150, flare: 1.2 } });
     const queen2 = humanoid({ ...CAST.nakula, id: 'madri', crown: { type: 'tiered', tiers: 2 }, face: { tilak: 'dot' }, garment: { color: '#777', length: 150, flare: 1.2 } });
     return {
-      cues: data?.cues || [],
+      cues,
       lake: new Lake(7),
       forest: new Forest(21),
       rig,
       yaksha: humanoid(CAST.yaksha),
       dharma: humanoid(CAST.dharma),
-      crane: crane ? cranesRig() : cranesRig(),
+      crane: crane(),
+      speak,
+      texts,
       deer: deer(),
       beakWords,
       queen, queen2,
@@ -728,10 +867,9 @@ export default {
     return { focus, bloom: 0.8, vignette: 0.9, warmth: 0.55 };
   },
   overlay(fr, t, S) {
-    const capY = t > 110.2 && t < 120.3 ? 1330 : 300;
-    drawCaption(fr.ctx, S.cues, t, { y: capY, size: 60 });
+    fr.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    captions(fr.ctx, t, S.texts, caption);
   },
 };
 
 import { curtains as curtainsFn } from '../stage/curtain.mjs';
-function cranesRig() { return crane(); }
