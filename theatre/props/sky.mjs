@@ -124,6 +124,39 @@ export function cloud(ctx, w, opts = {}, color = '#cfc3a3') {
   dots(ctx, [[-w * 0.44, h * 0.18], [w * 0.4, h * 0.18]], w * 0.05, 1.8, '#fff3d6', opts);
 }
 
+/**
+ * Banks of painted cloud receding into haze: `rows` rows of scalloped mounds, each mound ringed
+ * with the concentric arcs of the painted style, the back rows smaller and paler with `haze`, the
+ * front row filled down to the frame's foot. A floor for gods to stand on, or a bank to look over,
+ * with the depth the reference films' heavens have. `y` is the front row's top.
+ */
+export function cloudBank(ctx, t, y, { color = '#4c4270', haze = '#8a7aa8', rows = 3, mound = 150, seed = 31, w = 1080, h = 1920 } = {}) {
+  const r = prng(seed);
+  for (let row = 0; row < rows; row++) {
+    const back = rows - 1 - row;  // 0 for the front row
+    const R = mound * (1 - back * 0.22), ry = y - back * mound * 0.42;
+    const fill = mix(color, haze, back * 0.28), ring = rgba(shade(fill, 0.32), 0.85 - back * 0.15);
+    const off = r() * R + drift(seed + row, t, 0.08) * 10;
+    ctx.beginPath();
+    ctx.moveTo(-R, h + 10);
+    for (let x = -R - off; x < w + R; x += R * 1.5) ctx.arc(x + R * 0.75, ry + R * 0.35, R * 0.75, Math.PI, 0);
+    ctx.lineTo(w + R, h + 10); ctx.closePath();
+    paint(ctx, fill, {}, { width: 3 - back * 0.6 });
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = ring; ctx.lineWidth = 2.2 - back * 0.4;
+    for (let x = -R - off; x < w + R; x += R * 1.5) {
+      for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(x + R * 0.75, ry + R * 0.35, R * 0.75 * (1 - k * 0.24), Math.PI, 0); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+}
+
+function mix(a, b, k) {
+  const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * Math.min(1, k)).toString(16).padStart(2, '0')).join('');
+}
+
 /** Specks of lamp-lit dust drifting through the light. */
 export function motes(ctx, frame, t, seed, { n = 40, w = 1080, h = 1920, color = '#ffd98a', size = 3 } = {}) {
   const r = prng(seed);

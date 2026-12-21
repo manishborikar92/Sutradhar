@@ -2,26 +2,13 @@
 // the sky where Brahma and Vishnu fought, the depths under the earth, the heights above the clouds,
 // and the lamp-lit sanctum where Shiva is worshipped as the linga.
 import { W, H } from '../core/frame.mjs';
-import { hang, cloud, glowDisc } from '../props/sky.mjs';
+import { hang, cloud, cloudBank, glowDisc, motes } from '../props/sky.mjs';
 import { starfield } from '../props/celestial.mjs';
 import { diya } from '../props/lamps.mjs';
 import { shoreLinga } from './shore.mjs';
 import { INK, paint, line, dots, curve } from '../rig/paint.mjs';
 import { prng, drift, rgba, shade, clamp, TAU } from '../core/math.mjs';
 import { sky, dress } from './common.mjs';
-
-/** A floor of painted clouds for gods to stand on, at y. */
-function cloudFloor(ctx, t, y, color, seed = 31) {
-  const r = prng(seed);
-  for (let i = 0; i < 9; i++) {
-    const x = -160 + i * 170 + (r() - 0.5) * 60 + drift(seed + i, t, 0.1) * 12;
-    ctx.save(); ctx.translate(x, y + 40 + (i % 2) * 36);
-    cloud(ctx, 300 + r() * 120, {}, shade(color, (i % 3) * 0.06));
-    ctx.restore();
-  }
-  ctx.fillStyle = shade(color, -0.25);
-  ctx.fillRect(-400, y + 90, W + 800, H - y + 400);
-}
 
 /**
  * The field of the sky where Brahma and Vishnu fought: a deep violet heaven before any world,
@@ -37,7 +24,9 @@ export function cosmos(fr, t, { floor = 1600, fire = 0, wrath = 0, stars = 1 } =
   hang(ctx, 200, 640, 640, t, 3, (c) => cloud(c, 240, {}, '#4a3a6a'), { swing: 1.4 });
   hang(ctx, 880, 820, 820, t, 9, (c) => cloud(c, 200, {}, '#43355e'), { swing: 1.2 });
   if (fire > 0) glowDisc(fr, ctx, W / 2, 900, 1100, '#ff8a3a', 0.25 * fire);
-  cloudFloor(ctx, t, floor, fire > 0 ? '#6a4a5a' : '#4c4270');
+  const bank = fire > 0 ? '#6a4a5a' : '#4c4270';
+  cloudBank(ctx, t, floor - 60, { color: shade(bank, -0.08), haze: fire > 0 ? '#c08a6a' : '#8a7aa8', rows: 4, mound: 170 });
+  motes(ctx, fr, t, 19, { n: 30, color: fire > 0 ? '#ffc070' : '#d8d0ff', size: 2.4 });
   dress(fr, t, { top: true });
 }
 
@@ -98,6 +87,17 @@ export function heights(fr, t, { height = 0 } = {}) {
 export function shrine(fr, t, { canopy = 1, fall = 0, glow = 0, hang: hangFn = null, floor = 1500 } = {}) {
   const { ctx } = fr;
   sky(ctx, '#140c08', '#2a1a10', '#3a2416', H);
+  // the sanctum's back wall in depth: a deep arched niche behind the linga, its edge lamp-lit
+  ctx.beginPath(); ctx.moveTo(330, floor); ctx.lineTo(330, 760); ctx.quadraticCurveTo(330, 470, 540, 430); ctx.quadraticCurveTo(750, 470, 750, 760); ctx.lineTo(750, floor); ctx.closePath();
+  paint(ctx, '#1e130c', {}, { width: 3 });
+  ctx.strokeStyle = rgba('#e2b13a', 0.5); ctx.lineWidth = 6; ctx.stroke();
+  // chains of small lamps hanging from the roof
+  for (const [x, len] of [[90, 380], [990, 420]]) {
+    hang(ctx, x, 0, len, t, x, (c) => {
+      c.beginPath(); c.ellipse(0, 0, 26, 12, 0, 0, Math.PI); c.closePath(); paint(c, '#c9902e', {}, { width: 2 });
+    }, { swing: 1 });
+    diya(fr, ctx, x, len + 4, 18, t, x * 3);
+  }
   // the stone walls: carved pilasters at the back, never framing the sides
   for (const x of [180, 900]) {
     ctx.beginPath(); ctx.rect(x - 60, 200, 120, floor - 200); paint(ctx, '#3e2e22', {}, { width: 3 });
