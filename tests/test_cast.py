@@ -146,3 +146,29 @@ def test_a_film_that_redraws_a_character_fails_the_cast_gate(sample):
     off = next(p for p in rep["puppets"] if p["id"] == "daksha")
     assert not off["canon"] and "crown" in off["why"]
     assert "cast_from_library" in json.dumps(g.as_dict())
+
+
+@NODE
+def test_shivas_serpent_hood_shows_in_every_pose():
+    # Vasuki is drawn by the rig from Shiva's design: the coil and tail with the torso, the hood as a
+    # part above the head and the far arm, so no pose, either way round, may hide it
+    code = (
+        "import { createCanvas } from '@napi-rs/canvas';"
+        "import { humanoid } from './theatre/rig/humanoid.mjs';"
+        "import { POSES } from './theatre/rig/poses.mjs';"
+        "import { shiva } from './theatre/cast/puranas.mjs';"
+        "const rig = humanoid(shiva), ids = rig.parts.map((p) => p.id), hidden = [];"
+        "const px = (pose, hide) => { const cv = createCanvas(600, 900), ctx = cv.getContext('2d');"
+        "  rig.draw(ctx, pose, { hide: new Set(hide) }); return ctx.getImageData(0, 0, 600, 900).data; };"
+        "for (const [name, p] of Object.entries(POSES)) for (const flip of [false, true]) {"
+        "  const pose = rig.plant({ ...p, root: { x: 300, y: 0, scale: 1, flip } }, 860);"
+        "  const hood = px(pose, ids.filter((i) => i !== 'hood')), all = px(pose, []);"
+        "  let n = 0, seen = 0;"
+        "  for (let i = 0; i < hood.length; i += 4) if (hood[i + 3] > 250) { n++;"
+        "    if (Math.abs(hood[i] - all[i]) + Math.abs(hood[i + 1] - all[i + 1]) + Math.abs(hood[i + 2] - all[i + 2]) < 12) seen++; }"
+        "  if (!n || seen / n < 0.9) hidden.push(`${name}${flip ? ' flipped' : ''}: ${n ? Math.round(100 * seen / n) : 0}% seen`);"
+        "}"
+        "console.log(JSON.stringify(hidden));"
+    )
+    out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [], "the serpent's hood is hidden in these poses"

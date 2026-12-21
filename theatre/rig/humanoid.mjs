@@ -331,7 +331,9 @@ function eye(ctx, f, opts, face) {
     return;
   }
   const es = f.eye ?? 1;
-  const hw = (fierce ? 11 : 15) * es, hh = (fierce ? 10 : 7.5) * open * es;
+  // the puppet's eye: wide open and nearly round, a gold iris round a dark pupil, as the painted
+  // leather puppets show it in a profile face
+  const hw = (fierce ? 11 : 13.5) * es, hh = (fierce ? 10 : 9.5) * open * es;
   const almond = () => {
     ctx.beginPath();
     if (fierce) { ctx.ellipse(cx, cy, hw, hh, 0, 0, TAU); return; }
@@ -344,8 +346,9 @@ function eye(ctx, f, opts, face) {
   ctx.save();
   almond(); ctx.clip();
   const px = cx + 3 + (face.look ?? 0.4) * 4, py = cy - 0.5 + (face.lookY ?? 0) * 3;
-  ctx.beginPath(); ctx.arc(px, py, fierce ? 5.6 : 4.4, 0, TAU); ctx.fillStyle = fierce ? '#b3261e' : '#3a2416'; ctx.fill();
-  ctx.beginPath(); ctx.arc(px, py, fierce ? 2.4 : 2.6, 0, TAU); ctx.fillStyle = '#120a06'; ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, fierce ? 5.6 : 6.2 * es, 0, TAU); ctx.fillStyle = fierce ? '#b3261e' : f.iris || '#d9a12a'; ctx.fill();
+  ctx.strokeStyle = rgba(INK, 0.85); ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(px, py, fierce ? 2.4 : 3.2 * es, 0, TAU); ctx.fillStyle = '#120a06'; ctx.fill();
   ctx.beginPath(); ctx.arc(px - 1.4, py - 1.6, 1.1, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
   ctx.restore();
   ctx.beginPath();
@@ -463,11 +466,6 @@ function head(ctx, id, opts, face) {
     ctx.closePath(); paint(ctx, f.tikka, opts, { width: 1.4 });
     ctx.restore();
   }
-  if (f.throat) {
-    // the blue throat (Neelkantha): a dark-blue patch under the jaw, where the poison was held
-    ctx.beginPath(); ctx.ellipse(14, 12, 16, 10, -0.15, 0, TAU);
-    ctx.fillStyle = f.throat; ctx.fill(); ctx.strokeStyle = rgba(INK, 0.35); ctx.lineWidth = 1.4; ctx.stroke();
-  }
   if (f.noseRing) { ctx.beginPath(); ctx.arc(44, -18, 4.4, -0.4, 4.2); ctx.strokeStyle = GOLD; ctx.lineWidth = 1.8; ctx.stroke(); }
   mouth(ctx, f, face, hair);
   if (f.fangs) {
@@ -576,8 +574,16 @@ function necklace(ctx, opts) {
 function torso(ctx, id, d, opts) {
   const c = d.chest, sk = id.skin;
   const fem = id.female;
-  poly(ctx, [[-11, -146], [-10, -178], [20, -178], [21, -146]]);
+  // the neck: long enough to show between the jaw and the collar, as the reference puppets cut it
+  poly(ctx, [[-9, -146], [-8, -190], [18, -190], [19, -146]]);
   paint(ctx, shade(sk, -0.1), opts);
+  if (id.face?.throat && !opts.mono) {
+    // the blue throat (Neelkantha), where the poison was held: the front of the neck, between the
+    // jaw and the serpent's coil
+    const tg = ctx.createLinearGradient(-8, 0, 18, 0);
+    tg.addColorStop(0, rgba(id.face.throat, 0)); tg.addColorStop(0.5, rgba(id.face.throat, 0.8)); tg.addColorStop(1, id.face.throat);
+    poly(ctx, [[-7, -148], [-7, -189], [17, -189], [18, -148]]); ctx.fillStyle = tg; ctx.fill();
+  }
 
   const P = fem
     ? [[-30 * d.waist, 0], [-34 * c, -70], [-44 * c, -110], [-50 * c, -132], [-40 * c, -148], [-14, -156], [16, -156], [42 * c, -148], [52 * c, -132], [46 * c, -110], [36 * c, -70], [30 * d.waist, 0]]
@@ -625,7 +631,7 @@ function torso(ctx, id, d, opts) {
     ctx.strokeStyle = INK; ctx.lineWidth = 6.6; ctx.stroke();
     ctx.strokeStyle = id.thread || '#efe2c0'; ctx.lineWidth = 3.8; ctx.stroke();
   }
-  if (id.serpent) serpent(ctx, id.serpent, c, opts);
+  if (id.serpent) serpentCoil(ctx, id.serpent, c, opts);
   else necklace(ctx, opts);
 }
 
@@ -656,28 +662,133 @@ function upperCloth(ctx, u, c, d, opts) {
   if (!opts.mono) { ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.stroke(); }
 }
 
-/** The serpent Vasuki round the neck, its hood raised at the right shoulder, and a rudraksha mala. */
-function serpent(ctx, color, c, opts) {
+// ------------------------------------------------------------------ the serpent at Shiva's throat
+// Vasuki as the temple images show him: coiled once round the base of the neck, his tail laid down
+// the chest, his neck rising behind the far shoulder to a spread hood that faces the viewer beside
+// the head. The body tapers from the coil to a fine tail, olive-backed with dark crossbands over a
+// cream belly. The coil and the tail are drawn with the torso; the rising neck and the hood are a
+// part of their own above the head and the far arm, so no pose or turn of the head can hide them.
+// `serpent` is the body's colour, or { color, belly, heads } to set the belly's and how many heads
+// the hood spreads (one by default; Shiva's Vasuki spreads five, as the temple images often show him).
+
+const serpentColors = (s) => (typeof s === 'string' ? { color: s, belly: '#efe0b0' } : { belly: '#efe0b0', ...s });
+
+/** Points along a smooth path through `pts` (Catmull-Rom), `n` to each span. */
+function smoothPath(pts, n = 10) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/** A snake's body along `pts`, `w0` wide at its start tapering to `w1`: scaled back, belly on one
+ * side (`belly` 1 on the left of the direction of travel, -1 on the right), dark crossbands. */
+function snakeBody(ctx, pts, w0, w1, sc, opts, belly = 1) {
+  const q = smoothPath(pts, 12);
+  const L = [], Rt = [], B = [];
+  for (let i = 0; i < q.length; i++) {
+    const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1;
+    const nx = -dy / m, ny = dx / m, u = i / (q.length - 1);
+    const w = (w0 + (w1 - w0) * u ** 1.4) / 2;
+    L.push([q[i][0] + nx * w, q[i][1] + ny * w]);
+    Rt.push([q[i][0] - nx * w, q[i][1] - ny * w]);
+    B.push([q[i][0] + nx * w * 0.15 * belly, q[i][1] + ny * w * 0.15 * belly, nx, ny, w]);
+  }
+  const outline = () => poly(ctx, L.concat(Rt.slice().reverse()));
+  outline();
+  paint(ctx, sc.color, opts, { width: 2.6 });
   if (opts.mono) return;
-  // the mala
+  ctx.save(); outline(); ctx.clip();
+  // the belly: a cream band along one side
+  ctx.beginPath();
+  const side = belly > 0 ? L : Rt;
+  ctx.moveTo(side[0][0], side[0][1]);
+  for (const p of side) ctx.lineTo(p[0], p[1]);
+  for (let i = B.length - 1; i >= 0; i--) ctx.lineTo(B[i][0], B[i][1]);
+  ctx.closePath(); ctx.fillStyle = sc.belly; ctx.fill();
+  // the belly's plates and the back's crossbands
+  for (let i = 3; i < B.length - 2; i += 3) {
+    const [x, y, nx, ny, w] = B[i];
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * w * belly * 1.2, y + ny * w * belly * 1.2);
+    ctx.strokeStyle = rgba(INK, 0.22); ctx.lineWidth = 1; ctx.stroke();
+    if (i % 9 === 0) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - nx * w * belly * 1.2, y - ny * w * belly * 1.2);
+      ctx.strokeStyle = shade(sc.color, -0.45); ctx.lineWidth = Math.max(2, w * 0.45); ctx.stroke();
+    }
+  }
+  // a light along the back
+  ctx.beginPath();
+  B.forEach(([x, y, nx, ny, w], i) => { const px = x - nx * w * belly * 0.55, py = y - ny * w * belly * 0.55; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+  ctx.strokeStyle = rgba('#ffffff', 0.18); ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.restore();
+  outline(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke();
+}
+
+/** The rudraksha mala on the chest, and the serpent's coil round the neck and its tail down the
+ * chest (torso coordinates, before the torso's height scale). */
+function serpentCoil(ctx, s, c, opts) {
+  if (opts.mono) return;
   for (let k = 0; k <= 22; k++) {
     const u = k / 22;
     ctx.beginPath(); ctx.arc(-32 * c + u * 64 * c, -150 + Math.sin(u * Math.PI) * 70, 4.2, 0, TAU);
     ctx.fillStyle = '#7a3a1e'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
   }
-  // the body: a thick band over the collarbones, its tail hanging at the left
-  const path = () => { ctx.beginPath(); ctx.moveTo(-50 * c, -92); ctx.quadraticCurveTo(-62 * c, -134, -26, -146); ctx.quadraticCurveTo(10, -152, 38 * c, -136); ctx.quadraticCurveTo(52 * c, -122, 44 * c, -112); };
-  path(); ctx.strokeStyle = INK; ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.stroke();
-  path(); ctx.strokeStyle = color; ctx.lineWidth = 11; ctx.stroke();
-  path(); ctx.setLineDash([3, 7]); ctx.strokeStyle = shade(color, 0.35); ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]);
-  // the cobra's spread hood rising beside the neck, with its spectacle mark and eyes
-  ctx.save(); ctx.translate(44 * c, -118); ctx.rotate(0.35 * c);
-  ctx.beginPath(); ctx.moveTo(0, 22); ctx.bezierCurveTo(-24, 8, -20, -26, 0, -30); ctx.bezierCurveTo(20, -26, 24, 8, 0, 22); ctx.closePath();
-  paint(ctx, color, opts, { width: 2.4 });
-  ctx.beginPath(); ctx.ellipse(0, -4, 9, 14, 0, 0, TAU); ctx.fillStyle = shade(color, 0.35); ctx.fill();
-  ctx.beginPath(); ctx.arc(-4, 0, 3, 0, TAU); ctx.arc(4, 0, 3, 0, TAU); ctx.strokeStyle = rgba(INK, 0.6); ctx.lineWidth = 1.4; ctx.stroke();
-  for (const x of [-6, 6]) { ctx.beginPath(); ctx.arc(x, -20, 2.2, 0, TAU); ctx.fillStyle = '#ffe27a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.stroke(); }
+  const sc = serpentColors(s);
+  // one body: the coil across the base of the neck from behind it, round the front of the throat,
+  // then the tail down the chest to a small curl
+  snakeBody(ctx, [[-22, -160], [-12, -152], [6, -149], [24, -153], [35, -140], [31, -116], [17, -98], [3, -92], [-4, -100], [4, -107]], 14, 2, sc, opts, -1);
+}
+
+/** The serpent's neck rising behind the far shoulder and its spread hood (torso frame). */
+function serpentHood(ctx, s, opts, t = 0) {
+  if (opts.mono) return;
+  const sc = serpentColors(s);
+  const n = Math.max(1, Math.round(sc.heads ?? 1));
+  const sway = drift(11, t, 0.5) * 2.5;
+  const hx = -82 + sway, hy = -268;
+  snakeBody(ctx, [[-20, -186], [-46, -196], [-70, -218], [hx + 4, hy + 30]], 18, 17, sc, opts, 1);
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.1 + sway * 0.01);
+  // a many-headed hood spreads its heads in a fan from one neck; the outer ones first, the middle
+  // one in front; a single hood stands alone at full size
+  const k = n > 1 ? 0.78 : 1;
+  const order = [...Array(n).keys()].sort((i, j) => Math.abs(j - (n - 1) / 2) - Math.abs(i - (n - 1) / 2));
+  for (const i of order) {
+    const a = n > 1 ? (i / (n - 1) - 0.5) * 1.9 : 0;  // the fan's spread, radiating from one neck
+    ctx.save();
+    ctx.translate(0, 34); ctx.rotate(a); ctx.translate(0, n > 1 ? -46 : -34);
+    ctx.scale(k, k);
+    cobraHood(ctx, sc, opts);
+    ctx.restore();
+  }
   ctx.restore();
+}
+
+/** One cobra's spread hood seen from the front, its head at the crown looking out (hood frame:
+ * the hood's middle at the origin, its foot at y 40). */
+function cobraHood(ctx, sc, opts) {
+  const hood = () => { ctx.beginPath(); ctx.moveTo(0, -36); ctx.bezierCurveTo(18, -36, 30, -18, 29, 0); ctx.bezierCurveTo(28, 16, 16, 28, 8, 40); ctx.lineTo(-8, 40); ctx.bezierCurveTo(-16, 28, -28, 16, -29, 0); ctx.bezierCurveTo(-30, -18, -18, -36, 0, -36); ctx.closePath(); };
+  hood(); paint(ctx, sc.color, opts, { width: 2.6, grad: topLight(ctx, sc.color, -36, 40, 0.16) });
+  ctx.save(); hood(); ctx.clip();
+  ctx.beginPath(); ctx.moveTo(0, -22); ctx.bezierCurveTo(13, -20, 17, -2, 14, 14); ctx.quadraticCurveTo(10, 30, 6, 42); ctx.lineTo(-6, 42); ctx.quadraticCurveTo(-10, 30, -14, 14); ctx.bezierCurveTo(-17, -2, -13, -20, 0, -22);
+  ctx.fillStyle = sc.belly; ctx.fill();
+  for (let y = -12; y < 40; y += 5.5) { ctx.beginPath(); ctx.moveTo(-14, y); ctx.quadraticCurveTo(0, y + 3, 14, y); ctx.strokeStyle = rgba(INK, 0.25); ctx.lineWidth = 1; ctx.stroke(); }
+  for (const [x, y] of [[-22, -6], [22, -6], [-20, 10], [20, 10], [-14, -24], [14, -24]]) { ctx.beginPath(); ctx.arc(x, y, 2.6, 0, TAU); ctx.fillStyle = rgba(sc.belly, 0.85); ctx.fill(); }
+  ctx.restore();
+  hood(); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -44); ctx.bezierCurveTo(9, -44, 12, -38, 11, -32); ctx.bezierCurveTo(10, -26, 5, -23, 0, -23); ctx.bezierCurveTo(-5, -23, -10, -26, -11, -32); ctx.bezierCurveTo(-12, -38, -9, -44, 0, -44); ctx.closePath();
+  paint(ctx, sc.color, opts, { width: 2.2 });
+  ctx.beginPath(); ctx.moveTo(-5, -27); ctx.quadraticCurveTo(0, -25, 5, -27); ctx.strokeStyle = rgba(INK, 0.6); ctx.lineWidth = 1.2; ctx.stroke();
+  for (const x of [-5, 5]) { ctx.beginPath(); ctx.arc(x, -35, 2.2, 0, TAU); ctx.fillStyle = '#ffd34a'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 0.9; ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, -17); ctx.lineTo(-2.4, -13); ctx.moveTo(0, -17); ctx.lineTo(2.4, -13);
+  ctx.strokeStyle = '#c8322a'; ctx.lineWidth = 1.3; ctx.stroke();
 }
 
 
@@ -816,7 +927,7 @@ function skirt(ctx, id, d, opts, pose, dims) {
 // ------------------------------------------------------------------ held things
 
 /** What a hand can hold: a pose's hold, or else the attribute the identity always carries. */
-export const HELD = ['bow', 'mace', 'lotus', 'kamandalu', 'vedas', 'mala', 'sceptre', 'staff', 'conch', 'chakra', 'sword'];
+export const HELD = ['bow', 'mace', 'lotus', 'kamandalu', 'vedas', 'mala', 'sceptre', 'staff', 'conch', 'chakra', 'sword', 'trishul'];
 
 function weapon(ctx, kind, opts) {
   if (kind === 'bow') {
@@ -907,6 +1018,32 @@ function weapon(ctx, kind, opts) {
     curve(ctx, [[-8, 22], [-14, 90], [-4, 170], [16, 196], [10, 150], [10, 60], [8, 22]]);
     paint(ctx, '#d8dde6', opts, { width: 2.4, grad: opts.mono ? null : topLight(ctx, '#d8dde6', 22, 196, 0.35) });
     ctx.restore();
+  } else if (kind === 'trishul') {
+    // Shiva's trident through the fist, leaning out from the body so its prongs stand clear of
+    // the head and the serpent's hood, the damaru tied below them
+    ctx.save(); ctx.rotate(-0.22);
+    ctx.beginPath(); ctx.roundRect(-4, -240, 8, 380, 4);
+    paint(ctx, '#8a5a2a', opts, { width: 2.2 });
+    const prong = (side) => {
+      ctx.beginPath(); ctx.moveTo(side * 4, -240);
+      ctx.quadraticCurveTo(side * 30, -248, side * 26, -286); ctx.lineTo(side * 22, -304); ctx.lineTo(side * 17, -284);
+      ctx.quadraticCurveTo(side * 20, -258, side * 2, -252); ctx.closePath();
+      paint(ctx, '#d8dde6', opts, { width: 2, grad: opts.mono ? null : topLight(ctx, '#d8dde6', -304, -240, 0.3) });
+    };
+    prong(-1); prong(1);
+    poly(ctx, [[-5, -240], [-5, -304], [0, -326], [5, -304], [5, -240]]);
+    paint(ctx, '#d8dde6', opts, { width: 2, grad: opts.mono ? null : topLight(ctx, '#d8dde6', -326, -240, 0.3) });
+    ctx.beginPath(); ctx.rect(-9, -242, 18, 8); paint(ctx, GOLD, opts, { width: 1.6 });
+    if (!opts.mono) {
+      // the damaru: two drumheads meeting at a waist, on a red cord
+      ctx.save(); ctx.translate(0, -210);
+      poly(ctx, [[-14, -14], [14, -14], [3, 0], [14, 14], [-14, 14], [-3, 0]]);
+      paint(ctx, '#c8402c', opts, { width: 1.8 });
+      for (const y of [-14, 14]) { ctx.beginPath(); ctx.ellipse(0, y, 14, 3.4, 0, 0, TAU); paint(ctx, '#efe2c0', opts, { width: 1.6 }); }
+      line(ctx, [[3, 0], [16, 8], [12, 22]], '#c8402c', 2, opts);
+      ctx.restore();
+    }
+    ctx.restore();
   } else if (kind === 'sceptre' || kind === 'staff') {
     // a rod held upright through the fist; the king's sceptre is gold-capped
     const royal = kind === 'sceptre';
@@ -942,11 +1079,11 @@ export function humanoid(id) {
   const fem = !!id.female;
   // natural proportions: the head about a seventh of the height (crown aside), the hands reaching
   // mid-thigh, the legs about half the figure
-  const UA = 96 * d.arm, FA = 84 * d.arm, TH = 118 * d.leg, SH = 122 * d.leg;
+  const UA = 96 * d.arm, FA = 84 * d.arm, TH = 128 * d.leg, SH = 132 * d.leg;
   const TS = 1.16 * (b.torso ?? 1);
   // limbs as the reference puppets cut them: round, solid wooden pieces, not sticks
   const aw = (fem ? 35 : 46) * d.limb, lw = (fem ? 42 : 53) * d.limb;
-  const HS = id.headScale ?? 1.08;
+  const HS = id.headScale ?? 0.94;
   const back = shade(sk, -0.14);
   const dims = { TH, SH, lw };
   // a skirt that reaches the ankles hides the legs: they are never drawn, so they cannot poke out
@@ -980,7 +1117,7 @@ export function humanoid(id) {
     { id: 'handB', parent: 'foreB', at: [0, FA], z: 3.2, draw: (c, p, pose, o) => { held(c, 'B', pose, back, o); pin(c, 4.5, back, o); } },
     { id: 'hips', parent: 'pelvis', at: [0, 0], z: 4, draw: (c, p, pose, o) => (fem ? skirt(c, id, d, o, pose, dims) : hips(c, id, d, o, pose, dims)) },
     { id: 'torso', parent: 'pelvis', at: [0, -2], z: 5, draw: (c, p, pose, o) => { c.scale(1, TS); torso(c, id, d, o); }, contacts: [[-44, -140 * TS], [44, -140 * TS], [0, 0]] },
-    { id: 'head', parent: 'torso', at: [6, -166 * TS], z: 9, scale: HS, draw: (c, p, pose, o) => {
+    { id: 'head', parent: 'torso', at: [5, -178 * TS], z: 9, scale: HS, draw: (c, p, pose, o) => {
       // more heads than one (Brahma's four faces): a face to the viewer and one turned away behind
       // the profile, each crowned, as the leather puppets cut the four-faced god
       if ((id.heads ?? 1) > 1) {
@@ -1004,6 +1141,7 @@ export function humanoid(id) {
       if (h.topknot) topknot(c, h, o);
     } },
     { id: 'crown', parent: 'head', at: [0, 0], z: 10, draw: (c, p, pose, o) => crown(c, id, o, pose) },
+    ...(id.serpent ? [{ id: 'hood', parent: 'torso', at: [0, 0], z: 10.3, draw: (c, p, pose, o) => serpentHood(c, id.serpent, o, pose.t || 0) }] : []),
     { id: 'armF', parent: 'torso', at: [56 * d.chest, -132 * TS], z: 11, draw: (c, p, pose, o) => { limb(c, UA, aw, aw * 0.84, sk, o); armlet(c, o, aw * 0.9); pin(c, 6, sk, o); } },
     { id: 'foreF', parent: 'armF', at: [0, UA], z: 11.1, draw: (c, p, pose, o) => { limb(c, FA, aw * 0.8, aw * 0.66, sk, o); bangles(c, o, FA, aw * 0.72); pin(c, 5.5, sk, o); } },
     { id: 'handF', parent: 'foreF', at: [0, FA], z: 11.2, draw: (c, p, pose, o) => { held(c, 'F', pose, sk, o); pin(c, 4.5, sk, o); } },

@@ -185,7 +185,12 @@ character up in its tradition before drawing it, and draw what the tradition say
 Brahma's four faces and four arms, the Vedas, mala and kamandalu, his long white beard and
 jata-mukuta; Daksha as a proud king of middle years, curled hair going grey, a short dark beard
 and curled moustache, a kirita and a sceptre; Shiva's jata, crescent, third eye, blue throat,
-serpent and tiger skin. Every character is made with `character()` (`theatre/cast/canon.mjs`):
+serpent, tiger skin and trishul. The rig draws such attributes from the design, so a fix there
+reaches every film: Shiva's Vasuki is coiled once round his neck with its tail down his chest, and
+its five hoods spread behind the far shoulder above the head and arms, where no pose hides them (a
+test holds every pose to that). The rig cuts every figure as the reference films do: a small head
+on a visible neck, long legs under a knee-length garment, and a round eye with a gold iris. Every
+character is made with `character()` (`theatre/cast/canon.mjs`):
 
 ```js
 export const daksha = character({

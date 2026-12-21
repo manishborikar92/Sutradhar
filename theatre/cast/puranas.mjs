@@ -44,7 +44,7 @@ export const brahma = character({
   hair: { color: '#e8e2d4', length: 30 },
   face: { tilak: 'namam', beard: { color: '#f3eee0', style: 'long' } },
   crown: { type: 'jatamukuta', hair: '#e8e2d4', height: 66 },
-  garment: { color: '#f4efe2', border: '#c8402c', pleat: '#c8402c', dots: '#c8402c', length: 176, flare: 1.1 },
+  garment: { color: '#f4efe2', border: '#c8402c', pleat: '#c8402c', dots: '#c8402c', length: 146, flare: 1.0 },
   upper: { kind: 'hide', color: '#3a2c22', spots: '#efe2c0' },
   thread: '#fff4dc',
   holds: { B: 'kamandalu', B2: 'vedas', F2: 'mala' },
@@ -53,16 +53,17 @@ export const brahma = character({
 
 export const shiva = character({
   id: 'shiva',
-  about: 'Shiva as the reference films and temple tradition show him: ash-blue skin, the tripundra and a closed third eye, the jata piled high with the crescent at its side, the serpent at his throat and the blue throat that held the poison, a tiger skin, and a calm half-lowered gaze (Shiva Purana; Linga Purana).',
-  marks: ['blue skin', 'jata with the crescent', 'third eye', 'blue throat', 'serpent', 'tiger skin', 'long mane', 'tripundra'],
+  about: 'Shiva as the reference films and temple tradition show him: ash-blue skin, the tripundra and a closed third eye, the jata piled high with the crescent at its side, Vasuki coiled at his throat with his hood spread behind the head, the blue throat that held the poison, a tiger skin to the knee, the trishul with its damaru, and a calm half-lowered gaze (Shiva Purana; Linga Purana).',
+  marks: ['blue skin', 'jata with the crescent', 'third eye', 'blue throat', 'serpent', 'tiger skin', 'long mane', 'tripundra', 'holds a trishul'],
   skin: '#9db4d4',
   hair: { color: '#221a16', style: 'mane', length: 96 },
   face: { tilak: 'lines', earJewel: '#c8322a', thirdEye: true, throat: '#3c5a9a', calm: true, eye: 1.18, liner: true, lips: '#a5484a' },
-  headScale: 1.2,
+  headScale: 1.0,
   crown: { type: 'jata', color: '#2a201c', height: 72, moon: 1 },
-  serpent: '#3f8a5a',
-  garment: { color: '#d99a3a', border: '#3a2a1c', pleat: '#3a2a1c', pattern: 'tiger', length: 150 },
+  serpent: { color: '#3f8a5a', heads: 5 },
+  garment: { color: '#e2a93e', border: '#3a2a1c', pleat: '#3a2a1c', pattern: 'tiger', length: 128, flare: 0.86 },
   thread: '#d8c8a0',
+  holds: { B: 'trishul' },
   build: { chest: 1.18, waist: 1.02, limb: 1.1 },  // the yogi: broad shoulders, a lean strong middle
 });
 

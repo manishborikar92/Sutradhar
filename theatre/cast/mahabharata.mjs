@@ -5,11 +5,11 @@ import { character } from './canon.mjs';
 
 export const yudhishthira = character({
   id: 'yudhishthira',
-  about: 'Yudhishthira, eldest of the Pandavas and son of Dharma: the just, calm king, wearing the kirita of the emperor and the namam on his brow (Mahabharata, Adi Parva; Sabha Parva).',
-  marks: ['kirita crown', 'namam', 'shawl'],
+  about: 'Yudhishthira, eldest of the Pandavas and son of Dharma: the just, calm king of middle years with a short dark beard, wearing the kirita of the emperor and the namam on his brow (Mahabharata, Adi Parva; Sabha Parva).',
+  marks: ['kirita crown', 'namam', 'shawl', 'short beard'],
   skin: '#d6a86a',
   hair: { color: '#1d1611' },
-  face: { moustache: 1, tilak: 'namam' },
+  face: { moustache: 1, tilak: 'namam', beard: { style: 'short', color: '#1d1611' } },
   crown: { type: 'kirita', height: 60, jewel: '#c8402c' },
   garment: { color: '#efe4c6', border: '#d9a63a', pleat: '#d9a63a', dots: '#b8322a' },
   upper: { kind: 'shawl', color: '#d98a2b', border: '#efe4c6' },
