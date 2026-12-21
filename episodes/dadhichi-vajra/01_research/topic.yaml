@@ -1,0 +1,104 @@
+from: research/topics/2026-12-21-dadhichi.yaml
+chosen:
+  story:
+    id: dadhichi-vajra
+    title_en: The sage whose bones became Indra's thunderbolt
+    title_hi: दधीचि की हड्डियों से बना वज्र
+    aliases:
+    - Dadhichi's sacrifice
+    - Dadhicha
+    - Indra's vajra
+    - Vritra
+    - दधीचि का दान
+    - वृत्रासुर
+    anchors:
+    - text: mahabharata
+      start: '3.100'
+      end: '3.100'
+      edition: Ganguli translation
+    - text: shiva-purana
+      start: '3.24'
+      end: '3.24'
+      edition: J. L. Shastri translation
+    characters:
+    - Dadhichi|Dadhicha|Dadhici|दधीचि
+    - Indra|इंद्र|Shakra
+    - Vritra|वृत्र|वृत्रासुर
+    - Brahma|ब्रह्मा
+    - Tvashtri|Vishvakarman|त्वष्टा|विश्वकर्मा
+    events:
+    - the demon Vritra and the Kalakeyas drive the gods from heaven and no weapon harms him
+    - Brahma tells the gods that only a weapon made of the sage Dadhichi's bones can kill Vritra
+    - the gods go to Dadhichi's hermitage and ask him for his bones
+    - Dadhichi agrees and gives up his life for their sake
+    - the divine smith makes the thunderbolt, the vajra, from his bones
+    - Indra kills Vritra with the vajra and the gods have heaven back
+    synopsis: The demon Vritra drives the gods out of heaven and no weapon of theirs can hurt him. Brahma tells
+      them that only a weapon made from the bones of the sage Dadhichi will do it, so they go to his hermitage and
+      ask the sage for his own body. Dadhichi agrees and gives up his life; the divine smith shapes his bones into
+      the vajra, and with it Indra slays Vritra.
+    notes: One incident, the gift of the bones. Pippalada's birth (Shiva Purana 3.24.32 on) is a separate story.
+  hook: भारत के सबसे बड़े वीरता पदक पर एक हथियार बना है, जो एक ऋषि की हड्डियों से बना था।
+  real_world: The Param Vir Chakra, India's highest award for bravery in combat, carries four replicas of Indra's
+    vajra; its designer Savitri Khanolkar chose it thinking of Dadhichi's sacrifice.
+  interest:
+  - signal: the story of who designed the Param Vir Chakra and why it bears the vajra is retold in national papers
+      and explainer pages
+    source: web search (Business Standard, The Better India, Tribune), 2026-12-21
+  - signal: Dadhichi is the stock example of self-sacrifice in Hindi sayings and school lessons
+    source: common usage
+  sources:
+  - title: The Mahabharata, Book 3, Vana Parva, section C (Ganguli, sacred-texts.com)
+    ref: '3.100'
+    url: https://sacred-texts.com/hin/m03/m03100.htm
+    quote: Ye celestials, I will do what is for your benefit. I will even renounce this body of mine myself.
+    primary: true
+  - title: Shiva Purana, Shatarudra Samhita, chapter 24 (J. L. Shastri, wisdomlib)
+    ref: 3.24.24
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226420.html
+    quote: O brahmin, give us your bones of adamantine strength. I shall make my thunderbolt with your love and
+      kill the demon.
+    primary: true
+  - title: Savitri Khanolkar (Wikipedia)
+    ref: Param Vir Chakra
+    url: https://en.wikipedia.org/wiki/Savitri_Khanolkar
+    quote: Savitribai thought of the sage Dadhichi – a vedic rishi who made the ultimate sacrifice to the Gods.
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 4
+    accuracy: 5
+    visual: 4
+  reasons:
+    hook: a medal every Indian has seen, and almost no one knows the weapon on it is made of a man's bones
+    curiosity: the medal's design story is widely shared; the sage's own scene rarely is
+    originality: Dadhichi is named often but seldom shown as one whole scene with Vritra's defeat
+    accuracy: the request, the consent, the bones and the vajra are told plainly in both texts
+    visual: a darkened heaven, a giant demon, a quiet hermitage, a glowing thunderbolt and one strike
+  risks:
+  - the texts differ on who forges the vajra (Tvashtri in the Mahabharata, Vishvakarman in the Shiva Purana); the
+    film follows the Mahabharata
+  - popular tellings add a cow licking the flesh from the bones; neither source has it, so the film leaves it out
+  - the medal's design is a modern fact from secondary sources, said only as what its designer had in mind
+ranking:
+- id: dadhichi-vajra
+  title: The sage whose bones became Indra's thunderbolt
+  score: 3.417
+  ok: true
+  why:
+  - '4.42: hook 5, curiosity 4, originality 4, accuracy 5, visual 4'
+  - '-1: mahabharata used in 2 recent film(s)'
+- id: pippalada-shani
+  title: The boy sage who held Shani back from children
+  score: 3.167
+  ok: true
+  why:
+  - '3.67: hook 4, curiosity 4, originality 4, accuracy 3, visual 3'
+  - '-0.5: shiva-purana used in 1 recent film(s)'
+- id: agastya-ocean
+  title: The sage who drank the ocean
+  score: 2.75
+  ok: true
+  why:
+  - '3.75: hook 4, curiosity 3, originality 4, accuracy 4, visual 4'
+  - '-1: mahabharata used in 2 recent film(s)'

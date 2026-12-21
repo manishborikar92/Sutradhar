@@ -1,0 +1,1965 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-c8a4391b0955.mp3",
+   "key": "c8a4391b0955592b116b92c82d0d63c53f45c27eddda8c275c0b315b825c4af7",
+   "text": "परमवीर चक्र, भारत का सबसे बड़ा वीरता पदक। इस पर इंद्र का वज्र बना है। और वो वज्र... एक ऋषि की हड्डियों से बना था।",
+   "chars": 113,
+   "duration": 10.24,
+   "lead": 0.2,
+   "tail": 0.2,
+   "peak_dbfs": -3.1,
+   "rate": 5.18,
+   "words": [
+    [
+     "परमवीर",
+     0.16,
+     0.8
+    ],
+    [
+     "चक्र",
+     0.88,
+     1.76
+    ],
+    [
+     "भारत",
+     1.92,
+     2.24
+    ],
+    [
+     "का",
+     2.32,
+     2.56
+    ],
+    [
+     "सबसे",
+     2.64,
+     3.04
+    ],
+    [
+     "बड़ा",
+     3.12,
+     3.32
+    ],
+    [
+     "वीरता",
+     3.36,
+     3.68
+    ],
+    [
+     "पदक",
+     3.76,
+     4.56
+    ],
+    [
+     "इस",
+     4.64,
+     4.8
+    ],
+    [
+     "पर",
+     4.84,
+     5.04
+    ],
+    [
+     "इंद्र",
+     5.08,
+     5.36
+    ],
+    [
+     "का",
+     5.4,
+     5.52
+    ],
+    [
+     "वज्र",
+     5.6,
+     5.84
+    ],
+    [
+     "बना",
+     5.92,
+     6.08
+    ],
+    [
+     "है",
+     6.16,
+     6.8
+    ],
+    [
+     "और",
+     6.88,
+     6.96
+    ],
+    [
+     "वो",
+     7.0,
+     7.12
+    ],
+    [
+     "वज्र",
+     7.2,
+     8.08
+    ],
+    [
+     "एक",
+     8.16,
+     8.32
+    ],
+    [
+     "ऋषि",
+     8.4,
+     8.72
+    ],
+    [
+     "की",
+     8.8,
+     8.96
+    ],
+    [
+     "हड्डियों",
+     9.04,
+     9.413
+    ],
+    [
+     "से",
+     9.44,
+     9.56
+    ],
+    [
+     "बना",
+     9.6,
+     9.76
+    ],
+    [
+     "था",
+     9.84,
+     10.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "qRX5FT4Ll8RaWS2mI9ON",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d157c2cbf7215476b7f07fb15cef0f265c2532367b37b02e3cbb8c8044c8638d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation H4ULYKrkTJGczZJ6rQm4, default settings, one take, 62.5 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-50b12237d8ab.mp3",
+   "key": "50b12237d8ab63091af3748ccd42c7f5ad9f21f237e0da1ae58611b022a1cc4f",
+   "text": "दधीचि का दान",
+   "chars": 12,
+   "duration": 1.44,
+   "lead": 0.02,
+   "tail": 0.16,
+   "peak_dbfs": -4.85,
+   "rate": 4.76,
+   "words": [
+    [
+     "दधीचि",
+     0.0,
+     0.64
+    ],
+    [
+     "का",
+     0.68,
+     0.8
+    ],
+    [
+     "दान",
+     0.88,
+     1.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "SwS1Kuf23ZojSeJ7tRXm",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "31ea22892c81de2444622189553308e400ff869243eba7242100707f1c1f4f1d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation Mr9XMpD4KzGgu2684DHq, default settings, one take, 6 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "vritra": {
+   "id": "vritra",
+   "file": "vritra-b01c4ccad169.mp3",
+   "key": "b01c4ccad16918a70dfd5e73d2b184ce14a02648f9eb9bff4f3f7b30beaada0b",
+   "text": "वृत्र नाम के असुर की सेना ने देवताओं पर धावा बोल दिया। इंद्र समेत सारे देवता हार गए।",
+   "chars": 84,
+   "duration": 7.44,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -2.9,
+   "rate": 5.41,
+   "words": [
+    [
+     "वृत्र",
+     0.24,
+     0.64
+    ],
+    [
+     "नाम",
+     0.72,
+     0.96
+    ],
+    [
+     "के",
+     1.04,
+     1.2
+    ],
+    [
+     "असुर",
+     1.24,
+     1.48
+    ],
+    [
+     "की",
+     1.52,
+     1.76
+    ],
+    [
+     "सेना",
+     1.8,
+     2.08
+    ],
+    [
+     "ने",
+     2.16,
+     2.56
+    ],
+    [
+     "देवताओं",
+     2.64,
+     3.2
+    ],
+    [
+     "पर",
+     3.24,
+     3.44
+    ],
+    [
+     "धावा",
+     3.52,
+     3.76
+    ],
+    [
+     "बोल",
+     3.84,
+     4.027
+    ],
+    [
+     "दिया",
+     4.08,
+     4.8
+    ],
+    [
+     "इंद्र",
+     4.84,
+     5.12
+    ],
+    [
+     "समेत",
+     5.2,
+     5.68
+    ],
+    [
+     "सारे",
+     5.76,
+     6.08
+    ],
+    [
+     "देवता",
+     6.16,
+     6.56
+    ],
+    [
+     "हार",
+     6.64,
+     6.8
+    ],
+    [
+     "गए",
+     6.88,
+     7.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "RwF2320MAI39CB4rtS4e",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "796d5fc987e13b3dd836fccb739a5d7a016e785c3d6838cc04e7bc7d56257822",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation Cf9UnQI9TL3Pqqgjhv7N, default settings, one take, 47 credits",
+   "direction": "ominous",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "brahma": {
+   "id": "brahma",
+   "file": "brahma-80976f858ecd.mp3",
+   "key": "80976f858ecd8a6dfa03b41f614d929cea30bd4e0b49430c60e50747659a270e",
+   "text": "हारकर देवता, इंद्र के साथ ब्रह्मा के पास पहुँचे। ब्रह्मा बोले, एक महान ऋषि हैं, दधीचि। उनके पास जाओ।",
+   "chars": 100,
+   "duration": 9.12,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -3.94,
+   "rate": 4.78,
+   "words": [
+    [
+     "हारकर",
+     0.16,
+     0.56
+    ],
+    [
+     "देवता",
+     0.64,
+     1.36
+    ],
+    [
+     "इंद्र",
+     1.6,
+     1.84
+    ],
+    [
+     "के",
+     1.92,
+     2.08
+    ],
+    [
+     "साथ",
+     2.16,
+     2.48
+    ],
+    [
+     "ब्रह्मा",
+     2.56,
+     2.88
+    ],
+    [
+     "के",
+     2.96,
+     3.04
+    ],
+    [
+     "पास",
+     3.08,
+     3.28
+    ],
+    [
+     "पहुँचे",
+     3.36,
+     3.76
+    ],
+    [
+     "ब्रह्मा",
+     4.24,
+     4.56
+    ],
+    [
+     "बोले",
+     4.64,
+     5.12
+    ],
+    [
+     "एक",
+     5.36,
+     5.52
+    ],
+    [
+     "महान",
+     5.6,
+     6.0
+    ],
+    [
+     "ऋषि",
+     6.08,
+     6.4
+    ],
+    [
+     "हैं",
+     6.44,
+     6.84
+    ],
+    [
+     "दधीचि",
+     7.04,
+     7.84
+    ],
+    [
+     "उनके",
+     8.08,
+     8.32
+    ],
+    [
+     "पास",
+     8.4,
+     8.56
+    ],
+    [
+     "जाओ",
+     8.64,
+     9.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ImbsX7CVKOUC87hUXBiw",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "11ee5987c5b33e565e5b606f67ce2ebe58cfbb7f53fdc5198f572acf59aa5fe5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation ccmph4SxV5LHesctMlvM, default settings, one take, 54 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "bones": {
+   "id": "bones",
+   "file": "bones-11828a99dcf6.mp3",
+   "key": "11828a99dcf6bb19a1eeeecde84aab371fb6c4e044d39524b7882171dce0ee8b",
+   "text": "तीनों लोकों की भलाई के लिए, उनसे उनकी हड्डियाँ माँगो। उन्हीं से बने हथियार से, इंद्र वृत्र को मारेंगे।",
+   "chars": 102,
+   "duration": 7.92,
+   "lead": 0.08,
+   "tail": 0.3,
+   "peak_dbfs": -3.06,
+   "rate": 5.31,
+   "words": [
+    [
+     "तीनों",
+     0.08,
+     0.4
+    ],
+    [
+     "लोकों",
+     0.48,
+     0.76
+    ],
+    [
+     "की",
+     0.8,
+     0.88
+    ],
+    [
+     "भलाई",
+     0.96,
+     1.28
+    ],
+    [
+     "के",
+     1.36,
+     1.44
+    ],
+    [
+     "लिए",
+     1.48,
+     2.04
+    ],
+    [
+     "उनसे",
+     2.32,
+     2.64
+    ],
+    [
+     "उनकी",
+     2.72,
+     3.04
+    ],
+    [
+     "हड्डियाँ",
+     3.12,
+     3.48
+    ],
+    [
+     "माँगो",
+     3.52,
+     3.92
+    ],
+    [
+     "उन्हीं",
+     4.32,
+     4.6
+    ],
+    [
+     "से",
+     4.64,
+     4.76
+    ],
+    [
+     "बने",
+     4.8,
+     5.04
+    ],
+    [
+     "हथियार",
+     5.12,
+     5.52
+    ],
+    [
+     "से",
+     5.6,
+     5.84
+    ],
+    [
+     "इंद्र",
+     6.24,
+     6.56
+    ],
+    [
+     "वृत्र",
+     6.64,
+     6.96
+    ],
+    [
+     "को",
+     7.04,
+     7.12
+    ],
+    [
+     "मारेंगे",
+     7.16,
+     8.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ylSnElPL4Zx73QWGgVhM",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "94510f7deb4929b75001f6095454812baf10c2888b4fa25064aaa2dd46f04d47",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation 28d1xbj7BruoJK8XyeAq, default settings, one take, 55.5 credits",
+   "direction": "solemn",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "hermitage": {
+   "id": "hermitage",
+   "file": "hermitage-47d95d60d52c.mp3",
+   "key": "47d95d60d52cdbd062420cbcce9e58c8c739d90da0bbec20cfe64acc45151a92",
+   "text": "देवता सरस्वती नदी के पार, दधीचि के आश्रम पहुँचे। पेड़ों और बेलों से घिरा, एक शांत आश्रम।",
+   "chars": 88,
+   "duration": 8.16,
+   "lead": 0.08,
+   "tail": 0.3,
+   "peak_dbfs": -2.82,
+   "rate": 4.88,
+   "words": [
+    [
+     "देवता",
+     0.16,
+     0.48
+    ],
+    [
+     "सरस्वती",
+     0.64,
+     1.16
+    ],
+    [
+     "नदी",
+     1.2,
+     1.44
+    ],
+    [
+     "के",
+     1.48,
+     1.6
+    ],
+    [
+     "पार",
+     1.68,
+     2.24
+    ],
+    [
+     "दधीचि",
+     2.48,
+     2.92
+    ],
+    [
+     "के",
+     2.96,
+     3.08
+    ],
+    [
+     "आश्रम",
+     3.12,
+     3.44
+    ],
+    [
+     "पहुँचे",
+     3.52,
+     4.24
+    ],
+    [
+     "पेड़ों",
+     4.56,
+     5.04
+    ],
+    [
+     "और",
+     5.12,
+     5.28
+    ],
+    [
+     "बेलों",
+     5.36,
+     5.64
+    ],
+    [
+     "से",
+     5.68,
+     5.84
+    ],
+    [
+     "घिरा",
+     5.88,
+     6.44
+    ],
+    [
+     "एक",
+     6.64,
+     6.88
+    ],
+    [
+     "शांत",
+     6.96,
+     7.36
+    ],
+    [
+     "आश्रम",
+     7.44,
+     8.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "hTrHKBaXXAbLtEIpURCQ",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "dbbd1ed937f1ddd75a846106f254a12a30a15a2a230274912e043aee62232cd4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation NrCP6QOfNgAxcc1yRi1t, default settings, one take, 47.5 credits",
+   "direction": "calm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "asked": {
+   "id": "asked",
+   "file": "asked-7dbfc53affd6.mp3",
+   "key": "7dbfc53affd60f52ef55c3cf910a72f83fa92ae068a3a1b68dbd9ef0f5379e98",
+   "text": "इंद्र ने सिर झुकाकर कहा, हे ऋषि, हमें अपनी हड्डियाँ दे दीजिए। उनसे मैं अपना वज्र बनाऊँगा।",
+   "chars": 89,
+   "duration": 7.6,
+   "lead": 0.08,
+   "tail": 0.24,
+   "peak_dbfs": -4.12,
+   "rate": 5.36,
+   "words": [
+    [
+     "इंद्र",
+     0.08,
+     0.4
+    ],
+    [
+     "ने",
+     0.44,
+     0.64
+    ],
+    [
+     "सिर",
+     0.96,
+     1.12
+    ],
+    [
+     "झुकाकर",
+     1.2,
+     1.68
+    ],
+    [
+     "कहा",
+     1.72,
+     2.0
+    ],
+    [
+     "हे",
+     2.56,
+     2.72
+    ],
+    [
+     "ऋषि",
+     2.8,
+     3.6
+    ],
+    [
+     "हमें",
+     3.68,
+     3.893
+    ],
+    [
+     "अपनी",
+     3.92,
+     4.16
+    ],
+    [
+     "हड्डियाँ",
+     4.24,
+     4.6
+    ],
+    [
+     "दे",
+     4.64,
+     4.72
+    ],
+    [
+     "दीजिए",
+     4.76,
+     5.6
+    ],
+    [
+     "उनसे",
+     5.64,
+     5.92
+    ],
+    [
+     "मैं",
+     6.0,
+     6.107
+    ],
+    [
+     "अपना",
+     6.133,
+     6.4
+    ],
+    [
+     "वज्र",
+     6.56,
+     6.8
+    ],
+    [
+     "बनाऊँगा",
+     6.88,
+     7.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "W8Dj3mz5LhZJkgHCkY7f",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "bf9a7b9decf58f48231c6caa5da97de417236e91737c6f9667cac49bce5d8cf9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation jTADnUaGxTPMRKoXEU1c, default settings, one take, 50 credits",
+   "direction": "hesitant",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "weight": {
+   "id": "weight",
+   "file": "weight-67f2c1892846.mp3",
+   "key": "67f2c18928463371c3afb9ca3ceddbaa38b4306eaeb990c444232dedab2d5784",
+   "text": "एक जीते जागते ऋषि से, उनका शरीर माँगा जा रहा था।",
+   "chars": 48,
+   "duration": 4.24,
+   "lead": 0.12,
+   "tail": 0.22,
+   "peak_dbfs": -4.74,
+   "rate": 5.64,
+   "words": [
+    [
+     "एक",
+     0.08,
+     0.32
+    ],
+    [
+     "जीते",
+     0.48,
+     0.8
+    ],
+    [
+     "जागते",
+     0.88,
+     1.28
+    ],
+    [
+     "ऋषि",
+     1.36,
+     1.6
+    ],
+    [
+     "से",
+     1.68,
+     2.32
+    ],
+    [
+     "उनका",
+     2.4,
+     2.64
+    ],
+    [
+     "शरीर",
+     2.8,
+     3.12
+    ],
+    [
+     "माँगा",
+     3.16,
+     3.4
+    ],
+    [
+     "जा",
+     3.44,
+     3.56
+    ],
+    [
+     "रहा",
+     3.6,
+     3.76
+    ],
+    [
+     "था",
+     3.84,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "vreOk3BEw5mjCrqgldxU",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6400ffaa3c24b36a9784c5e4c04907dcf970f3d977dadc90b60c0894d70772e9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation sdUkx7GpvfbluTxPAuly, default settings, one take, 28.5 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "agree": {
+   "id": "agree",
+   "file": "agree-a57e1e9a15a9.mp3",
+   "key": "a57e1e9a15a916d53bec7a78c83ce7b8dc9fa0efd3acec536d7d8bf50e15abe8",
+   "text": "दधीचि बोले, जिसमें तुम्हारा भला हो, वही करूँगा। ये शरीर मैं ख़ुद त्याग दूँगा।",
+   "chars": 77,
+   "duration": 7.2,
+   "lead": 0.14,
+   "tail": 0.22,
+   "peak_dbfs": -2.95,
+   "rate": 4.39,
+   "words": [
+    [
+     "दधीचि",
+     0.24,
+     0.64
+    ],
+    [
+     "बोले",
+     0.72,
+     1.36
+    ],
+    [
+     "जिसमें",
+     1.68,
+     2.04
+    ],
+    [
+     "तुम्हारा",
+     2.08,
+     2.48
+    ],
+    [
+     "भला",
+     2.56,
+     2.8
+    ],
+    [
+     "हो",
+     2.88,
+     3.32
+    ],
+    [
+     "वही",
+     3.52,
+     3.72
+    ],
+    [
+     "करूँगा",
+     3.76,
+     4.56
+    ],
+    [
+     "ये",
+     4.88,
+     5.04
+    ],
+    [
+     "शरीर",
+     5.12,
+     5.52
+    ],
+    [
+     "मैं",
+     5.84,
+     6.0
+    ],
+    [
+     "ख़ुद",
+     6.08,
+     6.24
+    ],
+    [
+     "त्याग",
+     6.32,
+     6.56
+    ],
+    [
+     "दूँगा",
+     6.64,
+     7.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AMblYYQxuP5kAdfXdygn",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7f09fa795bf7952acfa23dacb0d2bcaafb5ea32b7eb3c4da1baacb6b0c766d3b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation v93GgIFbUo5Df1d7RalK, default settings, one take, 43 credits",
+   "direction": "serene",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "renounce": {
+   "id": "renounce",
+   "file": "renounce-c1ce7e1d6cb1.mp3",
+   "key": "c1ce7e1d6cb1882207f5f57e0cade6ac9b24debe8b0c4d72e86fd06b7220f7a2",
+   "text": "उन्होंने शिव का ध्यान किया... और उसी पल, अपने प्राण त्याग दिए।",
+   "chars": 62,
+   "duration": 4.96,
+   "lead": 0.14,
+   "tail": 0.28,
+   "peak_dbfs": -4.42,
+   "rate": 5.51,
+   "words": [
+    [
+     "उन्होंने",
+     0.08,
+     0.48
+    ],
+    [
+     "शिव",
+     0.64,
+     0.8
+    ],
+    [
+     "का",
+     0.88,
+     1.0
+    ],
+    [
+     "ध्यान",
+     1.04,
+     1.28
+    ],
+    [
+     "किया",
+     1.36,
+     2.24
+    ],
+    [
+     "और",
+     2.32,
+     2.427
+    ],
+    [
+     "उसी",
+     2.453,
+     2.64
+    ],
+    [
+     "पल",
+     2.72,
+     3.2
+    ],
+    [
+     "अपने",
+     3.44,
+     3.76
+    ],
+    [
+     "प्राण",
+     3.84,
+     4.08
+    ],
+    [
+     "त्याग",
+     4.16,
+     4.4
+    ],
+    [
+     "दिए",
+     4.48,
+     5.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "TBPze4USFCdHstixtchd",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2e8c5f1e3246d48ebd52a4c86d735b9317d489b530d2d587c6f7cb4897d43ead",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation Kn6kamoyOFGJWHMgHJGj, default settings, one take, 35.5 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "smith": {
+   "id": "smith",
+   "file": "smith-3d48539df0c9.mp3",
+   "key": "3d48539df0c9d04c580dbbfc5ebbad9c9933375ffd69ab9bd1f8e23e3b22b3b5",
+   "text": "देवता उनकी हड्डियाँ लेकर, देवताओं के शिल्पी के पास गए। उसने बड़े जतन से, रीढ़ की हड्डी से एक भयंकर हथियार गढ़ा।",
+   "chars": 111,
+   "duration": 9.44,
+   "lead": 0.1,
+   "tail": 0.2,
+   "peak_dbfs": -3.95,
+   "rate": 5.58,
+   "words": [
+    [
+     "देवता",
+     0.16,
+     0.56
+    ],
+    [
+     "उनकी",
+     0.64,
+     1.04
+    ],
+    [
+     "हड्डियाँ",
+     1.08,
+     1.48
+    ],
+    [
+     "लेकर",
+     1.52,
+     2.32
+    ],
+    [
+     "देवताओं",
+     2.4,
+     2.88
+    ],
+    [
+     "के",
+     2.92,
+     3.04
+    ],
+    [
+     "शिल्पी",
+     3.12,
+     3.44
+    ],
+    [
+     "के",
+     3.48,
+     3.6
+    ],
+    [
+     "पास",
+     3.64,
+     3.84
+    ],
+    [
+     "गए",
+     3.92,
+     4.56
+    ],
+    [
+     "उसने",
+     4.64,
+     5.04
+    ],
+    [
+     "बड़े",
+     5.08,
+     5.28
+    ],
+    [
+     "जतन",
+     5.44,
+     5.76
+    ],
+    [
+     "से",
+     5.84,
+     6.4
+    ],
+    [
+     "रीढ़",
+     6.48,
+     6.72
+    ],
+    [
+     "की",
+     6.8,
+     6.96
+    ],
+    [
+     "हड्डी",
+     7.0,
+     7.28
+    ],
+    [
+     "से",
+     7.36,
+     7.6
+    ],
+    [
+     "एक",
+     7.64,
+     7.84
+    ],
+    [
+     "भयंकर",
+     7.92,
+     8.4
+    ],
+    [
+     "हथियार",
+     8.48,
+     8.84
+    ],
+    [
+     "गढ़ा",
+     8.88,
+     9.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2Mzu5UBrtXjeYSaQcJFp",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5b14145ab250f511248b72b74a153e4139803ecc8e4ea353613d42a7348684e6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation YFp6blD1Q2DaHDwWx4Hf, default settings, one take, 61 credits",
+   "direction": "reverent",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "vajra": {
+   "id": "vajra",
+   "file": "vajra-492ddb9ea0b0.mp3",
+   "key": "492ddb9ea0b0c8cebc6e193a94ba799230116c50b9e4161e32e31a9821ab46ec",
+   "text": "यही था वज्र। इंद्र ने उसे खुशी और आदर से थाम लिया।",
+   "chars": 50,
+   "duration": 4.72,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.32,
+   "rate": 5.0,
+   "words": [
+    [
+     "यही",
+     0.16,
+     0.4
+    ],
+    [
+     "था",
+     0.48,
+     0.64
+    ],
+    [
+     "वज्र",
+     0.72,
+     1.4
+    ],
+    [
+     "इंद्र",
+     1.68,
+     2.0
+    ],
+    [
+     "ने",
+     2.04,
+     2.16
+    ],
+    [
+     "उसे",
+     2.2,
+     2.48
+    ],
+    [
+     "खुशी",
+     2.56,
+     3.04
+    ],
+    [
+     "और",
+     3.08,
+     3.36
+    ],
+    [
+     "आदर",
+     3.44,
+     3.68
+    ],
+    [
+     "से",
+     3.76,
+     3.84
+    ],
+    [
+     "थाम",
+     3.92,
+     4.16
+    ],
+    [
+     "लिया",
+     4.2,
+     4.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dGhwKGvuLoQRQA60HepS",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2ced1193233259b44d4564f3e132ce1b1bdff706e9c9bb69fd39a4596f51523d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation NuXqUxel8aIglDuKXVYu, default settings, one take, 29 credits",
+   "direction": "proud",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "strike": {
+   "id": "strike",
+   "file": "strike-3afe72f2fcfb.mp3",
+   "key": "3afe72f2fcfb3ee921962568fae965f5802584e0968579e15aa88884324caf17",
+   "text": "वृत्र धरती से आकाश तक फैला खड़ा था। इंद्र ने पूरी ताक़त से, उस पर वज्र चला दिया।",
+   "chars": 80,
+   "duration": 7.12,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.2,
+   "rate": 5.15,
+   "words": [
+    [
+     "वृत्र",
+     0.16,
+     0.56
+    ],
+    [
+     "धरती",
+     0.64,
+     0.96
+    ],
+    [
+     "से",
+     1.04,
+     1.28
+    ],
+    [
+     "आकाश",
+     1.36,
+     1.84
+    ],
+    [
+     "तक",
+     1.92,
+     2.16
+    ],
+    [
+     "फैला",
+     2.2,
+     2.48
+    ],
+    [
+     "खड़ा",
+     2.56,
+     2.72
+    ],
+    [
+     "था",
+     2.8,
+     3.52
+    ],
+    [
+     "इंद्र",
+     3.56,
+     3.84
+    ],
+    [
+     "ने",
+     3.88,
+     4.16
+    ],
+    [
+     "पूरी",
+     4.2,
+     4.48
+    ],
+    [
+     "ताक़त",
+     4.56,
+     4.88
+    ],
+    [
+     "से",
+     4.96,
+     5.36
+    ],
+    [
+     "उस",
+     5.4,
+     5.52
+    ],
+    [
+     "पर",
+     5.6,
+     5.84
+    ],
+    [
+     "वज्र",
+     5.92,
+     6.24
+    ],
+    [
+     "चला",
+     6.28,
+     6.48
+    ],
+    [
+     "दिया",
+     6.56,
+     7.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "GMeGGcH9WTkVoRyCMAS8",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9ba30c842e8116455191eeb265c88fed8463de18ba7d891deaba5d6f86ddd23c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation Dwf6vhDeJFCgZh0EDbOi, default settings, one take, 44.5 credits",
+   "direction": "rising",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "fell": {
+   "id": "fell",
+   "file": "fell-ae0b20814428.mp3",
+   "key": "ae0b20814428a091f88a032449ef4a408a832cbbe02f17b08822cf81412603c7",
+   "text": "वज्र लगते ही, वो विशाल असुर औंधे मुँह गिर पड़ा। देवता खुशी से इंद्र की जय जयकार करने लगे।",
+   "chars": 89,
+   "duration": 8.08,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -2.53,
+   "rate": 5.26,
+   "words": [
+    [
+     "वज्र",
+     0.24,
+     0.56
+    ],
+    [
+     "लगते",
+     0.64,
+     0.96
+    ],
+    [
+     "ही",
+     1.04,
+     1.36
+    ],
+    [
+     "वो",
+     1.52,
+     1.6
+    ],
+    [
+     "विशाल",
+     1.68,
+     2.16
+    ],
+    [
+     "असुर",
+     2.24,
+     2.72
+    ],
+    [
+     "औंधे",
+     2.8,
+     3.12
+    ],
+    [
+     "मुँह",
+     3.2,
+     3.52
+    ],
+    [
+     "गिर",
+     3.56,
+     3.68
+    ],
+    [
+     "पड़ा",
+     3.76,
+     4.56
+    ],
+    [
+     "देवता",
+     4.64,
+     5.12
+    ],
+    [
+     "खुशी",
+     5.2,
+     5.52
+    ],
+    [
+     "से",
+     5.6,
+     5.92
+    ],
+    [
+     "इंद्र",
+     5.96,
+     6.24
+    ],
+    [
+     "की",
+     6.28,
+     6.48
+    ],
+    [
+     "जय",
+     6.56,
+     6.72
+    ],
+    [
+     "जयकार",
+     6.8,
+     7.28
+    ],
+    [
+     "करने",
+     7.32,
+     7.52
+    ],
+    [
+     "लगे",
+     7.6,
+     8.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "wUZckaZt3iH2unuFmQLj",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "155dc61b583dfa73870493effc1d877475411d2e3db9490833e0bb287714f434",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation StWmXC6BxiwA7zJRZvA2, default settings, one take, 51 credits",
+   "direction": "triumphant",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-3161c1c91c07.mp3",
+   "key": "3161c1c91c07276dd91392e3031c31a378d30f2c44c040ecf6cc8b82c5c169cf",
+   "text": "पर ये जीत, एक ऋषि के त्याग से मिली थी। इसीलिए परमवीर चक्र की रचना करते समय, दधीचि को याद किया गया।",
+   "chars": 98,
+   "duration": 8.48,
+   "lead": 0.12,
+   "tail": 0.26,
+   "peak_dbfs": -3.66,
+   "rate": 5.8,
+   "words": [
+    [
+     "पर",
+     0.08,
+     0.24
+    ],
+    [
+     "ये",
+     0.28,
+     0.4
+    ],
+    [
+     "जीत",
+     0.48,
+     1.2
+    ],
+    [
+     "एक",
+     1.44,
+     1.64
+    ],
+    [
+     "ऋषि",
+     1.68,
+     2.0
+    ],
+    [
+     "के",
+     2.04,
+     2.24
+    ],
+    [
+     "त्याग",
+     2.32,
+     2.56
+    ],
+    [
+     "से",
+     2.64,
+     2.72
+    ],
+    [
+     "मिली",
+     2.8,
+     2.96
+    ],
+    [
+     "थी",
+     3.04,
+     3.68
+    ],
+    [
+     "इसीलिए",
+     3.76,
+     4.32
+    ],
+    [
+     "परमवीर",
+     4.4,
+     4.88
+    ],
+    [
+     "चक्र",
+     4.96,
+     5.2
+    ],
+    [
+     "की",
+     5.28,
+     5.36
+    ],
+    [
+     "रचना",
+     5.44,
+     5.68
+    ],
+    [
+     "करते",
+     5.76,
+     6.0
+    ],
+    [
+     "समय",
+     6.08,
+     6.64
+    ],
+    [
+     "दधीचि",
+     6.88,
+     7.32
+    ],
+    [
+     "को",
+     7.36,
+     7.44
+    ],
+    [
+     "याद",
+     7.52,
+     7.68
+    ],
+    [
+     "किया",
+     7.76,
+     7.96
+    ],
+    [
+     "गया",
+     8.0,
+     8.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "XIBeiLJ5sCcHa073cibf",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "19cfc98fb5095cf0ed6fa0a576f1b5c1d534c569d66ff7f29deed754c60e9820",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation dgHy6RtgcGobWEHdNb2x, default settings, one take, 55.5 credits",
+   "direction": "reflective",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "medal": {
+   "id": "medal",
+   "file": "medal-8f03bb2fffec.mp3",
+   "key": "8f03bb2fffec01e0fd3831acd908441e6776b982a641c8e9f6cd351110a83ee8",
+   "text": "आज भी, देश के सबसे बड़े वीरों के सीने पर, उसी त्याग का निशान चमकता है।",
+   "chars": 70,
+   "duration": 6.08,
+   "lead": 0.1,
+   "tail": 0.26,
+   "peak_dbfs": -3.05,
+   "rate": 5.42,
+   "words": [
+    [
+     "आज",
+     0.16,
+     0.4
+    ],
+    [
+     "भी",
+     0.48,
+     0.96
+    ],
+    [
+     "देश",
+     1.2,
+     1.52
+    ],
+    [
+     "के",
+     1.56,
+     1.76
+    ],
+    [
+     "सबसे",
+     1.84,
+     2.24
+    ],
+    [
+     "बड़े",
+     2.28,
+     2.44
+    ],
+    [
+     "वीरों",
+     2.48,
+     2.773
+    ],
+    [
+     "के",
+     2.8,
+     2.96
+    ],
+    [
+     "सीने",
+     3.04,
+     3.28
+    ],
+    [
+     "पर",
+     3.36,
+     3.76
+    ],
+    [
+     "उसी",
+     4.0,
+     4.24
+    ],
+    [
+     "त्याग",
+     4.4,
+     4.72
+    ],
+    [
+     "का",
+     4.76,
+     4.84
+    ],
+    [
+     "निशान",
+     4.88,
+     5.2
+    ],
+    [
+     "चमकता",
+     5.28,
+     5.68
+    ],
+    [
+     "है",
+     5.72,
+     6.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Tfb16DhBxpoU2QDtghY0",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8620c332440e4cfc3b2a5188dd80223ecca7b8f1e238b1fb883fc55db75de665",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation GZvDf5pnKLSvIsXnFIfH, default settings, one take, 39 credits",
+   "direction": "proud",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-2b40889b445a.mp3",
+   "key": "2b40889b445a567dc0fed7c7889eee0c91b79fa930385bbd3123eb5d7340b709",
+   "text": "सबसे बड़ा हथियार ताक़त से नहीं, त्याग से बनता है।",
+   "chars": 49,
+   "duration": 4.8,
+   "lead": 0.08,
+   "tail": 0.2,
+   "peak_dbfs": -4.93,
+   "rate": 4.87,
+   "words": [
+    [
+     "सबसे",
+     0.24,
+     0.64
+    ],
+    [
+     "बड़ा",
+     0.72,
+     0.88
+    ],
+    [
+     "हथियार",
+     0.96,
+     1.6
+    ],
+    [
+     "ताक़त",
+     2.0,
+     2.4
+    ],
+    [
+     "से",
+     2.44,
+     2.52
+    ],
+    [
+     "नहीं",
+     2.56,
+     3.44
+    ],
+    [
+     "त्याग",
+     3.52,
+     3.84
+    ],
+    [
+     "से",
+     3.92,
+     4.0
+    ],
+    [
+     "बनता",
+     4.04,
+     4.32
+    ],
+    [
+     "है",
+     4.4,
+     4.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "arxqPhC7QH2OpZar1RMK",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a261097b4d8b6472d2fe68840ca4b74f7dffa04644646c555fa3fa9916d8c88f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation MYaaE52LhVWBSKCO9QFb, default settings, one take, 28 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.68,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -1.98,
+   "rate": 6.14,
+   "words": [
+    [
+     "ऐसी",
+     0.2,
+     0.32
+    ],
+    [
+     "ही",
+     0.4,
+     0.56
+    ],
+    [
+     "और",
+     0.64,
+     0.88
+    ],
+    [
+     "कहानियों",
+     0.92,
+     1.28
+    ],
+    [
+     "के",
+     1.36,
+     1.413
+    ],
+    [
+     "लिए",
+     1.44,
+     2.08
+    ],
+    [
+     "सूत्रधार",
+     2.16,
+     2.64
+    ],
+    [
+     "को",
+     2.72,
+     2.88
+    ],
+    [
+     "फ़ॉलो",
+     2.96,
+     3.16
+    ],
+    [
+     "करें",
+     3.2,
+     3.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "suGiTZRs7uZODDZJ8Huv",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "25d0c536e1a1bfaac81a3cf3af1c9a872fa3443a40942eb3e5bf8fbba4fe8a8d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow JZgXJYeZFg67M0NTlujG, generation ncRR6mvna25bgJ0SDN0Q, default settings, one take, 28.5 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

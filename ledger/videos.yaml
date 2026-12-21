@@ -689,3 +689,55 @@ videos:
   - at: '2026-12-21T07:43:34Z'
     status: packaged
     why: approved again after review
+- slug: dadhichi-vajra
+  story:
+    id: dadhichi-vajra
+    title_en: The sage whose bones became Indra's thunderbolt
+    title_hi: दधीचि की हड्डियों से बना वज्र
+    aliases:
+    - Dadhichi's sacrifice
+    - Dadhicha
+    - Indra's vajra
+    - Vritra
+    - दधीचि का दान
+    - वृत्रासुर
+    anchors:
+    - text: mahabharata
+      start: '3.100'
+      end: '3.100'
+      edition: Ganguli translation
+    - text: shiva-purana
+      start: '3.24'
+      end: '3.24'
+      edition: J. L. Shastri translation
+    characters:
+    - Dadhichi|Dadhicha|Dadhici|दधीचि
+    - Indra|इंद्र|Shakra
+    - Vritra|वृत्र|वृत्रासुर
+    - Brahma|ब्रह्मा
+    - Tvashtri|Vishvakarman|त्वष्टा|विश्वकर्मा
+    events:
+    - the demon Vritra and the Kalakeyas drive the gods from heaven and no weapon harms him
+    - Brahma tells the gods that only a weapon made of the sage Dadhichi's bones can kill Vritra
+    - the gods go to Dadhichi's hermitage and ask him for his bones
+    - Dadhichi agrees and gives up his life for their sake
+    - the divine smith makes the thunderbolt, the vajra, from his bones
+    - Indra kills Vritra with the vajra and the gods have heaven back
+    synopsis: The demon Vritra drives the gods out of heaven and no weapon of theirs can hurt him. Brahma tells
+      them that only a weapon made from the bones of the sage Dadhichi will do it, so they go to his hermitage and
+      ask the sage for his own body. Dadhichi agrees and gives up his life; the divine smith shapes his bones into
+      the vajra, and with it Indra slays Vritra.
+    notes: One incident, the gift of the bones. Pippalada's birth (Shiva Purana 3.24.32 on) is a separate story.
+  status: in_production
+  claim:
+    by: run-20261221T104841
+    at: '2026-12-21T10:48:41Z'
+    slug: dadhichi-vajra
+  topic: The sage whose bones became Indra's thunderbolt
+  history:
+  - at: '2026-12-21T10:48:41Z'
+    status: claimed
+    why: claimed by run-20261221T104841
+  - at: '2026-12-21T10:48:41Z'
+    status: in_production
+    why: run run-20261221T104841

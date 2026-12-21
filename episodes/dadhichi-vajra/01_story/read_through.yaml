@@ -1,0 +1,22 @@
+# Story Editor: read the script through before any voice is recorded, as someone who has never
+# heard the story would hear it, aloud. Note where the picture or sound carries meaning. Answer each question in config.yaml
+# story_edit.questions yes or no, with what in the script shows it. A no means change the script
+# and read it again. Add questions of your own where this story needs them.
+# `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,
+# and a changed script must be read again.
+script: "c618cd782f96"
+reader: story editor (read aloud as a newcomer)
+approved: true          # Manish approved the script and one Viraj take, 2026-12-21 11:00Z ("Record it")
+answers:
+  hook: { ok: true, note: "Opens on a medal many viewers have seen, names it, and says the weapon on it was made of a sage's bones, all in the first sentence pair; the pause before the bones lands the surprise." }
+  curiosity_gap: { ok: true, note: "Whose bones, and why, is not answered until the gods reach Dadhichi at about 37 s, and how a body becomes a weapon waits for the craftsman at about 60 s." }
+  names: { ok: true, note: "Indra, Brahma and Shiva are household names; Vritra is said with 'naam ke asur'; Dadhichi is introduced by Brahma as a great sage; the vajra is called a hathiyar before and after it is named; the craftsman is described, not named, so no new name is needed." }
+  followable: { ok: true, note: "Told in order, one step a line: defeat, Brahma, the counsel, the hermitage, the request, the consent, the death, the forging, the strike, the fall, then the medal again." }
+  spoken_naturalness: { ok: true, note: "Short spoken phrases with pauses; quotes reported with 'bole' and 'kaha'; the hook reads as a spoken aside ('Paramvir Chakra, Bharat ka sabse bada veerta padak'), and 'jeete jaagte' and 'aundhe munh' are everyday Hindi." }
+  show_over_tell: { ok: true, note: "The picture carries Vritra's size, the quiet hermitage, the sage closing his eyes, the glowing spine on the anvil and the fall; one line ('ek jeete jaagte rishi se...') states the weight of the request, because the picture of a bowed Indra alone would not say what is being asked." }
+  turns: { ok: true, note: "The turn is the consent: the viewer expects a refusal or a bargain, and Dadhichi says yes at once and lets go of his life, which makes the weapon possible." }
+  one_incident: { ok: true, note: "One incident, the gift of the bones, from the defeat that caused it to the strike it made possible; Pippalada's birth and Indra's fear after the blow are left out." }
+  who_speaks: { ok: true, note: "Only the narrator speaks. Brahma, Indra and Dadhichi are quoted with 'bole' or 'kaha' each time, so it is always clear whose words they are." }
+  ending: { ok: true, note: "Vritra falls and the gods rejoice, then the narrator turns the victory back to the sage and closes on the medal from the opening, with a line on sacrifice and the curtain line." }
+  earned_payoff: { ok: true, note: "The opening claim, a vajra made of a sage's bones, is shown happening, and the medal returns with its meaning, so the viewer leaves knowing what the shape on it is and why it was chosen." }
+changes: "Named the Param Vir Chakra in the first sentence so a newcomer knows which medal; changed the medal line to 'sabse bade veeron ke seene par', which reads naturally aloud."

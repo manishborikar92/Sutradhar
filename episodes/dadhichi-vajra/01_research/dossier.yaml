@@ -1,0 +1,176 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check dadhichi-vajra` runs the research gate on this file.
+story_id: dadhichi-vajra
+question: >
+  Why did the gods need the bones of the sage Dadhichi, how did he give them, what was made from
+  them, and how does that weapon end Vritra? And why does the Param Vir Chakra carry it today?
+sources:
+  - id: mb100
+    title: The Mahabharata, Book 3, Vana Parva, Section C (100)
+    kind: translation
+    edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/m03/m03100.htm
+    accessed: "2026-12-21"
+  - id: mb101
+    title: The Mahabharata, Book 3, Vana Parva, Section CI (101)
+    kind: translation
+    edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/m03/m03101.htm
+    accessed: "2026-12-21"
+  - id: sp24
+    title: Shiva Purana, Shatarudra Samhita, Chapter 24, Pippalada incarnation of Shiva
+    kind: translation
+    edition: J. L. Shastri (Motilal Banarsidass), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226420.html
+    accessed: "2026-12-21"
+  - id: pvc
+    title: Param Vir Chakra (Wikipedia)
+    kind: secondary
+    edition: English Wikipedia
+    url: https://en.wikipedia.org/wiki/Param_Vir_Chakra
+    accessed: "2026-12-21"
+  - id: khanolkar
+    title: Savitri Khanolkar (Wikipedia)
+    kind: secondary
+    edition: English Wikipedia
+    url: https://en.wikipedia.org/wiki/Savitri_Khanolkar
+    accessed: "2026-12-21"
+facts:
+  - id: pursued
+    claim: Under Vritra the demons took up their weapons and drove the gods before them.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "Placing themselves under Vritra and arming themselves with diverse weapons they pursued the celestials"
+  - id: defeated
+    claim: Indra and the other gods were beaten by the demons who had Vritra behind them.
+    source: sp24
+    ref: Shatarudra Samhita 24.11
+    quote: "once Indra and other gods were defeated by the Daityas who had the support of the demon Vṛtra."
+  - id: tvashtri
+    claim: Vritra had been made by Tvashtri's penance for the very purpose of killing the gods.
+    source: sp24
+    ref: Shatarudra Samhita 24.16
+    quote: "This Asura has been created by Tvaṣṭṛ by means of his penance in order to kill you."
+  - id: tobrahma
+    claim: The gods resolved to destroy Vritra and went, with Indra leading them, to Brahma.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "The gods then all resolved upon the destruction of Vritra, and went with Indra at their head to Brahma."
+  - id: dadhicha
+    claim: Brahma told them of a great sage called Dadhichi and sent them all to him to ask a boon.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "There is a high-souled and great Rishi known by the name of Dadhicha. Go ye all together unto him and solicit of him a boon."
+  - id: bones
+    claim: The boon was his bones, for the good of the three worlds.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "For the good of the three worlds, give us thy bones."
+  - id: weapon
+    claim: With the weapon made from those bones, Indra would kill Vritra.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "With that weapon will he of a hundred sacrifices slay Vritia."
+  - id: hermitage
+    claim: His hermitage stood across the Saraswati river, thick with trees and creepers.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "That asylum was on the other bank of the river Saraswati and covered with diverse trees and creepers."
+  - id: asked
+    claim: Indra asked the sage for his strong bones, to make his thunderbolt and kill the demon.
+    source: sp24
+    ref: Shatarudra Samhita 24.24
+    quote: "O brahmin, give us your bones of adamantine strength. I shall make my thunderbolt with your love and kill the demon."
+  - id: agree
+    claim: Dadhichi said he would do what was good for the gods, and give up his body himself.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "Ye celestials, I will do what is for your benefit. I will even renounce this body of mine myself."
+  - id: renounce
+    claim: Having said this, the sage, master of himself, at once gave up his life.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "And that foremost of men with soul under control, having said this, suddenly renounced his life."
+  - id: meditate
+    claim: Before he let go of his body, the sage turned his mind to Shiva.
+    source: sp24
+    ref: Shatarudra Samhita 24.25
+    quote: "Thus requested, the sage fond of helping others meditated on lord Śiva and abandoned his body."
+  - id: smith
+    claim: Glad at heart, the gods took the means of victory to Tvashtri, the divine craftsman.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "And the celestials, glad at heart, went to Twashtri (the celestial Artificer) and spake to him of the means of victory."
+  - id: vajra
+    claim: With great care the craftsman shaped the bones into the fierce weapon called the vajra.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "constructed (out of those bones) with great attention and care the fierce weapons called Vajra."
+  - id: spine
+    claim: The thunderbolt was made from his backbone.
+    source: sp24
+    ref: Shatarudra Samhita 24.29
+    quote: "With his backbone he made the thunderbolt, arrow and the missile called Brahmaśiras."
+  - id: took
+    claim: Indra took the vajra from the craftsman's hand with joy and respect.
+    source: mb100
+    ref: Vana Parva 100
+    quote: "And thus addressed by Twashtri, Purandara took the Vajra from his hand, joyfully and with proper respect."
+  - id: huge
+    claim: Vritra filled the earth and the sky when Indra went up to him.
+    source: mb101
+    ref: Vana Parva 101
+    quote: "Indra then approached Vritra, who was then occupying the entire earth and the heaven."
+  - id: hurled
+    claim: Wanting the demon dead, Indra hurled the mighty vajra.
+    source: mb101
+    ref: Vana Parva 101
+    quote: "and desiring to slay the Asura soon, hurled, O king, the mighty Vajra."
+  - id: fell
+    claim: Struck by the vajra, the great demon fell headlong.
+    source: mb101
+    ref: Vana Parva 101
+    quote: "struck with Indra's Vajra the great Asura decked in gold and garlands fell head-long"
+  - id: head
+    claim: Indra cut off Vritra's mountain-like head with the thunderbolt.
+    source: sp24
+    ref: Shatarudra Samhita 24.31
+    quote: "Indra who was well prepared, cut off the peaklike head of Vṛtra with the thunderbolt forcefully."
+  - id: joy
+    claim: The gods were filled with joy and sang Indra's praise.
+    source: mb101
+    ref: Vana Parva 101
+    quote: "became filled with joy, and all of them began to cheerfully chant the praise of Indra"
+  - id: medal
+    claim: The Param Vir Chakra, India's highest military award for valour in war, bears four copies of Indra's vajra.
+    source: pvc
+    ref: Design
+    quote: "surrounded by four copies of the vajra, the weapon of Indra, the ancient Vedic king of the gods."
+  - id: medal-why
+    claim: The vajra on the medal stands for Dadhichi's sacrifice of his bones.
+    source: pvc
+    ref: Design
+    quote: "The motif symbolizes the sacrifice of Rishi Dadhichi, who gave his bones to the gods to make the vajra"
+  - id: designer
+    claim: Its designer, Savitri Khanolkar, thought of Dadhichi when she was asked for a medal of the highest bravery.
+    source: khanolkar
+    ref: Param Vir Chakra
+    quote: "Savitribai thought of the sage Dadhichi – a vedic rishi who made the ultimate sacrifice to the Gods."
+variants:
+  - what: Who shapes the bones into the vajra. The Mahabharata names Tvashtri, the celestial artificer; the Shiva Purana names Vishvakarman, who also makes other weapons from the bones.
+    sources: [mb100, sp24]
+    choice: The film calls him only the gods' craftsman, true of both, and shows the vajra alone being made.
+  - what: Why the gods are helpless. The Mahabharata says the demons under Vritra pursue the gods, who go to Brahma; the Shiva Purana says Tvashtri made Vritra by penance to kill them.
+    sources: [mb100, sp24]
+    choice: The film follows the Mahabharata's order of events and says only that the gods were beaten, which both share.
+  - what: How Indra strikes. In the Mahabharata Indra is afraid until Vishnu lends him strength, and runs after the blow; in the Shiva Purana he cuts off Vritra's head.
+    sources: [mb101, sp24]
+    choice: The film shows only the throw and Vritra's fall, which both tell; Indra's fear and flight are another scene and stay out.
+not_in_source:
+  - a cow licking the flesh from Dadhichi's bones (popular retellings; neither source)
+  - Dadhichi asking to bathe in all the sacred rivers first (later tellings)
+  - that no weapon made of wood or metal could kill Vritra (a boon in the Bhagavata and later tellings; not in these sections)
+verdict: go
+why: >
+  Both texts tell the request, the consent, the gift of the body, the bones made into the vajra
+  and the demon's fall; the medal's design ties it to something the viewer has seen.

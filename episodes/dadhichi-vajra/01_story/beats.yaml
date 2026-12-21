@@ -1,0 +1,133 @@
+# Story Writer: logline, the arc, three structures considered and the beat sheet.
+# Times are estimates from the script (6 aksharas a second) until the takes are recorded.
+logline: >
+  Beaten by the demon Vritra, the gods are told that only a weapon made from a living sage's bones
+  can save them; the sage Dadhichi gives up his body for them, his spine becomes Indra's vajra,
+  and Vritra falls.
+arc:
+  incident: The gods, beaten by Vritra, go to the sage Dadhichi and ask him for his own bones.
+  want: The gods want heaven back, and Indra wants a weapon that can kill Vritra.
+  obstacle: The only such weapon must be made from the bones of a living sage, who has to give them freely.
+  turn: Dadhichi agrees without a moment's doubt, turns his mind to Shiva and gives up his life.
+  resolution: His spine is shaped into the vajra, Indra strikes Vritra down, and the victory is remembered as the sage's.
+structures:
+  - name: the medal, then the origin
+    summary: open on the Param Vir Chakra and its vajra, ask what it is made of, tell the defeat, the request, the gift and the strike in order, and close on the same medal.
+  - name: the request first
+    summary: open on Indra asking a living sage for his bones. Shocking, but the viewer does not yet know why the gods need them.
+  - name: the battle first
+    summary: open on Vritra towering over heaven. A strong image, but it makes the film about the demon, and the sage arrives late.
+chosen: the medal, then the origin
+why: >
+  Many viewers have seen the Param Vir Chakra without knowing what the shape on it is; the opening
+  turns that into the question, the story answers it, and the ending comes back to the medal.
+hook:
+  t: 0.5
+  what: the Param Vir Chakra glowing on dark cloth, its vajra lit, as the narrator says it was made of a sage's bones
+turn_at: 53.6
+ending_echo: >
+  It opens on the medal with Indra's vajra and closes on the same medal, now known to carry
+  Dadhichi's sacrifice.
+characters:
+  - id: dadhichi
+    want: to do what is good for others
+    change: from living sage to the gift itself
+  - id: indra
+    want: heaven back and a weapon to kill Vritra
+    change: from beaten and ashamed to victorious, owing it to the sage
+  - id: vritra
+    want: to rule over the gods
+    change: from towering to fallen
+  - id: brahma
+    want: to save the gods
+    change: none; he points the way
+  - id: tvashtri
+    want: to make the weapon well
+    change: none; he shapes the vajra
+beats:
+  - t: 0.0
+    end: 7.9
+    beat: the Param Vir Chakra, its vajra lit; it was made of a sage's bones
+    emotion: 0.3
+    intensity: 0.6
+    colors: ['#120C08', '#C9A24A', '#7A1E1E']
+    feel: {dadhichi: neutral}
+  - t: 7.9
+    end: 9.3
+    beat: title
+    emotion: 0.2
+    intensity: 0.4
+    colors: ['#120C08', '#C9A24A']
+    feel: {dadhichi: neutral}
+  - t: 9.3
+    end: 16.0
+    beat: Vritra's army storms heaven; Indra and the gods are beaten
+    emotion: -0.8
+    intensity: 0.9
+    colors: ['#14080C', '#6A2A6A', '#E04A2A']
+    feel: {vritra: anger, indra: fear}
+  - t: 16.0
+    end: 30.5
+    beat: the gods go to Brahma, who sends them to the sage Dadhichi for his bones
+    emotion: -0.4
+    intensity: 0.5
+    colors: ['#1A1430', '#E8C070', '#3A5A9E']
+    feel: {indra: sorrow, brahma: stern}
+  - t: 30.5
+    end: 37.2
+    beat: across the Saraswati, the quiet hermitage among trees and creepers
+    emotion: 0.3
+    intensity: 0.3
+    colors: ['#10241A', '#7FB070', '#E8D8A0']
+    feel: {dadhichi: calm}
+  - t: 37.2
+    end: 48.2
+    beat: Indra bows and asks the sage for his bones; the weight of it
+    emotion: -0.3
+    intensity: 0.6
+    colors: ['#10241A', '#E8D8A0', '#3A5A9E']
+    feel: {indra: shame, dadhichi: calm}
+  - t: 48.2
+    end: 58.2
+    beat: Dadhichi agrees, turns his mind to Shiva and gives up his life
+    emotion: 0.1
+    intensity: 0.9
+    colors: ['#0C1428', '#F2E6C8', '#9FD7FF']
+    feel: {dadhichi: content, indra: sorrow}
+  - t: 58.2
+    end: 71.1
+    beat: the craftsman shapes the spine into the vajra; Indra takes it with joy and respect
+    emotion: 0.4
+    intensity: 0.7
+    colors: ['#1A0E08', '#FF9A3A', '#FFE6A0']
+    feel: {tvashtri: resolve, indra: awe}
+  - t: 71.1
+    end: 84.6
+    beat: Vritra fills earth and sky; Indra hurls the vajra and the demon falls; the gods rejoice
+    emotion: 0.6
+    intensity: 1.0
+    colors: ['#08060E', '#9FD7FF', '#E04A2A']
+    feel: {indra: resolve, vritra: fear}
+  - t: 84.6
+    end: 102.1
+    beat: 'and truly: the victory was the sage''s, and the medal carries his vajra'
+    emotion: 0.6
+    intensity: 0.5
+    colors: ['#120C08', '#C9A24A', '#F2E6C8']
+    feel: {dadhichi: content, indra: awe}
+  - t: 102.1
+    end: 118.0
+    beat: the curtain closes
+    emotion: 0.5
+    intensity: 0.3
+    colors: ['#120C08', '#C9A24A']
+    feel: {dadhichi: neutral}
+facts:
+  - claim: the defeat, Brahma's counsel, the request, the gift and the vajra
+    source: mb100
+  - claim: the strike and Vritra's fall
+    source: mb101
+  - claim: Indra's own words, Shiva in the sage's mind, the spine
+    source: sp24
+  - claim: the medal and its design
+    source: pvc

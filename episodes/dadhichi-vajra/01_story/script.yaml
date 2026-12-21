@@ -1,0 +1,120 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. One narrator tells the whole story, as the
+# reference films do: the characters never speak, they act; their words are quoted by the narrator.
+language: hi
+title: दधीचि का दान
+hooks_considered:
+  - "परमवीर चक्र, भारत का सबसे बड़ा वीरता पदक। इस पर इंद्र का वज्र बना है। और वो वज्र... एक ऋषि की हड्डियों से बना था।"
+  - "देवताओं ने एक ऋषि से उनकी जान नहीं, उनकी हड्डियाँ माँगीं। और ऋषि ने दे दीं।"
+  - "स्वर्ग हार चुका था। उसे बचा सकता था, बस एक इंसान का शरीर।"
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K      # Viraj
+lines:
+  - id: hook
+    kind: narration
+    who: narrator
+    text: "परमवीर चक्र, भारत का सबसे बड़ा वीरता पदक। इस पर इंद्र का वज्र बना है। और वो वज्र... एक ऋषि की हड्डियों से बना था।"
+    facts: [medal, medal-why, spine]
+    direction: intrigued
+  - id: title
+    kind: framing
+    text: "दधीचि का दान"
+  - id: vritra
+    kind: narration
+    who: narrator
+    text: "वृत्र नाम के असुर की सेना ने देवताओं पर धावा बोल दिया। इंद्र समेत सारे देवता हार गए।"
+    facts: [pursued, defeated]
+    direction: ominous
+  - id: brahma
+    kind: narration
+    who: narrator
+    text: "हारकर देवता, इंद्र के साथ ब्रह्मा के पास पहुँचे। ब्रह्मा बोले, एक महान ऋषि हैं, दधीचि। उनके पास जाओ।"
+    facts: [tobrahma, dadhicha]
+    direction: grave
+  - id: bones
+    kind: narration
+    who: narrator
+    text: "तीनों लोकों की भलाई के लिए, उनसे उनकी हड्डियाँ माँगो। उन्हीं से बने हथियार से, इंद्र वृत्र को मारेंगे।"
+    facts: [bones, weapon]
+    direction: solemn
+  - id: hermitage
+    kind: narration
+    who: narrator
+    text: "देवता सरस्वती नदी के पार, दधीचि के आश्रम पहुँचे। पेड़ों और बेलों से घिरा, एक शांत आश्रम।"
+    facts: [hermitage]
+    direction: calm
+  - id: asked
+    kind: narration
+    who: narrator
+    text: "इंद्र ने सिर झुकाकर कहा, हे ऋषि, हमें अपनी हड्डियाँ दे दीजिए। उनसे मैं अपना वज्र बनाऊँगा।"
+    facts: [asked]
+    direction: hesitant
+  - id: weight
+    kind: narration
+    who: narrator
+    text: "एक जीते जागते ऋषि से, उनका शरीर माँगा जा रहा था।"
+    facts: [asked, bones]
+    direction: hushed
+  - id: agree
+    kind: narration
+    who: narrator
+    text: "दधीचि बोले, जिसमें तुम्हारा भला हो, वही करूँगा। ये शरीर मैं ख़ुद त्याग दूँगा।"
+    facts: [agree]
+    direction: serene
+  - id: renounce
+    kind: narration
+    who: narrator
+    text: "उन्होंने शिव का ध्यान किया... और उसी पल, अपने प्राण त्याग दिए।"
+    facts: [meditate, renounce]
+    direction: hushed
+  - id: smith
+    kind: narration
+    who: narrator
+    text: "देवता उनकी हड्डियाँ लेकर, देवताओं के शिल्पी के पास गए। उसने बड़े जतन से, रीढ़ की हड्डी से एक भयंकर हथियार गढ़ा।"
+    facts: [smith, vajra, spine]
+    direction: reverent
+  - id: vajra
+    kind: narration
+    who: narrator
+    text: "यही था वज्र। इंद्र ने उसे खुशी और आदर से थाम लिया।"
+    facts: [vajra, took]
+    direction: proud
+  - id: strike
+    kind: narration
+    who: narrator
+    text: "वृत्र धरती से आकाश तक फैला खड़ा था। इंद्र ने पूरी ताक़त से, उस पर वज्र चला दिया।"
+    facts: [huge, hurled]
+    direction: rising
+  - id: fell
+    kind: narration
+    who: narrator
+    text: "वज्र लगते ही, वो विशाल असुर औंधे मुँह गिर पड़ा। देवता खुशी से इंद्र की जय जयकार करने लगे।"
+    facts: [fell, head, joy]
+    direction: triumphant
+  - id: truly
+    kind: narration
+    who: narrator
+    text: "पर ये जीत, एक ऋषि के त्याग से मिली थी। इसीलिए परमवीर चक्र की रचना करते समय, दधीचि को याद किया गया।"
+    facts: [designer, medal-why]
+    direction: reflective
+  - id: medal
+    kind: narration
+    who: narrator
+    text: "आज भी, देश के सबसे बड़े वीरों के सीने पर, उसी त्याग का निशान चमकता है।"
+    facts: [medal, medal-why]
+    direction: proud
+  - id: moral
+    kind: framing
+    who: narrator
+    text: "सबसे बड़ा हथियार ताक़त से नहीं, त्याग से बनता है।"
+    facts: []
+    direction: wise
+  - id: curtain
+    kind: framing
+    who: narrator
+    text: "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।"
+    facts: []
+    direction: warm
+ending: >
+  The story ends on Vritra's fall and the gods' joy, then turns back to the sage whose sacrifice
+  won it, and closes on the medal from the opening, where his vajra is still carved today.

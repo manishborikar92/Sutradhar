@@ -1,0 +1,19 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: dadhichi-vajra
+story_id: dadhichi-vajra              # set by `run` from the topic research it chose (research/topics/)
+topic: "The sage whose bones became Indra's thunderbolt"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 118.0  # estimate from the script; set from the recorded takes
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who have seen the Param Vir Chakra or heard Dadhichi named as the greatest giver, but do not know the story behind the vajra"
+must_have:
+  - the opening on the Param Vir Chakra and its vajra, answered by the end
+  - Vritra beating the gods, and Brahma sending them to the sage Dadhichi for his bones
+  - Indra asking a living sage for his body, and Dadhichi agreeing and giving up his life
+  - the craftsman shaping the spine into the vajra, and Indra striking Vritra down
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow
