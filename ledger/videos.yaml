@@ -627,9 +627,9 @@ videos:
     at: '2026-12-21T02:02:50Z'
     slug: ketaki-curse
   topic: Why the Ketaki flower is never offered to Shiva
-  source_commit: a6a4b71
-  approved_at: '2026-12-21T03:11:13Z'
-  sha256: 2c31f76a45fc7493095421cc85fc6e069b0963c2a0353859046535c3265a3a0d
+  source_commit: d28f108
+  approved_at: '2026-12-21T05:52:51Z'
+  sha256: 707c01099bdd1919f882ba40a43dad5eb5beb6621d564eb1f8381e2a60cd7df2
   made_with:
     python: 3.13.18
     numpy: 2.5.5
@@ -641,8 +641,8 @@ videos:
   youtube:
     title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
   costs:
-    renders: 1.0
-    render_seconds: 527.164
+    renders: 5.0
+    render_seconds: 2568.949
   history:
   - at: '2026-12-21T02:02:50Z'
     status: claimed
@@ -659,3 +659,27 @@ videos:
   - at: '2026-12-21T03:13:05Z'
     status: packaged
     why: release folder built
+  - at: '2026-12-21T03:48:52Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T03:58:47Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T03:58:48Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T05:26:11Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T05:36:35Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T05:36:37Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T05:52:49Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T05:52:51Z'
+    status: packaged
+    why: approved again after review

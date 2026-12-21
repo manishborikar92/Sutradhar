@@ -330,7 +330,7 @@ plate(['wrath', 12], { place: 'judgement', on: [320, FLOOR, 1.15], shot: 'medium
 });
 
 // ---- Vishnu pleads
-plate(['plead', 0, -0.3], { place: 'judgement', on: [540, FLOOR, 0.9], group: true, shot: 'full', move: 'panR' }, (fr, t, S, sh) => {
+plate(['plead', 0, -0.3], { place: 'judgement', on: [540, FLOOR, 0.9], tall: 1.5, group: true, shot: 'full', move: 'panR' }, (fr, t, S, sh) => {
   shoot(fr, sh, t);
   cosmos(fr, t, { fire: 1, wrath: 0.5 });
   fireColumn(fr, fr.ctx, COL, t, { y1: FLOOR + 120, open: 1 });
@@ -350,7 +350,7 @@ plate(['plead', 8], { place: 'judgement', focus: [600, 1260], zoom: 1.35, move: 
 });
 
 // ---- Brahma spared, but left without temples
-plate(['spare', 0, -0.3], { place: 'judgement', on: [540, FLOOR, 0.95], group: true, shot: 'full', move: 'pull' }, (fr, t, S, sh) => {
+plate(['spare', 0, -0.3], { place: 'judgement', on: [540, FLOOR, 0.95], tall: 1.5, group: true, shot: 'full', move: 'pull' }, (fr, t, S, sh) => {
   shoot(fr, sh, t);
   cosmos(fr, t, { fire: 1 });
   fireColumn(fr, fr.ctx, COL, t, { y1: FLOOR + 120, open: 1 });

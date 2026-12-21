@@ -172,7 +172,7 @@ cues:
   truly_cut: 108.5
   moral_cut: 116.31
   curtain_cut: 120.62
-  end: 130.5
+  end: 125.8
 events:
 - id: weapon-raised
   t: 19.1

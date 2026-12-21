@@ -1,7 +1,7 @@
-# Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
-# with the English a viewer would use), never clickbait. Sources, the AI disclosure and the
-# hashtags line are added to the description for you. `python -m sutradhar run` checks it,
-# draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
+# Publisher: how the film appears on YouTube. Written in natural Hinglish for the viewer, about the
+# story. The sources and the hashtags line are added to the description; AI narration is declared
+# through YouTube's own setting. `python -m sutradhar run` checks it, draws the thumbnails and
+# writes episodes/<slug>/metadata.md (everything ready to copy).
 title: "Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi"
 title_options:
   - "Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi"
@@ -22,4 +22,13 @@ thumbnail:
     - {t: 89.8}
     - {t: 41.9}
     - {t: 59.5}
-  pick: 3
+  pick: 1
+read:                     # metadata.md read as a viewer who has just found the film, 2026-12-21
+  digest: "f2b6f9c97677"
+  reader: a viewer of the channel
+  answers:
+    for_the_viewer: { ok: true, note: "Every line is about the story: the question, the quarrel, the column, the lie. Nothing says how the film was made, and the sources name only the Shiv Puran's chapters and verses." }
+    natural: { ok: true, note: "The Hinglish reads as someone retelling a katha they love (bahas chhidi, jhootha gawah banaya), with no filler phrases or template lines." }
+    honest: { ok: true, note: "The title asks the question the film answers at its end, and the description stops before the curse, so nothing is promised that the film does not show; the verses are listed under Sources." }
+    found: { ok: true, note: "Ketaki and Shiv open the title, and the tags carry what people search: Ketaki phool, Shiv Puran katha, Brahma Vishnu yuddh, Shivling." }
+    comment: { ok: true, note: "It asks about the flowers at the viewer's own temple, which only this story about a flower barred from Shiva raises, and anyone can answer it." }
