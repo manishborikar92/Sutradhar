@@ -1,0 +1,2025 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-3bfd1e1826a8.mp3",
+   "key": "3bfd1e1826a80013180913432c9cbf049e6d8fbe713238bdfec7720f2f704571",
+   "text": "एक राजा, बस एक गीत ख़त्म होने तक रुका। पर जब वो धरती पर लौटा, तो वहाँ युग बीत चुके थे।",
+   "chars": 86,
+   "duration": 7.6,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -3.82,
+   "rate": 5.43,
+   "words": [
+    [
+     "एक",
+     0.16,
+     0.213
+    ],
+    [
+     "राजा",
+     0.24,
+     0.96
+    ],
+    [
+     "बस",
+     1.2,
+     1.52
+    ],
+    [
+     "एक",
+     1.6,
+     1.92
+    ],
+    [
+     "गीत",
+     2.0,
+     2.32
+    ],
+    [
+     "ख़त्म",
+     2.36,
+     2.64
+    ],
+    [
+     "होने",
+     2.68,
+     2.88
+    ],
+    [
+     "तक",
+     2.92,
+     3.04
+    ],
+    [
+     "रुका",
+     3.08,
+     3.84
+    ],
+    [
+     "पर",
+     3.88,
+     4.0
+    ],
+    [
+     "जब",
+     4.08,
+     4.16
+    ],
+    [
+     "वो",
+     4.24,
+     4.32
+    ],
+    [
+     "धरती",
+     4.4,
+     4.72
+    ],
+    [
+     "पर",
+     4.76,
+     4.88
+    ],
+    [
+     "लौटा",
+     4.96,
+     5.76
+    ],
+    [
+     "तो",
+     5.8,
+     5.88
+    ],
+    [
+     "वहाँ",
+     5.92,
+     6.28
+    ],
+    [
+     "युग",
+     6.4,
+     6.64
+    ],
+    [
+     "बीत",
+     6.68,
+     6.88
+    ],
+    [
+     "चुके",
+     6.92,
+     7.12
+    ],
+    [
+     "थे",
+     7.2,
+     7.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "bUd4CHRfg1iIFXWTYH0V",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d0e18f74e0172ae09e46ff2b1c294f0ec456606eeba8e1e0e4f8a03f483853e6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation e6SVfcR0ec4oMBU4WiVU, default settings, one take, 49 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-d75cf5eb69d3.mp3",
+   "key": "d75cf5eb69d34dbfb43d7ab7a0ea7fbd55ae5d154017b570a8f4682c562af57b",
+   "text": "एक गीत, सत्ताईस युग",
+   "chars": 19,
+   "duration": 2.4,
+   "lead": 0.02,
+   "tail": 0.2,
+   "peak_dbfs": -3.99,
+   "rate": 4.59,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.24
+    ],
+    [
+     "गीत",
+     0.32,
+     1.2
+    ],
+    [
+     "सत्ताईस",
+     1.28,
+     1.84
+    ],
+    [
+     "युग",
+     1.92,
+     2.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gN7RPIwDwNXkcRaxJLGG",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6914f8cf45ae5a9a378749b23a4f6b0935b6ad68b6eeaacb34a0ca57c5a74adf",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation zNdZGM453TrGhk9fw2xA, default settings, one take, 10 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "king": {
+   "id": "king",
+   "file": "king-9e934bf1c280.mp3",
+   "key": "9e934bf1c2800b8889cb468be103d3e0e91cd0d28efac49606b36c50855f2873",
+   "text": "समुद्र के बीच बसे राज्य, कुशस्थली के राजा थे ककुद्मी। और उनकी एक बेटी थी, रेवती।",
+   "chars": 80,
+   "duration": 7.6,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -3.83,
+   "rate": 4.67,
+   "words": [
+    [
+     "समुद्र",
+     0.24,
+     0.56
+    ],
+    [
+     "के",
+     0.64,
+     0.8
+    ],
+    [
+     "बीच",
+     0.88,
+     1.12
+    ],
+    [
+     "बसे",
+     1.2,
+     1.44
+    ],
+    [
+     "राज्य",
+     1.52,
+     2.32
+    ],
+    [
+     "कुशस्थली",
+     2.4,
+     2.96
+    ],
+    [
+     "के",
+     3.04,
+     3.12
+    ],
+    [
+     "राजा",
+     3.2,
+     3.44
+    ],
+    [
+     "थे",
+     3.6,
+     4.0
+    ],
+    [
+     "ककुद्मी",
+     4.04,
+     5.04
+    ],
+    [
+     "और",
+     5.08,
+     5.2
+    ],
+    [
+     "उनकी",
+     5.24,
+     5.52
+    ],
+    [
+     "एक",
+     5.56,
+     5.76
+    ],
+    [
+     "बेटी",
+     5.8,
+     6.08
+    ],
+    [
+     "थी",
+     6.16,
+     6.8
+    ],
+    [
+     "रेवती",
+     6.88,
+     7.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "15hS2RNwlA84C1B1qVuW",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c84768a7e3c0ec3399f688edc8adb57c0041f2120799824afd26cc986dd3de31",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation L6EN3KrBvoigNENbZT9e, default settings, one take, 44 credits",
+   "direction": "warmly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "journey": {
+   "id": "journey",
+   "file": "journey-ae9ad75698c9.mp3",
+   "key": "ae9ad75698c9ccdaeeab8e2a5228526d9a9a03a5ee1eddc5dfefe4040eed45aa",
+   "text": "रेवती के लिए सबसे योग्य वर कौन होगा, ये पूछने राजा उसे लेकर ख़ुद ब्रह्मा जी के पास, ब्रह्मलोक चल पड़े।",
+   "chars": 102,
+   "duration": 8.32,
+   "lead": 0.18,
+   "tail": 0.24,
+   "peak_dbfs": -2.83,
+   "rate": 5.57,
+   "words": [
+    [
+     "रेवती",
+     0.24,
+     0.64
+    ],
+    [
+     "के",
+     0.68,
+     0.8
+    ],
+    [
+     "लिए",
+     0.84,
+     1.12
+    ],
+    [
+     "सबसे",
+     1.2,
+     1.6
+    ],
+    [
+     "योग्य",
+     1.68,
+     2.0
+    ],
+    [
+     "वर",
+     2.04,
+     2.24
+    ],
+    [
+     "कौन",
+     2.32,
+     2.56
+    ],
+    [
+     "होगा",
+     2.64,
+     3.28
+    ],
+    [
+     "ये",
+     3.44,
+     3.6
+    ],
+    [
+     "पूछने",
+     3.64,
+     4.32
+    ],
+    [
+     "राजा",
+     4.36,
+     4.64
+    ],
+    [
+     "उसे",
+     4.72,
+     4.96
+    ],
+    [
+     "लेकर",
+     5.0,
+     5.36
+    ],
+    [
+     "ख़ुद",
+     5.4,
+     5.68
+    ],
+    [
+     "ब्रह्मा",
+     5.733,
+     6.08
+    ],
+    [
+     "जी",
+     6.12,
+     6.24
+    ],
+    [
+     "के",
+     6.28,
+     6.4
+    ],
+    [
+     "पास",
+     6.44,
+     7.04
+    ],
+    [
+     "ब्रह्मलोक",
+     7.12,
+     7.6
+    ],
+    [
+     "चल",
+     7.68,
+     7.84
+    ],
+    [
+     "पड़े",
+     7.88,
+     8.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "IBByYtYtU0FkunZUj7W2",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "bd579053bc525ab99c3cf49da80358e1c823ea24ce2367ad55cc6bcc2dff3bbd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation bISdlSmWgbbs0IT3pW0b, default settings, one take, 56 credits",
+   "direction": "hopeful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "music": {
+   "id": "music",
+   "file": "music-4c73475aa738.mp3",
+   "key": "4c73475aa738f43e2150936229603c9c2605d64776d4453120cc2d491ff4b888",
+   "text": "पर वहाँ ब्रह्मा जी गंधर्वों का संगीत सुन रहे थे। राजा से बात करने का, एक पल भी नहीं था।",
+   "chars": 87,
+   "duration": 7.6,
+   "lead": 0.1,
+   "tail": 0.3,
+   "peak_dbfs": -5.5,
+   "rate": 5.0,
+   "words": [
+    [
+     "पर",
+     0.08,
+     0.24
+    ],
+    [
+     "वहाँ",
+     0.28,
+     0.64
+    ],
+    [
+     "ब्रह्मा",
+     0.96,
+     1.36
+    ],
+    [
+     "जी",
+     1.44,
+     1.6
+    ],
+    [
+     "गंधर्वों",
+     2.0,
+     2.48
+    ],
+    [
+     "का",
+     2.52,
+     2.64
+    ],
+    [
+     "संगीत",
+     2.72,
+     3.12
+    ],
+    [
+     "सुन",
+     3.16,
+     3.28
+    ],
+    [
+     "रहे",
+     3.36,
+     3.52
+    ],
+    [
+     "थे",
+     3.6,
+     4.08
+    ],
+    [
+     "राजा",
+     4.4,
+     4.68
+    ],
+    [
+     "से",
+     4.72,
+     4.88
+    ],
+    [
+     "बात",
+     4.92,
+     5.12
+    ],
+    [
+     "करने",
+     5.2,
+     5.44
+    ],
+    [
+     "का",
+     5.52,
+     5.88
+    ],
+    [
+     "एक",
+     6.08,
+     6.4
+    ],
+    [
+     "पल",
+     6.48,
+     6.64
+    ],
+    [
+     "भी",
+     6.72,
+     6.8
+    ],
+    [
+     "नहीं",
+     6.84,
+     7.04
+    ],
+    [
+     "था",
+     7.08,
+     7.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ubx9tMiFwzH7npHcmyWH",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "324f881fdd4bd9ab628a0dfa244087f8b9831379b0a64b23165f6c19e000dea6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation ZGB3M9RChar8XlAZYHbs, default settings, one take, 48 credits",
+   "direction": "gently",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "wait": {
+   "id": "wait",
+   "file": "wait-7d0547a2f5bf.mp3",
+   "key": "7d0547a2f5bf71df643be3ae75cb83380366c6e591d6b8d2fb984a78876ace14",
+   "text": "तो राजा, बेटी के साथ चुपचाप बैठे रहे... जब तक संगीत ख़त्म नहीं हुआ।",
+   "chars": 67,
+   "duration": 6.56,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -3.04,
+   "rate": 4.65,
+   "words": [
+    [
+     "तो",
+     0.08,
+     0.16
+    ],
+    [
+     "राजा",
+     0.2,
+     0.92
+    ],
+    [
+     "बेटी",
+     1.2,
+     1.52
+    ],
+    [
+     "के",
+     1.56,
+     1.68
+    ],
+    [
+     "साथ",
+     1.76,
+     2.24
+    ],
+    [
+     "चुपचाप",
+     2.28,
+     2.96
+    ],
+    [
+     "बैठे",
+     3.0,
+     3.28
+    ],
+    [
+     "रहे",
+     3.32,
+     3.88
+    ],
+    [
+     "जब",
+     4.16,
+     4.32
+    ],
+    [
+     "तक",
+     4.4,
+     4.64
+    ],
+    [
+     "संगीत",
+     4.96,
+     5.44
+    ],
+    [
+     "ख़त्म",
+     5.52,
+     5.76
+    ],
+    [
+     "नहीं",
+     5.84,
+     6.04
+    ],
+    [
+     "हुआ",
+     6.08,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "V7FpjWdNFWp2xIArerES",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f2144f2111e49cc6e7a0dfe3941e7fb5da2aaa989fde9b7dd411fa0b38ee4000",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation 8CxP36JCdhIEYKnsGVKL, default settings, one take, 39 credits",
+   "direction": "patient",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "names": {
+   "id": "names",
+   "file": "names-d95a113ca325.mp3",
+   "key": "d95a113ca325015e6a7c81e32cd6183e3c48082b967fb76e5a86ab7cce619ee0",
+   "text": "फिर उन्होंने प्रणाम किया, और उन राजकुमारों के नाम गिनाए, जिन्हें वो अपना दामाद बनाना चाहते थे।",
+   "chars": 94,
+   "duration": 6.08,
+   "lead": 0.04,
+   "tail": 0.34,
+   "peak_dbfs": -2.96,
+   "rate": 7.19,
+   "words": [
+    [
+     "फिर",
+     0.08,
+     0.2
+    ],
+    [
+     "उन्होंने",
+     0.24,
+     0.56
+    ],
+    [
+     "प्रणाम",
+     0.613,
+     0.88
+    ],
+    [
+     "किया",
+     0.96,
+     1.52
+    ],
+    [
+     "और",
+     1.56,
+     1.76
+    ],
+    [
+     "उन",
+     1.84,
+     2.0
+    ],
+    [
+     "राजकुमारों",
+     2.04,
+     2.56
+    ],
+    [
+     "के",
+     2.64,
+     2.8
+    ],
+    [
+     "नाम",
+     2.84,
+     3.04
+    ],
+    [
+     "गिनाए",
+     3.08,
+     3.68
+    ],
+    [
+     "जिन्हें",
+     3.76,
+     4.0
+    ],
+    [
+     "वो",
+     4.04,
+     4.12
+    ],
+    [
+     "अपना",
+     4.16,
+     4.48
+    ],
+    [
+     "दामाद",
+     4.533,
+     4.88
+    ],
+    [
+     "बनाना",
+     4.92,
+     5.2
+    ],
+    [
+     "चाहते",
+     5.28,
+     5.52
+    ],
+    [
+     "थे",
+     5.6,
+     6.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "3vEmuTc6SQYO3lwt8cnB",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ab9fb65c6b64c1133a23250932ec2087646c7c78aee9e3844c247f4662d13152",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation zIPzF1O4vdEkNttcRlaN, default settings, one take, 51 credits",
+   "direction": "eager",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "laugh": {
+   "id": "laugh",
+   "file": "laugh-4072069c1585.mp3",
+   "key": "4072069c15859961b0d720bce1eabeefb47195f88efa38833e753ec4cd17b00e",
+   "text": "ये सुनते ही, ब्रह्मा जी ज़ोर से हँस पड़े।",
+   "chars": 41,
+   "duration": 3.84,
+   "lead": 0.0,
+   "tail": 0.34,
+   "peak_dbfs": -1.68,
+   "rate": 4.29,
+   "words": [
+    [
+     "ये",
+     0.24,
+     0.48
+    ],
+    [
+     "सुनते",
+     0.56,
+     0.96
+    ],
+    [
+     "ही",
+     1.04,
+     1.6
+    ],
+    [
+     "ब्रह्मा",
+     1.76,
+     2.08
+    ],
+    [
+     "जी",
+     2.16,
+     2.4
+    ],
+    [
+     "ज़ोर",
+     2.48,
+     2.8
+    ],
+    [
+     "से",
+     2.88,
+     2.96
+    ],
+    [
+     "हँस",
+     3.0,
+     3.2
+    ],
+    [
+     "पड़े",
+     3.24,
+     3.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "luhirOsGPlzMVbK2bwvv",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c20f32f90c4bc7f84925468713295565bf59ab335d659a1abdb2a7736e0faf76",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation e2zpnAeeapiNchaMtfdN, default settings, one take, 25 credits",
+   "direction": "amused",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "gone": {
+   "id": "gone",
+   "file": "gone-807b1cada66b.mp3",
+   "key": "807b1cada66b0cce86697106ab38c4a3b4683997a106278080471078a9763184",
+   "text": "बोले, राजन, जिन्हें तुमने मन में चुना था, वो सब तो कब के जा चुके। उनके बेटे, पोते, पूरा वंश भी।",
+   "chars": 95,
+   "duration": 9.12,
+   "lead": 0.14,
+   "tail": 0.3,
+   "peak_dbfs": -3.08,
+   "rate": 4.38,
+   "words": [
+    [
+     "बोले",
+     0.24,
+     0.8
+    ],
+    [
+     "राजन",
+     1.04,
+     2.0
+    ],
+    [
+     "जिन्हें",
+     2.08,
+     2.373
+    ],
+    [
+     "तुमने",
+     2.4,
+     2.72
+    ],
+    [
+     "मन",
+     2.8,
+     2.88
+    ],
+    [
+     "में",
+     2.96,
+     3.12
+    ],
+    [
+     "चुना",
+     3.16,
+     3.36
+    ],
+    [
+     "था",
+     3.44,
+     4.08
+    ],
+    [
+     "वो",
+     4.16,
+     4.32
+    ],
+    [
+     "सब",
+     4.4,
+     4.56
+    ],
+    [
+     "तो",
+     4.6,
+     4.72
+    ],
+    [
+     "कब",
+     4.76,
+     4.96
+    ],
+    [
+     "के",
+     5.0,
+     5.12
+    ],
+    [
+     "जा",
+     5.16,
+     5.28
+    ],
+    [
+     "चुके",
+     5.32,
+     6.08
+    ],
+    [
+     "उनके",
+     6.16,
+     6.4
+    ],
+    [
+     "बेटे",
+     6.48,
+     7.2
+    ],
+    [
+     "पोते",
+     7.24,
+     8.0
+    ],
+    [
+     "पूरा",
+     8.02,
+     8.24
+    ],
+    [
+     "वंश",
+     8.32,
+     8.64
+    ],
+    [
+     "भी",
+     8.68,
+     9.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "l0SCeNMaAj9Xt8s4hYUq",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "26152b9ae660f485e0ec94a497f696d5a990e655337b652d3f8208017663017b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation umPd6NTkn0jbhAVyuJQH, default settings, one take, 52 credits",
+   "direction": "gentle",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "yugas": {
+   "id": "yugas",
+   "file": "yugas-e7fa89e15596.mp3",
+   "key": "e7fa89e15596c7ca34ad335b2d88efd22f88d91f9cfa7f11c6b599b674c6e149",
+   "text": "जितनी देर तुम यहाँ संगीत सुनते रहे, उतनी देर में धरती पर, सत्ताईस बार चारों युग बीत गए।",
+   "chars": 87,
+   "duration": 8.0,
+   "lead": 0.1,
+   "tail": 0.3,
+   "peak_dbfs": -2.75,
+   "rate": 5.53,
+   "words": [
+    [
+     "जितनी",
+     0.16,
+     0.56
+    ],
+    [
+     "देर",
+     0.64,
+     0.8
+    ],
+    [
+     "तुम",
+     0.88,
+     1.04
+    ],
+    [
+     "यहाँ",
+     1.08,
+     1.32
+    ],
+    [
+     "संगीत",
+     1.36,
+     1.76
+    ],
+    [
+     "सुनते",
+     1.84,
+     2.12
+    ],
+    [
+     "रहे",
+     2.16,
+     3.04
+    ],
+    [
+     "उतनी",
+     3.12,
+     3.44
+    ],
+    [
+     "देर",
+     3.52,
+     3.68
+    ],
+    [
+     "में",
+     3.76,
+     3.88
+    ],
+    [
+     "धरती",
+     3.92,
+     4.24
+    ],
+    [
+     "पर",
+     4.32,
+     5.04
+    ],
+    [
+     "सत्ताईस",
+     5.12,
+     5.76
+    ],
+    [
+     "बार",
+     5.92,
+     6.24
+    ],
+    [
+     "चारों",
+     6.48,
+     6.88
+    ],
+    [
+     "युग",
+     6.96,
+     7.12
+    ],
+    [
+     "बीत",
+     7.2,
+     7.36
+    ],
+    [
+     "गए",
+     7.44,
+     8.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "NkNU64PSA74cwMEDJ7np",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9b4319d016777e99f34eff92af73b3332397e098b4a3a34627392326851c75bf",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation k43ifoFouTc19dwgnDVp, default settings, one take, 48 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "balarama": {
+   "id": "balarama",
+   "file": "balarama-27509bd85def.mp3",
+   "key": "27509bd85def854dc8bd8e7d52816329a3fbcd54d7167938838cee27dae14602",
+   "text": "अब जाओ, अपनी बेटी बलराम को सौंप दो। वो महाबली हैं, और इस समय धरती पर ही हैं।",
+   "chars": 76,
+   "duration": 6.56,
+   "lead": 0.12,
+   "tail": 0.26,
+   "peak_dbfs": -3.57,
+   "rate": 5.99,
+   "words": [
+    [
+     "अब",
+     0.08,
+     0.24
+    ],
+    [
+     "जाओ",
+     0.32,
+     0.96
+    ],
+    [
+     "अपनी",
+     1.04,
+     1.28
+    ],
+    [
+     "बेटी",
+     1.36,
+     1.6
+    ],
+    [
+     "बलराम",
+     1.68,
+     2.08
+    ],
+    [
+     "को",
+     2.16,
+     2.24
+    ],
+    [
+     "सौंप",
+     2.32,
+     2.56
+    ],
+    [
+     "दो",
+     2.64,
+     3.2
+    ],
+    [
+     "वो",
+     3.28,
+     3.36
+    ],
+    [
+     "महाबली",
+     3.52,
+     4.08
+    ],
+    [
+     "हैं",
+     4.12,
+     4.64
+    ],
+    [
+     "और",
+     4.72,
+     4.8
+    ],
+    [
+     "इस",
+     4.853,
+     4.96
+    ],
+    [
+     "समय",
+     5.0,
+     5.28
+    ],
+    [
+     "धरती",
+     5.44,
+     5.76
+    ],
+    [
+     "पर",
+     5.84,
+     5.92
+    ],
+    [
+     "ही",
+     6.0,
+     6.08
+    ],
+    [
+     "हैं",
+     6.16,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "9gSj0cGfnXG03oo62Al2",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6505bc10e01dccf5a1a553c4e76a7909b9f5091c887bc2d1b13f0af2dfa998b6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation rw3Y3iUzEpNCPUDc0ibZ, default settings, one take, 42 credits",
+   "direction": "kind",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "return": {
+   "id": "return",
+   "file": "return-fa92a023c705.mp3",
+   "key": "fa92a023c70541de1e1471727349baeed8af17bb629b2260b221e16d59838999",
+   "text": "राजा प्रणाम करके धरती पर लौटे। पर उनका महल सूना पड़ा था। भाई, परिवार, सब जा चुके थे।",
+   "chars": 84,
+   "duration": 8.64,
+   "lead": 0.24,
+   "tail": 0.24,
+   "peak_dbfs": -3.44,
+   "rate": 4.9,
+   "words": [
+    [
+     "राजा",
+     0.24,
+     0.64
+    ],
+    [
+     "प्रणाम",
+     0.72,
+     1.12
+    ],
+    [
+     "करके",
+     1.2,
+     1.52
+    ],
+    [
+     "धरती",
+     1.6,
+     1.92
+    ],
+    [
+     "पर",
+     2.0,
+     2.08
+    ],
+    [
+     "लौटे",
+     2.16,
+     2.56
+    ],
+    [
+     "पर",
+     3.2,
+     3.28
+    ],
+    [
+     "उनका",
+     3.36,
+     3.6
+    ],
+    [
+     "महल",
+     3.68,
+     4.0
+    ],
+    [
+     "सूना",
+     4.16,
+     4.44
+    ],
+    [
+     "पड़ा",
+     4.48,
+     4.72
+    ],
+    [
+     "था",
+     4.8,
+     5.28
+    ],
+    [
+     "भाई",
+     5.6,
+     6.2
+    ],
+    [
+     "परिवार",
+     6.32,
+     7.2
+    ],
+    [
+     "सब",
+     7.52,
+     7.68
+    ],
+    [
+     "जा",
+     7.76,
+     7.84
+    ],
+    [
+     "चुके",
+     7.92,
+     8.16
+    ],
+    [
+     "थे",
+     8.24,
+     8.72
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "SAC2xKY5FoUiYFoBus9n",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cd0395418ead9897072692146d8d478262af799124c58738269509260bb92bd9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation aMqM4ZYUAghHpIA8XGMP, default settings, one take, 47 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "people": {
+   "id": "people",
+   "file": "people-457c3c140ef9.mp3",
+   "key": "457c3c140ef9e988f2f6ec8e315d0069c26945b2cde2bcfe626203b690a6875f",
+   "text": "लोग भी बदल गए थे। पहले से छोटे, और कमज़ोर।",
+   "chars": 42,
+   "duration": 4.64,
+   "lead": 0.08,
+   "tail": 0.22,
+   "peak_dbfs": -6.79,
+   "rate": 4.84,
+   "words": [
+    [
+     "लोग",
+     0.24,
+     0.48
+    ],
+    [
+     "भी",
+     0.56,
+     0.64
+    ],
+    [
+     "बदल",
+     0.72,
+     0.96
+    ],
+    [
+     "गए",
+     1.0,
+     1.12
+    ],
+    [
+     "थे",
+     1.2,
+     1.92
+    ],
+    [
+     "पहले",
+     2.08,
+     2.32
+    ],
+    [
+     "से",
+     2.4,
+     2.56
+    ],
+    [
+     "छोटे",
+     2.64,
+     3.44
+    ],
+    [
+     "और",
+     3.52,
+     3.68
+    ],
+    [
+     "कमज़ोर",
+     3.76,
+     4.72
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "mNm16GeFh4Iube8ArGth",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "49d18fd74ac625525142ef6de52295870b77a305d6035daf974237d3ee121437",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation St5uZYppLXVRjYWCtYiL, default settings, one take, 27 credits",
+   "direction": "wondering",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "wedding": {
+   "id": "wedding",
+   "file": "wedding-68e55c982c97.mp3",
+   "key": "68e55c982c971c2a090efd2d25f6e02f1113056a4b90757d7e32fb072b64e552",
+   "text": "तब राजा ने रेवती का विवाह बलराम से कर दिया, और ख़ुद तप करने, बदरिकाश्रम चले गए।",
+   "chars": 79,
+   "duration": 6.88,
+   "lead": 0.1,
+   "tail": 0.26,
+   "peak_dbfs": -4.2,
+   "rate": 6.13,
+   "words": [
+    [
+     "तब",
+     0.08,
+     0.24
+    ],
+    [
+     "राजा",
+     0.28,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     0.76
+    ],
+    [
+     "रेवती",
+     0.8,
+     1.2
+    ],
+    [
+     "का",
+     1.24,
+     1.36
+    ],
+    [
+     "विवाह",
+     1.4,
+     1.76
+    ],
+    [
+     "बलराम",
+     2.0,
+     2.4
+    ],
+    [
+     "से",
+     2.48,
+     2.56
+    ],
+    [
+     "कर",
+     2.6,
+     2.72
+    ],
+    [
+     "दिया",
+     2.8,
+     3.32
+    ],
+    [
+     "और",
+     3.6,
+     3.68
+    ],
+    [
+     "ख़ुद",
+     3.76,
+     4.0
+    ],
+    [
+     "तप",
+     4.48,
+     4.72
+    ],
+    [
+     "करने",
+     4.76,
+     5.28
+    ],
+    [
+     "बदरिकाश्रम",
+     5.44,
+     6.12
+    ],
+    [
+     "चले",
+     6.16,
+     6.36
+    ],
+    [
+     "गए",
+     6.4,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jWBiVgv5AdYX7r0udOyq",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "aa2d6a3dabc04f81ffc2bff9edb08840fe00cf9cb80f455ff607e8b3ae5221ff",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation istp2QhAE5rQ7oDq5mF2, default settings, one take, 45 credits",
+   "direction": "peaceful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-3bce27e60c07.mp3",
+   "key": "3bce27e60c077c3d47749008262cf743b7e10006cebf2a04eb883a8e1264847f",
+   "text": "और सच में, समय हर जगह एक सी रफ़्तार से नहीं चलता।",
+   "chars": 49,
+   "duration": 4.56,
+   "lead": 0.12,
+   "tail": 0.28,
+   "peak_dbfs": -3.35,
+   "rate": 6.01,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.24
+    ],
+    [
+     "सच",
+     0.32,
+     0.48
+    ],
+    [
+     "में",
+     0.56,
+     1.08
+    ],
+    [
+     "समय",
+     1.36,
+     1.76
+    ],
+    [
+     "हर",
+     2.08,
+     2.24
+    ],
+    [
+     "जगह",
+     2.32,
+     2.72
+    ],
+    [
+     "एक",
+     2.8,
+     2.96
+    ],
+    [
+     "सी",
+     3.04,
+     3.16
+    ],
+    [
+     "रफ़्तार",
+     3.2,
+     3.52
+    ],
+    [
+     "से",
+     3.6,
+     3.68
+    ],
+    [
+     "नहीं",
+     3.72,
+     3.88
+    ],
+    [
+     "चलता",
+     3.92,
+     4.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "khwNkZdhcxSe8mg5aUKV",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fde317074549c5e3223cbbbeec532c66b1836a72ce247370e07e13920888d63b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation O8CeCvnq5X6i4BxpiNET, default settings, one take, 31 credits",
+   "direction": "thoughtful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "gps": {
+   "id": "gps",
+   "file": "gps-1fb236f84637.mp3",
+   "key": "1fb236f84637c0baad5f718cceea91e007b2ea4c8382fd3d582dec0f66a43f30",
+   "text": "अंतरिक्ष में घूमते जीपीएस उपग्रहों की घड़ियाँ, धरती की घड़ियों से रोज़ करीब अड़तीस माइक्रोसेकंड आगे निकल जाती हैं।",
+   "chars": 114,
+   "duration": 8.16,
+   "lead": 0.08,
+   "tail": 0.26,
+   "peak_dbfs": -2.77,
+   "rate": 6.52,
+   "words": [
+    [
+     "अंतरिक्ष",
+     0.08,
+     0.56
+    ],
+    [
+     "में",
+     0.587,
+     0.72
+    ],
+    [
+     "घूमते",
+     0.76,
+     1.2
+    ],
+    [
+     "जीपीएस",
+     1.36,
+     1.84
+    ],
+    [
+     "उपग्रहों",
+     1.88,
+     2.32
+    ],
+    [
+     "की",
+     2.4,
+     2.48
+    ],
+    [
+     "घड़ियाँ",
+     2.56,
+     3.36
+    ],
+    [
+     "धरती",
+     3.44,
+     3.72
+    ],
+    [
+     "की",
+     3.76,
+     3.92
+    ],
+    [
+     "घड़ियों",
+     3.96,
+     4.32
+    ],
+    [
+     "से",
+     4.4,
+     4.64
+    ],
+    [
+     "रोज़",
+     4.72,
+     5.147
+    ],
+    [
+     "करीब",
+     5.2,
+     5.6
+    ],
+    [
+     "अड़तीस",
+     5.64,
+     6.08
+    ],
+    [
+     "माइक्रोसेकंड",
+     6.16,
+     6.88
+    ],
+    [
+     "आगे",
+     6.96,
+     7.16
+    ],
+    [
+     "निकल",
+     7.2,
+     7.44
+    ],
+    [
+     "जाती",
+     7.48,
+     7.72
+    ],
+    [
+     "हैं",
+     7.76,
+     8.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "eYA3sjBgd5P2MULh5Q22",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6f74d6761e1d057293f51c10808370782a31f2ddeb758b192a0952b440ecbe1e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation GKJkLq8XfPqTIwZrUQ2B, default settings, one take, 62 credits",
+   "direction": "curious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "slowed": {
+   "id": "slowed",
+   "file": "slowed-49bedbabcc21.mp3",
+   "key": "49bedbabcc21cea8a6775e87a425094f6b4b2f08a8a8e4135831ec817b571637",
+   "text": "इसीलिए उन्हें भेजने से पहले ही, थोड़ा धीमा कर दिया जाता है।",
+   "chars": 59,
+   "duration": 4.4,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.58,
+   "rate": 6.04,
+   "words": [
+    [
+     "इसीलिए",
+     0.08,
+     0.64
+    ],
+    [
+     "उन्हें",
+     0.68,
+     0.96
+    ],
+    [
+     "भेजने",
+     1.0,
+     1.32
+    ],
+    [
+     "से",
+     1.36,
+     1.6
+    ],
+    [
+     "पहले",
+     1.64,
+     1.92
+    ],
+    [
+     "ही",
+     2.0,
+     2.44
+    ],
+    [
+     "थोड़ा",
+     2.48,
+     2.96
+    ],
+    [
+     "धीमा",
+     3.04,
+     3.36
+    ],
+    [
+     "कर",
+     3.4,
+     3.52
+    ],
+    [
+     "दिया",
+     3.56,
+     3.72
+    ],
+    [
+     "जाता",
+     3.76,
+     4.0
+    ],
+    [
+     "है",
+     4.08,
+     4.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "xBN7aAA3iZ62XlE7XRot",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "96a3ba389971bb20bed69bfecc4422aa6433a5fa084563f6c2f565ee0be3bdd6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation 8PgLp8BO3Bofmr78BMEo, default settings, one take, 38 credits",
+   "direction": "matter-of-fact",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-d7835031539f.mp3",
+   "key": "d7835031539fa2a50450ac81a93f0ec7b53e1623740a8dffd51a84cd76e797ae",
+   "text": "समय सबके लिए एक जैसा नहीं चलता। पर रुकता किसी के लिए नहीं।",
+   "chars": 58,
+   "duration": 5.44,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -3.39,
+   "rate": 5.69,
+   "words": [
+    [
+     "समय",
+     0.24,
+     0.64
+    ],
+    [
+     "सबके",
+     1.04,
+     1.36
+    ],
+    [
+     "लिए",
+     1.44,
+     1.68
+    ],
+    [
+     "एक",
+     1.76,
+     1.92
+    ],
+    [
+     "जैसा",
+     2.0,
+     2.32
+    ],
+    [
+     "नहीं",
+     2.36,
+     2.52
+    ],
+    [
+     "चलता",
+     2.56,
+     3.52
+    ],
+    [
+     "पर",
+     3.6,
+     3.76
+    ],
+    [
+     "रुकता",
+     3.84,
+     4.24
+    ],
+    [
+     "किसी",
+     4.28,
+     4.48
+    ],
+    [
+     "के",
+     4.56,
+     4.64
+    ],
+    [
+     "लिए",
+     4.68,
+     4.8
+    ],
+    [
+     "नहीं",
+     4.84,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "5FJBLnRa3GPWytW30vCD",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fc9f95adf1a779aa356896a6035ea81132f3e5933c9103e7d2f63cc81b523a9d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation wOD7xXMS2w948MM36mov, default settings, one take, 33 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.68,
+   "lead": 0.08,
+   "tail": 0.2,
+   "peak_dbfs": -3.14,
+   "rate": 6.18,
+   "words": [
+    [
+     "ऐसी",
+     0.16,
+     0.4
+    ],
+    [
+     "ही",
+     0.44,
+     0.56
+    ],
+    [
+     "और",
+     0.72,
+     0.84
+    ],
+    [
+     "कहानियों",
+     0.88,
+     1.32
+    ],
+    [
+     "के",
+     1.36,
+     1.44
+    ],
+    [
+     "लिए",
+     1.48,
+     2.08
+    ],
+    [
+     "सूत्रधार",
+     2.16,
+     2.68
+    ],
+    [
+     "को",
+     2.72,
+     2.88
+    ],
+    [
+     "फ़ॉलो",
+     2.96,
+     3.2
+    ],
+    [
+     "करें",
+     3.24,
+     3.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "cX7HvAYLFgFGKOWzHqf5",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4aee87691ac8f5ac7f7222638a66bc207f8caa739b708ad5f84ff733385f8307",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 2L989xPoCri8AqQhRicw, generation jtkZ8fevand6M0NkHZH5, default settings, one take, 29 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

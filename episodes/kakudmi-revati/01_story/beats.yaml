@@ -1,0 +1,131 @@
+# Story Writer: logline, the arc, three structures considered and the beat sheet.
+# Times are estimates from the script (6 aksharas a second) until the takes are recorded.
+logline: >
+  King Kakudmi takes his daughter Revati to Brahma to ask whom she should marry, waits politely
+  until the singers in Brahma's hall finish, and learns that while he waited twenty-seven cycles
+  of the four ages have passed on earth; he comes home to a changed world and gives her to Balarama.
+arc:
+  incident: King Kakudmi waits out the music in Brahma's hall to ask the creator who should marry his daughter.
+  want: The king wants the most worthy husband in the world for Revati.
+  obstacle: Brahma is listening to the Gandharvas and has no moment to talk, so the king must wait.
+  turn: Brahma laughs and tells him that during that wait twenty-seven cycles of ages have passed, and every suitor and his line is gone.
+  resolution: The king returns to an empty palace in a changed world, gives Revati to Balarama and goes to Badari; and truly, time does run at different rates, as satellite clocks show.
+structures:
+  - name: the cost first, then the wait
+    summary: open on the claim that one song cost a king an age, tell the journey, the wait, the laugh and the return in order, then close on satellite clocks that really do keep another time.
+  - name: the laugh first
+    summary: open on Brahma laughing at a king's list of suitors. Funny and strange, but the viewer does not yet know why the laugh matters.
+  - name: the empty palace first
+    summary: open on the king walking into his own palace and finding it empty. Eerie, but it gives away the ending before the wait is felt.
+chosen: the cost first, then the wait
+why: >
+  One sentence, a wait for one song that cost an age, puts the whole twist in the viewer's head;
+  the story then lets them feel the wait before the laugh explains it, and the ending ties the
+  strangeness to something true about clocks today.
+hook:
+  t: 0.5
+  what: a king seated with folded hands in a glowing hall as one song plays, while beyond the clouds the earth below spins through day and night
+turn_at: 45.5
+ending_echo: >
+  It opens on a wait that cost an age and closes on satellite clocks that really do run fast in
+  orbit, so the strange tale ends on a true case of time keeping another pace.
+characters:
+  - id: kakudmi
+    want: the most worthy husband for his daughter
+    change: from a proud father with a list of suitors to a man who has outlived his age and lets the world go
+  - id: revati
+    want: none of her own in the text; she goes where her father takes her
+    change: from a princess of a lost age to Balarama's bride
+  - id: brahma
+    want: to answer the king truly
+    change: none; he laughs, explains and points the way
+  - id: balarama
+    want: none; he is the answer
+    change: none; he receives Revati
+beats:
+  - t: 0.0
+    end: 7.1
+    beat: a king waits out one song in a heavenly hall; below, ages roll past on earth
+    emotion: 0.2
+    intensity: 0.6
+    colors: ['#0E0A1E', '#E8C070', '#6A8ACF']
+    feel: {kakudmi: calm}
+  - t: 7.1
+    end: 9.1
+    beat: title
+    emotion: 0.2
+    intensity: 0.4
+    colors: ['#0E0A1E', '#E8C070']
+    feel: {kakudmi: neutral}
+  - t: 9.1
+    end: 22.9
+    beat: the king of Kushasthali in the sea and his daughter Revati rise to Brahma's world to ask who should marry her
+    emotion: 0.5
+    intensity: 0.5
+    colors: ['#0A2A3A', '#3FA7B8', '#F2D7A0']
+    feel: {kakudmi: content, revati: calm}
+  - t: 22.9
+    end: 35.4
+    beat: Brahma listens to the Gandharvas' music; the king and Revati sit and wait in silence until it ends
+    emotion: 0.3
+    intensity: 0.3
+    colors: ['#1A1430', '#E8C070', '#B07AD0']
+    feel: {brahma: calm, kakudmi: calm, revati: calm}
+  - t: 35.4
+    end: 45.5
+    beat: the king bows and names his suitors; Brahma bursts out laughing
+    emotion: 0.4
+    intensity: 0.6
+    colors: ['#1A1430', '#F2E6C8', '#E8C070']
+    feel: {kakudmi: content, brahma: content}
+  - t: 45.5
+    end: 59.7
+    beat: every suitor and his whole line is long gone; twenty-seven cycles of the four ages passed on earth while he listened
+    emotion: -0.5
+    intensity: 0.9
+    colors: ['#08060E', '#6A8ACF', '#E8C070']
+    feel: {kakudmi: fear, brahma: stern, revati: sorrow}
+  - t: 59.7
+    end: 66.2
+    beat: Brahma tells him to give Revati to the mighty Balarama, who is on earth now
+    emotion: 0.2
+    intensity: 0.5
+    colors: ['#1A1430', '#F2E6C8', '#5A7ABF']
+    feel: {brahma: calm, kakudmi: awe}
+  - t: 66.2
+    end: 77.2
+    beat: the king comes home to an empty palace; people have grown smaller and weaker
+    emotion: -0.6
+    intensity: 0.6
+    colors: ['#101820', '#7A8A9A', '#C9B07A']
+    feel: {kakudmi: sorrow, revati: sorrow}
+  - t: 77.2
+    end: 83.8
+    beat: Revati is wed to Balarama, and the king walks away to do penance at Badari
+    emotion: 0.5
+    intensity: 0.5
+    colors: ['#1A0E08', '#FFB050', '#F2E6C8']
+    feel: {balarama: content, revati: content, kakudmi: calm}
+  - t: 83.8
+    end: 102.6
+    beat: 'and truly: clocks on satellites in orbit run fast, so they are slowed before launch'
+    emotion: 0.4
+    intensity: 0.5
+    colors: ['#05070F', '#9FD7FF', '#E8C070']
+    feel: {kakudmi: neutral}
+  - t: 102.6
+    end: 120.0
+    beat: the curtain closes
+    emotion: 0.4
+    intensity: 0.3
+    colors: ['#0E0A1E', '#E8C070']
+    feel: {kakudmi: neutral}
+facts:
+  - claim: Kushasthali, the journey, the wait for the music, Brahma's laugh and the twenty-seven ages
+    source: bh32
+  - claim: Brahma sends him to Balarama, the empty palace and the marriage
+    source: bh33
+  - claim: the singers, the ages passing while he listened, the changed people
+    source: vp41
+  - claim: satellite clocks run fast and are set slow before launch
+    source: gps

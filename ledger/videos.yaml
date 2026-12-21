@@ -741,3 +741,60 @@ videos:
   - at: '2026-12-21T10:48:41Z'
     status: in_production
     why: run run-20261221T104841
+- slug: kakudmi-revati
+  story:
+    id: kakudmi-revati
+    title_en: The king who waited out one song and lost the ages
+    title_hi: ककुद्मी और रेवती
+    aliases:
+    - Kakudmi
+    - Kakudmin
+    - Raivata
+    - Revata
+    - Revati's marriage
+    - रेवती
+    - ककुद्मी
+    - Balarama marries Revati
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: '9.3'
+      end: '9.3'
+      edition: Bhaktivedanta translation (vedabase)
+    - text: vishnu-purana
+      start: '4.1'
+      end: '4.1'
+      edition: H. H. Wilson translation (1840)
+    characters:
+    - Kakudmi|Kakudmin|Raivata|ककुद्मी
+    - Revati|रेवती
+    - Brahma|ब्रह्मा
+    - Balarama|Baladeva|बलराम|बलदेव
+    events:
+    - King Kakudmi of Kushasthali finds no man on earth fit for his daughter Revati
+    - he takes her up to Brahma's world to ask the creator whom she should marry
+    - Brahma is listening to the Gandharvas sing, and the king waits until the music ends
+    - he names the suitors he has in mind, and Brahma laughs
+    - twenty-seven cycles of the four ages have passed on earth; every suitor and his line is gone
+    - Brahma tells him to give Revati to Balarama, who is on earth now
+    - the king returns to a changed world, gives Revati to Balarama, and goes to Badari to do penance
+    synopsis: 'King Kakudmi can find no husband good enough for his daughter Revati, so he takes her to Brahma''s
+      world to ask the creator himself. Brahma is listening to the Gandharvas, and the king waits for the song to
+      end. When he names his suitors, Brahma laughs: while they waited, twenty-seven cycles of ages have passed
+      on earth, and every one of those men, their sons and grandsons, is gone. Brahma sends him to Balarama. The
+      king comes back to a world he does not know and gives Revati to Balarama.'
+    notes: One incident, the visit to Brahma and its answer. The plough that shortens Revati is in the Vishnu Purana,
+      not the Bhagavata.
+  status: in_production
+  claim:
+    by: run-20261221T115557
+    at: '2026-12-21T11:55:57Z'
+    slug: kakudmi-revati
+  topic: The king who waited out one song and lost the ages
+  history:
+  - at: '2026-12-21T11:55:57Z'
+    status: claimed
+    why: claimed by run-20261221T115557
+  - at: '2026-12-21T11:55:57Z'
+    status: in_production
+    why: run run-20261221T115557

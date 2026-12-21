@@ -1,0 +1,207 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check kakudmi-revati` runs the research gate on this file.
+story_id: kakudmi-revati
+question: >
+  Why did King Kakudmi take his daughter Revati to Brahma, what happened while he waited in
+  Brahma's hall, what did Brahma tell him, and what did he find when he came back? And is it
+  true that time can pass at different rates?
+sources:
+  - id: bh28
+    title: Srimad Bhagavatam 9.3.28
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/28.htm
+    accessed: "2026-12-21"
+  - id: bh29
+    title: Srimad Bhagavatam 9.3.29
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/29.htm
+    accessed: "2026-12-21"
+  - id: bh30
+    title: Srimad Bhagavatam 9.3.30
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.io
+    url: https://vedabase.io/en/library/sb/9/3/30/
+    accessed: "2026-12-21"
+  - id: bh31
+    title: Srimad Bhagavatam 9.3.31
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/31.htm
+    accessed: "2026-12-21"
+  - id: bh32
+    title: Srimad Bhagavatam 9.3.32
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/32.htm
+    accessed: "2026-12-21"
+  - id: bh33
+    title: Srimad Bhagavatam 9.3.33
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/33.htm
+    accessed: "2026-12-21"
+  - id: bh35
+    title: Srimad Bhagavatam 9.3.35
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/35.htm
+    accessed: "2026-12-21"
+  - id: bh36
+    title: Srimad Bhagavatam 9.3.36
+    kind: translation
+    edition: A. C. Bhaktivedanta Swami, as published on vedabase.net
+    url: https://vedabase.net/sb/9/3/36.htm
+    accessed: "2026-12-21"
+  - id: vp41
+    title: The Vishnu Purana, Book IV, Chapter I
+    kind: translation
+    edition: H. H. Wilson (1840), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/vp/vp093.htm
+    accessed: "2026-12-21"
+  - id: gps
+    title: The Satellite Clock (Penn State, GEOG 862)
+    kind: secondary
+    edition: Penn State College of Earth and Mineral Sciences course notes
+    url: https://courses.ems.psu.edu/geog862/node/1714
+    accessed: "2026-12-21"
+facts:
+  - id: kushasthali
+    claim: Revata built the kingdom of Kushasthali in the ocean.
+    source: bh28
+    ref: Bhagavata 9.3.28
+    quote: "this Revata constructed a kingdom known as Kuśasthalī in the depths of the ocean."
+  - id: eldest
+    claim: Kakudmi was the eldest of Revata's hundred sons.
+    source: bh28
+    ref: Bhagavata 9.3.28
+    quote: "He had one hundred very nice sons, of whom the eldest was Kakudmī."
+  - id: went
+    claim: Kakudmi took his daughter Revati up to Brahma in Brahmaloka to ask whom she should marry.
+    source: bh29
+    ref: Bhagavata 9.3.29
+    quote: "Taking his own daughter, Revatī, Kakudmī went to Lord Brahmā in Brahmaloka,"
+  - id: asked
+    claim: He went there to ask the god where a fit husband for her could be found.
+    source: vp41
+    ref: Vishnu Purana 4.1
+    quote: "he repaired with her to the region of Brahmá to consult the god where a fit bridegroom was to be met with."
+  - id: music
+    claim: When he arrived, Brahma was listening to the Gandharvas' music and had no moment to talk.
+    source: bh30
+    ref: Bhagavata 9.3.30
+    quote: "When Kakudmī arrived there, Lord Brahmā was engaged in hearing musical performances by the Gandharvas"
+  - id: singers
+    claim: Celestial singers, Haha, Huhu and others, were singing before Brahma.
+    source: vp41
+    ref: Vishnu Purana 4.1
+    quote: "the quiristers Háhá, Húhú, and others, were singing before Brahmá;"
+  - id: waited
+    claim: So Kakudmi waited, and when the music ended he bowed to Brahma.
+    source: bh30
+    ref: Bhagavata 9.3.30
+    quote: "Therefore Kakudmī waited, and at the end of the musical performances he offered his obeisances to Lord Brahmā"
+  - id: laughed
+    claim: Hearing him, Brahma laughed aloud.
+    source: bh31
+    ref: Bhagavata 9.3.31
+    quote: "After hearing his words, Lord Brahmā, who is most powerful, laughed loudly and said to Kakudmī:"
+  - id: suitors
+    claim: Every man the king had in his heart for a son-in-law had passed away with time.
+    source: bh31
+    ref: Bhagavata 9.3.31
+    quote: "O King, all those whom you may have decided within the core of your heart to accept as your son-in-law"
+  - id: yugas
+    claim: Twenty-seven cycles of the four ages had passed.
+    source: bh32
+    ref: Bhagavata 9.3.32
+    quote: "Twenty-seven catur-yugas have already passed."
+  - id: lineage
+    claim: The suitors were gone, and so were their sons, grandsons and all who came after them.
+    source: bh32
+    ref: Bhagavata 9.3.32
+    quote: "Those upon whom you may have decided are now gone, and so are their sons, grandsons and other descendants."
+  - id: whilst
+    claim: The ages passed on earth while the king sat listening to Brahma's singers.
+    source: vp41
+    ref: Vishnu Purana 4.1
+    quote: "for many successions of ages have passed away whilst you were listening to our songsters"
+  - id: generations
+    claim: Not even the third or fourth generation of the men he named was still alive.
+    source: vp41
+    ref: Vishnu Purana 4.1
+    quote: "Of those whom you have named the third or fourth generation no longer survives,"
+  - id: baladeva
+    claim: Brahma told him to go and give his daughter to Balarama, who was on earth now.
+    source: bh33
+    ref: Bhagavata 9.3.33
+    quote: "O King, leave here and offer your daughter to Lord Baladeva, who is still present."
+  - id: vishnu
+    claim: Brahma said Balarama is the Supreme Lord, of whom Vishnu is a portion, and fit to receive her.
+    source: bh33
+    ref: Bhagavata 9.3.33
+    quote: "Indeed, He is the Supreme Personality of Godhead, whose plenary portion is Lord Viṣṇu."
+  - id: returned
+    claim: Kakudmi bowed to Brahma and went back home.
+    source: bh35
+    ref: Bhagavata 9.3.35
+    quote: "Having received this order from Lord Brahmā, Kakudmī offered obeisances unto him and returned to his own residence."
+  - id: vacant
+    claim: He found his home empty, his brothers and kin long gone.
+    source: bh35
+    ref: Bhagavata 9.3.35
+    quote: "He then saw that his residence was vacant, having been abandoned by his brothers and other relatives,"
+  - id: dwindled
+    claim: On earth he found people grown smaller, weaker and duller than in his day.
+    source: vp41
+    ref: Vishnu Purana 4.1
+    quote: "the race of men dwindled in stature, reduced in vigour, and enfeebled in intellect"
+  - id: gave
+    claim: The king gave his daughter to the mighty Balarama.
+    source: bh36
+    ref: Bhagavata 9.3.36
+    quote: "Thereafter, the King gave his most beautiful daughter in charity to the supremely powerful Baladeva"
+  - id: badari
+    claim: Then he left the world behind and went to Badari to worship Nara-Narayana.
+    source: bh36
+    ref: Bhagavata 9.3.36
+    quote: "and then retired from worldly life and went to Badarikāśrama to please Nara-Nārāyaṇa."
+  - id: plough
+    claim: In the Vishnu Purana, Balarama shortened Revati with the tip of his plough before she became his wife.
+    source: vp41
+    ref: Vishnu Purana 4.1
+    quote: "the chief, whose banner is a palm-tree, shortened her with the end of his ploughshare"
+  - id: gps-fast
+    claim: The clocks on GPS satellites run about 38 microseconds a day faster than clocks on earth.
+    source: gps
+    ref: The satellite clock
+    quote: "the clocks in the GPS satellites in space appear to run faster by about 38 microseconds a day"
+  - id: gps-set
+    claim: Their frequency is set slightly low before launch so that they keep earth's time in orbit.
+    source: gps
+    ref: The satellite clock
+    quote: "their frequencies are set to 10.22999999543 MHz before they are launched into space."
+variants:
+  - what: How much time passed. The Bhagavata counts twenty-seven cycles of the four ages; the Vishnu Purana says only many successions of ages, so that the third or fourth generation of the suitors is gone.
+    sources: [bh32, vp41]
+    choice: The film follows the Bhagavata's count, twenty-seven cycles of the four ages, and adds no figure in years.
+  - what: Who sings before Brahma. The Bhagavata says the Gandharvas; the Vishnu Purana names the singers Haha and Huhu.
+    sources: [bh30, vp41]
+    choice: The film calls them the Gandharvas, the singers of heaven, true of both.
+  - what: What the king finds at home. The Bhagavata says his house was empty, his kin scattered in fear of the Yakshas; the Vishnu Purana says men had grown small and weak and Kushasthali had become Dwaraka.
+    sources: [bh35, vp41]
+    choice: The film shows the empty house and the changed people, and leaves the Yakshas and Dwaraka out.
+  - what: Revati's height. The Vishnu Purana says Balarama shortened her with his plough; the Bhagavata does not tell it.
+    sources: [vp41, bh36]
+    choice: The film ends on the marriage the Bhagavata tells and leaves the plough out.
+not_in_source:
+  - that the king waited only a few minutes (popular tellings; the texts say only that he waited until the music ended)
+  - any figure in years for the time that passed (retellings convert the yugas into millions of years)
+  - that the story is about time dilation or that its tellers knew of it (a modern comparison; the film says only that time truly can run at different rates)
+  - the plough as part of the Bhagavata telling (it is in the Vishnu Purana)
+verdict: go
+why: >
+  Both texts tell the journey to Brahma, the wait while the singers sing, Brahma's answer that
+  ages have passed and every suitor is gone, and the gift of Revati to Balarama; the GPS clocks
+  give the viewer a true, everyday case of time running at a different rate.

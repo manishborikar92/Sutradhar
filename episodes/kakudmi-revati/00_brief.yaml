@@ -1,0 +1,19 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: kakudmi-revati
+story_id: kakudmi-revati              # set by `run` from the topic research it chose (research/topics/)
+topic: "The king who waited out one song and lost the ages"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 120.0  # estimate from the script; set from the recorded takes
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who know Balarama and have heard that the Puranas speak of vast ages, but not the story of the king who waited in Brahma's hall"
+must_have:
+  - the opening claim that one wait cost a king an age, answered by the end
+  - King Kakudmi taking Revati to Brahma and waiting until the Gandharvas' music ends
+  - Brahma laughing and telling him that twenty-seven cycles of the four ages have passed and every suitor is gone
+  - the king's return to an empty palace and Revati given to Balarama
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

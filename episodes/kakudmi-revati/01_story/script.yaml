@@ -1,0 +1,127 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. One narrator tells the whole story, as the
+# reference films do: the characters never speak, they act; their words are quoted by the narrator.
+language: hi
+title: एक गीत, सत्ताईस युग
+hooks_considered:
+  - "एक राजा, बस एक गीत ख़त्म होने तक रुका। पर जब वो धरती पर लौटा, तो वहाँ युग बीत चुके थे।"
+  - "ब्रह्मा जी हँसे, और बोले, राजन, तुम्हारा चुना हुआ हर दामाद, कब का मर चुका है।"
+  - "क्या समय हर जगह एक सी रफ़्तार से चलता है? पुराणों की एक कहानी कहती है, नहीं।"
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K      # Viraj
+lines:
+  - id: hook
+    kind: narration
+    who: narrator
+    text: "एक राजा, बस एक गीत ख़त्म होने तक रुका। पर जब वो धरती पर लौटा, तो वहाँ युग बीत चुके थे।"
+    facts: [waited, whilst, yugas]
+    direction: intrigued
+  - id: title
+    kind: framing
+    text: "एक गीत, सत्ताईस युग"
+  - id: king
+    kind: narration
+    who: narrator
+    text: "समुद्र के बीच बसे राज्य, कुशस्थली के राजा थे ककुद्मी। और उनकी एक बेटी थी, रेवती।"
+    facts: [kushasthali, eldest, went, gave]
+    direction: warmly
+  - id: journey
+    kind: narration
+    who: narrator
+    text: "रेवती के लिए सबसे योग्य वर कौन होगा, ये पूछने राजा उसे लेकर ख़ुद ब्रह्मा जी के पास, ब्रह्मलोक चल पड़े।"
+    facts: [went, asked]
+    direction: hopeful
+  - id: music
+    kind: narration
+    who: narrator
+    text: "पर वहाँ ब्रह्मा जी गंधर्वों का संगीत सुन रहे थे। राजा से बात करने का, एक पल भी नहीं था।"
+    facts: [music, singers]
+    direction: gently
+  - id: wait
+    kind: narration
+    who: narrator
+    text: "तो राजा, बेटी के साथ चुपचाप बैठे रहे... जब तक संगीत ख़त्म नहीं हुआ।"
+    facts: [waited]
+    direction: patient
+  - id: names
+    kind: narration
+    who: narrator
+    text: "फिर उन्होंने प्रणाम किया, और उन राजकुमारों के नाम गिनाए, जिन्हें वो अपना दामाद बनाना चाहते थे।"
+    facts: [waited, suitors, generations]
+    direction: eager
+  - id: laugh
+    kind: narration
+    who: narrator
+    text: "ये सुनते ही, ब्रह्मा जी ज़ोर से हँस पड़े।"
+    facts: [laughed]
+    direction: amused
+  - id: gone
+    kind: narration
+    who: narrator
+    text: "बोले, राजन, जिन्हें तुमने मन में चुना था, वो सब तो कब के जा चुके। उनके बेटे, पोते, पूरा वंश भी।"
+    facts: [suitors, lineage, generations]
+    direction: gentle
+  - id: yugas
+    kind: narration
+    who: narrator
+    text: "जितनी देर तुम यहाँ संगीत सुनते रहे, उतनी देर में धरती पर, सत्ताईस बार चारों युग बीत गए।"
+    facts: [yugas, whilst]
+    direction: grave
+  - id: balarama
+    kind: narration
+    who: narrator
+    text: "अब जाओ, अपनी बेटी बलराम को सौंप दो। वो महाबली हैं, और इस समय धरती पर ही हैं।"
+    facts: [baladeva, vishnu]
+    direction: kind
+  - id: return
+    kind: narration
+    who: narrator
+    text: "राजा प्रणाम करके धरती पर लौटे। पर उनका महल सूना पड़ा था। भाई, परिवार, सब जा चुके थे।"
+    facts: [returned, vacant]
+    direction: hushed
+  - id: people
+    kind: narration
+    who: narrator
+    text: "लोग भी बदल गए थे। पहले से छोटे, और कमज़ोर।"
+    facts: [dwindled]
+    direction: wondering
+  - id: wedding
+    kind: narration
+    who: narrator
+    text: "तब राजा ने रेवती का विवाह बलराम से कर दिया, और ख़ुद तप करने, बदरिकाश्रम चले गए।"
+    facts: [gave, badari]
+    direction: peaceful
+  - id: truly
+    kind: narration
+    who: narrator
+    text: "और सच में, समय हर जगह एक सी रफ़्तार से नहीं चलता।"
+    facts: [gps-fast]
+    direction: thoughtful
+  - id: gps
+    kind: narration
+    who: narrator
+    text: "अंतरिक्ष में घूमते जीपीएस उपग्रहों की घड़ियाँ, धरती की घड़ियों से रोज़ करीब अड़तीस माइक्रोसेकंड आगे निकल जाती हैं।"
+    facts: [gps-fast]
+    direction: curious
+  - id: slowed
+    kind: narration
+    who: narrator
+    text: "इसीलिए उन्हें भेजने से पहले ही, थोड़ा धीमा कर दिया जाता है।"
+    facts: [gps-set]
+    direction: matter-of-fact
+  - id: moral
+    kind: framing
+    who: narrator
+    text: "समय सबके लिए एक जैसा नहीं चलता। पर रुकता किसी के लिए नहीं।"
+    facts: []
+    direction: wise
+  - id: curtain
+    kind: framing
+    who: narrator
+    text: "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।"
+    facts: []
+    direction: warm
+ending: >
+  The king comes back to an empty palace in a changed world, gives Revati to Balarama and leaves
+  to do penance; then the narrator turns to the satellite clocks that run fast in orbit, so the
+  opening claim, that one song cost an age, ends on a true case of time running at another rate.

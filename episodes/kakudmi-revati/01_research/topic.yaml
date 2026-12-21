@@ -1,0 +1,112 @@
+from: research/topics/2026-12-21-kakudmi.yaml
+chosen:
+  story:
+    id: kakudmi-revati
+    title_en: The king who waited out one song and lost the ages
+    title_hi: ककुद्मी और रेवती
+    aliases:
+    - Kakudmi
+    - Kakudmin
+    - Raivata
+    - Revata
+    - Revati's marriage
+    - रेवती
+    - ककुद्मी
+    - Balarama marries Revati
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: '9.3'
+      end: '9.3'
+      edition: Bhaktivedanta translation (vedabase)
+    - text: vishnu-purana
+      start: '4.1'
+      end: '4.1'
+      edition: H. H. Wilson translation (1840)
+    characters:
+    - Kakudmi|Kakudmin|Raivata|ककुद्मी
+    - Revati|रेवती
+    - Brahma|ब्रह्मा
+    - Balarama|Baladeva|बलराम|बलदेव
+    events:
+    - King Kakudmi of Kushasthali finds no man on earth fit for his daughter Revati
+    - he takes her up to Brahma's world to ask the creator whom she should marry
+    - Brahma is listening to the Gandharvas sing, and the king waits until the music ends
+    - he names the suitors he has in mind, and Brahma laughs
+    - twenty-seven cycles of the four ages have passed on earth; every suitor and his line is gone
+    - Brahma tells him to give Revati to Balarama, who is on earth now
+    - the king returns to a changed world, gives Revati to Balarama, and goes to Badari to do penance
+    synopsis: 'King Kakudmi can find no husband good enough for his daughter Revati, so he takes her to Brahma''s
+      world to ask the creator himself. Brahma is listening to the Gandharvas, and the king waits for the song to
+      end. When he names his suitors, Brahma laughs: while they waited, twenty-seven cycles of ages have passed
+      on earth, and every one of those men, their sons and grandsons, is gone. Brahma sends him to Balarama. The
+      king comes back to a world he does not know and gives Revati to Balarama.'
+    notes: One incident, the visit to Brahma and its answer. The plough that shortens Revati is in the Vishnu Purana,
+      not the Bhagavata.
+  hook: एक राजा बस एक गीत सुनने भर रुका। लौटा, तो धरती पर युग बीत चुके थे।
+  real_world: 'Time truly runs at different rates: the clocks on GPS satellites run about 38 microseconds a day
+    fast against clocks on earth, so their frequency is set slightly low before launch.'
+  interest:
+  - signal: the tale is retold as the Hindu story of time dilation on explainer pages and in comments under films
+      like Interstellar
+    source: web search, 2026-12-21
+  - signal: Revati and Balarama's marriage is widely known; the reason for it
+    source: web search (Wikipedia, blogs), 2026-12-21
+  sources:
+  - title: Srimad Bhagavatam 9.3.32 (Bhaktivedanta translation, vedabase.net)
+    ref: 9.3.32
+    url: https://vedabase.net/sb/9/3/32.htm
+    quote: Twenty-seven catur-yugas have already passed.
+    primary: true
+  - title: Srimad Bhagavatam 9.3.31 (Bhaktivedanta translation, vedabase.net)
+    ref: 9.3.31
+    url: https://vedabase.net/sb/9/3/31.htm
+    quote: After hearing his words, Lord Brahmā, who is most powerful, laughed loudly and said to Kakudmī
+    primary: true
+  - title: The Vishnu Purana, Book IV, chapter 1 (H. H. Wilson, sacred-texts.com)
+    ref: '4.1'
+    url: https://sacred-texts.com/hin/vp/vp093.htm
+    quote: for many successions of ages have passed away whilst you were listening to our songsters
+    primary: true
+  - title: The Satellite Clock (Penn State, GEOG 862)
+    ref: satellite clock
+    url: https://courses.ems.psu.edu/geog862/node/1714
+    quote: the clocks in the GPS satellites in space appear to run faster by about 38 microseconds a day
+  scores:
+    hook: 5
+    curiosity: 5
+    originality: 4
+    accuracy: 5
+    visual: 4
+  reasons:
+    hook: a short wait that costs a whole age is the strongest twist a viewer can hear in one line
+    curiosity: people ask whether the Puranas knew that time can pass at different rates
+    originality: usually told as a list of yuga numbers, rarely as one scene with a waiting father
+    accuracy: the visit, the wait, Brahma's laugh, the twenty-seven ages and Balarama are plain in Bhagavata 9.3.29-36
+    visual: a king and princess rising through the sky, Brahma's hall of music, ages sweeping past, a changed city
+  risks:
+  - the count of ages is the Bhagavata's (twenty-seven catur-yugas); the Vishnu Purana says only many successions
+    of ages; the film follows the Bhagavata
+  - the plough that shortens Revati is the Vishnu Purana's alone; the film may show it only as that text's telling,
+    or leave it out
+  - the time-dilation tie is a comparison, not a claim that the text knew physics; the film says only that time
+    truly runs at different rates
+ranking:
+- id: kakudmi-revati
+  title: The king who waited out one song and lost the ages
+  score: 4.667
+  ok: true
+  why:
+  - '4.67: hook 5, curiosity 5, originality 4, accuracy 5, visual 4'
+- id: gajendra-moksha
+  title: The elephant who called out from the lake
+  score: 3.75
+  ok: true
+  why:
+  - '3.75: hook 4, curiosity 3, originality 3, accuracy 4, visual 5'
+- id: dhruva-tara
+  title: The five-year-old who became the pole star
+  score: 3.417
+  ok: true
+  why:
+  - '3.42: hook 4, curiosity 3, originality 2, accuracy 4, visual 4'

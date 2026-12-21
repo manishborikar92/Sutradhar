@@ -1,0 +1,22 @@
+# Story Editor: read the script through before any voice is recorded, as someone who has never
+# heard the story would hear it, aloud. Note where the picture or sound carries meaning. Answer each question in config.yaml
+# story_edit.questions yes or no, with what in the script shows it. A no means change the script
+# and read it again. Add questions of your own where this story needs them.
+# `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,
+# and a changed script must be read again.
+script: "b9a27102bee4"
+reader: story editor (read aloud as a newcomer)
+approved: true          # Manish approved the script and one Viraj take, 2026-12-21 12:17Z ("Record it")
+answers:
+  hook: { ok: true, note: "The first sentence pair holds the whole twist: a king waited only until one song ended, and came back to find ages gone. A viewer gets the strangeness in under seven seconds, with the picture of the hall above and the spinning earth below." }
+  curiosity_gap: { ok: true, note: "Why one song cost ages, and what the king found, is held back until Brahma laughs at about 43 s and explains at about 46-59 s; the empty palace waits until about 66 s." }
+  names: { ok: true, note: "Kushasthali is introduced as 'the kingdom in the middle of the sea'; Brahmalok is said as 'to Brahma ji, to Brahmalok'; Gandharvas come with 'sangeet', so they read as heaven's musicians; 'chaaron yug' is common Hindi; Balarama is a household name and Brahma calls him 'mahabali'; Badarikashram carries 'ashram' and 'tap karne', so it reads as a place of penance." }
+  followable: { ok: true, note: "Told in order, one step a line: the king and his daughter, the question, the journey, the music, the wait, the names, the laugh, the answer, the ages, the advice, the return, the changed people, the wedding, then the clocks." }
+  spoken_naturalness: { ok: true, note: "Short spoken phrases with pauses; Brahma's words open with 'bole, rajan' and run on in 'tum', as people retell a speech; 'kab ke ja chuke', 'soona pada tha' and 'aage nikal jaati hain' are everyday Hindi." }
+  show_over_tell: { ok: true, note: "The picture carries the hall of music, the father and daughter sitting still, the laugh, ages wheeling past below, the empty palace and the smaller people; the narration states the twenty-seven ages because no picture alone could give the count." }
+  turns: { ok: true, note: "The turn is Brahma's laugh and its reason: the viewer, like the king, expects an answer about the suitors and instead hears that they died ages ago; the king's eagerness in the line before makes the drop felt." }
+  one_incident: { ok: true, note: "One incident, the visit to Brahma and what it cost, from the question to the marriage it leads to; Revata's line, the Yakshas, Dwaraka and the plough are left out." }
+  who_speaks: { ok: true, note: "Only the narrator speaks. Brahma's reply begins with 'bole, rajan' and the next two lines stay in his 'tum' to the king, so it is clear they are his words; the return line goes back to 'raja' in the third person." }
+  ending: { ok: true, note: "The story resolves on Revati's wedding to Balarama and the king leaving the world for penance; then 'aur sach mein' turns to the clocks, and the moral and the curtain line close it." }
+  earned_payoff: { ok: true, note: "The opening promise, one song and ages gone, is explained by Brahma and shown in the empty palace; the satellite clocks then give the viewer a true, checkable case of time running at another rate, so the strange tale lands on something real." }
+changes: "Changed 'Badari' to 'Badarikashram' so a newcomer hears a hermitage; cut 'unke paas' from the music line and 'antariksh mein' from the clocks line so the narration fits the film."
