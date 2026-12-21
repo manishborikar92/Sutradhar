@@ -1,0 +1,22 @@
+# Story Editor: read the script through before any voice is recorded, as someone who has never
+# heard the story would hear it, aloud. Note where the picture or sound carries meaning. Answer each question in config.yaml
+# story_edit.questions yes or no, with what in the script shows it. A no means change the script
+# and read it again. Add questions of your own where this story needs them.
+# `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,
+# and a changed script must be read again.
+script: "5a148e0c5303"
+reader: story editor (read aloud as a newcomer)
+approved: true          # Manish approved the script and one Viraj take, 2026-12-21 12:47Z ("Record it")
+answers:
+  hook: { ok: true, note: "The first line is a riddle anyone can try at home: drop salt in water, by morning you cannot see it, but did it really go? With the picture of a lump melting in a clay pot, the viewer has a question in under seven seconds." }
+  curiosity_gap: { ok: true, note: "The riddle is held open through the son's story and only comes back at about 45 s with the salt, and is answered by the three tastes at about 60 s and the father's words after; the viewer waits for both the salt and the proud son's comeuppance." }
+  names: { ok: true, note: "Svetaketu is named as the one who went to study at twelve; Uddalaka comes as 'pita Uddalak'; 'ved' is common Hindi; tattvamasi is said once and glossed at once as 'vo tum hi ho'; 'sukshm saar' and 'aatma' are known devotional Hindi and the line says it is the soul of the whole world." }
+  followable: { ok: true, note: "Told in order, one step a line: the son goes and comes back, his pride, the question, his silence, the salt at night, the search at dawn, the three tastes, the father's meaning, then the sea." }
+  spoken_naturalness: { ok: true, note: "Short spoken phrases; 'chaal mein akad thi, chehre par guroor', 'bas ek baat poochhi', 'dheere se bola' and 'kahin nahin dikha' are everyday Hindi; the father's words run on after 'bole' and 'kaha' as people retell speech." }
+  show_over_tell: { ok: true, note: "The picture carries the stiff walk home, the son falling quiet, the lump dropped in at night, the hand searching clear water at dawn and the three sips; the narration says 'namkeen' three times so the viewer tastes it with him rather than being told the lesson first." }
+  turns: { ok: true, note: "The turn is the three tastes: the viewer, like the son, has just been told the salt is gone, and every sip says it is not; the father's line then turns the salt into the son himself, which the proud opening makes land." }
+  one_incident: { ok: true, note: "One incident, the son's return and the one lesson that answers his father's question; the clay example, the banyan seed and the other lessons of the sixth chapter are left out." }
+  who_speaks: { ok: true, note: "Only the narrator speaks. The father's question opens with 'pita Uddalak ne poochha', the son's reply with 'dheere se bola', and the tasting with 'pita bole'; in the tasting each 'namkeen' falls on the picture of the son sipping, so it is his answer. 'Tab pita ne kaha' opens the father's meaning." }
+  ending: { ok: true, note: "The story resolves on the father's tattvamasi to his son; then 'aur sach mein' turns to the sea's unseen salt, and the moral and the curtain line close it." }
+  earned_payoff: { ok: true, note: "The opening riddle, did the salt really go, is answered three times by taste and then given its meaning; the sea figures give the viewer a true, checkable case of salt that is there and unseen, so the old lesson lands on something real." }
+changes: "Kept the clay example out so the salt is the one picture; changed 'tal se' to 'neeche se' so a newcomer hears 'from the bottom' at once."

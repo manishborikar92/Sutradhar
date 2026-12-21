@@ -798,3 +798,55 @@ videos:
   - at: '2026-12-21T11:55:57Z'
     status: in_production
     why: run run-20261221T115557
+- slug: svetaketu-salt
+  story:
+    id: svetaketu-salt
+    title_en: The salt that vanished in the water
+    title_hi: नमक और पानी
+    aliases:
+    - Svetaketu
+    - Shvetaketu
+    - Uddalaka Aruni
+    - Aruni
+    - tat tvam asi
+    - तत्त्वमसि
+    - श्वेतकेतु
+    - उद्दालक
+    - salt in water
+    kind: scripture
+    anchors:
+    - text: chandogya-upanishad
+      start: '6.1'
+      end: '6.13'
+      edition: F. Max Müller translation (SBE vol. 1
+    characters:
+    - Svetaketu|Shvetaketu|श्वेतकेतु
+    - Uddalaka|Aruni|Uddalaka Aruni|उद्दालक|आरुणि
+    events:
+    - Svetaketu goes to a teacher at twelve and comes home at twenty-four, having studied all the Vedas, conceited
+      and stern
+    - his father Uddalaka asks whether he learned the teaching by which the unheard becomes heard
+    - Svetaketu says his teachers cannot have known it and asks his father to tell him
+    - the father has him put a lump of salt in water overnight
+    - in the morning the son cannot find the salt, for it has melted
+    - he tastes the water from the top, the middle and the bottom, and each time it is salt
+    - the father says the True is in the body unseen, as the salt is in the water, and ends, thou art it
+    synopsis: 'Svetaketu comes home after twelve years of study, sure he knows everything. His father Uddalaka asks
+      one question he cannot answer, and then has him drop a lump of salt into a bowl of water overnight. In the
+      morning the salt is nowhere to be seen, yet every sip, from the top, the middle and the bottom, tastes of
+      it. So, says the father, the True is in you, unseen but everywhere: tat tvam asi, thou art that.'
+    notes: One incident, the son's return and the salt lesson (6.1 frames it, 6.13 is the lesson). The banyan seed
+      of 6.12 and the other examples are left out.
+  status: in_production
+  claim:
+    by: run-20261221T124138
+    at: '2026-12-21T12:41:38Z'
+    slug: svetaketu-salt
+  topic: The salt that vanished in the water
+  history:
+  - at: '2026-12-21T12:41:38Z'
+    status: claimed
+    why: claimed by run-20261221T124138
+  - at: '2026-12-21T12:41:38Z'
+    status: in_production
+    why: run run-20261221T124138

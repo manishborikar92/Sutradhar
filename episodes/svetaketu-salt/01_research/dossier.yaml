@@ -1,0 +1,170 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check svetaketu-salt` runs the research gate on this file.
+story_id: svetaketu-salt
+question: >
+  How did Svetaketu come home from his studies, what did his father Uddalaka ask him that he
+  could not answer, and how did a lump of salt in a bowl of water answer it? And is there really
+  salt in water that no one can see?
+sources:
+  - id: mm61
+    title: The Upanishads, Part 1 (SBE 1), Khândogya-upanishad, Sixth Prapâthaka, First Khanda
+    kind: translation
+    edition: F. Max Müller (1879), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/sbe01/sbe01119.htm
+    accessed: "2026-12-21"
+  - id: mm613
+    title: The Upanishads, Part 1 (SBE 1), Khândogya-upanishad, Sixth Prapâthaka, Thirteenth Khanda
+    kind: translation
+    edition: F. Max Müller (1879), as published on sacred-texts.com
+    url: https://sacred-texts.com/hin/sbe01/sbe01131.htm
+    accessed: "2026-12-21"
+  - id: lk6131
+    title: Chandogya Upanishad, verses 6.13.1-2
+    kind: translation
+    edition: Swami Lokeswarananda, as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/chandogya-upanishad-english/d/doc239320.html
+    accessed: "2026-12-21"
+  - id: lk6133
+    title: Chandogya Upanishad, verse 6.13.3
+    kind: translation
+    edition: Swami Lokeswarananda, as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/chandogya-upanishad-english/d/doc239321.html
+    accessed: "2026-12-21"
+  - id: usgs
+    title: Why is the ocean salty? (U.S. Geological Survey FAQ)
+    kind: secondary
+    edition: U.S. Geological Survey, Water Science School FAQ
+    url: https://www.usgs.gov/faqs/why-ocean-salty
+    accessed: "2026-12-21"
+facts:
+  - id: aruneya
+    claim: Svetaketu was of the line of Aruna; his father is Aruni, called Uddalaka.
+    source: mm61
+    ref: Chandogya 6.1.1
+    quote: "There lived once Svetaketu Âruneya (the grandson of Aruna)."
+  - id: twelve
+    claim: He went to his teacher at twelve years old.
+    source: mm61
+    ref: Chandogya 6.1.2
+    quote: "Having begun his apprenticeship (with a teacher) when he was twelve years of age"
+  - id: twentyfour
+    claim: He came back to his father at twenty-four, having studied all the Vedas.
+    source: mm61
+    ref: Chandogya 6.1.2
+    quote: "returned to his father, when he was twenty-four, having then studied all the Vedas"
+  - id: proud
+    claim: He came home proud, sure of his learning, and stern.
+    source: mm61
+    ref: Chandogya 6.1.2
+    quote: "conceited, considering himself well-read, and stern."
+  - id: unheard
+    claim: His father asked whether he had learned the teaching by which what cannot be heard is heard.
+    source: mm61
+    ref: Chandogya 6.1.3
+    quote: "have you ever asked for that instruction by which we hear what cannot be heard"
+  - id: unknown
+    claim: The same teaching by which what cannot be known is known.
+    source: mm61
+    ref: Chandogya 6.1.3
+    quote: "by which we perceive what cannot be perceived, by which we know what cannot be known"
+  - id: clay
+    claim: The father gave an example, that by one lump of clay all that is made of clay is known.
+    source: mm61
+    ref: Chandogya 6.1.4
+    quote: "by one clod of clay all that is made of clay is known"
+  - id: notknow
+    claim: Svetaketu said his teachers surely did not know it, and asked his father to teach him.
+    source: mm61
+    ref: Chandogya 6.1.7
+    quote: "Surely those venerable men (my teachers) did not know that."
+  - id: placesalt
+    claim: The father told him to put salt in water and come to him in the morning.
+    source: mm613
+    ref: Chandogya 6.13.1
+    quote: "Place this salt in water, and then wait on me in the morning."
+  - id: lump
+    claim: It was a lump of salt that he put into the water.
+    source: lk6131
+    ref: Chandogya 6.13.1
+    quote: "Put this lump of salt into water and come to me in the morning."
+  - id: notfound
+    claim: In the morning the son looked for the salt and could not find it, because it had melted.
+    source: mm613
+    ref: Chandogya 6.13.1
+    quote: "The son having looked for it, found it not, for, of course, it was melted."
+  - id: dissolved
+    claim: He could not find it, for the salt had dissolved in the water.
+    source: lk6131
+    ref: Chandogya 6.13.1
+    quote: "Śvetaketu looked, but he could not find it, as the salt had dissolved in the water."
+  - id: surface
+    claim: The father had him taste the water from the surface; it was salt.
+    source: mm613
+    ref: Chandogya 6.13.2
+    quote: "Taste it from the surface of the water. How is it?"
+  - id: middle
+    claim: Then from the middle; it was salt again.
+    source: lk6131
+    ref: Chandogya 6.13.2
+    quote: "Drink it from the middle. How does it taste?"
+  - id: bottom
+    claim: Then from the bottom; each time the water tasted of salt.
+    source: lk6131
+    ref: Chandogya 6.13.2
+    quote: "Drink it from the bottom. How does it taste?"
+  - id: unseen
+    claim: In the same way, the father said, the True is here in the body, though you do not see it.
+    source: mm613
+    ref: Chandogya 6.13.2
+    quote: "Here also, in this body, forsooth, you do not perceive the True (Sat), my son; but there indeed it is."
+  - id: cannotsee
+    claim: The Self is in the body, yet it cannot be seen there.
+    source: lk6131
+    ref: Chandogya 6.13.2
+    quote: "Similarly, O Somya, Sat [the Self] is here in this body, yet you cannot see it in the body."
+  - id: essence
+    claim: That subtle essence is the self of all that exists.
+    source: mm613
+    ref: Chandogya 6.13.3
+    quote: "That which is the subtile essence, in it all that exists has its self."
+  - id: thouart
+    claim: It is the True, it is the Self, and you, Svetaketu, are that.
+    source: mm613
+    ref: Chandogya 6.13.3
+    quote: "It is the True. It is the Self, and thou, O Svetaketu, art it."
+  - id: thatthouart
+    claim: The subtlest of all is the Self of all this.
+    source: lk6133
+    ref: Chandogya 6.13.3
+    quote: "That which is the subtlest of all is the Self of all this."
+  - id: sea-share
+    claim: About three and a half percent of the weight of seawater is dissolved salt.
+    source: usgs
+    ref: Why is the ocean salty?
+    quote: "about 3.5% of the weight of seawater comes from the dissolved salts"
+  - id: sea-layer
+    claim: Taken out and spread over the land, the ocean's salt would make a layer more than 500 feet thick.
+    source: usgs
+    ref: Why is the ocean salty?
+    quote: "would form a layer more than 500 feet (166 meters) thick"
+variants:
+  - what: The closing words. Max Müller renders them thou art it; Lokeswarananda, That thou art; the Sanskrit is tat tvam asi.
+    sources: [mm613, lk6133]
+    choice: The film says the Sanskrit, tat tvam asi, and glosses it in plain Hindi, वो तुम हो.
+  - what: What is in the water. Max Müller says salt, Lokeswarananda a lump of salt.
+    sources: [mm613, lk6131]
+    choice: The film shows a lump (डली) of salt, true of both.
+  - what: What the son had studied. 6.1 says all the Vedas; the khandas between 6.1 and 6.13 hold many other lessons from the father.
+    sources: [mm61, mm613]
+    choice: The film keeps the return and the one question (6.1) and the salt (6.13), and does not say the salt was the first or only lesson.
+not_in_source:
+  - that Svetaketu cried, apologised or touched his father's feet (retellings add it; the texts say only that he asked his father to teach him)
+  - a bowl of a given kind or a night of a given length (the text says only water and the morning)
+  - that the sages knew how salt dissolves into ions (the film makes the sea a comparison, not a claim about the text)
+  - the banyan seed lesson of 6.12 (a separate lesson; left out)
+verdict: go
+why: >
+  The Chandogya tells the proud son's return, the father's question, the salt put in water
+  overnight, the son who cannot find it, the three tastes and the closing tat tvam asi plainly
+  in 6.1 and 6.13, in two translations; the USGS figures give the viewer a true, everyday case
+  of salt that is there and unseen.

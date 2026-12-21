@@ -1,0 +1,1865 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-f0e6a0d6d6c8.mp3",
+   "key": "f0e6a0d6d6c88f4eef3e5aa8622270970fb49e2e0adc417417f8ff3a28189f60",
+   "text": "पानी में नमक की एक डली डालो। सुबह तक वो दिखेगी नहीं। पर क्या वो सच में चली गई?",
+   "chars": 78,
+   "duration": 7.04,
+   "lead": 0.2,
+   "tail": 0.12,
+   "peak_dbfs": -4.6,
+   "rate": 5.21,
+   "words": [
+    [
+     "पानी",
+     0.16,
+     0.48
+    ],
+    [
+     "में",
+     0.56,
+     0.8
+    ],
+    [
+     "नमक",
+     0.96,
+     1.28
+    ],
+    [
+     "की",
+     1.32,
+     1.52
+    ],
+    [
+     "एक",
+     1.6,
+     1.84
+    ],
+    [
+     "डली",
+     1.88,
+     2.04
+    ],
+    [
+     "डालो",
+     2.08,
+     2.88
+    ],
+    [
+     "सुबह",
+     3.04,
+     3.28
+    ],
+    [
+     "तक",
+     3.36,
+     3.48
+    ],
+    [
+     "वो",
+     3.52,
+     3.6
+    ],
+    [
+     "दिखेगी",
+     3.68,
+     4.0
+    ],
+    [
+     "नहीं",
+     4.08,
+     4.64
+    ],
+    [
+     "पर",
+     4.96,
+     5.28
+    ],
+    [
+     "क्या",
+     5.68,
+     5.8
+    ],
+    [
+     "वो",
+     5.84,
+     6.0
+    ],
+    [
+     "सच",
+     6.08,
+     6.24
+    ],
+    [
+     "में",
+     6.32,
+     6.44
+    ],
+    [
+     "चली",
+     6.48,
+     6.64
+    ],
+    [
+     "गई",
+     6.68,
+     7.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "timYE1HLyeZOTcWZHROU",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e01e2daaf2658e840b372c420319766efd9ba63d8fea9c549d76e02e32387468",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation w5cpB82OSyU6gwyfOeDq, default settings, one take, 45 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-84ca4f17eecd.mp3",
+   "key": "84ca4f17eecd8a6ce61f780aa342d7ae7f8aadd1d59b1a714881afb6aa8c86ff",
+   "text": "पानी में छिपा नमक",
+   "chars": 17,
+   "duration": 2.0,
+   "lead": 0.04,
+   "tail": 0.36,
+   "peak_dbfs": -4.7,
+   "rate": 5.0,
+   "words": [
+    [
+     "पानी",
+     0.0,
+     0.32
+    ],
+    [
+     "में",
+     0.4,
+     0.56
+    ],
+    [
+     "छिपा",
+     0.64,
+     0.96
+    ],
+    [
+     "नमक",
+     1.12,
+     2.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "25fNOpGtdTQ4RKj6ZstC",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b7a62e2a83e578fc6dece17d584a95619a595870e81dfae0d4386e48d82e96dd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation GVTv6kcYStMkp9zJum2k, default settings, one take, 9 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "home": {
+   "id": "home",
+   "file": "home-5300dec78612.mp3",
+   "key": "5300dec786125e3b63955b8ac93a80411aa3dffa75f032663f81d75227714ebb",
+   "text": "बारह साल की उम्र में श्वेतकेतु गुरु के पास पढ़ने गया था। चौबीस का होकर लौटा, तो सारे वेद पढ़ चुका था।",
+   "chars": 101,
+   "duration": 7.92,
+   "lead": 0.06,
+   "tail": 0.16,
+   "peak_dbfs": -3.49,
+   "rate": 5.58,
+   "words": [
+    [
+     "बारह",
+     0.224,
+     0.4
+    ],
+    [
+     "साल",
+     0.56,
+     0.72
+    ],
+    [
+     "की",
+     0.8,
+     0.92
+    ],
+    [
+     "उम्र",
+     0.96,
+     1.12
+    ],
+    [
+     "में",
+     1.2,
+     1.6
+    ],
+    [
+     "श्वेतकेतु",
+     1.68,
+     2.32
+    ],
+    [
+     "गुरु",
+     2.4,
+     2.56
+    ],
+    [
+     "के",
+     2.64,
+     2.72
+    ],
+    [
+     "पास",
+     2.8,
+     3.04
+    ],
+    [
+     "पढ़ने",
+     3.12,
+     3.36
+    ],
+    [
+     "गया",
+     3.44,
+     3.6
+    ],
+    [
+     "था",
+     3.68,
+     4.32
+    ],
+    [
+     "चौबीस",
+     4.4,
+     4.8
+    ],
+    [
+     "का",
+     4.84,
+     4.92
+    ],
+    [
+     "होकर",
+     4.96,
+     5.2
+    ],
+    [
+     "लौटा",
+     5.28,
+     6.0
+    ],
+    [
+     "तो",
+     6.04,
+     6.24
+    ],
+    [
+     "सारे",
+     6.32,
+     6.72
+    ],
+    [
+     "वेद",
+     6.8,
+     7.04
+    ],
+    [
+     "पढ़",
+     7.12,
+     7.253
+    ],
+    [
+     "चुका",
+     7.28,
+     7.44
+    ],
+    [
+     "था",
+     7.52,
+     8.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gGC23VCh5ObwYQL4S9hX",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "57d74f36c3d97eecf10e3508ed69d712e808359c5b273e83dd6a04f4d0740587",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation hopDb5oXi80fFFTahRnR, default settings, one take, 55 credits",
+   "direction": "warmly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "proud": {
+   "id": "proud",
+   "file": "proud-c14bb71663bc.mp3",
+   "key": "c14bb71663bc06c23ddcbf301d37cf0ad1ca8a536baae94cc91a0de99fb79f32",
+   "text": "और उसे लगता था, अब उसे सब आता है। चाल में अकड़ थी, चेहरे पर गुरूर।",
+   "chars": 66,
+   "duration": 6.88,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.54,
+   "rate": 4.88,
+   "words": [
+    [
+     "और",
+     0.4,
+     0.52
+    ],
+    [
+     "उसे",
+     0.56,
+     0.8
+    ],
+    [
+     "लगता",
+     0.84,
+     1.08
+    ],
+    [
+     "था",
+     1.12,
+     1.84
+    ],
+    [
+     "अब",
+     1.92,
+     2.08
+    ],
+    [
+     "उसे",
+     2.12,
+     2.48
+    ],
+    [
+     "सब",
+     2.56,
+     2.72
+    ],
+    [
+     "आता",
+     2.8,
+     2.96
+    ],
+    [
+     "है",
+     3.04,
+     3.6
+    ],
+    [
+     "चाल",
+     3.68,
+     4.0
+    ],
+    [
+     "में",
+     4.08,
+     4.32
+    ],
+    [
+     "अकड़",
+     4.36,
+     4.64
+    ],
+    [
+     "थी",
+     4.72,
+     5.36
+    ],
+    [
+     "चेहरे",
+     5.44,
+     5.76
+    ],
+    [
+     "पर",
+     5.84,
+     5.92
+    ],
+    [
+     "गुरूर",
+     6.08,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "np7sor0rTX7Lh7tL3cJv",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "17fb4596606a3c087ffb143f917721d4369a7f05d2a2743f570fc6a088ce0a3e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation Zo1q68Y2j8dWiaDHc5Er, default settings, one take, 36 credits",
+   "direction": "wry",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "question": {
+   "id": "question",
+   "file": "question-ca9ccbc2baee.mp3",
+   "key": "ca9ccbc2baee46154c1192d360b7572c80b2c2406bdd8a3a0c13461eee52890f",
+   "text": "पिता उद्दालक ने बस एक बात पूछी। बेटा, क्या तुमने वो सीखा, जिससे अनसुना भी सुनाई दे, और अनजाना भी जाना जाए?",
+   "chars": 106,
+   "duration": 9.52,
+   "lead": 0.1,
+   "tail": 0.18,
+   "peak_dbfs": -3.84,
+   "rate": 5.09,
+   "words": [
+    [
+     "पिता",
+     0.08,
+     0.32
+    ],
+    [
+     "उद्दालक",
+     0.4,
+     0.88
+    ],
+    [
+     "ने",
+     0.92,
+     1.12
+    ],
+    [
+     "बस",
+     1.44,
+     1.76
+    ],
+    [
+     "एक",
+     1.84,
+     2.0
+    ],
+    [
+     "बात",
+     2.08,
+     2.24
+    ],
+    [
+     "पूछी",
+     2.32,
+     3.04
+    ],
+    [
+     "बेटा",
+     3.36,
+     4.04
+    ],
+    [
+     "क्या",
+     4.32,
+     4.4
+    ],
+    [
+     "तुमने",
+     4.48,
+     4.8
+    ],
+    [
+     "वो",
+     4.88,
+     5.04
+    ],
+    [
+     "सीखा",
+     5.12,
+     5.72
+    ],
+    [
+     "जिससे",
+     5.92,
+     6.32
+    ],
+    [
+     "अनसुना",
+     6.36,
+     6.8
+    ],
+    [
+     "भी",
+     6.84,
+     6.96
+    ],
+    [
+     "सुनाई",
+     7.0,
+     7.28
+    ],
+    [
+     "दे",
+     7.36,
+     7.76
+    ],
+    [
+     "और",
+     8.0,
+     8.16
+    ],
+    [
+     "अनजाना",
+     8.2,
+     8.64
+    ],
+    [
+     "भी",
+     8.72,
+     8.8
+    ],
+    [
+     "जाना",
+     8.88,
+     9.12
+    ],
+    [
+     "जाए",
+     9.16,
+     9.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Bj43lOiF8mu5ZKG4itJy",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "18f909ee13560277f9f6d4cae47358cca04a35264ea52b7465ca019d77aa49ff",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation E9UonwC0VbvJnJhZI2JD, default settings, one take, 58 credits",
+   "direction": "gently",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "silent": {
+   "id": "silent",
+   "file": "silent-30e7a3398fa8.mp3",
+   "key": "30e7a3398fa879dd2472a06f15bb6843965d7b0bc710dd9d0563fc5b28be4cdd",
+   "text": "श्वेतकेतु चुप हो गया। फिर धीरे से बोला, मेरे गुरुओं को ये पता ही नहीं होगा। आप ही सिखाइए।",
+   "chars": 89,
+   "duration": 8.0,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -5.37,
+   "rate": 4.83,
+   "words": [
+    [
+     "श्वेतकेतु",
+     0.267,
+     1.04
+    ],
+    [
+     "चुप",
+     1.52,
+     1.76
+    ],
+    [
+     "हो",
+     1.787,
+     1.84
+    ],
+    [
+     "गया",
+     1.92,
+     2.8
+    ],
+    [
+     "फिर",
+     2.84,
+     3.04
+    ],
+    [
+     "धीरे",
+     3.08,
+     3.36
+    ],
+    [
+     "से",
+     3.4,
+     3.48
+    ],
+    [
+     "बोला",
+     3.52,
+     4.08
+    ],
+    [
+     "मेरे",
+     4.4,
+     4.64
+    ],
+    [
+     "गुरुओं",
+     4.72,
+     5.08
+    ],
+    [
+     "को",
+     5.12,
+     5.2
+    ],
+    [
+     "ये",
+     5.24,
+     5.44
+    ],
+    [
+     "पता",
+     5.48,
+     5.68
+    ],
+    [
+     "ही",
+     5.72,
+     5.8
+    ],
+    [
+     "नहीं",
+     5.84,
+     6.0
+    ],
+    [
+     "होगा",
+     6.04,
+     6.88
+    ],
+    [
+     "आप",
+     6.96,
+     7.16
+    ],
+    [
+     "ही",
+     7.2,
+     7.28
+    ],
+    [
+     "सिखाइए",
+     7.32,
+     8.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "0uN1TuSDk8BEClDX9EuM",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a7cd1ea7dfda90fc3c2591de8691cea2ab37b2035c63f6a247a81a5f0e0d198a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation MyKcXht7nQiyZprpMgwZ, default settings, one take, 50 credits",
+   "direction": "hesitant",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "salt": {
+   "id": "salt",
+   "file": "salt-92a1f09b0302.mp3",
+   "key": "92a1f09b030253f364bffa29aff3e4090f181e1d44cec9f221380f14a1d9d4f6",
+   "text": "पिता ने उसे नमक की एक डली दी, और कहा, इसे पानी में डाल दो, और सुबह मेरे पास आना।",
+   "chars": 80,
+   "duration": 6.56,
+   "lead": 0.08,
+   "tail": 0.28,
+   "peak_dbfs": -3.96,
+   "rate": 5.97,
+   "words": [
+    [
+     "पिता",
+     0.08,
+     0.28
+    ],
+    [
+     "ने",
+     0.32,
+     0.453
+    ],
+    [
+     "उसे",
+     0.507,
+     0.8
+    ],
+    [
+     "नमक",
+     0.88,
+     1.2
+    ],
+    [
+     "की",
+     1.24,
+     1.36
+    ],
+    [
+     "एक",
+     1.4,
+     1.52
+    ],
+    [
+     "डली",
+     1.6,
+     1.8
+    ],
+    [
+     "दी",
+     1.84,
+     2.4
+    ],
+    [
+     "और",
+     2.44,
+     2.56
+    ],
+    [
+     "कहा",
+     2.6,
+     2.88
+    ],
+    [
+     "इसे",
+     3.36,
+     3.6
+    ],
+    [
+     "पानी",
+     3.68,
+     3.92
+    ],
+    [
+     "में",
+     3.947,
+     4.04
+    ],
+    [
+     "डाल",
+     4.08,
+     4.2
+    ],
+    [
+     "दो",
+     4.24,
+     4.8
+    ],
+    [
+     "और",
+     4.88,
+     5.0
+    ],
+    [
+     "सुबह",
+     5.04,
+     5.36
+    ],
+    [
+     "मेरे",
+     5.6,
+     5.76
+    ],
+    [
+     "पास",
+     5.84,
+     6.0
+    ],
+    [
+     "आना",
+     6.08,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jKppSikzqa5m5IDpRVVT",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3d39901411b7dd76152d080c7c6d55545bff775f2df34114e23f6ea5bf975c6b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation pkZzDtV0Id7DrHzs0RNc, default settings, one take, 44 credits",
+   "direction": "calm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "morning": {
+   "id": "morning",
+   "file": "morning-e902653760bc.mp3",
+   "key": "e902653760bcd9ff31463c9c3176447d94e0a2e439ece974bb0e62f84eadf014",
+   "text": "सुबह श्वेतकेतु ने पानी में नमक ढूँढा। पर वो कहीं नहीं दिखा। वो घुल चुका था।",
+   "chars": 75,
+   "duration": 6.4,
+   "lead": 0.12,
+   "tail": 0.28,
+   "peak_dbfs": -4.55,
+   "rate": 5.17,
+   "words": [
+    [
+     "सुबह",
+     0.32,
+     0.72
+    ],
+    [
+     "श्वेतकेतु",
+     1.04,
+     1.68
+    ],
+    [
+     "ने",
+     1.72,
+     1.92
+    ],
+    [
+     "पानी",
+     1.96,
+     2.2
+    ],
+    [
+     "में",
+     2.24,
+     2.4
+    ],
+    [
+     "नमक",
+     2.44,
+     2.64
+    ],
+    [
+     "ढूँढा",
+     2.72,
+     3.6
+    ],
+    [
+     "पर",
+     3.68,
+     3.76
+    ],
+    [
+     "वो",
+     3.8,
+     3.92
+    ],
+    [
+     "कहीं",
+     3.96,
+     4.133
+    ],
+    [
+     "नहीं",
+     4.16,
+     4.32
+    ],
+    [
+     "दिखा",
+     4.373,
+     5.12
+    ],
+    [
+     "वो",
+     5.2,
+     5.36
+    ],
+    [
+     "घुल",
+     5.4,
+     5.6
+    ],
+    [
+     "चुका",
+     5.64,
+     5.84
+    ],
+    [
+     "था",
+     5.92,
+     6.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8xAQik0ZAxmT4VkyMrHt",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "bfd11d197ffda31e429a48160bacb1340e6868e2490f3d1a854ae584878adf7c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation nYuC3MamrtT03VkEglIN, default settings, one take, 43 credits",
+   "direction": "puzzled",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "taste": {
+   "id": "taste",
+   "file": "taste-42a583da5a3a.mp3",
+   "key": "42a583da5a3a07f029a54f17f95aeec55095e0a7fb3ef19219f593e9b3f91a0a",
+   "text": "पिता बोले, ऊपर से चखो। कैसा है? नमकीन। बीच से चखो। नमकीन। नीचे से चखो। नमकीन।",
+   "chars": 77,
+   "duration": 8.96,
+   "lead": 0.1,
+   "tail": 0.16,
+   "peak_dbfs": -3.73,
+   "rate": 4.02,
+   "words": [
+    [
+     "पिता",
+     0.08,
+     0.28
+    ],
+    [
+     "बोले",
+     0.32,
+     0.84
+    ],
+    [
+     "ऊपर",
+     1.04,
+     1.32
+    ],
+    [
+     "से",
+     1.36,
+     1.48
+    ],
+    [
+     "चखो",
+     1.52,
+     2.08
+    ],
+    [
+     "कैसा",
+     2.32,
+     2.56
+    ],
+    [
+     "है",
+     2.6,
+     2.96
+    ],
+    [
+     "नमकीन",
+     3.2,
+     4.16
+    ],
+    [
+     "बीच",
+     4.4,
+     4.64
+    ],
+    [
+     "से",
+     4.68,
+     4.76
+    ],
+    [
+     "चखो",
+     4.8,
+     5.12
+    ],
+    [
+     "नमकीन",
+     5.52,
+     6.56
+    ],
+    [
+     "नीचे",
+     6.8,
+     7.12
+    ],
+    [
+     "से",
+     7.16,
+     7.24
+    ],
+    [
+     "चखो",
+     7.28,
+     7.84
+    ],
+    [
+     "नमकीन",
+     8.08,
+     9.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jENhaQV4KeK2Kja2hxUo",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f54ef405f14d9a782a6f5332119d7f27248bb323d8faab9b09fdd57a2f0cf3ab",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation 1LKapBSMdhcz20ju28kQ, default settings, one take, 44 credits",
+   "direction": "playful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "there": {
+   "id": "there",
+   "file": "there-d8fd52df96bb.mp3",
+   "key": "d8fd52df96bb6be11cb94addfbc978381cbba6488a8d4b84168e312e2158f101",
+   "text": "नमक दिख नहीं रहा था, पर पानी में हर जगह था।",
+   "chars": 43,
+   "duration": 4.0,
+   "lead": 0.1,
+   "tail": 0.2,
+   "peak_dbfs": -3.63,
+   "rate": 5.68,
+   "words": [
+    [
+     "नमक",
+     0.24,
+     0.56
+    ],
+    [
+     "दिख",
+     0.72,
+     0.88
+    ],
+    [
+     "नहीं",
+     0.96,
+     1.12
+    ],
+    [
+     "रहा",
+     1.16,
+     1.36
+    ],
+    [
+     "था",
+     1.44,
+     2.08
+    ],
+    [
+     "पर",
+     2.16,
+     2.4
+    ],
+    [
+     "पानी",
+     2.48,
+     2.76
+    ],
+    [
+     "में",
+     2.8,
+     3.04
+    ],
+    [
+     "हर",
+     3.12,
+     3.24
+    ],
+    [
+     "जगह",
+     3.28,
+     3.52
+    ],
+    [
+     "था",
+     3.6,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1rCSocH4UH6QTNznjkpB",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "19079450a8663f89e75895c050958afbc500e9929159588784674bf04c31d16f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation gvYuS6rSAbKZScQYUf7R, default settings, one take, 28 credits",
+   "direction": "wondering",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "unseen": {
+   "id": "unseen",
+   "file": "unseen-ca525055ad69.mp3",
+   "key": "ca525055ad6925713b8dc7c0106b118bfcc6e2bec9c2d2b16a8cd14b340c8656",
+   "text": "तब पिता ने कहा, ठीक ऐसे ही, जो सत्य है, वो इस शरीर में है। तुम उसे देख नहीं पाते, पर वो है।",
+   "chars": 91,
+   "duration": 8.96,
+   "lead": 0.12,
+   "tail": 0.32,
+   "peak_dbfs": -4.05,
+   "rate": 4.46,
+   "words": [
+    [
+     "तब",
+     0.08,
+     0.24
+    ],
+    [
+     "पिता",
+     0.32,
+     0.56
+    ],
+    [
+     "ने",
+     0.6,
+     0.72
+    ],
+    [
+     "कहा",
+     0.76,
+     1.32
+    ],
+    [
+     "ठीक",
+     1.6,
+     1.92
+    ],
+    [
+     "ऐसे",
+     2.0,
+     2.32
+    ],
+    [
+     "ही",
+     2.36,
+     2.88
+    ],
+    [
+     "जो",
+     3.2,
+     3.36
+    ],
+    [
+     "सत्य",
+     3.44,
+     3.76
+    ],
+    [
+     "है",
+     3.84,
+     4.24
+    ],
+    [
+     "वो",
+     4.48,
+     4.64
+    ],
+    [
+     "इस",
+     4.68,
+     4.88
+    ],
+    [
+     "शरीर",
+     4.92,
+     5.2
+    ],
+    [
+     "में",
+     5.28,
+     5.413
+    ],
+    [
+     "है",
+     5.44,
+     5.92
+    ],
+    [
+     "तुम",
+     6.24,
+     6.347
+    ],
+    [
+     "उसे",
+     6.373,
+     6.64
+    ],
+    [
+     "देख",
+     6.68,
+     6.88
+    ],
+    [
+     "नहीं",
+     6.92,
+     7.12
+    ],
+    [
+     "पाते",
+     7.2,
+     7.76
+    ],
+    [
+     "पर",
+     8.0,
+     8.12
+    ],
+    [
+     "वो",
+     8.16,
+     8.32
+    ],
+    [
+     "है",
+     8.4,
+     9.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "eWckUnpoMKYspS9F977h",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a493b2b169eb48a254505561733044db5b95e3ea49895e2bc102a9cac836d3c3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation DpbVkaDggbNRQYGq47KA, default settings, one take, 50 credits",
+   "direction": "tender",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "essence": {
+   "id": "essence",
+   "file": "essence-a51fb4bcda64.mp3",
+   "key": "a51fb4bcda64d739fcd4f4285e6b0821f77c8bb75945f17cdcc5dd7389096262",
+   "text": "वही सबसे सूक्ष्म सार, जो इस सारे जगत की आत्मा है।",
+   "chars": 49,
+   "duration": 5.2,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -3.98,
+   "rate": 4.27,
+   "words": [
+    [
+     "वही",
+     0.16,
+     0.48
+    ],
+    [
+     "सबसे",
+     0.64,
+     1.04
+    ],
+    [
+     "सूक्ष्म",
+     1.28,
+     1.68
+    ],
+    [
+     "सार",
+     1.76,
+     2.44
+    ],
+    [
+     "जो",
+     2.72,
+     2.88
+    ],
+    [
+     "इस",
+     2.96,
+     3.12
+    ],
+    [
+     "सारे",
+     3.2,
+     3.52
+    ],
+    [
+     "जगत",
+     3.68,
+     3.92
+    ],
+    [
+     "की",
+     4.0,
+     4.24
+    ],
+    [
+     "आत्मा",
+     4.36,
+     4.72
+    ],
+    [
+     "है",
+     4.76,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gTmx2NxnT9QM9TWMOj1I",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "59dbded0322c52afb0e2a05e12588b82179f238cdea83109ff995c80d2b0f4e3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation uS647R0wu4tkbZqXbDgI, default settings, one take, 30 credits",
+   "direction": "reverent",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "tattvam": {
+   "id": "tattvam",
+   "file": "tattvam-db714dac8d80.mp3",
+   "key": "db714dac8d80aac55a1767821725967d1918f62da1ef04655d31b4df0b4d2105",
+   "text": "और श्वेतकेतु... तत्त्वमसि। वो तुम ही हो।",
+   "chars": 40,
+   "duration": 4.4,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -3.03,
+   "rate": 3.69,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.32
+    ],
+    [
+     "श्वेतकेतु",
+     0.4,
+     1.68
+    ],
+    [
+     "तत्त्वमसि",
+     1.92,
+     3.12
+    ],
+    [
+     "वो",
+     3.2,
+     3.36
+    ],
+    [
+     "तुम",
+     3.52,
+     3.68
+    ],
+    [
+     "ही",
+     3.76,
+     3.88
+    ],
+    [
+     "हो",
+     3.92,
+     4.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "IR8x9Ec8TV1wyMX02inm",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "61275e3ff4725f8b926b667b00df19516e7d741d9ae086606c157744a0680b5d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation LiWPE0ErnU7hMLxpQhSt, default settings, one take, 25 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-64909b9fe0ef.mp3",
+   "key": "64909b9fe0efa907681d5a41f12cec4c7fab5c3562c2e927bd0bd42e108b5e8f",
+   "text": "और सच में, जो दिखता नहीं, वो भी होता है। समुद्र के पानी का करीब साढ़े तीन प्रतिशत वज़न, उसमें घुला नमक है।",
+   "chars": 106,
+   "duration": 8.96,
+   "lead": 0.12,
+   "tail": 0.3,
+   "peak_dbfs": -4.47,
+   "rate": 5.39,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.24
+    ],
+    [
+     "सच",
+     0.32,
+     0.48
+    ],
+    [
+     "में",
+     0.56,
+     0.96
+    ],
+    [
+     "जो",
+     1.2,
+     1.36
+    ],
+    [
+     "दिखता",
+     1.4,
+     1.72
+    ],
+    [
+     "नहीं",
+     1.76,
+     2.48
+    ],
+    [
+     "वो",
+     2.56,
+     2.68
+    ],
+    [
+     "भी",
+     2.72,
+     2.88
+    ],
+    [
+     "होता",
+     2.933,
+     3.16
+    ],
+    [
+     "है",
+     3.2,
+     3.76
+    ],
+    [
+     "समुद्र",
+     3.84,
+     4.16
+    ],
+    [
+     "के",
+     4.24,
+     4.32
+    ],
+    [
+     "पानी",
+     4.4,
+     4.64
+    ],
+    [
+     "का",
+     4.72,
+     4.96
+    ],
+    [
+     "करीब",
+     5.0,
+     5.36
+    ],
+    [
+     "साढ़े",
+     5.44,
+     5.68
+    ],
+    [
+     "तीन",
+     5.92,
+     6.08
+    ],
+    [
+     "प्रतिशत",
+     6.16,
+     6.56
+    ],
+    [
+     "वज़न",
+     6.64,
+     7.36
+    ],
+    [
+     "उसमें",
+     7.4,
+     7.68
+    ],
+    [
+     "घुला",
+     7.76,
+     8.0
+    ],
+    [
+     "नमक",
+     8.16,
+     8.48
+    ],
+    [
+     "है",
+     8.52,
+     9.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "qPHYMgSXW3pgwYf306m2",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ddfff0ccd334037b78701a42de928a630c877d03f61e491f44dd30992c40ce90",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation 1Wvk8mrBVQKoK7qRM7s5, default settings, one take, 60 credits",
+   "direction": "thoughtful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "layer": {
+   "id": "layer",
+   "file": "layer-9de4c2931160.mp3",
+   "key": "9de4c29311608e6d9e1168a64785fe4409f2697d61c5d59aeb967f12f00086a0",
+   "text": "उसे निकालकर पूरी धरती की ज़मीन पर फैला दें, तो पाँच सौ फ़ुट से भी मोटी परत बन जाए।",
+   "chars": 82,
+   "duration": 6.24,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -4.26,
+   "rate": 6.33,
+   "words": [
+    [
+     "उसे",
+     0.133,
+     0.24
+    ],
+    [
+     "निकालकर",
+     0.32,
+     1.04
+    ],
+    [
+     "पूरी",
+     1.12,
+     1.52
+    ],
+    [
+     "धरती",
+     1.6,
+     1.92
+    ],
+    [
+     "की",
+     1.96,
+     2.08
+    ],
+    [
+     "ज़मीन",
+     2.12,
+     2.4
+    ],
+    [
+     "पर",
+     2.44,
+     2.56
+    ],
+    [
+     "फैला",
+     2.6,
+     2.84
+    ],
+    [
+     "दें",
+     2.88,
+     3.44
+    ],
+    [
+     "तो",
+     3.52,
+     3.68
+    ],
+    [
+     "पाँच",
+     3.76,
+     4.0
+    ],
+    [
+     "सौ",
+     4.16,
+     4.24
+    ],
+    [
+     "फ़ुट",
+     4.48,
+     4.64
+    ],
+    [
+     "से",
+     4.72,
+     4.8
+    ],
+    [
+     "भी",
+     4.84,
+     5.04
+    ],
+    [
+     "मोटी",
+     5.08,
+     5.36
+    ],
+    [
+     "परत",
+     5.4,
+     5.6
+    ],
+    [
+     "बन",
+     5.68,
+     5.76
+    ],
+    [
+     "जाए",
+     5.84,
+     6.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "OolSoRUPRJSbnJF3E76l",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6572496f32ffc793c763bf76e05fd26ad5533235aa9ccd3bbe2d413b0160c28d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation cDNySnWHHRTj1hsIhV7R, default settings, one take, 46 credits",
+   "direction": "curious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-986c8830d797.mp3",
+   "key": "986c8830d797db584b635e3ed7f0cc0dec0e51c311d0d3bf742f77c64908f870",
+   "text": "जो आँखों से न दिखे, वो भी हर जगह हो सकता है।",
+   "chars": 44,
+   "duration": 4.4,
+   "lead": 0.1,
+   "tail": 0.28,
+   "peak_dbfs": -5.7,
+   "rate": 4.73,
+   "words": [
+    [
+     "जो",
+     0.16,
+     0.4
+    ],
+    [
+     "आँखों",
+     0.48,
+     0.84
+    ],
+    [
+     "से",
+     0.88,
+     1.04
+    ],
+    [
+     "न",
+     1.12,
+     1.2
+    ],
+    [
+     "दिखे",
+     1.28,
+     2.24
+    ],
+    [
+     "वो",
+     2.32,
+     2.48
+    ],
+    [
+     "भी",
+     2.56,
+     2.8
+    ],
+    [
+     "हर",
+     2.88,
+     3.04
+    ],
+    [
+     "जगह",
+     3.12,
+     3.36
+    ],
+    [
+     "हो",
+     3.44,
+     3.52
+    ],
+    [
+     "सकता",
+     3.6,
+     3.88
+    ],
+    [
+     "है",
+     3.92,
+     4.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "QrcrNbbPlUMeWECckqKc",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5be0e44b7865208972ef0811f624abafc4a28d1d2cf7c695eb5664c436c8ecfe",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation 1HnCw5vBwp1kElCS5BDx, default settings, one take, 26 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.84,
+   "lead": 0.1,
+   "tail": 0.3,
+   "peak_dbfs": -2.59,
+   "rate": 6.1,
+   "words": [
+    [
+     "ऐसी",
+     0.16,
+     0.4
+    ],
+    [
+     "ही",
+     0.48,
+     0.72
+    ],
+    [
+     "और",
+     0.8,
+     0.92
+    ],
+    [
+     "कहानियों",
+     0.96,
+     1.44
+    ],
+    [
+     "के",
+     1.48,
+     1.56
+    ],
+    [
+     "लिए",
+     1.6,
+     2.16
+    ],
+    [
+     "सूत्रधार",
+     2.24,
+     2.8
+    ],
+    [
+     "को",
+     2.88,
+     3.04
+    ],
+    [
+     "फ़ॉलो",
+     3.06,
+     3.28
+    ],
+    [
+     "करें",
+     3.36,
+     3.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "O4xQF5v7UloyVS285lUl",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "0217f7ceada01a0a85cb2b625254d58b05c3eda7ac1cabdee1dcd048cc55a2aa",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ENFKm2mR5vOreGdLCgCb, generation p8qie2mgYhNS2n8cemXe, default settings, one take, 29 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

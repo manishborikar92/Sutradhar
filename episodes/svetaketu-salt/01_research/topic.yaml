@@ -1,0 +1,111 @@
+from: research/topics/2026-12-21-svetaketu.yaml
+chosen:
+  story:
+    id: svetaketu-salt
+    title_en: The salt that vanished in the water
+    title_hi: नमक और पानी
+    aliases:
+    - Svetaketu
+    - Shvetaketu
+    - Uddalaka Aruni
+    - Aruni
+    - tat tvam asi
+    - तत्त्वमसि
+    - श्वेतकेतु
+    - उद्दालक
+    - salt in water
+    kind: scripture
+    anchors:
+    - text: chandogya-upanishad
+      start: '6.1'
+      end: '6.13'
+      edition: F. Max Müller translation (SBE vol. 1
+    characters:
+    - Svetaketu|Shvetaketu|श्वेतकेतु
+    - Uddalaka|Aruni|Uddalaka Aruni|उद्दालक|आरुणि
+    events:
+    - Svetaketu goes to a teacher at twelve and comes home at twenty-four, having studied all the Vedas, conceited
+      and stern
+    - his father Uddalaka asks whether he learned the teaching by which the unheard becomes heard
+    - Svetaketu says his teachers cannot have known it and asks his father to tell him
+    - the father has him put a lump of salt in water overnight
+    - in the morning the son cannot find the salt, for it has melted
+    - he tastes the water from the top, the middle and the bottom, and each time it is salt
+    - the father says the True is in the body unseen, as the salt is in the water, and ends, thou art it
+    synopsis: 'Svetaketu comes home after twelve years of study, sure he knows everything. His father Uddalaka asks
+      one question he cannot answer, and then has him drop a lump of salt into a bowl of water overnight. In the
+      morning the salt is nowhere to be seen, yet every sip, from the top, the middle and the bottom, tastes of
+      it. So, says the father, the True is in you, unseen but everywhere: tat tvam asi, thou art that.'
+    notes: One incident, the son's return and the salt lesson (6.1 frames it, 6.13 is the lesson). The banyan seed
+      of 6.12 and the other examples are left out.
+  hook: पानी में नमक डालो। सुबह तक नमक दिखेगा नहीं, फिर भी कहीं गया नहीं। कैसे?
+  real_world: About 3.5 percent of the weight of seawater is dissolved salt that no one can see; spread over the
+    land it would make a layer more than 500 feet thick (USGS).
+  interest:
+  - signal: '"tat tvam asi" is one of the best-known lines of the Upanishads, quoted on posters, in songs and on
+      explainer pages; the salt lesson behind it is much less told'
+    source: web search, 2026-12-21
+  - signal: the salt-in-water lesson is used in school and yoga-class retellings as the simplest picture of the
+      Upanishads
+    source: web search (ocoy.org, holycross.edu course page), 2026-12-21
+  sources:
+  - title: The Upanishads, Part 1 (SBE 1), Khândogya-upanishad VI, 13 (F. Max Müller, sacred-texts.com)
+    ref: 6.13.1
+    url: https://sacred-texts.com/hin/sbe01/sbe01131.htm
+    quote: Place this salt in water, and then wait on me in the morning.
+    primary: true
+  - title: The Upanishads, Part 1 (SBE 1), Khândogya-upanishad VI, 1 (F. Max Müller, sacred-texts.com)
+    ref: 6.1.2
+    url: https://sacred-texts.com/hin/sbe01/sbe01119.htm
+    quote: conceited, considering himself well-read, and stern.
+    primary: true
+  - title: Chandogya Upanishad 6.13.1 (Swami Lokeswarananda, wisdomlib.org)
+    ref: 6.13.1
+    url: https://www.wisdomlib.org/hinduism/book/chandogya-upanishad-english/d/doc239320.html
+    quote: Śvetaketu looked, but he could not find it, as the salt had dissolved in the water.
+    primary: true
+  - title: Why is the ocean salty? (U.S. Geological Survey FAQ)
+    ref: FAQ
+    url: https://www.usgs.gov/faqs/why-ocean-salty
+    quote: about 3.5% of the weight of seawater comes from the dissolved salts
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 4
+    accuracy: 5
+    visual: 4
+  reasons:
+    hook: something everyone has done at a kitchen tap, salt that disappears, asked as a riddle in one line
+    curiosity: people know the words tat tvam asi but rarely the picture that gave them meaning
+    originality: told as a quotation far more often than as a scene between a proud son and his father
+    accuracy: the return, the question, the salt, the three tastes and the closing words are plain in Chandogya
+      6.1 and 6.13
+    visual: an ashram at night, a clay bowl, a lump of salt melting, a son tasting at three depths, the sea at the
+      end
+  risks:
+  - the film follows 6.1 for the return and 6.13 for the lesson; the khandas between (6.2 to 6.12) hold other teachings
+    and are left out, and the film says so by showing only these two scenes
+  - the closing words are rendered thou art it (Max Müller) and thou art that (common usage); the film keeps the
+    Sanskrit tat tvam asi with a plain Hindi gloss
+  - the ocean tie is a comparison of the picture, not a claim that the text knew chemistry
+  - Uddalaka is also named as Nachiketa's father in some tellings; this film's father is Uddalaka Aruni of the Chandogya
+    and needs his own cast design, not the Nachiketa film's father
+ranking:
+- id: svetaketu-salt
+  title: The salt that vanished in the water
+  score: 4.417
+  ok: true
+  why:
+  - '4.42: hook 5, curiosity 4, originality 4, accuracy 5, visual 4'
+- id: gargi-yajnavalkya
+  title: The woman who out-asked the court
+  score: 3.833
+  ok: true
+  why:
+  - '3.83: hook 4, curiosity 4, originality 3, accuracy 5, visual 3'
+- id: satyakama-jabala
+  title: The boy who told the truth about his father
+  score: 3.583
+  ok: true
+  why:
+  - '3.58: hook 4, curiosity 3, originality 4, accuracy 4, visual 3'
