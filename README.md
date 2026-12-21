@@ -37,7 +37,7 @@ python -m sutradhar preflight                    # checks the tools, the disk an
 ```
 
 For narration (`ELEVENLABS_API_KEY`) and YouTube publishing (`YOUTUBE_CLIENT_ID`,
-`YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`), copy `.env.local.example` to `.env.local` and
+`YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`), copy `.env.example` to `.env.local` and
 fill it in ([docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)). Without a key, an agent can voice the
 narration through the ElevenLabs connector instead.
 

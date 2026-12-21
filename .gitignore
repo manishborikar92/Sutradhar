@@ -27,7 +27,7 @@ npm-debug.log*
 # Secrets
 .env
 .env.*
-!.env.local.example
+!.env.example
 .secrets
 
 # Scratch, logs, OS and editor files
