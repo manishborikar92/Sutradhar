@@ -107,6 +107,18 @@ DEFAULTS: dict = {
         "hook_max": 140,
         "title_options": 3,
         "pinned_comment_max": 500,
+        "comment_max_likeness": 0.8,
+        "read_min_note_chars": 20,
+        "read_questions": {
+            "for_the_viewer": (
+                "Does every public word (title, description, tags, comment) speak to the viewer about the story, leaving out how the film "
+                "was made, its tools and any note meant for us? (AI use is declared in YouTube's own setting, not in the text.)"
+            ),
+            "natural": "Does it read as someone who loves these stories would write it, in natural Hinglish, not as a template?",
+            "honest": "Does it promise only what the film shows, and name its source as a viewer would trust it?",
+            "found": "Would someone looking for this story find it from the words a viewer would actually search?",
+            "comment": "Does the comment ask something only this story raises, that a viewer would want to answer?",
+        },
     },
     "thumbnail": {
         "options": 3,

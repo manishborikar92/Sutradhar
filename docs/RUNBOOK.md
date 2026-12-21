@@ -208,16 +208,22 @@ Write `episodes/<slug>/04_release.yaml` (the run copies a starter with the rules
 - `title`: natural Hinglish in Roman script, 20 to 100 characters: the story's hook as a question
   or a promise, with the main name in it; three `title_options`, the pick among them.
 - `description`: two or three sentences in the same Hinglish on what the story is and where it
-  comes from (the sources, the AI disclosure and the hashtags are added for you).
+  comes from (the sources and the hashtags are added for you). Everything public is written for
+  the viewer about the story: how the film was made, its tools and our own notes stay out. AI
+  narration is declared through YouTube's altered-content setting, which the upload sets.
 - `keywords` (one in the title's first 40 characters), `tags`, `hashtags` (2 to 5, `#Shorts`
-  first) and a `pinned_comment` (one question a viewer would want to answer).
+  first) and a `pinned_comment`: the channel's own comment, one question only this story raises
+  that a viewer would want to answer (never another film's comment reworded).
 - `thumbnail`: a 9:16 Hinglish lockup in the upper sky: an optional `eyebrow`, a 1 to 4 word
   `headline`, an optional `kicker`, three `options` at least a second apart and the `pick`.
   `python -m sutradhar thumbnail <slug>` draws them from the film, captions off, and checks them.
 
 `python -m sutradhar metadata <slug>` writes `episodes/<slug>/metadata.md`: every field ready to
-copy, each in its own fenced block. Share metadata the same way anywhere else. The run checks the
-release and builds `build/<slug>/release/` (by hand: `python -m sutradhar package <slug>`).
+copy, each in its own fenced block. Share metadata the same way anywhere else. Then read that
+sheet as a viewer who has just found the film, and answer each of `release.read_questions` under
+`read` in `04_release.yaml`, yes or no with what in the text shows it, on the `digest` the command
+prints; a no means rewrite and read again. The run checks the release and builds
+`build/<slug>/release/` (by hand: `python -m sutradhar package <slug>`).
 
 ## Publishing and Git
 
@@ -226,7 +232,9 @@ Neither runs inside `run`; both wait for the owner's go-ahead.
 - `python -m sutradhar youtube plan <slug>` shows the upload and the next free 6:30 PM IST slot
   without a network call. With `publishing: on` and the owner's yes,
   `python -m sutradhar youtube publish <slug>` uploads it private and scheduled, then
-  `python -m sutradhar youtube verify <slug>` and `python -m sutradhar youtube sync`.
+  `python -m sutradhar youtube verify <slug>` and `python -m sutradhar youtube sync`. The
+  pinned comment is posted and pinned by hand once the film is public (metadata.md has it
+  ready): YouTube's API cannot pin, and nothing runs at the 6:30 PM release.
 - Before a commit: `pytest`, `ruff check . && ruff format --check .` and `node --check` on every
   `.mjs` touched; then, with the owner's yes, commit under the configured identity and run
   `python -m sutradhar repro check <slug>`.

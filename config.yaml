@@ -176,6 +176,14 @@ release:
   hook_max: 140            # the description's first line: what shows before "more"
   title_options: 3         # titles to choose from; `title` is the pick
   pinned_comment_max: 500
+  comment_max_likeness: 0.8  # the channel's comment may not read this much like another film's (0..1)
+  read_min_note_chars: 20  # a tick without a reason is not a read
+  read_questions:          # the release is read as a viewer would meet it; each answered yes with why, under `read` in 04_release.yaml
+    for_the_viewer: "Does every public word (title, description, tags, comment) speak to the viewer about the story, leaving out how the film was made, its tools and any note meant for us? (AI use is declared in YouTube's own setting, not in the text.)"
+    natural: "Does it read as someone who loves these stories would write it, in natural Hinglish, not as a template?"
+    honest: "Does it promise only what the film shows, and name its source as a viewer would trust it?"
+    found: "Would someone looking for this story find it from the words a viewer would actually search?"
+    comment: "Does the comment ask something only this story raises, that a viewer would want to answer?"
 
 thumbnail:                 # 04_release.yaml `thumbnail`; `python -m sutradhar thumbnail <slug>`
   options: 3               # three 9:16 (1080x1920) frames to choose from (the Hinglish upper-sky lockup)

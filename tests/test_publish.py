@@ -16,6 +16,7 @@ from conftest import SAMPLE, sample_root
 from PIL import Image
 
 from sutradhar import net
+from sutradhar.config import config
 from sutradhar.documents import load_all
 from sutradhar.ledger import Ledger
 from sutradhar.paths import ROOT, STARTER
@@ -78,6 +79,13 @@ def fake_thumbnails(root, release=RELEASE, **report):
     return rep
 
 
+def as_read(root, release=RELEASE, ok=True):
+    """The release with a viewer's read of this very text: every question answered, with why."""
+    d = load_all(root / "episodes" / SAMPLE)
+    answers = {q: {"ok": ok, "note": "read on the sample's own text, as a viewer meets it"} for q in config(root)["release"]["read_questions"]}
+    return release | {"read": {"digest": R.copy_digest(R.Release(**release), d), "answers": answers}}
+
+
 # ------------------------------------------------------------------ fixtures
 @pytest.fixture
 def root(tmp_path):
@@ -98,7 +106,7 @@ def root(tmp_path):
     led = Ledger.load(tmp_path)
     led.video(SAMPLE).sha256 = file_sha256(mp4)
     led.save()
-    (ep / R.RELEASE_FILE).write_text(yaml.safe_dump(RELEASE, allow_unicode=True), encoding="utf-8")
+    (ep / R.RELEASE_FILE).write_text(yaml.safe_dump(as_read(tmp_path), allow_unicode=True), encoding="utf-8")
     fake_thumbnails(tmp_path)
     return tmp_path
 
@@ -306,8 +314,9 @@ def test_a_good_release_packages_the_approved_film(packaged):
     meta = json.loads((rdir / "metadata.json").read_text(encoding="utf-8"))
     sn, st = meta["snippet"], meta["status"]
     assert st == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": False, "license": "youtube", "embeddable": True}
-    assert "Sources:" in sn["description"] and "no AI images or video" in sn["description"]
-    assert sn["description"].rstrip().endswith("#Shorts #Kahani #Rishi")
+    # the description is the author's words, the sources and the hashtags: nothing else is added
+    d = load_all(packaged / "episodes" / SAMPLE)
+    assert sn["description"] == "\n\n".join([RELEASE["description"], R.sources_block(d), "#Shorts #Kahani #Rishi"])
     assert sn["tags"][-1].startswith("sutradhar-r") and sn["categoryId"] == "27" and meta["playlist"]
     v = Ledger.load(packaged).video(SAMPLE)
     assert v.status == "packaged" and v.youtube["title"] == RELEASE["title"]
@@ -323,11 +332,35 @@ def test_a_captioned_film_with_the_untouched_starter_script_still_cites_its_sour
     assert R.sources_block(d).startswith("Sources:\n- The King and the Sage, telling A")
 
 
-def test_a_narrated_film_discloses_the_ai_voice(root):
+def test_a_narrated_film_declares_ai_through_youtubes_setting_not_its_text(root):
     d = {"brief": type("B", (), {"voice": True})()}
-    assert R.disclosure(d).startswith("Narration: AI voice (ElevenLabs).")
     meta = R.metadata(root, SAMPLE, R.Release(**RELEASE), d, "0" * 64)
     assert meta["status"]["containsSyntheticMedia"] is True
+    assert meta["snippet"]["description"] == "\n\n".join([RELEASE["description"], " ".join(RELEASE["hashtags"])])
+
+
+def test_the_public_text_is_read_as_a_viewer_before_it_packages(root):
+    d = load_all(root / "episodes" / SAMPLE)
+    checks = lambda rel: R.gate_release(root, SAMPLE, R.Release(**rel), d, 3.0).checks  # noqa: E731
+    assert all(ok for ok, _ in checks(as_read(root)).values())
+    assert not checks(RELEASE)["read_as_viewer"][0]
+    # a word changed after the read means the text is read again
+    changed = as_read(root) | {"description": RELEASE["description"] + " Shiv ki katha."}
+    assert not checks(changed)["read_on_this_copy"][0]
+    # a reader's no keeps it from packaging until the text is rewritten
+    assert not checks(as_read(root, ok=False))["nothing_left_open"][0]
+    bare = as_read(root)
+    bare["read"]["answers"]["comment"]["note"] = "yes"
+    assert not checks(bare)["answers_say_why"][0]
+
+
+def test_each_films_comment_is_its_own(root):
+    d = load_all(root / "episodes" / SAMPLE)
+    r = R.Release(**as_read(root))
+    other = "Aapke hisaab se raja paidal kyon gaye, rath mein kyon nahi??"
+    assert not R.gate_release(root, SAMPLE, r, d, 3.0, comments=[other]).checks["comment_unique"][0]
+    fresh = "Rishi ne raja ko kya sikhaaya hoga, aapko kya lagta hai?"
+    assert R.gate_release(root, SAMPLE, r, d, 3.0, comments=[fresh]).checks["comment_unique"][0]
 
 
 @pytest.mark.parametrize(
@@ -428,7 +461,7 @@ def test_a_thumbnail_drawn_from_an_older_plan_is_drawn_again(root):
     g = TH.gate_thumbnail(root, SAMPLE, R.Release(**rel), 3.0)
     assert any(f.startswith("thumbnails_drawn") for f in g.failures())
     with pytest.raises(R.ReleaseError, match="thumbnails_drawn"):
-        (root / "episodes" / SAMPLE / R.RELEASE_FILE).write_text(yaml.safe_dump(rel, allow_unicode=True), encoding="utf-8")
+        (root / "episodes" / SAMPLE / R.RELEASE_FILE).write_text(yaml.safe_dump(as_read(root, rel), allow_unicode=True), encoding="utf-8")
         R.build(root, SAMPLE, 3.0)
 
 

@@ -1,7 +1,8 @@
 # Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
-# with the English a viewer would use), never clickbait. Sources, the AI disclosure and the
-# hashtags line are added to the description for you. `python -m sutradhar run` checks it,
-# draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
+# with the English a viewer would use), for the viewer and about the story, never clickbait.
+# How the film was made stays out: AI narration is declared through YouTube's own setting. The
+# sources and the hashtags line are added to the description for you. `python -m sutradhar run`
+# checks it, draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
 title: ""                 # 20-100 characters: the pick from title_options
 title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
 keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
@@ -9,7 +10,7 @@ description: |
 
 # ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
 #   before "more". Then two or three sentences on what the story is.
-pinned_comment: ""        # one question about the story that a viewer would want to answer
+pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
 tags: []                  # a few search phrases: the story, its characters, its text
 hashtags: ["#Shorts"]     # 2-5, one word each
 thumbnail:                # 9:16 Hinglish lockup in the upper sky, drawn captions off (`python -m sutradhar thumbnail <slug>`)
@@ -21,3 +22,6 @@ thumbnail:                # 9:16 Hinglish lockup in the upper sky, drawn caption
     - {t: 1.0}
     - {t: 2.0}
   pick: 1                 # which option becomes the cover.jpg
+read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
+  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
+  answers: {}             # question: {ok: true|false, note: what in the text shows it}

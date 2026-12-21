@@ -369,7 +369,10 @@ def _package(c: Ctx) -> Outcome:
     except R.ReleaseError as e:
         lines = str(e).splitlines()
         fresh = _is_starter(c, R.RELEASE_FILE)
-        why = "write the release text (Hinglish titles, description, keywords, pinned comment, tags, hashtags, thumbnail)"
+        why = (
+            "write the release text for the viewer (Hinglish titles, description, keywords, the channel's comment, tags, hashtags, "
+            "thumbnail), then read metadata.md as a viewer and answer `read`"
+        )
         return Outcome("needs_author", why, [f], lines[1:] or lines, repair=not fresh)
     except TH.ThumbnailError as e:
         return Outcome("needs_author", "fix the thumbnail plan", [f], [str(e)], repair=True)

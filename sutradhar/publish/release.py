@@ -1,9 +1,11 @@
 """Packaging: everything the upload needs, checked before anything leaves the machine.
 
 The author writes episodes/<slug>/04_release.yaml (title, description, tags, hashtags, the
-cover frame). The sources block and the AI disclosure are generated from the dossier and the
-brief, so they are never forgotten or invented. `build` checks it all (gate_release), cuts the
-cover from the approved video, and writes build/<slug>/release/:
+channel's comment, the cover frame) for the viewer, then reads it through as one (`read`). The
+sources are appended from the dossier, so they are never forgotten or invented. AI use is
+declared through YouTube's own setting (containsSyntheticMedia), never in the public text.
+`build` checks it all (gate_release), cuts the cover from the approved video, and writes
+build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
     cover.jpg        the thumbnail: the picked 9:16 design (thumbnail.py)
@@ -28,7 +30,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 from ..config import config
-from ..documents import load_all
+from ..documents import Answer, load_all
 from ..gates.common import GateResult
 from ..ledger import Ledger, now
 from ..paths import build_dir, episode_dir
@@ -66,18 +68,30 @@ class Thumbnail(BaseModel):
     pick: int = Field(1, ge=1)  # which option becomes the cover, counted from 1
 
 
+class PublicRead(BaseModel):
+    """The release's read-through: everything public read as a viewer would meet it. `copy` is
+    the digest of the public text that was read (`python -m sutradhar metadata` prints the
+    current one), so changed text is read again; `answers` answers each question in config.yaml
+    release.read_questions with what in the text shows it."""
+
+    digest: str = ""
+    reader: str = "a viewer of the channel"
+    answers: dict[str, Answer] = {}
+
+
 class Release(BaseModel):
     """04_release.yaml, written by the author in natural Hinglish (Roman-script Hindi)."""
 
     title: str
     title_options: list[str] = []  # the titles considered; `title` is the pick and one of them
     keywords: list[str] = []  # what a viewer would search: the story's names, first in the title
-    description: str  # the story's hook and context; sources, disclosure and hashtags are appended
-    pinned_comment: str = ""  # the channel's first comment: a question about the story
+    description: str  # the story's hook and context; the sources and hashtags are appended
+    pinned_comment: str = ""  # the channel's first comment: a question only this story raises, posted and pinned by hand
     tags: list[str] = []
     hashtags: list[str] = []  # shown above the title; 2-5, the first is usually #Shorts
     thumbnail: Thumbnail | None = None
     playlist: str = ""  # default: config channel.playlist
+    read: PublicRead | None = None
 
 
 def load_release(root: Path, slug: str) -> Release | None:
@@ -119,7 +133,7 @@ def sources_block(d: dict) -> str:
         if s.id not in refs:
             continue
         where = "; ".join(refs[s.id][:4])
-        lines.append(f"- {s.title}" + (f" ({s.edition})" if s.edition else "") + (f": {where}" if where else ""))
+        lines.append(f"- {s.title}" + (f": {where}" if where else ""))  # the work and its passages; editions stay in the dossier
     return "\n".join(lines) if len(lines) > 1 else ""
 
 
@@ -128,14 +142,26 @@ def narrated(d: dict) -> bool:
     return bool(b and b.voice)
 
 
-def disclosure(d: dict) -> str:
-    made = "Animation, music and sound effects are made in code by Sutradhar; no AI images or video."
-    return ("Narration: AI voice (ElevenLabs). " + made) if narrated(d) else made
-
-
 def full_description(r: Release, d: dict) -> str:
-    parts = [r.description.strip(), sources_block(d), disclosure(d), " ".join(r.hashtags)]
+    parts = [r.description.strip(), sources_block(d), " ".join(r.hashtags)]
     return "\n\n".join(p for p in parts if p)
+
+
+def public_copy(r: Release, d: dict) -> str:
+    """Every word of the release a viewer can see, as they would meet it."""
+    return "\n\n".join([r.title.strip(), full_description(r, d), ", ".join(t.strip() for t in r.tags), r.pinned_comment.strip()])
+
+
+def copy_digest(r: Release, d: dict) -> str:
+    """A short fingerprint of the public text: a changed word means it is read again."""
+    return hashlib.sha256(public_copy(r, d).encode("utf-8")).hexdigest()[:12]
+
+
+def _like(a: str, b: str) -> float:
+    from difflib import SequenceMatcher
+
+    norm = lambda x: " ".join(re.sub(r"[^\w\s]", " ", x.lower()).split())  # noqa: E731
+    return SequenceMatcher(None, norm(a), norm(b)).ratio()
 
 
 def metadata(root: Path, slug: str, r: Release, d: dict, video_sha: str) -> dict:
@@ -161,9 +187,10 @@ def metadata(root: Path, slug: str, r: Release, d: dict, video_sha: str) -> dict
     }
 
 
-def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: float, others: list[str] = ()) -> GateResult:
-    """YouTube's limits and the channel's decisions: Hinglish title, sources, disclosure, not for
-    kids, hashtags that work, nothing that reads as clickbait, no title used before."""
+def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: float, others: list[str] = (), comments: list[str] = ()) -> GateResult:
+    """YouTube's limits and the channel's decisions: Hinglish title, sources, not for kids,
+    hashtags that work, nothing that reads as clickbait, no title or comment used before, and a
+    read-through of everything public by a reader who judges it as a viewer would."""
     c = config(root)["release"]
     g = GateResult("release")
     if r is None:
@@ -194,8 +221,10 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add(
         "pinned_comment",
         20 <= len(pc) <= c["pinned_comment_max"] and not ANGLE.search(pc),
-        "write a pinned comment: one question about the story that invites an answer",
+        "write the channel's comment: one question about the story that invites an answer",
     )
+    near = [o for o in comments if o.strip() and _like(pc, o) >= c["comment_max_likeness"]]
+    g.add("comment_unique", not near, f"another film's comment reads almost the same; ask something only this story raises: {near[:1]}")
     full = full_description(r, d)
     g.add("no_angle_brackets", not ANGLE.search(t + full + "".join(r.tags)), "YouTube refuses < and > in titles, descriptions and tags")
     g.add("description_written", len(r.description.strip()) >= 80, "write two or three sentences that tell the viewer what the story is")
@@ -209,7 +238,25 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add("tags_length", tag_chars <= c["tags_max_chars"], f"tags take {tag_chars} characters, want <= {c['tags_max_chars']}")
     if r.thumbnail is None:
         g.add("thumbnail_planned", False, "plan a thumbnail: a Hinglish headline and three 9:16 frames to choose from (`thumbnail`)")
+    _read(g, r, d, root)
     return g
+
+
+def _read(g: GateResult, r: Release, d: dict, root: Path) -> None:
+    """The public text was read through as a viewer, on this very text, every question answered
+    yes with its reason. The questions are a reader's, not rules: the reader decides, and says why."""
+    c = config(root)["release"]
+    digest, rd = copy_digest(r, d), r.read
+    g.add("read_as_viewer", rd is not None, f"read the public text (metadata.md) as a viewer and answer release.read_questions under `read` (digest: {digest})")
+    if rd is None:
+        return
+    g.add("read_on_this_copy", rd.digest == digest, f"the public text changed since it was read ({rd.digest or 'none'}): read again, set digest: {digest}")
+    unanswered = [q for q in c["read_questions"] if q not in rd.answers or rd.answers[q].ok is None]
+    g.add("every_question_answered", not unanswered, f"answer: {unanswered}")
+    noes = [f"{q}: {a.note[:60]}" for q, a in rd.answers.items() if a.ok is False]
+    g.add("nothing_left_open", not noes, f"rewrite the text so these read yes, then read it again: {noes}")
+    bare = [q for q, a in rd.answers.items() if a.ok is not None and len(a.note.strip()) < int(c["read_min_note_chars"])]
+    g.add("answers_say_why", not bare, f"say what in the text shows it: {bare}")
 
 
 METADATA_MD, METADATA_JSON = "metadata.md", "metadata.json"
@@ -290,6 +337,18 @@ def write_metadata(root: Path, slug: str, r: Release, d: dict) -> Path:
     return e / METADATA_MD
 
 
+def other_comments(root: Path, slug: str) -> list[str]:
+    """The comments the channel's other films carry (each episode's 04_release.yaml)."""
+    out = []
+    for p in sorted((root / "episodes").glob(f"*/{RELEASE_FILE}")):
+        if p.parent.name != slug:
+            try:
+                out.append(str((yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("pinned_comment") or ""))
+            except yaml.YAMLError:
+                continue
+    return [o for o in out if o.strip()]
+
+
 def release_dir(root: Path, slug: str) -> Path:
     return build_dir(root, slug) / "release"
 
@@ -308,8 +367,10 @@ def build(root: Path, slug: str, duration: float) -> dict:
         raise ReleaseError("the video changed since it was approved: review and approve it again")
     d = load_all(episode_dir(root, slug))
     r = load_release(root, slug)
+    if r is not None:  # the sheet is what the reader reads, so it is written before the gate
+        write_metadata(root, slug, r, d)
     others = [x.youtube.get("title", "") for x in led.videos if x.slug != slug and x.youtube.get("title")]
-    g = gate_release(root, slug, r, d, duration, others)
+    g = gate_release(root, slug, r, d, duration, others, other_comments(root, slug))
     if not g.passed:
         raise ReleaseError("release gate failed:\n" + "\n".join("  - " + f for f in g.failures()))
     if r.thumbnail is not None:

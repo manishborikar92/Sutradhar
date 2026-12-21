@@ -53,11 +53,13 @@ def metadata(root: Path, slug: str) -> int:
 
     r = R.load_release(root, slug)
     d = load_all(episode_dir(root, slug))
-    g = R.gate_release(root, slug, r, d, load_episode(root, slug).duration)
+    if r is not None:  # written first: the reader reads this sheet before answering `read`
+        print(R.write_metadata(root, slug, r, d))
+        print(f"public text digest (read.digest): {R.copy_digest(r, d)}")
+    g = R.gate_release(root, slug, r, d, load_episode(root, slug).duration, comments=R.other_comments(root, slug))
     if r is None or not g.passed:
         print("release gate failed:\n" + "\n".join("  - " + f for f in g.failures()))
         return 2
-    print(R.write_metadata(root, slug, r, d))
     return 0
 
 

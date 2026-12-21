@@ -154,11 +154,14 @@ before uploading, deleting or changing a schedule.
 `python -m sutradhar package <slug>` builds `build/<slug>/release/` from the approved film and
 `episodes/<slug>/04_release.yaml`; the release gate checks it first.
 
-- Title and description in natural Hinglish (Roman script), written by the agent. The
-  description gets the sources (from the dossier), the disclosure and the hashtags appended
-  by code, so they are never forgotten.
+- Title and description in natural Hinglish (Roman script), written by the agent for the viewer
+  and read through as one before packaging (`read` in `04_release.yaml`). The description gets
+  the sources (from the dossier) and the hashtags appended by code, so they are never forgotten.
+  Nothing about how the film was made goes in the public text.
 - Not made for kids (`channel.made_for_kids: false`).
-- Altered or synthetic content is declared when the film has AI narration.
+- Altered or synthetic content is declared when the film has AI narration, through the upload's
+  `containsSyntheticMedia` setting: YouTube's own place for it, which adds its own label
+  ([Disclosing use of altered or synthetic content](https://support.google.com/youtube/answer/14328491)).
 - Category, languages and the playlist come from `config.yaml` `channel`. The video joins
   the playlist named there ("Sutradhar: Kathayein"), which is made (public) when the channel
   has none and `channel.create_playlist` is true, as it is by default.
@@ -184,6 +187,11 @@ contents, tag order or the synthetic-media disclosure. Check those separately wh
 YouTube makes the video public at the slot. `python -m sutradhar youtube sync` (run explicitly after publishing) updates the local ledger. It moves films that
 went public to `published` and then `verified`, marks deleted ones `withdrawn`, and reports
 any Sutradhar upload the ledger does not know.
+
+The pinned comment is posted and pinned by hand once the film is public; metadata.md has it
+ready to copy. The YouTube Data API can post a comment (`commentThreads.insert`) but has no call
+that pins one, and posting at the 6:30 PM release would need something running then, which this
+pipeline does not have, so the upload leaves both to the owner.
 
 ### Never twice
 
