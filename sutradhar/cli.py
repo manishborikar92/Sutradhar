@@ -13,6 +13,11 @@ Episodes
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
+Characters (theatre/cast; docs/PRODUCTION.md, Characters)
+    python -m sutradhar cast             review the cast library: described, marked, locked, no look-alikes
+    python -m sutradhar cast --try F     measure designs in F (a JSON list) against the library first
+    python -m sutradhar cast --lock      lock the library's designs after a deliberate redesign
+
 Runs (docs/RUNBOOK.md)
     python -m sutradhar run [<slug>] [--topics FILE [--pick ID] | --story ID]
                                          start the next film from topic research (or make a recorded
@@ -104,8 +109,9 @@ def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
         print(report_text(rs))
         return 0 if all(r.passed for r in rs) else 2
     if cmd in ("plan", "storyboard"):
+        cg, _ = P.cast_gate(ROOT, slug)
         g, plan = P.plan_gate(ROOT, slug)
-        gates = [g]
+        gates = [cg, g]
         if cmd == "storyboard":
             cont, board = P.continuity_gate(ROOT, slug, plan["shots"])
             gates.append(cont)
@@ -248,6 +254,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--pick", help="with --topics: this proposal instead of the top-ranked one")
     r.add_argument("--story", help="a recorded story to make again (its earlier film withdrawn)")
     r.add_argument("--workers", type=int, default=4)
+    ca = sub.add_parser("cast", help="review the cast library: no two characters alike")
+    ca.add_argument("--try", dest="try_file", help="a JSON list of designs to measure against the library")
+    ca.add_argument("--lock", action="store_true", help="lock the library's designs as they are")
     f = sub.add_parser("preflight", help="check tools, disk, ledger and voice budget")
     f.add_argument("--voice-left", type=int, help="record the voice characters left, read from the provider's usage page")
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
@@ -284,6 +293,19 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def cast_cmd(a) -> int:
+    if a.lock:
+        print(film.lock_library(ROOT))
+        return 0
+    designs = json.loads(Path(a.try_file).read_text(encoding="utf-8")) if a.try_file else None
+    rep = film.library(ROOT, designs)
+    g = P.G.gate_cast(rep, "library")
+    for p in [p for p in rep["pairs"] if not p["kin"]][:5]:
+        print(f"  {p['score']:.3f} (head {p['head']:.3f})  {p['a']} ~ {p['b']}{'' if p['ok'] else '  TOO ALIKE'}")
+    print(report_text([g]))
+    return 0 if g.passed else 2
+
+
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
     try:
@@ -297,6 +319,8 @@ def main(argv=None) -> int:
             return run_cmd(a)
         if a.command == "preflight":
             return preflight_cmd(a)
+        if a.command == "cast":
+            return cast_cmd(a)
         if a.command == "package":
             from .publish.cli import package
 

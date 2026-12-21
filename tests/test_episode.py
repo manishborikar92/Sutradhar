@@ -168,7 +168,7 @@ def test_the_storyboard_sees_who_is_on_screen_and_can_be_signed_off(sample):
     g, board = continuity_gate(sample, SAMPLE, plan["shots"])
     assert g.passed, g.failures()
     seen = {s["id"] for x in board["stills"] for s in x["subjects"]}
-    assert {"king", "guard", "sage"} <= seen
+    assert {"yudhishthira", "bhima", "daksha"} <= seen  # puppets carry their library ids
     assert (film_dir(sample, SAMPLE) / "storyboard" / "storyboard.jpg").exists()
     assert not film.storyboard_approved(sample, SAMPLE)
     film.approve_storyboard(sample, SAMPLE)
