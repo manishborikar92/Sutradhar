@@ -1,0 +1,144 @@
+# Story Writer: every line the film says or shows. Each line names the dossier facts it rests
+# on; only "framing" lines (a title) may state nothing. One narrator tells the whole story, as the
+# reference films do: the characters never speak, they act; their words are quoted by the narrator.
+language: hi
+title: केतकी का झूठ
+hooks_considered:
+  - "शिव को हर फूल चढ़ता है... पर केतकी नहीं। क्यों?"
+  - "एक फूल ने झूठी गवाही दी, और हमेशा के लिए शिव की पूजा से बाहर हो गया।"
+  - "आग का एक स्तंभ, जिसका ना आदि मिला, ना अंत। और एक फूल, जिसने झूठ बोला।"
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K      # Viraj
+lines:
+  - id: hook
+    kind: narration
+    who: narrator
+    text: "शिव को हर फूल चढ़ता है... पर केतकी नहीं। क्यों? इसका जवाब शिव पुराण में है।"
+    facts: [ban, ban-s]
+    direction: curious
+  - id: title
+    kind: framing
+    text: "केतकी का झूठ"
+  - id: quarrel
+    kind: narration
+    who: narrator
+    text: "एक बार ब्रह्मा और विष्णु में बहस छिड़ गई। दोनों कहने लगे, स्वामी मैं हूँ।"
+    facts: [lord, kill]
+    direction: storytelling
+  - id: battle
+    kind: narration
+    who: narrator
+    text: "बात युद्ध तक पहुँच गई। ब्रह्मा ने विष्णु की छाती पर पाशुपत अस्त्र तान दिया।"
+    facts: [weapons, kill]
+    direction: tense
+  - id: column
+    kind: narration
+    who: narrator
+    text: "तभी दोनों के बीच, आग का एक विशाल स्तंभ उठा। ना उसका आदि दिखता था, ना अंत।"
+    facts: [column, middle]
+    direction: awed
+  - id: wonder
+    kind: narration
+    who: narrator
+    text: "हथियार थम गए। दोनों हैरान थे, ये क्या है?"
+    facts: [wonder, what]
+    direction: hushed
+  - id: search
+    kind: narration
+    who: narrator
+    text: "दोनों उसका छोर ढूँढने निकले। विष्णु वराह बनकर नीचे, जड़ की ओर। और ब्रह्मा हंस बनकर ऊपर, शिखर की ओर।"
+    facts: [boar, swan]
+    direction: brisk
+  - id: tired
+    kind: narration
+    who: narrator
+    text: "विष्णु बहुत गहरे गए, पर जड़ नहीं मिली। थककर वो लौट आए।"
+    facts: [tired]
+    direction: weary
+  - id: flower
+    kind: narration
+    who: narrator
+    text: "उधर ब्रह्मा ऊपर उड़ते रहे। तभी उन्हें गिरता हुआ एक फूल दिखा, केतकी का।"
+    facts: [flower]
+    direction: curious
+  - id: middle
+    kind: narration
+    who: narrator
+    text: "केतकी बरसों से गिर रही थी। बोली, मैं तो इस स्तंभ के बीच से गिर रही हूँ।"
+    facts: [years, middle]
+    direction: gentle
+  - id: witness
+    kind: narration
+    who: narrator
+    text: "ब्रह्मा ने केतकी को अपना गवाह बना लिया। लौटकर बोले, विष्णु, मैंने शिखर देख लिया। ये केतकी गवाह है।"
+    facts: [witness, flowerlie]
+    direction: sly
+  - id: believed
+    kind: narration
+    who: narrator
+    text: "केतकी ने भी हाँ में हाँ मिलाई। विष्णु ने सच मान लिया, और ब्रह्मा को प्रणाम किया।"
+    facts: [flowerlie, believed]
+    direction: quiet
+  - id: shiva
+    kind: narration
+    who: narrator
+    text: "पर तभी, वो आग का स्तंभ खुला। और उसमें से निकले... स्वयं शिव। वो स्तंभ शिव ही थे।"
+    facts: [shiva, column]
+    direction: awed
+  - id: wrath
+    kind: narration
+    who: narrator
+    text: "झूठ पर शिव का क्रोध भड़क उठा। ब्रह्मा पर तलवार उठ गई, और वो काँपते हुए गिर पड़े।"
+    facts: [sword, shiva]
+    direction: grave
+  - id: plead
+    kind: narration
+    who: narrator
+    text: "तब विष्णु शिव के चरणों में गिर पड़े, और रोते हुए ब्रह्मा के लिए क्षमा माँगी।"
+    facts: [plead]
+    direction: pleading
+  - id: spare
+    kind: narration
+    who: narrator
+    text: "शिव ने ब्रह्मा को क्षमा कर दिया। पर कहा, अब संसार में तुम्हारा न कोई मंदिर होगा, न कोई उत्सव।"
+    facts: [temple]
+    direction: firm
+  - id: ban
+    kind: narration
+    who: narrator
+    text: "फिर केतकी से बोले, तूने झूठी गवाही दी। अब मेरी पूजा में तेरी कोई जगह नहीं।"
+    facts: [ban, ban-s]
+    direction: stern
+  - id: plea
+    kind: narration
+    who: narrator
+    text: "केतकी रोकर बोली, प्रभु, मेरा जन्म व्यर्थ मत कीजिए।"
+    facts: [plea]
+    direction: tearful
+  - id: canopy
+    kind: narration
+    who: narrator
+    text: "शिव बोले, मैं सत्य हूँ, तुझे धारण नहीं करूँगा। पर मेरे ऊपर सजे चँदोवे में, तू रहेगी।"
+    facts: [truth, canopy, canopy-e]
+    direction: gentle
+  - id: truly
+    kind: narration
+    who: narrator
+    text: "और परंपरा आज भी यही मानती है। शिवलिंग पर केतकी नहीं चढ़ती। एक झूठी गवाही, और पूजा से हमेशा की दूरी।"
+    facts: [ban, canopy]
+    direction: reflective
+  - id: moral
+    kind: framing
+    who: narrator
+    text: "झूठ कितना भी ऊँचा उड़े, सत्य के शिखर तक नहीं पहुँचता।"
+    facts: []
+    direction: wise
+  - id: curtain
+    kind: framing
+    who: narrator
+    text: "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।"
+    facts: []
+    direction: warm
+ending: >
+  The last story line answers the opening question with the practice the viewer can see in any
+  temple, then the swan that flew highest is answered by a line on truth, and the curtain closes.

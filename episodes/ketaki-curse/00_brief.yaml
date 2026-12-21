@@ -1,0 +1,20 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: ketaki-curse
+story_id: ketaki-curse              # set by `run` from the topic research it chose (research/topics/)
+topic: "Why the Ketaki flower is never offered to Shiva"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 130.5  # timed to the recorded takes (tempo 1.1) with a curtain after the last line
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who offer flowers at Shiva temples and have heard the Ketaki is kept away but do not know why"
+must_have:
+  - the opening question about why the Ketaki flower is never offered to Shiva, answered by the end
+  - Brahma and Vishnu quarrelling, and the column of fire with no end rising between them
+  - the boar diving and the swan climbing, and the Ketaki flower falling for years
+  - the lie with the flower as witness, and Shiva stepping out of the column
+  - Vishnu's plea, the pardon, the ban on the flower and its place in the canopy above the linga
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

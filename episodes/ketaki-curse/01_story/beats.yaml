@@ -1,0 +1,199 @@
+# Story Writer: logline, the arc, three structures considered and the beat sheet.
+# Times follow the recorded takes (tempo 1.1), as placed in 03_timeline.yaml.
+logline: 'Brahma and Vishnu quarrel over who is the lord, and a column of fire with no end rises between them; Brahma, unable to find its top, takes a falling Ketaki flower as a false witness, and when
+  the column opens into Shiva, the flower is barred from his worship for ever.
+
+  '
+arc:
+  incident: Brahma lies that he saw the top of the endless column of fire, with the Ketaki flower as his witness.
+  want: Brahma wants to be proved the greater of the two, and the flower wants a place beside him.
+  obstacle: The column has no top to find, and the one who could judge the lie is the column itself.
+  turn: The column opens and Shiva steps out of it, to punish the lie.
+  resolution: Brahma is spared but left without temples, and the Ketaki is barred from Shiva's worship, kept only in the canopy above him.
+structures:
+- name: the question, then the origin
+  summary: open on flowers falling on a linga while one flower is held back, ask why, tell the quarrel, the search, the lie and the judgement in order, and close on the same linga.
+- name: the lie first
+  summary: open on Brahma telling Vishnu he saw the top. Strong, but the viewer does not yet know what column or why it matters.
+- name: the column first
+  summary: open on an endless pillar of fire. A striking image, but the question everyone already has is about the flower.
+chosen: the question, then the origin
+why: 'Anyone who has offered flowers at a Shiva temple has seen or heard that the Ketaki is kept away, so the question needs no setup; the story answers it step by step, and the ending comes back to the
+  same linga with the flower hanging in the canopy above it.
+
+  '
+hook:
+  t: 0.5
+  what: flowers falling on a lamp-lit linga while one white Ketaki flower is held back, as the narrator asks why
+turn_at: 67.23
+ending_echo: 'It opens on a linga with every flower but the Ketaki, and closes on the same linga with the Ketaki hanging in the canopy above it, never on it.
+
+  '
+characters:
+- id: brahma
+  want: to be the lord
+  change: humbled
+  spared: null
+  and left without temples: null
+- id: vishnu
+  want: to be the lord
+  then to find the root: null
+  change: honest about failing
+  he pleads for Brahma: null
+- id: ketaki
+  want: to be beside the gods
+  change: barred from worship
+  kept in the canopy: null
+- id: shiva
+  want: the truth
+  change: none; he punishes and forgives
+beats:
+- t: 0.0
+  end: 7.2
+  beat: flowers on the linga, but not the Ketaki; why?
+  emotion: 0.1
+  intensity: 0.5
+  colors:
+  - '#1A0E08'
+  - '#F2E6C8'
+  - '#E8B04A'
+  feel:
+    ketaki: sad
+- t: 7.2
+  end: 8.71
+  beat: title
+  emotion: 0.2
+  intensity: 0.4
+  colors:
+  - '#1A0E08'
+  - '#E8B04A'
+  feel:
+    ketaki: neutral
+- t: 8.71
+  end: 19.55
+  beat: Brahma and Vishnu quarrel and take up weapons
+  emotion: -0.6
+  intensity: 0.8
+  colors:
+  - '#2A0E10'
+  - '#C8452E'
+  - '#3A5A9E'
+  feel:
+    brahma: anger
+    vishnu: anger
+- t: 19.55
+  end: 30.18
+  beat: a column of fire with no end rises between them
+  emotion: 0.2
+  intensity: 0.9
+  colors:
+  - '#120806'
+  - '#FF8A2A'
+  - '#FFE6A0'
+  feel:
+    brahma: awe
+    vishnu: awe
+- t: 30.18
+  end: 42.73
+  beat: the boar dives, the swan climbs; Vishnu comes back tired
+  emotion: -0.1
+  intensity: 0.7
+  colors:
+  - '#0E0A18'
+  - '#FF8A2A'
+  - '#6A5A40'
+  feel:
+    vishnu: resolve
+    brahma: resolve
+- t: 42.73
+  end: 53.61
+  beat: high up, Brahma meets the falling Ketaki flower
+  emotion: 0.2
+  intensity: 0.5
+  colors:
+  - '#0B1230'
+  - '#F2E6C8'
+  - '#FF8A2A'
+  feel:
+    brahma: curious
+    ketaki: neutral
+- t: 53.61
+  end: 67.03
+  beat: 'the lie: Brahma claims the top, the flower is his witness, Vishnu bows'
+  emotion: -0.3
+  intensity: 0.6
+  colors:
+  - '#1A1430'
+  - '#F2E6C8'
+  - '#C8A040'
+  feel:
+    brahma: proud
+    ketaki: fear
+    vishnu: content
+- t: 67.03
+  end: 80.57
+  beat: the column opens; Shiva steps out in wrath, Brahma falls trembling
+  emotion: -0.9
+  intensity: 1.0
+  colors:
+  - '#08060E'
+  - '#9FD7FF'
+  - '#FF8A2A'
+  feel:
+    shiva: anger
+    brahma: fear
+- t: 80.57
+  end: 91.91
+  beat: Vishnu pleads; Shiva spares Brahma but leaves him no temple
+  emotion: -0.2
+  intensity: 0.7
+  colors:
+  - '#0C1A3A'
+  - '#9FD7FF'
+  - '#3A5A9E'
+  feel:
+    vishnu: sorrow
+    shiva: stern
+    brahma: shame
+- t: 91.91
+  end: 108.42
+  beat: the flower is barred, weeps, and is kept in the canopy above him
+  emotion: 0.1
+  intensity: 0.6
+  colors:
+  - '#0C1A3A'
+  - '#F2E6C8'
+  - '#E8B04A'
+  feel:
+    shiva: stern
+    ketaki: sorrow
+- t: 108.42
+  end: 120.54
+  beat: 'and truly: no Ketaki on the linga today; a lie never reaches the top'
+  emotion: 0.5
+  intensity: 0.5
+  colors:
+  - '#1A0E08'
+  - '#F2E6C8'
+  - '#E8B04A'
+  feel:
+    ketaki: sad
+- t: 120.54
+  end: 130.5
+  beat: the curtain closes
+  emotion: 0.5
+  intensity: 0.3
+  colors:
+  - '#1A0E08'
+  - '#E8B04A'
+  feel:
+    ketaki: neutral
+facts:
+- claim: the quarrel and the weapons
+  source: ch6
+- claim: the column, the boar and the swan, the flower and the lie
+  source: ch7
+- claim: Shiva's wrath, Vishnu's plea, the ban and the canopy
+  source: ch8
+- claim: the canopy in the Sanskrit
+  source: skt8

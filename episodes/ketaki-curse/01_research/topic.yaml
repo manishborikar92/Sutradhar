@@ -1,0 +1,98 @@
+from: research/topics/2026-12-21-ketaki.yaml
+chosen:
+  story:
+    id: ketaki-curse
+    title_en: Why the Ketaki flower is never offered to Shiva
+    title_hi: शिव पर केतकी क्यों नहीं चढ़ती
+    aliases:
+    - the column of fire
+    - Lingodbhava
+    - Brahma's lie
+    - केतकी का श्राप
+    - ज्योति स्तंभ
+    kind: purana
+    anchors:
+    - text: shiva-purana
+      start: '1.7'
+      end: '1.8'
+      edition: J. L. Shastri translation
+    characters:
+    - the Ketaki flower|Ketaka|केतकी
+    - Brahma|ब्रह्मा
+    - Vishnu|Hari|Acyuta|विष्णु
+    - Shiva|शिव|Mahadeva
+    events:
+    - Brahma and Vishnu quarrel over which of them is the lord, and take up weapons
+    - a column of fire with no end rises between them
+    - Vishnu goes down as a boar to find its root and Brahma up as a swan to find its top
+    - Brahma meets a Ketaki flower that has been falling from the column for many years
+    - Brahma claims he saw the top, with the flower as his witness
+    - Shiva comes out of the column and punishes the lie
+    - Vishnu pleads for Brahma and Shiva forgives him
+    - Shiva bars the Ketaki flower from his worship but lets it adorn the canopy above him
+    synopsis: Brahma and Vishnu quarrel over which of them is the lord, and a column of fire with no end rises between
+      them. Vishnu goes down as a boar and Brahma up as a swan to find its end; neither can. Brahma meets a Ketaki
+      flower falling from the middle of the column, takes it as his witness and claims he saw the top. Shiva comes
+      out of the column to punish the lie; Vishnu pleads and Shiva forgives Brahma, but he bars the flower from
+      his worship and lets it hang only in the canopy above him.
+  hook: शिव को हर फूल चढ़ता है, पर केतकी नहीं। क्यों?
+  real_world: Shiva is still worshipped without the Ketaki flower; the column of fire is the Lingodbhava remembered
+    on Mahashivaratri, and the flower may adorn the canopy above the linga.
+  interest:
+  - signal: explainer pages and videos asking why Ketaki is not offered to Shiva come up on the first search
+    source: web search
+  - signal: the column of fire is the Mahashivaratri story told in temples every year
+    source: common temple practice
+  sources:
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 7 (J. L. Shastri, wisdomlib)
+    ref: 1.7.27-28
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225552.html
+    quote: O Hari, the top of this column has been seen by me. This Ketakī flower is my witness.
+    primary: true
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 8 (J. L. Shastri, wisdomlib)
+    ref: 1.8.15-16
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225553.html
+    quote: Hereafter I have no desire to include you in my worship.
+    primary: true
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 8, Sanskrit (vedapath.app)
+    ref: 1.8.20
+    url: https://vedapath.app/en/shiva-purana/vidyeshvara/8
+    quote: मदीयास्त्वां धरिष्यंति जन्म ते सफलं ततः । त्वं वै वितानव्याजेन ममोपरि भविष्यसि
+    primary: true
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 3
+    accuracy: 5
+    visual: 5
+  reasons:
+    hook: a temple practice everyone can see and few can explain
+    curiosity: widely asked; the answer hides inside the better known column of fire
+    originality: the column of fire is often told, but rarely as the flower's story with its ending
+    accuracy: the lie, the witness, the ban and the canopy are all in chapters 7 and 8
+    visual: two gods in battle, an endless pillar of flame, a boar diving and a swan climbing, one flower falling
+  risks:
+  - Bhairava, born from Shiva's brow, is the one who seizes Brahma; the film shows Shiva's wrath and names him only
+    if the library can draw him well
+  - the cutting of Brahma's fifth head is a later telling; in this chapter the sword is raised and Shiva stops it
+ranking:
+- id: ketaki-curse
+  title: Why the Ketaki flower is never offered to Shiva
+  score: 4.417
+  ok: true
+  why:
+  - '4.42: hook 5, curiosity 4, originality 3, accuracy 5, visual 5'
+- id: jahnu-jahnavi
+  title: Why the Ganga is called Jahnavi
+  score: 3.417
+  ok: true
+  why:
+  - '3.92: hook 4, curiosity 3, originality 4, accuracy 5, visual 4'
+  - '-0.5: valmiki-ramayana used in 1 recent film(s)'
+- id: agastya-ocean
+  title: The sage who drank the ocean
+  score: 2.75
+  ok: true
+  why:
+  - '3.75: hook 4, curiosity 3, originality 4, accuracy 4, visual 4'
+  - '-1: mahabharata used in 2 recent film(s)'

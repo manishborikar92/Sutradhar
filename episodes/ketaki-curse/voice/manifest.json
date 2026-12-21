@@ -1,0 +1,2315 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-8b88a821c49f-x1.100.flac",
+   "key": "8b88a821c49fe7f880cf8bfa76d50cb3a62e4dc51e3c50a0cf9fc7aa50fc4726",
+   "text": "शिव को हर फूल चढ़ता है... पर केतकी नहीं। क्यों? इसका जवाब शिव पुराण में है।",
+   "chars": 75,
+   "duration": 6.909,
+   "lead": 0.08,
+   "tail": 0.249,
+   "peak_dbfs": -5.24,
+   "rate": 4.86,
+   "words": [
+    [
+     "शिव",
+     0.218,
+     0.436
+    ],
+    [
+     "को",
+     0.509,
+     0.727
+    ],
+    [
+     "हर",
+     1.018,
+     1.164
+    ],
+    [
+     "फूल",
+     1.236,
+     1.455
+    ],
+    [
+     "चढ़ता",
+     1.491,
+     1.818
+    ],
+    [
+     "है",
+     1.855,
+     2.473
+    ],
+    [
+     "पर",
+     2.545,
+     2.764
+    ],
+    [
+     "केतकी",
+     3.055,
+     3.418
+    ],
+    [
+     "नहीं",
+     3.455,
+     3.891
+    ],
+    [
+     "क्यों",
+     4.145,
+     4.655
+    ],
+    [
+     "इसका",
+     4.945,
+     5.164
+    ],
+    [
+     "जवाब",
+     5.236,
+     5.6
+    ],
+    [
+     "शिव",
+     5.891,
+     6.036
+    ],
+    [
+     "पुराण",
+     6.109,
+     6.364
+    ],
+    [
+     "में",
+     6.4,
+     6.521
+    ],
+    [
+     "है",
+     6.545,
+     6.982
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "ZgYVZTg5OiStbRc0O2xu",
+   "history_item_id": "avQpenzQc9GGfK7OeaAN",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "97e7f086283173b04992f7ca4cb400d1db26f3b519234339e8d1402aebb9720d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "curious",
+   "tempo": 1.1,
+   "derived_from": "hook-8b88a821c49f.mp3"
+  },
+  "title": {
+   "id": "title",
+   "file": "title-c7db0defc972-x1.100.flac",
+   "key": "c7db0defc97233f4f6e54594974c34f5f83342ddad9c38607c43847361438a82",
+   "text": "केतकी का झूठ",
+   "chars": 12,
+   "duration": 1.527,
+   "lead": 0.02,
+   "tail": 0.307,
+   "peak_dbfs": -3.41,
+   "rate": 5.0,
+   "words": [
+    [
+     "केतकी",
+     0.0,
+     0.436
+    ],
+    [
+     "का",
+     0.473,
+     0.582
+    ],
+    [
+     "झूठ",
+     0.727,
+     1.527
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "YR7tEtYe5e5EczBd5M1x",
+   "history_item_id": "XOvzC71qbN9clzqnAyxH",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "298d9da3be87d5ed7f3c16ceb3335add585cf81007ad523c88780c98d076c2fa",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "",
+   "tempo": 1.1,
+   "derived_from": "title-c7db0defc972.mp3"
+  },
+  "quarrel": {
+   "id": "quarrel",
+   "file": "quarrel-0e18e9447d2e-x1.100.flac",
+   "key": "0e18e9447d2e87894d8e11f79cb6d775e1bff9d91ffdf9a6a67ecd06d7c981e4",
+   "text": "एक बार ब्रह्मा और विष्णु में बहस छिड़ गई। दोनों कहने लगे, स्वामी मैं हूँ।",
+   "chars": 73,
+   "duration": 5.527,
+   "lead": 0.02,
+   "tail": 0.227,
+   "peak_dbfs": -1.78,
+   "rate": 5.49,
+   "words": [
+    [
+     "एक",
+     0.073,
+     0.218
+    ],
+    [
+     "बार",
+     0.291,
+     0.509
+    ],
+    [
+     "ब्रह्मा",
+     0.727,
+     1.164
+    ],
+    [
+     "और",
+     1.236,
+     1.345
+    ],
+    [
+     "विष्णु",
+     1.382,
+     1.673
+    ],
+    [
+     "में",
+     1.745,
+     1.964
+    ],
+    [
+     "बहस",
+     2.0,
+     2.255
+    ],
+    [
+     "छिड़",
+     2.327,
+     2.473
+    ],
+    [
+     "गई",
+     2.509,
+     3.127
+    ],
+    [
+     "दोनों",
+     3.164,
+     3.382
+    ],
+    [
+     "कहने",
+     3.418,
+     3.6
+    ],
+    [
+     "लगे",
+     3.636,
+     4.291
+    ],
+    [
+     "स्वामी",
+     4.364,
+     4.727
+    ],
+    [
+     "मैं",
+     4.945,
+     5.091
+    ],
+    [
+     "हूँ",
+     5.164,
+     5.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "3yW3YW1fSYjAhblziepL",
+   "history_item_id": "C3j73sWj83NNuRpz43xW",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c18a6afb0b909eee285c10110a7db853206a495e9796cdf736223ee74a0bc6ba",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "storytelling",
+   "tempo": 1.1,
+   "derived_from": "quarrel-0e18e9447d2e.mp3"
+  },
+  "battle": {
+   "id": "battle",
+   "file": "battle-967570a9ee30-x1.100.flac",
+   "key": "967570a9ee308fe243c051991bc27f971d195800786cba2b410c8ae7c5b38dad",
+   "text": "बात युद्ध तक पहुँच गई। ब्रह्मा ने विष्णु की छाती पर पाशुपत अस्त्र तान दिया।",
+   "chars": 75,
+   "duration": 5.527,
+   "lead": 0.18,
+   "tail": 0.207,
+   "peak_dbfs": -4.19,
+   "rate": 6.03,
+   "words": [
+    [
+     "बात",
+     0.291,
+     0.582
+    ],
+    [
+     "युद्ध",
+     0.727,
+     0.945
+    ],
+    [
+     "तक",
+     1.018,
+     1.164
+    ],
+    [
+     "पहुँच",
+     1.236,
+     1.455
+    ],
+    [
+     "गई",
+     1.491,
+     2.0
+    ],
+    [
+     "ब्रह्मा",
+     2.327,
+     2.655
+    ],
+    [
+     "ने",
+     2.691,
+     2.836
+    ],
+    [
+     "विष्णु",
+     2.873,
+     3.127
+    ],
+    [
+     "की",
+     3.2,
+     3.345
+    ],
+    [
+     "छाती",
+     3.418,
+     3.636
+    ],
+    [
+     "पर",
+     3.709,
+     3.927
+    ],
+    [
+     "पाशुपत",
+     4.0,
+     4.509
+    ],
+    [
+     "अस्त्र",
+     4.545,
+     4.8
+    ],
+    [
+     "तान",
+     4.873,
+     5.018
+    ],
+    [
+     "दिया",
+     5.091,
+     5.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "dSY9rBERDgllQ1qsTand",
+   "history_item_id": "ygI6cx1BgfpFsDJB1dDy",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ab0a7dd9cd7cbdcaeda1fe5d2651b7cdb69962cfb8c5b6a854d4cbe3fb3cc8d2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "tense",
+   "tempo": 1.1,
+   "derived_from": "battle-967570a9ee30.mp3"
+  },
+  "column": {
+   "id": "column",
+   "file": "column-6dcace26ee5a-x1.100.flac",
+   "key": "6dcace26ee5ac6eb45c9a8c831c784c7e74948aaeb154a2d6004fcfcd3d85ca1",
+   "text": "तभी दोनों के बीच, आग का एक विशाल स्तंभ उठा। ना उसका आदि दिखता था, ना अंत।",
+   "chars": 73,
+   "duration": 6.909,
+   "lead": 0.08,
+   "tail": 0.269,
+   "peak_dbfs": -4.0,
+   "rate": 4.87,
+   "words": [
+    [
+     "तभी",
+     0.073,
+     0.436
+    ],
+    [
+     "दोनों",
+     0.582,
+     0.836
+    ],
+    [
+     "के",
+     0.873,
+     1.018
+    ],
+    [
+     "बीच",
+     1.091,
+     1.673
+    ],
+    [
+     "आग",
+     1.891,
+     2.109
+    ],
+    [
+     "का",
+     2.182,
+     2.291
+    ],
+    [
+     "एक",
+     2.327,
+     2.473
+    ],
+    [
+     "विशाल",
+     2.545,
+     2.982
+    ],
+    [
+     "स्तंभ",
+     3.055,
+     3.418
+    ],
+    [
+     "उठा",
+     3.491,
+     3.782
+    ],
+    [
+     "ना",
+     4.291,
+     4.4
+    ],
+    [
+     "उसका",
+     4.436,
+     4.8
+    ],
+    [
+     "आदि",
+     4.873,
+     5.091
+    ],
+    [
+     "दिखता",
+     5.127,
+     5.418
+    ],
+    [
+     "था",
+     5.455,
+     5.964
+    ],
+    [
+     "ना",
+     6.036,
+     6.182
+    ],
+    [
+     "अंत",
+     6.255,
+     6.982
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "mzrNsuE8OWhAVeESodrB",
+   "history_item_id": "Mt5lKirDWyOxWyqCOjoC",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b6b37a46b5265f0c886885472ade0b60b6e96d0b90f0822a29a1961f4d92ddd5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "awed",
+   "tempo": 1.1,
+   "derived_from": "column-6dcace26ee5a.mp3"
+  },
+  "wonder": {
+   "id": "wonder",
+   "file": "wonder-2377dd651efa-x1.100.flac",
+   "key": "2377dd651efae33e8538e6123b8883032ccb0fd1b246027039ab00952b22b3e6",
+   "text": "हथियार थम गए। दोनों हैरान थे, ये क्या है?",
+   "chars": 41,
+   "duration": 3.927,
+   "lead": 0.12,
+   "tail": 0.287,
+   "peak_dbfs": -5.2,
+   "rate": 4.83,
+   "words": [
+    [
+     "हथियार",
+     0.145,
+     0.582
+    ],
+    [
+     "थम",
+     0.655,
+     0.8
+    ],
+    [
+     "गए",
+     0.873,
+     1.382
+    ],
+    [
+     "दोनों",
+     1.673,
+     1.988
+    ],
+    [
+     "हैरान",
+     2.036,
+     2.327
+    ],
+    [
+     "थे",
+     2.4,
+     2.982
+    ],
+    [
+     "ये",
+     3.127,
+     3.273
+    ],
+    [
+     "क्या",
+     3.345,
+     3.491
+    ],
+    [
+     "है",
+     3.527,
+     3.927
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "Npiyr5DI2Q6WnmycaEbx",
+   "history_item_id": "rCRntbRrlHH6h8RV9GCJ",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9ad1669c1cc20563b9c6d23440b770ff8e77afeaeb25b47ac2c934deaaadabf5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "hushed",
+   "tempo": 1.1,
+   "derived_from": "wonder-2377dd651efa.mp3"
+  },
+  "search": {
+   "id": "search",
+   "file": "search-a1010c1f049c-x1.100.flac",
+   "key": "a1010c1f049cacc483b577de310cfbb764ecf333e20d0b95087389db0852ab45",
+   "text": "दोनों उसका छोर ढूँढने निकले। विष्णु वराह बनकर नीचे, जड़ की ओर। और ब्रह्मा हंस बनकर ऊपर, शिखर की ओर।",
+   "chars": 99,
+   "duration": 7.418,
+   "lead": 0.02,
+   "tail": 0.218,
+   "peak_dbfs": -3.82,
+   "rate": 6.69,
+   "words": [
+    [
+     "दोनों",
+     0.145,
+     0.388
+    ],
+    [
+     "उसका",
+     0.412,
+     0.655
+    ],
+    [
+     "छोर",
+     0.727,
+     0.945
+    ],
+    [
+     "ढूँढने",
+     1.018,
+     1.236
+    ],
+    [
+     "निकले",
+     1.273,
+     1.891
+    ],
+    [
+     "विष्णु",
+     1.964,
+     2.255
+    ],
+    [
+     "वराह",
+     2.327,
+     2.618
+    ],
+    [
+     "बनकर",
+     2.691,
+     2.982
+    ],
+    [
+     "नीचे",
+     3.018,
+     3.564
+    ],
+    [
+     "जड़",
+     3.636,
+     3.782
+    ],
+    [
+     "की",
+     3.855,
+     3.927
+    ],
+    [
+     "ओर",
+     4.0,
+     4.436
+    ],
+    [
+     "और",
+     4.509,
+     4.582
+    ],
+    [
+     "ब्रह्मा",
+     4.655,
+     5.018
+    ],
+    [
+     "हंस",
+     5.309,
+     5.527
+    ],
+    [
+     "बनकर",
+     5.6,
+     5.964
+    ],
+    [
+     "ऊपर",
+     6.036,
+     6.545
+    ],
+    [
+     "शिखर",
+     6.582,
+     6.8
+    ],
+    [
+     "की",
+     6.836,
+     6.982
+    ],
+    [
+     "ओर",
+     7.055,
+     7.491
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "CPe3hf4f0ocO4KDFUouX",
+   "history_item_id": "a1tcUlJfH4f354LD5QPb",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8697dd69b573206a8a69dc8f606ede4dd3ba5f4c867f17119ade171d341bc311",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "brisk",
+   "tempo": 1.1,
+   "derived_from": "search-a1010c1f049c.mp3"
+  },
+  "tired": {
+   "id": "tired",
+   "file": "tired-ac6c1cc2fdb8-x1.100.flac",
+   "key": "ac6c1cc2fdb83ac29b91df11f9a5551a52b72c0154a9a04f3bef850db455b814",
+   "text": "विष्णु बहुत गहरे गए, पर जड़ नहीं मिली। थककर वो लौट आए।",
+   "chars": 54,
+   "duration": 5.309,
+   "lead": 0.14,
+   "tail": 0.269,
+   "peak_dbfs": -6.72,
+   "rate": 5.51,
+   "words": [
+    [
+     "विष्णु",
+     0.218,
+     0.655
+    ],
+    [
+     "बहुत",
+     0.727,
+     1.091
+    ],
+    [
+     "गहरे",
+     1.164,
+     1.455
+    ],
+    [
+     "गए",
+     1.527,
+     2.182
+    ],
+    [
+     "पर",
+     2.218,
+     2.4
+    ],
+    [
+     "जड़",
+     2.473,
+     2.666
+    ],
+    [
+     "नहीं",
+     2.691,
+     2.885
+    ],
+    [
+     "मिली",
+     2.909,
+     3.709
+    ],
+    [
+     "थककर",
+     3.782,
+     4.218
+    ],
+    [
+     "वो",
+     4.436,
+     4.509
+    ],
+    [
+     "लौट",
+     4.582,
+     4.8
+    ],
+    [
+     "आए",
+     4.873,
+     5.382
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "T1ofXVO0LaCq7oXQqDmd",
+   "history_item_id": "Uc2HQ59qlViCLhwvkOJD",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c3305c59de6df50ca7e597b380e2042fb761902d76c40bc5ed5345eb64c6904d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "weary",
+   "tempo": 1.1,
+   "derived_from": "tired-ac6c1cc2fdb8.mp3"
+  },
+  "flower": {
+   "id": "flower",
+   "file": "flower-c6f9ea46c6cc-x1.100.flac",
+   "key": "c6f9ea46c6ccff8a95ef89b0b55d47d482138429dc693ca39d74df915835d11c",
+   "text": "उधर ब्रह्मा ऊपर उड़ते रहे। तभी उन्हें गिरता हुआ एक फूल दिखा, केतकी का।",
+   "chars": 70,
+   "duration": 5.309,
+   "lead": 0.06,
+   "tail": 0.309,
+   "peak_dbfs": -6.3,
+   "rate": 6.48,
+   "words": [
+    [
+     "उधर",
+     0.073,
+     0.291
+    ],
+    [
+     "ब्रह्मा",
+     0.364,
+     0.8
+    ],
+    [
+     "ऊपर",
+     0.873,
+     1.127
+    ],
+    [
+     "उड़ते",
+     1.164,
+     1.382
+    ],
+    [
+     "रहे",
+     1.418,
+     1.855
+    ],
+    [
+     "तभी",
+     2.109,
+     2.327
+    ],
+    [
+     "उन्हें",
+     2.364,
+     2.618
+    ],
+    [
+     "गिरता",
+     2.643,
+     2.945
+    ],
+    [
+     "हुआ",
+     2.982,
+     3.273
+    ],
+    [
+     "एक",
+     3.309,
+     3.491
+    ],
+    [
+     "फूल",
+     3.564,
+     3.782
+    ],
+    [
+     "दिखा",
+     3.818,
+     4.436
+    ],
+    [
+     "केतकी",
+     4.509,
+     4.836
+    ],
+    [
+     "का",
+     4.873,
+     5.382
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "xZFJnqwCgq7TL4h7XWuH",
+   "history_item_id": "Y9gHkBw5vxDUvhB57Xmd",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d18f6b1857d3780d867892e1ad669da0e5aa35359ead6fbf5a671e9ba31c7442",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "curious",
+   "tempo": 1.1,
+   "derived_from": "flower-c6f9ea46c6cc.mp3"
+  },
+  "middle": {
+   "id": "middle",
+   "file": "middle-5eba2f05fdb0-x1.100.flac",
+   "key": "5eba2f05fdb00eebb6f0b4510240bac99b1dce1d342e285eec86023b9f8b3c6c",
+   "text": "केतकी बरसों से गिर रही थी। बोली, मैं तो इस स्तंभ के बीच से गिर रही हूँ।",
+   "chars": 71,
+   "duration": 5.745,
+   "lead": 0.1,
+   "tail": 0.285,
+   "peak_dbfs": -6.93,
+   "rate": 5.41,
+   "words": [
+    [
+     "केतकी",
+     0.073,
+     0.509
+    ],
+    [
+     "बरसों",
+     0.655,
+     1.018
+    ],
+    [
+     "से",
+     1.091,
+     1.164
+    ],
+    [
+     "गिर",
+     1.236,
+     1.382
+    ],
+    [
+     "रही",
+     1.418,
+     1.6
+    ],
+    [
+     "थी",
+     1.673,
+     2.145
+    ],
+    [
+     "बोली",
+     2.4,
+     2.982
+    ],
+    [
+     "मैं",
+     3.273,
+     3.4
+    ],
+    [
+     "तो",
+     3.418,
+     3.564
+    ],
+    [
+     "इस",
+     3.6,
+     3.709
+    ],
+    [
+     "स्तंभ",
+     3.782,
+     4.145
+    ],
+    [
+     "के",
+     4.218,
+     4.364
+    ],
+    [
+     "बीच",
+     4.436,
+     4.727
+    ],
+    [
+     "से",
+     4.764,
+     4.873
+    ],
+    [
+     "गिर",
+     4.909,
+     5.018
+    ],
+    [
+     "रही",
+     5.055,
+     5.236
+    ],
+    [
+     "हूँ",
+     5.309,
+     5.818
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "rY6vYZuB5vurpuUjP9hF",
+   "history_item_id": "xo9fQP78c6oO9T6NC8D2",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b4823e4e467f37b981617fe1ca83d5caae6af994ec4125efe12a808827d9f9a4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "gentle",
+   "tempo": 1.1,
+   "derived_from": "middle-5eba2f05fdb0.mp3"
+  },
+  "witness": {
+   "id": "witness",
+   "file": "witness-d6a1d6a79aee-x1.100.flac",
+   "key": "d6a1d6a79aee46fe51c2414601e9d75f402bc0d31e95462d29fd4c4cf2215af2",
+   "text": "ब्रह्मा ने केतकी को अपना गवाह बना लिया। लौटकर बोले, विष्णु, मैंने शिखर देख लिया। ये केतकी गवाह है।",
+   "chars": 98,
+   "duration": 7.855,
+   "lead": 0.12,
+   "tail": 0.175,
+   "peak_dbfs": -3.93,
+   "rate": 5.56,
+   "words": [
+    [
+     "ब्रह्मा",
+     0.218,
+     0.582
+    ],
+    [
+     "ने",
+     0.655,
+     0.873
+    ],
+    [
+     "केतकी",
+     1.018,
+     1.382
+    ],
+    [
+     "को",
+     1.455,
+     1.527
+    ],
+    [
+     "अपना",
+     1.564,
+     1.818
+    ],
+    [
+     "गवाह",
+     1.891,
+     2.182
+    ],
+    [
+     "बना",
+     2.255,
+     2.436
+    ],
+    [
+     "लिया",
+     2.473,
+     2.764
+    ],
+    [
+     "लौटकर",
+     3.2,
+     3.527
+    ],
+    [
+     "बोले",
+     3.564,
+     3.855
+    ],
+    [
+     "विष्णु",
+     4.218,
+     4.655
+    ],
+    [
+     "मैंने",
+     5.018,
+     5.236
+    ],
+    [
+     "शिखर",
+     5.309,
+     5.527
+    ],
+    [
+     "देख",
+     5.6,
+     5.745
+    ],
+    [
+     "लिया",
+     5.782,
+     6.036
+    ],
+    [
+     "ये",
+     6.4,
+     6.473
+    ],
+    [
+     "केतकी",
+     6.618,
+     7.055
+    ],
+    [
+     "गवाह",
+     7.127,
+     7.418
+    ],
+    [
+     "है",
+     7.491,
+     7.927
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "gjCM2wT8RZcRdWgUTcIT",
+   "history_item_id": "DHEYeoJfDdhpyvoW0KPo",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e537120237abc680bef73118a884120ebe0f223229bfc1d65edd13f462ac99ee",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "sly",
+   "tempo": 1.1,
+   "derived_from": "witness-d6a1d6a79aee.mp3"
+  },
+  "believed": {
+   "id": "believed",
+   "file": "believed-213e3710ea6b-x1.100.flac",
+   "key": "213e3710ea6b43dbafed8aaec7274e6b572bc8e36cbe985d3329ff016dbbec7a",
+   "text": "केतकी ने भी हाँ में हाँ मिलाई। विष्णु ने सच मान लिया, और ब्रह्मा को प्रणाम किया।",
+   "chars": 80,
+   "duration": 5.818,
+   "lead": 0.12,
+   "tail": 0.218,
+   "peak_dbfs": -4.66,
+   "rate": 5.47,
+   "words": [
+    [
+     "केतकी",
+     0.145,
+     0.473
+    ],
+    [
+     "ने",
+     0.509,
+     0.655
+    ],
+    [
+     "भी",
+     0.691,
+     0.873
+    ],
+    [
+     "हाँ",
+     1.164,
+     1.309
+    ],
+    [
+     "में",
+     1.345,
+     1.455
+    ],
+    [
+     "हाँ",
+     1.527,
+     1.636
+    ],
+    [
+     "मिलाई",
+     1.673,
+     2.545
+    ],
+    [
+     "विष्णु",
+     2.618,
+     2.909
+    ],
+    [
+     "ने",
+     2.982,
+     3.127
+    ],
+    [
+     "सच",
+     3.164,
+     3.345
+    ],
+    [
+     "मान",
+     3.418,
+     3.564
+    ],
+    [
+     "लिया",
+     3.636,
+     4.145
+    ],
+    [
+     "और",
+     4.218,
+     4.291
+    ],
+    [
+     "ब्रह्मा",
+     4.364,
+     4.655
+    ],
+    [
+     "को",
+     4.727,
+     4.873
+    ],
+    [
+     "प्रणाम",
+     4.945,
+     5.309
+    ],
+    [
+     "किया",
+     5.382,
+     5.891
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "L6u2GHyTBnGh9ZkiZbdE",
+   "history_item_id": "2FfKVDgoebeGrl8yJJ94",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "755f0bf757178a468b3ba4b12dde5f70c1bf4b8391a31e2dc977d27b4136dc25",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "quiet",
+   "tempo": 1.1,
+   "derived_from": "believed-213e3710ea6b.mp3"
+  },
+  "shiva": {
+   "id": "shiva",
+   "file": "shiva-557364442704-x1.100.flac",
+   "key": "5573644427040c7d14ebdab637424b00dae15422870fbd56a0aa446653d636fd",
+   "text": "पर तभी, वो आग का स्तंभ खुला। और उसमें से निकले... स्वयं शिव। वो स्तंभ शिव ही थे।",
+   "chars": 80,
+   "duration": 7.491,
+   "lead": 0.1,
+   "tail": 0.251,
+   "peak_dbfs": -4.94,
+   "rate": 4.48,
+   "words": [
+    [
+     "पर",
+     0.073,
+     0.291
+    ],
+    [
+     "तभी",
+     0.364,
+     0.945
+    ],
+    [
+     "वो",
+     1.164,
+     1.382
+    ],
+    [
+     "आग",
+     1.455,
+     1.673
+    ],
+    [
+     "का",
+     1.745,
+     1.818
+    ],
+    [
+     "स्तंभ",
+     1.891,
+     2.255
+    ],
+    [
+     "खुला",
+     2.327,
+     2.873
+    ],
+    [
+     "और",
+     3.127,
+     3.236
+    ],
+    [
+     "उसमें",
+     3.273,
+     3.491
+    ],
+    [
+     "से",
+     3.527,
+     3.636
+    ],
+    [
+     "निकले",
+     3.673,
+     4.255
+    ],
+    [
+     "स्वयं",
+     4.509,
+     4.873
+    ],
+    [
+     "शिव",
+     5.018,
+     5.636
+    ],
+    [
+     "वो",
+     5.891,
+     5.964
+    ],
+    [
+     "स्तंभ",
+     6.036,
+     6.473
+    ],
+    [
+     "शिव",
+     6.691,
+     6.836
+    ],
+    [
+     "ही",
+     6.909,
+     7.018
+    ],
+    [
+     "थे",
+     7.055,
+     7.564
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "9Gpz42SmuG57MVmecABK",
+   "history_item_id": "K1oh3uKnNhClvFStqKyS",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "72c3ca250efe0f08160f8398c7f2c2a7d85e609dd959108ae47ed4d183d16c74",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "awed",
+   "tempo": 1.1,
+   "derived_from": "shiva-557364442704.mp3"
+  },
+  "wrath": {
+   "id": "wrath",
+   "file": "wrath-50cdf8ddb099-x1.100.flac",
+   "key": "50cdf8ddb0996119ccfbd337e95e82a626d5b04d17441403792692f2ae956eb6",
+   "text": "झूठ पर शिव का क्रोध भड़क उठा। ब्रह्मा पर तलवार उठ गई, और वो काँपते हुए गिर पड़े।",
+   "chars": 80,
+   "duration": 6.327,
+   "lead": 0.16,
+   "tail": 0.227,
+   "peak_dbfs": -2.9,
+   "rate": 6.39,
+   "words": [
+    [
+     "झूठ",
+     0.291,
+     0.655
+    ],
+    [
+     "पर",
+     0.727,
+     0.945
+    ],
+    [
+     "शिव",
+     1.091,
+     1.309
+    ],
+    [
+     "का",
+     1.345,
+     1.455
+    ],
+    [
+     "क्रोध",
+     1.6,
+     1.891
+    ],
+    [
+     "भड़क",
+     1.964,
+     2.182
+    ],
+    [
+     "उठा",
+     2.218,
+     2.982
+    ],
+    [
+     "ब्रह्मा",
+     3.055,
+     3.418
+    ],
+    [
+     "पर",
+     3.455,
+     3.636
+    ],
+    [
+     "तलवार",
+     3.673,
+     4.0
+    ],
+    [
+     "उठ",
+     4.036,
+     4.145
+    ],
+    [
+     "गई",
+     4.182,
+     4.655
+    ],
+    [
+     "और",
+     4.691,
+     4.764
+    ],
+    [
+     "वो",
+     4.8,
+     5.018
+    ],
+    [
+     "काँपते",
+     5.055,
+     5.382
+    ],
+    [
+     "हुए",
+     5.455,
+     5.673
+    ],
+    [
+     "गिर",
+     5.697,
+     5.818
+    ],
+    [
+     "पड़े",
+     5.891,
+     6.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "FSQ3JqFunJEXiT4mT9mz",
+   "history_item_id": "HxgAriinP0a625Lo2BOP",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "918162ea75636d4ec3b648c36c185b684387127bd0cde9f8b3e32b0d9e9457cd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "grave",
+   "tempo": 1.1,
+   "derived_from": "wrath-50cdf8ddb099.mp3"
+  },
+  "plead": {
+   "id": "plead",
+   "file": "plead-9ce17109baaf-x1.100.flac",
+   "key": "9ce17109baaf89fd4438b63e3dcbbb9100f2590f9c94c5da6bbf80f6d7ba37e3",
+   "text": "तब विष्णु शिव के चरणों में गिर पड़े, और रोते हुए ब्रह्मा के लिए क्षमा माँगी।",
+   "chars": 76,
+   "duration": 4.873,
+   "lead": 0.08,
+   "tail": 0.273,
+   "peak_dbfs": -5.28,
+   "rate": 6.64,
+   "words": [
+    [
+     "तब",
+     0.073,
+     0.218
+    ],
+    [
+     "विष्णु",
+     0.291,
+     0.582
+    ],
+    [
+     "शिव",
+     0.727,
+     0.873
+    ],
+    [
+     "के",
+     0.945,
+     1.018
+    ],
+    [
+     "चरणों",
+     1.091,
+     1.382
+    ],
+    [
+     "में",
+     1.418,
+     1.527
+    ],
+    [
+     "गिर",
+     1.6,
+     1.745
+    ],
+    [
+     "पड़े",
+     1.818,
+     2.255
+    ],
+    [
+     "और",
+     2.473,
+     2.582
+    ],
+    [
+     "रोते",
+     2.618,
+     2.909
+    ],
+    [
+     "हुए",
+     2.982,
+     3.2
+    ],
+    [
+     "ब्रह्मा",
+     3.273,
+     3.564
+    ],
+    [
+     "के",
+     3.636,
+     3.745
+    ],
+    [
+     "लिए",
+     3.782,
+     3.927
+    ],
+    [
+     "क्षमा",
+     4.0,
+     4.291
+    ],
+    [
+     "माँगी",
+     4.327,
+     4.945
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "b3QjDfLDlA8hv4iN2I4p",
+   "history_item_id": "WjKs7Rhuw8oUdK1VWmOf",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fe1384c20fe07077fec097bcc2aa7df7d60326ef14c032ae55ade9ae8897d98d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "pleading",
+   "tempo": 1.1,
+   "derived_from": "plead-9ce17109baaf.mp3"
+  },
+  "spare": {
+   "id": "spare",
+   "file": "spare-e353f701dc4b-x1.100.flac",
+   "key": "e353f701dc4b0d300c6327001bbf9b7e3535773aee443d428d4eba01cbde0be0",
+   "text": "शिव ने ब्रह्मा को क्षमा कर दिया। पर कहा, अब संसार में तुम्हारा न कोई मंदिर होगा, न कोई उत्सव।",
+   "chars": 93,
+   "duration": 6.618,
+   "lead": 0.06,
+   "tail": 0.298,
+   "peak_dbfs": -3.59,
+   "rate": 6.23,
+   "words": [
+    [
+     "शिव",
+     0.145,
+     0.291
+    ],
+    [
+     "ने",
+     0.364,
+     0.509
+    ],
+    [
+     "ब्रह्मा",
+     0.582,
+     0.873
+    ],
+    [
+     "को",
+     0.945,
+     1.091
+    ],
+    [
+     "क्षमा",
+     1.164,
+     1.455
+    ],
+    [
+     "कर",
+     1.527,
+     1.6
+    ],
+    [
+     "दिया",
+     1.673,
+     2.109
+    ],
+    [
+     "पर",
+     2.327,
+     2.436
+    ],
+    [
+     "कहा",
+     2.473,
+     2.945
+    ],
+    [
+     "अब",
+     3.2,
+     3.273
+    ],
+    [
+     "संसार",
+     3.345,
+     3.782
+    ],
+    [
+     "में",
+     3.818,
+     3.927
+    ],
+    [
+     "तुम्हारा",
+     3.952,
+     4.291
+    ],
+    [
+     "न",
+     4.364,
+     4.436
+    ],
+    [
+     "कोई",
+     4.461,
+     4.655
+    ],
+    [
+     "मंदिर",
+     4.691,
+     4.945
+    ],
+    [
+     "होगा",
+     5.018,
+     5.6
+    ],
+    [
+     "न",
+     5.673,
+     5.745
+    ],
+    [
+     "कोई",
+     5.818,
+     5.964
+    ],
+    [
+     "उत्सव",
+     6.0,
+     6.691
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "i8bse2ZJ00HmymecbdB3",
+   "history_item_id": "IyE8K4C99e2PjWl2Fyk0",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7aad857bafbceee55cbdb4592a7f2d52594ff063f9b65775384200739713e8bb",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "firm",
+   "tempo": 1.1,
+   "derived_from": "spare-e353f701dc4b.mp3"
+  },
+  "ban": {
+   "id": "ban",
+   "file": "ban-d16a7ed61dc2-x1.100.flac",
+   "key": "d16a7ed61dc21ba6588db0bbc60b588b14ac3cdda41920b6a157eab525957e1a",
+   "text": "फिर केतकी से बोले, तूने झूठी गवाही दी। अब मेरी पूजा में तेरी कोई जगह नहीं।",
+   "chars": 74,
+   "duration": 5.309,
+   "lead": 0.1,
+   "tail": 0.289,
+   "peak_dbfs": -1.63,
+   "rate": 6.51,
+   "words": [
+    [
+     "फिर",
+     0.073,
+     0.218
+    ],
+    [
+     "केतकी",
+     0.291,
+     0.618
+    ],
+    [
+     "से",
+     0.655,
+     0.764
+    ],
+    [
+     "बोले",
+     0.8,
+     1.273
+    ],
+    [
+     "तूने",
+     1.527,
+     1.818
+    ],
+    [
+     "झूठी",
+     1.855,
+     2.109
+    ],
+    [
+     "गवाही",
+     2.182,
+     2.473
+    ],
+    [
+     "दी",
+     2.509,
+     3.055
+    ],
+    [
+     "अब",
+     3.091,
+     3.273
+    ],
+    [
+     "मेरी",
+     3.321,
+     3.564
+    ],
+    [
+     "पूजा",
+     3.6,
+     3.818
+    ],
+    [
+     "में",
+     3.855,
+     4.073
+    ],
+    [
+     "तेरी",
+     4.097,
+     4.364
+    ],
+    [
+     "कोई",
+     4.4,
+     4.582
+    ],
+    [
+     "जगह",
+     4.618,
+     4.8
+    ],
+    [
+     "नहीं",
+     4.836,
+     5.382
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "Tm1HqaqsqO2qPbB5XNNA",
+   "history_item_id": "54PcvClK9I3xqjNNm7gZ",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f1209f936339791d8fd10691f03124cf27118bba0df092c98150836564e3102e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "stern",
+   "tempo": 1.1,
+   "derived_from": "ban-d16a7ed61dc2.mp3"
+  },
+  "plea": {
+   "id": "plea",
+   "file": "plea-84559e9d32ad-x1.100.flac",
+   "key": "84559e9d32adb471c85d25a63d5bd9a3179ae945e696478f35b594c38283f0cf",
+   "text": "केतकी रोकर बोली, प्रभु, मेरा जन्म व्यर्थ मत कीजिए।",
+   "chars": 50,
+   "duration": 4.509,
+   "lead": 0.2,
+   "tail": 0.249,
+   "peak_dbfs": -6.51,
+   "rate": 5.18,
+   "words": [
+    [
+     "केतकी",
+     0.218,
+     0.582
+    ],
+    [
+     "रोकर",
+     0.655,
+     1.018
+    ],
+    [
+     "बोली",
+     1.055,
+     1.564
+    ],
+    [
+     "प्रभु",
+     1.818,
+     2.618
+    ],
+    [
+     "मेरा",
+     2.691,
+     2.909
+    ],
+    [
+     "जन्म",
+     3.055,
+     3.345
+    ],
+    [
+     "व्यर्थ",
+     3.382,
+     3.636
+    ],
+    [
+     "मत",
+     3.709,
+     3.855
+    ],
+    [
+     "कीजिए",
+     3.927,
+     4.582
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "tPWUTa59ye8KpC2pyjPt",
+   "history_item_id": "ubmcN4XpNp3Z1Gn333R8",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7af5f51e69ea68ad8e7143895a13d85904f49e0eeafbf0e8398270dcb72d5de6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "tearful",
+   "tempo": 1.1,
+   "derived_from": "plea-84559e9d32ad.mp3"
+  },
+  "canopy": {
+   "id": "canopy",
+   "file": "canopy-723424b479af-x1.100.flac",
+   "key": "723424b479af4824bfc9e4250f5bf89be9491024187ae3926a961b65b0c1aec3",
+   "text": "शिव बोले, मैं सत्य हूँ, तुझे धारण नहीं करूँगा। पर मेरे ऊपर सजे चँदोवे में, तू रहेगी।",
+   "chars": 84,
+   "duration": 7.127,
+   "lead": 0.12,
+   "tail": 0.307,
+   "peak_dbfs": -4.96,
+   "rate": 5.22,
+   "words": [
+    [
+     "शिव",
+     0.218,
+     0.364
+    ],
+    [
+     "बोले",
+     0.436,
+     0.982
+    ],
+    [
+     "मैं",
+     1.236,
+     1.382
+    ],
+    [
+     "सत्य",
+     1.455,
+     1.818
+    ],
+    [
+     "हूँ",
+     1.855,
+     2.473
+    ],
+    [
+     "तुझे",
+     2.545,
+     2.764
+    ],
+    [
+     "धारण",
+     2.836,
+     3.127
+    ],
+    [
+     "नहीं",
+     3.164,
+     3.345
+    ],
+    [
+     "करूँगा",
+     3.382,
+     4.145
+    ],
+    [
+     "पर",
+     4.182,
+     4.364
+    ],
+    [
+     "मेरे",
+     4.4,
+     4.582
+    ],
+    [
+     "ऊपर",
+     4.655,
+     4.873
+    ],
+    [
+     "सजे",
+     4.945,
+     5.236
+    ],
+    [
+     "चँदोवे",
+     5.273,
+     5.673
+    ],
+    [
+     "में",
+     5.745,
+     6.255
+    ],
+    [
+     "तू",
+     6.291,
+     6.4
+    ],
+    [
+     "रहेगी",
+     6.436,
+     7.127
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "ZGu7K8sKIpkAKfZMGA2A",
+   "history_item_id": "dp2SNKkjaDj1jFaLOB4P",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f23c76dbb238eff900ef868137eaf852128f5abc370581076c43251dd6bae0d2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "gentle",
+   "tempo": 1.1,
+   "derived_from": "canopy-723424b479af.mp3"
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-922275e55143-x1.100.flac",
+   "key": "922275e55143a2ad668d58cf0f64791b3c9ee6dda18828d849e0af032c310634",
+   "text": "और परंपरा आज भी यही मानती है। शिवलिंग पर केतकी नहीं चढ़ती। एक झूठी गवाही, और पूजा से हमेशा की दूरी।",
+   "chars": 99,
+   "duration": 7.855,
+   "lead": 0.04,
+   "tail": 0.275,
+   "peak_dbfs": -5.32,
+   "rate": 6.23,
+   "words": [
+    [
+     "और",
+     0.073,
+     0.145
+    ],
+    [
+     "परंपरा",
+     0.218,
+     0.8
+    ],
+    [
+     "आज",
+     0.873,
+     1.018
+    ],
+    [
+     "भी",
+     1.091,
+     1.236
+    ],
+    [
+     "यही",
+     1.309,
+     1.455
+    ],
+    [
+     "मानती",
+     1.527,
+     1.818
+    ],
+    [
+     "है",
+     1.891,
+     2.473
+    ],
+    [
+     "शिवलिंग",
+     2.545,
+     2.909
+    ],
+    [
+     "पर",
+     2.945,
+     3.127
+    ],
+    [
+     "केतकी",
+     3.164,
+     3.491
+    ],
+    [
+     "नहीं",
+     3.527,
+     3.673
+    ],
+    [
+     "चढ़ती",
+     3.709,
+     4.509
+    ],
+    [
+     "एक",
+     4.582,
+     4.727
+    ],
+    [
+     "झूठी",
+     4.8,
+     5.091
+    ],
+    [
+     "गवाही",
+     5.164,
+     5.818
+    ],
+    [
+     "और",
+     5.891,
+     6.036
+    ],
+    [
+     "पूजा",
+     6.109,
+     6.4
+    ],
+    [
+     "से",
+     6.473,
+     6.691
+    ],
+    [
+     "हमेशा",
+     6.764,
+     7.127
+    ],
+    [
+     "की",
+     7.2,
+     7.273
+    ],
+    [
+     "दूरी",
+     7.345,
+     7.927
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "Vji9llsGaRKHKuRfnwHF",
+   "history_item_id": "kiup24v0hpgzoiK8weWS",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7356e07de09d3fe1a76fc0e33dd005dda69d9fc4038349858c58035da9efcc9a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "reflective",
+   "tempo": 1.1,
+   "derived_from": "truly-922275e55143.mp3"
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-9c2273b9f3f5-x1.100.flac",
+   "key": "9c2273b9f3f54cb14a83294a42f9bb71baf851bf56cf6afe60d1d478bb5ab2ab",
+   "text": "झूठ कितना भी ऊँचा उड़े, सत्य के शिखर तक नहीं पहुँचता।",
+   "chars": 53,
+   "duration": 4.364,
+   "lead": 0.04,
+   "tail": 0.264,
+   "peak_dbfs": -5.89,
+   "rate": 5.91,
+   "words": [
+    [
+     "झूठ",
+     0.218,
+     0.509
+    ],
+    [
+     "कितना",
+     0.655,
+     0.945
+    ],
+    [
+     "भी",
+     1.018,
+     1.164
+    ],
+    [
+     "ऊँचा",
+     1.2,
+     1.455
+    ],
+    [
+     "उड़े",
+     1.491,
+     2.255
+    ],
+    [
+     "सत्य",
+     2.4,
+     2.691
+    ],
+    [
+     "के",
+     2.764,
+     2.909
+    ],
+    [
+     "शिखर",
+     2.945,
+     3.2
+    ],
+    [
+     "तक",
+     3.273,
+     3.345
+    ],
+    [
+     "नहीं",
+     3.418,
+     3.564
+    ],
+    [
+     "पहुँचता",
+     3.636,
+     4.436
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "KRewTtr6U98nLyUOhG8i",
+   "history_item_id": "NdcpShQCTaiIjHuXB0yr",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "08e1cf0c0d102e3e5d8bf2c1b7a9567252702a1993a63747753fd73716a55453",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "wise",
+   "tempo": 1.1,
+   "derived_from": "moral-9c2273b9f3f5.mp3"
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f-x1.100.flac",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.345,
+   "lead": 0.02,
+   "tail": 0.245,
+   "peak_dbfs": -3.36,
+   "rate": 6.81,
+   "words": [
+    [
+     "ऐसी",
+     0.182,
+     0.291
+    ],
+    [
+     "ही",
+     0.364,
+     0.509
+    ],
+    [
+     "और",
+     0.655,
+     0.727
+    ],
+    [
+     "कहानियों",
+     0.8,
+     1.164
+    ],
+    [
+     "के",
+     1.236,
+     1.285
+    ],
+    [
+     "लिए",
+     1.309,
+     1.818
+    ],
+    [
+     "सूत्रधार",
+     1.891,
+     2.4
+    ],
+    [
+     "को",
+     2.473,
+     2.618
+    ],
+    [
+     "फ़ॉलो",
+     2.636,
+     2.836
+    ],
+    [
+     "करें",
+     2.909,
+     3.418
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "r31c3zzLpgh02uW8mdgF",
+   "history_item_id": "YzDssT6J8RsNCdTjStdK",
+   "settings": {},
+   "output_format": "",
+   "language": "hi",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8cc9c0f7d57f10d1e1794c5135b880946f6bfdfcfdfe8fce5054600b1bd416e9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ocl9mB6hT8AuflO6JIaL, default settings, one take",
+   "direction": "warm",
+   "tempo": 1.1,
+   "derived_from": "curtain-ff2e01d3491f.mp3"
+  }
+ }
+}

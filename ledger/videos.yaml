@@ -585,3 +585,77 @@ videos:
   - at: '2026-12-20T16:40:47Z'
     status: claimed
     why: claimed by experiment
+- slug: ketaki-curse
+  story:
+    id: ketaki-curse
+    title_en: Why the Ketaki flower is never offered to Shiva
+    title_hi: शिव पर केतकी क्यों नहीं चढ़ती
+    aliases:
+    - the column of fire
+    - Lingodbhava
+    - Brahma's lie
+    - केतकी का श्राप
+    - ज्योति स्तंभ
+    kind: purana
+    anchors:
+    - text: shiva-purana
+      start: '1.7'
+      end: '1.8'
+      edition: J. L. Shastri translation
+    characters:
+    - the Ketaki flower|Ketaka|केतकी
+    - Brahma|ब्रह्मा
+    - Vishnu|Hari|Acyuta|विष्णु
+    - Shiva|शिव|Mahadeva
+    events:
+    - Brahma and Vishnu quarrel over which of them is the lord, and take up weapons
+    - a column of fire with no end rises between them
+    - Vishnu goes down as a boar to find its root and Brahma up as a swan to find its top
+    - Brahma meets a Ketaki flower that has been falling from the column for many years
+    - Brahma claims he saw the top, with the flower as his witness
+    - Shiva comes out of the column and punishes the lie
+    - Vishnu pleads for Brahma and Shiva forgives him
+    - Shiva bars the Ketaki flower from his worship but lets it adorn the canopy above him
+    synopsis: Brahma and Vishnu quarrel over which of them is the lord, and a column of fire with no end rises between
+      them. Vishnu goes down as a boar and Brahma up as a swan to find its end; neither can. Brahma meets a Ketaki
+      flower falling from the middle of the column, takes it as his witness and claims he saw the top. Shiva comes
+      out of the column to punish the lie; Vishnu pleads and Shiva forgives Brahma, but he bars the flower from
+      his worship and lets it hang only in the canopy above him.
+  status: packaged
+  claim:
+    by: run-20261221T020250
+    at: '2026-12-21T02:02:50Z'
+    slug: ketaki-curse
+  topic: Why the Ketaki flower is never offered to Shiva
+  source_commit: a6a4b71
+  approved_at: '2026-12-21T03:11:13Z'
+  sha256: 2c31f76a45fc7493095421cc85fc6e069b0963c2a0353859046535c3265a3a0d
+  made_with:
+    python: 3.13.18
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Linux x86_64
+    node: 22.24.0
+    ffmpeg: 6.1.1-3ubuntu5
+    canvas: 1.2.1
+  youtube:
+    title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
+  costs:
+    renders: 1.0
+    render_seconds: 527.164
+  history:
+  - at: '2026-12-21T02:02:50Z'
+    status: claimed
+    why: claimed by run-20261221T020250
+  - at: '2026-12-21T02:02:50Z'
+    status: in_production
+    why: run run-20261221T020250
+  - at: '2026-12-21T03:02:09Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-21T03:11:13Z'
+    status: produced
+    why: approved again after review
+  - at: '2026-12-21T03:13:05Z'
+    status: packaged
+    why: release folder built

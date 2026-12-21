@@ -1,0 +1,174 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check ketaki-curse` runs the research gate on this file.
+story_id: ketaki-curse
+question: >
+  Why is the Ketaki flower never offered to Shiva, how does that come out of the column of fire
+  that Brahma and Vishnu tried to measure, and what did Shiva allow the flower in the end?
+sources:
+  - id: ch6
+    title: Shiva Purana, Vidyeshvara Samhita, Chapter 6, Battle between Brahma and Vishnu
+    kind: translation
+    edition: J. L. Shastri (Motilal Banarsidass), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225551.html
+    accessed: "2026-12-21"
+  - id: ch7
+    title: Shiva Purana, Vidyeshvara Samhita, Chapter 7, Shiva manifests himself as a column of fire in the battlefield
+    kind: translation
+    edition: J. L. Shastri (Motilal Banarsidass), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225552.html
+    accessed: "2026-12-21"
+  - id: ch8
+    title: Shiva Purana, Vidyeshvara Samhita, Chapter 8, Shiva's forgiveness of Brahma
+    kind: translation
+    edition: J. L. Shastri (Motilal Banarsidass), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225553.html
+    accessed: "2026-12-21"
+  - id: skt8
+    title: Shiva Purana, Vidyeshvara Samhita, Chapter 8, Sanskrit text
+    kind: primary
+    edition: Sanskrit text as published on vedapath.app
+    url: https://vedapath.app/en/shiva-purana/vidyeshvara/8
+    accessed: "2026-12-21"
+facts:
+  - id: lord
+    claim: Brahma came upon Vishnu resting and told him to get up and see his lord.
+    source: ch6
+    ref: Vidyeshvara Samhita 6.3
+    quote: "Get up, O dear, and see me who am your lord"
+  - id: weapons
+    claim: The quarrel grew into a battle, and Brahma aimed the terrible Pashupata weapon at Vishnu's chest.
+    source: ch6
+    ref: Vidyeshvara Samhita 6.12-18
+    quote: "Annoyed at this, Brahmā aimed the terrible Pāśupata weapon at the chest of Viṣṇu"
+  - id: kill
+    claim: Each of them wanted to kill the other.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.9
+    quote: "Brahmā and Acyuta desirous of killing each other were awaiting the result"
+  - id: column
+    claim: A huge column of fire rose between them, and that column was Shiva.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.10-11
+    quote: "the bodiless form of Śiva assumed the terrific form of a huge column of fire in their midst."
+  - id: wonder
+    claim: Their weapons fell quiet, and they asked each other what this wonder was.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.13
+    quote: "Seeing that auspicious wonderful phenomenon assuaging the weapons they asked each other"
+  - id: what
+    claim: They asked what this column of fire that had risen up was.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.14
+    quote: "What is this column of fire that has risen up?"
+  - id: boar
+    claim: Vishnu became a boar and went down to find the root of the column.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.16-18
+    quote: "Viṣṇu assumed the form of a Boar and went in search of the root."
+  - id: swan
+    claim: Brahma became a swan and flew up to find its top.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.16-18
+    quote: "Brahmā in the form of a swan went up in search of the top."
+  - id: tired
+    claim: Vishnu came back to the battlefield worn out, without finding the root.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.18
+    quote: "Utterly exhausted, Viṣṇu in the form of a Boar returned to the former battle-ground."
+  - id: flower
+    claim: High in the sky Brahma saw a Ketaki flower falling from above.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.19
+    quote: "Brahmā who went high up in the sky saw a certain bunch of Ketakī flower of mysterious nature falling from above."
+  - id: years
+    claim: The flower had been falling for many years.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.20-21
+    quote: "Although it had been in its downward course for many years,"
+  - id: middle
+    claim: The flower said it was falling from the middle of the column, which no one could fathom.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.22-23
+    quote: "I am falling down from the middle of this primordial column that is inscrutable."
+  - id: witness
+    claim: Brahma told Vishnu he had seen the top of the column, with the Ketaki flower as his witness.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.27-28
+    quote: "O Hari, the top of this column has been seen by me. This Ketakī flower is my witness."
+  - id: flowerlie
+    claim: The flower too told Vishnu that Brahma had seen the top, and that it was the witness.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.24-25
+    quote: "O Acyuta, the top of the column has been seen by Brahmā. I am the witness for the same."
+  - id: believed
+    claim: Vishnu believed him and bowed to Brahma.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.27-28
+    quote: "Hari, taking it to be true, made obeisance to Brahmā."
+  - id: shiva
+    claim: Shiva took a visible form and came out of the column of fire to punish Brahma's trickery.
+    source: ch7
+    ref: Vidyeshvara Samhita 7.29
+    quote: "The Lord taking up a visible form in order to chastise Brahmā who practised trickery, came out of the column of fire."
+  - id: sword
+    claim: Shiva's fury, as Bhairava, seized Brahma and shook a sword over the head that had lied.
+    source: ch8
+    ref: Vidyeshvara Samhita 8.4
+    quote: "with the hands he furiously shook his sword in order to cut it off."
+  - id: plead
+    claim: Vishnu, moved to pity, wept at Shiva's feet and pleaded for Brahma.
+    source: ch8
+    ref: Vidyeshvara Samhita 8.6
+    quote: "Meanwhile the sympathetic Acyuta desirous of saving Brahmā, shed tears over the lotus-like feet of our lord"
+  - id: temple
+    claim: Shiva spared Brahma but said he would have no honour, no temple and no festival of his own.
+    source: ch8
+    ref: Vidyeshvara Samhita 8.10-11
+    quote: "Hence you shall not be honoured, nor shall you have your own temple or festival."
+  - id: ban
+    claim: Shiva told the Ketaki flower he no longer wanted it in his worship.
+    source: ch8
+    ref: Vidyeshvara Samhita 8.15-16
+    quote: "Hereafter I have no desire to include you in my worship."
+  - id: ban-s
+    claim: In the Sanskrit, Shiva calls the Ketaka wicked, sends it far away, and says it shall not be in his worship.
+    source: skt8
+    ref: Vidyeshvara Samhita 8.15
+    quote: "रे रे केतक दुष्टस्त्वं शठ दूरमितो व्रज । ममापि प्रेम ते पुष्पे मा भूत्पूजास्वितः परम्"
+  - id: plea
+    claim: The flower begged that its birth not be made fruitless and asked to be forgiven.
+    source: skt8
+    ref: Vidyeshvara Samhita 8.17
+    quote: "नमस्ते नाथ मे जन्मनिष्फलं भवदाज्ञया । सफलं क्रियतां तात क्षम्यतां मम किल्बिषम्"
+  - id: truth
+    claim: Shiva said that he, a speaker of truth, could not wear it himself.
+    source: skt8
+    ref: Vidyeshvara Samhita 8.19
+    quote: "तथा स्तुतस्तु भगवान्केतकेन सभातले । न मे त्वद्धारणं योग्यं सत्यवागहमीश्वरः"
+  - id: canopy
+    claim: His own attendants would wear it, and it would stay above him as the canopy.
+    source: skt8
+    ref: Vidyeshvara Samhita 8.20
+    quote: "मदीयास्त्वां धरिष्यंति जन्म ते सफलं ततः । त्वं वै वितानव्याजेन ममोपरि भविष्यसि"
+  - id: canopy-e
+    claim: The translation gives the same, that the flower may decorate the canopy over his image.
+    source: ch8
+    ref: Vidyeshvara Samhita 8.19-21
+    quote: "Of course in the canopies over my idol you can be used for decoration."
+variants:
+  - what: Who seizes Brahma. Chapter 8 has Shiva create Bhairava from his brow, and Bhairava seizes the head that lied and raises the sword; later tellings have the fifth head cut off.
+    sources: [ch8]
+    choice: The film follows chapter 8, where the sword is raised and Shiva stops it before it falls. It shows the punishment as Shiva's wrath, and names no fifth head and no cut.
+  - what: What the flower is barred from. The translation says Shiva no longer wants it in his worship; the Sanskrit says he will not wear it, but his attendants will, and it will stay above him as a canopy.
+    sources: [ch8, skt8]
+    choice: The film says the flower is not offered to Shiva, and ends on the canopy above him, as both say.
+not_in_source:
+  - That Brahma has only one temple, at Pushkar; chapter 8 says he will have no temple of his own, and the film keeps to that.
+  - That Shiva himself cut off a head; in chapter 8 the sword is raised and Shiva orders it stopped.
+  - Any words of Vishnu claiming to be greater; chapter 6 says each claimed to be the lord, and the film keeps to that.
+verdict: go
+why: >
+  Chapters 7 and 8 tell the incident whole: the quarrel, a column of fire no one can measure, the
+  boar and the swan, a flower that has been falling for years, a lie with a witness, the column
+  opening into Shiva, the pardon, and the flower barred from worship but kept in the canopy above
+  him, which is the practice the viewer sees in temples today.
