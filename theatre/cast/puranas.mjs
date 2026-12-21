@@ -73,7 +73,7 @@ export const deva = kin('deva', 4, (k) => ({
   id: `deva${k}`,
   about: 'A deva of the heavenly court: youthful and beardless, crowned with a kirita, jewelled, holding a lotus (Vishnudharmottara 3).',
   skin: ['#e9c99a', '#e2b98a', '#d9b48a', '#f0d4a8'][k],
-  hair: { color: '#1d1611', style: 'curls', length: 18 },
+  hair: { color: '#1d1611', style: 'cap' },
   face: { tilak: 'dot', earJewel: ['#2f8f86', '#c8402c', '#7a3f8f', '#e07b2c'][k] },
   crown: { type: 'kirita', height: 46, jewel: ['#2f8f86', '#c8402c', '#7a3f8f', '#e07b2c'][k] },
   garment: { color: ['#f2e2b0', '#e6d0f0', '#d6ecd8', '#f6d6c4'][k], border: '#e2b13a', pleat: '#e2b13a', dots: '#c8402c' },
@@ -93,9 +93,8 @@ export const nakshatra = kin('nakshatra', 26, (k) => ({
   about: "One of Daksha's daughters, the nakshatras, married to the moon.",
   female: true,
   skin: SKIN[Math.floor(k / WIFE.length) % SKIN.length],
-  hair: { color: '#1d1611', length: 200 + (k % 3) * 14 },
+  hair: { color: '#1d1611', style: 'veil', length: 200 + (k % 3) * 14 },
   face: { tilak: 'dot', noseRing: true },
-  crown: { type: 'tiered', tiers: 2 },
   garment: { color: WIFE[k % WIFE.length], border: TRIM[(k + Math.floor(k / WIFE.length)) % TRIM.length], pleat: TRIM[(k + Math.floor(k / WIFE.length)) % TRIM.length], dots: '#fff1c8' },
   blouse: ['#b8322a', '#e2b13a', '#2f5f9a'][(k + 2 * Math.floor(k / WIFE.length)) % 3],
 }));
@@ -128,4 +127,26 @@ export const vishnu = character({
   thread: '#fff4dc',
   holds: { B: 'mace', F: 'lotus', B2: 'chakra', F2: 'conch' },
   build: { chest: 1.1, waist: 0.98, limb: 1.04 },  // youthful and strong, the protector
+});
+
+const SAPPHIRE = '#2f5fa8';
+
+export const shani = character({
+  id: 'shani',
+  about: 'Shani (Shanaishchara), son of Surya and Chhaya and lord of the planet Saturn: dark blue-grey, crowned, dressed in blue, his gem the blue sapphire, the crow his mount, holding a bow (Matsya Purana 94; Vishnudharmottara 3.69; Brihat Samhita).',
+  marks: ['blue skin', 'tiered crown', 'holds a bow', 'long hair', 'sapphires'],
+  skin: '#5b6273',
+  hair: { color: '#2d2e38' },
+  face: { moustache: 1, moustacheColor: '#434858', earJewel: SAPPHIRE, ear: { rim: 'petals', drop: 'bead' }, bead: true },
+  crown: {
+    type: 'tiered', color: '#cbac47', finial: 'bud', plume: { kind: 'feather', color: '#23242e' },
+    tiers: [
+      { y: [-110, -86.8], b: [-18.7, 38], t: [-14.5, 33.5], jewel: SAPPHIRE, r: 5, petals: true, dots: false },
+      { y: [-131, -110], b: [-12, 31.5], t: [-8.5, 28], jewel: SAPPHIRE, r: 3.6 },
+    ],
+  },
+  garment: { color: '#55659e', motif: 'diamonds', dots: '#cbac47', pleat: { color: '#2b3150' } },
+  jewel: SAPPHIRE,
+  sash: '#454c5a',
+  holds: { B: 'bow' },
 });

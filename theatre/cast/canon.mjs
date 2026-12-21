@@ -37,6 +37,8 @@ export const MARKS = {
   'white hair': (c) => light(c.hair?.color),
   'grey streaks': (c) => !!c.hair?.streak,
   'long mane': (c) => c.hair?.style === 'mane',
+  'long hair': (c) => !c.female && (c.hair?.style ?? 'fall') === 'fall',
+  'sapphires': (c) => /^#2f5fa8$/i.test(c.jewel || ''),
   'wild hair': (c) => c.hair?.style === 'wild',
   'curled hair': (c) => c.hair?.style === 'curls',
   'veiled': (c) => c.hair?.style === 'veil',
