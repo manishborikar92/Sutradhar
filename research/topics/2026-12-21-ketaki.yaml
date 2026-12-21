@@ -1,0 +1,152 @@
+# Topic research for the next Sutradhar film: a question about something people see or do
+# today, the incident that answers it, and the fact that ties it to the world.
+researched_at: '2026-12-21'
+by: claude
+method: >-
+  Started from questions people ask about temple practice and sacred names (why one flower is
+  never offered to Shiva, why the Ganga is also called Jahnavi, why the sea was once drunk dry).
+  Read the Shiva Purana, Vidyeshvara Samhita chapters 6, 7 and 8 in J. L. Shastri's translation
+  (wisdomlib.org) and the Sanskrit of chapter 8 (vedapath.app); the Valmiki Ramayana, Bala Kanda
+  sarga 43 (valmikiramayan.net prose); and the Mahabharata, Vana Parva section 104 (Ganguli, on
+  sacred-texts.com). Checked every idea with `ledger check`: all three are distinct from the
+  films made (Hanuman and Surasa, Nachiketa, Yaksha Prashna) and from the moon's curse.
+proposals:
+- story:
+    id: ketaki-curse
+    title_en: Why the Ketaki flower is never offered to Shiva
+    title_hi: शिव पर केतकी क्यों नहीं चढ़ती
+    aliases: [the column of fire, Lingodbhava, Brahma's lie, केतकी का श्राप, ज्योति स्तंभ]
+    kind: purana
+    anchors:
+    - {text: shiva-purana, start: '1.7', end: '1.8', edition: J. L. Shastri translation, Vidyeshvara Samhita}
+    characters: ['the Ketaki flower|Ketaka|केतकी', 'Brahma|ब्रह्मा', 'Vishnu|Hari|Acyuta|विष्णु', 'Shiva|शिव|Mahadeva']
+    events:
+    - Brahma and Vishnu quarrel over which of them is the lord, and take up weapons
+    - a column of fire with no end rises between them
+    - Vishnu goes down as a boar to find its root and Brahma up as a swan to find its top
+    - Brahma meets a Ketaki flower that has been falling from the column for many years
+    - Brahma claims he saw the top, with the flower as his witness
+    - Shiva comes out of the column and punishes the lie
+    - Vishnu pleads for Brahma and Shiva forgives him
+    - Shiva bars the Ketaki flower from his worship but lets it adorn the canopy above him
+    synopsis: >-
+      Brahma and Vishnu quarrel over which of them is the lord, and a column of fire with no end
+      rises between them. Vishnu goes down as a boar and Brahma up as a swan to find its end;
+      neither can. Brahma meets a Ketaki flower falling from the middle of the column, takes it as
+      his witness and claims he saw the top. Shiva comes out of the column to punish the lie;
+      Vishnu pleads and Shiva forgives Brahma, but he bars the flower from his worship and lets it
+      hang only in the canopy above him.
+  hook: शिव को हर फूल चढ़ता है, पर केतकी नहीं। क्यों?
+  real_world: >-
+    Shiva is still worshipped without the Ketaki flower; the column of fire is the Lingodbhava
+    remembered on Mahashivaratri, and the flower may adorn the canopy above the linga.
+  interest:
+  - {signal: explainer pages and videos asking why Ketaki is not offered to Shiva come up on the first search, source: web search, 2026-12-21}
+  - {signal: the column of fire is the Mahashivaratri story told in temples every year, source: common temple practice}
+  sources:
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 7 (J. L. Shastri, wisdomlib)
+    ref: '1.7.27-28'
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225552.html
+    quote: O Hari, the top of this column has been seen by me. This Ketakī flower is my witness.
+    primary: true
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 8 (J. L. Shastri, wisdomlib)
+    ref: '1.8.15-16'
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225553.html
+    quote: Hereafter I have no desire to include you in my worship.
+    primary: true
+  - title: Shiva Purana, Vidyeshvara Samhita, chapter 8, Sanskrit (vedapath.app)
+    ref: '1.8.20'
+    url: https://vedapath.app/en/shiva-purana/vidyeshvara/8
+    quote: मदीयास्त्वां धरिष्यंति जन्म ते सफलं ततः । त्वं वै वितानव्याजेन ममोपरि भविष्यसि
+    primary: true
+  scores: {hook: 5, curiosity: 4, originality: 3, accuracy: 5, visual: 5}
+  reasons:
+    hook: a temple practice everyone can see and few can explain
+    curiosity: widely asked; the answer hides inside the better known column of fire
+    originality: the column of fire is often told, but rarely as the flower's story with its ending
+    accuracy: the lie, the witness, the ban and the canopy are all in chapters 7 and 8
+    visual: two gods in battle, an endless pillar of flame, a boar diving and a swan climbing, one flower falling
+  risks:
+  - Bhairava, born from Shiva's brow, is the one who seizes Brahma; the film shows Shiva's wrath and names him only if the library can draw him well
+  - the cutting of Brahma's fifth head is a later telling; in this chapter the sword is raised and Shiva stops it
+- story:
+    id: jahnu-jahnavi
+    title_en: Why the Ganga is called Jahnavi
+    title_hi: गंगा को जाह्नवी क्यों कहते हैं
+    aliases: [Jahnu drinks the Ganga, जह्नु ऋषि]
+    kind: epic
+    anchors:
+    - {text: valmiki-ramayana, start: '1.43', end: '1.43', edition: valmikiramayan.net prose}
+    characters: ['Jahnu|जह्नु', 'Ganga|गंगा|Jahnavi', 'Bhagiratha|भगीरथ']
+    events:
+    - the Ganga follows Bhagiratha down to the plains
+    - she floods the ritual ground of the sage Jahnu
+    - Jahnu drinks all of her water
+    - the gods and sages praise him and ask for her release
+    - he lets her out through his ears and she is called his daughter, Jahnavi
+    separate_from: [gangavataran]
+    synopsis: >-
+      As the Ganga follows Bhagiratha down to the plains she floods the ritual ground of the sage
+      Jahnu, who drinks her entirely. The gods and sages praise him, he releases her through his
+      ears, and because she became his daughter she is called Jahnavi.
+  hook: गंगा का एक नाम जाह्नवी है, यानी किसी ऋषि की बेटी। कौन था वो ऋषि?
+  real_world: The river is still called Jahnavi in prayers and in the names of people and places.
+  interest:
+  - {signal: the name comes up in prayers and given names, and pages explaining it appear on search, source: web search, 2026-12-20}
+  sources:
+  - title: Valmiki Ramayana, Bala Kanda, sarga 43 (valmikiramayan.net)
+    ref: '1.43'
+    url: https://valmikiramayan.net/utf8/baala/sarga43/bala_43_prose.htm
+    quote: that godly sage released Ganga from both of his ears
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 5, visual: 4}
+  reasons:
+    hook: a familiar name with a surprising origin
+    curiosity: less asked about than the Ketaki flower
+    originality: usually a line inside the Ganga's descent, rarely its own film
+    accuracy: told plainly in the Ramayana
+    visual: a river flooding a yajna ground, a sage drinking it, the river leaving through his ears
+  risks:
+  - its passage sits at the end of the withdrawn Gangavataran film's range; a later remake of that film must leave this incident out
+- story:
+    id: agastya-ocean
+    title_en: The sage who drank the ocean
+    title_hi: जब अगस्त्य ने समुद्र पी लिया
+    aliases: [Agastya drinks the sea, the Kalakeyas, अगस्त्य मुनि]
+    kind: epic
+    anchors:
+    - {text: mahabharata, start: '3.104', end: '3.105', edition: Ganguli translation, Vana Parva section numbering}
+    characters: ['Agastya|अगस्त्य', 'Indra|इंद्र', 'the Kalakeyas|कालकेय']
+    events:
+    - the Kalakeyas raid the world by night and hide in the ocean by day
+    - the gods ask the sage Agastya to drink up the ocean
+    - Agastya drinks the ocean dry
+    - the gods slay the Kalakeyas on the empty sea bed
+    synopsis: >-
+      Demons called the Kalakeyas raid the world by night and hide in the ocean by day, so the gods
+      ask the sage Agastya to drink up the ocean. He drinks it dry, and the gods slay the Kalakeyas
+      on the empty sea bed.
+  hook: एक ऋषि ने पूरा समुद्र पी लिया था। क्यों?
+  real_world: Agastya is remembered as the sage of the south, and the star Canopus bears his name in Indian astronomy.
+  interest:
+  - {signal: the story is a common question on mythology explainer pages, source: web search, 2026-12-21}
+  sources:
+  - title: Mahabharata, Vana Parva, section 104 (Ganguli, sacred-texts.com)
+    ref: '3.104'
+    url: https://sacred-texts.com/hin/m03/m03104.htm
+    quote: This deed we ask thee to achieve, viz., to drink up the great ocean.
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 4, visual: 4}
+  reasons:
+    hook: an impossible feat, but no everyday practice to tie it to
+    curiosity: asked about less often than the Ketaki flower
+    originality: rarely told on its own
+    accuracy: section 104 holds the gods' request; section 105, with the drinking itself, still to read
+    visual: an ocean drained into one sage, demons stranded on the sea bed
+  risks:
+  - section 105 must be read before a script states how he drank it and what became of the sea
+rejected:
+- title: Why Brahma has no temples of his own
+  why: the curse in Shiva Purana 1.8 is the same incident as the Ketaki flower; telling it apart would make the same story twice
+- title: Why Shiva wears the snake Vasuki
+  why: no single early incident found; the tellings are mostly late and disagree
