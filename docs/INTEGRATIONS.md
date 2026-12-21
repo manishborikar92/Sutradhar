@@ -28,8 +28,8 @@ the same committed takes:
 1. **Direct REST API — Primary when `ELEVENLABS_API_KEY` is set** (local execution or API-enabled
    cloud): `python -m sutradhar voice status` reads the plan, characters left, and commercial licence;
    `python -m sutradhar voice plan <slug>` shows missing lines, `model_id`, detected `provider`
-   (`rest_api` vs `connector_import`), and both verified/configured cost (`elevenlabs.credits_per_char`
-   = `0.40` per prompt character, measured on the films made so far) and the `1.0` list-price ceiling;
+   (`rest_api` vs `connector_import`), and both the expected cost (`elevenlabs.credits_per_char` per
+   prompt character, measured on the films made so far) and the `1.0` list-price ceiling;
    after explicit owner confirmation, `python -m sutradhar voice make <slug>` synthesizes via
    `sutradhar/voice/eleven.py`, uniquely providing native `/with-timestamps` word sync,
    `previous_text`/`next_text` stitching, seed reproducibility, and workspace-owned history IDs for free
@@ -48,8 +48,9 @@ narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Change 
 
 Until the channel earns, a film may spend at most `elevenlabs.film_credit_budget` credits
 (1,200) on voice, retakes included. `voice plan <slug>` prices the missing prompt characters
-(spoken words plus `[direction]` tags) at `elevenlabs.credits_per_char` (`0.40` verified current
-workspace rate, alongside the `1.0` list-rate ceiling) and fails when cost exceeds the budget. Keep
+(spoken words plus `[direction]` tags) at `elevenlabs.credits_per_char` (the rate the films made so
+far were charged, alongside the `1.0` list-rate ceiling) and fails when cost exceeds the budget. When
+a film's takes cost more than `voice plan` said, measure the rate on its takes and set it there. Keep
 audio quality intact without waste by writing concise 1–2 word `direction` tags (`warmly`, `awe`)
 instead of long clauses, and fit a smaller incident rather than speeding up speech.
 

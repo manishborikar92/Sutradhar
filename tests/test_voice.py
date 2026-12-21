@@ -497,13 +497,15 @@ def test_requests_carry_the_line_direction_and_the_narrator(root):
 
 
 def test_credits_priced_from_config(root):
-    assert T.credits(1000, root) == 400
-    cfg = (root / "config.yaml").read_text(encoding="utf-8")
-    (root / "config.yaml").write_text(cfg.replace("credits_per_char: 0.40", "credits_per_char: 0.5"), encoding="utf-8")
-    from sutradhar.config import _load
+    import re
 
+    from sutradhar.config import _load, config
+
+    assert T.credits(1000, root) == round(1000 * config(root)["elevenlabs"]["credits_per_char"])
+    cfg = (root / "config.yaml").read_text(encoding="utf-8")
+    (root / "config.yaml").write_text(re.sub(r"credits_per_char: [0-9.]+", "credits_per_char: 0.25", cfg), encoding="utf-8")
     _load.cache_clear()
-    assert T.credits(1000, root) == 500
+    assert T.credits(1000, root) == 250
     _load.cache_clear()
 
 

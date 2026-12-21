@@ -96,7 +96,7 @@ elevenlabs:
   voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj - Calm Devotional Narrator", the channel's narrator (Manish's pick, 2026-12-12)
   voice_name: Viraj
   # Assign recurring character voices in 01_story/script.yaml under voices (who -> voice id).
-  credits_per_char: 0.40           # verified live REST rate per prompt char (includes direction tags; 1.0 list ceiling)
+  credits_per_char: 0.50           # what a take costs per prompt char, direction tags included (measured on ketaki-curse and dadhichi-vajra; 1.0 list ceiling)
   film_credit_budget: 1200         # most a film may spend on voice, retakes included, until the channel earns
   output_format: mp3_44100_128
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
