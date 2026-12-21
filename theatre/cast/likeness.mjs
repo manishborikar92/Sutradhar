@@ -50,14 +50,14 @@ export function portrait(design) {
   const rig = humanoid(design);
   const fig = createCanvas(FW, FH);
   const fc = fig.getContext('2d');
-  const pose = rig.plant({ ...POSES.stand, root: { x: FW * 0.58, y: 0, scale: 0.62 } }, FH - 20);
+  const pose = rig.plant({ ...POSES.stand, root: { x: FW * 0.58, y: 0, scale: 0.52 } }, FH - 20);
   rig.draw(fc, pose, {});
   // the head close-up: the head alone (with its hair, crown and any other faces), centred, so the
   // shoulders every figure shares do not count
   const hd = createCanvas(HEAD, HEAD);
   const hc = hd.getContext('2d');
-  const p1 = rig.plant({ ...POSES.stand, root: { x: 0, y: 0, scale: 0.8 } }, 0);
-  const [hx, hy] = rig.point(p1, 'head', [-20, -50]);
+  const p1 = rig.plant({ ...POSES.stand, root: { x: 0, y: 0, scale: 0.62 } }, 0);
+  const [hx, hy] = rig.point(p1, 'head', [-10, -70]);
   hc.setTransform(1, 0, 0, 1, HEAD * 0.62 - hx, HEAD * 0.5 - hy);
   rig.draw(hc, p1, { hide: new Set(rig.parts.map((q) => q.id).filter((id) => !['head', 'hair', 'crown'].includes(id))) });
   return { figure: grid(fc, 0, 0, FW, FH, FIG_CELL), head: grid(hc, 0, 0, HEAD, HEAD, HEAD_CELL) };

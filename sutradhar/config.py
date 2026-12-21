@@ -153,7 +153,7 @@ DEFAULTS: dict = {
         "max_shot_s": 9.0,
         "max_transition_share": 0.45,
         "storyboard_at": 0.6,
-        "cast": {"likeness": 0.75, "head": 0.84, "same": 0.97},
+        "cast": {"likeness": 0.73, "head": 0.82, "same": 0.97},
         "reference": {
             "motion_median": [1.6, 2.57],
             "motion_tolerance": 0.8,

@@ -2,7 +2,7 @@
 // Review the cast library: every character described and carrying its marks, its design as locked,
 // and no two characters alike. `python -m sutradhar cast` runs it with the limits in config.yaml.
 //
-//   node theatre/tools/likeness.mjs --limits '{"likeness":0.75,"head":0.84,"same":0.97}' [--out r.json]
+//   node theatre/tools/likeness.mjs --limits '{"likeness":0.73,"head":0.82,"same":0.97}' [--out r.json]
 //   node theatre/tools/likeness.mjs --limits ... --designs try.json    designs not yet in the library,
 //                                                                    measured with it (try a new one)
 //   node theatre/tools/likeness.mjs --lock                            lock the library's designs as they are

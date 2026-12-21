@@ -123,10 +123,10 @@ film:
   storyboard_at: 0.6           # where in each shot its storyboard frame is taken
   # How alike two characters may look (theatre/cast/likeness.mjs: 1 is the same picture). Measured
   # on the library: Daksha and Brahma as first drawn (white hair and beard, the same tiered crown,
-  # plume and sash) scored 0.77, head 0.87; the most alike distinct pair since scores 0.73, head 0.82.
+  # plume and sash) score 0.74, head 0.84; the most alike distinct pair scores 0.72, head 0.80.
   cast:
-    likeness: 0.75             # head and figure together, for any two characters
-    head: 0.84                 # the head alone (face, hair, crown, beard): viewers know a character by it
+    likeness: 0.73             # head and figure together, for any two characters
+    head: 0.82                 # the head alone (face, hair, crown, beard): viewers know a character by it
     same: 0.97                 # extras of one kin may resemble, never be the same picture
   reference:
     motion_median: [1.6, 2.57]   # frame-to-frame change (grey 72x128 at 10 fps)
