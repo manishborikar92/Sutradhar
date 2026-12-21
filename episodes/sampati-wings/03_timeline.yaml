@@ -1,0 +1,13 @@
+# The one source of time for the picture and the sound. Write it after the narration is recorded:
+# `python -m sutradhar voice times <slug>` lists every word's time.
+bpm: 66
+beats_per_bar: 4
+offset: 0.0
+sections: []      # - { id, t, environment: night, mood, pace: still|slow|mid|fast, instruments: [] }
+cues: {}          # name: seconds, shared with score.py and film.mjs
+events: []        # - { id, t, type: strike, material: wood, priority: story, sync: word, line: <id>, word: <token> }
+texts: []         # - { id: <script line id>, t0, t1, text, kind: subtitle|title|caption }
+pauses: []        # - { start, end, depth_db: 8, reason: "a moment to listen" }
+silences: []      # exceptional only, one reason per interval in silence_reasons
+silence_reasons: []
+bridges: []       # a sound carried across a change of place: { t, kind: carry|J|L|crossfade, sound }

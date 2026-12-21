@@ -1,0 +1,19 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: sampati-wings
+story_id: sampati-wings              # set by `run` from the topic research it chose (research/topics/)
+topic: "The eagle who burned his wings for his brother"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 143.0  # estimate from the script; set from the recorded takes
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who know Jatayu from the Ramayana but not his elder brother Sampati and the wings he burned for him"
+must_have:
+  - the opening picture of a bird spreading its wings over its brother in front of the sun, answered by the end
+  - the fasting monkeys and the hungry wingless bird who hears Jatayu's name
+  - the sun race in which Sampati covered Jatayu and burned his own wings
+  - Sampati's far sight finding Sita in Lanka, and his wings growing back
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

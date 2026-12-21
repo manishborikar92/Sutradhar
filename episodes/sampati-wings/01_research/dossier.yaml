@@ -1,0 +1,265 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check sampati-wings` runs the research gate on this file.
+story_id: sampati-wings
+question: >
+  How did the old, wingless Sampati meet the monkeys who were fasting to death, how did he learn
+  that his brother Jatayu was dead, how had he lost his wings shielding Jatayu from the sun, how
+  did he see Sita from so far away, and how did his wings grow back? And does anything fly
+  toward the sun today behind a shield?
+sources:
+  - id: vr56
+    title: Valmiki Ramayana, Kishkindha Kanda, Sarga 56
+    kind: translation
+    edition: prose translation, as published on valmikiramayan.net
+    url: https://www.valmikiramayan.net/utf8/kish/sarga56/kishkindha_56_prose.htm
+    accessed: "2026-12-21"
+  - id: vr58
+    title: Valmiki Ramayana, Kishkindha Kanda, Sarga 58
+    kind: translation
+    edition: prose translation, as published on valmikiramayan.net
+    url: https://www.valmikiramayan.net/utf8/kish/sarga58/kishkindha_58_prose.htm
+    accessed: "2026-12-21"
+  - id: vr61
+    title: Valmiki Ramayana, Kishkindha Kanda, Sarga 61
+    kind: translation
+    edition: prose translation, as published on valmikiramayan.net
+    url: https://www.valmikiramayan.net/utf8/kish/sarga61/kishkindha_61_prose.htm
+    accessed: "2026-12-21"
+  - id: vr63
+    title: Valmiki Ramayana, Kishkindha Kanda, Sarga 63
+    kind: translation
+    edition: prose translation, as published on valmikiramayan.net
+    url: https://www.valmikiramayan.net/utf8/kish/sarga63/kishkindha_63_prose.htm
+    accessed: "2026-12-21"
+  - id: hs56
+    title: The Ramayana of Valmiki, Kishkindha Kanda, Chapter 56, The Intervention of Sampati
+    kind: translation
+    edition: Hari Prasad Shastri (1952), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424547.html
+    accessed: "2026-12-21"
+  - id: hs58
+    title: The Ramayana of Valmiki, Kishkindha Kanda, Chapter 58, Sampati tells the monkeys of Sita's Place of Concealment
+    kind: translation
+    edition: Hari Prasad Shastri (1952), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424549.html
+    accessed: "2026-12-21"
+  - id: hs61
+    title: The Ramayana of Valmiki, Kishkindha Kanda, Chapter 61, Sampati tells his Story to the Sage Nishakara
+    kind: translation
+    edition: Hari Prasad Shastri (1952), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424552.html
+    accessed: "2026-12-21"
+  - id: hs62
+    title: The Ramayana of Valmiki, Kishkindha Kanda, Chapter 62, Sampati learns where Sita is from the Sage Nishakara
+    kind: translation
+    edition: Hari Prasad Shastri (1952), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424553.html
+    accessed: "2026-12-21"
+  - id: hs63
+    title: The Ramayana of Valmiki, Kishkindha Kanda, Chapter 63, The Wings of Sampati grow once more
+    kind: translation
+    edition: Hari Prasad Shastri (1952), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424554.html
+    accessed: "2026-12-21"
+  - id: nasa-shield
+    title: Cutting-Edge Heat Shield Installed on NASA's Parker Solar Probe
+    kind: secondary
+    edition: NASA Goddard Space Flight Center news article
+    url: https://www.nasa.gov/centers-and-facilities/goddard/cutting-edge-heat-shield-installed-on-nasas-parker-solar-probe/
+    accessed: "2026-12-21"
+  - id: nasa-pass
+    title: Parker Solar Probe Makes 28th Close Pass of Sun
+    kind: secondary
+    edition: NASA Parker Solar Probe blog, 2026-06-11
+    url: https://science.nasa.gov/blogs/parker-solar-probe/2026/06/11/parker-solar-probe-makes-28th-close-pass-of-sun/
+    accessed: "2026-12-21"
+facts:
+  - id: fast
+    claim: The monkeys who had failed to find Sita sat down on a mountain plateau to fast until they died.
+    source: hs56
+    ref: Kishkindha 56
+    quote: "While the monkeys remained seated on the mountain plateau resolved on their last great fast"
+  - id: cave
+    claim: Sampati came out of a cave in the Vindhya mountain and was glad to see the monkeys.
+    source: vr56
+    ref: Kishkindha 56
+    quote: "On coming out of the cave of the great-mountain Vindhya, Sampaati is gladden at heart to see the monkeys."
+  - id: food
+    claim: He took them for food that fate had brought him after a long wait.
+    source: vr56
+    ref: Kishkindha 56
+    quote: "this fated and long-waited food has now come nigh of me."
+  - id: oneby
+    claim: He meant to eat the monkeys one by one as they died.
+    source: hs56
+    ref: Kishkindha 56
+    quote: "I shall eat up these monkeys one by one as they die."
+  - id: angada
+    claim: Angada spoke of Jatayu, who gave his life for Rama of his own will.
+    source: hs56
+    ref: Kishkindha 56
+    quote: "The blessed Jatayu voluntarily laid down his life for the good of Rama"
+  - id: whospeaks
+    claim: Hearing Jatayu's name, Sampati cried out, asking who spoke of Jatayu and shook his heart.
+    source: vr56
+    ref: Kishkindha 56
+    quote: "Who speaks to announce as though to quake my heart that Jatayu"
+  - id: brother
+    claim: He asked to hear how his brother Jatayu had died.
+    source: hs56
+    ref: Kishkindha 56
+    quote: "I wish to learn of the death of my brother, Jatayu, O Foremost of Monkeys"
+  - id: slain
+    claim: Jatayu, his younger brother, had been killed in battle by the stronger Ravana.
+    source: hs58
+    ref: Kishkindha 58
+    quote: "Jatayu, my younger brother, was slain in combat by Ravana, who was his superior in strength."
+  - id: noforce
+    claim: With his wings burnt, Sampati had no strength left.
+    source: hs58
+    ref: Kishkindha 58
+    quote: "O Monkeys, my pinions being burnt, I am a vulture bereft of strength,"
+  - id: flewup
+    claim: Long before, the two brothers had flown far up into the sky, racing each other.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "myself and Jataayu competitively flew up far-away on the sky"
+  - id: follow
+    claim: They had set out to follow the sun until it set.
+    source: hs61
+    ref: Kishkindha 61
+    quote: "we would follow the sun till it set behind the Astachala Mountain, flew into the sky."
+  - id: height
+    claim: They flew so high so fast that they could see every town on the earth below.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "We reached the sky in a trice to a height wherefrom we could see each of the townships on the surface of earth"
+  - id: bigsun
+    claim: Up there the sun looked as large as the earth.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "Then the Sun appeared in a size equal to the earth."
+  - id: stupor
+    claim: Tiredness, fear and a daze came over both brothers, and their heads spun.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "tiredness and fear, and then stupor invading both of us, we two underwent a severe vertigo"
+  - id: jatfall
+    claim: Then Jatayu began to fall without a word.
+    source: hs61
+    ref: Kishkindha 61
+    quote: "at that instant, Jatayu, without speaking to me, began to fall."
+  - id: covered
+    claim: Sampati flew down and covered his brother with his wings.
+    source: hs61
+    ref: Kishkindha 61
+    quote: "Seeing this, I flew down from the sky and covered him with my wings."
+  - id: hid
+    claim: He hid Jatayu under both his wings from the scorching sun.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "I have hidden Jataayu in sky with both my wings from the scorching Sun"
+  - id: scathed
+    claim: His own wings were scorched and, without strength, he fell on the Vindhya.
+    source: hs61
+    ref: Kishkindha 61
+    quote: "but my wings scathed, deprived of strength, I fell on the Vindhya Mountain."
+  - id: vindhya
+    claim: He came down on the Vindhya with burnt wings and senseless.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "I have fallen on Mt. Vindhya, as a wing-burnt and insensate eagle"
+  - id: janasthana
+    claim: He supposed Jatayu had come down far away, in Janasthana.
+    source: vr61
+    ref: Kishkindha 61
+    quote: "I supposed that Jataayu as has fallen in Janasthaana"
+  - id: promise
+    claim: A sage had told him that his wings would grow again.
+    source: hs62
+    ref: Kishkindha 62
+    quote: "Your two wings with their feathers will grow again and you will recover your sight, thine energy and your prowess."
+  - id: envoys
+    claim: That would come when he told Rama's messengers where Sita was.
+    source: hs62
+    ref: Kishkindha 62
+    quote: "Rama's envoys having been sent hither, it will be for you to inform them of the facts relating to Sita."
+  - id: farsight
+    claim: Eagles of his line can see to the end of a hundred yojanas.
+    source: vr58
+    ref: Kishkindha 58
+    quote: "we eagles can always see till the end of hundred yojana-s, comprehensively"
+  - id: seeing
+    claim: From where he rests he can see Ravana and Sita, with the far sight of his kind.
+    source: hs58
+    ref: Kishkindha 58
+    quote: "Resting here, I am able to see Ravana and Janaki, for we all possess the supersensual sight of Supama."
+  - id: lanka
+    claim: Across the sea, a hundred yojanas from there, lies a rich city on an island.
+    source: vr58
+    ref: Kishkindha 58
+    quote: "There is a lavish city in the oceanic island afar a hundred yojana-s all in all from here"
+  - id: sita
+    claim: In that Lanka sits Sita, sad, in an ochre silk sari.
+    source: vr58
+    ref: Kishkindha 58
+    quote: "Therein that Lanka pitiable Vaidehi wearing ochry silk sari is lodged"
+  - id: regrow
+    claim: Then his wings suddenly began to grow again before the monkeys' eyes.
+    source: hs63
+    ref: Kishkindha 63
+    quote: "his wings suddenly began to grow again in the presence of those dwellers in the woods."
+  - id: tawny
+    claim: Seeing himself covered in new tawny feathers, he was filled with joy.
+    source: hs63
+    ref: Kishkindha 63
+    quote: "seeing his body covered with tawny feathers, he experienced an immense joy"
+  - id: reddish
+    claim: The new wings had reddish feathers.
+    source: vr63
+    ref: Kishkindha 63
+    quote: "On looking at his own body which is now covered with newborn reddish-feathered wings"
+  - id: pledge
+    claim: He told the monkeys his new wings were a sign that they would succeed.
+    source: vr63
+    ref: Kishkindha 63
+    quote: "This event of my regaining wings shall be the causer of credibility in you all"
+  - id: shield-heat
+    claim: NASA's Parker Solar Probe flies toward the sun behind a heat shield that was built to reach nearly 2,500 degrees Fahrenheit.
+    source: nasa-shield
+    ref: Cutting-Edge Heat Shield Installed on NASA's Parker Solar Probe
+    quote: "temperatures on the heat shield will reach nearly 2,500 degrees Fahrenheit"
+  - id: shield-cool
+    claim: Behind the shield, the spacecraft and its instruments stay at about 85 degrees Fahrenheit.
+    source: nasa-shield
+    ref: Cutting-Edge Heat Shield Installed on NASA's Parker Solar Probe
+    quote: "the spacecraft and its instruments will be kept at a relatively comfortable temperature of about 85 degrees Fahrenheit"
+  - id: probe-close
+    claim: In June 2026 the probe passed 3.8 million miles from the sun's surface, matching its record.
+    source: nasa-pass
+    ref: 28th close pass, 2026-06-08
+    quote: "again matching its record distance of 3.8 million miles from the solar surface"
+variants:
+  - what: Why the brothers flew up. The prose translation says they flew up competitively; Shastri says they set out to follow the sun until it set.
+    sources: [vr61, hs61]
+    choice: The film says the two young brothers flew up toward the sun to see who could go higher, and keeps what both share, the climb, the heat and the shielding.
+  - what: What kind of bird. The prose translation calls Sampati an eagle; Shastri, a vulture.
+    sources: [vr61, hs58]
+    choice: The film calls him गिद्धराज and पक्षी, as Hindi tellings of Jatayu and Sampati do, and draws a great bird of prey.
+  - what: The distance to Lanka. The prose translation says a hundred yojanas; Shastri says four hundred miles.
+    sources: [vr58, hs58]
+    choice: The film says सौ योजन, the measure of the text.
+  - what: Who Sampati told the sun story to. In 61 he tells it to the sage Nishakara, retold to the monkeys.
+    sources: [vr61, hs61]
+    choice: The film lets Sampati remember it on the mountain as the monkeys listen, and gives the sage's promise in one line.
+not_in_source:
+  - that Sampati wept on his brother's body or ever saw Jatayu again (the texts say they fell far apart)
+  - a set number of years since the fall (the pages read give none)
+  - that the sun burned Sampati on purpose, or a god's curse (the heat of the sun alone)
+  - that the sages knew about spacecraft or heat shields (the film makes the probe a comparison, not a claim about the text)
+verdict: go
+why: >
+  Kishkindha 56 to 63 tell the fasting monkeys, the hungry wingless bird, the news of Jatayu,
+  the sun climb in which Sampati covered his brother and burned his wings, his far sight of Sita
+  in Lanka and the new wings, in two translations; NASA's pages give a true picture of a craft
+  that flies toward the sun only because a shield takes the heat for it.

@@ -1,0 +1,2490 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-c4b174ca869d.mp3",
+   "key": "c4b174ca869dfec388e37ca795486ff64f8b05a1dc3216a4bf3913d4a3b4f9d1",
+   "text": "सूरज की ओर उड़ते हुए, एक पक्षी ने अपने छोटे भाई पर पंख फैला दिए। फिर उन पंखों का क्या हुआ?",
+   "chars": 90,
+   "duration": 7.68,
+   "lead": 0.06,
+   "tail": 0.24,
+   "peak_dbfs": -3.73,
+   "rate": 5.56,
+   "words": [
+    [
+     "सूरज",
+     0.24,
+     0.64
+    ],
+    [
+     "की",
+     0.68,
+     0.8
+    ],
+    [
+     "ओर",
+     0.84,
+     1.04
+    ],
+    [
+     "उड़ते",
+     1.08,
+     1.36
+    ],
+    [
+     "हुए",
+     1.44,
+     2.08
+    ],
+    [
+     "एक",
+     2.16,
+     2.32
+    ],
+    [
+     "पक्षी",
+     2.4,
+     2.72
+    ],
+    [
+     "ने",
+     2.8,
+     3.04
+    ],
+    [
+     "अपने",
+     3.093,
+     3.36
+    ],
+    [
+     "छोटे",
+     3.44,
+     3.84
+    ],
+    [
+     "भाई",
+     3.88,
+     4.08
+    ],
+    [
+     "पर",
+     4.16,
+     4.4
+    ],
+    [
+     "पंख",
+     4.44,
+     4.64
+    ],
+    [
+     "फैला",
+     4.72,
+     4.92
+    ],
+    [
+     "दिए",
+     4.96,
+     5.76
+    ],
+    [
+     "फिर",
+     5.84,
+     6.32
+    ],
+    [
+     "उन",
+     6.4,
+     6.56
+    ],
+    [
+     "पंखों",
+     6.6,
+     6.92
+    ],
+    [
+     "का",
+     6.96,
+     7.04
+    ],
+    [
+     "क्या",
+     7.08,
+     7.2
+    ],
+    [
+     "हुआ",
+     7.24,
+     7.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "CCxYOF1iVenxYwoXFDtV",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "68953c4ba0d45e0409b506d15b21e9f85f188f37be87a9b6cfa816387a289fd2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation ruTalBOZi8RIWTbhJn6a, default settings, one take, 51 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-f0610a2a1d65.mp3",
+   "key": "f0610a2a1d6597d065e5ec4a8066ae3b8c5c6119e9a07f1908c96e0cb720ad3e",
+   "text": "सम्पाति के पंख",
+   "chars": 14,
+   "duration": 1.68,
+   "lead": 0.02,
+   "tail": 0.24,
+   "peak_dbfs": -3.58,
+   "rate": 4.23,
+   "words": [
+    [
+     "सम्पाति",
+     0.0,
+     0.64
+    ],
+    [
+     "के",
+     0.72,
+     0.88
+    ],
+    [
+     "पंख",
+     0.96,
+     1.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "6sUtR8beKyWvPTjFFQ0i",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "63fcb59d859416c89d415852e0d1c1943eade43767067d22a1bd687e83b398c4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation ZCYiYMhPgcsznHWoXGqp, default settings, one take, 7 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "fast": {
+   "id": "fast",
+   "file": "fast-a60f1e68cccf.mp3",
+   "key": "a60f1e68cccfe2cd38d54b87c097180854abca580bc57351c66ce83ee3634c46",
+   "text": "सीता को ढूँढने निकले वानर हार चुके थे। समुद्र के पास एक पहाड़ पर वो बैठ गए, कि अब भूखे रहकर प्राण दे देंगे।",
+   "chars": 107,
+   "duration": 9.44,
+   "lead": 0.16,
+   "tail": 0.26,
+   "peak_dbfs": -4.43,
+   "rate": 5.43,
+   "words": [
+    [
+     "सीता",
+     0.24,
+     0.6
+    ],
+    [
+     "को",
+     0.64,
+     0.8
+    ],
+    [
+     "ढूँढने",
+     0.84,
+     1.2
+    ],
+    [
+     "निकले",
+     1.28,
+     1.56
+    ],
+    [
+     "वानर",
+     1.6,
+     2.0
+    ],
+    [
+     "हार",
+     2.32,
+     2.56
+    ],
+    [
+     "चुके",
+     2.64,
+     2.88
+    ],
+    [
+     "थे",
+     2.96,
+     3.6
+    ],
+    [
+     "समुद्र",
+     4.08,
+     4.4
+    ],
+    [
+     "के",
+     4.48,
+     4.56
+    ],
+    [
+     "पास",
+     4.64,
+     5.04
+    ],
+    [
+     "एक",
+     5.12,
+     5.28
+    ],
+    [
+     "पहाड़",
+     5.36,
+     5.733
+    ],
+    [
+     "पर",
+     5.76,
+     5.88
+    ],
+    [
+     "वो",
+     5.92,
+     6.08
+    ],
+    [
+     "बैठ",
+     6.12,
+     6.32
+    ],
+    [
+     "गए",
+     6.4,
+     6.88
+    ],
+    [
+     "कि",
+     7.12,
+     7.2
+    ],
+    [
+     "अब",
+     7.24,
+     7.44
+    ],
+    [
+     "भूखे",
+     7.52,
+     7.84
+    ],
+    [
+     "रहकर",
+     7.92,
+     8.32
+    ],
+    [
+     "प्राण",
+     8.36,
+     8.64
+    ],
+    [
+     "दे",
+     8.72,
+     8.8
+    ],
+    [
+     "देंगे",
+     8.88,
+     9.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "HJHnafCbu2KMNOQxofjQ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a9baea353e7dd18f0a842e3282c98e67925128e24b4bda397320d2c3343092da",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation zHcVREm71kkq6lBWMl1J, default settings, one take, 58 credits",
+   "direction": "somber",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "cave": {
+   "id": "cave",
+   "file": "cave-7a974e4b7bc8.mp3",
+   "key": "7a974e4b7bc8ab187badd3c4dd35de0ed6bfa6abe6686229ce689d92ec381d16",
+   "text": "तभी पास की गुफा से एक विशाल गिद्ध निकला, जिसके पंख जले हुए थे।",
+   "chars": 62,
+   "duration": 5.92,
+   "lead": 0.1,
+   "tail": 0.18,
+   "peak_dbfs": -2.36,
+   "rate": 4.96,
+   "words": [
+    [
+     "तभी",
+     0.08,
+     0.48
+    ],
+    [
+     "पास",
+     0.56,
+     0.8
+    ],
+    [
+     "की",
+     0.88,
+     0.96
+    ],
+    [
+     "गुफा",
+     1.04,
+     1.28
+    ],
+    [
+     "से",
+     1.36,
+     1.84
+    ],
+    [
+     "एक",
+     1.92,
+     2.08
+    ],
+    [
+     "विशाल",
+     2.12,
+     2.72
+    ],
+    [
+     "गिद्ध",
+     2.8,
+     3.04
+    ],
+    [
+     "निकला",
+     3.12,
+     4.0
+    ],
+    [
+     "जिसके",
+     4.08,
+     4.48
+    ],
+    [
+     "पंख",
+     4.52,
+     4.88
+    ],
+    [
+     "जले",
+     4.96,
+     5.2
+    ],
+    [
+     "हुए",
+     5.28,
+     5.44
+    ],
+    [
+     "थे",
+     5.52,
+     6.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "p8rlcZwaE1ehD8nS2CAl",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a4c95128a60a45b66432966a0d2f47b049b3ae2116ac5f8aa004792787490fa2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation krJFX4zsGKPvHmPcoi8z, default settings, one take, 36 credits",
+   "direction": "ominous",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "food": {
+   "id": "food",
+   "file": "food-a40fe02171a4.mp3",
+   "key": "a40fe02171a429e3b85af1bc46bf17722b1b5b4ab5b84d25d90522c589c1dc8f",
+   "text": "वानरों को देखकर वो खुश हुआ। सोचा, किस्मत ने भोजन भेजा है। ये मरते जाएँगे, और मैं एक एक करके खाऊँगा।",
+   "chars": 99,
+   "duration": 10.08,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -4.41,
+   "rate": 4.63,
+   "words": [
+    [
+     "वानरों",
+     0.24,
+     0.72
+    ],
+    [
+     "को",
+     0.8,
+     0.88
+    ],
+    [
+     "देखकर",
+     0.96,
+     1.4
+    ],
+    [
+     "वो",
+     1.44,
+     1.6
+    ],
+    [
+     "खुश",
+     1.68,
+     1.92
+    ],
+    [
+     "हुआ",
+     2.0,
+     2.32
+    ],
+    [
+     "सोचा",
+     2.8,
+     3.68
+    ],
+    [
+     "किस्मत",
+     3.76,
+     4.16
+    ],
+    [
+     "ने",
+     4.24,
+     4.4
+    ],
+    [
+     "भोजन",
+     4.48,
+     4.8
+    ],
+    [
+     "भेजा",
+     4.88,
+     5.16
+    ],
+    [
+     "है",
+     5.2,
+     5.6
+    ],
+    [
+     "ये",
+     5.84,
+     6.08
+    ],
+    [
+     "मरते",
+     6.16,
+     6.48
+    ],
+    [
+     "जाएँगे",
+     6.56,
+     7.28
+    ],
+    [
+     "और",
+     7.36,
+     7.52
+    ],
+    [
+     "मैं",
+     7.6,
+     8.0
+    ],
+    [
+     "एक",
+     8.08,
+     8.48
+    ],
+    [
+     "एक",
+     8.64,
+     8.88
+    ],
+    [
+     "करके",
+     8.96,
+     9.28
+    ],
+    [
+     "खाऊँगा",
+     9.32,
+     10.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zH1A0LKyyeUh1BHZcQW0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9e483c530682de2d8ef168ef4373839a0151787b9a9389985858cf72744a66d2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation HY3OTfFmR4fzLMocVRdS, default settings, one take, 52.5 credits",
+   "direction": "sly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "angada": {
+   "id": "angada",
+   "file": "angada-971b278d85ee.mp3",
+   "key": "971b278d85ee0c76af71b381ef00f7c66d8e2071a5b3993465b3c1304ce98ba9",
+   "text": "तभी युवराज अंगद ने कहा, धन्य था जटायु, जिसने राम के लिए प्राण दे दिए।",
+   "chars": 69,
+   "duration": 6.56,
+   "lead": 0.16,
+   "tail": 0.14,
+   "peak_dbfs": -2.57,
+   "rate": 4.95,
+   "words": [
+    [
+     "तभी",
+     0.16,
+     0.48
+    ],
+    [
+     "युवराज",
+     0.52,
+     0.96
+    ],
+    [
+     "अंगद",
+     1.04,
+     1.36
+    ],
+    [
+     "ने",
+     1.4,
+     1.52
+    ],
+    [
+     "कहा",
+     1.56,
+     2.28
+    ],
+    [
+     "धन्य",
+     2.72,
+     3.04
+    ],
+    [
+     "था",
+     3.12,
+     3.28
+    ],
+    [
+     "जटायु",
+     3.36,
+     4.08
+    ],
+    [
+     "जिसने",
+     4.4,
+     4.8
+    ],
+    [
+     "राम",
+     4.84,
+     5.12
+    ],
+    [
+     "के",
+     5.2,
+     5.28
+    ],
+    [
+     "लिए",
+     5.32,
+     5.6
+    ],
+    [
+     "प्राण",
+     5.653,
+     5.92
+    ],
+    [
+     "दे",
+     6.0,
+     6.08
+    ],
+    [
+     "दिए",
+     6.16,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Gs5ckVoVXvbujMVovEuo",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5b9fd7d9082c1334ffca5d6c9f61aaedffb24c5cbb08778af967677574e851af",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation lwB4PZ7fNl15sgQYE2ni, default settings, one take, 40.5 credits",
+   "direction": "sorrowful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "name": {
+   "id": "name",
+   "file": "name-61b53eaedd99.mp3",
+   "key": "61b53eaedd99f83a931b0dc3f7583955d45522dde81adcc655d129582736edab",
+   "text": "ये नाम सुनते ही गिद्ध काँप उठा, और बोला, कौन मेरे भाई जटायु की बात कर रहा है? क्या वो मारा गया?",
+   "chars": 95,
+   "duration": 7.28,
+   "lead": 0.12,
+   "tail": 0.38,
+   "peak_dbfs": -2.25,
+   "rate": 5.9,
+   "words": [
+    [
+     "ये",
+     0.16,
+     0.32
+    ],
+    [
+     "नाम",
+     0.4,
+     0.64
+    ],
+    [
+     "सुनते",
+     0.8,
+     1.12
+    ],
+    [
+     "ही",
+     1.16,
+     1.36
+    ],
+    [
+     "गिद्ध",
+     1.4,
+     1.76
+    ],
+    [
+     "काँप",
+     1.84,
+     2.08
+    ],
+    [
+     "उठा",
+     2.12,
+     2.8
+    ],
+    [
+     "और",
+     2.88,
+     2.96
+    ],
+    [
+     "बोला",
+     3.0,
+     3.76
+    ],
+    [
+     "कौन",
+     3.84,
+     4.0
+    ],
+    [
+     "मेरे",
+     4.08,
+     4.24
+    ],
+    [
+     "भाई",
+     4.28,
+     4.4
+    ],
+    [
+     "जटायु",
+     4.48,
+     4.8
+    ],
+    [
+     "की",
+     4.827,
+     4.88
+    ],
+    [
+     "बात",
+     4.92,
+     5.04
+    ],
+    [
+     "कर",
+     5.12,
+     5.2
+    ],
+    [
+     "रहा",
+     5.24,
+     5.44
+    ],
+    [
+     "है",
+     5.48,
+     6.08
+    ],
+    [
+     "क्या",
+     6.12,
+     6.24
+    ],
+    [
+     "वो",
+     6.293,
+     6.4
+    ],
+    [
+     "मारा",
+     6.427,
+     6.64
+    ],
+    [
+     "गया",
+     6.68,
+     7.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2F1tEawaq4gR4obDJb3Z",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "13521ab8a2e896c136872b0ebdac4224dbd7f5558fd1d0a335860e1f8eeb7c58",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation c3IITRyWKJo5QQykGGFc, default settings, one take, 52 credits",
+   "direction": "shaken",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "slain": {
+   "id": "slain",
+   "file": "slain-9432fa370b51.mp3",
+   "key": "9432fa370b5127c0fa04760ff0224d07bd9bfc078134948d698aa5d4cdc20ef5",
+   "text": "वानरों ने बताया, हाँ, रावण ने उसे युद्ध में मार डाला। और ये गिद्ध था सम्पाति, जटायु का बड़ा भाई।",
+   "chars": 96,
+   "duration": 8.4,
+   "lead": 0.1,
+   "tail": 0.3,
+   "peak_dbfs": -2.53,
+   "rate": 4.75,
+   "words": [
+    [
+     "वानरों",
+     0.16,
+     0.56
+    ],
+    [
+     "ने",
+     0.6,
+     0.68
+    ],
+    [
+     "बताया",
+     0.72,
+     1.4
+    ],
+    [
+     "हाँ",
+     1.68,
+     2.24
+    ],
+    [
+     "रावण",
+     2.56,
+     2.88
+    ],
+    [
+     "ने",
+     2.96,
+     3.04
+    ],
+    [
+     "उसे",
+     3.08,
+     3.28
+    ],
+    [
+     "युद्ध",
+     3.36,
+     3.573
+    ],
+    [
+     "में",
+     3.6,
+     3.76
+    ],
+    [
+     "मार",
+     3.84,
+     4.0
+    ],
+    [
+     "डाला",
+     4.08,
+     4.4
+    ],
+    [
+     "और",
+     4.96,
+     5.04
+    ],
+    [
+     "ये",
+     5.12,
+     5.2
+    ],
+    [
+     "गिद्ध",
+     5.36,
+     5.6
+    ],
+    [
+     "था",
+     5.68,
+     5.84
+    ],
+    [
+     "सम्पाति",
+     5.92,
+     6.72
+    ],
+    [
+     "जटायु",
+     6.96,
+     7.36
+    ],
+    [
+     "का",
+     7.4,
+     7.52
+    ],
+    [
+     "बड़ा",
+     7.6,
+     7.8
+    ],
+    [
+     "भाई",
+     7.84,
+     8.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AKVYxe5DGQQywVKpqoSl",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ed0cd219ee5ddab1bc6e02f3617a967a6082682c4ee760a429024b31e5494e09",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation SnqgjoLSLBgsL80VmgBR, default settings, one take, 52 credits",
+   "direction": "heavy",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "race": {
+   "id": "race",
+   "file": "race-1ae413c23d1c.mp3",
+   "key": "1ae413c23d1c88fbdfb14aa2d86debc96b1a4b335916236cc9d1f24a520c9136",
+   "text": "बहुत पहले, दोनों भाइयों ने होड़ लगाई थी, कि कौन सूरज के ज़्यादा पास उड़ता है।",
+   "chars": 77,
+   "duration": 6.4,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -4.57,
+   "rate": 5.37,
+   "words": [
+    [
+     "बहुत",
+     0.224,
+     0.48
+    ],
+    [
+     "पहले",
+     0.56,
+     1.36
+    ],
+    [
+     "दोनों",
+     1.6,
+     1.88
+    ],
+    [
+     "भाइयों",
+     1.92,
+     2.28
+    ],
+    [
+     "ने",
+     2.32,
+     2.48
+    ],
+    [
+     "होड़",
+     2.56,
+     2.853
+    ],
+    [
+     "लगाई",
+     2.88,
+     3.12
+    ],
+    [
+     "थी",
+     3.2,
+     3.76
+    ],
+    [
+     "कि",
+     3.84,
+     4.08
+    ],
+    [
+     "कौन",
+     4.16,
+     4.4
+    ],
+    [
+     "सूरज",
+     4.56,
+     4.88
+    ],
+    [
+     "के",
+     4.92,
+     5.12
+    ],
+    [
+     "ज़्यादा",
+     5.14,
+     5.52
+    ],
+    [
+     "पास",
+     5.56,
+     5.68
+    ],
+    [
+     "उड़ता",
+     5.76,
+     6.04
+    ],
+    [
+     "है",
+     6.08,
+     6.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dd9TREaAgFAWqHaawe1L",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e8dae66017b7cb2b0fd528a7849ea080f75ca0b35156ded1177d375b5139b9e3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation zD5YU98PTVE55dokDdVV, default settings, one take, 43.5 credits",
+   "direction": "wistful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "height": {
+   "id": "height",
+   "file": "height-712ec762e65e.mp3",
+   "key": "712ec762e65ebfc5da60591372e4d08f754f62d4588152e50050aed84eba0847",
+   "text": "वो इतने ऊपर पहुँचे, कि सूरज धरती जितना बड़ा दिखने लगा।",
+   "chars": 54,
+   "duration": 4.64,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -2.3,
+   "rate": 6.25,
+   "words": [
+    [
+     "वो",
+     0.08,
+     0.24
+    ],
+    [
+     "इतने",
+     0.4,
+     0.8
+    ],
+    [
+     "ऊपर",
+     0.88,
+     1.16
+    ],
+    [
+     "पहुँचे",
+     1.2,
+     1.88
+    ],
+    [
+     "कि",
+     2.08,
+     2.32
+    ],
+    [
+     "सूरज",
+     2.36,
+     2.8
+    ],
+    [
+     "धरती",
+     2.88,
+     3.28
+    ],
+    [
+     "जितना",
+     3.32,
+     3.6
+    ],
+    [
+     "बड़ा",
+     3.64,
+     3.8
+    ],
+    [
+     "दिखने",
+     3.84,
+     4.08
+    ],
+    [
+     "लगा",
+     4.12,
+     4.72
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "3FZJYd9ywf1fTlS40jDC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4eb71f79e55f05f8cc7933a3df1cff08d7c6ec9b351a0e74c4e5084277838c12",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation T00tWITQ34vcJvKcIV3f, default settings, one take, 30.5 credits",
+   "direction": "awed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "fall": {
+   "id": "fall",
+   "file": "fall-2bff4297d812.mp3",
+   "key": "2bff4297d81262630917d9e42ccf08165e3eb763df5ae0de32adcb0fb2d2e858",
+   "text": "तपिश से दोनों को चक्कर आने लगे। और जटायु, बिना कुछ कहे, नीचे गिरने लगा।",
+   "chars": 71,
+   "duration": 6.16,
+   "lead": 0.08,
+   "tail": 0.18,
+   "peak_dbfs": -2.94,
+   "rate": 5.42,
+   "words": [
+    [
+     "तपिश",
+     0.08,
+     0.4
+    ],
+    [
+     "से",
+     0.44,
+     0.56
+    ],
+    [
+     "दोनों",
+     0.72,
+     0.96
+    ],
+    [
+     "को",
+     1.0,
+     1.12
+    ],
+    [
+     "चक्कर",
+     1.2,
+     1.52
+    ],
+    [
+     "आने",
+     1.56,
+     1.72
+    ],
+    [
+     "लगे",
+     1.76,
+     2.4
+    ],
+    [
+     "और",
+     2.72,
+     2.84
+    ],
+    [
+     "जटायु",
+     2.88,
+     3.6
+    ],
+    [
+     "बिना",
+     3.84,
+     4.08
+    ],
+    [
+     "कुछ",
+     4.16,
+     4.32
+    ],
+    [
+     "कहे",
+     4.4,
+     4.88
+    ],
+    [
+     "नीचे",
+     5.12,
+     5.36
+    ],
+    [
+     "गिरने",
+     5.44,
+     5.64
+    ],
+    [
+     "लगा",
+     5.68,
+     6.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8gFWb16p6JDN3zbSmeH7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ebf39a17ea0ffd9e3a9476b1a821b283922e9e2b4f89d7dc79637836a69c024d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation oAMVt6ScX1SreX3tTlZK, default settings, one take, 39.5 credits",
+   "direction": "tense",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "shield": {
+   "id": "shield",
+   "file": "shield-966cb8c40cbd.mp3",
+   "key": "966cb8c40cbd13547d81f9e788388548c4b02bea250e8a82c6655ca94f96147a",
+   "text": "सम्पाति झपटकर नीचे आया, और अपने दोनों पंख फैलाकर, भाई को सूरज से ढक लिया।",
+   "chars": 73,
+   "duration": 5.44,
+   "lead": 0.08,
+   "tail": 0.22,
+   "peak_dbfs": -1.97,
+   "rate": 7.0,
+   "words": [
+    [
+     "सम्पाति",
+     0.16,
+     0.64
+    ],
+    [
+     "झपटकर",
+     0.72,
+     1.16
+    ],
+    [
+     "नीचे",
+     1.2,
+     1.44
+    ],
+    [
+     "आया",
+     1.48,
+     2.0
+    ],
+    [
+     "और",
+     2.08,
+     2.133
+    ],
+    [
+     "अपने",
+     2.16,
+     2.48
+    ],
+    [
+     "दोनों",
+     2.507,
+     2.8
+    ],
+    [
+     "पंख",
+     2.84,
+     3.04
+    ],
+    [
+     "फैलाकर",
+     3.08,
+     3.8
+    ],
+    [
+     "भाई",
+     3.84,
+     4.0
+    ],
+    [
+     "को",
+     4.08,
+     4.24
+    ],
+    [
+     "सूरज",
+     4.28,
+     4.56
+    ],
+    [
+     "से",
+     4.613,
+     4.72
+    ],
+    [
+     "ढक",
+     4.8,
+     4.92
+    ],
+    [
+     "लिया",
+     4.96,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "LoFxZb34CrOkQak0Y6Yq",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c3c4e610bc03ecb11a952e1c9f231ab6f96583ac8b3aba45766e0c3e5f892e56",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation vfIkicmru6wBI8WMmo40, default settings, one take, 41 credits",
+   "direction": "urgent",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "burnt": {
+   "id": "burnt",
+   "file": "burnt-1bcde1319890.mp3",
+   "key": "1bcde1319890f071f01745cbbcc4d0360f46541cb7a6075d29f08f12e4644a2b",
+   "text": "पर उसके अपने पंख झुलस गए। जटायु दूर जा गिरा, और सम्पाति बेसुध होकर विंध्य पर्वत पर आ गिरा।",
+   "chars": 90,
+   "duration": 8.56,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -3.4,
+   "rate": 5.41,
+   "words": [
+    [
+     "पर",
+     0.08,
+     0.24
+    ],
+    [
+     "उसके",
+     0.28,
+     0.56
+    ],
+    [
+     "अपने",
+     0.64,
+     1.0
+    ],
+    [
+     "पंख",
+     1.12,
+     1.44
+    ],
+    [
+     "झुलस",
+     1.52,
+     1.84
+    ],
+    [
+     "गए",
+     1.88,
+     2.48
+    ],
+    [
+     "जटायु",
+     2.88,
+     3.44
+    ],
+    [
+     "दूर",
+     3.52,
+     3.76
+    ],
+    [
+     "जा",
+     3.84,
+     4.0
+    ],
+    [
+     "गिरा",
+     4.04,
+     4.72
+    ],
+    [
+     "और",
+     4.76,
+     4.88
+    ],
+    [
+     "सम्पाति",
+     4.96,
+     5.52
+    ],
+    [
+     "बेसुध",
+     5.92,
+     6.4
+    ],
+    [
+     "होकर",
+     6.48,
+     6.8
+    ],
+    [
+     "विंध्य",
+     6.96,
+     7.28
+    ],
+    [
+     "पर्वत",
+     7.36,
+     7.68
+    ],
+    [
+     "पर",
+     7.72,
+     7.8
+    ],
+    [
+     "आ",
+     7.84,
+     7.92
+    ],
+    [
+     "गिरा",
+     7.96,
+     8.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "PwW7APv2YGSXOX2x3616",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "161da1c422322a39e8945fb373059e26176a45c6ea55b78e911e246d5768f1a3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation imq8kI94bjj5pn6kLNa4, default settings, one take, 50.5 credits",
+   "direction": "grieving",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "promise": {
+   "id": "promise",
+   "file": "promise-cf2957aa4669.mp3",
+   "key": "cf2957aa4669c306f6505c1bd60f0c5bcff8330c599621126e38935ee8d9d6f4",
+   "text": "तब एक ऋषि ने कहा था, जिस दिन तुम राम के दूतों को सीता का पता दोगे, तुम्हारे पंख लौट आएँगे।",
+   "chars": 90,
+   "duration": 7.04,
+   "lead": 0.1,
+   "tail": 0.28,
+   "peak_dbfs": -4.04,
+   "rate": 5.86,
+   "words": [
+    [
+     "तब",
+     0.08,
+     0.24
+    ],
+    [
+     "एक",
+     0.28,
+     0.4
+    ],
+    [
+     "ऋषि",
+     0.48,
+     0.68
+    ],
+    [
+     "ने",
+     0.72,
+     0.84
+    ],
+    [
+     "कहा",
+     0.88,
+     1.04
+    ],
+    [
+     "था",
+     1.12,
+     1.707
+    ],
+    [
+     "जिस",
+     1.92,
+     2.08
+    ],
+    [
+     "दिन",
+     2.16,
+     2.32
+    ],
+    [
+     "तुम",
+     2.4,
+     2.56
+    ],
+    [
+     "राम",
+     2.64,
+     2.88
+    ],
+    [
+     "के",
+     2.96,
+     3.12
+    ],
+    [
+     "दूतों",
+     3.16,
+     3.44
+    ],
+    [
+     "को",
+     3.52,
+     3.68
+    ],
+    [
+     "सीता",
+     3.76,
+     4.0
+    ],
+    [
+     "का",
+     4.08,
+     4.24
+    ],
+    [
+     "पता",
+     4.28,
+     4.48
+    ],
+    [
+     "दोगे",
+     4.52,
+     5.28
+    ],
+    [
+     "तुम्हारे",
+     5.32,
+     5.76
+    ],
+    [
+     "पंख",
+     5.8,
+     6.08
+    ],
+    [
+     "लौट",
+     6.12,
+     6.4
+    ],
+    [
+     "आएँगे",
+     6.44,
+     7.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "xlAXXGnyxvBjkt8DHZO2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c0654f98a883c9efedfcba884f14151eb143aa0c280bfc9df0b96cd3de72b4ad",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation n1edZHZVEDXh5P843I89, default settings, one take, 50 credits",
+   "direction": "hopeful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "sight": {
+   "id": "sight",
+   "file": "sight-a40c128c8940.mp3",
+   "key": "a40c128c89402eaec875b6f824764b0fb23efb49cbeda0b36d6d73327e7ca965",
+   "text": "सम्पाति ने समुद्र की ओर देखा। उसके कुल के पक्षी सौ योजन दूर तक देख लेते हैं।",
+   "chars": 76,
+   "duration": 6.32,
+   "lead": 0.1,
+   "tail": 0.34,
+   "peak_dbfs": -4.41,
+   "rate": 5.61,
+   "words": [
+    [
+     "सम्पाति",
+     0.24,
+     0.72
+    ],
+    [
+     "ने",
+     0.8,
+     0.88
+    ],
+    [
+     "समुद्र",
+     1.04,
+     1.36
+    ],
+    [
+     "की",
+     1.44,
+     1.56
+    ],
+    [
+     "ओर",
+     1.6,
+     1.68
+    ],
+    [
+     "देखा",
+     1.76,
+     2.72
+    ],
+    [
+     "उसके",
+     2.8,
+     3.12
+    ],
+    [
+     "कुल",
+     3.16,
+     3.28
+    ],
+    [
+     "के",
+     3.36,
+     3.44
+    ],
+    [
+     "पक्षी",
+     3.52,
+     4.16
+    ],
+    [
+     "सौ",
+     4.24,
+     4.4
+    ],
+    [
+     "योजन",
+     4.48,
+     4.88
+    ],
+    [
+     "दूर",
+     4.96,
+     5.12
+    ],
+    [
+     "तक",
+     5.2,
+     5.28
+    ],
+    [
+     "देख",
+     5.36,
+     5.52
+    ],
+    [
+     "लेते",
+     5.56,
+     5.8
+    ],
+    [
+     "हैं",
+     5.84,
+     6.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "yeuM5SmSyUz9SVpNwzYJ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "bebc12e511b1a677f734d90f07ec33fef6614d1ab561620fea548e145388fcf5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation wAtsnY6CoJ8pBnmCDbO1, default settings, one take, 43 credits",
+   "direction": "focused",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "lanka": {
+   "id": "lanka",
+   "file": "lanka-d7322ead7409.mp3",
+   "key": "d7322ead74091e201d0932159bfa8be397e8781f8cccc87ab09776206c0e7d2a",
+   "text": "वो बोला, समुद्र के पार एक द्वीप पर लंका है। वहाँ सीता बैठी हैं, उदास।",
+   "chars": 69,
+   "duration": 6.64,
+   "lead": 0.06,
+   "tail": 0.14,
+   "peak_dbfs": -2.61,
+   "rate": 4.35,
+   "words": [
+    [
+     "वो",
+     0.08,
+     0.16
+    ],
+    [
+     "बोला",
+     0.24,
+     0.84
+    ],
+    [
+     "समुद्र",
+     1.12,
+     1.52
+    ],
+    [
+     "के",
+     1.6,
+     1.76
+    ],
+    [
+     "पार",
+     1.8,
+     2.16
+    ],
+    [
+     "एक",
+     2.24,
+     2.4
+    ],
+    [
+     "द्वीप",
+     2.48,
+     2.8
+    ],
+    [
+     "पर",
+     2.84,
+     2.96
+    ],
+    [
+     "लंका",
+     3.04,
+     3.36
+    ],
+    [
+     "है",
+     3.44,
+     4.08
+    ],
+    [
+     "वहाँ",
+     4.16,
+     4.4
+    ],
+    [
+     "सीता",
+     4.48,
+     4.76
+    ],
+    [
+     "बैठी",
+     4.8,
+     5.12
+    ],
+    [
+     "हैं",
+     5.16,
+     5.76
+    ],
+    [
+     "उदास",
+     5.84,
+     6.72
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "wPSM8C3H1mt79H3cjjg6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "07aa8777b90f3522c5478f73e21ce011c4e3449a701df2c181f29e939f4dd38b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation ipRxiEL1SGUuIgSbjBMm, default settings, one take, 39.5 credits",
+   "direction": "certain",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "regrow": {
+   "id": "regrow",
+   "file": "regrow-d7f2c9c02324.mp3",
+   "key": "d7f2c9c02324aea6a57ccd345273f4d4d63c9a99aeca926565a75c900480abf5",
+   "text": "और ये कहते ही, वानरों की आँखों के सामने, सम्पाति के नए लाल पंख उग आए।",
+   "chars": 69,
+   "duration": 6.32,
+   "lead": 0.06,
+   "tail": 0.28,
+   "peak_dbfs": -2.46,
+   "rate": 5.18,
+   "words": [
+    [
+     "और",
+     0.24,
+     0.4
+    ],
+    [
+     "ये",
+     0.48,
+     0.64
+    ],
+    [
+     "कहते",
+     0.72,
+     1.04
+    ],
+    [
+     "ही",
+     1.12,
+     1.68
+    ],
+    [
+     "वानरों",
+     1.76,
+     2.16
+    ],
+    [
+     "की",
+     2.24,
+     2.32
+    ],
+    [
+     "आँखों",
+     2.4,
+     2.64
+    ],
+    [
+     "के",
+     2.72,
+     2.88
+    ],
+    [
+     "सामने",
+     2.92,
+     3.68
+    ],
+    [
+     "सम्पाति",
+     3.76,
+     4.24
+    ],
+    [
+     "के",
+     4.32,
+     4.56
+    ],
+    [
+     "नए",
+     4.64,
+     4.88
+    ],
+    [
+     "लाल",
+     4.96,
+     5.28
+    ],
+    [
+     "पंख",
+     5.36,
+     5.6
+    ],
+    [
+     "उग",
+     5.64,
+     5.76
+    ],
+    [
+     "आए",
+     5.84,
+     6.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "TPBkqLinDZ5wOhPIy5o2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ef03a8c51a8684a408d4fdd7dddd744e1c8c83510f14ca3408003bcf396d3ade",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation fJl3xSZ1jjfZK26xQLO7, default settings, one take, 39 credits",
+   "direction": "joyful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "pledge": {
+   "id": "pledge",
+   "file": "pledge-b865ef6d4821.mp3",
+   "key": "b865ef6d48213aeab28df375ce560a32fd1d536d44d23e3d57add6da14f6c9d1",
+   "text": "सम्पाति बोला, मेरे पंख लौटे हैं, तो भरोसा रखो, तुम सीता को ढूँढ लोगे।",
+   "chars": 69,
+   "duration": 6.08,
+   "lead": 0.08,
+   "tail": 0.28,
+   "peak_dbfs": -2.14,
+   "rate": 4.72,
+   "words": [
+    [
+     "सम्पाति",
+     0.16,
+     0.56
+    ],
+    [
+     "बोला",
+     0.64,
+     0.96
+    ],
+    [
+     "मेरे",
+     1.44,
+     1.76
+    ],
+    [
+     "पंख",
+     1.8,
+     2.0
+    ],
+    [
+     "लौटे",
+     2.08,
+     2.4
+    ],
+    [
+     "हैं",
+     2.44,
+     2.96
+    ],
+    [
+     "तो",
+     3.04,
+     3.12
+    ],
+    [
+     "भरोसा",
+     3.2,
+     3.6
+    ],
+    [
+     "रखो",
+     3.68,
+     4.32
+    ],
+    [
+     "तुम",
+     4.36,
+     4.56
+    ],
+    [
+     "सीता",
+     4.6,
+     4.88
+    ],
+    [
+     "को",
+     4.96,
+     5.12
+    ],
+    [
+     "ढूँढ",
+     5.2,
+     5.44
+    ],
+    [
+     "लोगे",
+     5.48,
+     6.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "EzUwqCWLqkF2ICi1KxDf",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4b092a4cfec7cd04b333584c71e865b790fc09728335d35d142f85eea03e4599",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation qqw2UjKEGKuxSPUK3gje, default settings, one take, 39.5 credits",
+   "direction": "rousing",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-756f6876b6f9.mp3",
+   "key": "756f6876b6f9f78e9abc3831f4b766e9e82c5695b3cda6f9090e4c640a294597",
+   "text": "और सच में, आज नासा का यान, पार्कर सोलर प्रोब भी, एक ढाल के पीछे छिपकर ही सूरज के पास उड़ता है।",
+   "chars": 94,
+   "duration": 7.76,
+   "lead": 0.12,
+   "tail": 0.28,
+   "peak_dbfs": -2.2,
+   "rate": 5.84,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.24
+    ],
+    [
+     "सच",
+     0.32,
+     0.48
+    ],
+    [
+     "में",
+     0.56,
+     0.8
+    ],
+    [
+     "आज",
+     1.28,
+     1.52
+    ],
+    [
+     "नासा",
+     1.6,
+     1.92
+    ],
+    [
+     "का",
+     2.0,
+     2.08
+    ],
+    [
+     "यान",
+     2.16,
+     2.8
+    ],
+    [
+     "पार्कर",
+     2.84,
+     3.2
+    ],
+    [
+     "सोलर",
+     3.28,
+     3.6
+    ],
+    [
+     "प्रोब",
+     3.68,
+     3.92
+    ],
+    [
+     "भी",
+     4.0,
+     4.56
+    ],
+    [
+     "एक",
+     4.64,
+     4.8
+    ],
+    [
+     "ढाल",
+     4.88,
+     5.12
+    ],
+    [
+     "के",
+     5.2,
+     5.28
+    ],
+    [
+     "पीछे",
+     5.36,
+     5.6
+    ],
+    [
+     "छिपकर",
+     5.76,
+     6.16
+    ],
+    [
+     "ही",
+     6.24,
+     6.32
+    ],
+    [
+     "सूरज",
+     6.4,
+     6.64
+    ],
+    [
+     "के",
+     6.72,
+     6.8
+    ],
+    [
+     "पास",
+     6.84,
+     7.04
+    ],
+    [
+     "उड़ता",
+     7.08,
+     7.32
+    ],
+    [
+     "है",
+     7.36,
+     7.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "erCpjYwxEArx7jzEBcSC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "814cf3b9d3abfe2fbd62bf273970af28031e6589b0002eeacab3d2a1add06935",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation aOcACUfYu5aG5MPw5sfH, default settings, one take, 53.5 credits",
+   "direction": "thoughtful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "heat": {
+   "id": "heat",
+   "file": "heat-5cfb9367ff9d.mp3",
+   "key": "5cfb9367ff9de73a385bd6ec62fbb4e2505c2af0d5f71e37bf806218dad47005",
+   "text": "ढाल तेरह सौ डिग्री से ज़्यादा तपती है, पर उसके पीछे के यंत्र, बस तीस डिग्री के आसपास रहते हैं।",
+   "chars": 94,
+   "duration": 6.8,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -4.18,
+   "rate": 6.13,
+   "words": [
+    [
+     "ढाल",
+     0.22,
+     0.4
+    ],
+    [
+     "तेरह",
+     0.64,
+     0.88
+    ],
+    [
+     "सौ",
+     0.96,
+     1.093
+    ],
+    [
+     "डिग्री",
+     1.12,
+     1.36
+    ],
+    [
+     "से",
+     1.44,
+     1.6
+    ],
+    [
+     "ज़्यादा",
+     1.68,
+     1.92
+    ],
+    [
+     "तपती",
+     2.0,
+     2.32
+    ],
+    [
+     "है",
+     2.36,
+     2.88
+    ],
+    [
+     "पर",
+     2.92,
+     3.0
+    ],
+    [
+     "उसके",
+     3.04,
+     3.36
+    ],
+    [
+     "पीछे",
+     3.413,
+     3.68
+    ],
+    [
+     "के",
+     3.72,
+     3.84
+    ],
+    [
+     "यंत्र",
+     3.92,
+     4.64
+    ],
+    [
+     "बस",
+     4.68,
+     5.04
+    ],
+    [
+     "तीस",
+     5.08,
+     5.28
+    ],
+    [
+     "डिग्री",
+     5.36,
+     5.56
+    ],
+    [
+     "के",
+     5.6,
+     5.68
+    ],
+    [
+     "आसपास",
+     5.76,
+     6.08
+    ],
+    [
+     "रहते",
+     6.16,
+     6.427
+    ],
+    [
+     "हैं",
+     6.453,
+     6.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1jtD5jp1dUrEcgKTOLKW",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a5fe525b2c5b3a4a09b68a079ed63f5fdcf9f87d6cc0514229920adfb173d892",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation YOP0iMfTg0hsKXXyQ40L, default settings, one take, 52 credits",
+   "direction": "curious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-d10c22be3fa5.mp3",
+   "key": "d10c22be3fa50350d27b19f6d247a3489f58435f2df0f862199ec1fb4d71f2f7",
+   "text": "जो दूसरों के लिए अपने पंख फैलाता है, उसके पंख लौट ही आते हैं।",
+   "chars": 61,
+   "duration": 5.36,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -5.26,
+   "rate": 5.31,
+   "words": [
+    [
+     "जो",
+     0.14,
+     0.24
+    ],
+    [
+     "दूसरों",
+     0.32,
+     0.72
+    ],
+    [
+     "के",
+     0.8,
+     0.88
+    ],
+    [
+     "लिए",
+     0.96,
+     1.12
+    ],
+    [
+     "अपने",
+     1.16,
+     1.48
+    ],
+    [
+     "पंख",
+     1.6,
+     1.84
+    ],
+    [
+     "फैलाता",
+     1.92,
+     2.36
+    ],
+    [
+     "है",
+     2.4,
+     3.12
+    ],
+    [
+     "उसके",
+     3.2,
+     3.52
+    ],
+    [
+     "पंख",
+     3.6,
+     4.0
+    ],
+    [
+     "लौट",
+     4.16,
+     4.4
+    ],
+    [
+     "ही",
+     4.48,
+     4.56
+    ],
+    [
+     "आते",
+     4.64,
+     4.88
+    ],
+    [
+     "हैं",
+     4.96,
+     5.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "NVEwbifNFwDPtMKjKTmK",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7be6e06dc11bc5abc04550ee57987f1802691e66ebcd19c00fae7ffdc605f596",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation aHv1GhPYdG3VyU2K2ehZ, default settings, one take, 34 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.76,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -2.11,
+   "rate": 6.0,
+   "words": [
+    [
+     "ऐसी",
+     0.2,
+     0.32
+    ],
+    [
+     "ही",
+     0.4,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.88
+    ],
+    [
+     "कहानियों",
+     0.96,
+     1.36
+    ],
+    [
+     "के",
+     1.4,
+     1.48
+    ],
+    [
+     "लिए",
+     1.52,
+     2.08
+    ],
+    [
+     "सूत्रधार",
+     2.16,
+     2.72
+    ],
+    [
+     "को",
+     2.8,
+     2.96
+    ],
+    [
+     "फ़ॉलो",
+     3.0,
+     3.28
+    ],
+    [
+     "करें",
+     3.32,
+     3.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "xOrPC0Vlf4ScWq1R7tLM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "636ef1a3167f62ab864122d8c2a165ceac83aaf7f7eda1758b3a22fecf3edb44",
+   "note": "ElevenLabs connector (creative_generate_speech), flow f7xL631cQZLg37fWfSrg, generation exU0krrMyEVdUTwOhRBw, default settings, one take, 28.5 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

@@ -1,0 +1,146 @@
+# Story Writer: logline, the arc, three structures considered and the beat sheet.
+# Times are estimates from the script (6 aksharas a second) until the takes are recorded.
+logline: >
+  The monkeys who failed to find Sita sit down by the sea to die, and a hungry, wingless bird
+  crawls out to eat them, until he hears them speak of Jatayu. He is Sampati, Jatayu's elder
+  brother, who long ago spread his wings over him in front of the sun and burned them; now his
+  far sight finds Sita across the sea, and as he says it his wings grow back.
+arc:
+  incident: On a mountain by the sea, the wingless Sampati comes to eat the fasting monkeys, hears his brother's name, and gives them Sita.
+  want: Sampati wants food at first; then he wants to know how his brother died, and at last to help the ones his brother died for.
+  obstacle: He has no wings and no strength; the monkeys have no idea where Sita is, and his brother is dead.
+  turn: The memory of the sun race, when Sampati spread his wings over the falling Jatayu and burned them, shows the hungry bird was always the brother who shields.
+  resolution: He looks across the sea, tells them Sita is in Lanka, and his new red wings grow in front of them; and truly, a craft today flies near the sun only behind a shield.
+structures:
+  - name: the shielding wings first, then the mountain
+    summary: open on the wings spread between a brother and the sun, leave its ending unsaid, tell the mountain encounter in order, give the memory at the turn, then the sight, the new wings and the probe's shield.
+  - name: the hungry bird first
+    summary: open on the wingless bird eyeing the monkeys as food. A sharp threat, but the viewer has no reason yet to care for him.
+  - name: Jatayu's death first
+    summary: open on Jatayu falling to Ravana. Known to most viewers, and it pulls the film toward a battle it does not show.
+chosen: the shielding wings first, then the mountain
+why: >
+  The picture of wings spread over a falling brother in front of the sun asks a question the
+  viewer wants answered; the hungry bird then seems to be someone else, so when his name and his
+  memory join the opening picture, the turn lands, and the new wings answer the opening question.
+hook:
+  t: 0.5
+  what: two birds high in a blazing sky; the larger spreads its wings over the smaller as it falls
+turn_at: 64.4
+ending_echo: >
+  It opens on wings spread between a brother and the sun and closes on a spacecraft hiding behind
+  its shield as it nears the sun, so the opening picture ends on a true case of a shield taking
+  the heat for what it covers.
+characters:
+  - id: sampati
+    want: food; then the truth about his brother; then to help the monkeys his brother died for
+    change: from a hungry, wingless bird who sees the monkeys as food to the brother who once shielded Jatayu, who gives the monkeys Sita and gets his wings back
+  - id: jatayu
+    want: to fly closer to the sun than his brother
+    change: none on screen; he is seen only in the memory, falling and shielded
+  - id: angada
+    want: to die with honour, like Jatayu, rather than go back without Sita
+    change: from despair to hope when Sampati names Lanka and his wings return
+  - id: sita
+    want: to be found
+    change: none; she is seen far away, sad, in Lanka
+beats:
+  - t: 0.0
+    end: 7.2
+    beat: two birds climb into a huge blazing sun; the larger spreads its wings over the smaller as it falls
+    emotion: 0.1
+    intensity: 0.8
+    colors: ['#1A0A04', '#FF8A1E', '#FFD27A']
+    feel: {sampati: fear, jatayu: fear}
+  - t: 7.2
+    end: 8.6
+    beat: title
+    emotion: 0.2
+    intensity: 0.4
+    colors: ['#1A0A04', '#E8C070']
+    feel: {sampati: neutral}
+  - t: 8.6
+    end: 22.3
+    beat: the monkeys who failed to find Sita sit on a mountain over the sea to fast until death; a great bird with burnt wings drags itself out of a cave
+    emotion: -0.6
+    intensity: 0.4
+    colors: ['#141C24', '#5A6A78', '#C9A46A']
+    feel: {angada: sorrow, sampati: calm}
+  - t: 22.3
+    end: 35.7
+    beat: the bird eyes the monkeys as food sent by fate; Angada sighs that Jatayu was blessed to die for Rama
+    emotion: -0.4
+    intensity: 0.6
+    colors: ['#141C24', '#8A3A22', '#C9A46A']
+    feel: {sampati: content, angada: sorrow}
+  - t: 35.7
+    end: 47.9
+    beat: at the name the bird shakes and asks who speaks of his brother; told Jatayu was killed by Ravana, he is named, Sampati, Jatayu's elder brother
+    emotion: -0.7
+    intensity: 0.8
+    colors: ['#10141C', '#C24A2A', '#E8D8B0']
+    feel: {sampati: [surprise, sorrow], angada: surprise}
+  - t: 47.9
+    end: 64.4
+    beat: 'memory: two young brothers race toward the sun until it fills the sky; the heat dazes them and Jatayu falls without a word'
+    emotion: -0.2
+    intensity: 0.8
+    colors: ['#2A0E04', '#FF9A2E', '#FFF0C0']
+    feel: {sampati: pride, jatayu: [pride, fear]}
+  - t: 64.4
+    end: 78.0
+    beat: Sampati dives and spreads both wings over his brother against the sun; his wings scorch, Jatayu falls far off, Sampati drops senseless on the Vindhya
+    emotion: -0.5
+    intensity: 1.0
+    colors: ['#2A0602', '#FF5A12', '#FFE0A0']
+    feel: {sampati: [resolve, fear], jatayu: fear}
+  - t: 78.0
+    end: 84.9
+    beat: 'a sage''s promise, remembered: when you tell Rama''s messengers where Sita is, your wings will return'
+    emotion: 0.3
+    intensity: 0.4
+    colors: ['#141C24', '#E8C070', '#F2E6C8']
+    feel: {sampati: calm}
+  - t: 84.9
+    end: 95.9
+    beat: Sampati looks across the sea; far off on an island lies Lanka, and in it Sita, sad
+    emotion: 0.4
+    intensity: 0.7
+    colors: ['#0A1A2A', '#3FA7B8', '#E8C070']
+    feel: {sampati: resolve, sita: sorrow, angada: awe}
+  - t: 95.9
+    end: 106.4
+    beat: as he says it, new red wings grow before the monkeys; he tells them they will find Sita
+    emotion: 0.9
+    intensity: 0.9
+    colors: ['#141C24', '#D2442A', '#FFD27A']
+    feel: {sampati: joy, angada: joy}
+  - t: 106.4
+    end: 120.3
+    beat: 'and truly: NASA''s Parker Solar Probe nears the sun behind a shield that burns past 1,300 degrees while the instruments behind it stay near 30'
+    emotion: 0.5
+    intensity: 0.6
+    colors: ['#05080F', '#FF8A1E', '#E8E2D0']
+    feel: {sampati: awe}
+  - t: 120.3
+    end: 143.0
+    beat: the moral and the curtain
+    emotion: 0.5
+    intensity: 0.3
+    colors: ['#1A0A04', '#E8C070']
+    feel: {sampati: content}
+facts:
+  - claim: the fasting monkeys, the bird from the cave, the food, Angada's words and Sampati's cry
+    source: vr56
+  - claim: Jatayu killed by Ravana, the younger brother, the burnt wings, the far sight of Sita
+    source: hs58
+  - claim: the race toward the sun, the sun as large as the earth, the shielding and the fall on the Vindhya
+    source: vr61
+  - claim: Jatayu falling without a word and Sampati covering him with his wings
+    source: hs61
+  - claim: the sage's promise that his wings would return
+    source: hs62
+  - claim: the new wings growing before the monkeys
+    source: hs63
+  - claim: the probe's shield temperature and the instruments behind it
+    source: nasa-shield

@@ -850,3 +850,57 @@ videos:
   - at: '2026-12-21T12:41:38Z'
     status: in_production
     why: run run-20261221T124138
+- slug: sampati-wings
+  story:
+    id: sampati-wings
+    title_en: The eagle who burned his wings for his brother
+    title_hi: सम्पाति के पंख
+    aliases:
+    - Sampati
+    - Sampaati
+    - Jatayu
+    - Jataayu
+    - सम्पाति
+    - जटायु
+    - eagle brothers
+    - burnt wings
+    - flying to the sun
+    kind: scripture
+    anchors:
+    - text: valmiki-ramayana
+      start: '4.56'
+      end: '4.63'
+      edition: prose translation, valmikiramayan.net; Hari Prasad Shastri translation (1952)
+    characters:
+    - Sampati|Sampaati|सम्पाति
+    - Jatayu|Jataayu|जटायु
+    - Angada|अंगद
+    events:
+    - the monkeys searching for Sita fail, and sit down on a mountain by the sea to fast until death
+    - an old eagle without wings, Sampati, sees them and thinks of eating them one by one
+    - Angada speaks of Jatayu, who died fighting Ravana, and Sampati asks who has killed his brother
+    - Sampati tells how, young, the two brothers raced up toward the sun, Jatayu began to fall, and Sampati covered
+      him with his wings
+    - his wings burnt, Sampati fell on the Vindhya and has not flown since
+    - with an eagle's eyes he sees Lanka a hundred yojanas away, and Sita in it
+    - his new wings sprout before the monkeys, and they set out south with hope
+    synopsis: 'The monkeys who were sent to find Sita have failed, and sit down by the sea to die. An old eagle
+      with no wings crawls toward them, hungry, until he hears them speak of Jatayu. He is Sampati, Jatayu''s elder
+      brother. Long ago, racing his brother toward the sun, he spread his wings over him and burned them. Now, unable
+      to fly, he does what only an eagle can: he looks a hundred yojanas across the sea and tells them where Sita
+      is. As he says it, his wings grow back.'
+    notes: One incident on the mountain, with the sun race told by Sampati himself as the memory at its heart. The
+      sage Nishakara's prophecy (59-62) is folded into one line, and the leap of Hanuman that follows is left out.
+  status: in_production
+  claim:
+    by: run-20261221T132237
+    at: '2026-12-21T13:22:38Z'
+    slug: sampati-wings
+  topic: The eagle who burned his wings for his brother
+  history:
+  - at: '2026-12-21T13:22:38Z'
+    status: claimed
+    why: claimed by run-20261221T132237
+  - at: '2026-12-21T13:22:38Z'
+    status: in_production
+    why: run run-20261221T132237

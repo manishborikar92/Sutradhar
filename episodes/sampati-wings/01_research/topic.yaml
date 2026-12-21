@@ -1,0 +1,113 @@
+from: research/topics/2026-12-21-sampati.yaml
+chosen:
+  story:
+    id: sampati-wings
+    title_en: The eagle who burned his wings for his brother
+    title_hi: सम्पाति के पंख
+    aliases:
+    - Sampati
+    - Sampaati
+    - Jatayu
+    - Jataayu
+    - सम्पाति
+    - जटायु
+    - eagle brothers
+    - burnt wings
+    - flying to the sun
+    kind: scripture
+    anchors:
+    - text: valmiki-ramayana
+      start: '4.56'
+      end: '4.63'
+      edition: prose translation, valmikiramayan.net; Hari Prasad Shastri translation (1952)
+    characters:
+    - Sampati|Sampaati|सम्पाति
+    - Jatayu|Jataayu|जटायु
+    - Angada|अंगद
+    events:
+    - the monkeys searching for Sita fail, and sit down on a mountain by the sea to fast until death
+    - an old eagle without wings, Sampati, sees them and thinks of eating them one by one
+    - Angada speaks of Jatayu, who died fighting Ravana, and Sampati asks who has killed his brother
+    - Sampati tells how, young, the two brothers raced up toward the sun, Jatayu began to fall, and Sampati covered
+      him with his wings
+    - his wings burnt, Sampati fell on the Vindhya and has not flown since
+    - with an eagle's eyes he sees Lanka a hundred yojanas away, and Sita in it
+    - his new wings sprout before the monkeys, and they set out south with hope
+    synopsis: 'The monkeys who were sent to find Sita have failed, and sit down by the sea to die. An old eagle
+      with no wings crawls toward them, hungry, until he hears them speak of Jatayu. He is Sampati, Jatayu''s elder
+      brother. Long ago, racing his brother toward the sun, he spread his wings over him and burned them. Now, unable
+      to fly, he does what only an eagle can: he looks a hundred yojanas across the sea and tells them where Sita
+      is. As he says it, his wings grow back.'
+    notes: One incident on the mountain, with the sun race told by Sampati himself as the memory at its heart. The
+      sage Nishakara's prophecy (59-62) is folded into one line, and the leap of Hanuman that follows is left out.
+  hook: सूरज की ओर उड़ता हुआ एक पक्षी अपने भाई के ऊपर पंख फैला देता है। फिर?
+  real_world: NASA's Parker Solar Probe flies toward the sun behind a 4.5-inch carbon foam shield whose sunward
+    face nears 2,500 degrees Fahrenheit while the instruments behind it stay near 85.
+  interest:
+  - signal: NASA posts each close pass of the Parker Solar Probe; its 28th in June 2026 matched its record 3.8 million
+      miles from the solar surface
+    source: science.nasa.gov Parker Solar Probe blog, read 2026-12-21
+  - signal: Jatayu is widely known from the Ramayana
+    source: web search, 2026-12-21
+  sources:
+  - title: Valmiki Ramayana, Kishkindha Kanda, Sarga 61 (prose translation, valmikiramayan.net)
+    ref: Kishkindha 61
+    url: https://www.valmikiramayan.net/utf8/kish/sarga61/kishkindha_61_prose.htm
+    quote: I have hidden Jataayu in sky with both my wings from the scorching Sun
+    primary: true
+  - title: Valmiki Ramayana, Kishkindha Kanda, Sarga 58 (prose translation, valmikiramayan.net)
+    ref: Kishkindha 58
+    url: https://www.valmikiramayan.net/utf8/kish/sarga58/kishkindha_58_prose.htm
+    quote: we eagles can always see till the end of hundred yojana-s, comprehensively
+    primary: true
+  - title: The Ramayana of Valmiki, Kishkindha Kanda, Chapter 61 (Hari Prasad Shastri, wisdomlib.org)
+    ref: Kishkindha 61
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424552.html
+    quote: Seeing this, I flew down from the sky and covered him with my wings.
+    primary: true
+  - title: Cutting-Edge Heat Shield Installed on NASA's Parker Solar Probe (NASA)
+    ref: article
+    url: https://www.nasa.gov/centers-and-facilities/goddard/cutting-edge-heat-shield-installed-on-nasas-parker-solar-probe/
+    quote: the spacecraft and its instruments will be kept at a relatively comfortable temperature of about 85 degrees
+      Fahrenheit
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 4
+    accuracy: 4
+    visual: 5
+  reasons:
+    hook: a bird spreading its wings over its brother in front of the sun is a picture a viewer feels at once
+    curiosity: everyone knows Jatayu; few know he had a brother who saved him and paid with his wings
+    originality: Sampati is usually a line in the search for Sita, rarely the centre of a film
+    accuracy: the fast, the eagle, the news of Jatayu, the sun race, the sight of Lanka and the new wings are in
+      Kishkindha 56 to 63; the tellings differ on whether they raced or followed the sun
+    visual: a mountain over the sea, a wingless old eagle, a flashback of two young eagles climbing into a blazing
+      sun, the far island of Lanka, red new feathers
+  risks:
+  - the prose translation says the brothers flew competitively, Shastri's says they set out to follow the sun; the
+    film says they raced, as most tellings do, and keeps the heat and the shielding which both share
+  - the sage Nishakara's prophecy that the wings would grow back when Sampati helped Rama's messengers (59-62) is
+    told in one line or left implied
+  - the Parker Solar Probe tie is a likeness of the picture (a shield between a flyer and the sun), not a claim
+    that the epic knew spaceflight
+  - Sampati and Jatayu need cast designs of their own as old and young eagles; the library has no eagle yet
+ranking:
+- id: sampati-wings
+  title: The eagle who burned his wings for his brother
+  score: 4.417
+  ok: true
+  why:
+  - '4.42: hook 5, curiosity 4, originality 4, accuracy 4, visual 5'
+- id: manu-matsya
+  title: The little fish that saved the world
+  score: 3.417
+  ok: true
+  why:
+  - '3.42: hook 4, curiosity 3, originality 2, accuracy 4, visual 4'
+- id: kacchapa-jataka
+  title: The tortoise who could not keep quiet
+  score: 3.167
+  ok: true
+  why:
+  - '3.17: hook 4, curiosity 2, originality 2, accuracy 4, visual 4'
