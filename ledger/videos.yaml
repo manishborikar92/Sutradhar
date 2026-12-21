@@ -627,9 +627,9 @@ videos:
     at: '2026-12-21T02:02:50Z'
     slug: ketaki-curse
   topic: Why the Ketaki flower is never offered to Shiva
-  source_commit: d28f108
-  approved_at: '2026-12-21T05:52:51Z'
-  sha256: 707c01099bdd1919f882ba40a43dad5eb5beb6621d564eb1f8381e2a60cd7df2
+  source_commit: 1a8a5b1
+  approved_at: '2026-12-21T07:43:34Z'
+  sha256: d062e8eeda767db4bd8cb396e2d33fc05404e50dd51c5724fecfa540dc5f4893
   made_with:
     python: 3.13.18
     numpy: 2.5.5
@@ -641,8 +641,8 @@ videos:
   youtube:
     title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
   costs:
-    renders: 5.0
-    render_seconds: 2568.949
+    renders: 6.0
+    render_seconds: 3102.018
   history:
   - at: '2026-12-21T02:02:50Z'
     status: claimed
@@ -681,5 +681,11 @@ videos:
     status: packaged
     why: approved again after review
   - at: '2026-12-21T05:52:51Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T07:43:31Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T07:43:34Z'
     status: packaged
     why: approved again after review
