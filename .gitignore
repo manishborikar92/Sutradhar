@@ -1,12 +1,9 @@
-# Build outputs: compositions, audio, renders, review packs (python -m sutradhar make)
+# Build outputs: the exported film data, plan and storyboard, audio, renders, review packs (python -m sutradhar make)
 build/
 *.mp4
 *.wav
 # ...except narration takes: they are a finished film's voice and are committed with it
 !episodes/*/voice/*.wav
-
-# Art packs, regenerated from the episode sources by `python -m sutradhar art`
-episodes/*/03_art/
 
 # A run's lock and its place while it works on an episode (python -m sutradhar run)
 episodes/*/.run.lock
@@ -23,9 +20,8 @@ venv/
 .ruff_cache/
 .coverage
 
-# Node and HyperFrames
+# Node
 node_modules/
-.hyperframes/
 npm-debug.log*
 
 # Secrets

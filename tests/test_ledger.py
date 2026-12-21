@@ -1,13 +1,15 @@
-"""The ledger and the duplicate check: known repeats are blocked, known different stories pass."""
+"""The ledger, the duplicate check and topic selection: known repeats are blocked, known
+different stories pass, and the next story comes from topic research."""
 
 import shutil
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from conftest import fresh_ledger
+import yaml
+from conftest import STORIES, TOPICS, fresh_ledger
 
 from sutradhar import cli
-from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, load_registry, rank, resolve
+from sutradhar.ledger import Candidate, Ledger, LedgerError, Story, check, choose, load_registry, load_research, resolve, select
 from sutradhar.ledger.text import name_key
 from sutradhar.paths import ROOT
 
@@ -28,7 +30,7 @@ def led(root):
 def make(led, *story_ids):
     """Record films made from these stories, as a run does when Manish approves one."""
     for sid in story_ids:
-        led.claim(sid, sid, by="run-a")
+        led.claim(STORIES[sid], sid, by="run-a")
         led.progress(sid, "produced", "approved")
     return led
 
@@ -55,7 +57,7 @@ def test_one_spelling_per_name_across_scripts(spellings):
 
 # ------------------------------------------------------------------ duplicates blocked
 def test_the_same_story_id_is_a_duplicate(made):
-    assert check(Candidate.from_story(made.stories["savitri-satyavan"]), made).verdict == "duplicate"
+    assert check(Candidate.from_story(STORIES["savitri-satyavan"]), made).verdict == "duplicate"
 
 
 def test_a_reworded_savitri_with_other_spellings_is_a_duplicate(made):
@@ -98,15 +100,13 @@ def test_free_text_repeats_are_never_passed(led, idea, made):
 
 
 # ------------------------------------------------------------------ distinct stories pass
-def test_no_available_catalog_story_is_flagged_against_the_made_films(made):
-    led = made
-    made = {s.id for s in led.made()}
-    flagged = {s.id: check(Candidate.from_story(s), led).verdict for s in led.stories.values() if s.id not in made}
+def test_no_other_known_story_is_flagged_against_the_made_films(made):
+    flagged = {s.id: check(Candidate.from_story(s), made).verdict for s in STORIES.values() if s.id not in ("savitri-satyavan", "nachiketa")}
     assert set(flagged.values()) == {"distinct"}, {k: v for k, v in flagged.items() if v != "distinct"}
 
 
 def test_stories_marked_separate_share_a_range_but_pass(led):
-    v = check(Candidate.from_story(led.stories["upamanyu"]), led, against=[led.stories["aruni-embankment"]])
+    v = check(Candidate.from_story(STORIES["upamanyu"]), led, against=[STORIES["aruni-embankment"]])
     assert v.verdict == "distinct"
 
 
@@ -124,81 +124,109 @@ def test_a_recorded_judgment_settles_a_near_match(made):
     assert check(c, made).verdict == "distinct"
 
 
-def test_a_dropped_story_is_reported_and_never_ranked(led):
-    led.judge("dropped", "nachiketa", "", "the sources disagree too much on the third boon")
-    assert check(Candidate.from_story(led.stories["nachiketa"]), led).verdict == "dropped"
-    assert "nachiketa" not in [p.id for p in rank(led, 40)]
+def test_a_dropped_story_is_reported_never_selected_and_never_claimed(led):
+    led.judge("dropped", "kaliya", "", "the sources disagree too much on how it ends")
+    assert check(Candidate.from_story(STORIES["kaliya"]), led).verdict == "dropped"
+    picks = {p.id: p for p in select(led, load_research(TOPICS))}
+    assert not picks["kaliya"].ok
+    with pytest.raises(LedgerError):
+        led.claim(STORIES["kaliya"], "kaliya", by="run-a")
 
 
 # ------------------------------------------------------------------ claims and saving
 def test_a_story_has_one_live_production(led):
-    led.claim("nachiketa", "nachiketa", by="run-a")
+    led.claim(STORIES["nachiketa"], "nachiketa", by="run-a")
     with pytest.raises(LedgerError):
-        led.claim("nachiketa", "nachiketa-2", by="run-b")
-    assert led.stories["nachiketa"].status == "claimed"
+        led.claim(STORIES["nachiketa"], "nachiketa-2", by="run-b")
+    assert led.made() == [STORIES["nachiketa"]]
 
 
 def test_stale_claims_are_released(led):
-    led.claim("nachiketa", "nachiketa", by="run-a")
+    led.claim(STORIES["nachiketa"], "nachiketa", by="run-a")
     led.video("nachiketa").claim.at = (datetime.now(UTC) - timedelta(hours=72)).isoformat(timespec="seconds").replace("+00:00", "Z")
     assert led.release_stale(48) == ["nachiketa"]
-    assert led.video("nachiketa").status == "failed" and led.stories["nachiketa"].status == "available"
-    led.claim("nachiketa", "nachiketa-2", by="run-b")
+    assert led.video("nachiketa").status == "failed" and led.made() == []
+    led.claim(STORIES["nachiketa"], "nachiketa-2", by="run-b")
 
 
 def test_save_writes_only_what_changed_and_reloads_the_same(root, led):
     assert led.save() == []
-    led.claim("nachiketa", "nachiketa", by="run-a")
-    assert sorted(led.save()) == ["catalog.yaml", "videos.yaml"]
+    led.claim(STORIES["nachiketa"], "nachiketa", by="run-a")
+    assert led.save() == ["videos.yaml"]
     again = Ledger.load(root)
-    assert again.video("nachiketa").status == "claimed" and again.stories["nachiketa"].status == "claimed"
-
-
-def test_progress_moves_the_story(led):
-    led.claim("nachiketa", "nachiketa", by="run-a")
-    led.progress("nachiketa", "produced", "approved")
-    assert led.stories["nachiketa"].status == "produced"
-    assert "nachiketa" not in [p.id for p in rank(led, 40)]
+    assert again.video("nachiketa").status == "claimed" and again.stories["nachiketa"] == STORIES["nachiketa"]
 
 
 def test_the_shipped_ledger_agrees_with_itself():
-    """Every story a recorded film was made from is marked made, every other story is free,
-    and the registry the identity gate compares against holds only recorded films."""
+    """Every recorded film carries the story it tells, no story has two live films, and the
+    registry the identity gate compares against holds only recorded films."""
     led = Ledger.load(ROOT)
-    made = {v.story_id for v in led.videos if v.status != "withdrawn"}
-    for st in led.stories.values():
-        assert (st.status != "available") == (st.id in made), st.id
+    assert all(v.story.synopsis for v in led.videos)
+    assert not (ROOT / "ledger" / "catalog.yaml").exists(), "stories come from topic research, not a fixed list"
     assert {e["slug"] for e in load_registry(ROOT)} <= {v.slug for v in led.videos}
 
 
 def test_withdrawing_a_film_frees_its_story(led):
-    led.claim("hanuman-ocean-leap", "hanuman", by="run-a")
+    led.claim(STORIES["hanuman-ocean-leap"], "hanuman", by="run-a")
     led.progress("hanuman", "produced", "approved")
-    assert led.stories["hanuman-ocean-leap"].status == "produced"
+    assert STORIES["hanuman-ocean-leap"] in led.made()
     led.progress("hanuman", "withdrawn", "never published")
     led.save()
-    assert led.stories["hanuman-ocean-leap"].status == "available"
+    assert led.made() == []
     assert "hanuman" not in {e["slug"] for e in load_registry(led.root)}
+    led.claim(led.stories["hanuman-ocean-leap"], "hanuman-2", by="run-b")  # made again from its record
 
 
-# ------------------------------------------------------------------ ideas and commands
-def test_ideate_prefers_variety(led):
-    picks = rank(led, 10)
-    assert picks and all(led.stories[p.id].status == "available" for p in picks)
-    assert picks == sorted(picks, key=lambda p: (-p.score, p.id))
+# ------------------------------------------------------------------ topic research
+def test_topic_research_ranks_by_score_and_drops_made_and_weak_stories(made):
+    research = load_research(TOPICS)
+    picks = select(made, research)
+    assert [p.id for p in picks] == ["kaliya", "gajendra-moksha", "ekalavya"]
+    assert picks[0].ok and picks[1].ok and not picks[2].ok  # ekalavya's accuracy is under the floor
+    assert any("accuracy" in w for w in picks[2].why)
+    chosen, _ = choose(made, research)
+    assert chosen.story.id == "kaliya"
+    assert choose(made, research, pick="gajendra-moksha")[0].story.id == "gajendra-moksha"
+    with pytest.raises(ValueError):
+        choose(made, research, pick="ekalavya")
+    make(made, "kaliya")
+    assert choose(made, research)[0].story.id == "gajendra-moksha"  # kaliya is now made
 
 
+def test_a_recent_lead_or_source_lowers_a_proposal(led):
+    research = load_research(TOPICS)
+    before = {p.id: p.score for p in select(led, research)}
+    make(led, "dhruva")  # a recent film whose first source is the Bhagavata Purana
+    after = {p.id: p.score for p in select(led, research)}
+    assert after["gajendra-moksha"] < before["gajendra-moksha"] and after["ekalavya"] == before["ekalavya"]
+
+
+def test_topic_research_must_quote_its_sources_and_score_every_measure(tmp_path):
+    data = yaml.safe_load(TOPICS.read_text(encoding="utf-8"))
+    data["proposals"][0]["sources"][0]["quote"] = ""
+    bad = tmp_path / "t.yaml"
+    bad.write_text(yaml.safe_dump(data), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_research(bad)
+    data = yaml.safe_load(TOPICS.read_text(encoding="utf-8"))
+    del data["proposals"][0]["scores"]["hook"]
+    bad.write_text(yaml.safe_dump(data), encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_research(bad)
+
+
+# ------------------------------------------------------------------ commands
 def test_ledger_commands(monkeypatch, root, capsys):
     monkeypatch.setattr(cli, "ROOT", root)
     assert cli.main(["ledger", "validate"]) == 0
     make(Ledger.load(root), "nachiketa").save()
     assert cli.main(["ledger", "check", "story of Bhagiratha"]) == 0
     assert cli.main(["ledger", "check", "nachiketa"]) == 2  # made, so it is a repeat
-    assert cli.main(["ledger", "check", "hanuman-ocean-leap"]) == 0
-    assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "hanuman"]) == 0
-    assert cli.main(["ledger", "claim", "hanuman-ocean-leap", "other"]) == 1
+    assert cli.main(["ledger", "claim", "kaliya", "kaliya", "--topics", str(TOPICS)]) == 0
+    assert cli.main(["ledger", "claim", "kaliya", "other", "--topics", str(TOPICS)]) == 1
+    assert cli.main(["ledger", "claim", "never-researched", "x"]) == 1
     assert cli.main(["ledger", "pause", "--why", "holiday week, nothing goes out"]) == 0
     assert Ledger.load(root).control.paused
     assert cli.main(["ledger", "resume"]) == 0
-    assert cli.main(["ideate", "-n", "2"]) == 0
+    assert cli.main(["topics", str(TOPICS)]) == 0
     capsys.readouterr()

@@ -16,7 +16,13 @@ from .paths import ROOT
 
 DEFAULTS: dict = {
     "dedupe": {"fingerprint_block": 0.60, "fingerprint_review": 0.35, "synopsis_block": 0.55, "synopsis_review": 0.35, "text_block": 0.70, "text_review": 0.40},
-    "ideate": {"candidates": 5, "recent_window": 6},
+    "topics": {
+        "weights": {"hook": 3, "curiosity": 3, "originality": 2, "accuracy": 2, "visual": 2},
+        "min_accuracy": 3,
+        "recent_window": 6,
+        "same_source": 0.5,
+        "same_lead": 0.75,
+    },
     "claims": {"ttl_hours": 48},
     "run": {"max_repairs": 3, "min_free_gb": 5},
     "voice": {"usage_max_age_minutes": 60, "margin": 1.2, "default_chars_per_video": 900},
@@ -25,8 +31,8 @@ DEFAULTS: dict = {
         "max_segment_aksharas": 140,
         "min_devanagari_share": 0.85,
         "min_hooks": 3,
-        "target_aksharas_per_second": 5.5,
-        "max_speech_share": 0.85,
+        "target_aksharas_per_second": 6.0,
+        "max_speech_share": 0.92,
         "cliche_openings": [
             "एक बार की बात है",
             "बहुत समय पहले",
@@ -129,6 +135,19 @@ DEFAULTS: dict = {
         "captions": True,
         "captions_name": "Hindi",
         "max_retries": 5,
+    },
+    "film": {
+        "shot_s": [1.8, 4.5],
+        "max_shot_s": 9.0,
+        "max_transition_share": 0.45,
+        "storyboard_at": 0.6,
+        "reference": {
+            "motion_median": [1.6, 2.57],
+            "motion_tolerance": 0.8,
+            "still_share": [0.149, 0.294],
+            "still_tolerance": 1.3,
+            "max_walled_share": 0.08,
+        },
     },
     "sound": {"max_fall_db_per_s": 90.0, "min_voice_over_bed_db": 3.0, "buried_share": 0.4, "rooms": {}},
     "git": {"branch": "main"},

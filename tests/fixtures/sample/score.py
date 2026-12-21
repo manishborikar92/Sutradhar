@@ -1,6 +1,6 @@
-"""Starter score: every sound is synthesized here (no samples, no AI audio).
+"""The test film's score: every sound is synthesized here (no samples, no AI audio).
 
-compose(s, cues) gets a Score `s` and the cue times (05_timeline.yaml cues plus episode.yaml
+compose(s, cues) gets a Score `s` and the cue times (03_timeline.yaml cues plus episode.yaml
 cues). Every time comes from the timeline in s.timeline: one foley sound per event, rhythm on
 its tempo grid (s.beat), and the hushes and sound bridges the editor listed. Sa is D;
 s.hz(semitones) gives a pitch. The pipeline mixes the buses, adds the room, ducks under a
@@ -32,7 +32,8 @@ def compose(s, cues):
             nxt = tl["sections"][i + 1]["t"] if i + 1 < len(tl["sections"]) else end
             s.mridangam_pattern(sec["t"], nxt, ["thom", "-", "nam", "ta", "dhin", "-", "nam", "ta"], step=step / 2)
 
-    # the editor's hushes and the sounds that carry across cuts
+    # the picture's transitions, and the editor's hushes and the sounds that carry across cuts
+    s.transitions()
     for t0, t1 in tl["silences"]:
         s.silence(t0, t1)
     for b in tl["bridges"]:

@@ -1,95 +1,26 @@
 """Quality gates: pure checks that return a GateResult and never render or write.
 
-    preproduction   the documents each role hands on (brief .. timeline), before anything is made
+    preproduction   the documents each role hands on (brief, story, bible, timeline)
     research        the dossier quotes its sources; every script line rests on a quoted fact
-    sound           the rendered pre-mix: every event heard, hushes that ring out, no dropouts
-    picture         probed frames: size, visibility, scale, feet, contacts, acting, sky, camera
+    sound           the rendered score and mix: every event heard, hushes that ring out, no dropouts
+    continuity      the sound across bridges and transitions, and the delivered video's sync
+    film            the picture: the director's plan, who is on screen when the story says, and the
+                    rendered film measured against the reference films' motion and framing
 
 Thresholds live next to the checks that use them, each with its reason.
 """
 
-from .blocking import gate_blocking  # noqa: F401, E402
-from .common import (  # noqa: F401
-    FRAME,
-    SAFE,
-    GateResult,
-    H,
-    W,
-    report_text,
-)
-from .engine_data import (  # noqa: F401
-    PUPPET_JS,
-    WORLD_JS,
-    emotion_faces,
-    world_kinds,
-)
-from .picture import (  # noqa: F401
-    BLINK_MAX_S,
-    BODY_PAD,
-    CAM_ACCEL,
-    CAM_ROT,
-    CAM_SPEED,
-    CAM_ZOOM,
-    CLOSE_ENOUGH_M,
-    CONTACT_M,
-    CONTACT_TYPES,
-    FACE_FIELDS,
-    FACE_WEIGHT,
-    FEEL_SHARE,
-    FEEL_TOL,
-    FLIGHT_ANGLE,
-    FLIGHT_HOLD_S,
-    FLIGHT_SPEED,
-    GROUND_DOWN_M,
-    GROUND_UP_M,
-    LANE_GAP,
-    NOT_PHYSICAL,
-    OVERLAP_M,
-    SCALE_TOL,
-    SKY_SHOWN,
-    SKY_SPEED,
-    SOFT_ALPHA,
-    SOFT_DEPTH,
-    bare_legs,
-    camera_problems,
-    cloth_overlaps,
-    contact_problems,
-    face_distance,
-    feeling_problems,
-    flight_problems,
-    floor_y,
-    frozen_faces,
-    gate_picture,
-    ground_problems,
-    head_collisions,
-    joint_pops,
-    luma,
-    on_screen_fraction,
-    room_problems,
-    scale_problems,
-    set_piece_clashes,
-    sharpness_problems,
-    sky_motion_problems,
-    sky_problems,
-    standing_on_bodies,
-    subject_visibility,
-    text_cover_problems,
-    text_safe_problems,
-    visible,
-    wading_problems,
-)
+from .common import FRAME, SAFE, GateResult, H, W, report_text  # noqa: F401
+from .film import gate_continuity, gate_plan, gate_render, measure  # noqa: F401
 from .preproduction import (  # noqa: F401
     aksharas,
-    contrast_ratio,
-    gate_art,
     gate_bible,
     gate_brief,
-    gate_shots,
     gate_story,
     gate_timeline,
     read_time_needed,
 )
-from .research import CLIFFHANGERS, gate_read_through, gate_research, gate_script  # noqa: F401, E402
+from .research import CLIFFHANGERS, gate_read_through, gate_research, gate_script  # noqa: F401
 from .sound import (  # noqa: F401
     BED_GAP_DB,
     BED_GAP_S,

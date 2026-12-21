@@ -1,7 +1,41 @@
-# Every production and where it stands. Written by the orchestrator, `approve` and publishing.
+# Every production, the story it tells and where it stands. Written by `claim` (from topic
+# research), the orchestrator, `approve` and publishing. There is no list of stories to pick
+# from: each story is researched fresh and recorded here when a film claims it.
 videos:
 - slug: hanuman-surasa
-  story_id: hanuman-surasa
+  story:
+    id: hanuman-surasa
+    title_en: Hanuman and Surasa
+    title_hi: हनुमान और सुरसा
+    aliases:
+    - Surasa
+    - the mother of serpents
+    - smaller than a thumb
+    anchors:
+    - text: valmiki-ramayana
+      start: '5.1'
+      end: '5.1'
+      edition: Baroda critical edition
+    characters:
+    - Hanuman|हनुमान|Hanumat|Maruti
+    - Surasa|सुरसा
+    events:
+    - the gods send Surasa, mother of serpents, to test Hanuman over the ocean
+    - she blocks his way and says he must enter her mouth
+    - each time he grows, she opens her mouth wider
+    - he becomes as small as a thumb, darts in and out, and keeps her boon true
+    - she blesses him and sends him on to Sita
+    synopsis: 'Over the ocean the gods send Surasa, mother of serpents, to test Hanuman. She demands that he enter
+      her mouth; he grows, she widens her jaws, again and again, until he shrinks to the size of a thumb, darts
+      in and out, and so keeps both her boon and his errand. She blesses him on his way.
+
+      '
+    separate_from:
+    - hanuman-ocean-leap
+    - hanuman-simhika
+    - hanuman-sanjeevani
+    - hanuman-sun
+    notes: One incident of the crossing (Sundara Kanda 1).
   status: scheduled
   claim:
     by: manual
@@ -10,70 +44,7 @@ videos:
   topic: Flying over the ocean to Lanka, Hanuman is stopped by Surasa, mother of serpents, who says no one passes
     without entering her mouth; he grows and she opens wider, so he shrinks to the size of a thumb, darts in and
     out, keeps her boon and his errand, and she blesses him
-  identity:
-    music:
-      ensemble:
-      - bansuri
-      - low drum
-      - manjira
-      - shankh
-      - swarmandal
-      - tanpura
-      mode: bilawal
-      tonic: D
-      tempo: 120
-      meter: 16 (teental)
-      form: the bansuri flies over the drone and a light drum, the drone alone for the gods' charge, a heavy low
-        drum and the shankh when Surasa rises, a soft bansuri for the promise, the drum and manjira building through
-        the contest, a hush, a quick high bansuri for the trick, the swarmandal for her true form, and the full
-        band for the cry of sadhu
-    sound_world:
-    - sea waves breaking under a flying body
-    - wind past him in the air
-    - a serpent's hiss and the rush of water as she rises
-    - the snap of her jaws
-    structure: one test over the sea, told as a riddle of strength or wit, answered by a trick and ending in a blessing
-    opening: a vanara flying alone over a painted sea toward a distant shore
-    signature: a vanara smaller than a thumb darting through the open mouth of a giant serpent mother
-    ending: the serpent mother, gentle and gold, blessing him as he flies on toward Lanka
-    palette:
-    - '#F2DFB0'
-    - '#EE8028'
-    - '#2C5496'
-    - '#488C4C'
-    - '#801E1A'
-    - '#E8B432'
-    - '#141010'
-    camera:
-    - the camera is the puppeteer's lamp and flies with Hanuman, letting the painted sea slide past underneath
-    - read the screen left to right, the way he travels toward Lanka; Surasa always stands on the right, in his
-      way
-    - no tilts and no rolls; a puppet screen is flat, so the camera only slides, steps back and leans in
-    - size is the story, so the camera steps back as the two of them grow, and leans in close when he is small
-    - whoever speaks is framed with room in front of the face, and the lamp settles on them
-    transitions:
-    - curtain
-    - cut
-  fingerprint:
-    picture:
-      colour: [0.0, 0.0, 0.0, 1.0e-05, 0.00274, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00045, 0.02706, 0.00369, 6.0e-05, 0.0,
-        0.0, 0.0001, 9.0e-05, 0.00542, 0.01159, 0.00134, 0.00017, 0.0, 0.0, 0.01578, 0.10964, 0.02155, 0.00596,
-        0.0017, 0.00098, 1.0e-05, 0.0, 0.01273, 0.52033, 0.11414, 0.05468, 0.03869, 0.00766, 0.00373, 0.00815, 0.0,
-        1.0e-05, 0.0014, 0.00122, 0.0036, 0.006, 0.00272, 0.00038, 0.0, 0.0, 1.0e-05, 0.00076, 0.00096, 0.00137,
-        0.00916, 0.00078, 0.0, 0.0, 0.0, 2.0e-05, 0.00142, 0.00165, 8.0e-05, 0.0, 0.17856, 0.14893, 0.08846, 0.0473,
-        0.02475, 0.0088, 0.00197, 0.00124]
-      edges: 2.639
-      texture: 1.205
-      motion: 2.27
-      chroma: 13.299
-    sound:
-      chroma: [0.1121, 0.1639, 0.0413, 0.1178, 0.0591, 0.1604, 0.0381, 0.0818, 0.0407, 0.0951, 0.052, 0.0376]
-      shape: [0.1639, 0.0413, 0.1178, 0.0591, 0.1604, 0.0381, 0.0818, 0.0407, 0.0951, 0.052, 0.0376, 0.1121]
-      centroid: 2240.8
-      centroid_spread: 1058.4
-      onsets: 0.225
-      spectrum: [0.0, -5.59, -7.78, -10.0, -11.13, -11.87, -13.41, -7.92, -9.36, -8.04, -11.38, -15.01, -20.34,
-        -21.86, -24.65, -24.26, -25.65, -25.48, -25.75, -23.85, -25.43, -26.62, -27.51, -29.61]
+  source_commit: 903cd654554d3c6c304b0c7864e6a5f2e77ed1da
   approved_at: '2026-12-15T04:25:41Z'
   sha256: a88290bf84fe33c1e8b76c18da0605505c8e91aa89ebd66f92a6f7baff1d0fe9
   made_with:
@@ -235,7 +206,38 @@ videos:
     status: scheduled
     why: 'retired JXw4MBLm8bs: deleted'
 - slug: nachiketa
-  story_id: nachiketa
+  story:
+    id: nachiketa
+    title_en: Nachiketa at the door of death
+    title_hi: नचिकेता
+    aliases:
+    - Naciketas
+    - Nachiketa and Yama
+    - Katha Upanishad story
+    - नचिकेता और यमराज
+    kind: scripture
+    anchors:
+    - text: katha-upanishad
+      start: '1.1'
+      end: '1.3'
+    - text: taittiriya-brahmana
+      start: 3.11.8
+      end: 3.11.8
+    characters:
+    - Nachiketa|Naciketas|नचिकेता
+    - Yama|यम|Yamaraja
+    - Vajashravas|Uddalaka|वाजश्रवस
+    events:
+    - his father gives away old barren cows in a sacrifice
+    - the boy asks to whom he will be given and is told to death
+    - he waits three nights at Yama's house without food
+    - Yama grants three boons
+    - Nachiketa refuses every temptation and asks what happens after death
+    synopsis: 'When his father gives away worthless cows in a sacrifice, young Nachiketa asks to whom he himself
+      will be given, and in anger his father says to death. Nachiketa waits three nights at Yama''s door, is offered
+      three boons, and refuses wealth and long life to learn what lies beyond death.
+
+      '
   status: scheduled
   claim:
     by: auto-20261213T135920
@@ -244,72 +246,7 @@ videos:
   topic: When his father gives away worthless cows at a sacrifice, the boy Nachiketa asks whom he himself will be
     given to, is given to Death, waits three nights at Yama's door, and turns down sons, gold, a kingdom and music
     to ask what happens after death, until Death praises him and becomes his teacher
-  identity:
-    music:
-      ensemble:
-      - shruti box
-      - veena
-      - mridangam
-      - talam
-      - temple bell
-      - bansuri
-      mode: bhairav
-      tonic: D
-      tempo: 80
-      meter: 7 (misra chapu)
-      form: a veena over the shruti box at the sacrifice, the mridangam rising under the boy's questions, a single
-        temple bell when the father says Death, mridangam and talam walking the road, the shruti box alone and a
-        bell for each night, veena for the boons, the full band climbing through the temptation, a hush, and veena
-        with bells as morning comes for the teaching
-    sound_world:
-    - a sacrifice fire crackling in a yard
-    - cows' hooves and their bells on hard earth
-    - a boy's bare feet on a long road
-    - the thud of a heavy wooden door at night
-    structure: a son given away in anger keeps his father's word, waits, and is tempted, and wins the teacher he
-      came for by refusing everything
-    opening: a small boy beside his father's sacrifice fire as worn-out cows are led away
-    signature: a boy turning his palm away from every gift while a tall dark god leans over him
-    ending: the tall god of death kneeling level with the boy as his teacher in the morning light
-    palette:
-    - '#1E120B'
-    - '#F0D9A8'
-    - '#D98A3A'
-    - '#9A2E1F'
-    - '#3E4A6B'
-    - '#D9A441'
-    camera:
-    - the camera is the audience before the cloth, level with the puppets; it slides along the ground and never
-      tilts or rolls
-    - read the cloth left to right, home to Death's door; the father stands on the left, Yama always on the right,
-      the boy between
-    - step back wide for places (the sacrifice yard, the road, the door at night) and lean in close for faces that
-      decide something
-    - whoever speaks is framed with room in front of the face, and the lamp settles toward them
-    - approach the boy through the three nights and settle on his face as he refuses
-    transitions:
-    - curtain
-    - cut
-    - lamp
-  fingerprint:
-    picture:
-      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0e-05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00403,
-        0.01266, 8.0e-05, 2.0e-05, 0.0, 0.0, 0.00019, 0.00559, 0.00943, 0.01068, 0.00031, 0.00027, 1.0e-05, 0.0,
-        0.02441, 0.35641, 0.14654, 0.14808, 0.1584, 0.01961, 0.03074, 0.00139, 0.0, 2.0e-05, 0.00031, 0.00439, 0.00589,
-        0.01141, 0.01441, 0.00349, 0.0, 0.0, 0.0, 0.0011, 0.01037, 0.00368, 0.00035, 0.0, 0.0, 0.0, 0.0, 0.00013,
-        0.006, 0.00916, 0.00041, 0.0, 0.14593, 0.09999, 0.09938, 0.10208, 0.02767, 0.02336, 0.00111, 0.00047]
-      edges: 2.828
-      texture: 1.302
-      motion: 2.205
-      chroma: 19.209
-    sound:
-      chroma: [0.2169, 0.056, 0.0194, 0.0222, 0.0327, 0.3624, 0.0511, 0.0713, 0.0386, 0.062, 0.0371, 0.0303]
-      shape: [0.3624, 0.0511, 0.0713, 0.0386, 0.062, 0.0371, 0.0303, 0.2169, 0.056, 0.0194, 0.0222, 0.0327]
-      centroid: 1283.3
-      centroid_spread: 588.6
-      onsets: 0.578
-      spectrum: [-9.69, -0.43, -1.91, -5.01, -1.27, -9.17, -6.54, 0.0, -10.71, -5.06, -9.95, -13.33, -11.05, -14.65,
-        -14.45, -16.07, -17.76, -18.75, -21.93, -23.32, -26.17, -28.31, -31.25, -35.01]
+  source_commit: 903cd654554d3c6c304b0c7864e6a5f2e77ed1da
   approved_at: '2026-12-15T04:33:41Z'
   sha256: 6fcb83056dda39bf9aa1d2e87d7a45528a286d1b32860477479303558a8859b7
   made_with:
@@ -531,7 +468,36 @@ videos:
     status: scheduled
     why: 'retired YBt3bREReeE: deleted'
 - slug: yaksha-prashna
-  story_id: yaksha-prashna
+  story:
+    id: yaksha-prashna
+    title_en: Yudhishthira and the Yaksha's questions
+    title_hi: यक्ष प्रश्न
+    aliases:
+    - Yaksha Prashna
+    - the poisoned lake
+    anchors:
+    - text: mahabharata
+      start: '3.295'
+      end: '3.299'
+      edition: BORI critical edition
+    characters:
+    - Yudhishthira|युधिष्ठिर
+    - the Yaksha|Dharma|यक्ष
+    - Bhima|भीम
+    - Arjuna|अर्जुन
+    - Nakula|नकुल
+    - Sahadeva|सहदेव
+    events:
+    - the thirsty brothers come to a lake one by one
+    - a voice forbids drinking before answering
+    - four brothers drink and fall dead
+    - Yudhishthira answers every riddle
+    - he asks for Nakula's life and all are restored
+    synopsis: 'Searching for water, four Pandava brothers drink from a lake despite a voice warning them, and fall
+      dead. Yudhishthira answers the Yaksha''s riddles instead, and when offered one brother''s life chooses Nakula,
+      his stepmother''s son; the Yaksha, Dharma himself, restores them all.
+
+      '
   status: packaged
   claim:
     by: run-20261216T134040
@@ -540,78 +506,7 @@ videos:
   topic: Four Pandavas drink from a forbidden forest lake and fall dead; Yudhishthira answers the Yaksha's questions,
     chooses his stepbrother Nakula over Bhima and Arjuna when offered one life, and the Yaksha, revealed as Dharma,
     raises all four
-  identity:
-    music:
-      ensemble:
-      - tanpura
-      - jaltarang
-      - sitar
-      - tabla
-      - ravanhatta
-      - santoor
-      mode: marwa
-      tonic: C#
-      tempo: 72
-      meter: 10 (jhaptaal)
-      form: jaltarang drops over the tanpura on the still lake, sitar and a quick tabla for the chase, the sitar
-        alone in the thirst, the ravanhatta's rasp under the voice and each fall with a low tabla stroke, the ravanhatta
-        alone in the grief, the tabla rolling up as the giant rises, santoor and jaltarang trading calls for question
-        and answer, a held tanpura for the choice, the sitar for the reason, the full band for the rising, and jaltarang
-        and santoor shimmering home for Dharma
-    sound_world:
-    - still lake water lapping at a reedy bank
-    - a sarus crane's bugling call
-    - a deer's hooves bounding through the forest
-    - a longbow loosing arrows into the sky
-    - bodies dropping softly onto the earth
-    structure: a test at water where strength fails and wisdom answers, turned by one choice of kindness, ending
-      in the tester revealed as the father
-    opening: a still dark lake at dusk with a lone crane in its shallows
-    signature: a man kneeling with his hand on his fallen brother's chest while a palm-tall giant leans over the
-      water toward him
-    ending: four brothers risen at the lake's edge and a white and gold god standing on one leg in the water, blessing
-      the eldest
-    palette:
-    - '#0E2A2C'
-    - '#2C6E68'
-    - '#D9A84A'
-    - '#EFE3C2'
-    - '#6B3C7A'
-    - '#B8402E'
-    camera:
-    - the camera is the audience before the cloth, level with the puppets; it slides and steps back but never tilts
-      or rolls
-    - the screen reads left to right from the banyan to the lake; the brothers always come from the left, the Yaksha
-      and later Dharma always stand on the right beyond the water
-    - step back wide for the falls so each new brother arrives past those already lying still, and wider still when
-      the giant rises, so a man and a palm-tall Yaksha share one frame
-    - lean in close on Yudhishthira's face for each answer and for the choice, keeping the giant's feet or the water
-      at the frame's edge so the viewer never forgets who asks
-    - after the brothers rise, settle into one long wide take of all five before the lake and the god in the water
-    transitions:
-    - curtain
-    - cut
-    - flash
-    - lamp
-  fingerprint:
-    picture:
-      colour: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0e-05, 0.00011, 0.0, 0.0, 0.0, 0.0, 0.0, 0.00802,
-        0.01409, 0.00961, 0.0, 0.0, 0.0, 0.0, 0.0, 0.09658, 0.21627, 0.01878, 0.00071, 0.0004, 0.00051, 0.00037,
-        0.00828, 0.08228, 0.29316, 0.1955, 0.02908, 0.00925, 0.00347, 0.0, 0.0, 1.0e-05, 0.00018, 0.00218, 0.0033,
-        0.00151, 0.0006, 0.0, 0.0, 0.0, 1.0e-05, 0.00229, 0.00176, 0.00015, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0e-05, 0.00144,
-        3.0e-05, 0.0, 0.0, 0.0219, 0.12189, 0.21813, 0.1024, 0.01619, 0.01456, 0.00424, 0.00069]
-      edges: 2.096
-      texture: 0.888
-      motion: 2.194
-      chroma: 11.861
-    sound:
-      chroma: [0.0649, 0.1187, 0.0481, 0.1196, 0.1633, 0.111, 0.0171, 0.0364, 0.1482, 0.038, 0.0595, 0.0752]
-      shape: [0.1633, 0.111, 0.0171, 0.0364, 0.1482, 0.038, 0.0595, 0.0752, 0.0649, 0.1187, 0.0481, 0.1196]
-      centroid: 1734.2
-      centroid_spread: 361.3
-      onsets: 0.644
-      spectrum: [-2.16, -0.87, -0.41, 0.0, -5.24, -7.62, -7.45, -3.07, -4.72, -5.8, -6.14, -11.09, -12.02, -14.41,
-        -18.69, -21.4, -22.92, -24.2, -26.28, -29.19, -31.83, -33.13, -37.72, -40.76]
+  source_commit: 903cd654554d3c6c304b0c7864e6a5f2e77ed1da
   approved_at: '2026-12-19T16:42:36Z'
   sha256: f8611aa75eab30487a3133316061c533b596024797f3d07b2fcf8461d1412580
   made_with:
@@ -641,3 +536,52 @@ videos:
   - at: '2026-12-19T16:44:05Z'
     status: packaged
     why: release folder built
+- slug: chandra-kshaya
+  story:
+    id: chandra-kshaya
+    title_en: Why the moon wanes and waxes
+    title_hi: चंद्रमा क्यों घटता-बढ़ता है
+    aliases:
+    - Soma's curse
+    - Daksha curses the moon
+    - Somnath
+    - सोमनाथ
+    - चंद्र और रोहिणी
+    anchors:
+    - text: mahabharata
+      start: '9.35'
+      end: '9.35'
+      edition: Ganguli translation
+    - text: shiva-purana
+      start: '4.14'
+      end: '4.14'
+      edition: Koti Rudra Samhita chapter 14
+    characters:
+    - Chandra|Soma|Sasin|चंद्र|सोम
+    - Daksha|दक्ष
+    - Rohini|रोहिणी
+    - Shiva|शिव|Somanatha
+    - Brahma|ब्रह्मा
+    events:
+    - Daksha gives his twenty-seven daughters to the moon
+    - the moon loves only Rohini
+    - the other wives complain to their father
+    - Daksha curses the moon with a wasting sickness
+    - the moon wanes and the herbs and creatures waste with him
+    - the moon bathes at Prabhasa where the Sarasvati meets the sea and worships Shiva
+    - the curse is softened so he wanes half the month and waxes the other half
+    - Shiva stays there as Somanatha
+    synopsis: The moon marries Daksha's twenty-seven daughters but loves only Rohini. The neglected wives complain,
+      Daksha curses him with a wasting sickness, and as he fades the plants and creatures of the world fade too.
+      Daksha's word cannot be taken back, so the moon goes to Prabhasa, where the Sarasvati meets the western sea,
+      and worships Shiva; the curse is softened so that he wanes for half the month and waxes for the other half,
+      and Shiva stays there as Somanatha.
+  claim:
+    by: experiment
+    at: '2026-12-20T16:40:47Z'
+    slug: chandra-kshaya
+  topic: Why the moon wanes and waxes
+  history:
+  - at: '2026-12-20T16:40:47Z'
+    status: claimed
+    why: claimed by experiment

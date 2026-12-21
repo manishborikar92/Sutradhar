@@ -1,9 +1,9 @@
 """Designed Shorts thumbnails (9:16 portrait only): `python -m sutradhar thumbnail <slug>`.
 
-`07_release.yaml` picks three frames from the film (`thumbnail.options`) with a short Hinglish
-eyebrow/headline/kicker lockup (P1-R1 upper-sky hero layout). The browser renders the clean
-composition (captions off) at each frame and `poster.js` sets the headline, eyebrow gold pill,
-sub-pill, sky backdrop and rim halo at `1080x1920`.
+`04_release.yaml` picks three frames from the film (`thumbnail.options`) with a short Hinglish
+eyebrow/headline/kicker lockup in the upper sky above the hero. The renderer draws the clean frame
+(captions off) at each time and theatre/stage/poster.mjs sets the headline, the gold eyebrow
+pill, the kicker pill and the rim halo at 1080x1920.
 
 `gate_thumbnail` checks the report: a short Hinglish headline legible on a phone (letter size
 and contrast), safe 2:3/4:5 headline bounds, a prominent hero figure whose face and crown clear
@@ -21,7 +21,7 @@ from PIL import Image
 
 from ..config import config
 from ..gates.common import GateResult
-from ..paths import build_dir
+from ..paths import build_dir, film_dir
 from .release import Release, Thumbnail
 
 SIZES = {"9x16": (1080, 1920)}
@@ -40,7 +40,7 @@ def spec_hash(th: Thumbnail) -> str:
 
 
 def items(th: Thumbnail) -> list[dict]:
-    """What the browser draws: each option rendered as a 9:16 P1-R1 card."""
+    """What the renderer draws: each option as a 9:16 card."""
     out = []
     w, h = SIZES["9x16"]
     for i, o in enumerate(th.options, 1):
@@ -77,24 +77,20 @@ def _contact(out: Path, n: int, pick: int) -> None:
 
 
 def render(root: Path, slug: str, r: Release) -> dict:
-    """Draw every 9:16 option from the built composition; returns the report."""
-    from ..render import probe
+    """Draw every 9:16 option from the film; returns the report."""
+    from .. import film
 
     if r.thumbnail is None:
-        raise ThumbnailError(f"episodes/{slug}/07_release.yaml has no thumbnail section")
-    comp = build_dir(root, slug) / "composition"
-    if not (comp / "index.html").exists():
-        raise ThumbnailError(f"{comp.relative_to(root)} is not built: run `python -m sutradhar make {slug}` first")
+        raise ThumbnailError(f"episodes/{slug}/04_release.yaml has no thumbnail section")
+    if not (film_dir(root, slug) / "episode.json").exists():
+        raise ThumbnailError(f"the film is not exported: run `python -m sutradhar make {slug}` first")
     out = thumbs_dir(root, slug)
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("option-*"):
         old.unlink()
-    spec_file = out / "spec.json"
-    spec_file.write_text(json.dumps({"dir": str(out), "items": items(r.thumbnail)}, ensure_ascii=False, indent=2), encoding="utf-8")
-    data = probe(root, comp, times=[], extra=["--poster", str(spec_file)])
-    spec_file.unlink(missing_ok=True)
+    posters = film.posters(root, slug, items(r.thumbnail), out)
+    (out / "posters.json").unlink(missing_ok=True)
     max_bytes = config(root)["release"]["cover_max_bytes"]
-    posters = data.get("posters", [])
     for p in posters:
         _jpg(out / f"{p['name']}.png", out / f"{p['name']}.jpg", max_bytes)
         p["file"] = f"{p['name']}.jpg"
@@ -119,7 +115,7 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
     g = GateResult("thumbnail")
     th = r.thumbnail if r else None
     if th is None:
-        g.add("thumbnail_planned", False, "07_release.yaml needs a thumbnail: a Hinglish headline and three 9:16 frames")
+        g.add("thumbnail_planned", False, "04_release.yaml needs a thumbnail: a Hinglish headline and three 9:16 frames")
         return g
     heads = {(o.headline or th.headline).strip() for o in th.options} or {th.headline.strip()}
     long = [h for h in heads if not (1 <= len(h.split()) <= c["headline_max_words"]) or len(h) > c["headline_max_chars"]]
@@ -142,7 +138,7 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
     g.add("pick_valid", 1 <= th.pick <= len(th.options), f"pick is an option's number, 1..{len(th.options)}")
     report = report if report is not None else load_report(root, slug)
     fresh = bool(report) and report.get("spec") == spec_hash(th) and len(report.get("posters", [])) == len(th.options)
-    g.add("thumbnails_drawn", fresh, f"draw them from the current 07_release.yaml: `python -m sutradhar thumbnail {slug}`")
+    g.add("thumbnails_drawn", fresh, f"draw them from the current 04_release.yaml: `python -m sutradhar thumbnail {slug}`")
     if not fresh:
         return g
     out = thumbs_dir(root, slug)

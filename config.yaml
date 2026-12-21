@@ -15,9 +15,17 @@ dedupe:
   text_block: 0.70
   text_review: 0.40
 
-ideate:
-  candidates: 5               # how many ranked stories `ideate` lists
+topics:                       # choosing a story from fresh topic research (research/topics/)
+  weights:                    # how much each 1..5 score counts
+    hook: 3                   # how strong the opening question is
+    curiosity: 3              # how much people want to know it now (the research's evidence)
+    originality: 2            # how rarely it is told well
+    accuracy: 2               # how firmly the sources support it
+    visual: 2                 # how well it can be shown in our animation
+  min_accuracy: 3             # under this a proposal is never made
   recent_window: 6            # how many recent films count as "recent" for variety
+  same_source: 0.5            # off the score per recent film from the same source text
+  same_lead: 0.75             # off the score per main character seen in a recent film
 
 claims:
   ttl_hours: 48               # a claim with no progress for this long is released
@@ -40,8 +48,8 @@ script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
   min_hooks: 3                # opening hook candidates compared in 01_story/script.yaml (hooks_considered)
-  target_aksharas_per_second: 5.5  # unhurried Hindi pace used to estimate spoken duration
-  max_speech_share: 0.85      # estimated spoken speech may use at most this share of the film's duration
+  target_aksharas_per_second: 6.0  # the reference films' narration pace (measured), used to estimate spoken duration
+  max_speech_share: 0.92      # estimated speech with its breaths may use at most this share of the film (the references narrate nearly wall to wall)
   cliche_openings:
     - "एक बार की बात है"
     - "बहुत समय पहले"
@@ -78,7 +86,7 @@ research:
   min_sources: 2
   min_quote_chars: 40         # a passage must quote enough of the text to be checked
 
-# ---------------------------------------------------------------- voice (phase 4)
+# ---------------------------------------------------------------- voice
 # Best-available model (eleven_v4) locked for expressive storytelling; never downgrade to save credits.
 # Prefer Direct REST API (ELEVENLABS_API_KEY in .env.local) when present (native timestamps,
 # stitching, seed, free restore); use voice requests + connector + voice import when no key is set.
@@ -103,6 +111,22 @@ voice_qa:
   fit_tolerance: 1.35              # a take may run at most this many times the script's estimate
   retakes: 1                       # at most one paid retake per line, only when QA fails
 
+# ---------------------------------------------------------------- the picture
+# The reference films the house style follows were measured with sutradhar.gates.film.measure
+# (2026-12-20): a 179 s and a 153 s Hindi mythology Short told as painted puppet theatre. A film
+# is held to their range; the plan to their pace.
+film:
+  shot_s: [1.8, 4.5]           # the median shot length a plan may have (references: 2.3 and 4.0 s)
+  max_shot_s: 9.0              # no plate held longer: split it on the narration's phrases
+  max_transition_share: 0.45   # at most this share of the joins are dissolves, dips, flashes or doors
+  storyboard_at: 0.6           # where in each shot its storyboard frame is taken
+  reference:
+    motion_median: [1.6, 2.57]   # frame-to-frame change (grey 72x128 at 10 fps)
+    motion_tolerance: 0.8        # a film moves at least this share of the references' lowest
+    still_share: [0.149, 0.294]  # share of near-still frames
+    still_tolerance: 1.3         # a film is still at most this times the references' highest
+    max_walled_share: 0.08       # the frame boxed in by side walls (a curtain call's worth at most)
+
 # ---------------------------------------------------------------- sound
 # A limit on what reads as a fault, not on taste. A hall takes a second or two to fall 60 dB
 # (30-60 dB/s); a mix that collapses much faster and stays down is heard as the sound being cut
@@ -119,7 +143,7 @@ sound:
   # built-in dry, open, chamber, hall and cave: name: {size: seconds, wet: 0..1, bright: Hz}.
   rooms: {}
 
-# ---------------------------------------------------------------- channel and release (phases 6, 7)
+# ---------------------------------------------------------------- channel and release
 # Decided by Manish on 2026-12-12: not made for kids; Hinglish titles and descriptions;
 # public every day at the slot in ledger/control.yaml (18:30 Asia/Kolkata).
 channel:
@@ -145,8 +169,8 @@ release:
   title_options: 3         # titles to choose from; `title` is the pick
   pinned_comment_max: 500
 
-thumbnail:                 # 07_release.yaml `thumbnail`; `python -m sutradhar thumbnail <slug>`
-  options: 3               # three 9:16 (1080x1920) frames to choose from (P1-R1 Hinglish upper-sky lockup)
+thumbnail:                 # 04_release.yaml `thumbnail`; `python -m sutradhar thumbnail <slug>`
+  options: 3               # three 9:16 (1080x1920) frames to choose from (the Hinglish upper-sky lockup)
   headline_max_words: 4    # Hinglish hook, read in a glance on a phone
   headline_max_chars: 28
   eyebrow_max_chars: 28

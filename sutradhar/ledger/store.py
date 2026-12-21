@@ -20,7 +20,7 @@ import yaml
 from ..config import config
 from .model import LIVE, Claim, Control, Judgment, Story, Video
 
-FILES = {"catalog": "catalog.yaml", "videos": "videos.yaml", "research": "research.yaml", "control": "control.yaml"}
+FILES = {"videos": "videos.yaml", "research": "research.yaml", "control": "control.yaml"}
 
 
 class LedgerError(RuntimeError):
@@ -46,7 +46,7 @@ def _read(p: Path) -> dict:
 
 
 class _Dumper(yaml.SafeDumper):
-    """Lists of numbers (a fingerprint's histograms) on one line; everything else block style."""
+    """Lists of numbers on one line; everything else block style."""
 
 
 def _list(dumper: yaml.SafeDumper, data: list) -> yaml.Node:
@@ -67,21 +67,11 @@ def _write(p: Path, header: str, data: dict) -> None:
 
 
 HEADERS = {
-    "catalog": (
-        "# Story catalog: every story the channel could tell, one entry per canonical story.\n"
-        "# Anchors are starting points until a research dossier quotes them (verified: true).\n"
-        "# Edit with care: ids never change; `python -m sutradhar ledger validate` checks the file.\n"
-        "#\n"
-        "# Fields: id, title_en, title_hi, aliases (other titles, any script), kind (scripture, epic,\n"
-        "# purana, folk), anchors (text, start, end, edition), characters ('Name|Alias|नाम' spellings),\n"
-        "# events (key events, short phrases), synopsis, separate_from (different tales that share an\n"
-        "# anchor range), status, priority (1 low .. 5 high), notes. Missing fields take their defaults\n"
-        "# (status available, priority 3, verified false).\n"
-        "#\n"
-        "# Numbering: Mahabharata and Valmiki Ramayana by the critical editions (BORI, Baroda) unless an\n"
-        "# anchor says otherwise; Bhagavata Purana by skandha.adhyaya. Research verifies every anchor.\n"
+    "videos": (
+        "# Every production, the story it tells and where it stands. Written by `claim` (from topic\n"
+        "# research), the orchestrator, `approve` and publishing. There is no list of stories to pick\n"
+        "# from: each story is researched fresh and recorded here when a film claims it.\n"
     ),
-    "videos": "# Every production and where it stands. Written by the orchestrator, `approve` and publishing.\n",
     "research": "# Duplicate judgments and stories researched and dropped. Never re-research a dropped story.\n",
     "control": "# Operational switches. paused: true stops every run before it starts.\n",
 }
@@ -90,7 +80,6 @@ HEADERS = {
 @dataclass
 class Ledger:
     root: Path
-    stories: dict[str, Story] = field(default_factory=dict)
     videos: list[Video] = field(default_factory=list)
     judgments: list[Judgment] = field(default_factory=list)
     control: Control = field(default_factory=Control)
@@ -102,11 +91,6 @@ class Ledger:
         d = ledger_dir(root)
         led = cls(Path(root))
         try:
-            for s in _read(d / FILES["catalog"]).get("stories", []):
-                st = Story(**s)
-                if st.id in led.stories:
-                    raise LedgerError(f"catalog.yaml: story id {st.id!r} appears twice")
-                led.stories[st.id] = st
             led.videos = [Video(**v) for v in _read(d / FILES["videos"]).get("videos", [])]
             led.judgments = [Judgment(**j) for j in _read(d / FILES["research"]).get("judgments", [])]
             led.control = Control(**_read(d / FILES["control"]))
@@ -123,13 +107,6 @@ class Ledger:
         dup = {s for s in slugs if slugs.count(s) > 1}
         if dup:
             raise LedgerError(f"videos.yaml: slug used twice: {sorted(dup)}")
-        unknown = [v.slug for v in self.videos if v.story_id not in self.stories]
-        if unknown:
-            raise LedgerError(f"videos.yaml: story_id not in the catalog for {unknown}")
-        for s in self.stories.values():
-            bad = [x for x in s.separate_from if x not in self.stories]
-            if bad:
-                raise LedgerError(f"catalog.yaml: {s.id} separate_from unknown ids {bad}")
         live = {}
         for v in self.videos:
             if v.status in LIVE:
@@ -139,7 +116,6 @@ class Ledger:
 
     def _data(self) -> dict[str, dict]:
         return {
-            "catalog": {"stories": [{"id": s.id, **s.model_dump(exclude_defaults=True)} for s in self.stories.values()]},
             "videos": {"videos": [v.model_dump(exclude_defaults=True) for v in self.videos]},
             "research": {"judgments": [j.model_dump(exclude_defaults=True) for j in self.judgments]},
             "control": self.control.model_dump(),
@@ -157,6 +133,11 @@ class Ledger:
         return out
 
     # ------------------------------------------------------------------ queries
+    @property
+    def stories(self) -> dict[str, Story]:
+        """Every story a production has told or tried, by id (the latest production's telling)."""
+        return {v.story.id: v.story for v in self.videos}
+
     def video(self, slug: str) -> Video | None:
         return next((v for v in self.videos if v.slug == slug), None)
 
@@ -165,8 +146,7 @@ class Ledger:
 
     def made(self) -> list[Story]:
         """Stories that are taken: claimed, in production, produced or published."""
-        taken = {v.story_id for v in self.videos if v.status in LIVE}
-        return [s for s in self.stories.values() if s.id in taken or s.status in ("claimed", "produced", "published")]
+        return list({v.story.id: v.story for v in self.videos if v.status in LIVE}.values())
 
     def judged(self, a: str, b: str) -> Judgment | None:
         """The latest same/different judgment on the pair, either way round."""
@@ -186,24 +166,22 @@ class Ledger:
         v.status = status
         v.history.append({"at": now(), "status": status, "why": why})
 
-    def claim(self, story_id: str, slug: str, by: str) -> Video:
-        if story_id not in self.stories:
-            raise LedgerError(f"no story {story_id!r} in the catalog")
-        st = self.stories[story_id]
-        if st.status in ("rejected", "blocked"):
-            raise LedgerError(f"story {story_id} is {st.status}: {st.notes or 'see catalog.yaml'}")
-        other = self.live_video_for(story_id)
+    def claim(self, story: Story, slug: str, by: str) -> Video:
+        """Record a new production of `story` (from topic research, or a recorded story made
+        again after its film was withdrawn)."""
+        if self.dropped(story.id):
+            raise LedgerError(f"story {story.id} was researched and dropped: {self.dropped(story.id).why}")
+        other = self.live_video_for(story.id)
         if other and other.slug != slug:
-            raise LedgerError(f"story {story_id} is already {other.status} as {other.slug}")
-        if self.video(slug) and self.video(slug).story_id != story_id:
-            raise LedgerError(f"slug {slug} is already used for {self.video(slug).story_id}")
+            raise LedgerError(f"story {story.id} is already {other.status} as {other.slug}")
         v = self.video(slug)
+        if v and v.story_id != story.id:
+            raise LedgerError(f"slug {slug} is already used for {v.story_id}")
         if v is None:
-            v = Video(slug=slug, story_id=story_id, topic=st.title_en)
+            v = Video(slug=slug, story=story.model_copy(deep=True), topic=story.title_en)
             self.videos.append(v)
         v.claim = Claim(by=by, at=now(), slug=slug)
         self._set_status(v, "claimed", f"claimed by {by}")
-        st.status = "claimed"
         self.validate()
         return v
 
@@ -212,13 +190,6 @@ class Ledger:
         if v is None:
             raise LedgerError(f"no production {slug} in videos.yaml")
         self._set_status(v, status, why)
-        st = self.stories[v.story_id]
-        if status in ("produced", "packaged"):
-            st.status = "produced"
-        elif status in ("published", "verified", "scheduled", "uploaded"):
-            st.status = "published"
-        elif status in ("failed", "withdrawn") and not any(x.story_id == st.id and x.status in LIVE for x in self.videos):
-            st.status = "available"
         return v
 
     def release_stale(self, hours: float | None = None) -> list[str]:
@@ -234,19 +205,15 @@ class Ledger:
     def judge(self, kind: str, story: str, other: str, why: str, by: str = "") -> Judgment:
         j = Judgment(at=now(), kind=kind, story=story, other=other, why=why, by=by)
         self.judgments.append(j)
-        if kind == "dropped" and story in self.stories and self.stories[story].status == "available":
-            self.stories[story].status = "rejected"
-            self.stories[story].notes = why
         return j
 
 
 def load_registry(root: Path) -> list[dict]:
-    """Films already made, oldest approval first, each with its declared identity and its measured
-    fingerprint: a new film is compared with every one (sutradhar.identity). Read from
-    ledger/videos.yaml."""
+    """Films already made, oldest approval first: the brief gate refuses a topic one of them has
+    already told. Read from ledger/videos.yaml."""
     try:
         led = Ledger.load(root)
     except (LedgerError, FileNotFoundError):
         return []
-    made = sorted((v for v in led.videos if v.status in LIVE and v.identity), key=lambda v: v.approved_at)
-    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id, "identity": v.identity, "fingerprint": v.fingerprint} for v in made]
+    made = sorted((v for v in led.videos if v.status in LIVE and v.approved_at), key=lambda v: v.approved_at)
+    return [{"slug": v.slug, "topic": v.topic, "story_id": v.story_id} for v in made]

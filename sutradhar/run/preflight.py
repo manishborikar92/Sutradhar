@@ -94,7 +94,7 @@ def preflight(root: Path, *, needs_render: bool = True, voice_chars: int = 0) ->
         major = int(node.lstrip("v").split(".")[0]) if node.lstrip("v")[:1].isdigit() else 0
         g.add("node", major >= 22, f"node {node or 'not found'}, want 22+")
         g.add("ffmpeg", shutil.which("ffmpeg") is not None, "ffmpeg not on PATH")
-        g.add("hyperframes", (root / "node_modules" / "hyperframes").exists(), "run `npm install` in the repository")
+        g.add("canvas", (root / "node_modules" / "@napi-rs" / "canvas").exists(), "run `npm ci` in the repository (the renderer draws with @napi-rs/canvas)")
     want = cfg["git"]["branch"] or "main"
     in_repo = _git(root, "rev-parse", "--is-inside-work-tree") == "true"
     branch = (_git(root, "symbolic-ref", "--short", "HEAD") or _git(root, "rev-parse", "--abbrev-ref", "HEAD")) if in_repo else ""

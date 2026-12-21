@@ -1,0 +1,144 @@
+# Topic research for the run's tests (test data).
+researched_at: '2026-12-20'
+by: tests
+method: test data
+proposals:
+- story:
+    id: kaliya
+    title_en: Krishna dances on Kaliya
+    title_hi: कालिया दमन
+    aliases:
+    - Kaliya Mardan
+    - कालिया नाग
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: '10.16'
+      end: '10.16'
+      edition: Gita Press
+    characters:
+    - Krishna|कृष्ण
+    - Kaliya|कालिया
+    - Nagapatnis|nagas' wives|नागपत्नियां
+    - cowherds|gopas|ग्वाल
+    events:
+    - the serpent Kaliya poisons the Yamuna
+    - the boy Krishna jumps into the river
+    - the serpent coils around him
+    - Krishna dances on the serpent's hoods
+    - the serpent's wives plead and Kaliya leaves for the ocean
+    synopsis: 'The many-headed serpent Kaliya has poisoned a pool of the Yamuna. Young Krishna dives in, is caught
+      in the serpent''s coils, then breaks free and dances on its hoods until Kaliya is beaten; at his wives'' pleading
+      Krishna spares him and sends him to the sea.
+
+      '
+  hook: Why is Krishna dances on Kaliya still told?
+  real_world: ''
+  interest:
+  - signal: asked often in search suggestions
+    source: search suggestions, test data
+  sources:
+  - title: test source
+    ref: '1.1'
+    quote: test quote
+    primary: true
+  scores:
+    hook: 5
+    curiosity: 5
+    originality: 4
+    accuracy: 4
+    visual: 5
+  reasons: {}
+- story:
+    id: gajendra-moksha
+    title_en: Gajendra, the elephant saved by Vishnu
+    title_hi: गजेंद्र मोक्ष
+    aliases:
+    - Gajendra Moksha
+    - elephant and crocodile
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: '8.2'
+      end: '8.4'
+      edition: Gita Press
+    characters:
+    - Gajendra|गजेंद्र
+    - the crocodile|Huhu|मगरमच्छ|ग्राह
+    - Vishnu|विष्णु|Hari
+    - Garuda|गरुड़
+    events:
+    - the elephant king bathes in a lake
+    - a crocodile seizes his leg
+    - they struggle for a thousand years
+    - exhausted he offers a lotus and calls to the supreme
+    - Vishnu comes on Garuda and cuts the crocodile with his discus
+    synopsis: 'Gajendra, king of elephants, is seized by a crocodile while bathing. His herd cannot help and the
+      struggle lasts until his strength is gone; then he lifts a lotus in his trunk and prays, and Vishnu arrives
+      on Garuda and frees him with the discus.
+
+      '
+  hook: Why is Gajendra, the elephant saved by Vishnu still told?
+  real_world: ''
+  interest:
+  - signal: asked often in search suggestions
+    source: search suggestions, test data
+  sources:
+  - title: test source
+    ref: '1.1'
+    quote: test quote
+    primary: true
+  scores:
+    hook: 4
+    curiosity: 4
+    originality: 4
+    accuracy: 4
+    visual: 4
+  reasons: {}
+- story:
+    id: ekalavya
+    title_en: Ekalavya's thumb
+    title_hi: एकलव्य
+    aliases:
+    - Eklavya
+    - Ekalavya and Drona
+    anchors:
+    - text: mahabharata
+      start: '1.123'
+      end: '1.123'
+      edition: BORI critical edition
+    characters:
+    - Ekalavya|Eklavya|एकलव्य
+    - Drona|Dronacharya|द्रोण
+    - Arjuna|अर्जुन
+    events:
+    - Drona refuses to teach a tribal boy
+    - the boy makes a clay image of Drona and practises before it
+    - his arrows silence a barking dog
+    - Arjuna finds an archer better than himself
+    - Drona asks for his right thumb as fee and the boy gives it
+    synopsis: 'Ekalavya, a Nishada boy, is turned away by the teacher Drona, so he shapes a clay Drona and trains
+      before it until he outshoots everyone. When Arjuna sees this, Drona asks for Ekalavya''s right thumb as his
+      teacher''s fee, and the boy cuts it off without a word.
+
+      '
+  hook: Why is Ekalavya's thumb still told?
+  real_world: ''
+  interest:
+  - signal: asked often in search suggestions
+    source: search suggestions, test data
+  sources:
+  - title: test source
+    ref: '1.1'
+    quote: test quote
+    primary: true
+  scores:
+    hook: 4
+    curiosity: 3
+    originality: 3
+    accuracy: 2
+    visual: 3
+  reasons: {}
+rejected:
+- title: a tale with no written source
+  why: no text could be found for it

@@ -1,6 +1,6 @@
 # Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
 slug: starter
-story_id: ""              # from ledger/catalog.yaml (`python -m sutradhar ideate` lists free ones)
+story_id: ""              # set by `run` from the topic research it chose (research/topics/)
 topic: ""                 # one line in plain words; checked against every film already made
 language: hi
 duration: 75.0           # placeholder only. Choose for this story and audience, matching episode.yaml

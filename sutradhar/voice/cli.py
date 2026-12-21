@@ -10,6 +10,10 @@ voice import <slug> <line> <file> use a take made elsewhere for one line (--made
 voice times <slug>                a first timeline (t0, t1) for every spoken line, from its take
 voice restore <slug>              check every committed take; fetch a lost one from the ElevenLabs
                                   history (free), never generate
+voice retime <slug> --tempo T --gap G
+                                  set the narration's pace without voicing it again: stretch every
+                                  take from its original (pitch kept) and lay the timeline out with
+                                  G s between lines
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from . import takes as T
 from .assemble import suggest_times
 
 
-def main(root: Path, action: str, args: list[str], *, made: str | None = None, words: str | None = None) -> int:
+def main(root: Path, action: str, args: list[str], *, made: str | None = None, words: str | None = None, tempo: float = 1.0, gap: float = 0.4) -> int:
     def script(slug: str):
         return load_doc(episode_dir(root, slug), "script")
 
@@ -127,6 +131,12 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         r = T.restore(root, args[0], client)
         print(json.dumps(vars(r), indent=2, ensure_ascii=False))
         return 2 if r.missing else 0
+    if action == "retime":
+        need(1, "retime <slug> --tempo T --gap G")
+        from .retime import retime
+
+        print(json.dumps(retime(root, args[0], tempo, gap), indent=2))
+        return 0
     raise ValueError(f"unknown voice action {action!r}")
 
 

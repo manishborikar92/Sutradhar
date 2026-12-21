@@ -1,8 +1,7 @@
 """Captions for Shorts (9:16 portrait): Backgroundless Hindi phrases with ElevenLabs word
 synchronisation, plus captions.srt for accessibility / YouTube CC upload.
 
-On-screen captions strip speaker prefixes ("Name:") and render centred at bottom-center
-above the Shorts UI overlay (y <= 1506 px). They break strictly along Hindi clause,
+On-screen captions render centred at bottom-centre, above the Shorts UI overlay (y <= 1506 px). They break strictly along Hindi clause,
 postposition, genitive, and compound-verb boundaries.
 """
 
@@ -128,17 +127,6 @@ def _norm(w: str) -> str:
     return w.strip(_PUNCT_STRIP).replace("-", "")
 
 
-def strip_speaker(text: str) -> tuple[str, str]:
-    """Split an optional 'Speaker: body' prefix without disturbing Hindi colons inside sentences."""
-    s = str(text or "").strip()
-    if ":" in s:
-        sp, rest = s.split(":", 1)
-        sp_clean = sp.strip()
-        if sp_clean and len(sp_clean) < 28 and not any(ch in sp_clean for ch in "।!?"):
-            return sp_clean, rest.strip()
-    return "", s
-
-
 def minimum_display(text: str) -> float:
     """Spoken phrases have audible context; hold at least 0.85 s or 1/8 s per akshara."""
     return max(0.85, aksharas(text) / 8)
@@ -212,8 +200,8 @@ def _split_long_clause(cl: str, limit: int) -> list[str]:
 def split_phrases(text: str, limit: int = PHRASE_AKSHARAS) -> list[str]:
     """Split a Hindi line at sentence/clause boundaries into natural display phrases
     (<= `limit` aksharas each when separable), respecting Hindi postpositions, genitives
-    and compound verbs. Leading speaker labels ('Name:') are omitted for on-screen."""
-    _, body = strip_speaker(text)
+    and compound verbs."""
+    body = str(text or "").strip()
     if not body:
         return [""]
 
@@ -388,7 +376,7 @@ def rich_cues(tl: Timeline, kinds=KINDS, words: dict | None = None) -> list[dict
                 }
             )
             continue
-        _, body = strip_speaker(x.text)
+        body = x.text.strip()
         ph = timed_phrases(x, words.get(x.id))
         spoken = words.get(x.id) or []
         word_timings = align_words(body.split(), spoken, x.t0, x.t1)
@@ -412,15 +400,12 @@ def rich_cues(tl: Timeline, kinds=KINDS, words: dict | None = None) -> list[dict
 
 
 def srt(tl: Timeline, kinds=("caption", "subtitle"), words: dict | None = None) -> str:
-    """SubRip accessibility file preserving speaker prefixes for CC tracks."""
+    """The SubRip file for the platform's closed captions, a cue per phrase."""
     words = words or {}
     rows = []
     for c in cues(tl, kinds, words):
-        speaker, _ = strip_speaker(c["text"])
-        ph_list = c.get("phrases") or [[strip_speaker(c["text"])[1], c["t0"], c["t1"]]]
-        for idx, (text, a, b) in enumerate(ph_list):
-            label = f"{speaker}: {text}" if speaker and idx == 0 else text
-            rows.append((a, b, label))
+        for text, a, b in c.get("phrases") or [[c["text"], c["t0"], c["t1"]]]:
+            rows.append((a, b, text))
     blocks = [f"{i}\n{_ts(a)} --> {_ts(b)}\n{text}" for i, (a, b, text) in enumerate(rows, 1)]
     return "\n\n".join(blocks) + ("\n" if blocks else "")
 

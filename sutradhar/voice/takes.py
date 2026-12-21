@@ -33,7 +33,7 @@ from ..gates import aksharas
 from ..paths import episode_dir
 from .eleven import ElevenLabs, VoiceError, VoiceQuotaError
 
-SPOKEN = ("narration", "dialogue", "framing")  # captions are read on screen, never spoken
+SPOKEN = ("narration", "framing")  # captions are read on screen, never spoken
 SR = 48000
 SILENCE_DB = -45.0
 
@@ -65,6 +65,8 @@ class TakeInfo:
     sha256: str = ""  # of the take file, so a restored or copied take is known to be the same
     note: str = ""  # how a take made elsewhere was made, in words
     direction: str = ""  # the performance tags it was voiced with
+    tempo: float = 1.0  # played quicker (>1) or slower than recorded, by `voice retime`
+    derived_from: str = ""  # the recorded take this file was stretched from (kept beside it)
 
     @property
     def speech(self) -> float:
@@ -134,9 +136,8 @@ def tags(direction: str) -> str:
 
 
 def spoken_text(text: str) -> str:
-    """The words a line speaks: a leading "Name:" speaker tag marks the speaker, not spoken aloud."""
-    head, sep, rest = text.partition(":")
-    return rest.strip() if sep and len(head) <= 24 and " " not in head.strip() else text.strip()
+    """The words a line speaks, as the narrator says them."""
+    return text.strip()
 
 
 def requests(script: Script, root: Path) -> list[Request]:
@@ -428,6 +429,14 @@ def restore(root: Path, slug: str, client: ElevenLabs | None, *, log=print) -> R
         if f.exists() and (not t.sha256 or file_sha256(f) == t.sha256):
             present.append(line)
             continue
+        if t.derived_from and (vdir / t.derived_from).exists():
+            # a stretched take is made again from its recorded original (free, and exact in time)
+            from .retime import stretch
+
+            stretch(vdir / t.derived_from, f, t.tempo)
+            log(f"      voice {line}: stretched again from {t.derived_from}")
+            restored.append(line)
+            continue
         if client is None:
             missing.append(f"{line}: {t.file} is {'changed' if f.exists() else 'missing'} and no ElevenLabs key is set to fetch it")
             continue
@@ -455,7 +464,7 @@ def restore(root: Path, slug: str, client: ElevenLabs | None, *, log=print) -> R
 
 def _prune(vdir: Path, takes: dict[str, TakeInfo]) -> None:
     """Remove take files no line uses any more (paid audio stays until replaced)."""
-    used = {t.file for t in takes.values()} | {"manifest.json"}
+    used = {t.file for t in takes.values()} | {t.derived_from for t in takes.values() if t.derived_from} | {"manifest.json"}
     for f in vdir.iterdir():
         if f.is_file() and f.name not in used and f.suffix.lower() in (".mp3", ".wav", ".m4a", ".ogg", ".flac"):
             f.unlink()

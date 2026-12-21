@@ -20,14 +20,14 @@ def git(cwd, *a):
 
 @pytest.fixture
 def repo(tmp_path):
-    """A committed copy of the sample film with its engine fonts, config and ledger."""
+    """A committed copy of the sample film with the theatre's fonts, config and ledger."""
     r = tmp_path / "repo"
     r.mkdir()
     for f in ("config.yaml", ".gitignore"):
         shutil.copy(ROOT / f, r / f)
     shutil.copytree(ROOT / "ledger", r / "ledger")
-    shutil.copytree(ROOT / "engine" / "fonts", r / "engine" / "fonts")
-    shutil.copytree(SAMPLE_DIR, r / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("state.json", "03_art", "__pycache__"))
+    shutil.copytree(ROOT / "theatre" / "fonts", r / "theatre" / "fonts")
+    shutil.copytree(SAMPLE_DIR, r / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("state.json", "__pycache__"))
     git(r, "init", "-b", "main")
     git(r, "config", "user.name", "Test")
     git(r, "config", "user.email", "test@example.invalid")
@@ -43,26 +43,25 @@ def test_a_committed_episode_can_be_made_again(repo):
     assert any(n.startswith("sources last committed in") for n in r.notes)
 
 
-def test_a_run_s_own_files_and_the_art_pack_do_not_count(repo):
+def test_a_run_s_own_files_do_not_count(repo):
     ep = repo / "episodes" / SAMPLE
     (ep / "state.json").write_text("{}", encoding="utf-8")
-    (ep / "03_art").mkdir()
-    (ep / "03_art" / "frame.png").write_bytes(b"png")
+    (ep / ".run.lock").write_text("1", encoding="utf-8")
     assert repro.check(repo, SAMPLE).passed
 
 
 def test_an_uncommitted_or_changed_source_fails(repo):
     ep = repo / "episodes" / SAMPLE
-    (ep / "props.js").write_text("// new\n", encoding="utf-8")
+    (ep / "props.mjs").write_text("// new\n", encoding="utf-8")
     r = repro.check(repo, SAMPLE)
-    assert not r.passed and "not committed: episodes/sample/props.js" in r.problems[0]
-    (ep / "props.js").unlink()
-    with open(ep / "scene.js", "a", encoding="utf-8") as f:
+    assert not r.passed and "not committed: episodes/sample/props.mjs" in r.problems[0]
+    (ep / "props.mjs").unlink()
+    with open(ep / "film.mjs", "a", encoding="utf-8") as f:
         f.write("\n// tweak\n")
-    assert "changed since the last commit: episodes/sample/scene.js" in repro.check(repo, SAMPLE).problems[0]
+    assert "changed since the last commit: episodes/sample/film.mjs" in repro.check(repo, SAMPLE).problems[0]
 
 
-def test_a_change_to_the_engine_or_config_fails_every_film(repo):
+def test_a_change_to_the_library_or_config_fails_every_film(repo):
     with open(repo / "config.yaml", "a", encoding="utf-8") as f:
         f.write("\n# tweak\n")
     assert "config.yaml" in repro.check(repo, SAMPLE).problems[0]

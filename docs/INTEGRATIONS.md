@@ -14,12 +14,10 @@ YOUTUBE_CLIENT_SECRET="..."
 YOUTUBE_REFRESH_TOKEN="..."     # written by `python -m sutradhar youtube auth`
 ```
 
-An existing `.env.local` with these variables continues to work unchanged.
-
 ## ElevenLabs
 
-Voices are the only AI-made part of a film. Music, effects and pictures never are. A film
-has a narrator and, where the story has dialogue, its characters speak in their own voices.
+The narration is the only AI-made part of a film. Music, effects and pictures never are. One
+narrator tells every film; no character speaks in a voice of their own.
 
 ### Setup
 
@@ -31,7 +29,7 @@ the same committed takes:
    cloud): `python -m sutradhar voice status` reads the plan, characters left, and commercial licence;
    `python -m sutradhar voice plan <slug>` shows missing lines, `model_id`, detected `provider`
    (`rest_api` vs `connector_import`), and both verified/configured cost (`elevenlabs.credits_per_char`
-   = `0.40` per prompt char empirically measured on `nachiketa`) and the `1.0` list-price ceiling;
+   = `0.40` per prompt character, measured on the films made so far) and the `1.0` list-price ceiling;
    after explicit owner confirmation, `python -m sutradhar voice make <slug>` synthesizes via
    `sutradhar/voice/eleven.py`, uniquely providing native `/with-timestamps` word sync,
    `previous_text`/`next_text` stitching, seed reproducibility, and workspace-owned history IDs for free
@@ -44,8 +42,7 @@ the same committed takes:
    `python -m sutradhar voice import <slug> <line> <file> --words words.json --made made.json`.
 
 The narrator, model, settings and seed are pinned in `config.yaml` under `elevenlabs` (the
-narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Characters are cast in the script's `voices`
-(who -> voice id). Change them there, never in code.
+narrator is "Viraj - Calm Devotional Narrator", `uuyFQegRan8rpIQCGu9K`). Change them there, never in code.
 
 ### Budget
 
@@ -85,11 +82,11 @@ instead of spending unlicenced credits or silently disabling narration.
   ask the owner for confirmation before spending. If declined, pause without generating audio or
   turning off `voice: true`. Synthesis checks that characters left cover the film with
   `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing
-  speech) and retaken once with the next seed if it fails. Review speaking rate in context
-  during the animatic.
+  speech) and retaken once with the next seed if it fails. Judge the speaking rate in context
+  when you watch the film at review.
 - The API returns each character's timing. Those times place the lines on the timeline
   (`python -m sutradhar voice times <slug>` suggests start times), drive the captions and
-  the puppets' mouths, and the voice gate checks that no line overlaps another or runs past
+  the plates' timing, and the voice gate checks that no line overlaps another or runs past
   the film.
 - A take made elsewhere (the ElevenLabs website, for example) can be brought in with
   `python -m sutradhar voice import <slug> <line> <file>`; it is checked the same way.
@@ -116,7 +113,7 @@ neighbouring text, the ElevenLabs request and history ids, and the file's SHA-25
 |---|---|---|
 | `ELEVENLABS_API_KEY is not set` | no key | the voice stage stops; nothing is spent |
 | `quota` or `not enough characters` | the month's characters are used | the stage stops before any call |
-| `free plan` | no commercial licence | the stage stops; make the film captioned or upgrade |
+| `free plan` | no commercial licence | the stage stops; upgrade the plan (narration is never dropped) |
 | `401` | wrong or revoked key | the stage stops; replace the key |
 | a line fails voice QA twice | the take sounds wrong | the run asks for the line to be rewritten |
 | `take ... is missing` or `is not the approved file` | a take was deleted or edited | `make` stops; `voice restore <slug>` fetches it |
@@ -155,7 +152,7 @@ before uploading, deleting or changing a schedule.
 ### What an upload is
 
 `python -m sutradhar package <slug>` builds `build/<slug>/release/` from the approved film and
-`episodes/<slug>/07_release.yaml`; the release gate checks it first.
+`episodes/<slug>/04_release.yaml`; the release gate checks it first.
 
 - Title and description in natural Hinglish (Roman script), written by the agent. The
   description gets the sources (from the dossier), the disclosure and the hashtags appended

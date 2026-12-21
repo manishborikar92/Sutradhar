@@ -1,4 +1,4 @@
-"""Packaging and publishing (phases 6 and 7): the release folder, the YouTube client, the
+"""Packaging and publishing: the release folder, the YouTube client, the
 daily schedule, the duplicate-proof upload and the channel sync. See docs/INTEGRATIONS.md."""
 
 from .publisher import PublishError, plan, publish, sync  # noqa: F401

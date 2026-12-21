@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sutradhar"
 version = "2.0.0"
-description = "Code-only animation studio for vertical shorts: production documents, quality gates, synthesized score, HyperFrames render"
+description = "Code-only studio for Hindi mythological Shorts: research, story, narration, a puppet-theatre film drawn in code, a synthesized score, quality gates and release"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -15,7 +15,6 @@ dependencies = [
     "PyYAML>=6.0",
     "pydantic>=2.5",
     "Pillow>=10.0",
-    "Jinja2>=3.1",
     "tzdata; sys_platform == 'win32'",  # Windows has no time zone database of its own
 ]
 
@@ -29,7 +28,7 @@ sutradhar = "sutradhar.cli:main"
 packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates", "sutradhar.ledger", "sutradhar.publish", "sutradhar.run", "sutradhar.voice"]
 
 [tool.setuptools.package-data]
-sutradhar = ["probe.mjs", "starter/*", "starter/01_story/*", "starter/01_research/*"]
+sutradhar = ["starter/*", "starter/01_story/*", "starter/01_research/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -14,10 +14,10 @@ from sutradhar.config import config
 from sutradhar.paths import ROOT
 from sutradhar.run.state import STAGES
 
-DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / ".claude" / "commands" / "next-video.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / ".claude" / "commands" / "new-video.md", *sorted((ROOT / "docs").glob("*.md"))]
 CMD = re.compile(r"python -m sutradhar ([^`\n#]*)")
 PLACEHOLDER = {"<slug>": "x", "<story>": "x", "<id>": "x", "<other>": "y", "<N>": "1", "<line>": "l1", "<file>": "f.mp3", "<idea or id>": "x"}
-PATH = re.compile(r"`((?:docs|sutradhar|engine|ledger|tests|\.claude)/[\w./-]+|[\w-]+\.(?:md|yaml|toml))`")
+PATH = re.compile(r"`((?:docs|sutradhar|theatre|episodes|ledger|research|tests|\.claude)/[\w./-]+|[\w-]+\.(?:md|yaml|toml|mjs|py))`")
 
 
 def snippets(text: str):
@@ -50,6 +50,8 @@ def test_every_documented_command_parses(doc, cmd):
     try:
         build_parser().parse_args(shlex.split(cmd))
     except SystemExit as e:
+        if e.code == 0:  # --help
+            return
         pytest.fail(f"{doc}: `python -m sutradhar {cmd}` does not parse ({e})")
 
 
@@ -59,7 +61,7 @@ def test_every_documented_path_exists():
         for p in PATH.findall(doc.read_text(encoding="utf-8")):
             if "<" in p:
                 continue
-            where = [ROOT / p.split("#")[0], ROOT / "sutradhar" / "starter" / p]
+            where = [ROOT / p.split("#")[0], ROOT / "sutradhar" / "starter" / p, ROOT / "sutradhar" / p]
             if p == "REVIEW.md" or any(w.exists() for w in where):  # REVIEW.md is written into each review pack
                 continue
             missing.append(f"{doc.name}: {p}")
@@ -72,6 +74,8 @@ def test_every_documented_config_key_exists():
     bad = []
     for doc in DOCS:
         for sec, key in re.findall(r"`([a-z_]+)\.([a-z_]+)`", doc.read_text(encoding="utf-8")):
+            if key in ("mjs", "py", "yaml", "md", "json"):
+                continue  # a file name, not a key
             if sec in cfg and isinstance(cfg[sec], dict) and key not in cfg[sec]:
                 bad.append(f"{doc.name}: {sec}.{key}")
     for key in ("publish_slot", "timezone", "publishing", "channel_id", "playlist_id", "paused"):
@@ -108,3 +112,14 @@ def test_the_docs_match_the_approved_decisions():
     text = "\n".join(d.read_text(encoding="utf-8") for d in DOCS)
     assert "6:30 PM IST" in text and "never switch off `main`" in text
     assert "Task Scheduler" not in text and "cron" not in text.lower()
+
+
+def test_one_finished_system_with_no_transitional_names():
+    """The repository is one finished system: no phases, numbered versions, legacy layers or
+    experiments in its docs, code or instructions."""
+    gone = r"hyperframes|animatic|scene\.js|06_blocking|05_timeline|07_release"
+    pat = re.compile(rf"\b(phases? \d|legacy|backward[- ]compat|experiment(al)?|{gone})\b", re.I)
+    files = [*DOCS, ROOT / "config.yaml", *(ROOT / "sutradhar").rglob("*.py"), *(ROOT / "sutradhar").rglob("*.yaml")]
+    files += [p for p in (ROOT / "theatre").rglob("*.mjs") if "node_modules" not in p.parts]
+    found = [f"{p.relative_to(ROOT)}: {m.group(0)}" for p in files for m in pat.finditer(p.read_text(encoding="utf-8"))]
+    assert not found, found

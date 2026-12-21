@@ -107,20 +107,31 @@ def santoor(f: float, dur: float = 2.2) -> np.ndarray:
 
 
 @instrument("bansuri")
-def bansuri(f: float, dur: float, g: float = 1.0, glide_from: float | None = None) -> np.ndarray:
-    """Bamboo flute with breath, delayed vibrato and an optional meend (glide)."""
+def bansuri(f: float, dur: float, g: float = 1.0, glide_from: float | None = None, kan: float | None = None) -> np.ndarray:
+    """Bamboo flute: a breathy chiff as the note speaks, a slight scoop up to pitch, a meend (glide)
+    from the note before, a kan (grace note) flicked in before it, vibrato that blooms late in a
+    held note with a little breath tremolo, and the airy noise of the embouchure all the way."""
     n = samples(dur)
     t = tt(n)
     fc = np.full(n, f)
+    # every note scoops up to pitch a little, as a player's breath settles
+    k = min(n, samples(0.06))
+    fc[:k] *= np.linspace(0.985, 1.0, k)
     if glide_from:
-        k = min(n, samples(0.12))
+        k = min(n, samples(min(0.22, dur * 0.35)))
         fc[:k] = np.geomspace(glide_from, f, k)
-    vib = np.clip((t - 0.35) / 0.5, 0, 1) * 0.006
-    fc = fc * (1 + vib * np.sin(2 * np.pi * 5.2 * t))
+    elif kan:
+        k = min(n, samples(0.07))
+        fc[:k] = kan
+    vib = np.clip((t - 0.4) / 0.7, 0, 1) * 0.0075
+    fc = fc * (1 + vib * np.sin(2 * np.pi * (5.0 + 0.4 * np.sin(2 * np.pi * 0.3 * t)) * t))
     ph = 2 * np.pi * np.cumsum(fc) / SR
-    tone = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)
-    breath = bp(noise(n), f * 0.8, min(f * 3.5, 12000)) * 0.12
-    return (tone + breath) * env_adsr(n, 0.08, 0.15, 0.8, min(0.35, dur * 0.4)) * 0.3 * g
+    tone = np.sin(ph) + 0.22 * np.sin(2 * ph + 0.4) + 0.07 * np.sin(3 * ph) + 0.03 * np.sin(4 * ph)
+    trem = 1 + 0.05 * np.clip((t - 0.5) / 0.6, 0, 1) * np.sin(2 * np.pi * 4.6 * t)
+    air = bp(noise(n), f * 0.9, min(f * 4.0, 12000)) * (0.1 + 0.06 * np.exp(-t / 0.12))
+    chiff = hp(noise(n), 2500) * np.exp(-t / 0.035) * 0.25
+    body = (tone * trem + air) * env_adsr(n, 0.07, 0.2, 0.82, min(0.4, dur * 0.4))
+    return (body + chiff) * 0.3 * g
 
 
 @instrument("low drum")

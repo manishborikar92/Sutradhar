@@ -51,7 +51,9 @@ DEAD_AIR_DB = -62.0  # below this (relative to the loud parts) the film has drop
 CUT_DROP_DB = 30.0  # a fall this deep inside CUT_WINDOW_S is a switch, not a decay
 CUT_WINDOW_S = 0.1
 BED_GAP_DB = -30.0  # the music stem this far under its own usual level counts as gone
-BED_GAP_S = 1.5  # ...and may stay gone this long outside a declared silence
+BED_GAP_S = 0.4  # ...and may stay gone no longer than a held breath: the music flows on under the
+# whole film, as in the reference films, where it only ever dips for a beat
+MAX_HUSH_S = 0.4  # a declared silence (a hush) is a held breath, never a stop
 
 
 def dead_air(x: np.ndarray, sr: int, fade_in: float = 0.3, fade_out: float = 1.8) -> list[str]:
@@ -148,7 +150,7 @@ def music_gaps(music: np.ndarray, sr: int, silences: list[tuple[float, float]], 
             while j + 1 < i1 and gone[j + 1]:
                 j += 1
             a, b = i * w, (j + 1) * w
-            hushed = sum(max(0.0, min(b, z + 0.5) - max(a, s0 - 0.75)) for s0, z in silences)
+            hushed = sum(max(0.0, min(b, z + 0.2) - max(a, s0 - 0.2)) for s0, z in silences if z - s0 <= MAX_HUSH_S)
             if (b - a) - hushed > BED_GAP_S:
                 out.append(f"{a:.2f}-{b:.2f}s")
             i = j + 1

@@ -1,4 +1,5 @@
-"""Evidence for the v2 audio gates, in film seconds and stereo RMS dBFS."""
+"""Sound continuity evidence: levels across transitions and bridges, holes in the programme and
+the delivered video's sync with its mix, in film seconds and stereo RMS dBFS."""
 
 from __future__ import annotations
 

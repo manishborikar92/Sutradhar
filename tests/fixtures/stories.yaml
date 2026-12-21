@@ -1,0 +1,415 @@
+# Known stories for the duplicate check's tests: what a made film's story looks like in
+# ledger/videos.yaml. Test data only; the studio chooses stories from fresh topic research.
+stories:
+- id: savitri-satyavan
+  title_en: Savitri wins Satyavan back from Yama
+  title_hi: सावित्री और सत्यवान
+  aliases:
+  - Savitri
+  - सावित्री
+  - Savitri and Yama
+  - Satyavan Savitri
+  - Pativrata Mahatmya
+  anchors:
+  - text: mahabharata
+    start: '3.277'
+    end: '3.283'
+    edition: BORI critical edition
+  characters:
+  - Savitri|सावित्री
+  - Satyavan|सत्यवान
+  - Yama|यम|Yamaraja|Dharmaraja
+  - Ashvapati|अश्वपति
+  - Dyumatsena|द्युमत्सेन
+  - Narada|नारद
+  events:
+  - Narada foretells Satyavan will die in one year
+  - Savitri marries him anyway
+  - Satyavan dies in the forest with his head in her lap
+  - Yama draws out his soul with a noose
+  - Savitri follows Yama and wins boons
+  - her last boon of sons by Satyavan forces Yama to return his life
+  synopsis: 'Princess Savitri chooses Satyavan though Narada foretells he will die within a year. On the fated day
+    Yama comes for his soul; Savitri follows him, wins boons with her wisdom, and asks for sons by Satyavan, which
+    binds Yama to give her husband back.
+
+    '
+- id: nachiketa
+  title_en: Nachiketa at the door of death
+  title_hi: नचिकेता
+  aliases:
+  - Naciketas
+  - Nachiketa and Yama
+  - Katha Upanishad story
+  - नचिकेता और यमराज
+  kind: scripture
+  anchors:
+  - text: katha-upanishad
+    start: '1.1'
+    end: '1.3'
+  - text: taittiriya-brahmana
+    start: 3.11.8
+    end: 3.11.8
+  characters:
+  - Nachiketa|Naciketas|नचिकेता
+  - Yama|यम|Yamaraja
+  - Vajashravas|Uddalaka|वाजश्रवस
+  events:
+  - his father gives away old barren cows in a sacrifice
+  - the boy asks to whom he will be given and is told to death
+  - he waits three nights at Yama's house without food
+  - Yama grants three boons
+  - Nachiketa refuses every temptation and asks what happens after death
+  synopsis: 'When his father gives away worthless cows in a sacrifice, young Nachiketa asks to whom he himself will
+    be given, and in anger his father says to death. Nachiketa waits three nights at Yama''s door, is offered three
+    boons, and refuses wealth and long life to learn what lies beyond death.
+
+    '
+- id: gangavataran
+  title_en: The descent of the Ganga
+  title_hi: गंगावतरण
+  aliases:
+  - Gangavataran
+  - Bhagiratha brings Ganga to earth
+  - भगीरथ और गंगा
+  anchors:
+  - text: valmiki-ramayana
+    start: '1.41'
+    end: '1.43'
+    edition: Baroda critical edition
+  - text: bhagavata-purana
+    start: '9.9'
+    end: '9.9'
+    edition: Gita Press
+  characters:
+  - Bhagiratha|भगीरथ
+  - Ganga|गंगा
+  - Shiva|Siva|शिव|Mahadeva
+  - Brahma|ब्रह्मा
+  events:
+  - Bhagiratha performs penance to free the souls of his ancestors
+  - Ganga agrees to descend but her fall would shatter the earth
+  - Shiva catches Ganga in his matted hair
+  - Ganga follows Bhagiratha's chariot across the land
+  - the ashes of the sons of Sagara are washed and the ancestors freed
+  synopsis: 'King Bhagiratha does long penance to bring the heavenly river Ganga down to earth so her waters can
+    free the souls of his ancestors, the sons of Sagara. Shiva catches her torrent in his matted locks so her fall
+    does not destroy the world, and she follows Bhagiratha to the ashes and frees them.
+
+    '
+- id: upamanyu
+  title_en: Upamanyu in the well
+  title_hi: उपमन्यु
+  aliases:
+  - Upamanyu and the Ashvins
+  anchors:
+  - text: mahabharata
+    start: '1.3'
+    end: '1.3'
+    edition: BORI critical edition
+  characters:
+  - Upamanyu|उपमन्यु
+  - Dhaumya|Ayoda Dhaumya|धौम्य
+  - Ashvins|Ashvini Kumaras|अश्विनी कुमार
+  events:
+  - the student tending cows is forbidden to eat
+  - starving he chews arka leaves and goes blind
+  - he falls into a well
+  - he praises the Ashvins who offer him a cake
+  - he refuses to eat without his teacher's leave and is given his sight
+  synopsis: 'Dhaumya forbids his student Upamanyu every way of feeding himself while he herds the cows. Starving,
+    the boy eats arka leaves, goes blind and falls into a well; the divine physicians offer him food, but he will
+    not eat without his teacher''s word, and is rewarded with his sight.
+
+    '
+  separate_from:
+  - aruni-embankment
+- id: aruni-embankment
+  title_en: Aruni holds back the water
+  title_hi: आरुणि
+  aliases:
+  - Aruni of Panchala
+  - Uddalaka
+  - the dam
+  anchors:
+  - text: mahabharata
+    start: '1.3'
+    end: '1.3'
+    edition: BORI critical edition
+  characters:
+  - Aruni|Uddalaka|आरुणि
+  - Dhaumya|Ayoda Dhaumya|धौम्य
+  events:
+  - the teacher sends Aruni to stop a breach in a field embankment
+  - he cannot stop the water any other way
+  - he lies down in the breach to hold the water back
+  - the teacher calls for him
+  - he rises and is blessed as Uddalaka
+  synopsis: 'Dhaumya sends his student Aruni to mend a breach in a field''s embankment. Nothing he does holds the
+    water back, so he lies down in the gap himself and stays there until his teacher comes calling for him and blesses
+    him.
+
+    '
+  separate_from:
+  - upamanyu
+- id: hanuman-ocean-leap
+  title_en: Hanuman leaps the ocean
+  title_hi: हनुमान की छलांग
+  aliases:
+  - the leap to Lanka
+  - Mainaka
+  anchors:
+  - text: valmiki-ramayana
+    start: '5.1'
+    end: '5.1'
+    edition: Baroda critical edition
+  characters:
+  - Hanuman|हनुमान|Hanumat|Maruti
+  - Mainaka|मैनाक
+  events:
+  - Hanuman grows huge on Mount Mahendra
+  - the mountain shakes and sheds its flowers as he springs across the ocean
+  - Mainaka mountain rises from the sea to offer him rest
+  - he touches it with his hand and flies on, because his task will not wait
+  synopsis: 'Hanuman swells to giant size and leaps from Mount Mahendra out over the ocean. The mountain Mainaka
+    rises from the water to let him rest; he thanks it, touches it with his hand and flies on, because Rama''s task
+    will not wait.
+
+    '
+  separate_from:
+  - hanuman-surasa
+  - hanuman-simhika
+  - hanuman-sanjeevani
+  - hanuman-sun
+- id: kaliya
+  title_en: Krishna dances on Kaliya
+  title_hi: कालिया दमन
+  aliases:
+  - Kaliya Mardan
+  - कालिया नाग
+  kind: purana
+  anchors:
+  - text: bhagavata-purana
+    start: '10.16'
+    end: '10.16'
+    edition: Gita Press
+  characters:
+  - Krishna|कृष्ण
+  - Kaliya|कालिया
+  - Nagapatnis|nagas' wives|नागपत्नियां
+  - cowherds|gopas|ग्वाल
+  events:
+  - the serpent Kaliya poisons the Yamuna
+  - the boy Krishna jumps into the river
+  - the serpent coils around him
+  - Krishna dances on the serpent's hoods
+  - the serpent's wives plead and Kaliya leaves for the ocean
+  synopsis: 'The many-headed serpent Kaliya has poisoned a pool of the Yamuna. Young Krishna dives in, is caught
+    in the serpent''s coils, then breaks free and dances on its hoods until Kaliya is beaten; at his wives'' pleading
+    Krishna spares him and sends him to the sea.
+
+    '
+- id: dhruva
+  title_en: Dhruva, the child who became the pole star
+  title_hi: ध्रुव
+  aliases:
+  - Dhruva tara
+  - ध्रुव तारा
+  - Bhakt Dhruv
+  kind: purana
+  anchors:
+  - text: bhagavata-purana
+    start: '4.8'
+    end: '4.12'
+    edition: Gita Press
+  - text: vishnu-purana
+    start: '1.11'
+    end: '1.12'
+  characters:
+  - Dhruva|ध्रुव|Dhruv
+  - Uttanapada|उत्तानपाद
+  - Suruchi|सुरुचि
+  - Suniti|सुनीति
+  - Narada|नारद
+  - Vishnu|विष्णु|Narayana
+  events:
+  - the boy Dhruva is pushed off his father's lap by his stepmother
+  - his mother sends him to seek Vishnu
+  - Narada tests him and teaches him the mantra
+  - the child's penance shakes the worlds
+  - Vishnu grants him the pole star as an unmoving place
+  synopsis: 'Five-year-old Dhruva is turned away from his father''s lap by his stepmother Suruchi. He goes to the
+    forest to find Vishnu, is taught by Narada, and does such fierce penance that Vishnu appears and grants him
+    the pole star, a place that never moves.
+
+    '
+- id: neelkanth
+  title_en: Neelkanth, Shiva drinks the halahala poison
+  title_hi: नीलकंठ
+  aliases:
+  - Halahala
+  - हलाहल विष
+  - Shiva drinks poison
+  - Nilakantha
+  kind: purana
+  anchors:
+  - text: bhagavata-purana
+    start: '8.7'
+    end: '8.7'
+    edition: Gita Press
+  characters:
+  - Shiva|Siva|शिव|Mahadeva
+  - Parvati|पार्वती|Sati
+  - Vasuki|वासुकि
+  - devas|देवता
+  - asuras|असुर
+  events:
+  - gods and demons churn the ocean with Mount Mandara and the serpent Vasuki
+  - the deadly poison halahala rises and burns the worlds
+  - Shiva drinks the poison to save creation
+  - Parvati holds his throat so it does not go down
+  - his throat turns blue
+  synopsis: 'While gods and demons churn the ocean of milk for nectar, the poison halahala rises first and begins
+    to burn the three worlds. Shiva drinks it to save creation; the poison stays in his throat, which turns blue,
+    and he is called Neelkanth.
+
+    '
+  separate_from:
+  - samudra-manthan-mohini
+- id: prahlada-narasimha
+  title_en: Prahlada and Narasimha
+  title_hi: प्रह्लाद और नृसिंह
+  aliases:
+  - Narasimha avatar
+  - नरसिंह अवतार
+  - Holika
+  - Hiranyakashipu
+  kind: purana
+  anchors:
+  - text: bhagavata-purana
+    start: '7.5'
+    end: '7.9'
+    edition: Gita Press
+  characters:
+  - Prahlada|प्रह्लाद|Prahlad
+  - Hiranyakashipu|हिरण्यकशिपु
+  - Narasimha|Nrisimha|Narsingh|नृसिंह|नरसिंह
+  - Vishnu|विष्णु
+  events:
+  - the demon king's son worships Vishnu
+  - the king tries to kill his son again and again
+  - the king strikes a pillar asking if Vishnu is there
+  - Narasimha bursts from the pillar at dusk
+  - the king is killed on the threshold on Narasimha's lap
+  synopsis: 'The demon king Hiranyakashipu, protected by a boon, cannot bear that his son Prahlada worships Vishnu
+    and tries to kill him by poison, fire and elephants. When the king strikes a pillar, Vishnu bursts out as Narasimha,
+    half man and half lion, and kills him in a way the boon did not forbid.
+
+    '
+- id: gajendra-moksha
+  title_en: Gajendra, the elephant saved by Vishnu
+  title_hi: गजेंद्र मोक्ष
+  aliases:
+  - Gajendra Moksha
+  - elephant and crocodile
+  kind: purana
+  anchors:
+  - text: bhagavata-purana
+    start: '8.2'
+    end: '8.4'
+    edition: Gita Press
+  characters:
+  - Gajendra|गजेंद्र
+  - the crocodile|Huhu|मगरमच्छ|ग्राह
+  - Vishnu|विष्णु|Hari
+  - Garuda|गरुड़
+  events:
+  - the elephant king bathes in a lake
+  - a crocodile seizes his leg
+  - they struggle for a thousand years
+  - exhausted he offers a lotus and calls to the supreme
+  - Vishnu comes on Garuda and cuts the crocodile with his discus
+  synopsis: 'Gajendra, king of elephants, is seized by a crocodile while bathing. His herd cannot help and the struggle
+    lasts until his strength is gone; then he lifts a lotus in his trunk and prays, and Vishnu arrives on Garuda
+    and frees him with the discus.
+
+    '
+- id: ekalavya
+  title_en: Ekalavya's thumb
+  title_hi: एकलव्य
+  aliases:
+  - Eklavya
+  - Ekalavya and Drona
+  anchors:
+  - text: mahabharata
+    start: '1.123'
+    end: '1.123'
+    edition: BORI critical edition
+  characters:
+  - Ekalavya|Eklavya|एकलव्य
+  - Drona|Dronacharya|द्रोण
+  - Arjuna|अर्जुन
+  events:
+  - Drona refuses to teach a tribal boy
+  - the boy makes a clay image of Drona and practises before it
+  - his arrows silence a barking dog
+  - Arjuna finds an archer better than himself
+  - Drona asks for his right thumb as fee and the boy gives it
+  synopsis: 'Ekalavya, a Nishada boy, is turned away by the teacher Drona, so he shapes a clay Drona and trains
+    before it until he outshoots everyone. When Arjuna sees this, Drona asks for Ekalavya''s right thumb as his
+    teacher''s fee, and the boy cuts it off without a word.
+
+    '
+- id: shibi-dove
+  title_en: King Shibi, the pigeon and the hawk
+  title_hi: राजा शिबि
+  aliases:
+  - Shibi and the pigeon
+  - शिबि और कबूतर
+  anchors:
+  - text: mahabharata
+    start: '3.196'
+    end: '3.196'
+    edition: Ganguli translation (Vana Parva section CXCVI); Vana Parva CXXXI tells the same test of King Usinara
+  characters:
+  - Shibi|Sibi|शिबि
+  - the pigeon|the dove|Agni|कबूतर
+  - the hawk|Indra|बाज
+  events:
+  - a pigeon flees to the king for refuge
+  - a hawk demands its prey
+  - the king offers his own flesh instead
+  - the pigeon still outweighs the flesh he cuts
+  - he climbs onto the scale himself and the gods reveal themselves
+  synopsis: 'A pigeon takes refuge with King Shibi, and the hawk chasing it demands its food. Shibi offers his own
+    flesh, weight for weight, but the pigeon still weighs more than all he cuts, until the king climbs onto the
+    scale himself; the birds reveal themselves as Agni and Indra.
+
+    '
+- id: jatayu
+  title_en: Jatayu fights Ravana
+  title_hi: जटायु
+  aliases:
+  - Jatayu's battle
+  - the vulture king
+  anchors:
+  - text: valmiki-ramayana
+    start: '3.47'
+    end: '3.64'
+    edition: Baroda critical edition
+  characters:
+  - Jatayu|जटायु
+  - Ravana|रावण
+  - Sita|सीता
+  - Rama|राम|Ram
+  events:
+  - Ravana carries Sita away in his flying chariot
+  - the old vulture king blocks his way
+  - he smashes the chariot
+  - Ravana cuts his wings
+  - dying he tells Rama which way Sita was taken
+  synopsis: 'As Ravana flies off with Sita, the old vulture king Jatayu, friend of Rama''s father, attacks him,
+    wrecks his chariot and fights until Ravana cuts off his wings. He lives just long enough to tell Rama what happened
+    and dies in his arms.
+
+    '

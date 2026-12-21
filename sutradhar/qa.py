@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from .audio.master import measure
 from .episode import EpisodeSpec
 
-MAX_FILE_BYTES = 57_671_680  # 55 MiB: comfortably under the upload limits of the Shorts platforms
+MAX_FILE_BYTES = 134_217_728  # 128 MiB: a three-minute film at the renderer's 6 Mb/s cap, well under YouTube's limit
 
 
 def contact_sheet(images: list[Image.Image], labels: list[str], cols: int = 6, w: int = 270) -> Image.Image:
@@ -78,8 +78,8 @@ def qa(spec: EpisodeSpec, mp4: Path) -> dict:
         "h264_yuv420p": v.get("codec_name") == "h264" and v.get("pix_fmt") == "yuv420p",
         "audio_aac_48k_stereo": bool(a) and a.get("codec_name") == "aac" and a.get("sample_rate") == "48000" and a.get("channels") == 2,
         "loudness_in_target": bool(loud) and abs(loud["lufs"] - spec.master.lufs) <= 0.5,
-        "true_peak_ok": bool(loud) and loud["true_peak_dbtp"] <= spec.master.true_peak + 0.5,
-        "file_size_under_55MiB": size <= MAX_FILE_BYTES,
+        "true_peak_ok": bool(loud) and loud["true_peak_dbtp"] <= spec.master.true_peak,
+        "file_size_under_limit": size <= MAX_FILE_BYTES,
         "no_frozen_shot_over_2_5s": not freezes,
         "no_black_gaps": not blacks,
     }
@@ -88,7 +88,6 @@ def qa(spec: EpisodeSpec, mp4: Path) -> dict:
     path = adir / "score_report.json"
     score = json.loads(path.read_text(encoding="utf8")) if path.exists() else {}
     audio_metrics = {}
-    checks["true_peak_ok"] = bool(loud) and loud["true_peak_dbtp"] <= spec.master.true_peak
     if a and score:
         from .gates.continuity import delivery
 

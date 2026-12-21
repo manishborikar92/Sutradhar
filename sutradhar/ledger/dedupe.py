@@ -1,9 +1,9 @@
 """Is this story already made? Checked in layers, cheapest first, against every story that is
 claimed, in production, produced or published. Every verdict carries its evidence.
 
-    1 same id          the candidate is the same catalog story                    -> duplicate
+    1 same id          the candidate is the same story as a made one              -> duplicate
     2 source anchor    its source range overlaps a made story's range in the same
-                       text, unless the catalog marks them separate_from          -> duplicate
+                       text, unless either marks the other separate_from          -> duplicate
     3 fingerprint      shared cast (overlap coefficient) and key events (Jaccard)  -> duplicate / review
     4 synopsis         TF-IDF cosine of character n-grams on transliterated text  -> duplicate / review
                        (a free-text idea: how much of it a story's text covers)
@@ -12,7 +12,7 @@ claimed, in production, produced or published. Every verdict carries its evidenc
 "review" means an agent must decide and record why (`sutradhar ledger judge`); unattended
 runs treat review as duplicate and move on. Thresholds: config.yaml `dedupe`.
 
-The live-channel layer (titles of uploads made by hand) joins in the publishing phase.
+The live channel (titles of uploads made by hand) is read in by `youtube sync`.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from .text import fold, jaccard, name_key, tokens
 
 @dataclass
 class Candidate:
-    """A story under consideration: a catalog entry, a research dossier or free text."""
+    """A story under consideration: a topic research proposal, a recorded story or free text."""
 
     id: str = ""
     title: str = ""
@@ -39,10 +39,12 @@ class Candidate:
     events: list[str] = field(default_factory=list)
     synopsis: str = ""
     structured: bool = True  # False for free text: no character or event lists to compare
+    separate_from: list[str] = field(default_factory=list)  # stories it shares a range with but is not
 
     @classmethod
     def from_story(cls, s: Story) -> Candidate:
-        return cls(s.id, s.title_en, [s.title_hi, *s.aliases], list(s.anchors), list(s.characters), list(s.events), s.synopsis)
+        names = [s.title_hi, *s.aliases]
+        return cls(s.id, s.title_en, names, list(s.anchors), list(s.characters), list(s.events), s.synopsis, separate_from=list(s.separate_from))
 
     @classmethod
     def from_text(cls, text: str) -> Candidate:
@@ -181,11 +183,11 @@ def compare(c: Candidate, s: Story, led: Ledger, tf: Tfidf, aliases: dict[str, s
     m = Match(other=s.id)
     if c.id and c.id == s.id:
         m.same_id, m.verdict, m.score = True, "duplicate", 1.0
-        m.reasons.append("same catalog story")
+        m.reasons.append("same story")
         return m
     other = Candidate.from_story(s)
-    if c.id and (c.id in s.separate_from or s.id in led.stories.get(c.id, s).separate_from):
-        m.reasons.append("catalog marks them as separate stories")
+    if c.id and (c.id in s.separate_from or s.id in c.separate_from):
+        m.reasons.append("marked as separate stories")
         return m
     for a in c.anchors:
         for b in s.anchors:
@@ -254,7 +256,7 @@ def check(c: Candidate, led: Ledger, *, against: list[Story] | None = None, own_
 
 
 def resolve(text: str, led: Ledger, n: int = 3) -> list[tuple[str, float]]:
-    """The catalog stories a free-text idea most likely is, best first."""
+    """The recorded stories a free-text idea most likely is, best first."""
     tf = Tfidf([Candidate.from_story(s).text() for s in led.stories.values()] + [text])
     scored = sorted(((s.id, tf.coverage(text, Candidate.from_story(s).text())) for s in led.stories.values()), key=lambda x: (-x[1], x[0]))
     return [(i, round(x, 3)) for i, x in scored[:n]]

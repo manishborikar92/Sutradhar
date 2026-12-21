@@ -1,7 +1,8 @@
 """The Score: a timeline of music, effects and ambience, rendered to a pre-master WAV.
 
 An episode's ``score.py`` defines ``compose(s, cues)`` and places sounds on four
-buses at exact times (the same cue times the picture uses, from episode.yaml):
+buses at exact times (the same cue times the picture uses, from episode.yaml and the
+timeline's events):
 
     def compose(s, cues):
         s.drone(0, s.duration)                           # tanpura bed (Pa Sa Sa Sa)
@@ -23,6 +24,7 @@ import numpy as np
 import soundfile as sf
 
 from . import instruments as I
+from . import melody as M
 from . import sfx as X
 from .dsp import SR, convolve_stereo, curve, db, hall_ir, hp, lp, ring_out, samples, seed, to_stereo, tt
 from .theory import SCALES, chord, hz, scale_note
@@ -63,7 +65,8 @@ class Score:
         self.silences: list[tuple[float, float]] = []
         self.hush_shapes: list[dict] = []
         self.bridges: list[dict] = []
-        self.timeline: dict | None = None  # set by the pipeline from 05_timeline.yaml
+        self.timeline: dict | None = None  # set by the pipeline from 03_timeline.yaml
+        self.shots: list[dict] = []  # set by the pipeline from the director's plan (film/plan.json)
         self.music_send = None
         self.spots = []
         self.environments = []
@@ -135,6 +138,68 @@ class Score:
             else:
                 x = I.santoor(f)
             self.put("music", x, st, g, p, send)
+
+    def lead(
+        self,
+        t0: float,
+        t1: float,
+        mood: str,
+        step_hz,
+        instrument: str = "bansuri",
+        g: float = 0.24,
+        p: float = 0.0,
+        seed: int = 0,
+        beat: float = 0.9,
+        start: int | None = None,
+        n: int = 5,
+        send: float = 0.6,
+    ) -> int | None:
+        """A through-composed melodic line from t0 to t1 in a mood (see melody.MOODS), on the
+        bansuri, ravanhatta or santoor. step_hz(k) gives the pitch of raag step k. The line breathes
+        between phrases and lands on a resting note; it returns the step it ended on, so the next
+        section's line can start from there and the melody carries across the cut."""
+        notes = M.line((t1 - t0) / beat, mood, seed=seed, n=n, start=start)
+        glides = M.ornaments(notes, mood, seed=seed)
+        t, prev, last = t0, None, None
+        for (k, b), gl in zip(notes, glides, strict=True):
+            if k is not None:
+                f = step_hz(k)
+                du = b * beat * 0.98
+                if instrument == "bansuri":
+                    x = I.bansuri(f, du, glide_from=prev if gl and prev else None, kan=step_hz(k + 1) if (not gl and b >= 2 and k % 2) else None)
+                elif instrument == "ravanhatta":
+                    x = I.ravanhatta(f, du, glide_from=prev if gl and prev else None)
+                else:
+                    x = I.santoor(f)
+                # each phrase swells and settles: louder on held notes, softer on passing ones
+                self.put("music", x, t, g * (1.0 if b >= 2 else 0.85), p, send, label=instrument)
+                prev, last = f, k
+            else:
+                prev = None
+            t += b * beat
+        return last
+
+    def transitions(self, shots: list[dict] | None = None, g: float = 1.0) -> None:
+        """A sound for each picture transition the director chose, so a change of place is heard as
+        well as seen: a soft air swell under a dissolve, a breath in and a low touch through a dip to
+        black, a shimmer with a divine flash, the creak and swish of the doors, and the cloth of the
+        closing curtain. `shots` is the director's plan, [{t0, in: {kind, dur}}]; by default the film's own."""
+        for sh in self.shots if shots is None else shots:
+            tr = sh.get("in") or {}
+            kind, dur, t = tr.get("kind"), float(tr.get("dur") or 0.0), float(sh["t0"])
+            if kind == "dissolve":
+                self.put("sfx", X.whoosh(max(0.9, dur * 1.6), 180, 1600, 0.55), t - dur * 0.9, 0.14 * g, send=0.5, label="transition:dissolve")
+            elif kind == "dip":
+                self.put("sfx", X.reverse_swell(max(0.8, dur)), t - dur, 0.16 * g, send=0.4, label="transition:dip")
+                self.put("sfx", X.thud(0.5), t + 0.05, 0.12 * g, send=0.5, label="transition:dip")
+            elif kind == "flash":
+                self.put("sfx", X.reverse_swell(0.9), t - 0.85, 0.2 * g, send=0.5, label="transition:flash")
+                self.put("sfx", X.sparkle(18, 1.8, 2200), t, 0.14 * g, send=0.7, label="transition:flash")
+            elif kind == "doors":
+                self.put("sfx", X.wood_creak(0.7, 0.9), t - 0.2, 0.18 * g, send=0.3, label="transition:doors")
+                self.put("sfx", X.rope_swish(0.8, 0.6), t, 0.2 * g, send=0.3, label="transition:doors")
+            elif kind == "curtain":
+                self.put("sfx", X.cloth_unroll(1.2, 0.8), t, 0.22 * g, send=0.3, label="transition:curtain")
 
     def arpeggio(self, t0: float, t1: float, freqs, step: float = 0.3, g: float = 0.5, instrument: str = "santoor", send: float = 0.45) -> None:
         """Repeating broken chord (santoor or sitar) with accents on each 4th note."""
@@ -326,7 +391,7 @@ class Score:
     def beat(self, n: float) -> float:
         """Time of beat n on the episode's tempo map (needs the timeline)."""
         if not self.timeline:
-            raise ValueError("no tempo map: this episode has no 05_timeline.yaml")
+            raise ValueError("no tempo map: this episode has no 03_timeline.yaml")
         return float(self.timeline.get("offset", 0.0)) + n * 60.0 / float(self.timeline["bpm"])
 
     # -------------------------------------------------------------- render

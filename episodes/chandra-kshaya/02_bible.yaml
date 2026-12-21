@@ -1,0 +1,51 @@
+# The film's bible: what it looks and sounds like, who is in it and where it happens.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+tone: "a hushed night story told by one voice, warm and grave, with the sky itself as the proof"
+palette: ["#0B1230", "#101A44", "#F4E7C1", "#E8B04A", "#F2A7A0", "#9FD7FF", "#C8452E"]
+
+cast:
+  - { id: chandra, identity: chandra, role: "the moon, who loves only Rohini and is cursed to waste away", names: ["चंद्रमा", "चाँद"] }
+  - { id: rohini, identity: rohini, role: "the brightest nakshatra, the one he loves", names: ["रोहिणी"] }
+  - { id: nakshatra, identity: "nakshatra(1)", role: "the other twenty-six daughters, left alone", names: ["बहनें", "बेटियाँ"] }
+  - { id: daksha, identity: daksha, role: "their father the Prajapati, whose curse cannot be undone", names: ["दक्ष"] }
+  - { id: deva, identity: "deva(0)", role: "the gods who plead for the moon", names: ["देवता"] }
+  - { id: brahma, identity: brahma, role: "who points the way to Prabhasa", names: ["ब्रह्मा"] }
+  - { id: shiva, identity: shiva, role: "who turns the curse into the waning and the waxing", names: ["शिव"] }
+  - { id: villager, identity: villager, role: "the people of the withering earth", names: [] }
+
+places:
+  - { id: sea, set: seaShore, what: "the night shore at Prabhasa, and the Somnath temple by it" }
+  - { id: glory, set: seaShore, what: "the shore on the night of the boon, the moon whole again" }
+  - { id: night, set: nightStage, what: "the lamp-lit stage under the stars where the moon and his wives are seen" }
+  - { id: swing, set: nightStage, what: "the moon and Rohini on a swing among the stars" }
+  - { id: screen, set: cloth, what: "the shadow-play screen for what is told rather than shown" }
+  - { id: court, set: court, what: "Daksha's court, where the daughters plead and the curse is spoken" }
+  - { id: palace, set: palace, what: "the moon's palace with his twenty-seven wives" }
+  - { id: fields, set: fields, what: "the fields and herbs that wither with the moon" }
+  - { id: wheel, set: nakshatraWheel, what: "the twenty-seven nakshatras round the moon's path" }
+  - { id: wrath, set: sky, what: "the curse as a red sky and a bolt" }
+  - { id: nights, set: sky, what: "night after night of the shrinking moon" }
+  - { id: brahma, set: sky, what: "Brahma in the high sky" }
+  - { id: map, set: sky, what: "the way to Prabhasa where the Saraswati meets the sea" }
+  - { id: turning, set: sky, what: "the moon's phases turning" }
+  - { id: phases, set: sky, what: "a fortnight of waning and a fortnight of waxing" }
+  - { id: lamps, set: sky, what: "the lamps of the jyotirlinga" }
+  - { id: stars, set: sky, what: "the moon's month among the stars" }
+  - { id: town, set: sky, what: "tonight's moon over a sleeping town" }
+  - { id: sky, set: sky, what: "the closing sky" }
+  - { id: stage, set: film, what: "the curtain call" }
+
+music:
+  ensemble: [tanpura, synth pad, tabla, santoor, swarmandal, bansuri, ravanhatta, low drum, shruti box, temple bell, damru, shankh]
+  lead: bansuri
+  mode: shivaranjani
+  tonic: F#
+  tempo: 66
+  meter: "8 (keherwa)"
+  form: "a low drone, a chord pad that changes colour with each place, and a soft keherwa on the tabla carry the whole film without a break; the bansuri carries the moon's love, sorrow and hope, the ravanhatta and a low drum the curse and the withering, the shruti box and bell the penance, and the shankh, damru and a swarmandal sweep come when Shiva appears"
+
+sound_world:
+  - the night sea at Prabhasa
+  - a dry wind over withered fields
+  - crickets under a starry sky
+  - a temple bell by the shore

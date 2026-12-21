@@ -363,14 +363,16 @@ def dove_coo(g: float = 1.0) -> np.ndarray:
 
 
 def wood_creak(g: float = 1.0, dur: float = 0.8) -> np.ndarray:
-    """A wooden beam taking weight: a slow grinding squeak."""
-    n = samples(dur)
+    """A wooden beam taking weight: a slow grinding squeak, the stick-slip of wood on wood as
+    friction noise pulsing at a rate that climbs, swelling in and dying away."""
+    n = samples(dur + 0.6)
     t = tt(n)
-    pulses = np.zeros(n)
-    rate = 40 + 90 * t / dur
-    ph = np.cumsum(rate) / SR
-    pulses[np.diff(np.floor(ph), prepend=0) > 0] = 1
-    return bp(lp(pulses, 4000), 400, 1600, 3) * np.sin(np.pi * t / dur) * g * 6
+    rate = 40 + 90 * np.minimum(t, dur) / dur
+    saw = (np.cumsum(rate) / SR) % 1.0
+    grind = noise(n) * (0.3 + saw**2)
+    # swells in, then rings down to silence instead of stopping
+    env = np.sin(np.pi * np.minimum(t, dur * 0.5) / dur) * np.exp(-np.maximum(0.0, t - dur * 0.5) / (dur * 0.18))
+    return bp(lp(grind * env, 4000), 400, 1600, 3) * g * 2.2
 
 
 def chain_clink(g: float = 1.0) -> np.ndarray:

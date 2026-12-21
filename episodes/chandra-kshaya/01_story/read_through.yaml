@@ -1,0 +1,22 @@
+# Story Editor: read the script through before any voice is recorded, as someone who has never
+# heard the story would hear it, aloud. Note where the picture or sound carries meaning. Answer each question in config.yaml
+# story_edit.questions yes or no, with what in the script shows it. A no means change the script
+# and read it again. Add questions of your own where this story needs them.
+# `script` is the digest of the script you read: `python -m sutradhar check <slug>` prints it,
+# and a changed script must be read again.
+script: "c5b176b9e200"
+reader: story editor (read aloud as a newcomer)
+approved: true          # Manish approved the script, 2026-12-20 16:46Z ("Record it")
+answers:
+  hook: { ok: true, note: "Opens on a question everyone has asked, why the moon wanes and waxes, inside the first sentence, with the sources named right after." }
+  curiosity_gap: { ok: true, note: "The why is held until Shiva's boon at about 92 s; each step (marriage, favour, complaint, curse) raises how it can end." }
+  names: { ok: true, note: "Only five names: Daksha, the moon, Rohini, Brahma, Shiva; each is introduced with what they are (prajapati, the most beautiful, and so on)." }
+  followable: { ok: true, note: "Told in order with one cause per line: favour, complaint, curse, fading, plea, refusal, advice, penance, boon, place." }
+  spoken_naturalness: { ok: true, note: "Short spoken phrases with pauses (the references' 2 to 6 word rhythm); no written-only words; quotes are reported by the narrator." }
+  show_over_tell: { ok: true, note: "The picture carries the twenty-seven star wives, the fading moon, the dry fields, the sea at Prabhasa; the words name only what the picture cannot." }
+  turns: { ok: true, note: "The turn is a reversal of expectation: the curse cannot be undone, yet Shiva changes its shape rather than breaking it." }
+  one_incident: { ok: true, note: "One incident, the curse and its cure, from the marriage to the boon; Somnath and the stars are its aftermath, not a second story." }
+  who_speaks: { ok: true, note: "Only the narrator speaks. The sisters' complaint and Daksha's refusal are reported as 'they said' and 'Daksha said'." }
+  ending: { ok: true, note: "The ending answers the opening question with the sky the viewer can check tonight, then asks them to look, then the curtain line." }
+  earned_payoff: { ok: true, note: "The opening question (why the moon changes) is answered by the boon, and the crescent on Shiva and the 27 nakshatras pay off the 27 wives." }
+changes: "Moved the crescent on Shiva's head to 'tradition says', since neither chapter read states it; named both sources in the narration; ended on the viewer's own moon."

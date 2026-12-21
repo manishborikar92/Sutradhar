@@ -1,4 +1,4 @@
-"""Narration (phase 4): ElevenLabs takes per script line, cached in the episode, checked,
+"""Narration: ElevenLabs takes per script line, cached in the episode, checked,
 laid on the timeline and mixed under the score.
 
     status(root)            can this machine make narration now, and is it licensed for the channel

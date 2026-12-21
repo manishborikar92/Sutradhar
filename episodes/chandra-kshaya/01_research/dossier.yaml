@@ -1,0 +1,155 @@
+# Researcher: what the sources say, quoted word for word, before a line is written.
+# `python -m sutradhar check chandra-kshaya` runs the research gate on this file.
+story_id: chandra-kshaya
+question: >
+  Why does the moon wane and wax every month, how is that tied to Daksha's daughters and to Shiva
+  at Prabhasa (Somnath), and what in the sky today matches the twenty-seven wives?
+sources:
+  - id: ganguli
+    title: The Mahabharata, Book 9, Shalya Parva, Section XXXV
+    kind: translation
+    edition: Kisari Mohan Ganguli, The Mahabharata of Krishna-Dwaipayana Vyasa (1883-1896)
+    url: https://mahabharataonline.com/translation/mahabharata_09035.php
+    accessed: "2026-12-20"
+  - id: shiva
+    title: Shiva Purana, Koti Rudra Samhita, Chapter 14, The origin of the Jyotirlinga Somanatha
+    kind: translation
+    edition: J. L. Shastri (Motilal Banarsidass), as published on wisdomlib.org
+    url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226515.html
+    accessed: "2026-12-20"
+  - id: stations
+    title: Lunar station (Wikipedia)
+    kind: secondary
+    url: https://en.wikipedia.org/wiki/Lunar_station
+    accessed: "2026-12-20"
+facts:
+  - id: daughters
+    claim: Daksha had twenty-seven daughters and gave all of them in marriage to the moon, Soma.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "Daksha had seven and twenty daughters, O king!"
+  - id: daughters-s
+    claim: The Shiva Purana also says Daksha gave his twenty-seven daughters, Ashvini and the others, to the moon.
+    source: shiva
+    ref: Koti Rudra Samhita 14.5
+    quote: "his daughters, twenty-seven in number, Aśvinī and others, were given in marriage to the moon by Dakṣa"
+  - id: rohini
+    claim: Rohini was the most beautiful of them and the moon delighted in her.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "In wealth of beauty, however, Rohini was the foremost of them all."
+  - id: rohini-s
+    claim: Of his twenty-seven wives the moon loved none as much as Rohini.
+    source: shiva
+    ref: Koti Rudra Samhita 14.8
+    quote: "Out of his twenty-seven wives he did not love any one so much at anytime as he loved Rohiṇī."
+  - id: complaint
+    claim: The other wives went to their father and complained that the moon lived only with Rohini.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "Soma doth not live with us! He always payeth court to Rohini only!"
+  - id: curse
+    claim: Daksha grew angry and cursed the moon with a wasting disease.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "Hearing these words, the adorable Daksha, O king, became angry"
+  - id: curse-s
+    claim: The Shiva Purana gives the curse as a wasting disease that took hold at once.
+    source: shiva
+    ref: Koti Rudra Samhita 14.18-19
+    quote: "Just as he cursed him, the moon contracted consumption within a trice."
+  - id: waste
+    claim: The moon began to waste away day by day.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "Afflicted with phthisis, Sasin began to waste away day by day."
+  - id: world
+    claim: As the moon wasted, plants stopped growing and every creature grew thin.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "Indeed, owing to the wasting of Soma, all creatures began to be emaciated."
+  - id: hare
+    claim: The moon is called the god who has the hare for his mark.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "the god having the hare for his mark replied unto them"
+  - id: gods
+    claim: The gods went to Daksha to ask him to take back the curse, and he said his words could not be undone.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "The gods then, having heard those words, repaired to Daksha and said,"
+  - id: word
+    claim: Daksha said it was impossible to make his words become otherwise.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "It is impossible to make my words become otherwise!"
+  - id: place
+    claim: The remedy lay in the west, where the Sarasvati meets the ocean.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "Proceeding to the western Ocean at the spot where the Sarasvati mingles with the Ocean,"
+  - id: brahma
+    claim: Brahma told the moon to go to the shrine at Prabhasa with the gods and worship Shiva with the Mrityunjaya rites.
+    source: shiva
+    ref: Koti Rudra Samhita 14.33
+    quote: "Let the moon go to the auspicious shrine at Prabhāsa along with the gods."
+  - id: tapas
+    claim: The moon did penance for six months.
+    source: shiva
+    ref: Koti Rudra Samhita 14.39
+    quote: "The moon performed the penance incessantly for six months."
+  - id: mantra
+    claim: He repeated the Mrityunjaya mantra a hundred million times.
+    source: shiva
+    ref: Koti Rudra Samhita 14.40
+    quote: "The moon repeated the Mṛtyuñjaya mantra a hundred million times."
+  - id: boon
+    claim: Shiva granted that the moon would wane through one fortnight and grow through the next.
+    source: shiva
+    ref: Koti Rudra Samhita 14.45
+    quote: "O moon, let your digit decline day by day in one fortnight and increase steadily in another."
+  - id: boon-s
+    claim: The Mahabharata gives the same rule, half the month waning and half waxing.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "For half the month Soma shall wane every day, and for half the month (following) he will wax every day!"
+  - id: someshvara
+    claim: Shiva stayed at Prabhasa under the name Someshvara.
+    source: shiva
+    ref: Koti Rudra Samhita 14.50-51
+    quote: "Śiva stayed there in the name- of Someśvara."
+  - id: first
+    claim: Somanatha is praised as the first of the twelve jyotirlingas.
+    source: shiva
+    ref: Koti Rudra Samhita 14.3
+    quote: "The first among them is glorified as Somanātha."
+  - id: prabhasa
+    claim: Because the moon regained his light there, the tirtha is called Prabhasa.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "It is for this reason, O lord of earth, that that tirtha is known by the name of Prabhasa,"
+  - id: sidereal
+    claim: The moon takes about 27 and a third days to go once round the stars, the sidereal month.
+    source: stations
+    ref: Lunar station, introduction
+    quote: "A sidereal month lasts about 27+1/3 days."
+  - id: wives
+    claim: In Hindu mythology the nakshatras are the wives of Chandra, the moon.
+    source: stations
+    ref: Lunar station, Hindu nakshatras
+    quote: "The nakshatras were wives of Chandra, the moon god."
+variants:
+  - what: How the cure came. The Mahabharata has the gods learn from Daksha that the moon must bathe where the Sarasvati meets the western sea; the Shiva Purana has Brahma send him to Prabhasa to worship Shiva, who grants the half-month rule.
+    sources: [ganguli, shiva]
+    choice: The film follows both, as they agree on the place and the rule; Brahma's advice and Shiva's boon are told as the Shiva Purana's, named on screen and in the narration.
+  - what: The name of the disease. The Mahabharata says phthisis, the Shiva Purana consumption and the wasting disease.
+    sources: [ganguli, shiva]
+    choice: The film says क्षय रोग, which is both.
+not_in_source:
+  - The crescent on Shiva's head; neither chapter read says it. The film gives it as what tradition holds, never as these texts' words.
+  - Rohini being the moon's only true love in a romantic sense beyond "took great delight in her"; the film keeps to his favour for her.
+verdict: go
+why: >
+  Both texts tell the incident whole: twenty-seven wives, one favoured, the complaint, the curse, a
+  wasting moon and a wasting world, a word that cannot be taken back, the cure at Prabhasa and the
+  half-month rule, which is the moon the viewer sees every month.

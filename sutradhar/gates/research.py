@@ -73,7 +73,7 @@ def _spoken_share_ok(s: Script, duration: float, cfg: dict) -> tuple[bool, str]:
         body.append(rest.strip() if sep and len(head) <= 24 and " " not in head.strip() else ln.text.strip())
     est = sum(aksharas(t) for t in body) / aps + 0.35 * len(body)
     limit = duration * max_share
-    return est <= limit + 1e-6, f"estimated speech {est:.1f}s exceeds {limit:.1f}s ({max_share:.0%} of {duration:.1f}s): cut lines, never speed up"
+    return est <= limit + 1e-6, f"estimated speech {est:.1f}s exceeds {limit:.1f}s ({max_share:.0%} of {duration:.1f}s): narrow the story and cut lines"
 
 
 def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:

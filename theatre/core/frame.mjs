@@ -1,0 +1,115 @@
+// The frame and its layers. The main canvas holds the picture; a quarter-size "light" canvas holds
+// everything that glows (flames, gold, halos) and is blurred and added back as bloom.
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs';
+
+export const W = 1080;
+export const H = 1920;
+export const LIGHT_SCALE = 0.25;
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const FONTS = path.resolve(here, '../fonts');
+let fontsReady = false;
+
+export function registerFonts() {
+  if (fontsReady) return;
+  // every typeface the films use, named by the file's prefix
+  const family = (f) => (f.startsWith('noto') ? 'Noto Sans Devanagari' : f.startsWith('tiro') ? 'Tiro Devanagari Hindi' : f.startsWith('rozha') ? 'Rozha One' : 'Poppins');
+  for (const f of fs.readdirSync(FONTS).filter((x) => x.endsWith('.woff2'))) GlobalFonts.registerFromPath(path.join(FONTS, f), family(f));
+  fontsReady = true;
+}
+
+export function canvas(w, h) {
+  return createCanvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+}
+
+export class Frame {
+  constructor() {
+    registerFonts();
+    this.cv = canvas(W, H);
+    this.ctx = this.cv.getContext('2d');
+    this.light = canvas(W * LIGHT_SCALE, H * LIGHT_SCALE);
+    this.lx = this.light.getContext('2d');
+    this.scratch = canvas(W * 0.5, H * 0.5);
+    this.sx = this.scratch.getContext('2d');
+    this.glowCv = canvas(W * LIGHT_SCALE, H * LIGHT_SCALE);
+    this.gx = this.glowCv.getContext('2d');
+    this.glowCv2 = canvas(W * LIGHT_SCALE, H * LIGHT_SCALE);
+    this.gx2 = this.glowCv2.getContext('2d');
+  }
+
+  begin() {
+    const { ctx, lx } = this;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.filter = 'none';
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    lx.setTransform(1, 0, 0, 1, 0, 0);
+    lx.clearRect(0, 0, this.light.width, this.light.height);
+    this.subjects = []; // who is on screen this frame: puppets (stage/puppet.mjs) and appear()
+  }
+
+  /** Run `draw(ctx)` on the main canvas and again, scaled down, on the light canvas. */
+  /**
+   * Say that a character is on screen though no puppet of theirs is drawn: the moon's face is
+   * Chandra, a jyotirlinga is Shiva, a shadow on the cloth is whoever casts it. (x, y, r) is
+   * where, in `ctx`'s current transform; with no place the whole frame. The continuity check
+   * reads it; a thumbnail frames only puppets (key).
+   */
+  appear(ctx, id, x = null, y = null, r = 80, { alpha = 1 } = {}) {
+    if (!this.subjects || alpha < 0.3) return;
+    if (x == null) {
+      this.subjects.push({ id, box: [0, 0, W, H], headC: [W / 2, H / 2], headR: 0, alpha, key: false });
+      return;
+    }
+    const m = ctx.getTransform();
+    const cx = m.a * x + m.c * y + m.e, cy = m.b * x + m.d * y + m.f, rr = r * Math.hypot(m.a, m.b);
+    this.subjects.push({ id, box: [cx - rr, cy - rr, cx + rr, cy + rr], headC: [cx, cy], headR: rr, alpha, key: false });
+  }
+
+  emissive(draw) {
+    const { ctx, lx } = this;
+    const m = ctx.getTransform();
+    lx.save();
+    lx.setTransform(m.a * LIGHT_SCALE, m.b * LIGHT_SCALE, m.c * LIGHT_SCALE, m.d * LIGHT_SCALE, m.e * LIGHT_SCALE, m.f * LIGHT_SCALE);
+    lx.globalAlpha = ctx.globalAlpha;
+    draw(lx, true);
+    lx.restore();
+  }
+
+  /**
+   * A soft halo behind a figure: draw its silhouette small, blur it there and add it back.
+   * `draw(ctx)` must draw the figure with the main canvas's current transform in mind.
+   */
+  halo(draw, { color = '#ffd27a', radius = 14, alpha = 0.55, op = 'screen' } = {}) {
+    const { ctx, gx, glowCv } = this;
+    const m = ctx.getTransform();
+    gx.setTransform(1, 0, 0, 1, 0, 0);
+    gx.clearRect(0, 0, glowCv.width, glowCv.height);
+    gx.save();
+    gx.setTransform(m.a * LIGHT_SCALE, m.b * LIGHT_SCALE, m.c * LIGHT_SCALE, m.d * LIGHT_SCALE, m.e * LIGHT_SCALE, m.f * LIGHT_SCALE);
+    draw(gx);
+    gx.restore();
+    gx.save();
+    gx.globalCompositeOperation = 'source-in';
+    gx.fillStyle = color;
+    gx.fillRect(0, 0, glowCv.width, glowCv.height);
+    gx.restore();
+    const { gx2, glowCv2 } = this;
+    gx2.setTransform(1, 0, 0, 1, 0, 0);
+    gx2.clearRect(0, 0, glowCv2.width, glowCv2.height);
+    gx2.filter = `blur(${(radius * LIGHT_SCALE).toFixed(2)}px)`;
+    gx2.drawImage(glowCv, 0, 0);
+    gx2.filter = 'none';
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = op;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(glowCv2, 0, 0, W, H);
+    ctx.restore();
+  }
+}

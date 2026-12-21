@@ -2,7 +2,7 @@
 
 thumbnail <slug>             draw the thumbnail options from the built film; check them
 metadata <slug>              check the release text; write episodes/<slug>/metadata.md and .json
-package <slug>               check 07_release.yaml and build build/<slug>/release (no network)
+package <slug>               check 04_release.yaml and build build/<slug>/release (no network)
 youtube auth                 sign in to the channel in the browser; saves the refresh token
 youtube check [--enable]     who is signed in; pins the channel in ledger/control.yaml;
                              --enable turns publishing on in the local ledger

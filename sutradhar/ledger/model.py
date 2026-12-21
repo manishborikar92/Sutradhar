@@ -1,12 +1,12 @@
-"""What the ledger holds. Four files under ledger/, all YAML, all tracked in git:
+"""What the ledger holds. Three files under ledger/, all YAML, all tracked in git:
 
-    catalog.yaml    every story the channel could tell, one entry per canonical story
-    videos.yaml     every production: its story, status, identity and fingerprint, costs, YouTube id
+    videos.yaml     every production: the story it tells (as research chose and verified it),
+                    status, source commit, costs, YouTube id
     research.yaml   duplicate judgments and stories researched and dropped, with reasons
     control.yaml    the kill switch, the daily publish slot and the budgets
 
-The live YouTube channel is the ground truth for what is published; the publishing phase
-reconciles videos.yaml with it.
+The live YouTube channel is the ground truth for what is published; publishing
+reconciles videos.yaml with it (`youtube sync`).
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 ID_RE = r"^[a-z0-9][a-z0-9-]{1,60}$"
-STORY_STATUS = ("available", "claimed", "produced", "published", "rejected", "blocked")
 VIDEO_STATUS = (
     "claimed",  # story reserved, episode folder made
     "in_production",  # at least one authored stage passed
@@ -72,7 +71,8 @@ class Anchor(BaseModel):
 
 
 class Story(BaseModel):
-    """One canonical story. Its id never changes and two films never share one."""
+    """One canonical story, as topic research found and sourced it (sutradhar.ledger.topics).
+    Its id never changes and two live films never share one."""
 
     id: str = Field(pattern=ID_RE)
     title_en: str
@@ -85,8 +85,6 @@ class Story(BaseModel):
     events: list[str] = []  # key events, short phrases
     synopsis: str
     separate_from: list[str] = []  # stories that share an anchor range but are different tales
-    status: Literal[STORY_STATUS] = "available"  # type: ignore[valid-type]
-    priority: int = Field(default=3, ge=1, le=5)
     notes: str = ""
 
     @model_validator(mode="after")
@@ -104,19 +102,22 @@ class Claim(BaseModel):
 
 class Video(BaseModel):
     slug: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,60}$")
-    story_id: str
+    story: Story  # what the film tells, written by `claim` from the topic research
     status: Literal[VIDEO_STATUS] = "claimed"  # type: ignore[valid-type]
     claim: Claim | None = None
     topic: str = ""
-    identity: dict = {}  # the bible's declared identity (Bible.declared), for the next film's check
-    fingerprint: dict = {}  # what the approved film measured as (sutradhar.identity.fingerprint)
+    source_commit: str = ""  # the commit its sources were made at: check it out and `make` to make it again
     approved_at: str = ""
     sha256: str = ""  # of the approved video
     made_with: dict = {}  # tool versions the approved video was rendered with (python -m sutradhar repro)
-    youtube: dict = {}  # id, url, privacy, publish_at, playlist (publishing phase)
+    youtube: dict = {}  # id, url, privacy, publish_at, playlist
     costs: dict = {}  # voice_chars, ... per run
     notes: str = ""
     history: list[dict] = []  # status changes: {at, status, why}
+
+    @property
+    def story_id(self) -> str:
+        return self.story.id
 
 
 class Judgment(BaseModel):
