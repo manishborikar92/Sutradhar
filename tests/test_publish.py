@@ -74,7 +74,7 @@ def fake_thumbnails(root, release=RELEASE, **report):
             "file": f"{it['name']}.jpg",
         }
         posters.append(p | report)
-    rep = {"slug": SAMPLE, "spec": TH.spec_hash(r.thumbnail), "pick": r.thumbnail.pick, "posters": posters}
+    rep = {"slug": SAMPLE, "spec": TH.spec_hash(r.thumbnail), "video": TH.drawn_from(root, SAMPLE), "pick": r.thumbnail.pick, "posters": posters}
     (out / "report.json").write_text(json.dumps(rep), encoding="utf-8")
     return rep
 
@@ -463,6 +463,14 @@ def test_a_thumbnail_drawn_from_an_older_plan_is_drawn_again(root):
     with pytest.raises(R.ReleaseError, match="thumbnails_drawn"):
         (root / "episodes" / SAMPLE / R.RELEASE_FILE).write_text(yaml.safe_dump(as_read(root, rel), allow_unicode=True), encoding="utf-8")
         R.build(root, SAMPLE, 3.0)
+
+
+def test_covers_drawn_before_the_film_was_made_again_are_drawn_again(root):
+    r = R.Release(**as_read(root))
+    assert TH.gate_thumbnail(root, SAMPLE, r, 3.0).checks["thumbnails_drawn"][0]
+    mp4 = root / "build" / SAMPLE / "output" / "sample.mp4"
+    mp4.write_bytes(mp4.read_bytes() + b"made again")  # a new render: a redesigned character, a changed set
+    assert not TH.gate_thumbnail(root, SAMPLE, r, 3.0).checks["thumbnails_drawn"][0]
 
 
 def test_a_title_is_never_used_twice(root):

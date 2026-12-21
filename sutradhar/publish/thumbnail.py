@@ -39,6 +39,15 @@ def spec_hash(th: Thumbnail) -> str:
     return hashlib.sha256(json.dumps(th.model_dump(), sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def drawn_from(root: Path, slug: str) -> str:
+    """The film the thumbnails are drawn from: its render's sha256 ("" before any render). Covers
+    drawn before the film was made again (a redesigned character, a changed set) are stale."""
+    from ..review import file_sha256
+
+    mp4 = build_dir(root, slug) / "output" / f"{slug}.mp4"
+    return file_sha256(mp4) if mp4.exists() else ""
+
+
 def items(th: Thumbnail) -> list[dict]:
     """What the renderer draws: each option as a 9:16 card."""
     out = []
@@ -95,7 +104,7 @@ def render(root: Path, slug: str, r: Release) -> dict:
         _jpg(out / f"{p['name']}.png", out / f"{p['name']}.jpg", max_bytes)
         p["file"] = f"{p['name']}.jpg"
     _contact(out, len(r.thumbnail.options), r.thumbnail.pick)
-    report = {"spec": spec_hash(r.thumbnail), "posters": posters}
+    report = {"spec": spec_hash(r.thumbnail), "video": drawn_from(root, slug), "posters": posters}
     (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
 
@@ -138,7 +147,8 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
     g.add("pick_valid", 1 <= th.pick <= len(th.options), f"pick is an option's number, 1..{len(th.options)}")
     report = report if report is not None else load_report(root, slug)
     fresh = bool(report) and report.get("spec") == spec_hash(th) and len(report.get("posters", [])) == len(th.options)
-    g.add("thumbnails_drawn", fresh, f"draw them from the current 04_release.yaml: `python -m sutradhar thumbnail {slug}`")
+    fresh = fresh and report.get("video", "") == drawn_from(root, slug)
+    g.add("thumbnails_drawn", fresh, f"draw them from the current 04_release.yaml and film: `python -m sutradhar thumbnail {slug}`")
     if not fresh:
         return g
     out = thumbs_dir(root, slug)

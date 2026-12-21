@@ -363,7 +363,7 @@ def _package(c: Ctx) -> Outcome:
         r = R.load_release(c.root, c.slug)
         if r is not None and r.thumbnail is not None:
             rep = TH.load_report(c.root, c.slug)
-            if not rep or rep.get("spec") != TH.spec_hash(r.thumbnail):
+            if not rep or rep.get("spec") != TH.spec_hash(r.thumbnail) or rep.get("video", "") != TH.drawn_from(c.root, c.slug):
                 TH.render(c.root, c.slug, r)
         man = R.build(c.root, c.slug, load_episode(c.root, c.slug).duration)
     except R.ReleaseError as e:
