@@ -331,10 +331,13 @@ def paper_snap(g: float = 1.0) -> np.ndarray:
 
 
 def wing_flap(g: float = 1.0, beats: int = 3, rate: float = 7.0) -> np.ndarray:
-    """A bird's wingbeats: soft thumping whooshes."""
-    n = samples(beats / rate + 0.2)
+    """A bird's wingbeats: soft thumping whooshes, the last one easing away in the air."""
+    peak = (beats - 0.5) / rate  # the last beat at its loudest
+    n = samples(peak + 0.5)
     t = tt(n)
-    env = np.clip(np.sin(2 * np.pi * rate * t), 0, 1) ** 2 * (t < beats / rate)
+    # between beats the air never falls fully still, so no beat stops dead
+    env = np.where(t < peak, 0.2 + 0.8 * (0.5 - 0.5 * np.cos(2 * np.pi * rate * t)) ** 1.5, np.exp(-(t - peak) / 0.05))
+    env *= np.clip(t / 0.03, 0, 1)  # and it starts soft
     return lp(noise(n), 1400, 2) * env * g * 1.2
 
 
@@ -382,7 +385,7 @@ def chain_clink(g: float = 1.0) -> np.ndarray:
     r = rng()
     for _ in range(4):
         s, f = samples(r.uniform(0, 0.25)), r.uniform(2800, 5200)
-        m = samples(0.2)
+        m = samples(0.35)  # long enough for the clink to ring down to nothing
         x = tt(m)
         out[s : s + m] += (np.sin(2 * np.pi * f * x) * np.exp(-x / 0.04))[: n - s] * r.uniform(0.4, 1)
     return out * g * 0.3
