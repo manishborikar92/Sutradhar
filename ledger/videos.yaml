@@ -36,7 +36,7 @@ videos:
     - hanuman-sanjeevani
     - hanuman-sun
     notes: One incident of the crossing (Sundara Kanda 1).
-  status: scheduled
+  status: verified
   claim:
     by: manual
     at: '2026-12-12T13:51:49Z'
@@ -163,7 +163,7 @@ videos:
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: HnmmNeQYkcM
     url: https://youtu.be/HnmmNeQYkcM
-    privacy: private
+    privacy: public
     uploaded_at: '2026-12-15T04:29:47Z'
     upload_status: processed
     thumbnail: set
@@ -205,6 +205,9 @@ videos:
   - at: '2026-12-15T04:33:01Z'
     status: scheduled
     why: 'retired JXw4MBLm8bs: deleted'
+  - at: '2026-12-21T17:05:34Z'
+    status: verified
+    why: public on the channel and processed
 - slug: nachiketa
   story:
     id: nachiketa
@@ -238,7 +241,7 @@ videos:
       three boons, and refuses wealth and long life to learn what lies beyond death.
 
       '
-  status: scheduled
+  status: verified
   claim:
     by: auto-20261213T135920
     at: '2026-12-13T13:59:20Z'
@@ -393,7 +396,7 @@ videos:
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: 8hovbRjUuSs
     url: https://youtu.be/8hovbRjUuSs
-    privacy: private
+    privacy: public
     uploaded_at: '2026-12-15T04:34:28Z'
     upload_status: processed
     thumbnail: set
@@ -467,6 +470,9 @@ videos:
   - at: '2026-12-15T04:35:33Z'
     status: scheduled
     why: 'retired YBt3bREReeE: deleted'
+  - at: '2026-12-21T17:05:34Z'
+    status: verified
+    why: public on the channel and processed
 - slug: yaksha-prashna
   story:
     id: yaksha-prashna
@@ -498,7 +504,7 @@ videos:
       his stepmother''s son; the Yaksha, Dharma himself, restores them all.
 
       '
-  status: packaged
+  status: scheduled
   claim:
     by: run-20261216T134040
     at: '2026-12-16T13:40:41Z'
@@ -519,6 +525,19 @@ videos:
     hyperframes: 0.9.70
   youtube:
     title: 'Yaksha Prashna: chaar bhai jheel par gire, Yudhishthir ne kya jawab diya?'
+    marker: sutradhar-r31229b19c218
+    publish_at: '2026-12-22T13:00:00Z'
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: doPyPP8An28
+    url: https://youtu.be/doPyPP8An28
+    privacy: private
+    uploaded_at: '2026-12-21T17:04:40Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-21T17:05:15Z'
+    captions_id: AUieDabi7ws-PmHr2IyVwDI320cpxi-0RdSKztqpIZmKl3f6ibPimw
+    captions: uploaded
+    playlist_id: PLRBFx-9fd4m8
   costs:
     voice_chars: 1751.0
     renders: 1.0
@@ -536,6 +555,15 @@ videos:
   - at: '2026-12-19T16:44:05Z'
     status: packaged
     why: release folder built
+  - at: '2026-12-21T17:04:10Z'
+    status: uploading
+    why: upload started for 2026-12-22T13:00:00Z
+  - at: '2026-12-21T17:04:40Z'
+    status: uploaded
+    why: YouTube id doPyPP8An28
+  - at: '2026-12-21T17:05:21Z'
+    status: scheduled
+    why: private, public at 2026-12-22T13:00:00Z
 - slug: chandra-kshaya
   story:
     id: chandra-kshaya
@@ -576,6 +604,7 @@ videos:
       Daksha's word cannot be taken back, so the moon goes to Prabhasa, where the Sarasvati meets the western sea,
       and worships Shiva; the curse is softened so that he wanes for half the month and waxes for the other half,
       and Shiva stays there as Somanatha.
+  status: in_production
   claim:
     by: experiment
     at: '2026-12-20T16:40:47Z'
@@ -585,6 +614,9 @@ videos:
   - at: '2026-12-20T16:40:47Z'
     status: claimed
     why: claimed by experiment
+  - at: '2026-12-21T16:00:42Z'
+    status: in_production
+    why: run run-20261221T160042
 - slug: ketaki-curse
   story:
     id: ketaki-curse
