@@ -180,9 +180,11 @@ def _script(c: Ctx) -> Outcome:
         return Outcome("skipped", "no narration: the script is optional")
     if not written:
         return Outcome("needs_author", "write every line the film says, comparing 3+ hooks and citing dossier facts", write=[f])
+    from ..film import words
     from ..gates import gate_script
 
-    g = gate_script(sc, d.get("research"), brief, brief.duration if brief else 0, c.root)
+    measured = P.spoken_end(words(c.root, c.slug, d.get("timeline"))) if brief and brief.voice and d.get("timeline") else None
+    g = gate_script(sc, d.get("research"), brief, brief.duration if brief else 0, c.root, spoken_end=measured)
     if not g.passed:
         return Outcome("needs_author", "fix the script", [f], g.failures(), repair=True)
     if not (brief and brief.voice):

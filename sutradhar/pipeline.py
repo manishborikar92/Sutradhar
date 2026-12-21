@@ -47,6 +47,11 @@ class GateFailed(RuntimeError):
 
 
 # ------------------------------------------------------------------ pre-production
+def spoken_end(words: dict) -> float | None:
+    """When the recorded narration's last word ends, in film time; None before there are takes."""
+    return max((w[2] for line in words.values() for w in line), default=None)
+
+
 def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     """Every pre-production gate in order. A missing document is a failed gate."""
     edir = episode_dir(root, slug)
@@ -65,13 +70,14 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         out.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
     out.append(G.gate_story(d["story"], duration, root) if d["story"] else missing("story", "01_story/beats.yaml"))
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
+    words = film.words(root, slug, d["timeline"]) if (b and b.voice and written and d["timeline"]) else {}
     if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
-        out.append(G.gate_script(d["script"], d["research"], b, duration, root) if written else missing("script", "01_story/script.yaml"))
+        script_gate = G.gate_script(d["script"], d["research"], b, duration, root, spoken_end=spoken_end(words)) if written else None
+        out.append(script_gate or missing("script", "01_story/script.yaml"))
     if written and b and b.voice:  # read through before any voice is recorded
         out.append(G.gate_read_through(d["read_through"], d["script"], root))
     out.append(G.gate_bible(d["bible"], d["story"], root) if d["bible"] else missing("bible", "02_bible.yaml"))
     out.append(library_gate(root)[0])  # the characters the bible casts, before anything is animated
-    words = film.words(root, slug, d["timeline"]) if (b and b.voice and written and d["timeline"]) else {}
     out.append(G.gate_timeline(d["timeline"], duration, words=words) if d["timeline"] else missing("timeline", "03_timeline.yaml"))
     if narrated(root, slug, d):
         out.append(voice_gate(root, slug, d, duration))

@@ -216,6 +216,15 @@ def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None) -
         not long_hush,
         f"the music never stops: a hush is a held breath of at most {MAX_HUSH_S} s, these are stops: {long_hush}",
     )
+    # a narrated film ends as its curtain closes, not on a long tail of music after the last word
+    spoken = [w[2] for line in (words or {}).values() for w in line]
+    max_tail = float(config()["story"]["max_tail_s"])
+    tail = duration - max(spoken) if spoken else 0.0
+    g.add(
+        "ending_not_drawn_out",
+        tail <= max_tail + 1e-6,
+        f"the film runs {tail:.1f}s past its last spoken word (at most {max_tail:.1f}s): end it as the curtain closes, not on a long music tail",
+    )
     ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
     g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
     return g

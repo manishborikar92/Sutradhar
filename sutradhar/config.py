@@ -26,7 +26,7 @@ DEFAULTS: dict = {
     "claims": {"ttl_hours": 48},
     "run": {"max_repairs": 3, "min_free_gb": 5},
     "voice": {"usage_max_age_minutes": 60, "margin": 1.2, "default_chars_per_video": 900},
-    "story": {"max_hook_s": 3.0, "min_turn_share": 0.35, "max_turn_share": 0.85},
+    "story": {"max_hook_s": 3.0, "min_turn_share": 0.35, "max_turn_share": 0.85, "max_tail_s": 3.0},
     "script": {
         "max_segment_aksharas": 140,
         "min_devanagari_share": 0.85,

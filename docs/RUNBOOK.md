@@ -118,7 +118,8 @@ Write every line the narrator says or the screen shows in `01_story/script.yaml`
 each line name the dossier `facts` it rests on (only `framing` lines, a title or a question to
 the viewer, state nothing). Hindi in Devanagari, each line under `script.max_segment_aksharas`,
 the spoken time within `script.max_speech_share` of the film at
-`script.target_aksharas_per_second`. Give a line a short `direction` (one or two words:
+`script.target_aksharas_per_second` (an estimate until the takes are recorded; then the film need
+only hold the takes). Give a line a short `direction` (one or two words:
 `warmly`, `awed`). Where a line names someone on purpose who is not on screen (a source's title,
 reported speech, a god yet to come), list their cast id in `offscreen`. The film ends on its own
 last line: no "part 2", no trailing question.
@@ -158,8 +159,9 @@ Write the bible and the timeline ([the documents](PRODUCTION.md#the-episode)):
   `mood` for the lead), and the events the picture and the sound share, anchored to the words
   (`sync: word`, `line`, `word`).
 
-Set the duration in the brief and `episode.yaml` from the takes. `python -m sutradhar check
-<slug>` shows every failure at once.
+Set the duration in the brief and `episode.yaml` from the takes: the film ends as the curtain closes,
+at most `story.max_tail_s` after its last spoken word, never on a long tail of music.
+`python -m sutradhar check <slug>` shows every failure at once.
 
 ## film
 

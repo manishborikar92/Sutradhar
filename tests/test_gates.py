@@ -425,3 +425,12 @@ def test_measure_reads_motion_and_the_music_bed():
     m = F.picture(x)
     assert m["motion_median"] > 5 and m["still_share"] < 0.1
     assert F.picture(np.zeros((40, 128, 72), np.float32))["still_share"] == 1.0
+
+
+def test_a_narrated_film_ends_soon_after_its_last_spoken_word():
+    words = {"last": [["सत्य", 33.2, 34.0]]}
+    assert G.gate_timeline(timeline(), 36.5, words=words).checks["ending_not_drawn_out"][0]
+    g = G.gate_timeline(timeline(), DUR, words=words)
+    assert not g.checks["ending_not_drawn_out"][0], "six seconds of music after the last word"
+    # a film without takes (written or wordless) has no last word to measure from
+    assert G.gate_timeline(timeline(), DUR).checks["ending_not_drawn_out"][0]

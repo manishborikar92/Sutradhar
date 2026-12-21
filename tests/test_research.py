@@ -150,3 +150,12 @@ def test_retention_script_gates_reject_weak_hooks_cliches_and_overstuffed_lines(
 
     crowded = gate_script(script(GOOD), dossier(), brief(duration=10), 10)
     assert not crowded.checks["spoken_duration_fits"][0]
+
+
+def test_recorded_takes_replace_the_spoken_estimate():
+    # an estimate keeps a script from outgrowing its film before recording; once recorded, the film
+    # need only hold the takes, so its length can end close behind the last line
+    crowded = script(GOOD)
+    assert not gate_script(crowded, dossier(), brief(duration=10), 10).checks["spoken_duration_fits"][0]
+    assert gate_script(crowded, dossier(), brief(duration=10), 10, spoken_end=8.2).checks["spoken_duration_fits"][0]
+    assert not gate_script(crowded, dossier(), brief(duration=10), 10, spoken_end=10.6).checks["spoken_duration_fits"][0]

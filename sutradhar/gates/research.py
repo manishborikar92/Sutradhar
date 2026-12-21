@@ -61,10 +61,14 @@ def _opening_text(s: Script) -> str:
     return " ".join(body.lower().split())
 
 
-def _spoken_share_ok(s: Script, duration: float, cfg: dict) -> tuple[bool, str]:
+def _spoken_share_ok(s: Script, duration: float, cfg: dict, spoken_end: float | None = None) -> tuple[bool, str]:
     spoken = [ln for ln in s.lines if ln.kind != "caption"]
     if duration <= 0 or not spoken:
         return True, ""
+    if spoken_end is not None:
+        # once the takes are recorded their measured time replaces the estimate: the film need only
+        # hold them (the timeline gate keeps its end close behind the last line)
+        return spoken_end <= duration + 1e-6, f"the recorded narration runs to {spoken_end:.1f}s, past the film's {duration:.1f}s"
     aps = float(cfg.get("target_aksharas_per_second", 5.5))
     max_share = float(cfg.get("max_speech_share", 0.85))
     body = []
@@ -108,7 +112,7 @@ def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
     return g
 
 
-def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: float, root=None) -> GateResult:
+def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: float, root=None, *, spoken_end: float | None = None) -> GateResult:
     cfg = config(root)["script"] if root else config()["script"]
     g = GateResult("script")
     g.add("has_lines", bool(s.lines), "the script has no lines")
@@ -153,7 +157,7 @@ def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: flo
     cliche = next((c for c in cfg.get("cliche_openings", []) if opened.startswith(" ".join(c.lower().split()))), None)
     g.add("no_cliche_opening", cliche is None, f"replace cliché opening ({cliche!r}) with an immediate hook")
     if brief is None or brief.voice:
-        fits, fit_msg = _spoken_share_ok(s, duration, cfg)
+        fits, fit_msg = _spoken_share_ok(s, duration, cfg, spoken_end)
         g.add("spoken_duration_fits", fits, fit_msg)
     if brief is not None and brief.voice:
         g.add("has_spoken_lines", any(ln.kind != "caption" for ln in s.lines), "a narrated film needs a spoken line")

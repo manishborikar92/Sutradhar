@@ -43,6 +43,7 @@ story:
   max_hook_s: 3.0             # viewer-stopping hook must land inside the first 3 seconds
   min_turn_share: 0.35        # earliest share of the film where the main turn may land
   max_turn_share: 0.85        # latest share of the film where the main turn may land
+  max_tail_s: 3.0             # a narrated film ends at most this long after its last spoken word (the curtain closes, no long music tail)
 
 script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
