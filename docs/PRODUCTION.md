@@ -188,8 +188,11 @@ and curled moustache, a kirita and a sceptre; Shiva's jata, crescent, third eye,
 serpent, tiger skin and trishul. The rig draws such attributes from the design, so a fix there
 reaches every film: Shiva's Vasuki is coiled once round his neck with its tail down his chest, and
 its five hoods spread behind the far shoulder above the head and arms, where no pose hides them (a
-test holds every pose to that). The rig cuts every figure as the reference films do: a small head
-on a visible neck, long legs under a knee-length garment, and a round eye with a gold iris. Every
+test holds every pose to that). Every figure is drawn in one house style, set by the approved
+Shani Dev design: flat colour inside a thin dark outline, a profile head and neck cut in one piece
+with a small almond eye, a frontal torso with a gold collar band and a sash from the back shoulder
+to the front hip, slim tube limbs pinned with gold studs at the joints, plain gold bands, booted
+feet, and a knee-length dhoti of two panels with a pleated fall (a sari for women). Every
 character is made with `character()` (`theatre/cast/canon.mjs`):
 
 ```js
@@ -208,9 +211,10 @@ export const daksha = character({
 - `about` says who the character is and from which source; `marks` name at least two things a
   viewer knows them by, from `MARKS` in `theatre/cast/canon.mjs`. Each mark is tested against the
   design, so a mark claimed is a mark drawn.
-- The rig's vocabulary is wide on purpose: hair (`fall`, `curls`, `mane`, `wild`, `braid`,
+- The rig's vocabulary is wide on purpose: hair (`fall`, `cap`, `curls`, `mane`, `wild`, `braid`,
   `veil`, a `streak` of grey), beards (`full`, `long`, `short`), moustaches (with a `curl`),
-  crowns (`tiered`, `kirita`, `jatamukuta`, `jata`, `flame`), extra `heads` and `arms`, an
+  crowns (`tiered`, with its own `tiers`, `plume` and `finial` when a design needs them, `kirita`,
+  `jatamukuta`, `jata`, `flame`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
   `upper` cloth (`shawl` or the sacrificer's `hide`), a star `tikka`, and what each hand
   `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow). A character the vocabulary
   cannot tell apart is a reason to add to it in `theatre/rig/humanoid.mjs`, never to settle for a
