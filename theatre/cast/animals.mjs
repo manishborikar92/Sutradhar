@@ -93,3 +93,114 @@ export function gallop(phase) {
     bob: -Math.abs(s) * 26,
   };
 }
+
+/**
+ * The boar Vishnu becomes to dig for the column's root (Varaha): a great dark-blue boar, his own
+ * rain-cloud colour, bristling along the spine, gold-tusked and wearing his kirita and a garland,
+ * so the boar is seen to be the god. Legs dig with dig(phase).
+ */
+export function boar() {
+  const coat = '#33456e', belly = '#4a5f8e', bristle = '#1e2a46';
+  const parts = [
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      curve(c, [[-110, 6], [-96, -40], [-30, -66], [40, -64], [96, -38], [110, 0], [80, 34], [-10, 42], [-90, 32]], true, 0.4);
+      paint(c, coat, o, { grad: o.mono ? null : topLight(c, coat, -66, 42, 0.18) });
+      if (!o.mono) {
+        // the bristled ridge along the spine
+        for (let k = 0; k < 16; k++) {
+          const x = -90 + k * 12, y = -42 - Math.sin((k / 15) * Math.PI) * 24;
+          poly(c, [[x - 6, y + 8], [x + 2, y - 14 - (k % 2) * 6], [x + 8, y + 8]]);
+          paint(c, bristle, o, { width: 1.2 });
+        }
+        curve(c, [[-70, 20], [0, 30], [70, 22], [40, 36], [-40, 36]], true, 0.4);
+        paint(c, belly, o, { width: 1.4 });
+        // a garland of gold beads across the shoulder, the god's mark
+        for (let k = 0; k < 9; k++) {
+          c.beginPath(); c.arc(54 - k * 4, -50 + k * 9, 4.2, 0, TAU);
+          c.fillStyle = k % 2 ? '#e2b13a' : '#c8322a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke();
+        }
+      }
+      // the tail with its tuft
+      line(c, [[-108, -8], [-128, -2], [-132, 12]], o.mono || INK, 4, o);
+    } },
+    { id: 'head', parent: 'body', at: [92, -22], z: 7, draw: (c, p, pose, o) => {
+      curve(c, [[-14, -34], [30, -30], [70, -6], [96, 4], [96, 22], [60, 28], [10, 30], [-20, 14]], true, 0.4);
+      paint(c, coat, o, { grad: o.mono ? null : topLight(c, coat, -34, 30, 0.2) });
+      // the snout disc and the tusks
+      c.beginPath(); c.ellipse(98, 13, 8, 12, 0, 0, TAU); paint(c, '#6a7aa6', o, { width: 2 });
+      curve(c, [[66, 22], [84, 4], [92, -16], [80, 0], [62, 14]], true, 0.3);
+      paint(c, '#f4e6b8', o, { width: 2 });
+      // the ear and the eye
+      poly(c, [[-4, -30], [6, -56], [20, -28]]); paint(c, shade(coat, -0.1), o, { width: 2 });
+      if (!o.mono) {
+        c.beginPath(); c.arc(40, -10, 4.4, 0, TAU); c.fillStyle = '#f2c94c'; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke();
+        c.beginPath(); c.arc(41, -10, 2, 0, TAU); c.fillStyle = INK; c.fill();
+        // a small gold kirita between the ears
+        c.beginPath(); c.roundRect(-2, -78, 22, 34, 4); paint(c, '#e2b13a', o, { width: 1.6 });
+        c.beginPath(); c.arc(9, -62, 3, 0, TAU); c.fillStyle = '#c8322a'; c.fill();
+      }
+    } },
+  ];
+  const legs = [['FL', 70, 3], ['FR', 60, 6.5], ['BL', -70, 3], ['BR', -80, 6.5]];
+  for (const [n, x, z] of legs) {
+    const col = z < 5 ? shade(coat, -0.18) : coat;
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, 22], z, draw: (c, p, pose, o) => limb(c, 46, 30, 20, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, 46], z: z + 0.1, draw: (c, p, pose, o) => { limb(c, 44, 18, 13, col, o); poly(c, [[-9, 42], [10, 42], [8, 54], [-9, 54]]); paint(c, '#1a1410', o, { width: 1.6 }); pin(c, 4, col, o); }, contacts: [[0, 54]] });
+  }
+  return new Rig(parts);
+}
+
+/** Digging: the forelegs claw down in turn, the head roots, the body pitches nose-down. */
+export function dig(phase) {
+  const s = Math.sin(phase * TAU), c = Math.cos(phase * TAU);
+  return {
+    j: { uFL: -30 * s + 20, lFL: Math.max(0, c) * 60, uFR: 30 * s + 20, lFR: Math.max(0, -c) * 60, uBL: 6 * s, uBR: -6 * s, lBL: 0, lBR: 0, head: 18 + 8 * c },
+    pitch: 18 + 4 * s,
+  };
+}
+
+/**
+ * The swan Brahma becomes to fly up to the column's top (Hamsa, his own mount): white, gold-beaked
+ * and crowned with a small jata-mukuta in Brahma's own white and red, wings that beat with flap(phase).
+ */
+export function swan() {
+  const white = '#f6f2e6', shade1 = '#dcd6c6';
+  const wing = (back) => (c, p, pose, o) => {
+    const col = back ? shade1 : white;
+    curve(c, [[0, 0], [-40, -30], [-150, -40], [-230, -20], [-170, 0], [-100, 14]], true, 0.4);
+    paint(c, col, o, { grad: o.mono ? null : topLight(c, col, -40, 14, 0.12) });
+    if (!o.mono) for (let k = 0; k < 6; k++) line(c, [[-60 - k * 26, -6], [-90 - k * 26, 12 - k]], rgba(INK, 0.28), 1.6, o);
+    if (!o.mono && !back) line(c, [[-10, -8], [-150, -34]], '#c8402c', 3, o);
+  };
+  const parts = [
+    { id: 'wingB', parent: 'body', at: [-10, -20], z: 3, draw: wing(true) },
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      curve(c, [[-100, 0], [-70, -30], [10, -34], [70, -16], [80, 8], [30, 30], [-60, 24]], true, 0.4);
+      paint(c, white, o, { grad: o.mono ? null : topLight(c, white, -34, 30, 0.12) });
+      // the tail fan
+      poly(c, [[-96, -2], [-138, -26], [-132, 4], [-140, 22], [-96, 10]]); paint(c, white, o, { width: 2 });
+    } },
+    { id: 'neck', parent: 'body', at: [66, -10], z: 6, draw: (c, p, pose, o) => { limb(c, 92, 20, 14, white, o); } },
+    { id: 'head', parent: 'neck', at: [0, 92], z: 7, draw: (c, p, pose, o) => {
+      curve(c, [[-14, 6], [-14, -12], [4, -18], [22, -8], [20, 10], [0, 14]], true, 0.4);
+      paint(c, white, o);
+      poly(c, [[16, -6], [56, 2], [16, 8]]); paint(c, '#e2a23a', o, { width: 2 });
+      if (!o.mono) {
+        c.beginPath(); c.arc(6, -3, 3.4, 0, TAU); c.fillStyle = INK; c.fill();
+        // Brahma's crown on the swan: a small white jata-mukuta with a red band
+        c.beginPath(); c.roundRect(-12, -46, 22, 30, 6); paint(c, '#efe8d6', o, { width: 1.6 });
+        line(c, [[-12, -22], [10, -22]], '#c8402c', 3, o);
+      }
+    } },
+    { id: 'wingF', parent: 'body', at: [-6, -22], z: 8, draw: wing(false) },
+  ];
+  const rig = new Rig(parts);
+  rig.rest = { j: { neck: 200, head: -200, wingB: 0, wingF: 0 } };
+  return rig;
+}
+
+/** A wingbeat: both wings sweep up and down, the body lifting on the downstroke. */
+export function flap(phase) {
+  const s = Math.sin(phase * TAU);
+  return { j: { wingF: -40 * s - 10, wingB: -34 * s - 16, neck: 200 + 6 * s, head: -200 }, bob: 18 * s };
+}

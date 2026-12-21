@@ -67,6 +67,10 @@ export const MARKS = {
   'holds a lotus': (c) => held(c, 'lotus'),
   'holds a mace': (c) => held(c, 'mace'),
   'holds a bow': (c) => held(c, 'bow'),
+  'holds a conch': (c) => held(c, 'conch'),
+  'holds a discus': (c) => held(c, 'chakra'),
+  'holds a sword': (c) => held(c, 'sword'),
+  'yellow garment': (c) => { const [r, g, b] = rgb(c.garment?.color); return r > 200 && g > 160 && b < 90; },
 };
 
 function held(c, thing) {

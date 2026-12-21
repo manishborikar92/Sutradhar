@@ -816,7 +816,7 @@ function skirt(ctx, id, d, opts, pose, dims) {
 // ------------------------------------------------------------------ held things
 
 /** What a hand can hold: a pose's hold, or else the attribute the identity always carries. */
-export const HELD = ['bow', 'mace', 'lotus', 'kamandalu', 'vedas', 'mala', 'sceptre', 'staff'];
+export const HELD = ['bow', 'mace', 'lotus', 'kamandalu', 'vedas', 'mala', 'sceptre', 'staff', 'conch', 'chakra', 'sword'];
 
 function weapon(ctx, kind, opts) {
   if (kind === 'bow') {
@@ -870,6 +870,43 @@ function weapon(ctx, kind, opts) {
       ctx.beginPath(); ctx.arc(Math.sin(a) * 12, 52 - Math.cos(a) * 30, 3.6, 0, TAU);
       ctx.fillStyle = opts.mono || '#7a3a1e'; ctx.fill(); if (!opts.mono) { ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.stroke(); }
     }
+  } else if (kind === 'conch') {
+    // the shankha held upright on the palm, its spiral to the viewer and its lip to the right
+    ctx.save(); ctx.translate(0, 34);
+    curve(ctx, [[-14, 18], [-22, -4], [-10, -26], [8, -30], [22, -14], [18, 10], [6, 22]]);
+    paint(ctx, '#f6f0e2', opts, { width: 2.6, grad: opts.mono ? null : topLight(ctx, '#f6f0e2', -30, 22, 0.22) });
+    if (!opts.mono) {
+      for (const [r, a] of [[16, 0.4], [10, 1.4], [5, 2.4]]) {
+        ctx.beginPath(); ctx.arc(2, -6, r, a, a + 3.4); ctx.strokeStyle = rgba(INK, 0.45); ctx.lineWidth = 1.6; ctx.stroke();
+      }
+      line(ctx, [[18, 10], [26, 18]], GOLD, 3, opts);
+    }
+    ctx.restore();
+  } else if (kind === 'chakra') {
+    // the Sudarshana discus spinning on a raised finger: a gold rim, spokes and a flame edge
+    ctx.save(); ctx.translate(0, -26);
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, TAU);
+    paint(ctx, GOLD, opts, { width: 2.6, grad: opts.mono ? null : topLight(ctx, GOLD, -30, 30, 0.3) });
+    if (!opts.mono) {
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * TAU;
+        line(ctx, [[Math.cos(a) * 7, Math.sin(a) * 7], [Math.cos(a) * 24, Math.sin(a) * 24]], GOLD_D, 2.2, opts);
+        poly(ctx, [[Math.cos(a) * 30, Math.sin(a) * 30], [Math.cos(a + 0.18) * 40, Math.sin(a + 0.18) * 40], [Math.cos(a + 0.36) * 30, Math.sin(a + 0.36) * 30]]);
+        paint(ctx, '#f08a2a', opts, { width: 1 });
+      }
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, TAU); paint(ctx, RED, opts, { width: 1.4 });
+    }
+    ctx.restore();
+  } else if (kind === 'sword') {
+    // a curved khadga raised from the fist, its broad blade to the sky
+    ctx.save(); ctx.translate(0, 16); ctx.rotate(Math.PI);
+    ctx.beginPath(); ctx.rect(-5, -16, 10, 30);
+    paint(ctx, '#7a3a1e', opts, { width: 2 });
+    poly(ctx, [[-20, 14], [20, 14], [20, 22], [-20, 22]]);
+    paint(ctx, GOLD, opts, { width: 1.8 });
+    curve(ctx, [[-8, 22], [-14, 90], [-4, 170], [16, 196], [10, 150], [10, 60], [8, 22]]);
+    paint(ctx, '#d8dde6', opts, { width: 2.4, grad: opts.mono ? null : topLight(ctx, '#d8dde6', 22, 196, 0.35) });
+    ctx.restore();
   } else if (kind === 'sceptre' || kind === 'staff') {
     // a rod held upright through the fist; the king's sceptre is gold-capped
     const royal = kind === 'sceptre';
@@ -927,7 +964,7 @@ export function humanoid(id) {
   // (pose.hold.X = null frees the hand); a holding hand closes round its handle
   const held = (c, side, pose, skin, o) => {
     const thing = pose.hold && side in pose.hold ? pose.hold[side] : id.holds?.[side];
-    hand(c, pose.hands?.[side] || (thing && thing !== 'lotus' ? 'fist' : 'open'), skin, o);
+    hand(c, pose.hands?.[side] || (thing && !['lotus', 'conch', 'chakra'].includes(thing) ? 'fist' : 'open'), skin, o);
     if (thing) weapon(c, thing, o);
   };
   const parts = [

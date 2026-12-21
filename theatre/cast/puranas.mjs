@@ -112,3 +112,19 @@ export const rohini = character({
   blouse: '#f3d27a',
   sash: '#f2a7a0',
 });
+
+export const vishnu = character({
+  id: 'vishnu',
+  about: 'Vishnu the preserver (Hari, Achyuta): dark rain-cloud blue, young and beardless, a tall gold kirita, yellow silk (pitambara), four arms holding the conch, the discus, the mace and the lotus (Vishnudharmottara 3.85; Matsya Purana 258; Shiva Purana, Vidyeshvara Samhita 6-8).',
+  marks: ['four arms', 'kirita crown', 'clean-shaven', 'yellow garment', 'holds a conch', 'holds a discus', 'holds a mace', 'holds a lotus', 'namam'],
+  skin: '#3d5c9e',
+  arms: 4,
+  hair: { color: '#141018', length: 40 },
+  face: { tilak: 'namam', earJewel: '#e2b13a', eye: 1.1, liner: true },
+  crown: { type: 'kirita', height: 96, jewel: '#c8322a' },
+  garment: { color: '#f0c230', border: '#c8322a', pleat: '#c8322a', dots: '#fff1c8', length: 170 },
+  sash: '#c8322a',
+  thread: '#fff4dc',
+  holds: { B: 'mace', F: 'lotus', B2: 'chakra', F2: 'conch' },
+  build: { chest: 1.1, waist: 0.98, limb: 1.04 },  // youthful and strong, the protector
+});
