@@ -165,7 +165,9 @@ Set the duration in the brief and `episode.yaml` from the takes. `python -m sutr
 
 Write the picture, `film.mjs`, and the score, `score.py`
 ([The film](PRODUCTION.md#the-film), [The score](PRODUCTION.md#the-score)). The run waits until
-both differ from the starter, then asks the director for its plan and runs the plan gate: every
+both differ from the starter, then runs the cast gate (every puppet built from its character in
+`theatre/cast`, unchanged, and no two alike: [Characters](PRODUCTION.md#characters)), asks the
+director for its plan and runs the plan gate: every
 plate in a place the bible lists, shots paced like the reference films, the camera never
 repeating a move in one place, cuts carrying the film. `python -m sutradhar plan <slug>` runs
 the same by hand.

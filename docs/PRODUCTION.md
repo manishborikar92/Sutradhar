@@ -63,10 +63,12 @@ painted wooden string puppets with visible pins, flat ornamented colour and one 
 before layered paper scenery with the sun, moon and stars hanging on threads, finished with a
 warm bloom, a heavy vignette and coarse grain. What it holds to:
 
-- **Characters.** Each character has one identity in `theatre/cast` and looks the same in every
-  shot: the same face, hair, crown, colours and costume. Natural proportions on full builds (the
-  head about a seventh of the height); faces act (brows, eyes, mouth) and bodies breathe and sway
-  between gestures, never frozen. Clothes drape over the legs in every pose.
+- **Characters.** Each character has one design in `theatre/cast` and looks the same in every
+  shot and every film: the same face, hair, crown, colours and costume (see
+  [Characters](#characters)). No two characters can be taken for each other. Natural
+  proportions on full builds (the head about a seventh of the height); faces act (brows, eyes,
+  mouth) and bodies breathe and sway between gestures, never frozen. Clothes drape over the legs
+  in every pose.
 - **Gods and places are recognisable.** Shiva with his matted jata, crescent, blue throat, third
   eye and serpent; Somnath as a Maru-Gurjara temple on its sea wall. Research a figure or a place
   before drawing it, and draw it after its tradition.
@@ -115,9 +117,12 @@ export default film({ seed: 20261220, plates, cast: () => ({ chandra: humanoid(C
   pull, panL, panR, rise, sink), `group`, `time` (time passes: a dip), `divine` (a flash). A
   fourth argument fixes the transition in (`{ kind: 'cut', dur: 0 }`). Write one plate per
   phrase, so no shot outstays its line.
-- **The cast** builds each puppet with `humanoid(CAST.<name>)`. The puppet carries its identity's
-  id on screen; to cast a library figure under another id, build it as
-  `humanoid({ ...CAST.yudhishthira, id: 'king' })`.
+- **The cast** builds each puppet with `humanoid(CAST.<name>)` (a kin's extra with
+  `CAST.nakshatra(k)`), exactly as the library designs it, and the puppet carries the
+  character's id on screen. A film never changes a character inline (`{ ...CAST.daksha, crown }`
+  is not Daksha and fails the cast gate); a change a character needs is made in `theatre/cast`
+  for every film. The bible maps the story's ids to library characters (`id: king`,
+  `identity: yudhishthira`).
 - **A performance** is keys `[[t, pose], ...]` of `POSES` (`theatre/rig/poses.mjs`: stand,
   namaste, bless, point, kneel, sit, lie, bow and more) or `{ j, face, hands }`; `puppet()`
   breathes, blinks and sways it, plants the feet, and registers who is on screen.
@@ -173,6 +178,52 @@ Captions come from the timeline's texts and the takes' word times: phrases of at
 boundaries, drawn bottom-centre at `caption_style.bottom_y` with the spoken word lit;
 `output/captions.srt` carries them for YouTube.
 
+## Characters
+
+A character is one design, kept once in `theatre/cast` and cast the same in every film. Look a
+character up in its tradition before drawing it, and draw what the tradition says sets it apart:
+Brahma's four faces and four arms, the Vedas, mala and kamandalu, his long white beard and
+jata-mukuta; Daksha as a proud king of middle years, curled hair going grey, a short dark beard
+and curled moustache, a kirita and a sceptre; Shiva's jata, crescent, third eye, blue throat,
+serpent and tiger skin. Every character is made with `character()` (`theatre/cast/canon.mjs`):
+
+```js
+export const daksha = character({
+  id: 'daksha',
+  about: "Daksha Prajapati, Brahma's son ... (Bhagavata Purana 4.2-4.7; Shiva Purana, Rudra Samhita 2).",
+  marks: ['kirita crown', 'curled hair', 'grey streaks', 'curled moustache', 'short beard', 'shawl', 'holds a sceptre'],
+  skin: '#c99868',
+  hair: { color: '#2a2420', style: 'curls', streak: '#a8a29a' },
+  face: { moustache: 2.2, curl: true, tilak: 'line', beard: { color: '#3a3430', style: 'short' } },
+  crown: { type: 'kirita', jewel: '#2f8a6a' },
+  ...
+});
+```
+
+- `about` says who the character is and from which source; `marks` name at least two things a
+  viewer knows them by, from `MARKS` in `theatre/cast/canon.mjs`. Each mark is tested against the
+  design, so a mark claimed is a mark drawn.
+- The rig's vocabulary is wide on purpose: hair (`fall`, `curls`, `mane`, `wild`, `braid`,
+  `veil`, a `streak` of grey), beards (`full`, `long`, `short`), moustaches (with a `curl`),
+  crowns (`tiered`, `kirita`, `jatamukuta`, `jata`, `flame`), extra `heads` and `arms`, an
+  `upper` cloth (`shawl` or the sacrificer's `hide`), a star `tikka`, and what each hand
+  `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow). A character the vocabulary
+  cannot tell apart is a reason to add to it in `theatre/rig/humanoid.mjs`, never to settle for a
+  recolour.
+- Extras who stand together are a kin, `kin(name, size, make)`: the nakshatras, a court of
+  devas. They may resemble each other, never a named character, and no two are the same picture.
+- No two characters look alike. `python -m sutradhar cast` draws every figure alone and compares
+  the head (face, hair, crown, beard) and the whole figure picture to picture, against
+  `config.yaml` `film.cast` (`likeness`, `head`); a pair too close is named with the marks they
+  share, which is where to make one of them different. Try a new design before adding it:
+  `python -m sutradhar cast --try designs.json`.
+- The designs are locked in `theatre/cast/canon.lock.json`, so a recurring character keeps its
+  look from film to film. A deliberate redesign is locked with `python -m sutradhar cast --lock`
+  and committed with it; films already made are made again from their own source commit.
+
+The library gate runs with the pre-production gates, and the cast gate checks the puppets each
+`film.mjs` builds before the plan, the storyboard and the render.
+
 ## Making what the film needs
 
 The library is where a film starts, never a limit on it. When the story needs a character,
@@ -182,7 +233,7 @@ because nothing draws it. Decide while writing the bible, not when a gate fails.
 
 | The film needs | Add it to |
 |---|---|
-| a character | an identity in `theatre/cast/` (in the file of its source), exported from `theatre/cast/index.mjs`; a body part the rig lacks in `theatre/rig/humanoid.mjs` |
+| a character | a design made with `character()` in `theatre/cast/` (in the file of its source), exported from `theatre/cast/index.mjs` ([Characters](#characters)); a crown, hair style, garment or attribute the rig lacks in `theatre/rig/humanoid.mjs`, with its mark in `theatre/cast/canon.mjs` |
 | a place | a function in `theatre/sets/` that draws it, so the bible can name it |
 | a prop, building or effect | `theatre/props/` |
 | a shot, transition or camera behaviour | `theatre/stage/` (the director, the plates, the composer) |

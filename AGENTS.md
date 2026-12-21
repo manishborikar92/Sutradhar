@@ -63,6 +63,9 @@ They hold in every task. The how-to lives in one place each:
   `theatre/cast/`, a place into `theatre/sets/`, a prop or effect into `theatre/props/`, a sound
   into `sutradhar/audio/`), so the next film has it; only what one story alone has stays in its
   `film.mjs` or `score.py`. See [Making what the film needs](docs/PRODUCTION.md#making-what-the-film-needs).
+- A character is designed once, in `theatre/cast`, from what its tradition says sets it apart,
+  and never changed inside a film. `python -m sutradhar cast` must pass: no two characters alike,
+  every mark drawn, every design locked ([Characters](docs/PRODUCTION.md#characters)).
 - Run `pytest` and `ruff check . && ruff format --check .` after the last edit, and
   `node --check` on every `.mjs` you touched. A new gate needs a test that fails without the fix.
 - Say what you verified and how. Never claim a render, a gate or a test passed without running it.
