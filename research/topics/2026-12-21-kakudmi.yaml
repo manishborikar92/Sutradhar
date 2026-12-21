@@ -1,0 +1,158 @@
+# Topic research for the next Sutradhar film: a question about something people see or do
+# today, the incident that answers it, and the fact that ties it to the world.
+researched_at: '2026-12-21'
+by: claude
+method: >-
+  Started from things people meet today that carry a story inside them: time running at
+  different rates (the clocks of GPS satellites are set slow before launch), the pole star, and
+  the Gajendra Moksha prayer said in times of trouble. Read the Bhagavata Purana 9.3.27-36 (the
+  Bhaktivedanta translation on vedabase), 4.8 (Dhruva) and the summary of 8.2 (Gajendra), the
+  Vishnu Purana Book IV chapter 1 (H. H. Wilson, sacred-texts.com), the G. V. Tagare Bhagavata
+  appendix on Balarama's marriage (wisdomlib), the Wikipedia article on Kakudmi, and Penn State's
+  GEOG 862 page on the satellite clock. Checked every idea with `ledger check`: all are distinct
+  from the films made (Hanuman and Surasa, Nachiketa, Yaksha Prashna, the moon's curse, the
+  Ketaki flower, Dadhichi's bones). Chose sources other than the Mahabharata and the Shiva
+  Purana, which the last three films drew on.
+proposals:
+- story:
+    id: kakudmi-revati
+    title_en: The king who waited out one song and lost the ages
+    title_hi: ककुद्मी और रेवती
+    aliases: [Kakudmi, Kakudmin, Raivata, Revata, Revati's marriage, रेवती, ककुद्मी, Balarama marries Revati]
+    kind: purana
+    anchors:
+    - {text: bhagavata-purana, start: '9.3', end: '9.3', edition: Bhaktivedanta translation (vedabase), verses 27-36}
+    - {text: vishnu-purana, start: '4.1', end: '4.1', edition: H. H. Wilson translation (1840)}
+    characters: ['Kakudmi|Kakudmin|Raivata|ककुद्मी', 'Revati|रेवती', 'Brahma|ब्रह्मा', 'Balarama|Baladeva|बलराम|बलदेव']
+    events:
+    - King Kakudmi of Kushasthali finds no man on earth fit for his daughter Revati
+    - he takes her up to Brahma's world to ask the creator whom she should marry
+    - Brahma is listening to the Gandharvas sing, and the king waits until the music ends
+    - he names the suitors he has in mind, and Brahma laughs
+    - twenty-seven cycles of the four ages have passed on earth; every suitor and his line is gone
+    - Brahma tells him to give Revati to Balarama, who is on earth now
+    - the king returns to a changed world, gives Revati to Balarama, and goes to Badari to do penance
+    synopsis: >-
+      King Kakudmi can find no husband good enough for his daughter Revati, so he takes her to
+      Brahma's world to ask the creator himself. Brahma is listening to the Gandharvas, and the king
+      waits for the song to end. When he names his suitors, Brahma laughs: while they waited,
+      twenty-seven cycles of ages have passed on earth, and every one of those men, their sons and
+      grandsons, is gone. Brahma sends him to Balarama. The king comes back to a world he does not
+      know and gives Revati to Balarama.
+    notes: One incident, the visit to Brahma and its answer. The plough that shortens Revati is in the Vishnu Purana, not the Bhagavata.
+  hook: एक राजा बस एक गीत सुनने भर रुका। लौटा, तो धरती पर युग बीत चुके थे।
+  real_world: >-
+    Time truly runs at different rates: the clocks on GPS satellites run about 38 microseconds a
+    day fast against clocks on earth, so their frequency is set slightly low before launch.
+  interest:
+  - {signal: the tale is retold as the Hindu story of time dilation on explainer pages and in comments under films like Interstellar, source: 'web search, 2026-12-21'}
+  - {signal: Revati and Balarama's marriage is widely known; the reason for it, the wait in Brahma's hall, much less, source: 'web search (Wikipedia, blogs), 2026-12-21'}
+  sources:
+  - title: Srimad Bhagavatam 9.3.32 (Bhaktivedanta translation, vedabase.net)
+    ref: '9.3.32'
+    url: https://vedabase.net/sb/9/3/32.htm
+    quote: Twenty-seven catur-yugas have already passed.
+    primary: true
+  - title: Srimad Bhagavatam 9.3.31 (Bhaktivedanta translation, vedabase.net)
+    ref: '9.3.31'
+    url: https://vedabase.net/sb/9/3/31.htm
+    quote: After hearing his words, Lord Brahmā, who is most powerful, laughed loudly and said to Kakudmī
+    primary: true
+  - title: The Vishnu Purana, Book IV, chapter 1 (H. H. Wilson, sacred-texts.com)
+    ref: '4.1'
+    url: https://sacred-texts.com/hin/vp/vp093.htm
+    quote: for many successions of ages have passed away whilst you were listening to our songsters
+    primary: true
+  - title: The Satellite Clock (Penn State, GEOG 862)
+    ref: satellite clock
+    url: https://courses.ems.psu.edu/geog862/node/1714
+    quote: the clocks in the GPS satellites in space appear to run faster by about 38 microseconds a day
+  scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 4}
+  reasons:
+    hook: a short wait that costs a whole age is the strongest twist a viewer can hear in one line
+    curiosity: people ask whether the Puranas knew that time can pass at different rates
+    originality: usually told as a list of yuga numbers, rarely as one scene with a waiting father
+    accuracy: the visit, the wait, Brahma's laugh, the twenty-seven ages and Balarama are plain in Bhagavata 9.3.29-36
+    visual: a king and princess rising through the sky, Brahma's hall of music, ages sweeping past, a changed city
+  risks:
+  - the count of ages is the Bhagavata's (twenty-seven catur-yugas); the Vishnu Purana says only many successions of ages; the film follows the Bhagavata
+  - the plough that shortens Revati is the Vishnu Purana's alone; the film may show it only as that text's telling, or leave it out
+  - the time-dilation tie is a comparison, not a claim that the text knew physics; the film says only that time truly runs at different rates
+- story:
+    id: dhruva-tara
+    title_en: The five-year-old who became the pole star
+    title_hi: ध्रुव तारा
+    aliases: [Dhruva, Dhruva Maharaja, ध्रुव, the pole star, Suruchi, Suniti]
+    kind: purana
+    anchors:
+    - {text: bhagavata-purana, start: '4.8', end: '4.9', edition: Bhaktivedanta translation (vedabase)}
+    characters: ['Dhruva|ध्रुव', 'Suruchi|सुरुचि', 'Uttanapada|उत्तानपाद', 'Suniti|सुनीति', 'Narada|नारद', 'Vishnu|विष्णु']
+    events:
+    - the child Dhruva is pulled from his father's lap by his stepmother Suruchi
+    - his mother Suniti tells him to seek the Lord
+    - Narada tests him and teaches him a mantra
+    - he does penance at Madhuvana until the worlds tremble
+    - Vishnu appears and grants him the place that never moves
+    synopsis: >-
+      Pushed off his father's lap by his proud stepmother, five-year-old Dhruva goes to the forest
+      to find a place no one can take from him. Narada teaches him a mantra, and his penance shakes
+      the worlds until Vishnu appears and gives him the fixed place in the sky.
+  hook: आसमान का एक तारा कभी अपनी जगह नहीं छोड़ता। उसे वो जगह किसने दी?
+  real_world: Polaris, the north star, stays almost still in the sky and is called Dhruva tara.
+  interest:
+  - {signal: Dhruva is a common children's story and a popular boy's name, source: common usage}
+  sources:
+  - title: Srimad Bhagavatam 4.8.10 (Bhaktivedanta translation, vedabase.net)
+    ref: '4.8.10'
+    url: https://vedabase.net/sb/4/8/10.htm
+    quote: While the child, Dhruva Mahārāja, was trying to get on the lap of his father, Suruci, his stepmother,
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 2, accuracy: 4, visual: 4}
+  reasons:
+    hook: a star everyone can find, named after a child
+    curiosity: well known already, especially to children
+    originality: told very often
+    accuracy: 4.8 and 4.9 tell it plainly; the penance runs long and must be cut hard
+    visual: a palace lap, a forest, a child on one leg, a fixed star
+  risks:
+  - the story spans months of penance; a whole film would need the wait shown in a few beats
+- story:
+    id: gajendra-moksha
+    title_en: The elephant who called out from the lake
+    title_hi: गजेंद्र मोक्ष
+    aliases: [Gajendra, Gajendra Moksha, गजेंद्र, the elephant and the crocodile]
+    kind: purana
+    anchors:
+    - {text: bhagavata-purana, start: '8.2', end: '8.3', edition: Bhaktivedanta translation (vedabase)}
+    characters: ['Gajendra|गजेंद्र', 'the crocodile|ग्राह|मगरमच्छ', 'Vishnu|विष्णु', 'Garuda|गरुड़']
+    events:
+    - the elephant king bathes in a lake on Mount Trikuta
+    - a crocodile seizes his leg
+    - they struggle for a thousand years and his strength fails
+    - he prays, and Vishnu comes on Garuda and frees him
+    synopsis: >-
+      Bathing in a lake on Trikuta, the elephant king Gajendra is seized by a crocodile. They pull
+      against each other for a thousand years until his strength is gone; then he prays, and
+      Vishnu comes on Garuda and cuts the crocodile away.
+  hook: एक हाथी हज़ार साल तक एक मगरमच्छ से लड़ता रहा। फिर उसने क्या किया?
+  real_world: The Gajendra Moksha prayer is recited in times of crisis.
+  interest:
+  - {signal: the story is a favourite of temple paintings and museum folios, source: 'web search (LACMA folio), 2026-12-21'}
+  sources:
+  - title: Srimad Bhagavatam 8.2, summary (Bhaktivedanta translation, vedabase.net)
+    ref: '8.2'
+    url: https://vedabase.net/sb/8/2/summary.htm
+    quote: Because of this, the chief crocodile in that water, who was very powerful, immediately attacked the elephant's leg.
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 3, accuracy: 4, visual: 5}
+  reasons:
+    hook: a thousand-year struggle is striking
+    curiosity: well known among devotees, less as a story
+    originality: often painted, often told
+    accuracy: 8.2 and 8.3 tell it plainly; the prayer itself is long
+    visual: a lake, an elephant, a crocodile, Garuda in the sky
+  risks:
+  - the library has no elephant, crocodile or Garuda yet
+rejected:
+- title: Balarama shortens Revati with his plough, told as Bhagavata
+  why: the plough is in the Vishnu Purana, not in Bhagavata 9.3; a film must not mix the two without saying so
