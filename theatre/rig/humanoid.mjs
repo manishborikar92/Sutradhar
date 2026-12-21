@@ -350,9 +350,11 @@ function headFront(ctx, id, opts, face) {
   const open = Math.max(0.15, Math.min(1, face.open ?? 1));
   for (const sx of [-1, 1]) {
     const cx = sx * 11, cy = -46;
-    ctx.beginPath(); ctx.moveTo(cx - 8, cy); ctx.quadraticCurveTo(cx, cy - 7 * open, cx + 8, cy); ctx.quadraticCurveTo(cx, cy + 5 * open, cx - 8, cy);
+    const w = 8 * EYE, h = open * EYE;
+    ctx.beginPath(); ctx.moveTo(cx - w, cy); ctx.quadraticCurveTo(cx, cy - 7 * h, cx + w, cy); ctx.quadraticCurveTo(cx, cy + 5 * h, cx - w, cy);
     paint(ctx, '#fbf4e2', opts, { width: 1.8 });
-    ctx.beginPath(); ctx.arc(cx, cy, 2.8 * open, 0, TAU); ctx.fillStyle = '#1a0f08'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 2.8 * h, 0, TAU); ctx.fillStyle = IRIS; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 1.2 * h, 0, TAU); ctx.fillStyle = PUPIL; ctx.fill();
     ctx.beginPath(); ctx.moveTo(cx - 9, cy - 9); ctx.quadraticCurveTo(cx, cy - 14, cx + 9, cy - 9);
     ctx.strokeStyle = INK; ctx.lineWidth = 3 * LW; ctx.lineCap = 'round'; ctx.stroke();
   }
@@ -817,9 +819,13 @@ function head(ctx, id, o, face) {
 
 /** The eye: a small almond under a heavy brow, its back corner a little higher than its front one,
  * with a line drawn out toward the ear; a fierce one is round and red. */
+/** The eye's size over the face's first measure, and the colours of its iris and pupil: dark enough
+ * to read at a distance. */
+const EYE = 1.1, IRIS = '#3b3029', PUPIL = '#120c08';
+
 function eye(ctx, f, o, face) {
   const open = Math.max(0, Math.min(1.2, face.open ?? 1));
-  const es = f.eye ?? 1;
+  const es = (f.eye ?? 1) * EYE;
   const ex = 22, ey = -53.6, ew = 8.8 * es, eh = (f.fierce ? 5 : 3.5) * open * es;
   const bx = ex - ew, by = ey - 0.6, fx = ex + ew * 0.95, fy = ey + 0.9;
   if (open < 0.14) {
@@ -837,8 +843,8 @@ function eye(ctx, f, o, face) {
   lids(); fill(ctx, '#ddd8ca', o, { width: 0, light: 0 });
   ctx.save(); lids(); ctx.clip();
   const px = ex - 0.3 + (face.look ?? 0.4) * 2, py = ey - 0.4 + (face.lookY ?? 0) * 1.6;
-  ctx.beginPath(); ctx.arc(px, py, (f.fierce ? 3.6 : 2.9) * es, 0, TAU); ctx.fillStyle = f.fierce ? '#a8281e' : f.iris || '#76746f'; ctx.fill();
-  if (f.fierce) { ctx.beginPath(); ctx.arc(px, py, 1.5, 0, TAU); ctx.fillStyle = '#140a06'; ctx.fill(); }
+  ctx.beginPath(); ctx.arc(px, py, (f.fierce ? 3.6 : 3.1) * es, 0, TAU); ctx.fillStyle = f.fierce ? '#a8281e' : f.iris || IRIS; ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, (f.fierce ? 1.5 : 1.35) * es, 0, TAU); ctx.fillStyle = PUPIL; ctx.fill();
   ctx.restore();
   ctx.beginPath(); ctx.moveTo(fx, fy); ctx.bezierCurveTo(ex + 3, ey + eh * (f.fierce ? 1.2 : 0.75), ex - 4, ey + eh * (f.fierce ? 1.1 : 0.55), bx, by);
   ctx.strokeStyle = rgba(INK, 0.8); ctx.lineWidth = 1.1; ctx.stroke();
