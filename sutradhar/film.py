@@ -6,6 +6,7 @@ it exports them once and the renderer reads them:
 
     build/<slug>/film/episode.json     cues with word timings, the timeline, the beats, the duration
     build/<slug>/film/plan.json        the director's shots (place, size, angle, move, transition)
+    build/<slug>/film/cast.json        the film's puppets reviewed: their designs, marks and likeness
     build/<slug>/film/storyboard/      a frame per shot and per narration line, stills.json (who is
                                        on screen in each), storyboard.jpg (the contact sheet),
                                        cast.png (the model sheet), approved.json (the sign-off)
@@ -95,6 +96,54 @@ def plan(root: Path, slug: str) -> dict:
     out = film_dir(root, slug) / "plan.json"
     _node(root, slug, "--plan", str(out))
     return json.loads(out.read_text(encoding="utf-8"))
+
+
+def _limits(root: Path) -> str:
+    c = config(root)["film"]["cast"]
+    return json.dumps({"likeness": c["likeness"], "head": c["head"], "same": c["same"]})
+
+
+def cast(root: Path, slug: str) -> dict:
+    """The film's cast reviewed: every puppet film.mjs builds, whether it is the library's own
+    design, and how alike any two look (gates.gate_cast reads it)."""
+    export(root, slug)
+    out = film_dir(root, slug) / "cast.json"
+    _node(root, slug, "--cast", str(out), "--limits", _limits(root))
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+_reviews: dict[str, dict] = {}
+
+
+def library(root: Path, designs: list[dict] | None = None) -> dict:
+    """The whole cast library reviewed (with `designs` not yet in it, to try a new character).
+    The review is kept while the library, its lock and the limits stay the same."""
+    key = hashlib.sha256(_limits(root).encode() + json.dumps(designs or []).encode())
+    for f in sorted((THEATRE / "cast").glob("*")) + sorted((THEATRE / "rig").glob("*.mjs")):
+        key.update(f.read_bytes())
+    key = key.hexdigest()
+    if key in _reviews:
+        return _reviews[key]
+    cmd = ["node", str(THEATRE / "tools" / "likeness.mjs"), "--limits", _limits(root)]
+    tmp = None
+    if designs:
+        tmp = build_dir(root, "_cast") / "designs.json"
+        tmp.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(designs), encoding="utf-8")
+        cmd += ["--designs", str(tmp)]
+    p = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8", errors="replace")
+    if p.returncode:
+        raise FilmError(f"cast review failed:\n{(p.stderr or p.stdout)[-2000:]}")
+    _reviews[key] = json.loads(p.stdout)
+    return _reviews[key]
+
+
+def lock_library(root: Path) -> str:
+    """Lock the library's designs as they are (after a deliberate redesign)."""
+    p = subprocess.run(["node", str(THEATRE / "tools" / "likeness.mjs"), "--lock"], cwd=root, capture_output=True, encoding="utf-8")
+    if p.returncode:
+        raise FilmError(p.stderr)
+    return p.stdout.strip()
 
 
 def script_lines(root: Path, slug: str, w: dict | None = None) -> list[tuple[str, float, float, list[str]]]:

@@ -7,6 +7,7 @@
 //   node theatre/render.mjs --episode <slug> --stills 3,12.5 --out dir  frames, with who is on screen
 //   node theatre/render.mjs --episode <slug> --video out.mp4 --audio mix.wav [--workers 4]
 //   node theatre/render.mjs --episode <slug> --posters spec.json        the thumbnail options
+//   node theatre/render.mjs --episode <slug> --cast out.json --limits <json>  the film's cast reviewed
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, fork } from 'node:child_process';
@@ -14,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Composer } from './stage/compose.mjs';
 import { composePoster, POSTER } from './stage/poster.mjs';
 import { W, H } from './core/frame.mjs';
+import { review } from './cast/review.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -64,6 +66,19 @@ function plan(film) {
   };
 }
 
+/** Every puppet the film's cast builds (a rig carries its identity), wherever the film keeps it. */
+function rigsOf(S) {
+  const out = [], seen = new Set();
+  const walk = (v, depth) => {
+    if (!v || typeof v !== 'object' || seen.has(v) || depth > 6) return;
+    seen.add(v);
+    if (v.identity && v.canon) { out.push(v); return; }
+    for (const x of Array.isArray(v) ? v : Object.values(v)) walk(x, depth + 1);
+  };
+  walk(S, 0);
+  return out;
+}
+
 async function main() {
   if (args.worker) {
     const [f0, f1] = args.range.split(':').map(Number);
@@ -77,6 +92,19 @@ async function main() {
     fs.mkdirSync(path.dirname(args.plan), { recursive: true });
     fs.writeFileSync(args.plan, JSON.stringify(plan(film), null, 1));
     console.log(args.plan);
+    return;
+  }
+  if (args.cast) {
+    // the film's cast: each puppet's design (is it the library's own?) and how alike they look
+    const S = film.setup(data);
+    const rigs = rigsOf(S);
+    const byId = new Map();
+    for (const r of rigs) if (!byId.has(r.identity.id)) byId.set(r.identity.id, r);
+    const rep = review([...byId.values()].map((r) => r.identity), JSON.parse(args.limits));
+    rep.puppets = [...byId.values()].map((r) => ({ id: r.identity.id, ...r.canon }));
+    fs.mkdirSync(path.dirname(args.cast), { recursive: true });
+    fs.writeFileSync(args.cast, JSON.stringify(rep, null, 1));
+    console.log(args.cast);
     return;
   }
   if (args.stills) {

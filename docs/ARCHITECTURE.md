@@ -46,11 +46,14 @@ theatre/                    the animation library and renderer (Node)
   film.mjs                  film(): a cast and a chain of plates become what the renderer plays
   core/                     the frame and its light layer, seeded maths, the finish (bloom, grade, grain, vignette), fonts
   rig/                      the pin rig, the humanoid every character shares, poses, how a piece is painted
-  cast/                     character identities, by source (Puranas, Mahabharata, people, animals)
+  cast/                     the characters, by source (Puranas, Mahabharata, people, animals); canon.mjs keeps one
+                            design per character with its marks, likeness.mjs measures how alike two look,
+                            review.mjs reviews them, canon.lock.json locks each design
   sets/                     places: night stage, palace and court, fields, sea shore and Somnath, nakshatra wheel, shadow screen
   props/                    sky bodies on threads, flora, water, lamps, temples, atmosphere, effects
   stage/                    the director, the camera, plates, transitions (compose), curtains, puppets, captions, posters
   tools/castsheet.mjs       a model sheet of any characters
+  tools/likeness.mjs        the cast library reviewed (python -m sutradhar cast), or locked
 episodes/<slug>/            one film's documents, takes, film.mjs and score.py
 ledger/                     videos.yaml, research.yaml, control.yaml
 research/topics/            topic research, one file per search
@@ -62,12 +65,15 @@ tests/                      pytest, with a small complete sample film in tests/f
 `python -m sutradhar make <slug>` runs these steps and stops at the first failed gate:
 
 1. **Pre-production gates.** `documents.py` loads the documents; `gates/preproduction.py` and
-   `gates/research.py` check them, and the voice gate checks the takes against the timeline.
+   `gates/research.py` check them, the library gate (`gates/cast.py`) checks every character in
+   `theatre/cast`, and the voice gate checks the takes against the timeline.
 2. **The director's plan.** `export()` in `sutradhar/film.py` writes `build/<slug>/film/episode.json`: the duration,
    the caption cues with their word times, the timeline with every word-synced event placed on
    its word, and the story's beats. `node theatre/render.mjs --plan` loads `film.mjs`, and the
    director (`theatre/stage/direct.mjs`) plans every shot from the plates and the beats:
-   size, angle, move and transition. `gate_plan` checks it.
+   size, angle, move and transition. `gate_plan` checks it. Before it, `--cast` reviews every
+   puppet the film builds (`theatre/cast/review.mjs`): each the library's own locked design,
+   described and marked, and no two alike. `gate_cast` checks it.
 3. **Score.** The episode's `score.py` composes on a `Score` with the timeline (`s.timeline`) and
    the plan (`s.shots`, so each transition is heard). The sound gate checks the pre-mix.
 4. **Master.** The narration is laid on the timeline, prepared and ridden under the score, and

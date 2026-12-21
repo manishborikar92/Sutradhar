@@ -46,8 +46,8 @@ export default film({
   seed: 20261211,
   plates,
   cast: () => ({
-    king: humanoid({ ...CAST.yudhishthira, id: 'king' }),
-    guard: humanoid({ ...CAST.bhima, id: 'guard' }),
-    sage: humanoid({ ...CAST.daksha, id: 'sage' }),
+    king: humanoid(CAST.yudhishthira),
+    guard: humanoid(CAST.bhima),
+    sage: humanoid(CAST.daksha),
   }),
 });

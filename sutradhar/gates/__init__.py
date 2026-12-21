@@ -4,12 +4,14 @@
     research        the dossier quotes its sources; every script line rests on a quoted fact
     sound           the rendered score and mix: every event heard, hushes that ring out, no dropouts
     continuity      the sound across bridges and transitions, and the delivered video's sync
+    cast            the characters: each recognisable, unlike any other, the same in every film
     film            the picture: the director's plan, who is on screen when the story says, and the
                     rendered film measured against the reference films' motion and framing
 
 Thresholds live next to the checks that use them, each with its reason.
 """
 
+from .cast import gate_cast  # noqa: F401
 from .common import FRAME, SAFE, GateResult, H, W, report_text  # noqa: F401
 from .film import gate_continuity, gate_plan, gate_render, measure  # noqa: F401
 from .preproduction import (  # noqa: F401

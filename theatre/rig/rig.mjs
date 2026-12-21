@@ -20,7 +20,8 @@ export const S = (sx, sy = sx) => [sx, 0, 0, sy, 0, 0];
 export const apply = (m, [x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
 export class Rig {
-  /** parts: [{id, parent, at: [x, y], z, draw(ctx, part, pose, opts), contacts?: [[x, y], ...]}] */
+  /** parts: [{id, parent, at: [x, y], z, rest?, draw(ctx, part, pose, opts), contacts?: [[x, y], ...]}];
+   * a part's `rest` is its angle when the pose names none (a second pair of arms holding still). */
   constructor(parts) {
     this.parts = parts;
     this.byId = Object.fromEntries(parts.map((p) => [p.id, p]));
@@ -37,7 +38,7 @@ export class Rig {
     const get = (p) => {
       if (mats[p.id]) return mats[p.id];
       const parent = p.parent ? get(this.byId[p.parent]) : base;
-      const ang = (pose.j && pose.j[p.id]) || 0;
+      const ang = pose.j?.[p.id] ?? p.rest ?? 0;
       const sx = (pose.sx && pose.sx[p.id]) || 1;
       mats[p.id] = mul(mul(mul(parent, T(p.at[0], p.at[1])), R(ang)), S(sx * (p.scale ?? 1), p.scale ?? 1));
       return mats[p.id];

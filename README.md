@@ -75,6 +75,7 @@ python -m sutradhar run <slug>                                  # carry it on
 python -m sutradhar check <slug>          every pre-production gate
 python -m sutradhar plan <slug>           the director's shots, and the plan gate
 python -m sutradhar storyboard <slug>     a frame per shot, the cast sheet, the continuity gate
+python -m sutradhar cast                  the character library: no two characters alike
 python -m sutradhar make <slug>           sound, picture, render, gates, QA and the review pack
 python -m sutradhar approve <slug>        sign off the reviewed film
 python -m sutradhar package <slug>        the release folder

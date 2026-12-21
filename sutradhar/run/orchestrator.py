@@ -278,9 +278,18 @@ def _film(c: Ctx) -> Outcome:
     if todo:
         return Outcome("needs_author", "write the film (film.mjs with the theatre library) and its score (score.py)", write=[c.rel(n) for n in todo])
     try:
+        cg, _ = P.cast_gate(c.root, c.slug)
         g, plan = P.plan_gate(c.root, c.slug)
     except (RuntimeError, ValueError) as e:
         return Outcome("needs_author", "film.mjs does not run", [c.rel("film.mjs")], str(e).splitlines()[-12:], repair=True)
+    if not cg.passed:
+        return Outcome(
+            "needs_author",
+            "cast every puppet from its character in theatre/cast, and make the look-alikes distinct there (docs/PRODUCTION.md, Characters)",
+            [c.rel("film.mjs"), "theatre/cast/"],
+            cg.failures(),
+            repair=True,
+        )
     if not g.passed:
         return Outcome("needs_author", "fix the director's plan in film.mjs", [c.rel("film.mjs")], g.failures(), repair=True)
     return Outcome("done", f"film and score written; {len(plan['shots'])} shots planned", outputs={"shots": len(plan["shots"])})

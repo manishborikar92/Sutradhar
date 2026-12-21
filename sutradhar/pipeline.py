@@ -70,6 +70,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     if written and b and b.voice:  # read through before any voice is recorded
         out.append(G.gate_read_through(d["read_through"], d["script"], root))
     out.append(G.gate_bible(d["bible"], d["story"], root) if d["bible"] else missing("bible", "02_bible.yaml"))
+    out.append(library_gate(root)[0])  # the characters the bible casts, before anything is animated
     words = film.words(root, slug, d["timeline"]) if (b and b.voice and written and d["timeline"]) else {}
     out.append(G.gate_timeline(d["timeline"], duration, words=words) if d["timeline"] else missing("timeline", "03_timeline.yaml"))
     if narrated(root, slug, d):
@@ -172,6 +173,18 @@ def build_master(root: Path, spec: EpisodeSpec) -> dict:
 
 
 # ------------------------------------------------------------------ picture
+def library_gate(root: Path) -> tuple[G.GateResult, dict]:
+    """The whole cast library: every character described, marked, locked and unlike the others."""
+    rep = film.library(root)
+    return G.gate_cast(rep, "library"), rep
+
+
+def cast_gate(root: Path, slug: str) -> tuple[G.GateResult, dict]:
+    """The film's own cast: every puppet the library's design, recognisable, unlike the others."""
+    rep = film.cast(root, slug)
+    return G.gate_cast(rep, "cast"), rep
+
+
 def plan_gate(root: Path, slug: str) -> tuple[G.GateResult, dict]:
     """The director's plan for film.mjs, and whether it is paced and varied like the references."""
     p = film.plan(root, slug)
@@ -204,7 +217,10 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     log(f"[1/8] pre-production gates  {slug}")
     pre = check(root, slug, spec.duration)
     _stop("pre-production gates", pre)
-    log("[2/8] the director's plan")
+    log("[2/8] the cast and the director's plan")
+    cast_g, cast = cast_gate(root, slug)
+    log(f"      {len(cast['figures'])} characters; cast gate {'PASS' if cast_g.passed else 'FAIL'}")
+    _stop("cast gate", [cast_g])
     plan_g, plan = plan_gate(root, slug)
     log(f"      {len(plan['shots'])} shots; plan gate {'PASS' if plan_g.passed else 'FAIL'}")
     _stop("plan gate", [plan_g])
@@ -224,7 +240,7 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     _stop("continuity gate", [cont])
     tl = film.anchored_timeline(root, slug)
     captions.write(tl, build_dir(root, slug) / "output", words=film.words(root, slug, tl))
-    results = [*pre, plan_g, sound, mixed, cont]
+    results = [*pre, cast_g, plan_g, sound, mixed, cont]
     result = {"score": sr, "master": mr, "storyboard": board["sheet"], "gates": [r.as_dict() for r in results]}
     if skip_render:
         return result
