@@ -1,0 +1,130 @@
+# Topic research for the fourth film of this batch: Rama's story as the Mahabharata tells it (Ramopakhyana).
+researched_at: '2026-12-22'
+by: claude
+method: >-
+  Read in Kisari Mohan Ganguli's Mahabharata, the aasi-archive/mbh plain-text copy
+  (txt/maha03.txt): Vana Parva sections 276-282 (the bridge is in 281), building on 2026-12-22-bhima-hanuman.yaml.
+  Web pages could not be opened; the living tie was checked through web search results only.
+  `ledger check` run on the ideas. The squirrel is not in these sections and was left out.
+proposals:
+- story:
+    id: nala-setu
+    title_en: The bridge that carries Nala's name
+    title_hi: सागर पर पुल
+    aliases: [Nala Setu, Nal Setu, Ram Setu, Rama's bridge, Adam's Bridge, Setu Bandhan, नल सेतु, राम सेतु, सेतु बंधन]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '3.281', end: '3.281', edition: 'Ganguli translation, Vana Parva section numbering'}
+    characters: ['Rama|राम', 'Nala|नल', 'Sagara|Ocean|सागर|समुद्र', 'Lakshmana|लक्ष्मण']
+    events:
+    - Rama's army reaches the sea and cannot cross it
+    - Rama refuses boats and lies down fasting on the shore to ask the Ocean for a way
+    - the Ocean appears and says that if he gives way at a command, others will command him too
+    - he names Nala, the artificer's son, and promises to hold up whatever Nala throws in
+    - Nala builds the bridge, which the text says is known by his name
+    synopsis: >-
+      Rama's army is stopped by a sea a hundred yojanas wide. Rama asks the Ocean for a way. The
+      Ocean will not move aside, but names a monkey in Rama's own army, Nala, on whose work he will
+      hold up wood and stone. The bridge is built and is known as Nala's bridge.
+    notes: One problem and its answer. Vibhishana, the spies and the war are left out.
+  hook: राम के लिए समुद्र पर पुल बना। पर महाभारत में वो पुल, राम के नाम से नहीं जाना जाता।
+  real_world: >-
+    A chain of limestone shoals runs from Rameswaram's Pamban island to Mannar island off Sri
+    Lanka, called Ram Setu or Adam's Bridge, and by some Nala Setu.
+  interest:
+  - {signal: 'Ram Setu is widely written about and visited from Dhanushkodi', source: 'web search results (tamilnadutourism.tn.gov.in, tripadvisor.com), 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Vana Parva, Section CCLXXXI (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '3.281'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: celebrated over all the world by the name of Nala's bridge
+    primary: true
+  - title: Adam's Bridge (Wikipedia, seen as a search result)
+    ref: article
+    url: https://en.wikipedia.org/wiki/Adam's_Bridge
+    quote: ''
+  - title: Full History of Ram Setu (vedicfeed.com, seen as a search result)
+    ref: page
+    url: https://vedicfeed.com/ram-setu/
+    quote: ''
+  scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 5}
+  reasons:
+    hook: everyone calls it Rama's bridge, yet the Mahabharata gives it another name
+    curiosity: whose name, and why him
+    originality: the bridge is famous; the Ocean's reason and Nala's name are seldom told
+    accuracy: told plainly in Vana Parva 281
+    visual: an endless sea, a vast army, the Ocean rising with gems, wood and stone floating, the bridge
+  risks:
+  - popular tellings have stones with Rama's name, a squirrel and Nila; this text has none of them
+  - the shoals must be described as they are seen, with no claim about who made them
+- story:
+    id: maricha-choice
+    title_en: Maricha chooses whose hand to die by
+    title_hi: मारीच का फ़ैसला
+    aliases: [Maricha, golden deer, मारीच, स्वर्ण मृग, सोने का हिरण]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '3.276', end: '3.277', edition: 'Ganguli translation, Vana Parva section numbering'}
+    characters: ['Maricha|मारीच', 'Ravana|रावण', 'Sita|सीता', 'Rama|राम']
+    events:
+    - Ravana comes to Maricha for help and Maricha warns him off
+    - Ravana threatens to kill him
+    - Maricha chooses to die by the hand of the better one and becomes a golden deer
+    synopsis: Ravana orders Maricha to become a golden deer. Sure to die either way, Maricha chooses Rama's arrow.
+  hook: सोने का हिरण बनने वाला जानता था कि वो मरेगा। फिर भी क्यों गया?
+  real_world: No firm tie to today.
+  interest:
+  - {signal: 'the golden deer is one of the best-known pictures of the Ramayana', source: 'common knowledge, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Vana Parva, Section CCLXXVI (Ganguli), aasi-archive/mbh text copy
+    ref: '3.276'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: it is better to die at the hands of one that
+    primary: true
+  scores: {hook: 4, curiosity: 4, originality: 4, accuracy: 5, visual: 4}
+  reasons:
+    hook: a villain who knows he is walking to his death
+    curiosity: why go
+    originality: his side is seldom told
+    accuracy: told in the Ramopakhyana
+    visual: a golden deer and a forest chase
+  risks:
+  - ends in Sita's abduction, a dark close
+- story:
+    id: sugriva-garland
+    title_en: The garland that told two brothers apart
+    title_hi: सुग्रीव की माला
+    aliases: [Vali vadh, Bali Sugriva, वाली वध, सुग्रीव की माला]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '3.278', end: '3.278', edition: 'Ganguli translation, Vana Parva section numbering'}
+    characters: ['Sugriva|सुग्रीव', 'Vali|Bali|वाली|बाली', 'Rama|राम', 'Hanuman|हनुमान', 'Tara|तारा']
+    events:
+    - Sugriva roars a challenge and Tara warns Vali not to go
+    - the brothers look so alike that Rama cannot tell them apart
+    - a garland is put on Sugriva and Rama shoots Vali
+    synopsis: Sugriva and Vali look the same in the fight; a garland shows Rama which is which.
+  hook: दो भाई लड़ रहे थे, और राम तीर ही नहीं चला पाए। क्यों?
+  real_world: No firm tie to today.
+  interest:
+  - {signal: 'the killing of Vali is still argued over', source: 'judgement while reading, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Vana Parva, Section CCLXXVIII (Ganguli), aasi-archive/mbh text copy
+    ref: '3.278'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: Then Hanuman placed on Sugriva's neck a garland of flowers.
+    primary: true
+  scores: {hook: 4, curiosity: 4, originality: 3, accuracy: 5, visual: 4}
+  reasons:
+    hook: an archer who cannot shoot
+    curiosity: what will tell them apart
+    originality: known to Ramayana viewers
+    accuracy: told in the Ramopakhyana
+    visual: a duel, a garland, one arrow
+  risks:
+  - a killing from hiding, hard to close in under three minutes
+rejected:
+- title: Kubera's water that shows the unseen (Vana Parva 289)
+  why: a battle episode without a turn of its own
+- title: The squirrel who helped build the bridge
+  why: not told in the Ramopakhyana
