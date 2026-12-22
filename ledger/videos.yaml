@@ -936,3 +936,55 @@ videos:
   - at: '2026-12-21T13:22:38Z'
     status: in_production
     why: run run-20261221T132237
+- slug: kirata-arjuna
+  story:
+    id: kirata-arjuna
+    title_en: Arjuna fights the hunter who is Shiva
+    title_hi: किरात और अर्जुन
+    aliases:
+    - Kirata
+    - Kiratarjuniya
+    - Kirātārjunīya
+    - Kiratham
+    - Pashupatastra
+    - Pashupata weapon
+    - किरात
+    - किरातार्जुनीय
+    - पाशुपतास्त्र
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '3.38'
+      end: '3.40'
+      edition: Ganguli translation, Vana Parva section numbering
+    characters:
+    - Arjuna|अर्जुन
+    - Shiva|Mahadeva|Kirata|शिव|महादेव|किरात
+    - Parvati|Uma|उमा|पार्वती
+    - Muka|मूक
+    events:
+    - Arjuna does hard penance on the Himalaya to see Shiva and win weapons for the coming war
+    - Shiva comes down in the form of a hunter, with Uma as a hunter woman
+    - a demon in the form of a boar charges Arjuna, and Arjuna and the hunter shoot it in the same instant
+    - they quarrel over whose kill it is and fight, and the hunter takes every arrow unhurt
+    - Arjuna loses his bow, breaks his sword on the hunter's head and is beaten senseless
+    - he makes a clay image of Shiva and offers it a garland, and sees the garland on the hunter's head
+    - he falls at Shiva's feet, is forgiven and receives the Pashupata weapon
+    synopsis: Arjuna, doing penance in the Himalaya, quarrels with a mountain hunter over a boar they both shot.
+      The finest archer alive empties his quivers, loses his bow and sword and is beaten to the ground. When he
+      offers flowers to a clay image of Shiva, the garland appears on the hunter's head. Shiva, pleased with a fighter
+      who would not give up, gives him the Pashupata weapon.
+    notes: One encounter. Indra's visit before it and the other gods' weapons after it are left out.
+  status: in_production
+  claim:
+    by: run-20261222T101314
+    at: '2026-12-22T10:13:14Z'
+    slug: kirata-arjuna
+  topic: Arjuna fights the hunter who is Shiva
+  history:
+  - at: '2026-12-22T10:13:14Z'
+    status: claimed
+    why: claimed by run-20261222T101314
+  - at: '2026-12-22T10:13:14Z'
+    status: in_production
+    why: run run-20261222T101314

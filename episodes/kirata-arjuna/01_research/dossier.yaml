@@ -1,0 +1,223 @@
+# Researcher: facts quoted word for word from texts read on 2026-12-22.
+story_id: kirata-arjuna
+question: How did Arjuna meet Shiva as a hunter, what did they quarrel over, how did the fight go, how did Arjuna
+  know him, and what did Shiva give? What work of today's reading rests on it?
+sources:
+- id: vp38
+  title: The Mahabharata, Vana Parva, Section XXXVIII (Kairata Parva)
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp39
+  title: The Mahabharata, Vana Parva, Section XXXIX
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp40
+  title: The Mahabharata, Vana Parva, Section XL
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp166
+  title: The Mahabharata, Vana Parva, Section CLXVI (Arjuna retells the meeting)
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: dcs
+  title: Kiratarjuniya, Sanskrit text in the Digital Corpus of Sanskrit (files Kir 1 to Kir 18)
+  kind: primary
+  edition: DCS conllu files, OliverHellwig/sanskrit on GitHub; sargas 1, 12 and 18 opened
+  url: https://github.com/OliverHellwig/sanskrit/tree/master/dcs/data/conllu/files/Kir%C4%81t%C4%81rjun%C4%ABya
+  accessed: '2026-12-22'
+- id: wiki
+  title: Kiratarjuniya (Wikipedia)
+  kind: secondary
+  edition: seen only as web search result text on 2026-12-22; page not opened, no fact rests on it alone
+  url: https://en.wikipedia.org/wiki/Kir%C4%81t%C4%81rjun%C4%ABya
+  accessed: '2026-12-22'
+facts:
+- id: war
+  claim: Arjuna asks for celestial weapons with the coming fight against Karna, Bhishma and the others in mind,
+    and sets out to see Shiva.
+  source: vp38
+  ref: Vana Parva 38
+  quote: set out armed with his celestial bow and a sword with golden hilt, for the success of the object he had
+    in view
+- id: greatest
+  claim: The text calls Arjuna the first of all warriors in the three worlds.
+  source: vp38
+  ref: Vana Parva 38
+  quote: that first of all warriors in the three worlds, the son of Indra, with a calm mind
+- id: penance
+  claim: Arjuna did hard penance on the Himalaya, and from the fourth month lived on air alone.
+  source: vp38
+  ref: Vana Parva 38
+  quote: When the fourth month came, that best of the Bharatas--the strong-armed son of Pandu--began to subsist
+    on air alone.
+- id: guise
+  claim: Shiva took the form of a Kirata, a mountain hunter, and came down on the Himalaya.
+  source: vp39
+  ref: Vana Parva 39
+  quote: assuming the form of a Kirata resplendent as a golden tree
+- id: uma
+  claim: Uma came with him dressed as a Kirata woman.
+  source: vp39
+  ref: Vana Parva 39
+  quote: the handsome god of gods was accompanied by Uma in the guise of a Kirata woman
+- id: boar
+  claim: A Danava called Muka, in the form of a boar, tried to kill Arjuna.
+  source: vp39
+  ref: Vana Parva 39
+  quote: a Danava named Muka, seeking, in the form of a boar, to slay Arjuna.
+- id: stop
+  claim: The hunter told Arjuna to stop, saying he had aimed at the boar first.
+  source: vp39
+  ref: Vana Parva 39
+  quote: like the mountain of Indrakila in hue hath been aimed at by me first
+- id: both
+  claim: Arjuna ignored him and shot, and both arrows struck Muka at the same instant.
+  source: vp39
+  ref: Vana Parva 39
+  quote: the arrows thus shot by both fell at the same instant of time upon the wide body of Muka
+- id: claim
+  claim: Each said the kill was his, and the hunter told Arjuna to shoot at him.
+  source: vp39
+  ref: Vana Parva 39
+  quote: Strive thou also and shoot, to the best of thy power, thy arrows at me.
+- id: unhurt
+  claim: The hunter took the shower of arrows unwounded, unmoved like a hill.
+  source: vp39
+  ref: Vana Parva 39
+  quote: having borne that shower of arrows for a moment, stood unwounded, immovable like a hill.
+- id: smile
+  claim: Smiling, the hunter answered Arjuna in soft words, and he took the arrows with a glad heart.
+  source: vp39
+  ref: Vana Parva 39
+  quote: The Kirata, however, with a glad heart received all those shafts upon himself
+- id: quiver
+  claim: Arjuna had two inexhaustible quivers, given by Agni at the burning of the Khandava.
+  source: vp39
+  ref: Vana Parva 39
+  quote: during the burning of the Khandava, given him a couple of inexhaustible quivers.
+- id: empty
+  claim: His arrows ran out, and he was greatly alarmed.
+  source: vp39
+  ref: Vana Parva 39
+  quote: Soon, however, the arrows of Phalguna were exhausted. And noticing this fact, Arjuna became greatly alarmed.
+- id: gandiva
+  claim: He struck with the end of the Gandiva, and the hunter took the bow from his hands.
+  source: vp39
+  ref: Vana Parva 39
+  quote: the mountaineer snatched from his hands that celestial bow.
+- id: sword
+  claim: His sword broke on the crown of the hunter.
+  source: vp39
+  ref: Vana Parva 39
+  quote: that first of swords, at touch of the Kirata's crown, broke into pieces.
+- id: trees
+  claim: He fought on with trees and stones, which the hunter bore patiently.
+  source: vp39
+  ref: Vana Parva 39
+  quote: Phalguna then commenced the conflict with trees and stones.
+- id: down
+  claim: Pressed hard by the god, Arjuna lost his senses and fell as if dead.
+  source: vp39
+  ref: Vana Parva 39
+  quote: falling down on earth without power of moving, looked like one that was dead.
+- id: wake
+  claim: When he came round, his body covered in blood, he was filled with grief and bowed in his mind to Shiva.
+  source: vp39
+  ref: Vana Parva 39
+  quote: rising from his prostrate position, with body covered with blood, became filled with grief.
+- id: clay
+  claim: He made a clay image of Shiva and offered it garlands of flowers.
+  source: vp39
+  ref: Vana Parva 39
+  quote: making a clay image of that deity, he worshipped it, with offerings of floral garlands.
+- id: garland
+  claim: He saw the garland he had offered to the image on the head of the hunter, and was filled with joy.
+  source: vp39
+  ref: Vana Parva 39
+  quote: the garland that he had offered to the clay image of Bhava, decking the crown of the Kirata
+- id: feet
+  claim: Arjuna fell at the feet of Shiva.
+  source: vp39
+  ref: Vana Parva 39
+  quote: And he prostrated himself thereupon at the feet of Bhava, and the god also was pleased with him.
+- id: pardon
+  claim: He asked pardon for having fought Shiva without knowing him.
+  source: vp39
+  ref: Vana Parva 39
+  quote: this combat in which I was engaged with thee from ignorance.
+- id: embrace
+  claim: Shiva forgave him with a smile and embraced him.
+  source: vp39
+  ref: Vana Parva 39
+  quote: cheerfully clasping Arjuna with his arms, once more consoling Arjuna
+- id: courage
+  claim: Shiva said he was pleased, and that no warrior equalled Arjuna in courage and patience.
+  source: vp39
+  ref: Vana Parva 39
+  quote: There is no Kshatriya who is equal to thee in courage, and patience.
+- id: boon
+  claim: Shiva asked him to name the boon he wanted.
+  source: vp40
+  ref: Vana Parva 40
+  quote: ask thou of me the boon that thou desirest.
+- id: pashupat
+  claim: Shiva gave him his own weapon, the Pashupata.
+  source: vp40
+  ref: Vana Parva 40
+  quote: I will give to thee that favourite weapon of mine called the Pasuputa.
+- id: warning
+  claim: He warned that it must not be hurled without adequate cause, or it may destroy the universe.
+  source: vp40
+  ref: Vana Parva 40
+  quote: this weapon should not be hurled without adequate cause
+- id: retell
+  claim: When Arjuna himself retells it, the hunter swallows his weapons and vanishes laughing, and no garland is
+    spoken of.
+  source: vp166
+  ref: Vana Parva 166
+  quote: with a laugh, that wonderful being at my sight vanished at that spot together with the woman.
+- id: kavya12
+  claim: The Kiratarjuniya, a poem in 18 sargas, tells of Dhananjaya doing penance to please the three-eyed god.
+  source: dcs
+  ref: Kiratarjuniya, sarga 12
+  quote: klāntirahitam abhirādhayituṃ vidhivat tapāṃsi vidadhe dhanaṃjayaḥ
+- id: kavya18
+  claim: In its 18th and last sarga the poem is still on the hand-to-hand fight of Arjuna and Shiva.
+  source: dcs
+  ref: Kiratarjuniya, sarga 18
+  quote: śivabhujāhatibhinnapṛthukṣatīḥ sukham ivānubabhūva kapidhvajaḥ
+variants:
+- what: How Arjuna knows the hunter. In Section XXXIX the garland offered to the clay image appears on the hunter's
+    head; in Arjuna's own retelling (CLXVI) the hunter vanishes laughing and returns in his own form, with no garland.
+  sources:
+  - vp39
+  - vp166
+  choice: The film follows Section XXXIX, the fuller telling at the time of the event.
+- what: The fight. The retelling adds the hunter multiplying and changing size, and Arjuna's other divine weapons
+    being swallowed.
+  sources:
+  - vp39
+  - vp166
+  choice: 'The film keeps to Section XXXIX: arrows, bow, sword, trees and stones, then hands.'
+- what: The clay image. Tellings such as Kathakali Kiratham speak of a Sivalinga (seen only in search results).
+  sources:
+  - vp39
+  choice: The film says मिट्टी के शिव, as the text says a clay image of the deity.
+not_in_source:
+- that Shiva set the fight as a test (the text says he knew what Arjuna desired and would grant it)
+- Parvati turning Arjuna's arrows into flowers, or pleading for him (Kathakali and folk tellings)
+- that the hill is the Indrakeeladri of Vijayawada (a local tradition; the text names Indrakila as where Arjuna
+  meets Indra)
+- the name of the poet Bharavi inside the DCS files opened (authorship rests on general attribution and the Wikipedia
+  search result)
+verdict: go
+why: Vana Parva 38 to 40 tell the whole encounter at length, with want, fight, turn and gift; the Sanskrit text
+  of the Kiratarjuniya shows the poem built on it, running to 18 sargas.

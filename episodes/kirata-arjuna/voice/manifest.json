@@ -1,0 +1,2305 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-61d4bb82e8ab.mp3",
+   "key": "61d4bb82e8abb0f3d836037e5dce93b5b7424e3f05353d7644d29e8032a87f53",
+   "text": "अर्जुन तीर पर तीर चला रहा था, और सामने खड़ा एक शिकारी, बस मुस्कुरा रहा था। आख़िर कौन था वो?",
+   "chars": 91,
+   "duration": 8.48,
+   "lead": 0.18,
+   "tail": 0.22,
+   "peak_dbfs": -3.36,
+   "rate": 5.07,
+   "words": [
+    [
+     "अर्जुन",
+     0.16,
+     0.56
+    ],
+    [
+     "तीर",
+     0.8,
+     1.04
+    ],
+    [
+     "पर",
+     1.12,
+     1.36
+    ],
+    [
+     "तीर",
+     1.44,
+     1.68
+    ],
+    [
+     "चला",
+     1.72,
+     1.92
+    ],
+    [
+     "रहा",
+     1.96,
+     2.16
+    ],
+    [
+     "था",
+     2.24,
+     2.88
+    ],
+    [
+     "और",
+     2.96,
+     3.12
+    ],
+    [
+     "सामने",
+     3.2,
+     3.6
+    ],
+    [
+     "खड़ा",
+     3.68,
+     3.84
+    ],
+    [
+     "एक",
+     3.88,
+     4.0
+    ],
+    [
+     "शिकारी",
+     4.08,
+     4.96
+    ],
+    [
+     "बस",
+     5.04,
+     5.36
+    ],
+    [
+     "मुस्कुरा",
+     5.68,
+     6.08
+    ],
+    [
+     "रहा",
+     6.16,
+     6.32
+    ],
+    [
+     "था",
+     6.4,
+     7.12
+    ],
+    [
+     "आख़िर",
+     7.2,
+     7.44
+    ],
+    [
+     "कौन",
+     7.68,
+     7.88
+    ],
+    [
+     "था",
+     7.92,
+     8.08
+    ],
+    [
+     "वो",
+     8.12,
+     8.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "soxB6YGRBtc1luVdr2E5",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b46a330f178c606f1ea2f93ab3506a34433f45d512481761064eef539b82f656",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation VHyhpxHbxhsdQnCrvacX, default settings, one take, 51.5 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-e99c48443ff2.mp3",
+   "key": "e99c48443ff2849e6dffe1758624ea374ab717782cc3bf68b86d265f7ff2e8a7",
+   "text": "अर्जुन और वो शिकारी",
+   "chars": 19,
+   "duration": 1.76,
+   "lead": 0.02,
+   "tail": 0.14,
+   "peak_dbfs": -3.45,
+   "rate": 5.62,
+   "words": [
+    [
+     "अर्जुन",
+     0.0,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.84
+    ],
+    [
+     "वो",
+     0.88,
+     1.04
+    ],
+    [
+     "शिकारी",
+     1.08,
+     1.67
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "YkkYtQUAPaRxCqGAlL8w",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fe7733f7d331eba3b47e8880a0e946fb17ad991107277e83b90feffc40ea36d2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation DL4h0vv6pUtgLy92TyGs, default settings, one take, 9.5 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "why": {
+   "id": "why",
+   "file": "why-aa2208dbf9eb.mp3",
+   "key": "aa2208dbf9ebf84c25a4951f677661d3bcd9036f477ffebc9a21f9907811449c",
+   "text": "युद्ध होना था, और अर्जुन को चाहिए थे दिव्य अस्त्र। वो हिमालय पर महादेव की तपस्या करने लगा।",
+   "chars": 90,
+   "duration": 6.96,
+   "lead": 0.04,
+   "tail": 0.18,
+   "peak_dbfs": -1.92,
+   "rate": 5.79,
+   "words": [
+    [
+     "युद्ध",
+     0.16,
+     0.4
+    ],
+    [
+     "होना",
+     0.48,
+     0.72
+    ],
+    [
+     "था",
+     0.8,
+     1.28
+    ],
+    [
+     "और",
+     1.44,
+     1.6
+    ],
+    [
+     "अर्जुन",
+     1.68,
+     1.92
+    ],
+    [
+     "को",
+     2.0,
+     2.08
+    ],
+    [
+     "चाहिए",
+     2.16,
+     2.48
+    ],
+    [
+     "थे",
+     2.56,
+     2.8
+    ],
+    [
+     "दिव्य",
+     2.88,
+     3.2
+    ],
+    [
+     "अस्त्र",
+     3.28,
+     4.08
+    ],
+    [
+     "वो",
+     4.107,
+     4.16
+    ],
+    [
+     "हिमालय",
+     4.24,
+     4.64
+    ],
+    [
+     "पर",
+     4.72,
+     5.12
+    ],
+    [
+     "महादेव",
+     5.16,
+     5.6
+    ],
+    [
+     "की",
+     5.653,
+     5.76
+    ],
+    [
+     "तपस्या",
+     5.8,
+     6.24
+    ],
+    [
+     "करने",
+     6.28,
+     6.453
+    ],
+    [
+     "लगा",
+     6.48,
+     6.82
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2OSonsdlMYsVmR0cGeIQ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "795f85c6ca700ffba34f64a85c2c6b0c9befa6ad3e91a93630df1c162d0aea1c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation ZqIbOtCyXd4PwIoccBSp, default settings, one take, 50 credits",
+   "direction": "earnest",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "penance": {
+   "id": "penance",
+   "file": "penance-967814d0c955.mp3",
+   "key": "967814d0c95520064c33e167928b9b13a718a9b8d2eb77845ce9af1d42caa576",
+   "text": "इतनी कठिन तपस्या, कि आख़िर में बस हवा पर जीता रहा।",
+   "chars": 50,
+   "duration": 4.88,
+   "lead": 0.1,
+   "tail": 0.36,
+   "peak_dbfs": -2.93,
+   "rate": 5.43,
+   "words": [
+    [
+     "इतनी",
+     0.08,
+     0.48
+    ],
+    [
+     "कठिन",
+     0.64,
+     0.92
+    ],
+    [
+     "तपस्या",
+     0.96,
+     1.88
+    ],
+    [
+     "कि",
+     2.16,
+     2.24
+    ],
+    [
+     "आख़िर",
+     2.32,
+     2.64
+    ],
+    [
+     "में",
+     2.72,
+     2.8
+    ],
+    [
+     "बस",
+     2.88,
+     3.44
+    ],
+    [
+     "हवा",
+     3.52,
+     3.72
+    ],
+    [
+     "पर",
+     3.76,
+     3.92
+    ],
+    [
+     "जीता",
+     4.0,
+     4.24
+    ],
+    [
+     "रहा",
+     4.28,
+     4.57
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "5R3IkKyfsNfPsdDMdmPC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a13035be24b6a01fe438a00eee9c7f14600d5e30ba9755b05f689180ef308d88",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation eQYOzCEN8XzSdnxaHG3b, default settings, one take, 29.5 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "guise": {
+   "id": "guise",
+   "file": "guise-d1a1e8232caa.mp3",
+   "key": "d1a1e8232caa890c86cdad08de7ff55e9e88b1c550ed45de880c6445e28e5c54",
+   "text": "तब महादेव ने एक किरात, यानी पहाड़ी शिकारी का रूप लिया। और देवी पार्वती, शिकारिन बनकर साथ चलीं।",
+   "chars": 94,
+   "duration": 8.96,
+   "lead": 0.08,
+   "tail": 0.32,
+   "peak_dbfs": -2.84,
+   "rate": 5.14,
+   "words": [
+    [
+     "तब",
+     0.133,
+     0.24
+    ],
+    [
+     "महादेव",
+     0.32,
+     0.88
+    ],
+    [
+     "ने",
+     0.96,
+     1.2
+    ],
+    [
+     "एक",
+     1.6,
+     1.84
+    ],
+    [
+     "किरात",
+     1.88,
+     2.68
+    ],
+    [
+     "यानी",
+     2.88,
+     3.12
+    ],
+    [
+     "पहाड़ी",
+     3.52,
+     3.92
+    ],
+    [
+     "शिकारी",
+     4.0,
+     4.32
+    ],
+    [
+     "का",
+     4.4,
+     4.52
+    ],
+    [
+     "रूप",
+     4.56,
+     4.72
+    ],
+    [
+     "लिया",
+     4.8,
+     5.32
+    ],
+    [
+     "और",
+     5.6,
+     5.76
+    ],
+    [
+     "देवी",
+     5.84,
+     6.08
+    ],
+    [
+     "पार्वती",
+     6.16,
+     6.72
+    ],
+    [
+     "शिकारिन",
+     7.12,
+     7.56
+    ],
+    [
+     "बनकर",
+     7.6,
+     8.0
+    ],
+    [
+     "साथ",
+     8.08,
+     8.32
+    ],
+    [
+     "चलीं",
+     8.4,
+     8.7
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "V67ym2qtkaahLrIVmqn4",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "97c78b29917b21f05ac30556f2d74b2e69081950685608b447a2ac2d833f2c0d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation OvMeY9hl8KjpTy489kdJ, default settings, one take, 53.5 credits",
+   "direction": "mysterious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "boar": {
+   "id": "boar",
+   "file": "boar-8f2a3a6b4c31.mp3",
+   "key": "8f2a3a6b4c31b2f4ee2293980213377763d880f7b6a2dba0b7a314f43a18defa",
+   "text": "उसी समय, मूक नाम का एक दानव, सूअर बनकर अर्जुन को मारने झपटा।",
+   "chars": 60,
+   "duration": 4.8,
+   "lead": 0.04,
+   "tail": 0.38,
+   "peak_dbfs": -2.18,
+   "rate": 7.31,
+   "words": [
+    [
+     "उसी",
+     0.08,
+     0.24
+    ],
+    [
+     "समय",
+     0.32,
+     0.76
+    ],
+    [
+     "मूक",
+     0.96,
+     1.2
+    ],
+    [
+     "नाम",
+     1.28,
+     1.44
+    ],
+    [
+     "का",
+     1.52,
+     1.6
+    ],
+    [
+     "एक",
+     1.64,
+     1.72
+    ],
+    [
+     "दानव",
+     1.76,
+     2.4
+    ],
+    [
+     "सूअर",
+     2.48,
+     2.76
+    ],
+    [
+     "बनकर",
+     2.8,
+     3.2
+    ],
+    [
+     "अर्जुन",
+     3.227,
+     3.48
+    ],
+    [
+     "को",
+     3.52,
+     3.68
+    ],
+    [
+     "मारने",
+     3.76,
+     4.08
+    ],
+    [
+     "झपटा",
+     4.12,
+     4.47
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "rryvxZzxf07kp4jyhcNy",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f9b087763e09db655083bc089b5b5ebdfa1787506182c3f0c72b1b4e2e3cf4b1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation W41WgNPFR4KVBHvLyNtF, default settings, one take, 34.5 credits",
+   "direction": "urgent",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "stop": {
+   "id": "stop",
+   "file": "stop-315b64c979d6.mp3",
+   "key": "315b64c979d6a580b4fc6a45a9c4ad3f6bd9304d0a2b08f9f77564d879dd67de",
+   "text": "अर्जुन ने धनुष तान लिया। तभी शिकारी बोला, रुको! इस पर पहले मैंने निशाना साधा है।",
+   "chars": 80,
+   "duration": 6.24,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -1.56,
+   "rate": 5.95,
+   "words": [
+    [
+     "अर्जुन",
+     0.09,
+     0.4
+    ],
+    [
+     "ने",
+     0.48,
+     0.56
+    ],
+    [
+     "धनुष",
+     0.64,
+     0.96
+    ],
+    [
+     "तान",
+     1.0,
+     1.12
+    ],
+    [
+     "लिया",
+     1.2,
+     1.72
+    ],
+    [
+     "तभी",
+     2.0,
+     2.2
+    ],
+    [
+     "शिकारी",
+     2.24,
+     2.6
+    ],
+    [
+     "बोला",
+     2.64,
+     3.08
+    ],
+    [
+     "रुको",
+     3.28,
+     3.6
+    ],
+    [
+     "इस",
+     4.08,
+     4.2
+    ],
+    [
+     "पर",
+     4.24,
+     4.4
+    ],
+    [
+     "पहले",
+     4.48,
+     4.8
+    ],
+    [
+     "मैंने",
+     4.88,
+     5.16
+    ],
+    [
+     "निशाना",
+     5.2,
+     5.52
+    ],
+    [
+     "साधा",
+     5.56,
+     5.84
+    ],
+    [
+     "है",
+     5.88,
+     6.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "6Z4yYlCGARMFZuv0P3PO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "53d2655e56fe9b9040a477e58378798d459b7ed01def33350a430d1d305edcb8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation XvpZz26N8bReCB8GRM2V, default settings, one take, 44 credits",
+   "direction": "sharp",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "both": {
+   "id": "both",
+   "file": "both-e7b5f90da9d3.mp3",
+   "key": "e7b5f90da9d3c54ff814734224208faba081b6434db54671a2b4d5221eda9428",
+   "text": "पर अर्जुन नहीं रुका। दोनों के तीर एक ही पल लगे, और सूअर वहीं ढेर हो गया।",
+   "chars": 72,
+   "duration": 6.0,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -2.19,
+   "rate": 5.85,
+   "words": [
+    [
+     "पर",
+     0.16,
+     0.28
+    ],
+    [
+     "अर्जुन",
+     0.32,
+     0.64
+    ],
+    [
+     "नहीं",
+     0.72,
+     0.92
+    ],
+    [
+     "रुका",
+     0.96,
+     1.6
+    ],
+    [
+     "दोनों",
+     1.92,
+     2.2
+    ],
+    [
+     "के",
+     2.24,
+     2.32
+    ],
+    [
+     "तीर",
+     2.4,
+     2.72
+    ],
+    [
+     "एक",
+     2.8,
+     2.96
+    ],
+    [
+     "ही",
+     3.0,
+     3.08
+    ],
+    [
+     "पल",
+     3.12,
+     3.28
+    ],
+    [
+     "लगे",
+     3.32,
+     3.92
+    ],
+    [
+     "और",
+     4.0,
+     4.16
+    ],
+    [
+     "सूअर",
+     4.32,
+     4.72
+    ],
+    [
+     "वहीं",
+     4.8,
+     5.04
+    ],
+    [
+     "ढेर",
+     5.12,
+     5.32
+    ],
+    [
+     "हो",
+     5.36,
+     5.44
+    ],
+    [
+     "गया",
+     5.52,
+     5.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Yr6SbavhhICCIZzofW0K",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "05956fb78f0e0a28185d8537a9ae213887460e66822c630b497b5c505a3e3195",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation TMdAcoaUljg3xxRyJbDJ, default settings, one take, 40 credits",
+   "direction": "tense",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "claim": {
+   "id": "claim",
+   "file": "claim-35ae5eda53d4.mp3",
+   "key": "35ae5eda53d4419d2a7efb4ae0229ce60fef809782a1f0d7e38c80e5dd8702db",
+   "text": "अर्जुन बोला, ये शिकार मेरा था! शिकारी ने कहा, मेरा था। दम है, तो मुझ पर तीर चलाओ।",
+   "chars": 81,
+   "duration": 7.84,
+   "lead": 0.08,
+   "tail": 0.3,
+   "peak_dbfs": -1.26,
+   "rate": 4.56,
+   "words": [
+    [
+     "अर्जुन",
+     0.08,
+     0.4
+    ],
+    [
+     "बोला",
+     0.48,
+     1.0
+    ],
+    [
+     "ये",
+     1.2,
+     1.36
+    ],
+    [
+     "शिकार",
+     1.44,
+     1.92
+    ],
+    [
+     "मेरा",
+     2.0,
+     2.24
+    ],
+    [
+     "था",
+     2.32,
+     2.88
+    ],
+    [
+     "शिकारी",
+     3.2,
+     3.6
+    ],
+    [
+     "ने",
+     3.64,
+     3.72
+    ],
+    [
+     "कहा",
+     3.76,
+     4.24
+    ],
+    [
+     "मेरा",
+     4.48,
+     4.72
+    ],
+    [
+     "था",
+     4.8,
+     5.36
+    ],
+    [
+     "दम",
+     5.68,
+     5.92
+    ],
+    [
+     "है",
+     5.96,
+     6.32
+    ],
+    [
+     "तो",
+     6.48,
+     6.56
+    ],
+    [
+     "मुझ",
+     6.64,
+     6.88
+    ],
+    [
+     "पर",
+     6.92,
+     7.04
+    ],
+    [
+     "तीर",
+     7.08,
+     7.2
+    ],
+    [
+     "चलाओ",
+     7.28,
+     7.58
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8DMKU0EJuEidjOjqrwYP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9400e429d2ad6f63ca7550514cc9eb625da7a8cfc2994358df4f7a31b547c807",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation kzv4gICLCMeW4JvFzNgg, default settings, one take, 44.5 credits",
+   "direction": "fiery",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "unhurt": {
+   "id": "unhurt",
+   "file": "unhurt-9117ffdcdf5c.mp3",
+   "key": "9117ffdcdf5c211aa8d857b20f7d1cc2b30b34e3510c90b4824ad0743e150926",
+   "text": "अर्जुन ने बाणों की झड़ी लगा दी। पर शिकारी पहाड़ की तरह खड़ा रहा, एक घाव तक नहीं।",
+   "chars": 80,
+   "duration": 6.56,
+   "lead": 0.12,
+   "tail": 0.32,
+   "peak_dbfs": -2.05,
+   "rate": 5.88,
+   "words": [
+    [
+     "अर्जुन",
+     0.08,
+     0.48
+    ],
+    [
+     "ने",
+     0.56,
+     0.72
+    ],
+    [
+     "बाणों",
+     0.8,
+     1.12
+    ],
+    [
+     "की",
+     1.16,
+     1.28
+    ],
+    [
+     "झड़ी",
+     1.44,
+     1.64
+    ],
+    [
+     "लगा",
+     1.68,
+     1.92
+    ],
+    [
+     "दी",
+     1.96,
+     2.72
+    ],
+    [
+     "पर",
+     2.76,
+     2.88
+    ],
+    [
+     "शिकारी",
+     2.92,
+     3.36
+    ],
+    [
+     "पहाड़",
+     3.44,
+     3.84
+    ],
+    [
+     "की",
+     3.88,
+     3.96
+    ],
+    [
+     "तरह",
+     4.0,
+     4.24
+    ],
+    [
+     "खड़ा",
+     4.28,
+     4.46
+    ],
+    [
+     "रहा",
+     4.48,
+     5.12
+    ],
+    [
+     "एक",
+     5.2,
+     5.44
+    ],
+    [
+     "घाव",
+     5.52,
+     5.76
+    ],
+    [
+     "तक",
+     5.84,
+     5.96
+    ],
+    [
+     "नहीं",
+     6.0,
+     6.29
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "pUPn9zngIWwu2ukHCucs",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1849d48f851c2074396c69c0539c5984e9b488143d281f86616227fbd9c4194f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation g4IHWTNFeV39gB3aGnQq, default settings, one take, 43.5 credits",
+   "direction": "awed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "quiver": {
+   "id": "quiver",
+   "file": "quiver-fcb712ebc8a6.mp3",
+   "key": "fcb712ebc8a637a19816c4d71896f23d1499db5b57a6e28c24a6094ba0c68bfc",
+   "text": "अग्निदेव के दिए तरकश, जिनके तीर कभी ख़त्म नहीं होते थे, ख़ाली हो गए।",
+   "chars": 68,
+   "duration": 5.84,
+   "lead": 0.12,
+   "tail": 0.26,
+   "peak_dbfs": -3.39,
+   "rate": 5.49,
+   "words": [
+    [
+     "अग्निदेव",
+     0.16,
+     0.72
+    ],
+    [
+     "के",
+     0.8,
+     0.92
+    ],
+    [
+     "दिए",
+     0.96,
+     1.2
+    ],
+    [
+     "तरकश",
+     1.24,
+     2.16
+    ],
+    [
+     "जिनके",
+     2.24,
+     2.64
+    ],
+    [
+     "तीर",
+     2.68,
+     2.96
+    ],
+    [
+     "कभी",
+     3.04,
+     3.28
+    ],
+    [
+     "ख़त्म",
+     3.36,
+     3.6
+    ],
+    [
+     "नहीं",
+     3.64,
+     3.8
+    ],
+    [
+     "होते",
+     3.84,
+     4.04
+    ],
+    [
+     "थे",
+     4.08,
+     4.8
+    ],
+    [
+     "ख़ाली",
+     4.88,
+     5.2
+    ],
+    [
+     "हो",
+     5.24,
+     5.32
+    ],
+    [
+     "गए",
+     5.36,
+     5.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "rKJTbv4WJ5KdfVC5uI83",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1ecff694444ada56ca0cc8fa11004fa8a62e3d605468b256733b31f9a57cfc28",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation puFeqv53RTTLOsDFILNG, default settings, one take, 38.5 credits",
+   "direction": "shaken",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "gandiva": {
+   "id": "gandiva",
+   "file": "gandiva-d6cb4a39eb51.mp3",
+   "key": "d6cb4a39eb51d2905b50ac3a8131b27a1ca436eb262dd6071143fdf20597621b",
+   "text": "अर्जुन ने अपने धनुष, गांडीव से ही वार किया। शिकारी ने वो धनुष भी छीन लिया।",
+   "chars": 74,
+   "duration": 6.48,
+   "lead": 0.08,
+   "tail": 0.34,
+   "peak_dbfs": -2.83,
+   "rate": 5.28,
+   "words": [
+    [
+     "अर्जुन",
+     0.64,
+     1.28
+    ],
+    [
+     "ने",
+     1.32,
+     1.387
+    ],
+    [
+     "अपने",
+     1.413,
+     1.68
+    ],
+    [
+     "धनुष",
+     1.76,
+     2.36
+    ],
+    [
+     "गांडीव",
+     2.56,
+     2.96
+    ],
+    [
+     "से",
+     3.04,
+     3.12
+    ],
+    [
+     "ही",
+     3.16,
+     3.24
+    ],
+    [
+     "वार",
+     3.28,
+     3.44
+    ],
+    [
+     "किया",
+     3.52,
+     4.08
+    ],
+    [
+     "शिकारी",
+     4.4,
+     4.8
+    ],
+    [
+     "ने",
+     4.84,
+     4.92
+    ],
+    [
+     "वो",
+     4.96,
+     5.12
+    ],
+    [
+     "धनुष",
+     5.2,
+     5.44
+    ],
+    [
+     "भी",
+     5.52,
+     5.6
+    ],
+    [
+     "छीन",
+     5.68,
+     5.84
+    ],
+    [
+     "लिया",
+     5.92,
+     6.18
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "n2fh6ak6OQ9EwlFuDzTL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6be6ec32c44a2906632a151eaf62190272c0d55e02cd2344ec34eb96bf240e82",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation IPFZFQXwK3Vyp0sKOfsA, default settings, one take, 43.5 credits",
+   "direction": "breathless",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "sword": {
+   "id": "sword",
+   "file": "sword-f9e8216fb840.mp3",
+   "key": "f9e8216fb840b9e1a3378ece4d3a171241e15eba832440f0f4cb106af8c2e59a",
+   "text": "तलवार चलाई, तो वो शिकारी के सिर से टकराकर टूट गई। पेड़ और पत्थर भी बेकार गए।",
+   "chars": 76,
+   "duration": 5.84,
+   "lead": 0.08,
+   "tail": 0.24,
+   "peak_dbfs": -3.06,
+   "rate": 6.88,
+   "words": [
+    [
+     "तलवार",
+     0.08,
+     0.4
+    ],
+    [
+     "चलाई",
+     0.48,
+     1.0
+    ],
+    [
+     "तो",
+     1.2,
+     1.307
+    ],
+    [
+     "वो",
+     1.333,
+     1.44
+    ],
+    [
+     "शिकारी",
+     1.52,
+     1.84
+    ],
+    [
+     "के",
+     1.92,
+     2.08
+    ],
+    [
+     "सिर",
+     2.16,
+     2.28
+    ],
+    [
+     "से",
+     2.32,
+     2.48
+    ],
+    [
+     "टकराकर",
+     2.52,
+     2.96
+    ],
+    [
+     "टूट",
+     3.04,
+     3.2
+    ],
+    [
+     "गई",
+     3.28,
+     4.0
+    ],
+    [
+     "पेड़",
+     4.08,
+     4.32
+    ],
+    [
+     "और",
+     4.36,
+     4.48
+    ],
+    [
+     "पत्थर",
+     4.56,
+     4.88
+    ],
+    [
+     "भी",
+     4.92,
+     5.04
+    ],
+    [
+     "बेकार",
+     5.08,
+     5.36
+    ],
+    [
+     "गए",
+     5.44,
+     5.65
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "LgQVpLFueQCam7kbegV6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "53c2a00cd956b56d9b789b6a824697f802ce0c0b68c7f4fec9439c6c84a3dcca",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation nKLFAe3nl30lwVUqZNSD, default settings, one take, 44 credits",
+   "direction": "desperate",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "fall": {
+   "id": "fall",
+   "file": "fall-c9c6b5619feb.mp3",
+   "key": "c9c6b5619feb85aae9fbe3bf7e2fae55fb44299cd941d9ad894b2c113b8c694b",
+   "text": "आख़िर हाथापाई हुई, और शिकारी ने ऐसा दबाया, कि अर्जुन बेहोश होकर गिर पड़ा।",
+   "chars": 73,
+   "duration": 6.24,
+   "lead": 0.08,
+   "tail": 0.24,
+   "peak_dbfs": -2.42,
+   "rate": 5.74,
+   "words": [
+    [
+     "आख़िर",
+     0.16,
+     0.56
+    ],
+    [
+     "हाथापाई",
+     0.64,
+     1.2
+    ],
+    [
+     "हुई",
+     1.24,
+     1.92
+    ],
+    [
+     "और",
+     2.0,
+     2.12
+    ],
+    [
+     "शिकारी",
+     2.16,
+     2.56
+    ],
+    [
+     "ने",
+     2.6,
+     2.88
+    ],
+    [
+     "ऐसा",
+     2.96,
+     3.28
+    ],
+    [
+     "दबाया",
+     3.32,
+     3.76
+    ],
+    [
+     "कि",
+     4.16,
+     4.24
+    ],
+    [
+     "अर्जुन",
+     4.28,
+     4.64
+    ],
+    [
+     "बेहोश",
+     4.72,
+     5.12
+    ],
+    [
+     "होकर",
+     5.16,
+     5.44
+    ],
+    [
+     "गिर",
+     5.52,
+     5.68
+    ],
+    [
+     "पड़ा",
+     5.76,
+     6.06
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ivqbmmy7kOn7sIAG7E6t",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f14f7b2ffee4a7804c0ed6279d6f7abfeb0d64e5c417f91908c2af0cb1286e9f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation dYgJrHVok76CKSAcCyRq, default settings, one take, 40.5 credits",
+   "direction": "heavy",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "clay": {
+   "id": "clay",
+   "file": "clay-b16dc4281b7c.mp3",
+   "key": "b16dc4281b7ccc605a939323dadd820d040e3e5ed5d0642ebaf36af71e38d87a",
+   "text": "होश आया, तो उसने महादेव को याद किया। मिट्टी के शिव बनाए, और माला चढ़ा दी।",
+   "chars": 73,
+   "duration": 6.64,
+   "lead": 0.08,
+   "tail": 0.26,
+   "peak_dbfs": -2.78,
+   "rate": 5.08,
+   "words": [
+    [
+     "होश",
+     0.16,
+     0.48
+    ],
+    [
+     "आया",
+     0.56,
+     1.08
+    ],
+    [
+     "तो",
+     1.36,
+     1.44
+    ],
+    [
+     "उसने",
+     1.48,
+     1.84
+    ],
+    [
+     "महादेव",
+     1.92,
+     2.4
+    ],
+    [
+     "को",
+     2.44,
+     2.56
+    ],
+    [
+     "याद",
+     2.6,
+     2.8
+    ],
+    [
+     "किया",
+     2.88,
+     3.44
+    ],
+    [
+     "मिट्टी",
+     3.76,
+     4.08
+    ],
+    [
+     "के",
+     4.16,
+     4.24
+    ],
+    [
+     "शिव",
+     4.32,
+     4.56
+    ],
+    [
+     "बनाए",
+     4.64,
+     5.2
+    ],
+    [
+     "और",
+     5.44,
+     5.56
+    ],
+    [
+     "माला",
+     5.6,
+     5.88
+    ],
+    [
+     "चढ़ा",
+     5.92,
+     6.16
+    ],
+    [
+     "दी",
+     6.24,
+     6.43
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "LwHficPECUVPtPKI1arb",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "244ebfd71ea0876e7c53f58554f11b82079917bf39b2bff2e3707cc126e69531",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation E8TwBq6XS0LgvcycR1kq, default settings, one take, 41 credits",
+   "direction": "devout",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "garland": {
+   "id": "garland",
+   "file": "garland-e938ef1a704c.mp3",
+   "key": "e938ef1a704cb81bf6c37edc163840ba65373d911ad9c7e09b3cb49eee223ab6",
+   "text": "फिर उसने नज़र उठाई। वही माला, उस शिकारी के सिर पर सजी थी!",
+   "chars": 57,
+   "duration": 4.8,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -3.18,
+   "rate": 6.39,
+   "words": [
+    [
+     "फिर",
+     0.08,
+     0.24
+    ],
+    [
+     "उसने",
+     0.28,
+     0.56
+    ],
+    [
+     "नज़र",
+     0.6,
+     0.8
+    ],
+    [
+     "उठाई",
+     0.88,
+     1.76
+    ],
+    [
+     "वही",
+     1.84,
+     2.0
+    ],
+    [
+     "माला",
+     2.08,
+     2.88
+    ],
+    [
+     "उस",
+     2.92,
+     3.04
+    ],
+    [
+     "शिकारी",
+     3.12,
+     3.44
+    ],
+    [
+     "के",
+     3.48,
+     3.6
+    ],
+    [
+     "सिर",
+     3.68,
+     3.8
+    ],
+    [
+     "पर",
+     3.84,
+     4.0
+    ],
+    [
+     "सजी",
+     4.04,
+     4.24
+    ],
+    [
+     "थी",
+     4.32,
+     4.53
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "0yXUI3up8jA7ud0unADe",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7465cba8afdafacb2799d3d56b574127250bf4b019a7cd457bf6e3ebe337079a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation TiBvWiKQCCwMsoIyCDNC, default settings, one take, 35 credits",
+   "direction": "astonished",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "feet": {
+   "id": "feet",
+   "file": "feet-5d9d9caa9067.mp3",
+   "key": "5d9d9caa90676a8d3f20876544be0cc5f6eb6ca3220a60cb3a6443aad15b74e8",
+   "text": "अर्जुन समझ गया, और पैरों में गिर पड़ा। महादेव, अनजाने में आपसे लड़ा, क्षमा करें।",
+   "chars": 80,
+   "duration": 7.04,
+   "lead": 0.12,
+   "tail": 0.22,
+   "peak_dbfs": -3.08,
+   "rate": 5.22,
+   "words": [
+    [
+     "अर्जुन",
+     0.09,
+     0.4
+    ],
+    [
+     "समझ",
+     0.56,
+     0.8
+    ],
+    [
+     "गया",
+     0.88,
+     1.4
+    ],
+    [
+     "और",
+     1.68,
+     1.84
+    ],
+    [
+     "पैरों",
+     1.92,
+     2.2
+    ],
+    [
+     "में",
+     2.24,
+     2.32
+    ],
+    [
+     "गिर",
+     2.36,
+     2.48
+    ],
+    [
+     "पड़ा",
+     2.56,
+     3.12
+    ],
+    [
+     "महादेव",
+     3.44,
+     4.2
+    ],
+    [
+     "अनजाने",
+     4.48,
+     4.92
+    ],
+    [
+     "में",
+     4.96,
+     5.08
+    ],
+    [
+     "आपसे",
+     5.12,
+     5.413
+    ],
+    [
+     "लड़ा",
+     5.467,
+     5.96
+    ],
+    [
+     "क्षमा",
+     6.24,
+     6.52
+    ],
+    [
+     "करें",
+     6.56,
+     6.87
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "fuhwKfNRIH8tuZTBHgvd",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "46979970b4fcaa3ebe50fb40dfeebacb22b9ca215ab8f5b786e7487c2ebb4467",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation DsYDQR14bkSylGyWfHDq, default settings, one take, 44.5 credits",
+   "direction": "humble",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "courage": {
+   "id": "courage",
+   "file": "courage-ce068a66f579.mp3",
+   "key": "ce068a66f5794af36d0552361af59e6d3ff69c3f177248d61f71b52c129cd52c",
+   "text": "शिव मुस्कुराए, उसे गले लगाया, और बोले, तुम्हारे साहस और धीरज से मैं प्रसन्न हूँ।",
+   "chars": 80,
+   "duration": 7.52,
+   "lead": 0.16,
+   "tail": 0.3,
+   "peak_dbfs": -3.99,
+   "rate": 4.82,
+   "words": [
+    [
+     "शिव",
+     0.24,
+     0.48
+    ],
+    [
+     "मुस्कुराए",
+     0.56,
+     1.52
+    ],
+    [
+     "उसे",
+     1.6,
+     1.84
+    ],
+    [
+     "गले",
+     1.92,
+     2.12
+    ],
+    [
+     "लगाया",
+     2.16,
+     2.88
+    ],
+    [
+     "और",
+     2.92,
+     3.04
+    ],
+    [
+     "बोले",
+     3.08,
+     3.92
+    ],
+    [
+     "तुम्हारे",
+     3.96,
+     4.4
+    ],
+    [
+     "साहस",
+     4.48,
+     5.12
+    ],
+    [
+     "और",
+     5.16,
+     5.28
+    ],
+    [
+     "धीरज",
+     5.36,
+     5.76
+    ],
+    [
+     "से",
+     5.84,
+     6.0
+    ],
+    [
+     "मैं",
+     6.4,
+     6.56
+    ],
+    [
+     "प्रसन्न",
+     6.6,
+     7.04
+    ],
+    [
+     "हूँ",
+     7.08,
+     7.27
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "679aKCOXgBMPSYql5CUf",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cc8f198418b8c6c491dee856dcea8e990dd6ce0d8c81bd063c604ea890349305",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation pI5gHDnZK0ulPAAE7ZkO, default settings, one take, 44.5 credits",
+   "direction": "warmly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "pashupat": {
+   "id": "pashupat",
+   "file": "pashupat-3764c4692efb.mp3",
+   "key": "3764c4692efb89cba096d0c2ceb2996ad12070fbcc0c832bdc19ed1ffd024022",
+   "text": "फिर अपना पाशुपत अस्त्र दिया, और चेताया, बिना बड़े कारण इसे कभी मत चलाना।",
+   "chars": 72,
+   "duration": 6.16,
+   "lead": 0.1,
+   "tail": 0.28,
+   "peak_dbfs": -4.32,
+   "rate": 5.88,
+   "words": [
+    [
+     "फिर",
+     0.08,
+     0.24
+    ],
+    [
+     "अपना",
+     0.28,
+     0.56
+    ],
+    [
+     "पाशुपत",
+     0.64,
+     1.12
+    ],
+    [
+     "अस्त्र",
+     1.2,
+     1.44
+    ],
+    [
+     "दिया",
+     1.52,
+     2.0
+    ],
+    [
+     "और",
+     2.24,
+     2.36
+    ],
+    [
+     "चेताया",
+     2.4,
+     2.88
+    ],
+    [
+     "बिना",
+     3.44,
+     3.68
+    ],
+    [
+     "बड़े",
+     3.84,
+     4.08
+    ],
+    [
+     "कारण",
+     4.16,
+     4.48
+    ],
+    [
+     "इसे",
+     4.64,
+     4.96
+    ],
+    [
+     "कभी",
+     5.04,
+     5.24
+    ],
+    [
+     "मत",
+     5.28,
+     5.44
+    ],
+    [
+     "चलाना",
+     5.48,
+     5.94
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "85OzbvBulZG20zPLyZe2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5d52b195db0364aedfbc0d3c96c723e80a001037e39b17b87821a8da8cbc118f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation ypmXd8h7Ju8hG12o7BaO, default settings, one take, 40.5 credits",
+   "direction": "solemn",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-8a756e06c10e.mp3",
+   "key": "8a756e06c10e19e870770a6019007fe867abd7a48fe53a08ee56a233c1970e80",
+   "text": "और सच में, इसी भिड़ंत पर महाकवि भारवि ने पूरा महाकाव्य रच दिया, किरातार्जुनीय। अठारह अध्याय!",
+   "chars": 92,
+   "duration": 8.8,
+   "lead": 0.12,
+   "tail": 0.26,
+   "peak_dbfs": -2.84,
+   "rate": 5.11,
+   "words": [
+    [
+     "और",
+     0.1,
+     0.24
+    ],
+    [
+     "सच",
+     0.32,
+     0.48
+    ],
+    [
+     "में",
+     0.56,
+     1.2
+    ],
+    [
+     "इसी",
+     1.28,
+     1.52
+    ],
+    [
+     "भिड़ंत",
+     1.6,
+     1.96
+    ],
+    [
+     "पर",
+     2.0,
+     2.24
+    ],
+    [
+     "महाकवि",
+     2.4,
+     2.88
+    ],
+    [
+     "भारवि",
+     2.96,
+     3.36
+    ],
+    [
+     "ने",
+     3.4,
+     3.52
+    ],
+    [
+     "पूरा",
+     3.76,
+     4.08
+    ],
+    [
+     "महाकाव्य",
+     4.24,
+     4.88
+    ],
+    [
+     "रच",
+     4.96,
+     5.12
+    ],
+    [
+     "दिया",
+     5.16,
+     5.76
+    ],
+    [
+     "किरातार्जुनीय",
+     5.84,
+     7.28
+    ],
+    [
+     "अठारह",
+     7.36,
+     7.92
+    ],
+    [
+     "अध्याय",
+     8.0,
+     8.59
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Izsut8hPby2HZ39xbdJp",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "107a9403967f754a3adef4f1225692700deec3bfef53e9f5115a45cf8975e2b9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation 62hczesWR3lzjI3qM3qw, default settings, one take, 52.5 credits",
+   "direction": "thoughtful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-8f3e7327c7a5.mp3",
+   "key": "8f3e7327c7a5d74dd19928a9833dc341f84f3dc8eadcb9045a9e1c981fa54f49",
+   "text": "अर्जुन वो लड़ाई हार गया था। पर हिम्मत नहीं हारा। और महादेव ने वही देखा।",
+   "chars": 71,
+   "duration": 6.88,
+   "lead": 0.1,
+   "tail": 0.18,
+   "peak_dbfs": -1.32,
+   "rate": 4.85,
+   "words": [
+    [
+     "अर्जुन",
+     0.08,
+     0.56
+    ],
+    [
+     "वो",
+     0.96,
+     1.04
+    ],
+    [
+     "लड़ाई",
+     1.12,
+     1.52
+    ],
+    [
+     "हार",
+     1.6,
+     1.84
+    ],
+    [
+     "गया",
+     1.92,
+     2.08
+    ],
+    [
+     "था",
+     2.16,
+     2.96
+    ],
+    [
+     "पर",
+     3.04,
+     3.2
+    ],
+    [
+     "हिम्मत",
+     3.28,
+     3.68
+    ],
+    [
+     "नहीं",
+     3.72,
+     3.92
+    ],
+    [
+     "हारा",
+     3.96,
+     4.72
+    ],
+    [
+     "और",
+     4.8,
+     4.92
+    ],
+    [
+     "महादेव",
+     4.96,
+     5.44
+    ],
+    [
+     "ने",
+     5.52,
+     6.0
+    ],
+    [
+     "वही",
+     6.08,
+     6.24
+    ],
+    [
+     "देखा",
+     6.32,
+     6.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "OGh9nm3LHnJ4Skeug4FU",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8b8324fb72deead99c5bad3c9b1b4c253baf0c7b94b9c737a530ea7344d45d2d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation cji3tBzubSozBkhk7Mg7, default settings, one take, 39 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.68,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -2.69,
+   "rate": 6.29,
+   "words": [
+    [
+     "ऐसी",
+     0.16,
+     0.4
+    ],
+    [
+     "ही",
+     0.44,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.88
+    ],
+    [
+     "कहानियों",
+     0.96,
+     1.333
+    ],
+    [
+     "के",
+     1.36,
+     1.48
+    ],
+    [
+     "लिए",
+     1.52,
+     2.08
+    ],
+    [
+     "सूत्रधार",
+     2.16,
+     2.64
+    ],
+    [
+     "को",
+     2.72,
+     2.88
+    ],
+    [
+     "फ़ॉलो",
+     2.92,
+     3.12
+    ],
+    [
+     "करें",
+     3.2,
+     3.49
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "HKhIF9w1gEJHbYd6FiDf",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ffe19189e9b9e87f38bec5260436b48bb66e6a017e372fba5445e858d9fee87e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow whGEOQlo7TwXIEPJs10b, generation ztDdt4labNPNTHoUcx8O, default settings, one take, 28.5 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

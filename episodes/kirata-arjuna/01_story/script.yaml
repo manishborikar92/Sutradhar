@@ -1,0 +1,172 @@
+# Story Writer: every line, the facts it rests on and its direction. One narrator.
+language: hi
+title: अर्जुन और वो शिकारी
+hooks_considered:
+- अर्जुन तीर पर तीर चला रहा था, और सामने खड़ा एक शिकारी, बस मुस्कुरा रहा था। आख़िर कौन था वो?
+- अर्जुन का तरकश कभी ख़ाली नहीं होता था। पर एक शिकारी के सामने, वो भी ख़ाली हो गया।
+- अर्जुन ने मिट्टी के शिव पर माला चढ़ाई, और वो माला एक शिकारी के सिर पर दिखी। कैसे?
+- एक सूअर, दो तीर, और एक झगड़ा, जिसमें अर्जुन जैसा धनुर्धर भी हार गया।
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K
+lines:
+- id: hook
+  kind: narration
+  who: narrator
+  text: अर्जुन तीर पर तीर चला रहा था, और सामने खड़ा एक शिकारी, बस मुस्कुरा रहा था। आख़िर कौन था वो?
+  facts:
+  - unhurt
+  - smile
+  direction: intrigued
+- id: title
+  kind: framing
+  text: अर्जुन और वो शिकारी
+- id: why
+  kind: narration
+  who: narrator
+  text: युद्ध होना था, और अर्जुन को चाहिए थे दिव्य अस्त्र। वो हिमालय पर महादेव की तपस्या करने लगा।
+  facts:
+  - war
+  - boon
+  direction: earnest
+- id: penance
+  kind: narration
+  who: narrator
+  text: इतनी कठिन तपस्या, कि आख़िर में बस हवा पर जीता रहा।
+  facts:
+  - penance
+  direction: hushed
+- id: guise
+  kind: narration
+  who: narrator
+  text: तब महादेव ने एक किरात, यानी पहाड़ी शिकारी का रूप लिया। और देवी पार्वती, शिकारिन बनकर साथ चलीं।
+  facts:
+  - guise
+  - uma
+  direction: mysterious
+- id: boar
+  kind: narration
+  who: narrator
+  text: उसी समय, मूक नाम का एक दानव, सूअर बनकर अर्जुन को मारने झपटा।
+  facts:
+  - boar
+  direction: urgent
+- id: stop
+  kind: narration
+  who: narrator
+  text: अर्जुन ने धनुष तान लिया। तभी शिकारी बोला, रुको! इस पर पहले मैंने निशाना साधा है।
+  facts:
+  - stop
+  direction: sharp
+- id: both
+  kind: narration
+  who: narrator
+  text: पर अर्जुन नहीं रुका। दोनों के तीर एक ही पल लगे, और सूअर वहीं ढेर हो गया।
+  facts:
+  - both
+  direction: tense
+- id: claim
+  kind: narration
+  who: narrator
+  text: अर्जुन बोला, ये शिकार मेरा था! शिकारी ने कहा, मेरा था। दम है, तो मुझ पर तीर चलाओ।
+  facts:
+  - claim
+  direction: fiery
+- id: unhurt
+  kind: narration
+  who: narrator
+  text: अर्जुन ने बाणों की झड़ी लगा दी। पर शिकारी पहाड़ की तरह खड़ा रहा, एक घाव तक नहीं।
+  facts:
+  - unhurt
+  direction: awed
+- id: quiver
+  kind: narration
+  who: narrator
+  text: अग्निदेव के दिए तरकश, जिनके तीर कभी ख़त्म नहीं होते थे, ख़ाली हो गए।
+  facts:
+  - quiver
+  - empty
+  direction: shaken
+- id: gandiva
+  kind: narration
+  who: narrator
+  text: अर्जुन ने अपने धनुष, गांडीव से ही वार किया। शिकारी ने वो धनुष भी छीन लिया।
+  facts:
+  - gandiva
+  direction: breathless
+- id: sword
+  kind: narration
+  who: narrator
+  text: तलवार चलाई, तो वो शिकारी के सिर से टकराकर टूट गई। पेड़ और पत्थर भी बेकार गए।
+  facts:
+  - sword
+  - trees
+  direction: desperate
+- id: fall
+  kind: narration
+  who: narrator
+  text: आख़िर हाथापाई हुई, और शिकारी ने ऐसा दबाया, कि अर्जुन बेहोश होकर गिर पड़ा।
+  facts:
+  - down
+  direction: heavy
+- id: clay
+  kind: narration
+  who: narrator
+  text: होश आया, तो उसने महादेव को याद किया। मिट्टी के शिव बनाए, और माला चढ़ा दी।
+  facts:
+  - wake
+  - clay
+  direction: devout
+- id: garland
+  kind: narration
+  who: narrator
+  text: फिर उसने नज़र उठाई। वही माला, उस शिकारी के सिर पर सजी थी!
+  facts:
+  - garland
+  direction: astonished
+- id: feet
+  kind: narration
+  who: narrator
+  text: अर्जुन समझ गया, और पैरों में गिर पड़ा। महादेव, अनजाने में आपसे लड़ा, क्षमा करें।
+  facts:
+  - feet
+  - pardon
+  direction: humble
+- id: courage
+  kind: narration
+  who: narrator
+  text: शिव मुस्कुराए, उसे गले लगाया, और बोले, तुम्हारे साहस और धीरज से मैं प्रसन्न हूँ।
+  facts:
+  - embrace
+  - courage
+  direction: warmly
+- id: pashupat
+  kind: narration
+  who: narrator
+  text: फिर अपना पाशुपत अस्त्र दिया, और चेताया, बिना बड़े कारण इसे कभी मत चलाना।
+  facts:
+  - pashupat
+  - warning
+  direction: solemn
+- id: truly
+  kind: narration
+  who: narrator
+  text: और सच में, इसी भिड़ंत पर महाकवि भारवि ने पूरा महाकाव्य रच दिया, किरातार्जुनीय। अठारह अध्याय!
+  facts:
+  - kavya12
+  - kavya18
+  direction: thoughtful
+- id: moral
+  kind: narration
+  who: narrator
+  text: अर्जुन वो लड़ाई हार गया था। पर हिम्मत नहीं हारा। और महादेव ने वही देखा।
+  facts:
+  - down
+  - courage
+  direction: wise
+- id: curtain
+  kind: framing
+  who: narrator
+  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+  facts: []
+  direction: warm
+ending: 'The garland shows who the smiling hunter was; Shiva forgives, embraces and arms Arjuna. The narrator ties it to Bharavi''s poem and says what Mahadeva saw: a beaten man who did not give up.'

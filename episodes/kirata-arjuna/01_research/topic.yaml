@@ -1,0 +1,99 @@
+from: research/topics/2026-12-22-kirata.yaml
+chosen:
+  story:
+    id: kirata-arjuna
+    title_en: Arjuna fights the hunter who is Shiva
+    title_hi: किरात और अर्जुन
+    aliases:
+    - Kirata
+    - Kiratarjuniya
+    - Kirātārjunīya
+    - Kiratham
+    - Pashupatastra
+    - Pashupata weapon
+    - किरात
+    - किरातार्जुनीय
+    - पाशुपतास्त्र
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '3.38'
+      end: '3.40'
+      edition: Ganguli translation, Vana Parva section numbering
+    characters:
+    - Arjuna|अर्जुन
+    - Shiva|Mahadeva|Kirata|शिव|महादेव|किरात
+    - Parvati|Uma|उमा|पार्वती
+    - Muka|मूक
+    events:
+    - Arjuna does hard penance on the Himalaya to see Shiva and win weapons for the coming war
+    - Shiva comes down in the form of a hunter, with Uma as a hunter woman
+    - a demon in the form of a boar charges Arjuna, and Arjuna and the hunter shoot it in the same instant
+    - they quarrel over whose kill it is and fight, and the hunter takes every arrow unhurt
+    - Arjuna loses his bow, breaks his sword on the hunter's head and is beaten senseless
+    - he makes a clay image of Shiva and offers it a garland, and sees the garland on the hunter's head
+    - he falls at Shiva's feet, is forgiven and receives the Pashupata weapon
+    synopsis: Arjuna, doing penance in the Himalaya, quarrels with a mountain hunter over a boar they both shot.
+      The finest archer alive empties his quivers, loses his bow and sword and is beaten to the ground. When he
+      offers flowers to a clay image of Shiva, the garland appears on the hunter's head. Shiva, pleased with a fighter
+      who would not give up, gives him the Pashupata weapon.
+    notes: One encounter. Indra's visit before it and the other gods' weapons after it are left out.
+  hook: अर्जुन का तरकश कभी ख़ाली नहीं होता था। पर एक शिकारी के सामने, वो भी ख़ाली हो गया।
+  real_world: The poet Bharavi made this one meeting into a whole mahakavya, the Kiratarjuniya, in 18 cantos, and
+    Kerala's Kathakali still stages it as Kiratham, often in Shiva temples.
+  interest:
+  - signal: Kiratham is staged in Kerala Shiva temples; a temple programme listed it for May 2026
+    source: web search results (prev.kathakali.info, templesofkerala.org), 2026-12-22
+  - signal: Arjuna is among the best-known heroes of the Mahabharata; a fight he loses is seldom told
+    source: judgement from the search results, 2026-12-22
+  sources:
+  - title: The Mahabharata, Vana Parva, Section XXXIX (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '3.39'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: decking the crown of the Kirata
+    primary: true
+  - title: Kiratarjuniya (Wikipedia, seen as a search result)
+    ref: article
+    url: https://en.wikipedia.org/wiki/Kir%C4%81t%C4%81rjun%C4%ABya
+  - title: Kiratham (kathakali.info, seen as a search result)
+    ref: node 4999
+    url: https://prev.kathakali.info/en/node/4999
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 3
+    accuracy: 5
+    visual: 5
+  reasons:
+    hook: the archer whose quivers never empty runs out of arrows against a forest hunter
+    curiosity: everyone knows Arjuna the winner; this is the fight he lost, to Shiva in disguise
+    originality: known from Sanskrit poetry and temple dance, less told as a short for Hindi viewers
+    accuracy: the whole incident is told at length in Vana Parva 39-40, and Arjuna retells it later in the same
+      book
+    visual: snowy mountain, a charging boar, two arrows at once, a duel of arrows, a garland that moves, Shiva revealed
+  risks:
+  - the hunter is called Kirata, a people's name; he is shown with dignity and the film calls him a शिकारी
+  - Bharavi and Kathakali add detail (Parvati's part, flowers) that the film does not take into the story
+  - the text says Arjuna's image is of clay; some tellings say a linga
+ranking:
+- id: kirata-arjuna
+  title: Arjuna fights the hunter who is Shiva
+  score: 3.417
+  ok: true
+  why:
+  - '4.42: hook 5, curiosity 4, originality 3, accuracy 5, visual 5'
+  - '-1: mahabharata used in 2 recent film(s)'
+- id: mankanaka-dance
+  title: The sage whose dance set the world dancing
+  score: 3.167
+  ok: true
+  why:
+  - '4.17: hook 4, curiosity 4, originality 5, accuracy 4, visual 4'
+  - '-1: mahabharata used in 2 recent film(s)'
+- id: bhagiratha-ganga
+  title: Shiva catches the falling Ganga
+  score: 2.75
+  ok: true
+  why:
+  - '3.75: hook 4, curiosity 3, originality 2, accuracy 5, visual 5'
+  - '-1: mahabharata used in 2 recent film(s)'
