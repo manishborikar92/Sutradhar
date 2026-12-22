@@ -1,0 +1,153 @@
+# Topic research for the next Sutradhar film: a Mahadeva story (the owner's subject for this batch)
+# with a different shape from the batch's first two: not a fight and not a disguise reveal.
+researched_at: '2026-12-22'
+by: claude
+method: >-
+  Read in Kisari Mohan Ganguli's Mahabharata, the aasi-archive/mbh plain-text copy
+  (github.com/aasi-archive/mbh, txt/): Karna Parva sections 33-34 and Drona Parva section 202 (the
+  three cities), Vana Parva 83 and Shalya Parva 38 (Mankanaka), Vana Parva 108-109 (Ganga's
+  descent), Adi Parva 18 (the poison) and Anushasana Parva 14 (Upamanyu). Searched the whole copy
+  for Markandeya with Yama or death. Web pages could not be opened; the living tie was checked
+  through web search results only. Ran `ledger check` on the three cities, Mankanaka, Upamanyu and
+  Ganga ideas (the ledger calls each distinct from every film it records, this batch's two included).
+proposals:
+- story:
+    id: tripura-one-arrow
+    title_en: Three cities and one arrow
+    title_hi: तीन शहर, एक तीर
+    aliases: [Tripura, Tripurantaka, Tripurari, Tripura dahan, Tripurasura, त्रिपुर, त्रिपुरारी, त्रिपुर दहन, त्रिपुरासुर]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '8.33', end: '8.34', edition: 'Ganguli translation, Karna Parva section numbering'}
+    characters: ['Shiva|Mahadeva|Sthanu|शिव|महादेव', 'Brahma|ब्रह्मा', 'Maya|मय', 'Indra|इंद्र']
+    events:
+    - three Asura brothers win a boon that only one arrow piercing their three cities together can end them
+    - Maya builds them cities of gold, silver and iron, and they drive the gods out
+    - Indra cannot break the cities and the gods go to Shiva
+    - Shiva takes half of every god's strength
+    - the earth becomes his chariot, the sun and moon its wheels and Brahma its driver
+    - he waits until the three cities come together and burns them with one arrow
+    synopsis: >-
+      Three Asura cities can be ended only by a single arrow, shot when the three become one. The
+      gods give Shiva half their strength and make him a chariot out of the whole world. He waits
+      with the bow drawn, and when the cities meet he looses one arrow.
+    notes: One undertaking. The child on Parvati's lap (Drona Parva) and Rama of the Bhrigus are left out.
+  hook: तीन शहर, और तीर सिर्फ़ एक। महादेव ने ये निशाना कैसे साधा?
+  real_world: >-
+    Kartik Purnima is also called Tripurari Purnima, and on that night Varanasi lights Dev
+    Deepawali lamps in memory of Shiva's victory over Tripurasura.
+  interest:
+  - {signal: 'Dev Deepawali lights Varanasi''s ghats with very many lamps every Kartik Purnima', source: 'web search results (en.wikipedia.org Dev Deepavali (Varanasi), incredibleindia.gov.in), 2026-12-22'}
+  - {signal: 'Tripurari Purnima events are listed on the government festival portal', source: 'web search results (utsav.gov.in), 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Karna Parva, Section 33 (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '8.33'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha08.txt
+    quote: with one shaft, pierce those three cities united into one
+    primary: true
+  - title: Dev Deepavali (Varanasi) (Wikipedia, seen as a search result)
+    ref: article
+    url: https://en.wikipedia.org/wiki/Dev_Deepavali_(Varanasi)
+    quote: ''
+  - title: Dev Deepawali Varanasi (Incredible India, seen as a search result)
+    ref: page
+    url: https://www.incredibleindia.gov.in/en/festivals-and-events/uttar-pradesh/illuminating-the-eternal-spirit-of-kashi
+    quote: ''
+  scores: {hook: 5, curiosity: 4, originality: 4, accuracy: 5, visual: 5}
+  reasons:
+    hook: three cities and only one arrow, with no second shot
+    curiosity: the festival name is well known and lit every year; how the shot was made is less so
+    originality: the name Tripurari is common, the chariot made of the world is seldom shown whole
+    accuracy: told at length in Karna Parva 33-34 and again briefly in Drona Parva 202
+    visual: three turning cities, the world gathered into a chariot, one arrow, a fire over the sea
+  risks:
+  - the Karna Parva telling is long (a tale told to Shalya); only its core fits under three minutes
+  - it is a war against the Asuras, though the film shows no exchange of blows, only preparing, waiting and one shot
+  - the tie to Kartik Purnima is later tradition; the Mahabharata names no date
+  - the two tellings differ on the bow (a Year, or Mount Mandara) and on the steeds
+- story:
+    id: mankanaka-dance
+    title_en: The sage whose dance set the world dancing
+    title_hi: मंकणक का नृत्य
+    aliases: [Mankanaka, Mankanak, मंकणक, Sapta Sarasvata]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '9.38', end: '9.38', edition: 'Ganguli translation, Shalya Parva section numbering'}
+    characters: ['Mankanaka|मंकणक', 'Shiva|Mahadeva|शिव|महादेव']
+    events:
+    - a sage cuts his hand on a blade of kusa grass and plant sap flows instead of blood
+    - overjoyed he dances, and every creature dances with him
+    - the gods ask Shiva to stop him
+    - Shiva presses his own thumb and white ash comes out
+    - the sage sees who this is, falls at his feet and praises him
+    synopsis: >-
+      A sage sees plant sap flow from a cut in his hand and dances with such joy that the whole
+      world dances too. Shiva comes, strikes his own thumb, and ash white as snow pours out. The
+      sage understands, and bows.
+  hook: एक ऋषि नाचने लगे, और उनके साथ पूरी दुनिया नाचने लगी।
+  real_world: No firm tie to today was found.
+  interest:
+  - {signal: 'a little-told Shiva story about pride', source: 'judgement while reading, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Shalya Parva, Section 38 (Ganguli), aasi-archive/mbh text copy
+    ref: '9.38'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha09.txt
+    quote: ashes, white as snow, came out of that wound
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 5, visual: 4}
+  reasons:
+    hook: a whole world dancing because one man dances
+    curiosity: nothing seen that people are asking for it now
+    originality: rarely told, but its shape (a proud one bows to a stranger) repeats this batch's last two films
+    accuracy: told twice, in Vana Parva 83 and Shalya Parva 38
+    visual: a dance that spreads, ash like snow
+  risks:
+  - the sage takes Shiva for a Brahmana until the ash, so it is close to a disguise reveal
+  - no real-world tie
+  - the Shalya Parva's lead-in about the sage's sons is unfit for this audience and would be left out
+- story:
+    id: upamanyu-milk
+    title_en: The boy who wanted milk
+    title_hi: उपमन्यु और दूध
+    aliases: [Upamanyu, उपमन्यु, Upamanyu milk]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '13.14', end: '13.14', edition: 'Ganguli translation, Anushasana Parva section numbering'}
+    characters: ['Upamanyu|उपमन्यु', 'Shiva|Mahadeva|शिव|महादेव', 'Indra|इंद्र']
+    events:
+    - a forest boy asks for milk and his mother gives him rice cake boiled in water
+    - she tells him only Mahadeva can grant such things
+    - after long penance Indra comes to offer boons and the boy refuses all but Shiva
+    - Indra is Shiva himself, who grants him milk and more
+    synopsis: >-
+      A poor boy knows the taste of milk and is given whitened water. He does penance for Shiva,
+      refuses every boon from Indra, and finds that Indra was Shiva testing him.
+  hook: माँ ने आटे का पानी देकर कहा, ये दूध है। बच्चे ने एक घूँट में पकड़ लिया।
+  real_world: No firm tie to today was found.
+  interest:
+  - {signal: 'a child''s wish for milk is easy to feel', source: 'judgement while reading, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Anushasana Parva, Section XIV (Ganguli), aasi-archive/mbh text copy
+    ref: '13.14'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha13.txt
+    quote: The water became whitened and my mother placed it before us saying that it
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 5, visual: 3}
+  reasons:
+    hook: a mother passing off whitened water as milk
+    curiosity: nothing seen that people are asking for it now
+    originality: seldom told
+    accuracy: told in the first person by Upamanyu to Krishna
+    visual: a hermitage, a bowl, a long penance
+  risks:
+  - its turn is Shiva coming as Indra, a disguise reveal, which this film must not repeat
+rejected:
+- title: Shiva catching the falling Ganga for Bhagiratha (Vana Parva 108-109)
+  why: >-
+    fits the text and the shape, but research/topics/2026-12-20-moon.yaml records an earlier
+    Gangavataran film as made and withdrawn; the ledger no longer lists it, so remaking it is left
+    to the owner
+- title: Shiva drinking the poison of the churned ocean (Adi Parva 18)
+  why: the text gives Shiva only a few lines, and it is among the best-known stories
+- title: Shiva saving Markandeya from Death
+  why: no passage telling it was found in the Mahabharata copy
