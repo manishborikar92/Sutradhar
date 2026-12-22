@@ -604,12 +604,39 @@ videos:
       Daksha's word cannot be taken back, so the moon goes to Prabhasa, where the Sarasvati meets the western sea,
       and worships Shiva; the curse is softened so that he wanes for half the month and waxes for the other half,
       and Shiva stays there as Somanatha.
-  status: in_production
+  status: scheduled
   claim:
     by: experiment
     at: '2026-12-20T16:40:47Z'
     slug: chandra-kshaya
-  topic: Why the moon wanes and waxes
+  topic: Daksha curses the moon, who loves only Rohini of his twenty-seven wives, with a wasting sickness; at Prabhasa
+    Shiva softens it so the moon wanes half the month and waxes the other half, and stays there as Somnath
+  source_commit: ade0a34
+  approved_at: '2026-12-21T17:27:44Z'
+  sha256: 1191889d5d8477815e708038bfab1fac382fdf6d0d7ac803d28aad3d84a8a4c2
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: Chaand kyon ghatta-badhta hai? Chandra ko Daksha ka shraap
+    marker: sutradhar-r375e59ad5504
+    publish_at: '2026-12-24T13:00:00Z'
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: 858fmVqjx4g
+    url: https://youtu.be/858fmVqjx4g
+    privacy: private
+    uploaded_at: '2026-12-21T17:41:40Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-21T17:42:48Z'
+    captions_id: AUieDaaiU0zRj5MewcZjeE60Cvf5Jq4rC_SPvmHCs5aE-G5fdbMUhw
+    captions: uploaded
+    playlist_id: PLRBFx-9fd4m8
   history:
   - at: '2026-12-20T16:40:47Z'
     status: claimed
@@ -617,6 +644,21 @@ videos:
   - at: '2026-12-21T16:00:42Z'
     status: in_production
     why: run run-20261221T160042
+  - at: '2026-12-21T17:27:44Z'
+    status: produced
+    why: approved after review
+  - at: '2026-12-21T17:40:21Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-21T17:40:33Z'
+    status: uploading
+    why: upload started for 2026-12-24T13:00:00Z
+  - at: '2026-12-21T17:41:40Z'
+    status: uploaded
+    why: YouTube id 858fmVqjx4g
+  - at: '2026-12-21T17:42:54Z'
+    status: scheduled
+    why: private, public at 2026-12-24T13:00:00Z
 - slug: ketaki-curse
   story:
     id: ketaki-curse
@@ -653,28 +695,41 @@ videos:
       flower falling from the middle of the column, takes it as his witness and claims he saw the top. Shiva comes
       out of the column to punish the lie; Vishnu pleads and Shiva forgives Brahma, but he bars the flower from
       his worship and lets it hang only in the canopy above him.
-  status: packaged
+  status: scheduled
   claim:
     by: run-20261221T020250
     at: '2026-12-21T02:02:50Z'
     slug: ketaki-curse
   topic: Why the Ketaki flower is never offered to Shiva
-  source_commit: 1a8a5b1
-  approved_at: '2026-12-21T07:43:34Z'
-  sha256: d062e8eeda767db4bd8cb396e2d33fc05404e50dd51c5724fecfa540dc5f4893
+  source_commit: ade0a34
+  approved_at: '2026-12-21T17:27:34Z'
+  sha256: 621fcfb4e6eb94e6f6f8e7a4b1ee72209ec4429c1b674f3ba980ec2ca8d64fd6
   made_with:
-    python: 3.13.18
+    python: 3.12.10
     numpy: 2.5.5
     scipy: 1.18.1
-    os: Linux x86_64
-    node: 22.24.0
-    ffmpeg: 6.1.1-3ubuntu5
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
     canvas: 1.2.1
   youtube:
     title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
+    marker: sutradhar-r462488b5ea70
+    publish_at: '2026-12-23T13:00:00Z'
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: qtbQOnoKfzY
+    url: https://youtu.be/qtbQOnoKfzY
+    privacy: private
+    uploaded_at: '2026-12-21T17:38:38Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-21T17:39:44Z'
+    captions_id: AUieDabZWPQ6-ncc3ce4AzYtB5rilS2pM7-imwS0ynUtarASbmuqQQ
+    captions: uploaded
+    playlist_id: PLRBFx-9fd4m8
   costs:
-    renders: 6.0
-    render_seconds: 3102.018
+    renders: 1.0
+    render_seconds: 963.391
   history:
   - at: '2026-12-21T02:02:50Z'
     status: claimed
@@ -721,6 +776,18 @@ videos:
   - at: '2026-12-21T07:43:34Z'
     status: packaged
     why: approved again after review
+  - at: '2026-12-21T17:27:34Z'
+    status: packaged
+    why: approved again after review
+  - at: '2026-12-21T17:37:20Z'
+    status: uploading
+    why: upload started for 2026-12-23T13:00:00Z
+  - at: '2026-12-21T17:38:38Z'
+    status: uploaded
+    why: YouTube id qtbQOnoKfzY
+  - at: '2026-12-21T17:39:50Z'
+    status: scheduled
+    why: private, public at 2026-12-23T13:00:00Z
 - slug: dadhichi-vajra
   story:
     id: dadhichi-vajra
