@@ -1,0 +1,174 @@
+# Story Writer: every line, the facts it rests on and its direction. One narrator.
+language: hi
+title: बूढ़े बंदर की पूँछ
+hooks_considered:
+- दस हज़ार हाथियों जितना बल था भीम में। पर एक बूढ़े बंदर की पूँछ तक, उनसे नहीं उठी।
+- भीम ने दोनों हाथ लगा दिए, पर एक बूढ़े बंदर की पूँछ हिली तक नहीं।
+- एक कमल लेने निकले भीम का रास्ता, एक बीमार बंदर ने रोक लिया।
+- अर्जुन के रथ की ध्वजा पर वानर क्यों था? बात एक पूँछ से शुरू होती है।
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K
+lines:
+- id: hook
+  kind: narration
+  who: narrator
+  text: दस हज़ार हाथियों जितना बल था भीम में। पर एक बूढ़े बंदर की पूँछ तक, उनसे नहीं उठी।
+  facts:
+  - strength
+  - both
+  direction: intrigued
+- id: title
+  kind: framing
+  text: बूढ़े बंदर की पूँछ
+- id: lotus
+  kind: narration
+  who: narrator
+  text: पांडवों के वनवास में, हवा हज़ार पंखुड़ियों वाला कमल उड़ा लाई। द्रौपदी बोलीं, ऐसे और फूल ला दो।
+  facts:
+  - lotus
+  - ask
+  direction: softly
+- id: march
+  kind: narration
+  who: narrator
+  text: फूल खोजते भीम चल पड़े। पेड़ उखाड़ते, दहाड़ते हुए।
+  facts:
+  - march
+  direction: rousing
+- id: monkey
+  kind: narration
+  who: narrator
+  text: आगे केले के घने वन में, एक बंदर लेटा था। पूरा रास्ता रोके।
+  facts:
+  - lies
+  direction: hushed
+- id: wake
+  kind: narration
+  who: narrator
+  text: भीम ने हुंकार भरी। बंदर ने अधखुली आँखों से देखा, बीमार हूँ, क्यों जगाया?
+  facts:
+  - shout
+  - woke
+  direction: drowsy
+- id: gods
+  kind: narration
+  who: narrator
+  text: और आगे तो देवताओं का रास्ता है। लौट जाओ।
+  facts:
+  - gods
+  direction: calm
+- id: demand
+  kind: narration
+  who: narrator
+  text: भीम बोले, मैं पवनपुत्र भीम हूँ। रास्ता दो!
+  facts:
+  - who
+  - demand
+  direction: proudly
+- id: leapover
+  kind: narration
+  who: narrator
+  text: बंदर बोला, उठने की ताक़त नहीं है। जाना ही है, तो लाँघकर चले जाओ।
+  facts:
+  - leapover
+  direction: wearily
+- id: refuse
+  kind: narration
+  who: narrator
+  text: भीम बोले, हर जीव में परमात्मा है, लाँघ नहीं सकता। वरना ऐसे लाँघ जाता, जैसे हनुमान ने समुद्र लाँघा था!
+  facts:
+  - soul
+  - boast
+  direction: boastful
+- id: whois
+  kind: narration
+  who: narrator
+  text: बंदर ने पूछा, ये हनुमान कौन है? भीम बोले, मेरे भाई! श्रीराम के लिए, एक छलाँग में सागर पार कर गए।
+  facts:
+  - whoisit
+  - brother
+  direction: playful
+- id: tail
+  kind: narration
+  who: narrator
+  text: बंदर बोला, अच्छा। तो मेरी पूँछ हटाकर निकल जाओ।
+  facts:
+  - tail
+  direction: sly
+- id: left
+  kind: narration
+  who: narrator
+  text: भीम मुस्कुराए, और बाएँ हाथ से पूँछ पकड़ी। वो हिली तक नहीं।
+  facts:
+  - left
+  direction: surprised
+- id: both
+  kind: narration
+  who: narrator
+  text: फिर दोनों हाथ लगाए। पसीना बह चला, पर पूँछ वहीं की वहीं।
+  facts:
+  - both
+  - sweat
+  direction: straining
+- id: bow
+  kind: narration
+  who: narrator
+  text: भीम का सिर झुक गया। हाथ जोड़कर बोले, क्षमा कीजिए। आप कौन हैं?
+  facts:
+  - bow
+  direction: humble
+- id: reveal
+  kind: narration
+  who: narrator
+  text: बंदर मुस्कुराया, मैं ही हनुमान हूँ, पवन का पुत्र। यानी, तुम्हारा बड़ा भाई।
+  facts:
+  - name
+  - elder
+  direction: warmly
+- id: why
+  kind: narration
+  who: narrator
+  text: आगे कोई तुम्हें हरा न दे, शाप न दे, इसीलिए रास्ता रोका था।
+  facts:
+  - why
+  direction: tenderly
+- id: form
+  kind: narration
+  who: narrator
+  text: भीम ने ज़िद की, अपना वो रूप दिखाइए, जिससे समुद्र लाँघा था। हनुमान पर्वत जितने ऊँचे हो गए, भीम की आँखें मुँद गईं।
+  facts:
+  - askform
+  - grow
+  - shut
+  direction: awed
+- id: flag
+  kind: narration
+  who: narrator
+  text: फिर भाई को गले लगाया, और वचन दिया, युद्ध में अर्जुन के रथ की ध्वजा से गरजूँगा।
+  facts:
+  - hug
+  - flag
+  direction: resolute
+- id: truly
+  kind: narration
+  who: narrator
+  text: और सच में, गीता के पहले अध्याय में अर्जुन को कपिध्वज कहा गया है। यानी, वानर की ध्वजा वाले।
+  facts:
+  - kapidhvaja
+  - flag
+  direction: thoughtful
+- id: moral
+  kind: framing
+  who: narrator
+  text: जहाँ ताक़त हार जाए, वहाँ झुका हुआ सिर रास्ता पा लेता है।
+  facts: []
+  direction: wise
+- id: curtain
+  kind: framing
+  who: narrator
+  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+  facts: []
+  direction: warm
+ending: The monkey is Hanuman, the very brother Bhima boasted of to his face; he explains why he barred the way, shows his
+  ocean-leaping form and promises to roar from Arjuna's flag. The narrator points to the word kapidhvaja in the Gita, and
+  the last line (our reading) says what the bowed head won.

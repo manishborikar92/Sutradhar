@@ -1,0 +1,94 @@
+from: research/topics/2026-12-22-bhima-hanuman.yaml
+chosen:
+  story:
+    id: bhima-hanuman-tail
+    title_en: Bhima and the old monkey's tail
+    title_hi: भीम और बूढ़े बंदर की पूँछ
+    aliases:
+    - Bhima Hanuman
+    - Hanuman's tail
+    - Bhima and Hanuman
+    - Saugandhika
+    - Hanuman Chatti
+    - भीम और हनुमान
+    - हनुमान की पूँछ
+    - सौगंधिक कमल
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '3.145'
+      end: '3.150'
+      edition: Ganguli translation, Vana Parva section numbering
+    characters:
+    - Bhima|Bhimasena|भीम|भीमसेन
+    - Hanuman|Hanumana|हनुमान
+    - Draupadi|Panchali|द्रौपदी
+    events:
+    - a wind brings a thousand-petalled lotus and Draupadi asks Bhima for more
+    - Bhima crashes through the mountain forest looking for them
+    - a monkey lies across the narrow path and says he is too ill to rise
+    - Bhima will not leap over him, and boasts of his brother Hanuman who leapt the ocean
+    - Bhima cannot lift the monkey's tail, even with both arms
+    - he bows, and the monkey says he is Hanuman, who lay there to keep him from harm
+    - Hanuman shows his ocean-leaping form, embraces Bhima and promises to roar from Arjuna's flag
+    synopsis: Bhima, going to fetch a flower for Draupadi, finds an old monkey lying across his path. Too proud
+      to think twice, he tries to move its tail and cannot. The monkey is his elder brother Hanuman, who had lain
+      there to keep him safe, and who now promises to be with the Pandavas in the war.
+    notes: One meeting. Hanuman's long talk on the four ages and on the duties of kings is left out.
+  hook: दस हज़ार हाथियों का बल रखने वाले भीम से, एक बूढ़े बंदर की पूँछ तक नहीं उठी।
+  real_world: On the road to Badrinath stands Hanuman Chatti, a small Hanuman temple where, people believe, Bhima
+    met Hanuman.
+  interest:
+  - signal: Hanuman Chatti is described as a stop on the Badrinath road by pilgrimage sites
+    source: web search results (tirthayatra.org, myoksha.com, sacredyatra.com), 2026-12-22
+  - signal: Hanuman and Bhima are both much loved; their meeting joins the Ramayana to the Mahabharata
+    source: judgement from the search results, 2026-12-22
+  sources:
+  - title: The Mahabharata, Vana Parva, Section CXLVI (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '3.146'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: Still the mighty Bhima could not raise the tail with both his arms.
+    primary: true
+  - title: Hanuman Chatti (tirthayatra.org, seen as a search result)
+    ref: page
+    url: https://www.tirthayatra.org/hanuman-chatti/
+  - title: Hanuman Chatti (myoksha.com, seen as a search result)
+    ref: page
+    url: https://myoksha.com/hanuman-chatti/
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 3
+    accuracy: 5
+    visual: 5
+  reasons:
+    hook: the strongest man of his age beaten by an old monkey's tail
+    curiosity: how can a tail not be lifted, and who is the monkey
+    originality: known and loved, but less often told whole, with the ocean leap Bhima boasts of to Hanuman's face
+    accuracy: the whole meeting is told at length in Vana Parva 146-150
+    visual: a golden lotus, a crashing forest, a tail that will not move, a monkey growing to a mountain, a flag
+  risks:
+  - popular tellings have Bhima carry a mace and add more talk; the text gives him a bow here
+  - that Hanuman Chatti is the place is local belief, told as belief
+ranking:
+- id: bhima-hanuman-tail
+  title: Bhima and the old monkey's tail
+  score: 3.417
+  ok: true
+  why:
+  - '4.42: hook 5, curiosity 4, originality 3, accuracy 5, visual 5'
+  - '-1: mahabharata used in 2 recent film(s)'
+- id: maricha-choice
+  title: Maricha chooses whose hand to die by
+  score: 3.167
+  ok: true
+  why:
+  - '4.17: hook 4, curiosity 4, originality 4, accuracy 5, visual 4'
+  - '-1: mahabharata used in 2 recent film(s)'
+- id: sugriva-garland
+  title: The garland that told two brothers apart
+  score: 3.0
+  ok: true
+  why:
+  - '4.00: hook 4, curiosity 4, originality 3, accuracy 5, visual 4'
+  - '-1: mahabharata used in 2 recent film(s)'

@@ -1,0 +1,18 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: bhima-hanuman-tail
+story_id: bhima-hanuman-tail              # set by `run` from the topic research it chose (research/topics/)
+topic: "Bhima and the old monkey's tail"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 136.0  # from the recorded takes
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who love Bhima and Hanuman but may not know the tale of the tail"
+must_have:
+  - the tail that Bhima cannot move, seen in the opening and again at the turn
+  - Bhima praising Hanuman to Hanuman himself
+  - the great form and the promise from Arjuna's flag
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

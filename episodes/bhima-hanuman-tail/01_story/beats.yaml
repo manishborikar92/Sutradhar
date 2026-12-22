@@ -1,0 +1,232 @@
+# Story Writer: arc, structures and beats. Times follow the recorded takes (voice times).
+logline: Bhima, out to fetch a flower for Draupadi, cannot lift the tail of an old monkey lying on his path, and
+  learns it is his brother Hanuman, whom he had just boasted of.
+arc:
+  incident: On a mountain path Bhima meets a monkey lying in his way and cannot move his tail.
+  want: more of the golden lotus for Draupadi; then to get past the monkey
+  obstacle: an old monkey who will not rise, and a tail Bhima cannot lift
+  turn: with both arms the tail does not move, and Bhima bows
+  resolution: the monkey is Hanuman, who shows his great form, embraces him and promises his voice from Arjuna's
+    flag
+structures:
+- name: the failed tail first
+  summary: open on the strongest man failing at an old monkey's tail, then tell it from the lotus on
+- name: the flag first
+  summary: open on the war chariot and ask why a monkey is on its flag; strong payoff, but the tail then comes as
+    a flashback
+- name: the lotus first
+  summary: open on the drifting flower; lovely, but slow to ask a question
+chosen: the failed tail first
+why: It opens on a picture that needs explaining, and lets the boast about Hanuman land before the tail is tried.
+hook:
+  t: 0.5
+  what: a huge man strains at a tail that will not move
+turn_at: 77.7
+ending_echo: It opens on a tail that would not rise and ends on the head that bowed.
+characters:
+- id: bhima
+  want: the flowers; then to get past
+  change: from boasting strength to bowed head
+- id: hanuman
+  want: to keep his brother from harm on that path
+  change: from sick old monkey to his own great form
+- id: draupadi
+  want: more of the lotus
+  change: none; she sends him on his way
+- id: arjuna
+  want: to win the war
+  change: none; seen with the monkey banner
+beats:
+- t: 0.0
+  end: 7.6
+  beat: a huge man strains at a monkey tail that lies across a forest path
+  emotion: 0.0
+  intensity: 0.8
+  colors:
+  - '#0E2418'
+  - '#E8A040'
+  - '#F2E6C8'
+  feel:
+    bhima:
+    - anger
+    - surprise
+    hanuman: content
+- t: 7.6
+  end: 9.66
+  beat: title
+  emotion: 0.2
+  intensity: 0.3
+  colors:
+  - '#0E2418'
+  - '#E8C070'
+  feel:
+    hanuman: calm
+- t: 9.66
+  end: 17.9
+  beat: a golden thousand-petalled lotus drifts down; Draupadi asks for more
+  emotion: 0.5
+  intensity: 0.3
+  colors:
+  - '#2A1A30'
+  - '#E8B0C0'
+  - '#FFD27A'
+  feel:
+    draupadi: love
+    bhima:
+    - love
+    - content
+- t: 17.9
+  end: 22.6
+  beat: Bhima strides up the mountain forest, trees fall and birds fly
+  emotion: 0.1
+  intensity: 0.8
+  colors:
+  - '#0E2418'
+  - '#3F7A3A'
+  - '#C9A46A'
+  feel:
+    bhima:
+    - pride
+    - resolve
+- t: 22.6
+  end: 38.96
+  beat: the path through the plantain grove is barred by a lying monkey, who wakes and warns him
+  emotion: 0.0
+  intensity: 0.4
+  colors:
+  - '#12301C'
+  - '#B8862E'
+  - '#E8E2D0'
+  feel:
+    bhima:
+    - pride
+    - surprise
+    hanuman: calm
+- t: 38.96
+  end: 58.94
+  beat: Bhima orders him up, and will not step over him
+  emotion: -0.3
+  intensity: 0.6
+  colors:
+  - '#1A1A0A'
+  - '#C24A2A'
+  - '#E8C070'
+  feel:
+    bhima:
+    - pride
+    - anger
+    hanuman: content
+- t: 58.94
+  end: 72.86
+  beat: asked who Hanuman is, Bhima praises his brother to his face; the monkey offers his tail
+  emotion: 0.1
+  intensity: 0.4
+  colors:
+  - '#14243A'
+  - '#E8A040'
+  - '#8FA8C0'
+  feel:
+    bhima: pride
+    hanuman: content
+- t: 72.86
+  end: 83.92
+  beat: one hand, then two; the tail does not move
+  emotion: -0.5
+  intensity: 0.9
+  colors:
+  - '#1A0A04'
+  - '#D2442A'
+  - '#C9A46A'
+  feel:
+    bhima:
+    - surprise
+    - fear
+    hanuman: calm
+- t: 83.92
+  end: 89.66
+  beat: Bhima lowers his head and joins his hands
+  emotion: -0.3
+  intensity: 0.5
+  colors:
+  - '#14182A'
+  - '#C9A46A'
+  - '#F2E6C8'
+  feel:
+    bhima: shame
+    hanuman: tender
+- t: 89.66
+  end: 101.48
+  beat: the old monkey is Hanuman, his elder brother, who barred the way to keep him safe
+  emotion: 0.8
+  intensity: 0.8
+  colors:
+  - '#1A0A04'
+  - '#FF9A2E'
+  - '#FFD27A'
+  feel:
+    bhima:
+    - surprise
+    - love
+    hanuman: tender
+- t: 101.48
+  end: 111.56
+  beat: Hanuman rises as high as a mountain and Bhima shuts his eyes
+  emotion: 0.6
+  intensity: 1.0
+  colors:
+  - '#05080F'
+  - '#FF9A2E'
+  - '#FFF0C0'
+  feel:
+    bhima: awe
+    hanuman: stern
+- t: 111.56
+  end: 117.54
+  beat: the brothers embrace; Hanuman promises to roar from Arjuna's flag
+  emotion: 0.8
+  intensity: 0.7
+  colors:
+  - '#14243A'
+  - '#E8A040'
+  - '#F2E6C8'
+  feel:
+    bhima: love
+    hanuman:
+    - tender
+    - stern
+    arjuna: resolve
+- t: 117.54
+  end: 125.02
+  beat: the war chariot with the monkey banner, and the word as a page of the Gita has it
+  emotion: 0.4
+  intensity: 0.4
+  colors:
+  - '#1A1208'
+  - '#C9A46A'
+  - '#E8E2D0'
+  feel:
+    arjuna: calm
+- t: 125.02
+  end: 136.0
+  beat: Bhima walks on with bowed head and light step, the way open; curtain
+  emotion: 0.6
+  intensity: 0.3
+  colors:
+  - '#1A0A04'
+  - '#E8C070'
+  feel:
+    bhima: content
+    hanuman: content
+facts:
+- claim: the lotus, the march and the monkey on the path
+  source: vp145
+- claim: the boast, the tail and the bow
+  source: vp146
+- claim: why the way was barred
+  source: vp147
+- claim: the great form
+  source: vp149
+- claim: the embrace and the promise
+  source: vp150
+- claim: the word kapidhvaja
+  source: bp25

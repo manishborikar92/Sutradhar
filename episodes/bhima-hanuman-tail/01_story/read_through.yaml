@@ -1,0 +1,52 @@
+# Story Editor: read-through, done before any voice was recorded.
+script: c91851f1a313
+reader: story editor (read aloud as a newcomer)
+approved: true          # Manish approved this batch's stories, scripts and narration cost in advance, 2026-12-22 ("Approve all in advance"); script and quotes checked by the producer, not yet read by Manish
+answers:
+  hook:
+    ok: true
+    note: The first line sets ten thousand elephants of strength against an old monkey's tail that would not rise;
+      the contrast alone is a reason to stay.
+  curiosity_gap:
+    ok: true
+    note: How a tail can beat Bhima, and who the monkey is, are both left open; Hanuman is not named in the hook
+      or title.
+  names:
+    ok: true
+    note: Bhima is introduced by his strength, the Pandavas' exile frames Draupadi as the one who asks him for flowers,
+      Hanuman is explained by Bhima himself (his brother, who leapt the sea for Rama), and कपिध्वज is glossed at
+      once. That Draupadi is Bhima's wife is not said; the story does not need it.
+  followable:
+    ok: true
+    note: 'Told in order: flower, search, monkey in the way, refusal, boast, tail, failure, bow, name, reason, great
+      form, promise. Each step has one picture.'
+  spoken_naturalness:
+    ok: true
+    note: 'Short household phrases: लौट जाओ, रास्ता दो, वहीं की वहीं, पसीना बह चला, आँखें मुँद गईं. ध्वजा is the
+      one bookish word and it sits beside कपिध्वज, which it explains.'
+  show_over_tell:
+    ok: true
+    note: Pride is shown in the hand he uses first and the boast; shame in the bowed head; awe in the closed eyes.
+      No line says he was proud.
+  turns:
+    ok: true
+    note: The boast leads the monkey to offer his tail, two hands failing leads to the bow, the bow leads to the
+      name, the name leads Bhima to ask for the great form.
+  one_incident:
+    ok: true
+    note: One meeting on one path, from the flower that sends Bhima out to the promise at parting; the talk on the
+      ages and the search for the lotus after it are left out.
+  who_speaks:
+    ok: true
+    note: Every speech opens with बंदर or भीम. The line और आगे तो देवताओं का रास्ता है continues the monkey, whose
+      line comes just before; the picture keeps him speaking.
+  ending:
+    ok: true
+    note: The monkey is named, his reason given and the promise made; aur sach mein points to the Gita's word, then
+      the moral and curtain close with no question.
+  earned_payoff:
+    ok: true
+    note: 'The hook''s tail is answered: it was Hanuman, the very brother Bhima had just praised to his face.'
+changes: Cut a gods speech and the long praise of Hanuman for length, dropped the Hanuman Chatti line (only search
+  summaries seen) for the Gita word कपिध्वज, and left out the bow and arrows so no line rests on a detail popular
+  pictures dispute.

@@ -1,0 +1,235 @@
+# Researcher: facts quoted word for word from texts read on 2026-12-22.
+story_id: bhima-hanuman-tail
+question: Why could Bhima not lift an old monkey's tail, who was the monkey, what passed between them, and what
+  is left of the meeting that anyone can check?
+sources:
+- id: vp145
+  title: The Mahabharata, Vana Parva, Section CXLV
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp146
+  title: The Mahabharata, Vana Parva, Section CXLVI
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp147
+  title: The Mahabharata, Vana Parva, Section CXLVII
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp148
+  title: The Mahabharata, Vana Parva, Section CXLVIII
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp149
+  title: The Mahabharata, Vana Parva, Section CXLIX
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp150
+  title: The Mahabharata, Vana Parva, Section CL
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp177
+  title: The Mahabharata, Vana Parva, Section CLXXVII
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: bp25
+  title: The Mahabharata, Bhishma Parva, Section XXV (Bhagavad Gita chapter 1)
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha06.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha06.txt
+  accessed: '2026-12-22'
+- id: hbg
+  title: Bhagavad Gita 1.20 with commentary (holy-bhagavad-gita.org)
+  kind: secondary
+  edition: seen only as web search result text on 2026-12-22; page not opened
+  url: https://www.holy-bhagavad-gita.org/chapter/1/verse/20/
+  accessed: '2026-12-22'
+facts:
+- id: strength
+  claim: Bhima's arms had the might of ten thousand elephants.
+  source: vp177
+  ref: Vana Parva 177
+  quote: of Bhimasena's arms equalled the might of ten thousand elephants
+- id: lotus
+  claim: A wind brought a celestial lotus of a thousand petals.
+  source: vp145
+  ref: Vana Parva 145
+  quote: brought a celestial lotus of a thousand petals and effulgent as the sun.
+- id: ask
+  claim: Draupadi asked Bhima to get more of them for her.
+  source: vp145
+  ref: Vana Parva 145
+  quote: procure others for my satisfaction--in order that I may carry them to our hermitage in the Kamyaka.
+- id: march
+  claim: Bhima went through the mountain forest, breaking plants and uprooting plantain trunks.
+  source: vp145
+  ref: Vana Parva 145
+  quote: uprooting innumerable plantain trunks equal in height to many palm-trees
+- id: lies
+  claim: Hanuman lay across the narrow path among the plantain trees to block it.
+  source: vp145
+  ref: Vana Parva 145
+  quote: across the narrow path, beautified by plantain trees, obstructing it for the sake of the safety of Bhima.
+- id: shout
+  claim: Bhima came up and gave a loud shout like thunder.
+  source: vp145
+  ref: Vana Parva 145
+  quote: approached him with rapid strides, and uttered a loud shout like unto the thunder.
+- id: woke
+  claim: The monkey half opened his eyes and said he was ill and had been sleeping sweetly.
+  source: vp145
+  ref: Vana Parva 145
+  quote: '''Ill as I am, I was sleeping sweetly. Why hast thou awakened me?'
+- id: gods
+  claim: He said this was the way of the celestials, closed to mortals, and told Bhima to turn back.
+  source: vp145
+  ref: Vana Parva 145
+  quote: This is the path of the celestials; it is ever impassable by mortals.
+- id: who
+  claim: Bhima said he was the son of Pandu and of the wind-god.
+  source: vp146
+  ref: Vana Parva 146
+  quote: one of the sons of Pandu, and is the off spring of the wind-god
+- id: demand
+  claim: Bhima told the monkey to rise and give way.
+  source: vp146
+  ref: Vana Parva 146
+  quote: Do thou give me passage. Arise! Do not come by grief at my hands.
+- id: leapover
+  claim: The monkey said he could not rise, and that Bhima could leap over him.
+  source: vp146
+  ref: Vana Parva 146
+  quote: '''I have no strength to rise; I am suffering from illness. If go thou must, do thou go by overleaping
+    me.'''
+- id: soul
+  claim: Bhima would not leap over him, because the Supreme Soul is in every body.
+  source: vp146
+  ref: Vana Parva 146
+  quote: The Supreme Soul void of the properties pervadeth a body all over.
+- id: boast
+  claim: Else, Bhima said, he would leap over him as Hanuman leapt the ocean.
+  source: vp146
+  ref: Vana Parva 146
+  quote: I would have leapt over thee and also the mountain, even as Hanuman had bounded over the ocean.
+- id: whoisit
+  claim: The monkey asked who this Hanuman was.
+  source: vp146
+  ref: Vana Parva 146
+  quote: '''Who is that Hanuman, who had bounded over the ocean?'
+- id: brother
+  claim: Bhima called Hanuman his brother, famed in the Ramayana, who crossed the ocean for Rama's queen.
+  source: vp146
+  ref: Vana Parva 146
+  quote: And for Rama's queen, that king of the monkeys even with one leap crossed the ocean
+- id: tail
+  claim: The monkey asked him to move the tail aside and go.
+  source: vp146
+  ref: Vana Parva 146
+  quote: From pity for me, do thou go, moving aside my tail.
+- id: left
+  claim: Smiling, Bhima took the tail with his left hand and could not move it.
+  source: vp146
+  ref: Vana Parva 146
+  quote: took hold of the tail with his left hand; but could not move that tail of the mighty monkey.
+- id: both
+  claim: With both arms he still could not raise it.
+  source: vp146
+  ref: Vana Parva 146
+  quote: Still the mighty Bhima could not raise the tail with both his arms.
+- id: sweat
+  claim: His brows knit, his eyes rolled and he sweated.
+  source: vp146
+  ref: Vana Parva 146
+  quote: his face was contracted into wrinkles and his body was covered with sweat
+- id: bow
+  claim: Ashamed, he bowed with joined hands and asked who the monkey was.
+  source: vp146
+  ref: Vana Parva 146
+  quote: stood with a bashful countenance. And bowing down, Kunti's son, with joined hands
+- id: name
+  claim: The monkey said he was Hanuman, born of the wind-god to the wife of Kesari.
+  source: vp146
+  ref: Vana Parva 146
+  quote: I am a monkey, by name Hanuman. All the mighty monkey-kings
+- id: rama
+  claim: Hanuman asked Rama to live as long as the story of his deeds lasts on earth, and Rama granted it.
+  source: vp147
+  ref: Vana Parva 147
+  quote: may I live as long as the history of thy deeds remaineth extant on earth!
+- id: why
+  claim: He had blocked the way so that no one should curse or defeat Bhima on that path.
+  source: vp147
+  ref: Vana Parva 147
+  quote: that none might defeat or curse thee, have I obstructed thy passage
+- id: elder
+  claim: Bhima rejoiced at seeing his elder brother.
+  source: vp148
+  ref: Vana Parva 148
+  quote: None is more fortunate than I am; now have I seen my elder brother.
+- id: askform
+  claim: Bhima would not leave without seeing the form in which Hanuman leapt the ocean.
+  source: vp149
+  ref: Vana Parva 149
+  quote: Without beholding thy former shape, I will never go away.
+- id: grow
+  claim: Hanuman grew until he stood as high as the Vindhya mountain.
+  source: vp149
+  ref: Vana Parva 149
+  quote: elevating himself to the height reached by the Vindhya.
+- id: shut
+  claim: Bhima closed his eyes before that blazing form.
+  source: vp149
+  ref: Vana Parva 149
+  quote: and also unto the blazing firmament, Bhima closed his eyes.
+- id: hug
+  claim: Shrinking again, Hanuman embraced Bhima, whose weariness went and strength returned.
+  source: vp150
+  ref: Vana Parva 150
+  quote: on Bhima being embraced by his brother, his fatigue went off
+- id: flag
+  claim: Hanuman promised to roar from Arjuna's flagstaff in the war.
+  source: vp150
+  ref: Vana Parva 150
+  quote: Remaining on the flagstaff of Arjuna's car will I emit fierce shouts that will damp the energy of thy foes.
+- id: kapidhvaja
+  claim: In the first chapter of the Bhagavad Gita, Arjuna is called the ape-bannered son of Pandu.
+  source: bp25
+  ref: Bhishma Parva 25 (Gita chapter 1)
+  quote: Then beholding the Dhartarashtra troops drawn up, the ape-bannered son of Pandu, rising his bow
+variants:
+- what: Bhima's weapon. Popular pictures give him a mace; in Section CXLV he sets out with a bow and arrows.
+  sources:
+  - vp145
+  choice: 'The film follows the text: a bow on his back.'
+- what: Why Hanuman blocked the path. Retellings say to break Bhima's pride; the text says he knew his brother and
+    lay there for his good and safety.
+  sources:
+  - vp145
+  - vp147
+  choice: The narration gives the safety reason; the pride reading is ours, in the last line only.
+- what: The meeting place. Pilgrim pages (search results only) put it at Hanuman Chatti near Badrinath; the text
+    names a plantain forest on Gandhamadana.
+  sources:
+  - vp145
+  choice: The film stays with the text and names no present-day place.
+not_in_source:
+- Bhima carrying a mace on this walk
+- Hanuman disguised to test Bhima on Krishna's request
+- the tail filling the whole forest or Bhima using a mace as a lever
+- that Hanuman Chatti is named in the Mahabharata
+- that the Gita verse itself names Hanuman (it says monkey banner; Vana Parva 150 gives the promise)
+verdict: go
+why: 'Vana Parva 145 to 150 tell the whole meeting at length: want, obstacle, the tail, the revelation and the promise.'

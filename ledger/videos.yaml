@@ -988,3 +988,52 @@ videos:
   - at: '2026-12-22T10:13:14Z'
     status: in_production
     why: run run-20261222T101314
+- slug: bhima-hanuman-tail
+  story:
+    id: bhima-hanuman-tail
+    title_en: Bhima and the old monkey's tail
+    title_hi: भीम और बूढ़े बंदर की पूँछ
+    aliases:
+    - Bhima Hanuman
+    - Hanuman's tail
+    - Bhima and Hanuman
+    - Saugandhika
+    - Hanuman Chatti
+    - भीम और हनुमान
+    - हनुमान की पूँछ
+    - सौगंधिक कमल
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '3.145'
+      end: '3.150'
+      edition: Ganguli translation, Vana Parva section numbering
+    characters:
+    - Bhima|Bhimasena|भीम|भीमसेन
+    - Hanuman|Hanumana|हनुमान
+    - Draupadi|Panchali|द्रौपदी
+    events:
+    - a wind brings a thousand-petalled lotus and Draupadi asks Bhima for more
+    - Bhima crashes through the mountain forest looking for them
+    - a monkey lies across the narrow path and says he is too ill to rise
+    - Bhima will not leap over him, and boasts of his brother Hanuman who leapt the ocean
+    - Bhima cannot lift the monkey's tail, even with both arms
+    - he bows, and the monkey says he is Hanuman, who lay there to keep him from harm
+    - Hanuman shows his ocean-leaping form, embraces Bhima and promises to roar from Arjuna's flag
+    synopsis: Bhima, going to fetch a flower for Draupadi, finds an old monkey lying across his path. Too proud
+      to think twice, he tries to move its tail and cannot. The monkey is his elder brother Hanuman, who had lain
+      there to keep him safe, and who now promises to be with the Pandavas in the war.
+    notes: One meeting. Hanuman's long talk on the four ages and on the duties of kings is left out.
+  status: in_production
+  claim:
+    by: run-20261222T102818
+    at: '2026-12-22T10:28:18Z'
+    slug: bhima-hanuman-tail
+  topic: Bhima and the old monkey's tail
+  history:
+  - at: '2026-12-22T10:28:18Z'
+    status: claimed
+    why: claimed by run-20261222T102818
+  - at: '2026-12-22T10:28:18Z'
+    status: in_production
+    why: run run-20261222T102818

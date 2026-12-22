@@ -1,0 +1,2170 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-900c265e9d9b.mp3",
+   "key": "900c265e9d9b80a750b71e67e556c65a976f056ae28e2f68a0698e104f3e575a",
+   "text": "दस हज़ार हाथियों जितना बल था भीम में। पर एक बूढ़े बंदर की पूँछ तक, उनसे नहीं उठी।",
+   "chars": 81,
+   "duration": 7.6,
+   "lead": 0.02,
+   "tail": 0.32,
+   "peak_dbfs": -4.92,
+   "rate": 5.23,
+   "words": [
+    [
+     "दस",
+     0.307,
+     0.48
+    ],
+    [
+     "हज़ार",
+     0.56,
+     1.04
+    ],
+    [
+     "हाथियों",
+     1.12,
+     1.573
+    ],
+    [
+     "जितना",
+     1.6,
+     1.92
+    ],
+    [
+     "बल",
+     2.08,
+     2.24
+    ],
+    [
+     "था",
+     2.32,
+     2.48
+    ],
+    [
+     "भीम",
+     2.56,
+     2.8
+    ],
+    [
+     "में",
+     2.84,
+     3.6
+    ],
+    [
+     "पर",
+     3.64,
+     3.76
+    ],
+    [
+     "एक",
+     3.8,
+     4.0
+    ],
+    [
+     "बूढ़े",
+     4.08,
+     4.48
+    ],
+    [
+     "बंदर",
+     4.64,
+     4.96
+    ],
+    [
+     "की",
+     5.04,
+     5.28
+    ],
+    [
+     "पूँछ",
+     5.36,
+     5.68
+    ],
+    [
+     "तक",
+     5.76,
+     6.4
+    ],
+    [
+     "उनसे",
+     6.44,
+     6.72
+    ],
+    [
+     "नहीं",
+     6.8,
+     6.96
+    ],
+    [
+     "उठी",
+     7.0,
+     7.34
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "uQx38tKt1RzTzcreKlqY",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9c39cd9a9b6792a834e12c6d42c69737df17ca89f4195e08981ba76b3e1d0340",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation xScgw3DezdYiCd00ErZX, default settings, one take, 46.5 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-fca95e9728a3.mp3",
+   "key": "fca95e9728a3a14092999ce307a154929bdb24fea3cd347653a129be54ec9173",
+   "text": "बूढ़े बंदर की पूँछ",
+   "chars": 18,
+   "duration": 2.08,
+   "lead": 0.02,
+   "tail": 0.32,
+   "peak_dbfs": -3.94,
+   "rate": 4.6,
+   "words": [
+    [
+     "बूढ़े",
+     0.0,
+     0.48
+    ],
+    [
+     "बंदर",
+     0.56,
+     0.88
+    ],
+    [
+     "की",
+     0.96,
+     1.04
+    ],
+    [
+     "पूँछ",
+     1.2,
+     1.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Bf3isZ5T3c60DTiSy6BG",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fa0da36c64ea37c3142f9af81ce13d97f7e6b376a1a8fbb975b008ae22949be6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation kqheZukpwUyEtb11FIWR, default settings, one take, 9 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "lotus": {
+   "id": "lotus",
+   "file": "lotus-923882bfee03.mp3",
+   "key": "923882bfee03f7ee46d70a2896d78e7aede5bb760c85252ff65e39b62e0da3ed",
+   "text": "पांडवों के वनवास में, हवा हज़ार पंखुड़ियों वाला कमल उड़ा लाई। द्रौपदी बोलीं, ऐसे और फूल ला दो।",
+   "chars": 94,
+   "duration": 8.4,
+   "lead": 0.16,
+   "tail": 0.3,
+   "peak_dbfs": -3.61,
+   "rate": 5.04,
+   "words": [
+    [
+     "पांडवों",
+     0.16,
+     0.6
+    ],
+    [
+     "के",
+     0.64,
+     0.76
+    ],
+    [
+     "वनवास",
+     0.8,
+     1.28
+    ],
+    [
+     "में",
+     1.32,
+     1.8
+    ],
+    [
+     "हवा",
+     2.08,
+     2.4
+    ],
+    [
+     "हज़ार",
+     2.48,
+     2.88
+    ],
+    [
+     "पंखुड़ियों",
+     3.04,
+     3.52
+    ],
+    [
+     "वाला",
+     3.56,
+     3.76
+    ],
+    [
+     "कमल",
+     3.92,
+     4.16
+    ],
+    [
+     "उड़ा",
+     4.24,
+     4.4
+    ],
+    [
+     "लाई",
+     4.48,
+     5.08
+    ],
+    [
+     "द्रौपदी",
+     5.44,
+     5.88
+    ],
+    [
+     "बोलीं",
+     5.92,
+     6.48
+    ],
+    [
+     "ऐसे",
+     6.72,
+     7.2
+    ],
+    [
+     "और",
+     7.28,
+     7.44
+    ],
+    [
+     "फूल",
+     7.52,
+     7.72
+    ],
+    [
+     "ला",
+     7.76,
+     7.84
+    ],
+    [
+     "दो",
+     7.92,
+     8.15
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AURH1nq4V29EOp2mVCXw",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "08939a773cd513bbd011bff28eefe65d2adf1452214b076e84dad1d549c297ed",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation AO4YaXQS0H0N5yoJHvCS, default settings, one take, 51.5 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "march": {
+   "id": "march",
+   "file": "march-4cb64c2f8712.mp3",
+   "key": "4cb64c2f87129f1b7d068617c143632fafa9fd1f725483f8f0316754d37f09c5",
+   "text": "फूल खोजते भीम चल पड़े। पेड़ उखाड़ते, दहाड़ते हुए।",
+   "chars": 49,
+   "duration": 4.8,
+   "lead": 0.1,
+   "tail": 0.18,
+   "peak_dbfs": -2.28,
+   "rate": 5.09,
+   "words": [
+    [
+     "फूल",
+     0.16,
+     0.4
+    ],
+    [
+     "खोजते",
+     0.48,
+     0.96
+    ],
+    [
+     "भीम",
+     1.12,
+     1.52
+    ],
+    [
+     "चल",
+     1.56,
+     1.68
+    ],
+    [
+     "पड़े",
+     1.76,
+     2.24
+    ],
+    [
+     "पेड़",
+     2.48,
+     2.827
+    ],
+    [
+     "उखाड़ते",
+     2.88,
+     3.64
+    ],
+    [
+     "दहाड़ते",
+     3.76,
+     4.24
+    ],
+    [
+     "हुए",
+     4.32,
+     4.66
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "UHjMQIwtkuQRxYAbiTPh",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "0258fc33b946a8dd2005fada96b2cb2311341cbc283944615e9905ce916f0073",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation kNpxBE1yQ94GOE6BAMZA, default settings, one take, 29.5 credits",
+   "direction": "rousing",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "monkey": {
+   "id": "monkey",
+   "file": "monkey-14185741b5be.mp3",
+   "key": "14185741b5be3d28c7beb64567dda02a207a54e83d8a1f0d16a1bd7d4ba76e27",
+   "text": "आगे केले के घने वन में, एक बंदर लेटा था। पूरा रास्ता रोके।",
+   "chars": 58,
+   "duration": 5.6,
+   "lead": 0.18,
+   "tail": 0.2,
+   "peak_dbfs": -5.42,
+   "rate": 4.6,
+   "words": [
+    [
+     "आगे",
+     0.16,
+     0.56
+    ],
+    [
+     "केले",
+     0.8,
+     1.12
+    ],
+    [
+     "के",
+     1.2,
+     1.36
+    ],
+    [
+     "घने",
+     1.44,
+     1.68
+    ],
+    [
+     "वन",
+     1.76,
+     1.92
+    ],
+    [
+     "में",
+     2.0,
+     2.4
+    ],
+    [
+     "एक",
+     2.64,
+     2.88
+    ],
+    [
+     "बंदर",
+     2.92,
+     3.2
+    ],
+    [
+     "लेटा",
+     3.28,
+     3.52
+    ],
+    [
+     "था",
+     3.6,
+     4.04
+    ],
+    [
+     "पूरा",
+     4.32,
+     4.64
+    ],
+    [
+     "रास्ता",
+     4.72,
+     5.04
+    ],
+    [
+     "रोके",
+     5.08,
+     5.45
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "bQNpRiIqwHdtQApUTrOM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "09999a85fe9af23167e228187b8efdba6db1740de1e843026e2c7276d9992871",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation zp3AF7Z84Vj4pAONCzMI, default settings, one take, 33.5 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "wake": {
+   "id": "wake",
+   "file": "wake-a80585af6700.mp3",
+   "key": "a80585af67002b58544be64c18c830708179fad468d1490202c1e2c968d20d40",
+   "text": "भीम ने हुंकार भरी। बंदर ने अधखुली आँखों से देखा, बीमार हूँ, क्यों जगाया?",
+   "chars": 72,
+   "duration": 7.6,
+   "lead": 0.14,
+   "tail": 0.32,
+   "peak_dbfs": -2.82,
+   "rate": 4.06,
+   "words": [
+    [
+     "भीम",
+     0.368,
+     0.64
+    ],
+    [
+     "ने",
+     0.68,
+     0.8
+    ],
+    [
+     "हुंकार",
+     0.88,
+     1.36
+    ],
+    [
+     "भरी",
+     1.44,
+     2.4
+    ],
+    [
+     "बंदर",
+     2.56,
+     2.88
+    ],
+    [
+     "ने",
+     2.92,
+     3.2
+    ],
+    [
+     "अधखुली",
+     3.24,
+     3.68
+    ],
+    [
+     "आँखों",
+     3.76,
+     4.0
+    ],
+    [
+     "से",
+     4.04,
+     4.16
+    ],
+    [
+     "देखा",
+     4.2,
+     5.04
+    ],
+    [
+     "बीमार",
+     5.2,
+     5.76
+    ],
+    [
+     "हूँ",
+     5.84,
+     6.48
+    ],
+    [
+     "क्यों",
+     6.52,
+     6.72
+    ],
+    [
+     "जगाया",
+     6.8,
+     7.33
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "FsOeU6rrOhcHTVOvM4Yi",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "15ce7860be27fde5edb3cad1183473c025d83c77914f4ab5f440dcb383afe209",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation kO0UVG7nODF9nTz0wwub, default settings, one take, 40.5 credits",
+   "direction": "drowsy",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "gods": {
+   "id": "gods",
+   "file": "gods-a5d32b184775.mp3",
+   "key": "a5d32b1847751ccc03ade3f9b65a100595c6159423e580c5307794032e9fa026",
+   "text": "और आगे तो देवताओं का रास्ता है। लौट जाओ।",
+   "chars": 40,
+   "duration": 3.6,
+   "lead": 0.12,
+   "tail": 0.22,
+   "peak_dbfs": -4.69,
+   "rate": 5.21,
+   "words": [
+    [
+     "और",
+     0.09,
+     0.28
+    ],
+    [
+     "आगे",
+     0.32,
+     0.52
+    ],
+    [
+     "तो",
+     0.56,
+     0.8
+    ],
+    [
+     "देवताओं",
+     1.2,
+     1.653
+    ],
+    [
+     "का",
+     1.68,
+     1.8
+    ],
+    [
+     "रास्ता",
+     1.84,
+     2.16
+    ],
+    [
+     "है",
+     2.24,
+     2.4
+    ],
+    [
+     "लौट",
+     2.88,
+     3.12
+    ],
+    [
+     "जाओ",
+     3.16,
+     3.42
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "6Vrvf6OjdK6ebSUCNmw4",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cbdda7dd95069865ef56d56544b5dd491c85ec7517a1c29cb5269b8a5dc900a1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation hNif2BlHnYpiHJbMNzRI, default settings, one take, 23.5 credits",
+   "direction": "calm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "demand": {
+   "id": "demand",
+   "file": "demand-08ef554a41cd.mp3",
+   "key": "08ef554a41cda64cee47a13f56fe5eb87a916a3049e6ae1131d079ac5a1b6f2b",
+   "text": "भीम बोले, मैं पवनपुत्र भीम हूँ। रास्ता दो!",
+   "chars": 42,
+   "duration": 4.4,
+   "lead": 0.18,
+   "tail": 0.36,
+   "peak_dbfs": -1.4,
+   "rate": 4.15,
+   "words": [
+    [
+     "भीम",
+     0.24,
+     0.48
+    ],
+    [
+     "बोले",
+     0.56,
+     1.16
+    ],
+    [
+     "मैं",
+     1.44,
+     1.68
+    ],
+    [
+     "पवनपुत्र",
+     1.76,
+     2.48
+    ],
+    [
+     "भीम",
+     2.56,
+     2.88
+    ],
+    [
+     "हूँ",
+     2.92,
+     3.32
+    ],
+    [
+     "रास्ता",
+     3.52,
+     3.84
+    ],
+    [
+     "दो",
+     3.88,
+     4.1
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "NZ3EZ4cT2vjtlqEWKbQv",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e6a4065bf960ae55eb0d77266c948f8a4e93d245e8a811d1e1ea52532cabdc81",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation lR2hnRMqqO2Y63W4o6Cf, default settings, one take, 26 credits",
+   "direction": "proudly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "leapover": {
+   "id": "leapover",
+   "file": "leapover-6ff7518c8722.mp3",
+   "key": "6ff7518c872220675b2f6f4c4acf08da0567305fee8ba6cfdcfbcd2fd910509a",
+   "text": "बंदर बोला, उठने की ताक़त नहीं है। जाना ही है, तो लाँघकर चले जाओ।",
+   "chars": 64,
+   "duration": 6.88,
+   "lead": 0.12,
+   "tail": 0.26,
+   "peak_dbfs": -3.29,
+   "rate": 4.31,
+   "words": [
+    [
+     "बंदर",
+     0.32,
+     0.72
+    ],
+    [
+     "बोला",
+     0.8,
+     1.28
+    ],
+    [
+     "उठने",
+     1.84,
+     2.16
+    ],
+    [
+     "की",
+     2.24,
+     2.48
+    ],
+    [
+     "ताक़त",
+     2.52,
+     2.88
+    ],
+    [
+     "नहीं",
+     2.96,
+     3.2
+    ],
+    [
+     "है",
+     3.24,
+     3.88
+    ],
+    [
+     "जाना",
+     4.32,
+     4.64
+    ],
+    [
+     "ही",
+     4.68,
+     4.8
+    ],
+    [
+     "है",
+     4.88,
+     5.28
+    ],
+    [
+     "तो",
+     5.44,
+     5.52
+    ],
+    [
+     "लाँघकर",
+     5.6,
+     6.08
+    ],
+    [
+     "चले",
+     6.16,
+     6.32
+    ],
+    [
+     "जाओ",
+     6.4,
+     6.66
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "RP5hcopFgWgwmKkeqkd0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3b0f8ef2a7c02cb11e2bea08d58ca53cc9dabef0f77e45a571aa1b800896df2b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation cyKtotqmLt0McJdMwPb4, default settings, one take, 37 credits",
+   "direction": "wearily",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "refuse": {
+   "id": "refuse",
+   "file": "refuse-a18bff23be1a.mp3",
+   "key": "a18bff23be1a5f2dd375d3bbb0fb125f020278f5897e7538776af5436295adac",
+   "text": "भीम बोले, हर जीव में परमात्मा है, लाँघ नहीं सकता। वरना ऐसे लाँघ जाता, जैसे हनुमान ने समुद्र लाँघा था!",
+   "chars": 101,
+   "duration": 9.2,
+   "lead": 0.2,
+   "tail": 0.16,
+   "peak_dbfs": -2.32,
+   "rate": 4.86,
+   "words": [
+    [
+     "भीम",
+     0.24,
+     0.48
+    ],
+    [
+     "बोले",
+     0.56,
+     1.16
+    ],
+    [
+     "हर",
+     1.44,
+     1.6
+    ],
+    [
+     "जीव",
+     1.76,
+     2.0
+    ],
+    [
+     "में",
+     2.08,
+     2.24
+    ],
+    [
+     "परमात्मा",
+     2.28,
+     2.8
+    ],
+    [
+     "है",
+     2.88,
+     3.36
+    ],
+    [
+     "लाँघ",
+     3.6,
+     3.92
+    ],
+    [
+     "नहीं",
+     3.96,
+     4.12
+    ],
+    [
+     "सकता",
+     4.16,
+     4.8
+    ],
+    [
+     "वरना",
+     5.04,
+     5.44
+    ],
+    [
+     "ऐसे",
+     5.52,
+     5.84
+    ],
+    [
+     "लाँघ",
+     5.92,
+     6.16
+    ],
+    [
+     "जाता",
+     6.2,
+     6.76
+    ],
+    [
+     "जैसे",
+     6.96,
+     7.28
+    ],
+    [
+     "हनुमान",
+     7.32,
+     7.76
+    ],
+    [
+     "ने",
+     7.8,
+     8.0
+    ],
+    [
+     "समुद्र",
+     8.08,
+     8.4
+    ],
+    [
+     "लाँघा",
+     8.48,
+     8.76
+    ],
+    [
+     "था",
+     8.8,
+     9.09
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ABHSGjGmbQoqnbBXv5XK",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c6f6c98f463d0b83f5a45a6c907b4fb4415d758a7d77f4f05eb3f57e78d5f234",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation wVdvoE4tE5SlzDJSuCqB, default settings, one take, 56 credits",
+   "direction": "boastful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "whois": {
+   "id": "whois",
+   "file": "whois-4f4ea0b0f043.mp3",
+   "key": "4f4ea0b0f0435590e34e7f6fbced10da14f75af2391d977b90192fd745f63bdc",
+   "text": "बंदर ने पूछा, ये हनुमान कौन है? भीम बोले, मेरे भाई! श्रीराम के लिए, एक छलाँग में सागर पार कर गए।",
+   "chars": 96,
+   "duration": 9.44,
+   "lead": 0.1,
+   "tail": 0.3,
+   "peak_dbfs": -2.59,
+   "rate": 4.76,
+   "words": [
+    [
+     "बंदर",
+     0.24,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     0.72
+    ],
+    [
+     "पूछा",
+     0.8,
+     1.36
+    ],
+    [
+     "ये",
+     1.6,
+     1.92
+    ],
+    [
+     "हनुमान",
+     2.16,
+     2.56
+    ],
+    [
+     "कौन",
+     2.64,
+     2.8
+    ],
+    [
+     "है",
+     2.88,
+     3.44
+    ],
+    [
+     "भीम",
+     3.6,
+     3.84
+    ],
+    [
+     "बोले",
+     3.88,
+     4.56
+    ],
+    [
+     "मेरे",
+     4.6,
+     4.8
+    ],
+    [
+     "भाई",
+     4.88,
+     5.68
+    ],
+    [
+     "श्रीराम",
+     5.76,
+     6.24
+    ],
+    [
+     "के",
+     6.32,
+     6.4
+    ],
+    [
+     "लिए",
+     6.48,
+     6.96
+    ],
+    [
+     "एक",
+     7.04,
+     7.28
+    ],
+    [
+     "छलाँग",
+     7.36,
+     7.76
+    ],
+    [
+     "में",
+     7.84,
+     8.08
+    ],
+    [
+     "सागर",
+     8.16,
+     8.48
+    ],
+    [
+     "पार",
+     8.56,
+     8.72
+    ],
+    [
+     "कर",
+     8.76,
+     8.88
+    ],
+    [
+     "गए",
+     8.92,
+     9.18
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "t5sGt6NzQsxJK44LG8ww",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cb8daae0afe1855da7bc98daa53560ca6ae1d02ff62042627e9d2ce39812ec9e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation q6MoO25IDmWOMIlnPP0C, default settings, one take, 53 credits",
+   "direction": "playful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "tail": {
+   "id": "tail",
+   "file": "tail-6753fa2a739d.mp3",
+   "key": "6753fa2a739dc2eb15e8a156988d4195edd3275ec6de1621fde2f120f5767809",
+   "text": "बंदर बोला, अच्छा। तो मेरी पूँछ हटाकर निकल जाओ।",
+   "chars": 46,
+   "duration": 4.72,
+   "lead": 0.14,
+   "tail": 0.22,
+   "peak_dbfs": -3.63,
+   "rate": 4.82,
+   "words": [
+    [
+     "बंदर",
+     0.24,
+     0.56
+    ],
+    [
+     "बोला",
+     0.64,
+     1.28
+    ],
+    [
+     "अच्छा",
+     1.52,
+     2.48
+    ],
+    [
+     "तो",
+     2.72,
+     2.8
+    ],
+    [
+     "मेरी",
+     2.84,
+     3.12
+    ],
+    [
+     "पूँछ",
+     3.2,
+     3.44
+    ],
+    [
+     "हटाकर",
+     3.52,
+     3.92
+    ],
+    [
+     "निकल",
+     4.0,
+     4.24
+    ],
+    [
+     "जाओ",
+     4.28,
+     4.55
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "09d9dVbIdCekZCvMk6hx",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f29840256ad85ef08bfdb7ae8b331b96c3fe7d50393463998252d4120de8c096",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation PdydRVjaNqEPvnL15bVj, default settings, one take, 26 credits",
+   "direction": "sly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "left": {
+   "id": "left",
+   "file": "left-607c0d0fe60e.mp3",
+   "key": "607c0d0fe60e8d87ee4a7311bcad8d43a21b8ddcd5a1cebc9316c3782aeebf73",
+   "text": "भीम मुस्कुराए, और बाएँ हाथ से पूँछ पकड़ी। वो हिली तक नहीं।",
+   "chars": 58,
+   "duration": 4.88,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -2.75,
+   "rate": 5.43,
+   "words": [
+    [
+     "भीम",
+     0.32,
+     0.56
+    ],
+    [
+     "मुस्कुराए",
+     0.64,
+     1.6
+    ],
+    [
+     "और",
+     1.68,
+     1.84
+    ],
+    [
+     "बाएँ",
+     1.92,
+     2.16
+    ],
+    [
+     "हाथ",
+     2.2,
+     2.4
+    ],
+    [
+     "से",
+     2.44,
+     2.64
+    ],
+    [
+     "पूँछ",
+     2.68,
+     2.88
+    ],
+    [
+     "पकड़ी",
+     2.96,
+     3.68
+    ],
+    [
+     "वो",
+     3.72,
+     3.92
+    ],
+    [
+     "हिली",
+     3.96,
+     4.16
+    ],
+    [
+     "तक",
+     4.24,
+     4.4
+    ],
+    [
+     "नहीं",
+     4.44,
+     4.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "GrINSUDBAUrGIAwsSrov",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "665d1a8e0fecaa136a68a9ad698d2909cc7aba5ce55345b0992e95a5fe57ec89",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation bMZgrGdH2nsv2WwtG7XE, default settings, one take, 35 credits",
+   "direction": "surprised",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "both": {
+   "id": "both",
+   "file": "both-5a90493db6dd.mp3",
+   "key": "5a90493db6dd55f8eb5e56ccc7ec576fc7be8aef9fdc42d3266a0d381aa82980",
+   "text": "फिर दोनों हाथ लगाए। पसीना बह चला, पर पूँछ वहीं की वहीं।",
+   "chars": 55,
+   "duration": 6.4,
+   "lead": 0.18,
+   "tail": 0.3,
+   "peak_dbfs": -2.41,
+   "rate": 4.22,
+   "words": [
+    [
+     "फिर",
+     0.16,
+     0.4
+    ],
+    [
+     "दोनों",
+     0.72,
+     1.16
+    ],
+    [
+     "हाथ",
+     1.28,
+     1.6
+    ],
+    [
+     "लगाए",
+     1.68,
+     2.16
+    ],
+    [
+     "पसीना",
+     2.8,
+     3.2
+    ],
+    [
+     "बह",
+     3.28,
+     3.44
+    ],
+    [
+     "चला",
+     3.52,
+     4.24
+    ],
+    [
+     "पर",
+     4.32,
+     4.56
+    ],
+    [
+     "पूँछ",
+     4.64,
+     5.04
+    ],
+    [
+     "वहीं",
+     5.36,
+     5.64
+    ],
+    [
+     "की",
+     5.68,
+     5.76
+    ],
+    [
+     "वहीं",
+     5.84,
+     6.15
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "QFAxy29dQIzxYfTeFcTv",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1cb7c2855c5c16f1990f93dbc902ce32ed4b7d32765f584abcde28421aca5721",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation ENr26aTQw5VNmftoskQO, default settings, one take, 33.5 credits",
+   "direction": "straining",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "bow": {
+   "id": "bow",
+   "file": "bow-ef9437aa65f5.mp3",
+   "key": "ef9437aa65f5053024f5c1ddf537156c6135991268391a9c23f3c2bca57f13d6",
+   "text": "भीम का सिर झुक गया। हाथ जोड़कर बोले, क्षमा कीजिए। आप कौन हैं?",
+   "chars": 61,
+   "duration": 6.0,
+   "lead": 0.26,
+   "tail": 0.16,
+   "peak_dbfs": -4.4,
+   "rate": 4.84,
+   "words": [
+    [
+     "भीम",
+     0.32,
+     0.56
+    ],
+    [
+     "का",
+     0.64,
+     0.8
+    ],
+    [
+     "सिर",
+     0.84,
+     1.04
+    ],
+    [
+     "झुक",
+     1.08,
+     1.28
+    ],
+    [
+     "गया",
+     1.32,
+     1.88
+    ],
+    [
+     "हाथ",
+     2.16,
+     2.4
+    ],
+    [
+     "जोड़कर",
+     2.48,
+     2.8
+    ],
+    [
+     "बोले",
+     2.84,
+     3.52
+    ],
+    [
+     "क्षमा",
+     3.68,
+     3.96
+    ],
+    [
+     "कीजिए",
+     4.0,
+     4.8
+    ],
+    [
+     "आप",
+     4.88,
+     5.12
+    ],
+    [
+     "कौन",
+     5.36,
+     5.6
+    ],
+    [
+     "हैं",
+     5.64,
+     5.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "hQsJbJiJ0jKdAGwUJpfn",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f0861f9920bb266e738dc784ad535cf58982604c9ad815cbc2da288ad0809688",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation Kt9hD1RCfXk6opxpVOPI, default settings, one take, 35 credits",
+   "direction": "humble",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "reveal": {
+   "id": "reveal",
+   "file": "reveal-a556a26023f7.mp3",
+   "key": "a556a26023f763d15de093e76ec6147dfe65ac54a72dc589cc8da5e19d1262bc",
+   "text": "बंदर मुस्कुराया, मैं ही हनुमान हूँ, पवन का पुत्र। यानी, तुम्हारा बड़ा भाई।",
+   "chars": 74,
+   "duration": 6.8,
+   "lead": 0.12,
+   "tail": 0.2,
+   "peak_dbfs": -1.37,
+   "rate": 4.48,
+   "words": [
+    [
+     "बंदर",
+     0.32,
+     0.64
+    ],
+    [
+     "मुस्कुराया",
+     0.72,
+     1.84
+    ],
+    [
+     "मैं",
+     2.0,
+     2.16
+    ],
+    [
+     "ही",
+     2.24,
+     2.32
+    ],
+    [
+     "हनुमान",
+     2.4,
+     2.8
+    ],
+    [
+     "हूँ",
+     2.84,
+     3.36
+    ],
+    [
+     "पवन",
+     3.44,
+     3.68
+    ],
+    [
+     "का",
+     3.76,
+     3.84
+    ],
+    [
+     "पुत्र",
+     3.92,
+     4.64
+    ],
+    [
+     "यानी",
+     4.72,
+     5.36
+    ],
+    [
+     "तुम्हारा",
+     5.44,
+     5.84
+    ],
+    [
+     "बड़ा",
+     6.0,
+     6.2
+    ],
+    [
+     "भाई",
+     6.24,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "JiiiOzT0jJQzeclV7mWX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e62e3d5d9392bc2ee6f919ba61166b29f15f4e63a7f99e2655e77474b0951adc",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation iBRlLz1GqKGgcIShbtHY, default settings, one take, 41.5 credits",
+   "direction": "warmly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "why": {
+   "id": "why",
+   "file": "why-52a2026e8905.mp3",
+   "key": "52a2026e890505430684ca363a78bc3cf0585ff02ad2967c851ec451f8696e3b",
+   "text": "आगे कोई तुम्हें हरा न दे, शाप न दे, इसीलिए रास्ता रोका था।",
+   "chars": 58,
+   "duration": 5.36,
+   "lead": 0.22,
+   "tail": 0.14,
+   "peak_dbfs": -3.32,
+   "rate": 4.6,
+   "words": [
+    [
+     "आगे",
+     0.24,
+     0.6
+    ],
+    [
+     "कोई",
+     0.72,
+     0.96
+    ],
+    [
+     "तुम्हें",
+     1.04,
+     1.36
+    ],
+    [
+     "हरा",
+     1.44,
+     1.68
+    ],
+    [
+     "न",
+     1.76,
+     1.84
+    ],
+    [
+     "दे",
+     1.88,
+     2.36
+    ],
+    [
+     "शाप",
+     2.64,
+     2.96
+    ],
+    [
+     "न",
+     3.04,
+     3.12
+    ],
+    [
+     "दे",
+     3.16,
+     3.56
+    ],
+    [
+     "इसीलिए",
+     3.84,
+     4.24
+    ],
+    [
+     "रास्ता",
+     4.28,
+     4.64
+    ],
+    [
+     "रोका",
+     4.68,
+     4.96
+    ],
+    [
+     "था",
+     5.04,
+     5.27
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "THIZfnlG1nJbR8au4QFo",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "87c92b67ab07124856c984e59398773b18eb2a94280c1fdf7afa93d68646a674",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation w1uhGuptBZARGj5fpKha, default settings, one take, 34.5 credits",
+   "direction": "tenderly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "form": {
+   "id": "form",
+   "file": "form-237530495bfa.mp3",
+   "key": "237530495bfae1fbfdd2ce807c605dcec80bb40b6a9f553024e535a01fd51d44",
+   "text": "भीम ने ज़िद की, अपना वो रूप दिखाइए, जिससे समुद्र लाँघा था। हनुमान पर्वत जितने ऊँचे हो गए, भीम की आँखें मुँद गईं।",
+   "chars": 112,
+   "duration": 10.24,
+   "lead": 0.16,
+   "tail": 0.32,
+   "peak_dbfs": -3.0,
+   "rate": 5.02,
+   "words": [
+    [
+     "भीम",
+     0.24,
+     0.56
+    ],
+    [
+     "ने",
+     0.6,
+     0.72
+    ],
+    [
+     "ज़िद",
+     0.88,
+     1.04
+    ],
+    [
+     "की",
+     1.12,
+     1.84
+    ],
+    [
+     "अपना",
+     1.92,
+     2.16
+    ],
+    [
+     "वो",
+     2.32,
+     2.48
+    ],
+    [
+     "रूप",
+     2.52,
+     2.72
+    ],
+    [
+     "दिखाइए",
+     2.76,
+     3.6
+    ],
+    [
+     "जिससे",
+     3.64,
+     4.0
+    ],
+    [
+     "समुद्र",
+     4.08,
+     4.48
+    ],
+    [
+     "लाँघा",
+     4.52,
+     4.8
+    ],
+    [
+     "था",
+     4.88,
+     5.12
+    ],
+    [
+     "हनुमान",
+     5.68,
+     6.16
+    ],
+    [
+     "पर्वत",
+     6.4,
+     6.72
+    ],
+    [
+     "जितने",
+     6.8,
+     7.12
+    ],
+    [
+     "ऊँचे",
+     7.16,
+     7.44
+    ],
+    [
+     "हो",
+     7.48,
+     7.56
+    ],
+    [
+     "गए",
+     7.6,
+     8.32
+    ],
+    [
+     "भीम",
+     8.4,
+     8.8
+    ],
+    [
+     "की",
+     8.84,
+     8.96
+    ],
+    [
+     "आँखें",
+     9.0,
+     9.36
+    ],
+    [
+     "मुँद",
+     9.44,
+     9.68
+    ],
+    [
+     "गईं",
+     9.76,
+     9.97
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zgZBj7SR3GAtnVtCavA2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "75899813cdb84cbd6e8c475bca1eae3f880f03c2c8f0d56cb3e89dde5207b6aa",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation NxLrqIOEYHTdTlPlCrpi, default settings, one take, 59.5 credits",
+   "direction": "awed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "flag": {
+   "id": "flag",
+   "file": "flag-13af35b61e6e.mp3",
+   "key": "13af35b61e6ecde3ce92840f4f03bd7a7eb99f1a72b8f80969f3cadae9f6276d",
+   "text": "फिर भाई को गले लगाया, और वचन दिया, युद्ध में अर्जुन के रथ की ध्वजा से गरजूँगा।",
+   "chars": 78,
+   "duration": 6.08,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -2.03,
+   "rate": 5.92,
+   "words": [
+    [
+     "फिर",
+     0.08,
+     0.24
+    ],
+    [
+     "भाई",
+     0.32,
+     0.48
+    ],
+    [
+     "को",
+     0.56,
+     0.72
+    ],
+    [
+     "गले",
+     0.8,
+     0.96
+    ],
+    [
+     "लगाया",
+     1.04,
+     1.68
+    ],
+    [
+     "और",
+     1.76,
+     1.88
+    ],
+    [
+     "वचन",
+     1.92,
+     2.24
+    ],
+    [
+     "दिया",
+     2.32,
+     3.04
+    ],
+    [
+     "युद्ध",
+     3.2,
+     3.44
+    ],
+    [
+     "में",
+     3.52,
+     3.76
+    ],
+    [
+     "अर्जुन",
+     3.84,
+     4.16
+    ],
+    [
+     "के",
+     4.24,
+     4.32
+    ],
+    [
+     "रथ",
+     4.4,
+     4.56
+    ],
+    [
+     "की",
+     4.64,
+     4.8
+    ],
+    [
+     "ध्वजा",
+     4.84,
+     5.12
+    ],
+    [
+     "से",
+     5.2,
+     5.28
+    ],
+    [
+     "गरजूँगा",
+     5.32,
+     5.89
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "0dVJbcCv4nqlxySgQfsL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "479c700c745a1ec241a5428f9d6187124f629360093aeb4e10da3ead433c46e7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation U3hn7N3a8f2isRjR4Zge, default settings, one take, 44.5 credits",
+   "direction": "resolute",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-a86f98f4e7ec.mp3",
+   "key": "a86f98f4e7ec1ab1a0c662076152a54b055801e4f7d86e7a6a3c3e23ac94d01b",
+   "text": "और सच में, गीता के पहले अध्याय में अर्जुन को कपिध्वज कहा गया है। यानी, वानर की ध्वजा वाले।",
+   "chars": 90,
+   "duration": 7.6,
+   "lead": 0.12,
+   "tail": 0.28,
+   "peak_dbfs": -3.29,
+   "rate": 5.28,
+   "words": [
+    [
+     "और",
+     0.09,
+     0.2
+    ],
+    [
+     "सच",
+     0.24,
+     0.4
+    ],
+    [
+     "में",
+     0.48,
+     1.013
+    ],
+    [
+     "गीता",
+     1.2,
+     1.48
+    ],
+    [
+     "के",
+     1.52,
+     1.76
+    ],
+    [
+     "पहले",
+     1.8,
+     2.08
+    ],
+    [
+     "अध्याय",
+     2.16,
+     2.48
+    ],
+    [
+     "में",
+     2.56,
+     2.88
+    ],
+    [
+     "अर्जुन",
+     2.96,
+     3.28
+    ],
+    [
+     "को",
+     3.32,
+     3.6
+    ],
+    [
+     "कपिध्वज",
+     3.68,
+     4.16
+    ],
+    [
+     "कहा",
+     4.2,
+     4.36
+    ],
+    [
+     "गया",
+     4.4,
+     4.56
+    ],
+    [
+     "है",
+     4.64,
+     5.2
+    ],
+    [
+     "यानी",
+     5.24,
+     5.92
+    ],
+    [
+     "वानर",
+     6.0,
+     6.4
+    ],
+    [
+     "की",
+     6.48,
+     6.56
+    ],
+    [
+     "ध्वजा",
+     6.64,
+     6.96
+    ],
+    [
+     "वाले",
+     7.04,
+     7.35
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "icuxsEOo5fyfVmu5Q92h",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "722a461af4934d336762235423fd25813c2f40a774bfbf2b40eb267f36e75d5e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation JsFR4ABIE5uyMd1hIOtH, default settings, one take, 51.5 credits",
+   "direction": "thoughtful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-b59a9e51ad33.mp3",
+   "key": "b59a9e51ad3386f1c93a6b3dfac68f1b57f0a51eff5e897f018263118bc08bb6",
+   "text": "जहाँ ताक़त हार जाए, वहाँ झुका हुआ सिर रास्ता पा लेता है।",
+   "chars": 56,
+   "duration": 5.44,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -1.95,
+   "rate": 4.51,
+   "words": [
+    [
+     "जहाँ",
+     0.16,
+     0.4
+    ],
+    [
+     "ताक़त",
+     0.56,
+     0.96
+    ],
+    [
+     "हार",
+     1.04,
+     1.2
+    ],
+    [
+     "जाए",
+     1.28,
+     2.16
+    ],
+    [
+     "वहाँ",
+     2.24,
+     2.48
+    ],
+    [
+     "झुका",
+     2.64,
+     2.96
+    ],
+    [
+     "हुआ",
+     3.04,
+     3.28
+    ],
+    [
+     "सिर",
+     3.36,
+     3.6
+    ],
+    [
+     "रास्ता",
+     4.0,
+     4.4
+    ],
+    [
+     "पा",
+     4.48,
+     4.56
+    ],
+    [
+     "लेता",
+     4.6,
+     4.92
+    ],
+    [
+     "है",
+     4.96,
+     5.18
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8Opf820Yqo98GB16rozG",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4e86f8114d4f91a9a80a6cae58f46ca7bafa42d15ce3dc85b7bcf0f84326e4f1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation RMOdJSPjwNrRP8zTB3tc, default settings, one take, 31.5 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.68,
+   "lead": 0.06,
+   "tail": 0.24,
+   "peak_dbfs": -3.01,
+   "rate": 6.21,
+   "words": [
+    [
+     "ऐसी",
+     0.2,
+     0.36
+    ],
+    [
+     "ही",
+     0.4,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.84
+    ],
+    [
+     "कहानियों",
+     0.88,
+     1.28
+    ],
+    [
+     "के",
+     1.36,
+     1.413
+    ],
+    [
+     "लिए",
+     1.44,
+     2.0
+    ],
+    [
+     "सूत्रधार",
+     2.08,
+     2.64
+    ],
+    [
+     "को",
+     2.68,
+     2.88
+    ],
+    [
+     "फ़ॉलो",
+     2.9,
+     3.12
+    ],
+    [
+     "करें",
+     3.2,
+     3.49
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zpGzBuDNo5cNs7ODQ9dL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1f9a55173f1c704b6133210f7f59a1caaf5a0dc062be8d73a5f0ef1d94a593f6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow UwrthmxaPQE2WRKrzKOO, generation Cx5bt1Sa02f1COdiONfL, default settings, one take, 28.5 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}
