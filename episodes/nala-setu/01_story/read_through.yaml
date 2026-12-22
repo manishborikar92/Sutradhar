@@ -1,0 +1,43 @@
+# Story Editor: read-through, done before any voice was recorded.
+script: deef3459dc24
+reader: story editor (read aloud as a newcomer)
+approved: true          # Manish approved this batch's stories, scripts and narration cost in advance, 2026-12-22 ("Approve all in advance"); script and quotes checked by the producer, not yet read by Manish
+answers:
+  hook:
+    ok: true
+    note: A bridge built for Rama that the Mahabharata calls by someone else's name; the question "whose?" is open at once.
+  curiosity_gap:
+    ok: true
+    note: The name is held until the line before the real-world tie. Nala appears two thirds in, so a viewer can
+      guess there, one step before it is said.
+  names:
+    ok: true
+    note: Nala is introduced as a monkey in Rama's army and Vishwakarma as the gods' craftsman. Rama, Sita, Lanka
+      and Ram Setu are known to this audience. योजन and कुश are left unexplained.
+  followable:
+    ok: true
+    note: Shore, question, two answers that fail, fast, Ocean, demand, reply, Nala, bridge, name. In order.
+  spoken_naturalness:
+    ok: true
+    note: Short spoken sentences. The Ocean's reply (hands) is the longest and wants a pause before पर आज.
+  show_over_tell:
+    ok: true
+    note: The difficulty is shown in the failed answers, humility in the folded hands, trust in Rama's words to Nala.
+  turns:
+    ok: true
+    note: No way by jumping or boats, so Rama asks the sea; the sea will not obey a command, so it names Nala.
+  one_incident:
+    ok: true
+    note: One problem, crossing the sea. Vibhishana, the spies and the war are left out.
+  who_speaks:
+    ok: true
+    note: Each speech names its speaker. The Ocean's words run over three lines (hands, nala, float) in one voice.
+  ending:
+    ok: true
+    note: The name is given, then the shoals and what people call them, then our reading and the curtain.
+  earned_payoff:
+    ok: true
+    note: The bridge takes the name of the one the Ocean pointed to and Rama trusted.
+changes: Kept Rama's warning to the Ocean as one short line, with the Ocean's humble reply straight after; left out the
+  floating named stones and the squirrel, which this text does not tell; said Ram Setu beside Nala Setu so Rama's
+  name is not taken from the bridge.

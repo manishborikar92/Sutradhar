@@ -1,0 +1,18 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: nala-setu
+story_id: nala-setu              # set by `run` from the topic research it chose (research/topics/)
+topic: "The bridge that carries Nala's name"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 112.0  # from the recorded takes
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who know the Ramayana and the name Ram Setu"
+must_have:
+  - the sea that stops the army, and the Ocean rising before Rama
+  - Nala named and called forward from among the monkeys
+  - wood, grass and stone resting on the water and the bridge growing across it
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

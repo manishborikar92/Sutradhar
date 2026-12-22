@@ -1087,3 +1087,52 @@ videos:
   - at: '2026-12-22T10:46:28Z'
     status: in_production
     why: run run-20261222T104628
+- slug: nala-setu
+  story:
+    id: nala-setu
+    title_en: The bridge that carries Nala's name
+    title_hi: सागर पर पुल
+    aliases:
+    - Nala Setu
+    - Nal Setu
+    - Ram Setu
+    - Rama's bridge
+    - Adam's Bridge
+    - Setu Bandhan
+    - नल सेतु
+    - राम सेतु
+    - सेतु बंधन
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '3.281'
+      end: '3.281'
+      edition: Ganguli translation, Vana Parva section numbering
+    characters:
+    - Rama|राम
+    - Nala|नल
+    - Sagara|Ocean|सागर|समुद्र
+    - Lakshmana|लक्ष्मण
+    events:
+    - Rama's army reaches the sea and cannot cross it
+    - Rama refuses boats and lies down fasting on the shore to ask the Ocean for a way
+    - the Ocean appears and says that if he gives way at a command, others will command him too
+    - he names Nala, the artificer's son, and promises to hold up whatever Nala throws in
+    - Nala builds the bridge, which the text says is known by his name
+    synopsis: Rama's army is stopped by a sea a hundred yojanas wide. Rama asks the Ocean for a way. The Ocean will
+      not move aside, but names a monkey in Rama's own army, Nala, on whose work he will hold up wood and stone.
+      The bridge is built and is known as Nala's bridge.
+    notes: One problem and its answer. Vibhishana, the spies and the war are left out.
+  status: in_production
+  claim:
+    by: run-20261222T123419
+    at: '2026-12-22T12:34:19Z'
+    slug: nala-setu
+  topic: The bridge that carries Nala's name
+  history:
+  - at: '2026-12-22T12:34:19Z'
+    status: claimed
+    why: claimed by run-20261222T123419
+  - at: '2026-12-22T12:34:19Z'
+    status: in_production
+    why: run run-20261222T123419

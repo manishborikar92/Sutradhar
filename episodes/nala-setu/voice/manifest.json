@@ -1,0 +1,1865 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-8a075e92098c.mp3",
+   "key": "8a075e92098c0d618d3ddc15a1f2404b85dbf74d601ec086feba914292455b87",
+   "text": "श्रीराम के लिए समुद्र पर पुल बना। पर महाभारत उस पुल को, किसी और के नाम से पुकारता है। किसके?",
+   "chars": 92,
+   "duration": 8.08,
+   "lead": 0.06,
+   "tail": 0.32,
+   "peak_dbfs": -2.64,
+   "rate": 5.58,
+   "words": [
+    [
+     "श्रीराम",
+     0.16,
+     0.64
+    ],
+    [
+     "के",
+     0.72,
+     0.84
+    ],
+    [
+     "लिए",
+     0.88,
+     1.2
+    ],
+    [
+     "समुद्र",
+     1.28,
+     1.68
+    ],
+    [
+     "पर",
+     1.72,
+     1.92
+    ],
+    [
+     "पुल",
+     2.0,
+     2.16
+    ],
+    [
+     "बना",
+     2.2,
+     2.96
+    ],
+    [
+     "पर",
+     3.04,
+     3.2
+    ],
+    [
+     "महाभारत",
+     3.28,
+     4.0
+    ],
+    [
+     "उस",
+     4.04,
+     4.24
+    ],
+    [
+     "पुल",
+     4.28,
+     4.48
+    ],
+    [
+     "को",
+     4.56,
+     5.12
+    ],
+    [
+     "किसी",
+     5.16,
+     5.44
+    ],
+    [
+     "और",
+     5.52,
+     5.68
+    ],
+    [
+     "के",
+     5.76,
+     5.84
+    ],
+    [
+     "नाम",
+     5.88,
+     6.0
+    ],
+    [
+     "से",
+     6.08,
+     6.16
+    ],
+    [
+     "पुकारता",
+     6.2,
+     6.64
+    ],
+    [
+     "है",
+     6.68,
+     7.28
+    ],
+    [
+     "किसके",
+     7.36,
+     7.82
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AwBjdXqa5AgX6pYxoVZp",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "761c98e4f97df7385b4583553996a7a1ff92c4680b9f961ee850f704de459203",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation wMl1zrFnw9SjSsgMpG8L, default settings, one take, 51 credits",
+   "direction": "curious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-d0145cb7539a.mp3",
+   "key": "d0145cb7539a9f46d9b8a2c79c34d891d3f959e70a3f3b34592cd243aa468384",
+   "text": "सागर पर पुल",
+   "chars": 11,
+   "duration": 1.52,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -3.79,
+   "rate": 5.47,
+   "words": [
+    [
+     "सागर",
+     0.01,
+     0.56
+    ],
+    [
+     "पर",
+     0.64,
+     0.8
+    ],
+    [
+     "पुल",
+     0.96,
+     1.37
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "4VKmUMmFILzUIYbalLWK",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "147eed9216497410c4a7ed8da5f2107c8ccadad1edc22e9537926762c7ee25ec",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation X7pRd4MPEusegpXZhD3I, default settings, one take, 5.5 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "army": {
+   "id": "army",
+   "file": "army-a35e187acd29.mp3",
+   "key": "a35e187acd29ed4898d3ccc1e8cc039dc854319a844302be408963758dd59b66",
+   "text": "सीता माता को लंका से छुड़ाने, राम वानरों और भालुओं की सेना लेकर सागर तट पहुँचे।",
+   "chars": 79,
+   "duration": 7.12,
+   "lead": 0.18,
+   "tail": 0.3,
+   "peak_dbfs": -4.86,
+   "rate": 5.27,
+   "words": [
+    [
+     "सीता",
+     0.24,
+     0.56
+    ],
+    [
+     "माता",
+     0.64,
+     0.92
+    ],
+    [
+     "को",
+     0.96,
+     1.12
+    ],
+    [
+     "लंका",
+     1.16,
+     1.44
+    ],
+    [
+     "से",
+     1.52,
+     1.64
+    ],
+    [
+     "छुड़ाने",
+     1.68,
+     2.72
+    ],
+    [
+     "राम",
+     2.8,
+     3.12
+    ],
+    [
+     "वानरों",
+     3.2,
+     3.76
+    ],
+    [
+     "और",
+     3.84,
+     3.96
+    ],
+    [
+     "भालुओं",
+     4.0,
+     4.48
+    ],
+    [
+     "की",
+     4.52,
+     4.64
+    ],
+    [
+     "सेना",
+     4.72,
+     5.04
+    ],
+    [
+     "लेकर",
+     5.08,
+     5.44
+    ],
+    [
+     "सागर",
+     5.84,
+     6.16
+    ],
+    [
+     "तट",
+     6.24,
+     6.4
+    ],
+    [
+     "पहुँचे",
+     6.44,
+     6.87
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2XC0ylREhFFUfAttxsT5",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2e9838737addb5f4bb4989c0a6cbc28e9e5f4b9b1c6e1d3244923bef48bf380a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation VDAz5NPMvgugj2AK2HtR, default settings, one take, 44 credits",
+   "direction": "solemn",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "ask": {
+   "id": "ask",
+   "file": "ask-17879f9edef2.mp3",
+   "key": "17879f9edef258ae57c1ad0886ea7e78d22e1ddbb583343690b98d0b6f99517a",
+   "text": "सामने सौ योजन पानी। राम बोले, इसे पार कैसे करें?",
+   "chars": 48,
+   "duration": 5.36,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -5.59,
+   "rate": 4.25,
+   "words": [
+    [
+     "सामने",
+     0.24,
+     0.8
+    ],
+    [
+     "सौ",
+     0.96,
+     1.2
+    ],
+    [
+     "योजन",
+     1.28,
+     1.68
+    ],
+    [
+     "पानी",
+     1.72,
+     2.44
+    ],
+    [
+     "राम",
+     2.8,
+     3.04
+    ],
+    [
+     "बोले",
+     3.08,
+     3.64
+    ],
+    [
+     "इसे",
+     3.92,
+     4.16
+    ],
+    [
+     "पार",
+     4.24,
+     4.48
+    ],
+    [
+     "कैसे",
+     4.52,
+     4.76
+    ],
+    [
+     "करें",
+     4.8,
+     5.1
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1EszV4Z2sBlJSAt5FFrA",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "621be0097c40ef7098392aa5f569493e0bd6f310ddea2b63786655df6a86a939",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation URxiBb0FOczPEIMz1Ax5, default settings, one take, 28 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "boast": {
+   "id": "boast",
+   "file": "boast-44217731dc8d.mp3",
+   "key": "44217731dc8d79d1583fdee47529d83d3a6790b1bd47cd61950613153679b2da",
+   "text": "कई वानर बोले, हम पार कर लेंगे! पर सब वानर तो ऐसा नहीं कर सकते थे।",
+   "chars": 65,
+   "duration": 5.28,
+   "lead": 0.08,
+   "tail": 0.32,
+   "peak_dbfs": -1.85,
+   "rate": 6.76,
+   "words": [
+    [
+     "कई",
+     0.08,
+     0.24
+    ],
+    [
+     "वानर",
+     0.32,
+     0.56
+    ],
+    [
+     "बोले",
+     0.6,
+     1.08
+    ],
+    [
+     "हम",
+     1.28,
+     1.44
+    ],
+    [
+     "पार",
+     1.52,
+     1.68
+    ],
+    [
+     "कर",
+     1.72,
+     1.84
+    ],
+    [
+     "लेंगे",
+     1.88,
+     2.44
+    ],
+    [
+     "पर",
+     2.72,
+     2.96
+    ],
+    [
+     "सब",
+     3.12,
+     3.28
+    ],
+    [
+     "वानर",
+     3.36,
+     3.68
+    ],
+    [
+     "तो",
+     3.707,
+     3.76
+    ],
+    [
+     "ऐसा",
+     3.84,
+     4.08
+    ],
+    [
+     "नहीं",
+     4.12,
+     4.32
+    ],
+    [
+     "कर",
+     4.36,
+     4.44
+    ],
+    [
+     "सकते",
+     4.48,
+     4.72
+    ],
+    [
+     "थे",
+     4.8,
+     5.01
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "6oF9EMXirEGTNtjGxNeu",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "26abf3114c3a478de6abdbad6f8d33f92ef6cbb9975b81c75660374a2d79e78e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation WELylIzmRFx1KFB8xuZp, default settings, one take, 37 credits",
+   "direction": "lively",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "boats": {
+   "id": "boats",
+   "file": "boats-8f2871f831dc.mp3",
+   "key": "8f2871f831dca6d0896843bd5a3a746be3b03b4b8127d9b1006f3e5379576c54",
+   "text": "नाव? इतनी नावें कहाँ? और व्यापारियों का रास्ता क्यों रोकें?",
+   "chars": 59,
+   "duration": 4.72,
+   "lead": 0.1,
+   "tail": 0.36,
+   "peak_dbfs": -4.57,
+   "rate": 4.93,
+   "words": [
+    [
+     "नाव",
+     0.24,
+     0.88
+    ],
+    [
+     "इतनी",
+     1.12,
+     1.44
+    ],
+    [
+     "नावें",
+     1.52,
+     1.84
+    ],
+    [
+     "कहाँ",
+     1.92,
+     2.44
+    ],
+    [
+     "और",
+     2.72,
+     2.8
+    ],
+    [
+     "व्यापारियों",
+     2.84,
+     3.4
+    ],
+    [
+     "का",
+     3.44,
+     3.52
+    ],
+    [
+     "रास्ता",
+     3.56,
+     3.84
+    ],
+    [
+     "क्यों",
+     3.92,
+     4.027
+    ],
+    [
+     "रोकें",
+     4.053,
+     4.41
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1p2jJCdXNiLI400nKDVY",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a4ba7910e0ece9e03fef24d390e2648ede6c4e922378ceb903429562622b4f79",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation FNHeytR8Zlm9PbB871u6, default settings, one take, 36 credits",
+   "direction": "thoughtful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "fast": {
+   "id": "fast",
+   "file": "fast-805026c60efc.mp3",
+   "key": "805026c60efcb574b82f1748f68c6775e267992511afae697bc184c8d17f6b28",
+   "text": "राम ने तय किया, रास्ता सागर से ही माँगेंगे। वो भोजन छोड़, कुश बिछाकर किनारे लेट गए।",
+   "chars": 83,
+   "duration": 7.68,
+   "lead": 0.24,
+   "tail": 0.24,
+   "peak_dbfs": -3.5,
+   "rate": 5.0,
+   "words": [
+    [
+     "राम",
+     0.24,
+     0.48
+    ],
+    [
+     "ने",
+     0.56,
+     0.68
+    ],
+    [
+     "तय",
+     0.72,
+     0.88
+    ],
+    [
+     "किया",
+     0.96,
+     1.52
+    ],
+    [
+     "रास्ता",
+     1.84,
+     2.24
+    ],
+    [
+     "सागर",
+     2.4,
+     2.72
+    ],
+    [
+     "से",
+     2.8,
+     2.88
+    ],
+    [
+     "ही",
+     2.92,
+     3.04
+    ],
+    [
+     "माँगेंगे",
+     3.08,
+     3.96
+    ],
+    [
+     "वो",
+     4.4,
+     4.56
+    ],
+    [
+     "भोजन",
+     4.6,
+     4.96
+    ],
+    [
+     "छोड़",
+     5.04,
+     5.76
+    ],
+    [
+     "कुश",
+     5.8,
+     6.0
+    ],
+    [
+     "बिछाकर",
+     6.08,
+     6.56
+    ],
+    [
+     "किनारे",
+     6.64,
+     6.96
+    ],
+    [
+     "लेट",
+     7.04,
+     7.2
+    ],
+    [
+     "गए",
+     7.28,
+     7.49
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ZnaoVe5vUzARjv3BUzCX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "43766a9bbc7b27ee6a511133e6ffaa932499ede5790d3e8afd931919ad8aa86a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation QkbzCnsEbNuigfA2u6l9, default settings, one take, 46 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "vision": {
+   "id": "vision",
+   "file": "vision-f9ba85c5af84.mp3",
+   "key": "f9ba85c5af84f0e896b7c00e4ef87d4b4d82d2e43a9dbe7633ecee1764504687",
+   "text": "तब सागर देवता ने दर्शन दिए। बोले, कहिए, क्या सेवा करूँ?",
+   "chars": 55,
+   "duration": 5.2,
+   "lead": 0.1,
+   "tail": 0.2,
+   "peak_dbfs": -2.24,
+   "rate": 4.9,
+   "words": [
+    [
+     "तब",
+     0.08,
+     0.32
+    ],
+    [
+     "सागर",
+     0.4,
+     0.8
+    ],
+    [
+     "देवता",
+     0.88,
+     1.2
+    ],
+    [
+     "ने",
+     1.24,
+     1.36
+    ],
+    [
+     "दर्शन",
+     1.44,
+     1.76
+    ],
+    [
+     "दिए",
+     1.84,
+     2.36
+    ],
+    [
+     "बोले",
+     2.64,
+     2.96
+    ],
+    [
+     "कहिए",
+     3.44,
+     4.16
+    ],
+    [
+     "क्या",
+     4.24,
+     4.4
+    ],
+    [
+     "सेवा",
+     4.44,
+     4.68
+    ],
+    [
+     "करूँ",
+     4.72,
+     5.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "JwXjqyGOC1KurXPcYoxU",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "88924e00be439930a7dbf2342a11945fefa56f35a1669f18b8c08974f3fae935",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation hEZHi15dZBRGjEkMPORp, default settings, one take, 31 credits",
+   "direction": "awed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "demand": {
+   "id": "demand",
+   "file": "demand-64ea49c3ad21.mp3",
+   "key": "64ea49c3ad210e019c85e5ea6e9a478d97ca906409e4e086a6a7b427e96aa4bf",
+   "text": "राम बोले, मेरी सेना को रास्ता दो, वरना बाणों से तुम्हें सुखा दूँगा।",
+   "chars": 67,
+   "duration": 5.76,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -1.59,
+   "rate": 4.49,
+   "words": [
+    [
+     "राम",
+     0.16,
+     0.4
+    ],
+    [
+     "बोले",
+     0.48,
+     1.04
+    ],
+    [
+     "मेरी",
+     1.28,
+     1.6
+    ],
+    [
+     "सेना",
+     1.76,
+     2.0
+    ],
+    [
+     "को",
+     2.08,
+     2.24
+    ],
+    [
+     "रास्ता",
+     2.28,
+     2.64
+    ],
+    [
+     "दो",
+     2.68,
+     3.28
+    ],
+    [
+     "वरना",
+     3.36,
+     3.68
+    ],
+    [
+     "बाणों",
+     3.84,
+     4.12
+    ],
+    [
+     "से",
+     4.16,
+     4.32
+    ],
+    [
+     "तुम्हें",
+     4.4,
+     4.72
+    ],
+    [
+     "सुखा",
+     4.76,
+     5.04
+    ],
+    [
+     "दूँगा",
+     5.12,
+     5.49
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "DJpP5FbZ4lj2ATLSgpSE",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "15c8e2fced4f7bca2fbd3044ef79eefb9bb85afd9c5f0eaa4e8ec95d0582587f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation L3SPmZZUOJk0E2YeUBrB, default settings, one take, 37 credits",
+   "direction": "firm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "hands": {
+   "id": "hands",
+   "file": "hands-9bd233adf841.mp3",
+   "key": "9bd233adf841b26d5f7b0ba8d7c7282d45b7e397524f9ae99d8e3b5093d225ba",
+   "text": "सागर ने हाथ जोड़े, मैं आपका शत्रु नहीं। पर आज आपके कहने पर हट गया, तो कल हर धनुष वाला हुक्म देगा।",
+   "chars": 97,
+   "duration": 8.64,
+   "lead": 0.12,
+   "tail": 0.26,
+   "peak_dbfs": -2.67,
+   "rate": 5.57,
+   "words": [
+    [
+     "सागर",
+     0.24,
+     0.56
+    ],
+    [
+     "ने",
+     0.6,
+     0.72
+    ],
+    [
+     "हाथ",
+     0.76,
+     0.96
+    ],
+    [
+     "जोड़े",
+     1.0,
+     1.92
+    ],
+    [
+     "मैं",
+     2.08,
+     2.2
+    ],
+    [
+     "आपका",
+     2.24,
+     2.48
+    ],
+    [
+     "शत्रु",
+     2.56,
+     2.88
+    ],
+    [
+     "नहीं",
+     2.92,
+     3.52
+    ],
+    [
+     "पर",
+     3.84,
+     4.0
+    ],
+    [
+     "आज",
+     4.08,
+     4.32
+    ],
+    [
+     "आपके",
+     4.48,
+     4.84
+    ],
+    [
+     "कहने",
+     4.88,
+     5.12
+    ],
+    [
+     "पर",
+     5.2,
+     5.28
+    ],
+    [
+     "हट",
+     5.36,
+     5.52
+    ],
+    [
+     "गया",
+     5.56,
+     6.04
+    ],
+    [
+     "तो",
+     6.24,
+     6.4
+    ],
+    [
+     "कल",
+     6.48,
+     6.72
+    ],
+    [
+     "हर",
+     6.96,
+     7.12
+    ],
+    [
+     "धनुष",
+     7.2,
+     7.52
+    ],
+    [
+     "वाला",
+     7.56,
+     7.76
+    ],
+    [
+     "हुक्म",
+     7.787,
+     8.0
+    ],
+    [
+     "देगा",
+     8.08,
+     8.42
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "c4wLlGc2qjwtbaDl0AC9",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e818aa6afc826ddc919211271917f8c7397c821980d42d6e279a1e1db1223173",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation 6CCCIksX4NFRchzGrDmD, default settings, one take, 53 credits",
+   "direction": "humble",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "nala": {
+   "id": "nala",
+   "file": "nala-05edd2161050.mp3",
+   "key": "05edd2161050615c9e6b2c2c853eed1e158eab39e2d60bbf8d6be04d242416d1",
+   "text": "आपकी सेना में नल नाम का वानर है, देवताओं के कारीगर विश्वकर्मा का बेटा।",
+   "chars": 70,
+   "duration": 5.52,
+   "lead": 0.08,
+   "tail": 0.26,
+   "peak_dbfs": -2.28,
+   "rate": 5.98,
+   "words": [
+    [
+     "आपकी",
+     0.16,
+     0.48
+    ],
+    [
+     "सेना",
+     0.52,
+     0.8
+    ],
+    [
+     "में",
+     0.88,
+     1.2
+    ],
+    [
+     "नल",
+     1.28,
+     1.44
+    ],
+    [
+     "नाम",
+     1.52,
+     1.72
+    ],
+    [
+     "का",
+     1.76,
+     1.92
+    ],
+    [
+     "वानर",
+     1.96,
+     2.24
+    ],
+    [
+     "है",
+     2.32,
+     2.88
+    ],
+    [
+     "देवताओं",
+     2.96,
+     3.44
+    ],
+    [
+     "के",
+     3.493,
+     3.6
+    ],
+    [
+     "कारीगर",
+     3.64,
+     4.08
+    ],
+    [
+     "विश्वकर्मा",
+     4.16,
+     4.72
+    ],
+    [
+     "का",
+     4.8,
+     4.88
+    ],
+    [
+     "बेटा",
+     4.92,
+     5.3
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "SNqcz5oMgfs9W0DbdMIH",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3b2f00576f5bb440e860edfeff086d453d518241f8c4bd227cf1fc4ea4d96bd1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation PELIBfqNTqpmAYAm1oCd, default settings, one take, 41 credits",
+   "direction": "revealing",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "float": {
+   "id": "float",
+   "file": "float-9774ff47b9ee.mp3",
+   "key": "9774ff47b9eed6382bb71cb2e02c4b877a3635e0ef797186b284498d84f796f4",
+   "text": "वो लकड़ी, घास या पत्थर, जो भी डालेगा, मैं उसे थामे रखूँगा।",
+   "chars": 58,
+   "duration": 5.92,
+   "lead": 0.12,
+   "tail": 0.28,
+   "peak_dbfs": -4.1,
+   "rate": 4.17,
+   "words": [
+    [
+     "वो",
+     0.16,
+     0.24
+    ],
+    [
+     "लकड़ी",
+     0.32,
+     1.04
+    ],
+    [
+     "घास",
+     1.12,
+     1.68
+    ],
+    [
+     "या",
+     1.76,
+     1.84
+    ],
+    [
+     "पत्थर",
+     1.92,
+     2.88
+    ],
+    [
+     "जो",
+     2.96,
+     3.12
+    ],
+    [
+     "भी",
+     3.16,
+     3.28
+    ],
+    [
+     "डालेगा",
+     3.32,
+     4.24
+    ],
+    [
+     "मैं",
+     4.32,
+     4.427
+    ],
+    [
+     "उसे",
+     4.453,
+     4.72
+    ],
+    [
+     "थामे",
+     4.8,
+     5.12
+    ],
+    [
+     "रखूँगा",
+     5.16,
+     5.7
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zkjgvM4WALrI4Ht6tQUR",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3e166c1e2f1afdff893ea5a7724b870a3cb4079a433b6c4f97ae2dd2abeb1737",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation dbjDuZkC68y2MG9SZ84z, default settings, one take, 33.5 credits",
+   "direction": "gentle",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "trust": {
+   "id": "trust",
+   "file": "trust-513242a3e36b.mp3",
+   "key": "513242a3e36b2896d83a25dd6ea7213c870b5f7ede2585819764910cea4dda7c",
+   "text": "राम ने नल को बुलाया, पुल तुम बनाओ। मुझे भरोसा है, ये तुम ही कर सकते हो।",
+   "chars": 71,
+   "duration": 6.4,
+   "lead": 0.1,
+   "tail": 0.34,
+   "peak_dbfs": -3.03,
+   "rate": 5.37,
+   "words": [
+    [
+     "राम",
+     0.224,
+     0.4
+    ],
+    [
+     "ने",
+     0.48,
+     0.64
+    ],
+    [
+     "नल",
+     0.68,
+     0.8
+    ],
+    [
+     "को",
+     0.88,
+     0.96
+    ],
+    [
+     "बुलाया",
+     1.0,
+     1.92
+    ],
+    [
+     "पुल",
+     1.96,
+     2.16
+    ],
+    [
+     "तुम",
+     2.48,
+     2.64
+    ],
+    [
+     "बनाओ",
+     2.68,
+     3.44
+    ],
+    [
+     "मुझे",
+     3.52,
+     3.76
+    ],
+    [
+     "भरोसा",
+     3.8,
+     4.24
+    ],
+    [
+     "है",
+     4.28,
+     4.8
+    ],
+    [
+     "ये",
+     4.88,
+     5.12
+    ],
+    [
+     "तुम",
+     5.147,
+     5.28
+    ],
+    [
+     "ही",
+     5.32,
+     5.44
+    ],
+    [
+     "कर",
+     5.48,
+     5.56
+    ],
+    [
+     "सकते",
+     5.6,
+     5.92
+    ],
+    [
+     "हो",
+     5.96,
+     6.11
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "OCDH9dOho1jvJgxldx0u",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fed7c5bc4fc30b7045f211fffe75fb42a9b7369f17ec93ec68fb52fc720492c4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation KOplrHAwYs6Z9raiEc4R, default settings, one take, 40 credits",
+   "direction": "warmly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "bridge": {
+   "id": "bridge",
+   "file": "bridge-c575ee978148.mp3",
+   "key": "c575ee97814872b81a5480a86f426d6e1c7a313b1a2d545190f3ab3d4dc5a76a",
+   "text": "और पुल बन गया! दस योजन चौड़ा, सौ योजन लंबा। पूरी सेना सागर पार।",
+   "chars": 63,
+   "duration": 7.28,
+   "lead": 0.06,
+   "tail": 0.24,
+   "peak_dbfs": -2.05,
+   "rate": 4.3,
+   "words": [
+    [
+     "और",
+     0.32,
+     0.64
+    ],
+    [
+     "पुल",
+     0.72,
+     0.88
+    ],
+    [
+     "बन",
+     0.96,
+     1.12
+    ],
+    [
+     "गया",
+     1.16,
+     1.92
+    ],
+    [
+     "दस",
+     2.08,
+     2.32
+    ],
+    [
+     "योजन",
+     2.4,
+     2.8
+    ],
+    [
+     "चौड़ा",
+     2.88,
+     3.6
+    ],
+    [
+     "सौ",
+     3.76,
+     4.08
+    ],
+    [
+     "योजन",
+     4.16,
+     4.48
+    ],
+    [
+     "लंबा",
+     4.64,
+     5.36
+    ],
+    [
+     "पूरी",
+     5.4,
+     5.76
+    ],
+    [
+     "सेना",
+     5.92,
+     6.24
+    ],
+    [
+     "सागर",
+     6.32,
+     6.64
+    ],
+    [
+     "पार",
+     6.72,
+     7.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "TvcSoIzwyuLxweKcloMj",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cba6283bcdd20b9af7dda098722937c1f827b4726621a0a37cc9573f9d1de780",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation k2Jvmfojdkky6VPTD8k7, default settings, one take, 36 credits",
+   "direction": "joyful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "name": {
+   "id": "name",
+   "file": "name-53e673eb86fd.mp3",
+   "key": "53e673eb86fdc8be064673161e21859d433d3185bb767dace3621db604a4d3ee",
+   "text": "महाभारत कहता है, वो पुल दुनिया भर में जिस नाम से जाना जाता है, वो है, नल का पुल।",
+   "chars": 80,
+   "duration": 7.12,
+   "lead": 0.06,
+   "tail": 0.32,
+   "peak_dbfs": -2.33,
+   "rate": 5.19,
+   "words": [
+    [
+     "महाभारत",
+     0.16,
+     0.72
+    ],
+    [
+     "कहता",
+     0.8,
+     1.12
+    ],
+    [
+     "है",
+     1.16,
+     1.84
+    ],
+    [
+     "वो",
+     1.92,
+     2.16
+    ],
+    [
+     "पुल",
+     2.2,
+     2.48
+    ],
+    [
+     "दुनिया",
+     2.533,
+     2.8
+    ],
+    [
+     "भर",
+     2.96,
+     3.12
+    ],
+    [
+     "में",
+     3.2,
+     3.32
+    ],
+    [
+     "जिस",
+     3.36,
+     3.52
+    ],
+    [
+     "नाम",
+     3.56,
+     3.72
+    ],
+    [
+     "से",
+     3.76,
+     3.92
+    ],
+    [
+     "जाना",
+     3.96,
+     4.16
+    ],
+    [
+     "जाता",
+     4.24,
+     4.48
+    ],
+    [
+     "है",
+     4.56,
+     5.12
+    ],
+    [
+     "वो",
+     5.2,
+     5.36
+    ],
+    [
+     "है",
+     5.44,
+     6.08
+    ],
+    [
+     "नल",
+     6.24,
+     6.4
+    ],
+    [
+     "का",
+     6.48,
+     6.6
+    ],
+    [
+     "पुल",
+     6.64,
+     6.85
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "QnPHL4JetA8ak3RnapVY",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "97a14cb3d90b300b2350f8a8ee15dee66c6aa0ea7a4845db4df12a42f2783ec6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation dMQKmzsU0KNtmiOOpjdv, default settings, one take, 44 credits",
+   "direction": "proud",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-4b7f480c676a.mp3",
+   "key": "4b7f480c676a3d640042abc2552e11a4b14eabf544b481cde0e821322d84bd8f",
+   "text": "और सच में, रामेश्वरम से श्रीलंका की ओर, समुद्र में उथली चट्टानों की लंबी कतार है। लोग उसे राम सेतु कहते हैं, और नल सेतु भी।",
+   "chars": 123,
+   "duration": 10.8,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -2.28,
+   "rate": 5.08,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.2
+    ],
+    [
+     "सच",
+     0.24,
+     0.48
+    ],
+    [
+     "में",
+     0.52,
+     0.72
+    ],
+    [
+     "रामेश्वरम",
+     1.28,
+     1.92
+    ],
+    [
+     "से",
+     2.0,
+     2.16
+    ],
+    [
+     "श्रीलंका",
+     2.24,
+     2.72
+    ],
+    [
+     "की",
+     2.8,
+     2.92
+    ],
+    [
+     "ओर",
+     2.96,
+     3.2
+    ],
+    [
+     "समुद्र",
+     3.68,
+     4.08
+    ],
+    [
+     "में",
+     4.12,
+     4.32
+    ],
+    [
+     "उथली",
+     4.36,
+     4.64
+    ],
+    [
+     "चट्टानों",
+     4.72,
+     5.2
+    ],
+    [
+     "की",
+     5.28,
+     5.44
+    ],
+    [
+     "लंबी",
+     5.52,
+     5.84
+    ],
+    [
+     "कतार",
+     5.92,
+     6.32
+    ],
+    [
+     "है",
+     6.36,
+     6.56
+    ],
+    [
+     "लोग",
+     7.04,
+     7.2
+    ],
+    [
+     "उसे",
+     7.28,
+     7.6
+    ],
+    [
+     "राम",
+     7.76,
+     8.0
+    ],
+    [
+     "सेतु",
+     8.08,
+     8.32
+    ],
+    [
+     "कहते",
+     8.4,
+     8.68
+    ],
+    [
+     "हैं",
+     8.72,
+     9.08
+    ],
+    [
+     "और",
+     9.28,
+     9.52
+    ],
+    [
+     "नल",
+     9.76,
+     9.92
+    ],
+    [
+     "सेतु",
+     10.0,
+     10.32
+    ],
+    [
+     "भी",
+     10.36,
+     10.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "NRU0t151iGxmyVPhsN8B",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "911c268de0113ed34e142b2d472ebe002e1f8113477ea5145130d7ea20694350",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation KoBU3Ac96HYmHG3ThWR5, default settings, one take, 65 credits",
+   "direction": "soft",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-06a5d1670b8e.mp3",
+   "key": "06a5d1670b8eab4b365a314f888ac6c89e006826baacbf9f3061aad35931f8fc",
+   "text": "बड़ी से बड़ी सेना भी तब आगे बढ़ी, जब हुनर वाले हाथ पहचाने गए।",
+   "chars": 61,
+   "duration": 5.52,
+   "lead": 0.1,
+   "tail": 0.16,
+   "peak_dbfs": -5.27,
+   "rate": 5.51,
+   "words": [
+    [
+     "बड़ी",
+     0.24,
+     0.48
+    ],
+    [
+     "से",
+     0.56,
+     0.72
+    ],
+    [
+     "बड़ी",
+     0.8,
+     1.04
+    ],
+    [
+     "सेना",
+     1.12,
+     1.44
+    ],
+    [
+     "भी",
+     1.52,
+     1.76
+    ],
+    [
+     "तब",
+     1.84,
+     2.0
+    ],
+    [
+     "आगे",
+     2.08,
+     2.28
+    ],
+    [
+     "बढ़ी",
+     2.32,
+     3.2
+    ],
+    [
+     "जब",
+     3.28,
+     3.52
+    ],
+    [
+     "हुनर",
+     3.56,
+     3.84
+    ],
+    [
+     "वाले",
+     3.92,
+     4.24
+    ],
+    [
+     "हाथ",
+     4.32,
+     4.56
+    ],
+    [
+     "पहचाने",
+     4.64,
+     5.04
+    ],
+    [
+     "गए",
+     5.12,
+     5.41
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AWmBAmyxyXMDkjgjnTi4",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "079fd2f0d9acf6e283f8cd2b9ef655442f2a56f718d4386fdb529db4c90f11c0",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation KZi0EsNFM1KoUfW8euIL, default settings, one take, 34 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.76,
+   "lead": 0.1,
+   "tail": 0.18,
+   "peak_dbfs": -1.7,
+   "rate": 6.03,
+   "words": [
+    [
+     "ऐसी",
+     0.16,
+     0.4
+    ],
+    [
+     "ही",
+     0.44,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.88
+    ],
+    [
+     "कहानियों",
+     0.96,
+     1.36
+    ],
+    [
+     "के",
+     1.4,
+     1.48
+    ],
+    [
+     "लिए",
+     1.52,
+     2.08
+    ],
+    [
+     "सूत्रधार",
+     2.16,
+     2.72
+    ],
+    [
+     "को",
+     2.8,
+     2.96
+    ],
+    [
+     "फ़ॉलो",
+     3.04,
+     3.24
+    ],
+    [
+     "करें",
+     3.28,
+     3.62
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "s3gyQbNX7H7AfQ2BroWy",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1994d692be45fe925e4d995c0da4e5895cb51e71b010663fc8d9b21f31707dc3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 4JgGiEPad85b4OO6syh4, generation M2b9UWn4N1MqvBsZyjqu, default settings, one take, 28.5 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

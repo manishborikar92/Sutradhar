@@ -1,0 +1,92 @@
+from: research/topics/2026-12-22-nala-setu.yaml
+chosen:
+  story:
+    id: nala-setu
+    title_en: The bridge that carries Nala's name
+    title_hi: सागर पर पुल
+    aliases:
+    - Nala Setu
+    - Nal Setu
+    - Ram Setu
+    - Rama's bridge
+    - Adam's Bridge
+    - Setu Bandhan
+    - नल सेतु
+    - राम सेतु
+    - सेतु बंधन
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '3.281'
+      end: '3.281'
+      edition: Ganguli translation, Vana Parva section numbering
+    characters:
+    - Rama|राम
+    - Nala|नल
+    - Sagara|Ocean|सागर|समुद्र
+    - Lakshmana|लक्ष्मण
+    events:
+    - Rama's army reaches the sea and cannot cross it
+    - Rama refuses boats and lies down fasting on the shore to ask the Ocean for a way
+    - the Ocean appears and says that if he gives way at a command, others will command him too
+    - he names Nala, the artificer's son, and promises to hold up whatever Nala throws in
+    - Nala builds the bridge, which the text says is known by his name
+    synopsis: Rama's army is stopped by a sea a hundred yojanas wide. Rama asks the Ocean for a way. The Ocean will
+      not move aside, but names a monkey in Rama's own army, Nala, on whose work he will hold up wood and stone.
+      The bridge is built and is known as Nala's bridge.
+    notes: One problem and its answer. Vibhishana, the spies and the war are left out.
+  hook: राम के लिए समुद्र पर पुल बना। पर महाभारत में वो पुल, राम के नाम से नहीं जाना जाता।
+  real_world: A chain of limestone shoals runs from Rameswaram's Pamban island to Mannar island off Sri Lanka, called
+    Ram Setu or Adam's Bridge, and by some Nala Setu.
+  interest:
+  - signal: Ram Setu is widely written about and visited from Dhanushkodi
+    source: web search results (tamilnadutourism.tn.gov.in, tripadvisor.com), 2026-12-22
+  sources:
+  - title: The Mahabharata, Vana Parva, Section CCLXXXI (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '3.281'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: celebrated over all the world by the name of Nala's bridge
+    primary: true
+  - title: Adam's Bridge (Wikipedia, seen as a search result)
+    ref: article
+    url: https://en.wikipedia.org/wiki/Adam's_Bridge
+  - title: Full History of Ram Setu (vedicfeed.com, seen as a search result)
+    ref: page
+    url: https://vedicfeed.com/ram-setu/
+  scores:
+    hook: 5
+    curiosity: 5
+    originality: 4
+    accuracy: 5
+    visual: 5
+  reasons:
+    hook: everyone calls it Rama's bridge, yet the Mahabharata gives it another name
+    curiosity: whose name, and why him
+    originality: the bridge is famous; the Ocean's reason and Nala's name are seldom told
+    accuracy: told plainly in Vana Parva 281
+    visual: an endless sea, a vast army, the Ocean rising with gems, wood and stone floating, the bridge
+  risks:
+  - popular tellings have stones with Rama's name, a squirrel and Nila; this text has none of them
+  - the shoals must be described as they are seen, with no claim about who made them
+ranking:
+- id: nala-setu
+  title: The bridge that carries Nala's name
+  score: 3.333
+  ok: true
+  why:
+  - '4.83: hook 5, curiosity 5, originality 4, accuracy 5, visual 5'
+  - '-1.5: mahabharata used in 3 recent film(s)'
+- id: maricha-choice
+  title: Maricha chooses whose hand to die by
+  score: 2.667
+  ok: true
+  why:
+  - '4.17: hook 4, curiosity 4, originality 4, accuracy 5, visual 4'
+  - '-1.5: mahabharata used in 3 recent film(s)'
+- id: sugriva-garland
+  title: The garland that told two brothers apart
+  score: 2.5
+  ok: true
+  why:
+  - '4.00: hook 4, curiosity 4, originality 3, accuracy 5, visual 4'
+  - '-1.5: mahabharata used in 3 recent film(s)'

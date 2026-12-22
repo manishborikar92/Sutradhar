@@ -1,0 +1,182 @@
+story_id: nala-setu
+question: How did Rama's army cross the sea, whose name does the Mahabharata give the bridge, and why?
+sources:
+- id: vp281
+  title: The Mahabharata, Vana Parva, Section CCLXXXI
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: vp282
+  title: The Mahabharata, Vana Parva, Section CCLXXXII
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha03.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+  accessed: '2026-12-22'
+- id: wpab
+  title: Adam's Bridge (Wikipedia)
+  kind: secondary
+  edition: page not opened; the quote is the web search tool's summary of its results on 2026-12-22, not checked
+    against the page
+  url: https://en.wikipedia.org/wiki/Adam's_Bridge
+  accessed: '2026-12-22'
+- id: wpnala
+  title: Nala (Ramayana) (Wikipedia)
+  kind: secondary
+  edition: page not opened; the quote is the web search tool's summary of its results on 2026-12-22, not checked
+    against the page
+  url: https://en.wikipedia.org/wiki/Nala_(Ramayana)
+  accessed: '2026-12-22'
+facts:
+- id: sita
+  claim: Rama goes to war because Sita was abducted to Lanka.
+  source: vp282
+  ref: Vana Parva 282
+  quote: By the violent abduction of Sita, thou alone hast injured me!
+- id: army
+  claim: Monkeys and bears marched with Rama.
+  source: vp281
+  ref: Vana Parva 281
+  quote: thousand crores of black bears of terrible deeds
+- id: shore
+  claim: The army reached the shore of the sea and camped.
+  source: vp281
+  ref: Vana Parva 281
+  quote: having reached the shores of sea, took up its abode there
+- id: ask
+  claim: Rama asked how the ocean was to be crossed.
+  source: vp281
+  ref: Vana Parva 281
+  quote: contrivance, therefore, commends itself to thee for crossing the ocean
+- id: boast
+  claim: Many monkeys said they could cross it.
+  source: vp281
+  ref: Vana Parva 281
+  quote: vain-glorious monkeys answered, 'We are fully able to cross the sea.'
+- id: notall
+  claim: Not all the monkeys could do that.
+  source: vp281
+  ref: Vana Parva 281
+  quote: This answer, however, was not of much use, as all could not avail of that means.
+- id: width
+  claim: The sea was a hundred yojanas wide.
+  source: vp281
+  ref: Vana Parva 281
+  quote: The sea here is a full hundred Yojanas in width
+- id: boats
+  claim: There were not boats enough for the army.
+  source: vp281
+  ref: Vana Parva 281
+  quote: we have not the number of boats necessary for carrying all our troops
+- id: merchants
+  claim: Rama would not get in the way of the merchants.
+  source: vp281
+  ref: Vana Parva 281
+  quote: raise such obstacles in the way of the merchants?
+- id: pray
+  claim: Rama resolved to ask the Ocean, lying down without food.
+  source: vp281
+  ref: Vana Parva 281
+  quote: Foregoing food, I will lie down on the shore
+- id: kusa
+  claim: Rama and Lakshmana lay down on kusa grass on the shore.
+  source: vp281
+  ref: Vana Parva 281
+  quote: laid themselves down on a bed of kusa grass on the seashore
+- id: vision
+  claim: The Ocean appeared to Rama in a vision.
+  source: vp281
+  ref: Vana Parva 281
+  quote: surrounded by aquatic animals, appeared unto Rama in a vision
+- id: help
+  claim: The Ocean asked what help he could give.
+  source: vp281
+  ref: Vana Parva 281
+  quote: '''O son of Kausalya, tell me what aid, O bull among men, I am to render thee!'
+- id: dry
+  claim: Rama said that without a way he would dry the Ocean up.
+  source: vp281
+  ref: Vana Parva 281
+  quote: I will then dry thee up by means of my celestial arrows
+- id: nofoe
+  claim: The Ocean joined his hands and said he was no foe.
+  source: vp281
+  ref: Vana Parva 281
+  quote: '''I do not desire to put any obstacle in thy way. I am no foe of thine!'
+- id: others
+  claim: If he gave way at command, others would command him too.
+  source: vp281
+  ref: Vana Parva 281
+  quote: others then, from strength of their bows, will command me to do the same
+- id: nala
+  claim: There is a monkey in the army named Nala, a skilful builder.
+  source: vp281
+  ref: Vana Parva 281
+  quote: the name of Nala, who is a skilful mechanic
+- id: son
+  claim: Nala is the son of the artificer of the gods.
+  source: vp281
+  ref: Vana Parva 281
+  quote: Nala is the son of Tashtri, the divine artificer of the
+- id: float
+  claim: The Ocean would hold up wood, grass or stone thrown in by Nala.
+  source: vp281
+  ref: Vana Parva 281
+  quote: whether it is wood, or grass or stone, that he will throw into my waters
+- id: build
+  claim: Rama told Nala to build the bridge.
+  source: vp281
+  ref: Vana Parva 281
+  quote: Build thou a bridge over the sea! Thou alone, I am sure, art able to do it!
+- id: size
+  claim: The bridge was ten yojanas wide and a hundred long.
+  source: vp281
+  ref: Vana Parva 281
+  quote: ten Yojanas in width and a hundred Yojanas in length
+- id: name
+  claim: The bridge is known by the name of Nala's bridge.
+  source: vp281
+  ref: Vana Parva 281
+  quote: celebrated over all the world by the name of Nala's bridge
+- id: crossed
+  claim: Rama and all his troops crossed by the bridge.
+  source: vp281
+  ref: Vana Parva 281
+  quote: crossed the great ocean by means of that bridge
+- id: shoals
+  claim: A line of limestone shoals in the sea runs from Rameswaram towards Sri Lanka and is called Ram Setu.
+  source: wpab
+  ref: search summary
+  quote: Adam's Bridge, also called Ram Setu, is a roughly 48 km chain of limestone shoals between Pamban (Rameswaram)
+    Island
+- id: nalasetu
+  claim: Nala Setu is another of its names.
+  source: wpnala
+  ref: search summary
+  quote: the bridge is also known as Nala Setu, the bridge of Nala
+variants:
+- what: Nala's father. The text calls him the son of Tashtri, the artificer of the gods.
+  sources:
+  - vp281
+  choice: The narration names the artificer of the gods Vishwakarma, the usual Hindi name for that office.
+- what: The name. This text says the bridge is known as Nala's bridge; today it is usually called Ram Setu.
+  sources:
+  - vp281
+  - wpab
+  - wpnala
+  choice: The film gives both and takes neither away from Rama.
+- what: The living tie. Search results describe a chain of limestone shoals between Pamban (Rameswaram) island and
+    Mannar island, called Ram Setu, Adam's Bridge or Nala Setu; they differ on how it formed.
+  sources:
+  - wpab
+  - wpnala
+  choice: The narration says only that the shoals are there and what people call them.
+not_in_source:
+- stones with Rama's name written on them floating (later tradition)
+- the squirrel that helped build the bridge
+- Nila building the bridge with Nala
+- the bridge taking five days (other tellings)
+- that the shoals seen today are the bridge of the story (belief; the film does not claim it)
+verdict: go
+why: Vana Parva 281 tells the halt at the sea, the refusal of boats, the fast, the Ocean, Nala and the name of the
+  bridge.
