@@ -1,0 +1,208 @@
+# Researcher: facts quoted word for word from texts read on 2026-12-22.
+story_id: tripura-one-arrow
+question: Why could three Asura cities fall only to one arrow, how was that shot made ready, and what remembers
+  it today?
+sources:
+- id: kp33
+  title: The Mahabharata, Karna Parva, Section 33
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha08.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha08.txt
+  accessed: '2026-12-22'
+- id: kp34
+  title: The Mahabharata, Karna Parva, Section 34
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha08.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha08.txt
+  accessed: '2026-12-22'
+- id: dp202
+  title: The Mahabharata, Drona Parva, Section CCII
+  kind: translation
+  edition: Kisari Mohan Ganguli translation, read from the aasi-archive/mbh plain-text copy (txt/maha07.txt)
+  url: https://github.com/aasi-archive/mbh/blob/main/txt/maha07.txt
+  accessed: '2026-12-22'
+- id: wpdd
+  title: Dev Deepavali (Varanasi) (Wikipedia)
+  kind: secondary
+  edition: seen only as web search results on 2026-12-22; page not opened
+  url: https://en.wikipedia.org/wiki/Dev_Deepavali_(Varanasi)
+  accessed: '2026-12-22'
+- id: iikashi
+  title: Dev Deepawali Varanasi (Incredible India)
+  kind: secondary
+  edition: seen only as web search results on 2026-12-22; page not opened
+  url: https://www.incredibleindia.gov.in/en/festivals-and-events/uttar-pradesh/illuminating-the-eternal-spirit-of-kashi
+  accessed: '2026-12-22'
+facts:
+- id: brothers
+  claim: Three sons of the Asura Taraka did severe penance.
+  source: kp33
+  ref: Karna Parva 33
+  quote: the three sons of Taraka, named Tarakaksha, Kamalaksha and Vidyunmalin
+- id: boon
+  claim: 'Their boon: only one who pierces the three cities, joined into one, with a single shaft can destroy them.'
+  source: kp33
+  ref: Karna Parva 33
+  quote: with one shaft, pierce those three cities united into one
+- id: thousand
+  claim: The three cities were to come together after a thousand years.
+  source: kp33
+  ref: Karna Parva 33
+  quote: After a 1,000 years then, we will come together, and our three cities also
+- id: maya
+  claim: Maya built them three cities, of gold, silver and black iron.
+  source: kp33
+  ref: Karna Parva 33
+  quote: one of which was of gold, another of silver, and the third of black iron
+- id: circle
+  claim: The golden city stood in heaven, the silver in the sky and the iron on earth, revolving in a circle.
+  source: kp33
+  ref: Karna Parva 33
+  quote: all in such a way as to revolve in a circle
+- id: lake
+  claim: A lake in one city brought the slain Daityas back to life.
+  source: kp33
+  ref: Karna Parva 33
+  quote: created a lake, O lord, in his city, that was capable of reviving the dead
+- id: havoc
+  claim: The Asuras drove the gods before them everywhere.
+  source: kp33
+  ref: Karna Parva 33
+  quote: driving before them, at all times and from all places, the gods with their attendants
+- id: indra
+  claim: Indra could not break the cities.
+  source: kp33
+  ref: Karna Parva 33
+  quote: failed to pierce those cities made impenetrable
+- id: onlyshiva
+  claim: Brahma said none but Sthanu (Shiva) could pierce them with one shaft.
+  source: kp33
+  ref: Karna Parva 33
+  quote: None else, save Sthanu, is competent to pierce them with one shaft
+- id: half
+  claim: Shiva agreed to slay them with half of the gods' united strength.
+  source: kp34
+  ref: Karna Parva 34
+  quote: endued with half of your united energy, I will slay
+- id: name
+  claim: From that time Shiva came to be called Mahadeva.
+  source: kp34
+  ref: Karna Parva 34
+  quote: From that time Sankara came to be called Mahadeva.
+- id: earth
+  claim: The earth, with its cities, mountains and forests, was made the chariot.
+  source: kp34
+  ref: Karna Parva 34
+  quote: The goddess Earth, with her large cities and towns, her mountains and forests and islands
+- id: wheels
+  claim: The sun and the moon were made two wheels.
+  source: kp34
+  ref: Karna Parva 34
+  quote: Making the Sun and the Moon equal, these were made the (other two) wheels
+- id: vedas
+  claim: Shiva made the four Vedas his four horses.
+  source: dp202
+  ref: Drona Parva 202
+  quote: And Maheswara made the four Vedas his four steeds.
+- id: driver
+  claim: Brahma was appointed charioteer.
+  source: kp34
+  ref: Karna Parva 34
+  quote: the Grandsire, was appointed by the gods as the driver of the high-souled Ishana
+- id: arrow
+  claim: Vishnu, Soma and Agni together became the arrow.
+  source: kp34
+  ref: Karna Parva 34
+  quote: Vishnu and Soma and Hutasana the arrow for Sankara's use
+- id: smile
+  claim: Shiva asked, smiling, who would drive his chariot.
+  source: kp34
+  ref: Karna Parva 34
+  quote: Smiling, he then asked the gods, 'Who will become my driver?'
+- id: sink
+  claim: Under the weight the chariot seemed to sink.
+  source: kp34
+  ref: Karna Parva 34
+  quote: of Brahman and Rudra and the latter's bow, that car seemed to sink
+- id: lift
+  claim: Narayana came out of the arrow's point as a bull and raised the chariot.
+  source: kp34
+  ref: Karna Parva 34
+  quote: issuing out of the point of that shaft, assumed the form of a bull and raised that large car
+- id: wait
+  claim: With the arrow aimed, Shiva waited, thinking of the triple city.
+  source: kp34
+  ref: Karna Parva 34
+  quote: aimed that shaft with which he had united the Pasupata weapon, waited thinking of the triple city
+- id: still
+  claim: He stood unmoving for a thousand years.
+  source: dp202
+  ref: Drona Parva 202
+  quote: called after his own name, and stood immovable for a thousand years
+- id: united
+  claim: As he stood with the bow, the three cities became one.
+  source: kp34
+  ref: Karna Parva 34
+  quote: stood, holding his bow, the three cities during that time became united
+- id: shot
+  claim: He drew the bow and sped the arrow at the triple city.
+  source: kp34
+  ref: Karna Parva 34
+  quote: sped that shaft which represented the might of the whole universe, at the triple city
+- id: sea
+  claim: The burning Asuras were thrown down into the western ocean.
+  source: kp34
+  ref: Karna Parva 34
+  quote: Burning those Asuras, he threw them down into the Western ocean.
+- id: quench
+  claim: He put out the fire of his wrath so the three worlds would not burn.
+  source: kp34
+  ref: Karna Parva 34
+  quote: quenched, saying, 'Do not reduce the three worlds to ashes.'
+- id: tripurari
+  claim: Shiva is named as the one who destroyed the triple city.
+  source: dp202
+  ref: Drona Parva 202
+  quote: Salutations to him who destroyed the triple city.
+variants:
+- what: The bow and the string. Karna Parva 34 makes the Year the bow and Kala Ratri, Rudra's shadow, the string;
+    Drona Parva 202 makes Mount Mandara the bow and Vasuki the string.
+  sources:
+  - kp34
+  - dp202
+  choice: The narration does not say what the bow was.
+- what: The horses. Drona Parva 202 gives the four Vedas as the four horses; Karna Parva 34 also names the lords
+    of the gods, waters, dead and treasures as the steeds, and speaks of the four Vedas as steeds.
+  sources:
+  - kp34
+  - dp202
+  choice: The film says the four Vedas, which both passages have.
+- what: The wait. Drona Parva says Shiva stood unmoving for a thousand years; Karna Parva only that the cities joined
+    while he stood waiting.
+  sources:
+  - kp34
+  - dp202
+  choice: 'The film follows both: a long wait, told as a thousand years.'
+- what: The living tie. Two search results (Wikipedia and Incredible India, pages not opened) say Kartik Purnima
+    is also Tripurari Purnima and that Varanasi's Dev Deepawali lamps mark Shiva's victory over Tripurasura. The
+    Mahabharata passages read give no date; the tie is later tradition, so no fact quotes it.
+  sources:
+  - wpdd
+  - iikashi
+  - dp202
+  choice: The narration gives it as belief (मान्यता है), after the story ends.
+- what: Why he is called Mahadeva. Karna Parva 34 says the name dates from taking half the gods' strength; Drona
+    Parva 202 gives another explanation of the name.
+  sources:
+  - kp34
+  - dp202
+  choice: The film says this passage's reason, and says it is what the Mahabharata tells here.
+not_in_source:
+- that the burning happened on Kartik Purnima (later tradition)
+- a single demon named Tripurasura (the Mahabharata names three brothers)
+- that Shiva smiled and the cities burned without an arrow (other tellings)
+- the Rudraksha born of Shiva's tear after the burning (later tradition)
+- that the moment was the Abhijit muhurta (seen only in a search result)
+verdict: go
+why: Karna Parva 33 and 34 tell the boon, the cities, the gods' plea, the shared strength, the chariot, the wait
+  and the one shot; Drona Parva 202 tells it again in brief.

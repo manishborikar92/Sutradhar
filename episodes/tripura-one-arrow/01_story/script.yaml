@@ -1,0 +1,163 @@
+# Story Writer: every line, the facts it rests on and its direction. One narrator.
+language: hi
+title: तीन शहर, एक तीर
+hooks_considered:
+- तीन घूमते नगर, और तीर सिर्फ़ एक। शिव ने ऐसा निशाना साधा कैसे?
+- देवताओं ने पूरी धरती को रथ बना दिया। सूरज और चाँद पहिए बने। पर तीर बस एक था।
+- हज़ार साल तक महादेव धनुष ताने खड़े रहे। वो किस पल का इंतज़ार था?
+- शिव को महादेव क्यों कहते हैं? महाभारत का एक जवाब, तीन नगरों से शुरू होता है।
+voices:
+  narrator: uuyFQegRan8rpIQCGu9K
+lines:
+- id: hook
+  kind: narration
+  who: narrator
+  text: तीन घूमते नगर, और तीर सिर्फ़ एक। शिव ने ऐसा निशाना साधा कैसे?
+  facts:
+  - boon
+  - circle
+  - shot
+  direction: curious
+- id: title
+  kind: framing
+  text: तीन शहर, एक तीर
+- id: boon
+  kind: narration
+  who: narrator
+  text: असुर तारक के तीन बेटों ने ब्रह्माजी से वर लिया, हज़ार साल बाद हमारे तीनों नगर एक हों, और जो उन्हें एक तीर
+    से भेदे, वही हमें मार सके।
+  facts:
+  - brothers
+  - boon
+  direction: ominous
+- id: cities
+  kind: narration
+  who: narrator
+  text: कारीगर मय ने तीन नगर बनाए। सोने का स्वर्ग में, चाँदी का आकाश में, लोहे का धरती पर।
+  facts:
+  - maya
+  - circle
+  direction: vivid
+- id: havoc
+  kind: narration
+  who: narrator
+  text: फिर तीनों भाइयों ने देवताओं को खदेड़ा। इंद्र का वज्र भी हार गया।
+  facts:
+  - havoc
+  - indra
+  direction: urgent
+- id: plea
+  kind: narration
+  who: narrator
+  text: ब्रह्माजी बोले, एक तीर का ये काम, बस शिव कर सकते हैं। देवता शरण में पहुँचे।
+  facts:
+  - onlyshiva
+  direction: earnest
+- id: offer
+  kind: narration
+  who: narrator
+  text: शिव बोले, मेरा आधा बल लो, और लड़ो। देवता बोले, प्रभु, हमसे नहीं सँभलेगा।
+  facts:
+  - half
+  direction: timid
+- id: give
+  kind: narration
+  who: narrator
+  text: शिव बोले, तो अपना आधा बल मुझे दे दो।
+  facts:
+  - half
+  direction: calm
+- id: name
+  kind: narration
+  who: narrator
+  text: सबका आधा बल उनमें समाया, और महाभारत कहता है, तभी से वो कहलाए, महादेव।
+  facts:
+  - name
+  direction: devout
+- id: earth
+  kind: narration
+  who: narrator
+  text: अब रथ चाहिए था। पहाड़ों-जंगलों समेत, पूरी धरती रथ बनी।
+  facts:
+  - earth
+  direction: grand
+- id: parts
+  kind: narration
+  who: narrator
+  text: सूरज और चाँद बने पहिए, चारों वेद घोड़े। और तीर में समाए विष्णु और अग्निदेव।
+  facts:
+  - wheels
+  - vedas
+  - arrow
+  direction: awed
+- id: driver
+  kind: narration
+  who: narrator
+  text: महादेव मुस्कुराए, मेरा सारथी कौन? तब ख़ुद ब्रह्माजी ने लगाम थामी।
+  facts:
+  - smile
+  - driver
+  direction: playful
+- id: sink
+  kind: narration
+  who: narrator
+  text: पर सबके भार से रथ धँसने लगा। तब विष्णु ने तीर से निकलकर, बैल बनकर रथ उठाया।
+  facts:
+  - sink
+  - lift
+  direction: tense
+- id: wait
+  kind: narration
+  who: narrator
+  text: महादेव ने धनुष ताना, और रुक गए। नगर अभी अलग थे। महादेव हज़ार साल हिले तक नहीं।
+  facts:
+  - wait
+  - still
+  - thousand
+  direction: hushed
+- id: meet
+  kind: narration
+  who: narrator
+  text: फिर वो घड़ी आई। घूमते-घूमते, तीनों नगर एक हो गए।
+  facts:
+  - united
+  - circle
+  direction: excited
+- id: shot
+  kind: narration
+  who: narrator
+  text: तीर छूटा! तीनों नगर जलते हुए, पश्चिम के सागर में जा गिरे।
+  facts:
+  - shot
+  - sea
+  direction: fierce
+- id: quench
+  kind: narration
+  who: narrator
+  text: फिर महादेव ने क्रोध की आग ख़ुद बुझाई, कि तीनों लोक न जल जाएँ।
+  facts:
+  - quench
+  direction: tenderly
+- id: truly
+  kind: narration
+  who: narrator
+  text: और सच में, कार्तिक पूर्णिमा को त्रिपुरारी पूर्णिमा भी कहते हैं। त्रिपुरारी, यानी इन्हीं तीन नगरों के शत्रु।
+    मान्यता है, काशी में उस रात इसी जीत के दीये जलते हैं।
+  facts:
+  - tripurari
+  direction: soft
+- id: moral
+  kind: framing
+  who: narrator
+  text: तीर एक पल में छूटा था। पर उसके पीछे था सबका साथ, और लंबा सब्र।
+  facts: []
+  direction: wise
+- id: curtain
+  kind: framing
+  who: narrator
+  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+  facts: []
+  direction: warm
+ending: The gods' shared strength and the chariot of the world meet one long wait and one arrow; the cities burn
+  into the sea and Shiva quenches his own fire. The narrator ties it to Tripurari Purnima and Kashi's lamps (belief),
+  and the last line, our reading, says what stood behind the shot.

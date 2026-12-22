@@ -1,0 +1,25 @@
+# The film's bible: what it looks and sounds like, who is in it and where it happens.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
+# the library lacks is added there first, so the next film can use it (docs/PRODUCTION.md).
+tone: ""                  # the feeling of the whole film, in a sentence
+palette: []               # 3..8 colours the film's light and costumes keep to
+
+cast: []
+# - id: chandra            # the id the beats, the film and the puppet carry
+#   identity: chandra      # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
+#   role: "the moon, cursed to waste away"
+#   names: ["चंद्रमा", "चाँद"]   # every form in which the narration names them
+
+places: []
+# - { id: sea, set: seaShore, what: "the night shore at Prabhasa" }   # set: a theatre/sets function, or film
+
+music:
+  ensemble: []            # instruments from sutradhar/audio/instruments.py NAMES; score.py plays these
+  lead: bansuri           # the instrument that carries the melody through the film
+  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
+  tonic: D                # the Sa the score is pitched on (C .. B)
+  tempo: 0                # beats a minute, 0 for free time
+  meter: free
+  form: ""                # how the music is shaped over the film, in a sentence
+
+sound_world: []           # the places and materials the effects come from

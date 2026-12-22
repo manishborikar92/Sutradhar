@@ -1,0 +1,2060 @@
+{
+ "version": 1,
+ "lines": {
+  "hook": {
+   "id": "hook",
+   "file": "hook-41fe86c38532.mp3",
+   "key": "41fe86c38532138c88126a8f9296003789d8401169c33c87784fc242e9f88b3f",
+   "text": "तीन घूमते नगर, और तीर सिर्फ़ एक। शिव ने ऐसा निशाना साधा कैसे?",
+   "chars": 61,
+   "duration": 6.0,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -3.48,
+   "rate": 4.95,
+   "words": [
+    [
+     "तीन",
+     0.08,
+     0.32
+    ],
+    [
+     "घूमते",
+     0.48,
+     0.88
+    ],
+    [
+     "नगर",
+     0.96,
+     1.56
+    ],
+    [
+     "और",
+     1.76,
+     1.96
+    ],
+    [
+     "तीर",
+     2.08,
+     2.4
+    ],
+    [
+     "सिर्फ़",
+     2.44,
+     2.8
+    ],
+    [
+     "एक",
+     2.88,
+     3.52
+    ],
+    [
+     "शिव",
+     3.84,
+     4.08
+    ],
+    [
+     "ने",
+     4.12,
+     4.2
+    ],
+    [
+     "ऐसा",
+     4.24,
+     4.48
+    ],
+    [
+     "निशाना",
+     4.52,
+     4.88
+    ],
+    [
+     "साधा",
+     5.04,
+     5.36
+    ],
+    [
+     "कैसे",
+     5.44,
+     5.81
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "HOeXu3ijb2SvpGNpwiCA",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "27184a0041a430c9b2749a52c984b6a03dbafec48d4a8f063a51004d5cd6360b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation m2VSWXKIZxuk1LJOEzuZ, default settings, one take, 35.5 credits",
+   "direction": "curious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "title": {
+   "id": "title",
+   "file": "title-f66e05759099.mp3",
+   "key": "f66e057590998e8a9cb7f00663cc2bef734ba4cf71f878422eeb1d91806a90a3",
+   "text": "तीन शहर, एक तीर",
+   "chars": 15,
+   "duration": 2.24,
+   "lead": 0.04,
+   "tail": 0.14,
+   "peak_dbfs": -2.17,
+   "rate": 4.37,
+   "words": [
+    [
+     "तीन",
+     0.02,
+     0.24
+    ],
+    [
+     "शहर",
+     0.4,
+     1.2
+    ],
+    [
+     "एक",
+     1.28,
+     1.52
+    ],
+    [
+     "तीर",
+     1.6,
+     2.14
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "4McpAqjwTKeDYrK5UGP8",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "258f5ded50ed3a351aa41571111357e3479e165ef0cf1e6b924b8deedc05fe69",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation einldkgM8Eexo9JSrMsc, default settings, one take, 7.5 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "boon": {
+   "id": "boon",
+   "file": "boon-4b728f6e7d7a.mp3",
+   "key": "4b728f6e7d7aac12fd374b698be1bb5cd9c43ca54e44f82c547ad2421da2be7e",
+   "text": "असुर तारक के तीन बेटों ने ब्रह्माजी से वर लिया, हज़ार साल बाद हमारे तीनों नगर एक हों, और जो उन्हें एक तीर से भेदे, वही हमें मार सके।",
+   "chars": 132,
+   "duration": 10.88,
+   "lead": 0.1,
+   "tail": 0.2,
+   "peak_dbfs": -2.77,
+   "rate": 5.48,
+   "words": [
+    [
+     "असुर",
+     0.08,
+     0.4
+    ],
+    [
+     "तारक",
+     0.48,
+     0.8
+    ],
+    [
+     "के",
+     0.88,
+     0.96
+    ],
+    [
+     "तीन",
+     1.12,
+     1.36
+    ],
+    [
+     "बेटों",
+     1.44,
+     1.76
+    ],
+    [
+     "ने",
+     1.8,
+     1.92
+    ],
+    [
+     "ब्रह्माजी",
+     2.0,
+     2.48
+    ],
+    [
+     "से",
+     2.56,
+     2.68
+    ],
+    [
+     "वर",
+     2.72,
+     2.88
+    ],
+    [
+     "लिया",
+     2.92,
+     3.52
+    ],
+    [
+     "हज़ार",
+     3.84,
+     4.24
+    ],
+    [
+     "साल",
+     4.32,
+     4.56
+    ],
+    [
+     "बाद",
+     4.64,
+     4.96
+    ],
+    [
+     "हमारे",
+     5.04,
+     5.52
+    ],
+    [
+     "तीनों",
+     5.56,
+     5.84
+    ],
+    [
+     "नगर",
+     5.92,
+     6.24
+    ],
+    [
+     "एक",
+     6.32,
+     6.56
+    ],
+    [
+     "हों",
+     6.6,
+     7.093
+    ],
+    [
+     "और",
+     7.28,
+     7.44
+    ],
+    [
+     "जो",
+     7.52,
+     7.6
+    ],
+    [
+     "उन्हें",
+     7.68,
+     8.08
+    ],
+    [
+     "एक",
+     8.16,
+     8.32
+    ],
+    [
+     "तीर",
+     8.4,
+     8.56
+    ],
+    [
+     "से",
+     8.64,
+     8.76
+    ],
+    [
+     "भेदे",
+     8.8,
+     9.52
+    ],
+    [
+     "वही",
+     9.68,
+     9.92
+    ],
+    [
+     "हमें",
+     9.96,
+     10.16
+    ],
+    [
+     "मार",
+     10.2,
+     10.36
+    ],
+    [
+     "सके",
+     10.4,
+     10.73
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "6IYSjCDjq9ZzmihP30XO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e27927e91baae559263b10d3a79542f641e764a6c4ffb40bc65aa7a838b08eaa",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation NgdGYtiDRsGvWsSjY3Tk, default settings, one take, 71 credits",
+   "direction": "ominous",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "cities": {
+   "id": "cities",
+   "file": "cities-0670c9fc77e0.mp3",
+   "key": "0670c9fc77e0a443310b68a4f8d5d85376369fdc5913c21399f65a10b55b5fc2",
+   "text": "कारीगर मय ने तीन नगर बनाए। सोने का स्वर्ग में, चाँदी का आकाश में, लोहे का धरती पर।",
+   "chars": 82,
+   "duration": 7.92,
+   "lead": 0.08,
+   "tail": 0.3,
+   "peak_dbfs": -2.72,
+   "rate": 4.77,
+   "words": [
+    [
+     "कारीगर",
+     0.08,
+     0.56
+    ],
+    [
+     "मय",
+     0.6,
+     0.8
+    ],
+    [
+     "ने",
+     0.84,
+     1.12
+    ],
+    [
+     "तीन",
+     1.2,
+     1.44
+    ],
+    [
+     "नगर",
+     1.52,
+     1.72
+    ],
+    [
+     "बनाए",
+     1.76,
+     2.56
+    ],
+    [
+     "सोने",
+     2.64,
+     2.96
+    ],
+    [
+     "का",
+     3.0,
+     3.12
+    ],
+    [
+     "स्वर्ग",
+     3.28,
+     3.52
+    ],
+    [
+     "में",
+     3.6,
+     4.16
+    ],
+    [
+     "चाँदी",
+     4.24,
+     4.56
+    ],
+    [
+     "का",
+     4.64,
+     4.88
+    ],
+    [
+     "आकाश",
+     4.96,
+     5.44
+    ],
+    [
+     "में",
+     5.52,
+     6.08
+    ],
+    [
+     "लोहे",
+     6.24,
+     6.56
+    ],
+    [
+     "का",
+     6.64,
+     6.92
+    ],
+    [
+     "धरती",
+     7.04,
+     7.36
+    ],
+    [
+     "पर",
+     7.44,
+     7.71
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "5atM2KKC6G6uPomazMps",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9cba6146407decb127384f37b28a6426c0fe74b376cc61b0c6f4ba79a5888472",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation C2e9QgnWMsa4rzkNx52S, default settings, one take, 45 credits",
+   "direction": "vivid",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "havoc": {
+   "id": "havoc",
+   "file": "havoc-ce854d5dbc44.mp3",
+   "key": "ce854d5dbc44c8393f2eafba0c3fc02f3a9bc5d0d76b1fa961c3d9dca94817f0",
+   "text": "फिर तीनों भाइयों ने देवताओं को खदेड़ा। इंद्र का वज्र भी हार गया।",
+   "chars": 64,
+   "duration": 4.24,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -2.34,
+   "rate": 6.53,
+   "words": [
+    [
+     "फिर",
+     0.08,
+     0.24
+    ],
+    [
+     "तीनों",
+     0.32,
+     0.64
+    ],
+    [
+     "भाइयों",
+     0.68,
+     0.96
+    ],
+    [
+     "ने",
+     1.013,
+     1.12
+    ],
+    [
+     "देवताओं",
+     1.16,
+     1.52
+    ],
+    [
+     "को",
+     1.56,
+     1.68
+    ],
+    [
+     "खदेड़ा",
+     1.76,
+     2.56
+    ],
+    [
+     "इंद्र",
+     2.6,
+     2.8
+    ],
+    [
+     "का",
+     2.88,
+     3.04
+    ],
+    [
+     "वज्र",
+     3.12,
+     3.36
+    ],
+    [
+     "भी",
+     3.44,
+     3.52
+    ],
+    [
+     "हार",
+     3.6,
+     3.76
+    ],
+    [
+     "गया",
+     3.8,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1t1bixAKLUvQPcGNp061",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2cab748ff188cdef0d44cac16557cc7b2c9b2d2af7d93d24b241c0bfa24c77e8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation aSxalpF3U2EVFWwTjYdc, default settings, one take, 36.5 credits",
+   "direction": "urgent",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "offer": {
+   "id": "offer",
+   "file": "offer-362a561723be.mp3",
+   "key": "362a561723be4d93e023201a9eb2c1b7a997f4b49fd407cf29d607df6ae89833",
+   "text": "शिव बोले, मेरा आधा बल लो, और लड़ो। देवता बोले, प्रभु, हमसे नहीं सँभलेगा।",
+   "chars": 72,
+   "duration": 8.24,
+   "lead": 0.2,
+   "tail": 0.22,
+   "peak_dbfs": -3.05,
+   "rate": 3.96,
+   "words": [
+    [
+     "शिव",
+     0.4,
+     0.6
+    ],
+    [
+     "बोले",
+     0.64,
+     1.04
+    ],
+    [
+     "मेरा",
+     1.68,
+     2.0
+    ],
+    [
+     "आधा",
+     2.24,
+     2.56
+    ],
+    [
+     "बल",
+     2.64,
+     2.8
+    ],
+    [
+     "लो",
+     2.84,
+     3.44
+    ],
+    [
+     "और",
+     3.52,
+     3.64
+    ],
+    [
+     "लड़ो",
+     3.68,
+     4.56
+    ],
+    [
+     "देवता",
+     4.64,
+     4.96
+    ],
+    [
+     "बोले",
+     5.04,
+     5.76
+    ],
+    [
+     "प्रभु",
+     5.8,
+     6.64
+    ],
+    [
+     "हमसे",
+     6.72,
+     7.12
+    ],
+    [
+     "नहीं",
+     7.2,
+     7.44
+    ],
+    [
+     "सँभलेगा",
+     7.48,
+     8.06
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "CQz0FGiAYOrwdTaQTAlL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1e8988f98ad62bb7d02932c5c00026e046e6320f16f098dc53ebd0a473c2844b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation e5xwV6I4iddD2uqyfu80, default settings, one take, 40 credits",
+   "direction": "timid",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "give": {
+   "id": "give",
+   "file": "give-025fd1449b3f.mp3",
+   "key": "025fd1449b3fd808ebbbeaae83602b2acda75ad334ef50b416e98f20bff4e9d9",
+   "text": "शिव बोले, तो अपना आधा बल मुझे दे दो।",
+   "chars": 36,
+   "duration": 3.68,
+   "lead": 0.14,
+   "tail": 0.3,
+   "peak_dbfs": -3.54,
+   "rate": 4.94,
+   "words": [
+    [
+     "शिव",
+     0.24,
+     0.4
+    ],
+    [
+     "बोले",
+     0.48,
+     1.04
+    ],
+    [
+     "तो",
+     1.28,
+     1.36
+    ],
+    [
+     "अपना",
+     1.4,
+     1.76
+    ],
+    [
+     "आधा",
+     1.84,
+     2.16
+    ],
+    [
+     "बल",
+     2.24,
+     2.72
+    ],
+    [
+     "मुझे",
+     2.8,
+     3.04
+    ],
+    [
+     "दे",
+     3.08,
+     3.16
+    ],
+    [
+     "दो",
+     3.2,
+     3.45
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "joAZKZY78AVW39fygEyP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1b2eaf697aaf16493b6f91ea3f4c77bccc906f82a9814108087e6f5cd2eb44b4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation 5exH09aYgJ4CIOamDyLf, default settings, one take, 21.5 credits",
+   "direction": "calm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "name": {
+   "id": "name",
+   "file": "name-9fa91bda9cca.mp3",
+   "key": "9fa91bda9ccaf594724e76741518aa20c25e89b90127d2eae9042ad742a6478f",
+   "text": "सबका आधा बल उनमें समाया, और महाभारत कहता है, तभी से वो कहलाए, महादेव।",
+   "chars": 69,
+   "duration": 7.44,
+   "lead": 0.04,
+   "tail": 0.18,
+   "peak_dbfs": -2.91,
+   "rate": 4.99,
+   "words": [
+    [
+     "सबका",
+     0.16,
+     0.64
+    ],
+    [
+     "आधा",
+     0.72,
+     1.12
+    ],
+    [
+     "बल",
+     1.2,
+     1.44
+    ],
+    [
+     "उनमें",
+     1.48,
+     1.76
+    ],
+    [
+     "समाया",
+     1.84,
+     2.72
+    ],
+    [
+     "और",
+     2.8,
+     2.92
+    ],
+    [
+     "महाभारत",
+     2.96,
+     3.52
+    ],
+    [
+     "कहता",
+     3.56,
+     3.88
+    ],
+    [
+     "है",
+     3.92,
+     4.16
+    ],
+    [
+     "तभी",
+     4.64,
+     4.96
+    ],
+    [
+     "से",
+     5.04,
+     5.2
+    ],
+    [
+     "वो",
+     5.24,
+     5.36
+    ],
+    [
+     "कहलाए",
+     5.44,
+     6.08
+    ],
+    [
+     "महादेव",
+     6.48,
+     7.15
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "CNSAOH4k6UlZmqbpptT0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8e23f993dc43140ca3e29aa69ee30091230c67362b6b12c3bdfeadaf576b8db1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation lHysh32thKJ8ISP9ITny, default settings, one take, 39 credits",
+   "direction": "devout",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "earth": {
+   "id": "earth",
+   "file": "earth-206fd8078d65.mp3",
+   "key": "206fd8078d6570c0dd9fc5889f7ac517f4fb6dbad52b9f8fd40ab3a6c1e151ab",
+   "text": "अब रथ चाहिए था। पहाड़ों-जंगलों समेत, पूरी धरती रथ बनी।",
+   "chars": 54,
+   "duration": 5.76,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -2.09,
+   "rate": 4.78,
+   "words": [
+    [
+     "अब",
+     0.08,
+     0.32
+    ],
+    [
+     "रथ",
+     0.48,
+     0.72
+    ],
+    [
+     "चाहिए",
+     0.8,
+     1.12
+    ],
+    [
+     "था",
+     1.2,
+     1.72
+    ],
+    [
+     "पहाड़ों-जंगलों",
+     2.0,
+     3.04
+    ],
+    [
+     "समेत",
+     3.12,
+     3.8
+    ],
+    [
+     "पूरी",
+     4.0,
+     4.4
+    ],
+    [
+     "धरती",
+     4.56,
+     4.96
+    ],
+    [
+     "रथ",
+     5.04,
+     5.2
+    ],
+    [
+     "बनी",
+     5.28,
+     5.58
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jN1BZAEbKVvsLZJmIx04",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9c53a517299257a00d7b4c7861be8c94c54522e5c6a4105c5e5dec4f8fc68c33",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation RixfaJgFOHaiczsnq8FP, default settings, one take, 31 credits",
+   "direction": "grand",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "parts": {
+   "id": "parts",
+   "file": "parts-d3f2fb523cbc.mp3",
+   "key": "d3f2fb523cbca205a46217837fe7a3483d4574fc7d46bf0d74e6e8596e1cc2ec",
+   "text": "सूरज और चाँद बने पहिए, चारों वेद घोड़े। और तीर में समाए विष्णु और अग्निदेव।",
+   "chars": 75,
+   "duration": 7.6,
+   "lead": 0.08,
+   "tail": 0.22,
+   "peak_dbfs": -2.55,
+   "rate": 4.66,
+   "words": [
+    [
+     "सूरज",
+     0.24,
+     0.64
+    ],
+    [
+     "और",
+     0.68,
+     0.8
+    ],
+    [
+     "चाँद",
+     0.96,
+     1.28
+    ],
+    [
+     "बने",
+     1.36,
+     1.6
+    ],
+    [
+     "पहिए",
+     1.68,
+     2.56
+    ],
+    [
+     "चारों",
+     2.64,
+     3.04
+    ],
+    [
+     "वेद",
+     3.2,
+     3.44
+    ],
+    [
+     "घोड़े",
+     3.52,
+     4.4
+    ],
+    [
+     "और",
+     4.44,
+     4.56
+    ],
+    [
+     "तीर",
+     4.72,
+     4.96
+    ],
+    [
+     "में",
+     5.04,
+     5.2
+    ],
+    [
+     "समाए",
+     5.24,
+     5.76
+    ],
+    [
+     "विष्णु",
+     5.84,
+     6.4
+    ],
+    [
+     "और",
+     6.48,
+     6.64
+    ],
+    [
+     "अग्निदेव",
+     6.72,
+     7.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1dzRi3gZ7MTGy5O7IJ8d",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "28834c2402331758427c3ce0c08457549dacf2baab1ce49ab4984b7538238360",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation iICyA6fIsU1uAus3xXn2, default settings, one take, 41 credits",
+   "direction": "awed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "driver": {
+   "id": "driver",
+   "file": "driver-39e8ac8d5749.mp3",
+   "key": "39e8ac8d5749566359139337a4be27b99c4ff8770af0debc5cd0e462968cbea7",
+   "text": "महादेव मुस्कुराए, मेरा सारथी कौन? तब ख़ुद ब्रह्माजी ने लगाम थामी।",
+   "chars": 65,
+   "duration": 6.08,
+   "lead": 0.08,
+   "tail": 0.26,
+   "peak_dbfs": -2.63,
+   "rate": 4.88,
+   "words": [
+    [
+     "महादेव",
+     0.24,
+     0.68
+    ],
+    [
+     "मुस्कुराए",
+     0.72,
+     1.84
+    ],
+    [
+     "मेरा",
+     2.0,
+     2.32
+    ],
+    [
+     "सारथी",
+     2.36,
+     2.72
+    ],
+    [
+     "कौन",
+     2.8,
+     3.44
+    ],
+    [
+     "तब",
+     3.76,
+     4.0
+    ],
+    [
+     "ख़ुद",
+     4.08,
+     4.32
+    ],
+    [
+     "ब्रह्माजी",
+     4.36,
+     4.88
+    ],
+    [
+     "ने",
+     4.96,
+     5.08
+    ],
+    [
+     "लगाम",
+     5.12,
+     5.44
+    ],
+    [
+     "थामी",
+     5.52,
+     5.87
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "3pEHSy6bw4Ioi9mHLvlm",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "091da7f4ec952e424af6e7bf41c305e26c6b413737f7618fd1c41a56730e0a9a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation zyXV6eR0ENPk9qH335dw, default settings, one take, 37.5 credits",
+   "direction": "playful",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "sink": {
+   "id": "sink",
+   "file": "sink-bfd9a08a212d.mp3",
+   "key": "bfd9a08a212d17116324d4f5c84edfce0f97797c8cd408bee27dc17742c390a5",
+   "text": "पर सबके भार से रथ धँसने लगा। तब विष्णु ने तीर से निकलकर, बैल बनकर रथ उठाया।",
+   "chars": 75,
+   "duration": 7.12,
+   "lead": 0.12,
+   "tail": 0.34,
+   "peak_dbfs": -3.16,
+   "rate": 5.86,
+   "words": [
+    [
+     "पर",
+     0.09,
+     0.24
+    ],
+    [
+     "सबके",
+     0.32,
+     0.72
+    ],
+    [
+     "भार",
+     0.76,
+     1.04
+    ],
+    [
+     "से",
+     1.12,
+     1.28
+    ],
+    [
+     "रथ",
+     1.68,
+     1.92
+    ],
+    [
+     "धँसने",
+     2.0,
+     2.32
+    ],
+    [
+     "लगा",
+     2.36,
+     3.12
+    ],
+    [
+     "तब",
+     3.16,
+     3.28
+    ],
+    [
+     "विष्णु",
+     3.36,
+     3.68
+    ],
+    [
+     "ने",
+     3.72,
+     3.92
+    ],
+    [
+     "तीर",
+     3.96,
+     4.24
+    ],
+    [
+     "से",
+     4.28,
+     4.36
+    ],
+    [
+     "निकलकर",
+     4.4,
+     5.28
+    ],
+    [
+     "बैल",
+     5.36,
+     5.6
+    ],
+    [
+     "बनकर",
+     5.68,
+     6.08
+    ],
+    [
+     "रथ",
+     6.16,
+     6.32
+    ],
+    [
+     "उठाया",
+     6.36,
+     6.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "YHCQDXnH9Y70WApE7i65",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "178e51d74fb3630d8d66c83f90dd545b1ec84e46481638e7727316553a7f7b92",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation tj9VilX92aseXlYJLlLx, default settings, one take, 41.5 credits",
+   "direction": "tense",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "wait": {
+   "id": "wait",
+   "file": "wait-f0ee89e56951.mp3",
+   "key": "f0ee89e56951fe2d161f0b1e3be97ff82e9c7351c754e067a0b52a00be24c064",
+   "text": "महादेव ने धनुष ताना, और रुक गए। नगर अभी अलग थे। महादेव हज़ार साल हिले तक नहीं।",
+   "chars": 78,
+   "duration": 8.4,
+   "lead": 0.12,
+   "tail": 0.32,
+   "peak_dbfs": -3.61,
+   "rate": 5.03,
+   "words": [
+    [
+     "महादेव",
+     0.16,
+     0.72
+    ],
+    [
+     "ने",
+     0.76,
+     0.88
+    ],
+    [
+     "धनुष",
+     0.96,
+     1.28
+    ],
+    [
+     "ताना",
+     1.36,
+     1.96
+    ],
+    [
+     "और",
+     2.24,
+     2.36
+    ],
+    [
+     "रुक",
+     2.4,
+     2.56
+    ],
+    [
+     "गए",
+     2.64,
+     2.88
+    ],
+    [
+     "नगर",
+     3.84,
+     4.08
+    ],
+    [
+     "अभी",
+     4.24,
+     4.48
+    ],
+    [
+     "अलग",
+     4.56,
+     4.8
+    ],
+    [
+     "थे",
+     4.88,
+     5.12
+    ],
+    [
+     "महादेव",
+     5.76,
+     6.32
+    ],
+    [
+     "हज़ार",
+     6.4,
+     6.8
+    ],
+    [
+     "साल",
+     6.96,
+     7.2
+    ],
+    [
+     "हिले",
+     7.36,
+     7.6
+    ],
+    [
+     "तक",
+     7.64,
+     7.76
+    ],
+    [
+     "नहीं",
+     7.84,
+     8.13
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "l5rAtHlYJxeNDJ1uxNAD",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "388bffebbd0f8c8627b3f06ee7f0c9dac0ae15bff4ba61754f85e6f903f8a9fe",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation CjO6YYNVeiZXt8oPCKCP, default settings, one take, 43.5 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "meet": {
+   "id": "meet",
+   "file": "meet-84235babb870.mp3",
+   "key": "84235babb87020674cc54a6473db40185c0d601a6a7d94eb246515c32cdf2147",
+   "text": "फिर वो घड़ी आई। घूमते-घूमते, तीनों नगर एक हो गए।",
+   "chars": 48,
+   "duration": 4.48,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -2.21,
+   "rate": 5.42,
+   "words": [
+    [
+     "फिर",
+     0.08,
+     0.24
+    ],
+    [
+     "वो",
+     0.28,
+     0.48
+    ],
+    [
+     "घड़ी",
+     0.56,
+     0.8
+    ],
+    [
+     "आई",
+     0.88,
+     1.36
+    ],
+    [
+     "घूमते-घूमते",
+     1.6,
+     2.68
+    ],
+    [
+     "तीनों",
+     2.88,
+     3.16
+    ],
+    [
+     "नगर",
+     3.2,
+     3.6
+    ],
+    [
+     "एक",
+     3.68,
+     3.88
+    ],
+    [
+     "हो",
+     3.92,
+     4.0
+    ],
+    [
+     "गए",
+     4.08,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "TRN9eHCd3mK6T41cCE9T",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "688a9c574892b162070f9ca3743a4a111268d32e52959b10a1e7fa941efba413",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation A5EgiVMJatA1r2MemycR, default settings, one take, 29 credits",
+   "direction": "excited",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "shot": {
+   "id": "shot",
+   "file": "shot-22f5d61a6e60.mp3",
+   "key": "22f5d61a6e60b68213b9ba8cdc08de17a4442d8544bebc7cc2004387cc5c0db5",
+   "text": "तीर छूटा! तीनों नगर जलते हुए, पश्चिम के सागर में जा गिरे।",
+   "chars": 57,
+   "duration": 5.52,
+   "lead": 0.1,
+   "tail": 0.4,
+   "peak_dbfs": -2.29,
+   "rate": 4.98,
+   "words": [
+    [
+     "तीर",
+     0.08,
+     0.4
+    ],
+    [
+     "छूटा",
+     0.48,
+     1.04
+    ],
+    [
+     "तीनों",
+     1.6,
+     1.92
+    ],
+    [
+     "नगर",
+     2.0,
+     2.24
+    ],
+    [
+     "जलते",
+     2.4,
+     2.72
+    ],
+    [
+     "हुए",
+     2.76,
+     3.44
+    ],
+    [
+     "पश्चिम",
+     3.52,
+     3.88
+    ],
+    [
+     "के",
+     3.92,
+     4.08
+    ],
+    [
+     "सागर",
+     4.16,
+     4.48
+    ],
+    [
+     "में",
+     4.52,
+     4.613
+    ],
+    [
+     "जा",
+     4.64,
+     4.76
+    ],
+    [
+     "गिरे",
+     4.8,
+     5.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "MSDGygaXLnpi30OgqbAB",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7b94825f19b10c94e26d317b76f6159f4d7ebd4dacc28fc05b490c02611d3fc7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation 8RCKFmq0JKjEJeM1ZZkh, default settings, one take, 33 credits",
+   "direction": "fierce",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "truly": {
+   "id": "truly",
+   "file": "truly-43abab14064e.mp3",
+   "key": "43abab14064ec4b396dc980fae6a806a12646ad6a6c4b99766bd6e340aac94b6",
+   "text": "और सच में, कार्तिक पूर्णिमा को त्रिपुरारी पूर्णिमा भी कहते हैं। त्रिपुरारी, यानी इन्हीं तीन नगरों के शत्रु। मान्यता है, काशी में उस रात इसी जीत के दीये जलते हैं।",
+   "chars": 161,
+   "duration": 13.04,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -2.22,
+   "rate": 4.88,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.2
+    ],
+    [
+     "सच",
+     0.24,
+     0.48
+    ],
+    [
+     "में",
+     0.56,
+     0.96
+    ],
+    [
+     "कार्तिक",
+     1.2,
+     1.6
+    ],
+    [
+     "पूर्णिमा",
+     1.64,
+     2.0
+    ],
+    [
+     "को",
+     2.08,
+     2.32
+    ],
+    [
+     "त्रिपुरारी",
+     2.56,
+     3.08
+    ],
+    [
+     "पूर्णिमा",
+     3.12,
+     3.52
+    ],
+    [
+     "भी",
+     3.56,
+     3.68
+    ],
+    [
+     "कहते",
+     3.72,
+     4.0
+    ],
+    [
+     "हैं",
+     4.04,
+     4.533
+    ],
+    [
+     "त्रिपुरारी",
+     4.72,
+     5.76
+    ],
+    [
+     "यानी",
+     5.84,
+     6.16
+    ],
+    [
+     "इन्हीं",
+     6.56,
+     7.0
+    ],
+    [
+     "तीन",
+     7.12,
+     7.36
+    ],
+    [
+     "नगरों",
+     7.44,
+     7.72
+    ],
+    [
+     "के",
+     7.76,
+     7.92
+    ],
+    [
+     "शत्रु",
+     8.0,
+     8.68
+    ],
+    [
+     "मान्यता",
+     8.96,
+     9.36
+    ],
+    [
+     "है",
+     9.44,
+     9.8
+    ],
+    [
+     "काशी",
+     10.0,
+     10.32
+    ],
+    [
+     "में",
+     10.4,
+     10.48
+    ],
+    [
+     "उस",
+     10.52,
+     10.64
+    ],
+    [
+     "रात",
+     10.72,
+     11.04
+    ],
+    [
+     "इसी",
+     11.28,
+     11.52
+    ],
+    [
+     "जीत",
+     11.68,
+     11.92
+    ],
+    [
+     "के",
+     11.96,
+     12.08
+    ],
+    [
+     "दीये",
+     12.12,
+     12.28
+    ],
+    [
+     "जलते",
+     12.32,
+     12.6
+    ],
+    [
+     "हैं",
+     12.64,
+     12.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "UDrFeRR9u1QaVM0NOSj7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "07901b10a01a13f791ff10fe928df41625b966af2ecd7eeb6d61366a5923c316",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation 7GL1f61So07Op8JxOwqa, default settings, one take, 84 credits",
+   "direction": "soft",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "moral": {
+   "id": "moral",
+   "file": "moral-9f1c0bc3ad31.mp3",
+   "key": "9f1c0bc3ad31f8c1025014b63583d8f29247283381bff5823a4257a39c73ff6f",
+   "text": "तीर एक पल में छूटा था। पर उसके पीछे था सबका साथ, और लंबा सब्र।",
+   "chars": 62,
+   "duration": 7.36,
+   "lead": 0.1,
+   "tail": 0.36,
+   "peak_dbfs": -3.46,
+   "rate": 4.2,
+   "words": [
+    [
+     "तीर",
+     0.08,
+     0.48
+    ],
+    [
+     "एक",
+     0.72,
+     1.04
+    ],
+    [
+     "पल",
+     1.2,
+     1.36
+    ],
+    [
+     "में",
+     1.44,
+     1.56
+    ],
+    [
+     "छूटा",
+     1.6,
+     1.92
+    ],
+    [
+     "था",
+     2.0,
+     2.24
+    ],
+    [
+     "पर",
+     2.8,
+     2.92
+    ],
+    [
+     "उसके",
+     2.96,
+     3.28
+    ],
+    [
+     "पीछे",
+     3.32,
+     3.64
+    ],
+    [
+     "था",
+     3.68,
+     4.0
+    ],
+    [
+     "सबका",
+     4.24,
+     4.56
+    ],
+    [
+     "साथ",
+     4.72,
+     5.2
+    ],
+    [
+     "और",
+     5.6,
+     5.84
+    ],
+    [
+     "लंबा",
+     5.92,
+     6.4
+    ],
+    [
+     "सब्र",
+     6.56,
+     7.07
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dLYtntmSZUa2eBbsmA37",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f60faffbc96deeedc80493228562995e6ea3ad34911715a68d0764fd8a929489",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation 6vRsKTcZeAZ4GzhFMaZL, default settings, one take, 34.5 credits",
+   "direction": "wise",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "curtain": {
+   "id": "curtain",
+   "file": "curtain-ff2e01d3491f.mp3",
+   "key": "ff2e01d3491f7a0c1c8dc339dc675c505fbe86aefc11d964c7206cf1a4aac9cd",
+   "text": "ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।",
+   "chars": 50,
+   "duration": 3.6,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -1.93,
+   "rate": 6.25,
+   "words": [
+    [
+     "ऐसी",
+     0.16,
+     0.32
+    ],
+    [
+     "ही",
+     0.4,
+     0.64
+    ],
+    [
+     "और",
+     0.72,
+     0.88
+    ],
+    [
+     "कहानियों",
+     0.92,
+     1.28
+    ],
+    [
+     "के",
+     1.36,
+     1.413
+    ],
+    [
+     "लिए",
+     1.44,
+     2.0
+    ],
+    [
+     "सूत्रधार",
+     2.08,
+     2.56
+    ],
+    [
+     "को",
+     2.64,
+     2.8
+    ],
+    [
+     "फ़ॉलो",
+     2.88,
+     3.12
+    ],
+    [
+     "करें",
+     3.16,
+     3.43
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "I8YSCzHwsAGerLZQEqRC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1f96e0ae55e5e89d9f5abcdd0974d598e165bf331907e3f8a6be8c21def4a6f7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation h8xZvZU3r8zTdxJMD6vP, default settings, one take, 28.5 credits",
+   "direction": "warm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "plea": {
+   "id": "plea",
+   "file": "plea-542cf1ecba6a.mp3",
+   "key": "542cf1ecba6a5bb21d64d4024de5e07f5a47d01f92d8a8bde26275ad9b1487e4",
+   "text": "ब्रह्माजी बोले, एक तीर का ये काम, बस शिव कर सकते हैं। देवता शरण में पहुँचे।",
+   "chars": 75,
+   "duration": 6.96,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -3.13,
+   "rate": 4.98,
+   "words": [
+    [
+     "ब्रह्माजी",
+     0.16,
+     0.56
+    ],
+    [
+     "बोले",
+     0.64,
+     1.24
+    ],
+    [
+     "एक",
+     1.52,
+     1.76
+    ],
+    [
+     "तीर",
+     1.92,
+     2.12
+    ],
+    [
+     "का",
+     2.16,
+     2.32
+    ],
+    [
+     "ये",
+     2.36,
+     2.48
+    ],
+    [
+     "काम",
+     2.56,
+     3.08
+    ],
+    [
+     "बस",
+     3.28,
+     3.68
+    ],
+    [
+     "शिव",
+     3.76,
+     3.92
+    ],
+    [
+     "कर",
+     4.0,
+     4.08
+    ],
+    [
+     "सकते",
+     4.16,
+     4.44
+    ],
+    [
+     "हैं",
+     4.48,
+     5.12
+    ],
+    [
+     "देवता",
+     5.28,
+     5.68
+    ],
+    [
+     "शरण",
+     5.84,
+     6.08
+    ],
+    [
+     "में",
+     6.16,
+     6.24
+    ],
+    [
+     "पहुँचे",
+     6.32,
+     6.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "TKjUhftIu0mTGCsBezBO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8542d4db7a325165ab3b75d8d40233e1494e600f59889755b8c8f326185ceb4a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation R0VcZKNsxmU0YDxllFxN, default settings, one take, 42.5 credits",
+   "direction": "earnest",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "quench": {
+   "id": "quench",
+   "file": "quench-dff278789ce6.mp3",
+   "key": "dff278789ce642ebe26530e19bda30e6c7eda465635351621bcf09bf86774fc9",
+   "text": "फिर महादेव ने क्रोध की आग ख़ुद बुझाई, कि तीनों लोक न जल जाएँ।",
+   "chars": 61,
+   "duration": 5.28,
+   "lead": 0.14,
+   "tail": 0.24,
+   "peak_dbfs": -5.27,
+   "rate": 5.51,
+   "words": [
+    [
+     "फिर",
+     0.16,
+     0.32
+    ],
+    [
+     "महादेव",
+     0.4,
+     0.88
+    ],
+    [
+     "ने",
+     0.96,
+     1.2
+    ],
+    [
+     "क्रोध",
+     1.24,
+     1.6
+    ],
+    [
+     "की",
+     1.64,
+     1.84
+    ],
+    [
+     "आग",
+     1.92,
+     2.24
+    ],
+    [
+     "ख़ुद",
+     2.28,
+     2.48
+    ],
+    [
+     "बुझाई",
+     2.56,
+     3.44
+    ],
+    [
+     "कि",
+     3.48,
+     3.68
+    ],
+    [
+     "तीनों",
+     3.76,
+     4.08
+    ],
+    [
+     "लोक",
+     4.16,
+     4.4
+    ],
+    [
+     "न",
+     4.44,
+     4.48
+    ],
+    [
+     "जल",
+     4.56,
+     4.72
+    ],
+    [
+     "जाएँ",
+     4.8,
+     5.09
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "16Tuu2GdXHxZVTxRbvr4",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2ce1d47a77ed67cfdfd6683abb190aaf9a790f41ad9c3350a464462bee1ee8d7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow bSpwIeBfV7KEKOFRbPtA, generation RicRkOXIHU47PhV7eoAc, default settings, one take, 36 credits",
+   "direction": "tenderly",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

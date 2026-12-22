@@ -1,0 +1,101 @@
+from: research/topics/2026-12-22-tripura.yaml
+chosen:
+  story:
+    id: tripura-one-arrow
+    title_en: Three cities and one arrow
+    title_hi: तीन शहर, एक तीर
+    aliases:
+    - Tripura
+    - Tripurantaka
+    - Tripurari
+    - Tripura dahan
+    - Tripurasura
+    - त्रिपुर
+    - त्रिपुरारी
+    - त्रिपुर दहन
+    - त्रिपुरासुर
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '8.33'
+      end: '8.34'
+      edition: Ganguli translation, Karna Parva section numbering
+    characters:
+    - Shiva|Mahadeva|Sthanu|शिव|महादेव
+    - Brahma|ब्रह्मा
+    - Maya|मय
+    - Indra|इंद्र
+    events:
+    - three Asura brothers win a boon that only one arrow piercing their three cities together can end them
+    - Maya builds them cities of gold, silver and iron, and they drive the gods out
+    - Indra cannot break the cities and the gods go to Shiva
+    - Shiva takes half of every god's strength
+    - the earth becomes his chariot, the sun and moon its wheels and Brahma its driver
+    - he waits until the three cities come together and burns them with one arrow
+    synopsis: Three Asura cities can be ended only by a single arrow, shot when the three become one. The gods give
+      Shiva half their strength and make him a chariot out of the whole world. He waits with the bow drawn, and
+      when the cities meet he looses one arrow.
+    notes: One undertaking. The child on Parvati's lap (Drona Parva) and Rama of the Bhrigus are left out.
+  hook: तीन शहर, और तीर सिर्फ़ एक। महादेव ने ये निशाना कैसे साधा?
+  real_world: Kartik Purnima is also called Tripurari Purnima, and on that night Varanasi lights Dev Deepawali lamps
+    in memory of Shiva's victory over Tripurasura.
+  interest:
+  - signal: Dev Deepawali lights Varanasi's ghats with very many lamps every Kartik Purnima
+    source: web search results (en.wikipedia.org Dev Deepavali (Varanasi), incredibleindia.gov.in), 2026-12-22
+  - signal: Tripurari Purnima events are listed on the government festival portal
+    source: web search results (utsav.gov.in), 2026-12-22
+  sources:
+  - title: The Mahabharata, Karna Parva, Section 33 (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '8.33'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha08.txt
+    quote: with one shaft, pierce those three cities united into one
+    primary: true
+  - title: Dev Deepavali (Varanasi) (Wikipedia, seen as a search result)
+    ref: article
+    url: https://en.wikipedia.org/wiki/Dev_Deepavali_(Varanasi)
+  - title: Dev Deepawali Varanasi (Incredible India, seen as a search result)
+    ref: page
+    url: https://www.incredibleindia.gov.in/en/festivals-and-events/uttar-pradesh/illuminating-the-eternal-spirit-of-kashi
+  scores:
+    hook: 5
+    curiosity: 4
+    originality: 4
+    accuracy: 5
+    visual: 5
+  reasons:
+    hook: three cities and only one arrow, with no second shot
+    curiosity: the festival name is well known and lit every year; how the shot was made is less so
+    originality: the name Tripurari is common, the chariot made of the world is seldom shown whole
+    accuracy: told at length in Karna Parva 33-34 and again briefly in Drona Parva 202
+    visual: three turning cities, the world gathered into a chariot, one arrow, a fire over the sea
+  risks:
+  - the Karna Parva telling is long (a tale told to Shalya); only its core fits under three minutes
+  - it is a war against the Asuras, though the film shows no exchange of blows, only preparing, waiting and one
+    shot
+  - the tie to Kartik Purnima is later tradition; the Mahabharata names no date
+  - the two tellings differ on the bow (a Year, or Mount Mandara) and on the steeds
+ranking:
+- id: tripura-one-arrow
+  title: Three cities and one arrow
+  score: 2.333
+  ok: true
+  why:
+  - '4.58: hook 5, curiosity 4, originality 4, accuracy 5, visual 5'
+  - '-1.5: mahabharata used in 3 recent film(s)'
+  - '-0.75: lead(s) [''siv''] in a recent film'
+- id: mankanaka-dance
+  title: The sage whose dance set the world dancing
+  score: 1.667
+  ok: true
+  why:
+  - '3.92: hook 4, curiosity 3, originality 4, accuracy 5, visual 4'
+  - '-1.5: mahabharata used in 3 recent film(s)'
+  - '-0.75: lead(s) [''siv''] in a recent film'
+- id: upamanyu-milk
+  title: The boy who wanted milk
+  score: 1.5
+  ok: true
+  why:
+  - '3.75: hook 4, curiosity 3, originality 4, accuracy 5, visual 3'
+  - '-1.5: mahabharata used in 3 recent film(s)'
+  - '-0.75: lead(s) [''siv''] in a recent film'

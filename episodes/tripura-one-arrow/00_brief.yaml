@@ -1,0 +1,18 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: tripura-one-arrow
+story_id: tripura-one-arrow              # set by `run` from the topic research it chose (research/topics/)
+topic: "Three cities and one arrow"                 # one line in plain words; checked against every film already made
+language: hi
+duration: 132.0  # from the recorded takes
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who know the name Mahadeva but may not know the tale of the one arrow"
+must_have:
+  - the three cities and the single arrow, seen in the opening and again at the shot
+  - the gods giving Shiva half their strength and the world becoming his chariot
+  - the long still wait before the cities meet
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow
