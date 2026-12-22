@@ -1,0 +1,146 @@
+# Topic research for the next Sutradhar film: a Mahadeva story (the owner's subject for this
+# batch), one incident with a want, a turn and an ending that answers the opening question.
+researched_at: '2026-12-22'
+by: claude
+method: >-
+  Looked for Shiva stories in Kisari Mohan Ganguli's Mahabharata, read in the aasi-archive/mbh
+  plain-text copy (github.com/aasi-archive/mbh, txt/): Vana Parva sections 38-41 (the Kirata),
+  the Mankanaka passages of the Vana and Shalya Parvas, and Vana Parva 108-109 (Ganga's descent).
+  Web pages could not be opened; the living ties were checked through web search results only.
+  Ran `ledger check` on the Kirata idea (distinct from every film made).
+proposals:
+- story:
+    id: kirata-arjuna
+    title_en: Arjuna fights the hunter who is Shiva
+    title_hi: किरात और अर्जुन
+    aliases: [Kirata, Kiratarjuniya, Kirātārjunīya, Kiratham, Pashupatastra, Pashupata weapon, किरात, किरातार्जुनीय, पाशुपतास्त्र]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '3.38', end: '3.40', edition: 'Ganguli translation, Vana Parva section numbering'}
+    characters: ['Arjuna|अर्जुन', 'Shiva|Mahadeva|Kirata|शिव|महादेव|किरात', 'Parvati|Uma|उमा|पार्वती', 'Muka|मूक']
+    events:
+    - Arjuna does hard penance on the Himalaya to see Shiva and win weapons for the coming war
+    - Shiva comes down in the form of a hunter, with Uma as a hunter woman
+    - a demon in the form of a boar charges Arjuna, and Arjuna and the hunter shoot it in the same instant
+    - they quarrel over whose kill it is and fight, and the hunter takes every arrow unhurt
+    - Arjuna loses his bow, breaks his sword on the hunter's head and is beaten senseless
+    - he makes a clay image of Shiva and offers it a garland, and sees the garland on the hunter's head
+    - he falls at Shiva's feet, is forgiven and receives the Pashupata weapon
+    synopsis: >-
+      Arjuna, doing penance in the Himalaya, quarrels with a mountain hunter over a boar they both
+      shot. The finest archer alive empties his quivers, loses his bow and sword and is beaten to the
+      ground. When he offers flowers to a clay image of Shiva, the garland appears on the hunter's
+      head. Shiva, pleased with a fighter who would not give up, gives him the Pashupata weapon.
+    notes: One encounter. Indra's visit before it and the other gods' weapons after it are left out.
+  hook: अर्जुन का तरकश कभी ख़ाली नहीं होता था। पर एक शिकारी के सामने, वो भी ख़ाली हो गया।
+  real_world: >-
+    The poet Bharavi made this one meeting into a whole mahakavya, the Kiratarjuniya, in 18 cantos,
+    and Kerala's Kathakali still stages it as Kiratham, often in Shiva temples.
+  interest:
+  - {signal: 'Kiratham is staged in Kerala Shiva temples; a temple programme listed it for May 2026', source: 'web search results (prev.kathakali.info, templesofkerala.org), 2026-12-22'}
+  - {signal: 'Arjuna is among the best-known heroes of the Mahabharata; a fight he loses is seldom told', source: 'judgement from the search results, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Vana Parva, Section XXXIX (Kisari Mohan Ganguli), aasi-archive/mbh text copy
+    ref: '3.39'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: decking the crown of the Kirata
+    primary: true
+  - title: Kiratarjuniya (Wikipedia, seen as a search result)
+    ref: article
+    url: https://en.wikipedia.org/wiki/Kir%C4%81t%C4%81rjun%C4%ABya
+    quote: ''
+  - title: Kiratham (kathakali.info, seen as a search result)
+    ref: node 4999
+    url: https://prev.kathakali.info/en/node/4999
+    quote: ''
+  scores: {hook: 5, curiosity: 4, originality: 3, accuracy: 5, visual: 5}
+  reasons:
+    hook: the archer whose quivers never empty runs out of arrows against a forest hunter
+    curiosity: everyone knows Arjuna the winner; this is the fight he lost, to Shiva in disguise
+    originality: known from Sanskrit poetry and temple dance, less told as a short for Hindi viewers
+    accuracy: the whole incident is told at length in Vana Parva 39-40, and Arjuna retells it later in the same book
+    visual: snowy mountain, a charging boar, two arrows at once, a duel of arrows, a garland that moves, Shiva revealed
+  risks:
+  - the hunter is called Kirata, a people's name; he is shown with dignity and the film calls him a शिकारी
+  - Bharavi and Kathakali add detail (Parvati's part, flowers) that the film does not take into the story
+  - the text says Arjuna's image is of clay; some tellings say a linga
+- story:
+    id: mankanaka-dance
+    title_en: The sage whose dance set the world dancing
+    title_hi: मंकणक का नृत्य
+    aliases: [Mankanaka, Mankanak, मंकणक, Sapta Sarasvata]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '9.38', end: '9.38', edition: 'Ganguli translation, Shalya Parva section numbering'}
+    characters: ['Mankanaka|मंकणक', 'Shiva|Mahadeva|शिव|महादेव']
+    events:
+    - a sage cuts his hand on a blade of kusa grass and plant sap flows instead of blood
+    - overjoyed he dances, and every creature dances with him
+    - the gods ask Shiva to stop him
+    - Shiva presses his own thumb and white ash comes out
+    - the sage is ashamed, falls at his feet and praises him
+    synopsis: >-
+      A sage sees plant sap flow from a cut in his hand and dances with such pride that the whole
+      world dances too. Shiva comes, cuts his own thumb, and ash white as snow pours out. The sage
+      understands, and bows.
+  hook: एक ऋषि नाचने लगे, और उनके साथ पूरी दुनिया नाचने लगी।
+  real_world: Sap and blood are different things; the tie to today is pride in one's own achievement, a loose one.
+  interest:
+  - {signal: 'a little-told Shiva story about pride', source: 'judgement while reading, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Shalya Parva, Section 38 (Ganguli), aasi-archive/mbh text copy
+    ref: '9.38'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha09.txt
+    quote: ashes, white as snow, came out of that wound
+    primary: true
+  scores: {hook: 4, curiosity: 4, originality: 5, accuracy: 4, visual: 4}
+  reasons:
+    hook: a whole world dancing because one man dances
+    curiosity: the answer, ash from a thumb, is surprising
+    originality: rarely told
+    accuracy: told twice in the Mahabharata, briefly
+    visual: a dance that spreads, ash like snow
+  risks:
+  - the Shalya Parva's lead-in about the sage's birth is unfit for this audience and would be left out
+  - no firm real-world tie
+- story:
+    id: bhagiratha-ganga
+    title_en: Shiva catches the falling Ganga
+    title_hi: गंगावतरण
+    aliases: [Bhagiratha, Gangavataran, भगीरथ, गंगावतरण]
+    kind: scripture
+    anchors:
+    - {text: mahabharata, start: '3.108', end: '3.109', edition: 'Ganguli translation, Vana Parva section numbering'}
+    characters: ['Bhagiratha|भगीरथ', 'Ganga|गंगा', 'Shiva|Mahadeva|शिव|महादेव']
+    events:
+    - Ganga agrees to come down but says only Shiva can bear her fall
+    - Bhagiratha does penance on Kailasa and Shiva agrees
+    - Ganga falls from the sky and Shiva holds her on his head
+    - she follows Bhagiratha to the sea and his forefathers are freed
+    synopsis: >-
+      Bhagiratha wins Ganga's descent, but the earth cannot bear her fall. He prays to Shiva, who
+      stands on the mountain and takes the river on his head.
+  hook: शिव के सिर से पानी की धारा क्यों बहती है?
+  real_world: The Ganga is born of Himalayan ice at Gangotri.
+  interest:
+  - {signal: 'the image of Ganga in Shiva''s locks is seen everywhere', source: 'common knowledge, 2026-12-22'}
+  sources:
+  - title: The Mahabharata, Vana Parva, Section CIX (Ganguli), aasi-archive/mbh text copy
+    ref: '3.109'
+    url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
+    quote: I shall sustain the river of the gods
+    primary: true
+  scores: {hook: 4, curiosity: 3, originality: 2, accuracy: 5, visual: 5}
+  reasons:
+    hook: a question about a picture everyone knows
+    curiosity: the answer is widely known
+    originality: among the most retold stories
+    accuracy: told plainly in Vana Parva 108-109
+    visual: a river falling from the sky
+  risks:
+  - very widely told
+rejected:
+- title: Shiva drinking the poison of the churned ocean (Adi Parva)
+  why: the text gives it only a few lines, and it is among the best-known stories
+- title: The burning of the three cities (Karna Parva)
+  why: a long war story told as a parable inside the battle books; too much to tell in under three minutes
