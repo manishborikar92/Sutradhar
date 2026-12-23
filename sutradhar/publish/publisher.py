@@ -40,11 +40,11 @@ def publishing_mode(led: Ledger) -> str:
     return getattr(led.control, "publishing", "off")
 
 
-def _taken(led: Ledger, slug: str) -> list[str]:
+def taken(led: Ledger, slug: str) -> list[str]:
     return [v.youtube.get("publish_at", "") for v in led.videos if v.slug != slug and v.status in OUT]
 
 
-def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
+def plan(root: Path, slug: str, *, at: datetime | None = None, slot: str = "") -> dict:
     """What publishing would do, without calling YouTube: the checks that need no network."""
     led = Ledger.load(root)
     v = led.video(slug)
@@ -56,11 +56,11 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
         raise PublishError(f"{slug} has no playlist: `python -m sutradhar roadmap place {v.story_id}` puts it in one")
     man = verify(root, slug)
     if man["video_sha256"] != v.sha256:
-        raise PublishError("the packaged video is not the approved one: package it again")
+        raise PublishError("the packaged video is not the reviewed one: package it again")
     meta = json.loads((release_dir(root, slug) / "metadata.json").read_text(encoding="utf-8"))
     c = led.control
     cfg = config(root)["publish"]
-    slot = v.youtube.get("publish_at") or next_slot(c.publish_slot, c.timezone, _taken(led, slug), cfg["lead_minutes"], at)
+    slot = v.youtube.get("publish_at") or slot or next_slot(c.publish_slot, c.timezone, taken(led, slug), cfg["lead_minutes"], at)
     return {
         "slug": slug,
         "status": v.status,
@@ -77,14 +77,17 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
     }
 
 
-def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, log=print, wait_processing: bool = True) -> dict:
-    """Upload (or find again) and schedule one packaged film; returns its YouTube record."""
-    p = plan(root, slug, at=at)
+def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, log=print, wait_processing: bool = True, slot: str = "") -> dict:
+    """Upload (or find again) and schedule one packaged film, for `slot` (the time its owner approved)
+    or the next free one; returns its YouTube record."""
+    p = plan(root, slug, at=at, slot=slot)
     led = Ledger.load(root)
     if led.control.paused:
         raise PublishError(f"the channel is paused: {led.control.paused_reason}")
     if p["mode"] != "on":
         raise PublishError(f"publishing is {p['mode']} in ledger/control.yaml: nothing is uploaded")
+    if not led.video(slug).approved_at:
+        raise PublishError(f"the owner has not approved {slug}: `python -m sutradhar run {slug}` shows it to them first")
     if not led.control.channel_id:
         raise PublishError("no channel pinned: run `python -m sutradhar youtube check` once")
     ch = yt.my_channel()
@@ -111,7 +114,7 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
     if v.youtube["upload_status"] != "processed":
         led.save()
         raise PublishError(f"YouTube is still processing {vid}: run `python -m sutradhar youtube publish {slug}` again later (it does not upload again)")
-    # Shorts take a custom thumbnail only once processing is over; one set before is dropped for a frame.
+    # A custom thumbnail holds only once processing is over; one set before can be dropped for a frame.
     if cfg["thumbnail"] and not v.youtube.get("thumbnail_at"):
         try:
             yt.set_thumbnail(vid, rdir / "cover.jpg")
@@ -252,8 +255,9 @@ def _upload(root: Path, led: Ledger, slug: str, yt: YouTube, ch: dict, meta: dic
                 session = yt.start_upload(meta, size)
                 sess_file.write_text(json.dumps({"session": session, "size": size, "at": now()}), encoding="utf-8")
                 offset, sess = 0, {"session": session}
-            chunk = int(config(root)["publish"]["chunk_mb"] * 1024 * 1024)
-            up = yt.send(sess["session"], video, offset, chunk, progress=lambda o, n: log(f"      uploaded {o * 100 // n}%"))
+            cfg = config(root)["publish"]
+            chunk = int(cfg["chunk_mb"] * 1024 * 1024)
+            up = yt.send(sess["session"], video, offset, chunk, progress=lambda o, n: log(f"      uploaded {o * 100 // n}%"), tries=cfg["max_retries"])
         vid, pub = up.id, p["publish_at"]
     sess_file.unlink(missing_ok=True)
     led = Ledger.load(root)

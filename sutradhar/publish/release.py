@@ -29,7 +29,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from ..config import config, film_config, format_of
+from ..config import config, film_config, film_format, format_of
 from ..documents import Answer, load_all
 from ..gates.common import GateResult
 from ..ledger import Ledger, now
@@ -61,8 +61,8 @@ class Thumbnail(BaseModel):
     """A Hinglish thumbnail lettered in the upper sky, drawn from the film with captions off."""
 
     headline: str  # 1-4 words in Hinglish, the story's hook (e.g. "Sab Kuch Thukraya!")
-    eyebrow: str = ""  # optional short Hinglish story pill above the headline (e.g. "Kathopanishad")
-    kicker: str = ""  # optional short Hinglish context pill below headline (e.g. "Nachiketa vs Yamraj")
+    eyebrow: str = ""  # optional short Hinglish story pill above the headline, such as the text it comes from
+    kicker: str = ""  # optional short Hinglish context pill below headline, such as who faces whom
     allow_devanagari: bool = False  # deliberate per-story override when Devanagari script is needed
     options: list[ThumbOption]  # three frames to choose from
     pick: int = Field(1, ge=1)  # which option becomes the cover, counted from 1
@@ -88,12 +88,12 @@ class Release(BaseModel):
     description: str  # the story's hook and context; the sources and hashtags are appended
     pinned_comment: str = ""  # the channel's first comment: a question only this story raises, posted and pinned by hand
     tags: list[str] = []
-    hashtags: list[str] = []  # shown above the title; 2-5, the first is usually #Shorts
+    hashtags: list[str] = []  # shown above the title; 2-5, the format's own first (release.format_hashtag)
     thumbnail: Thumbnail | None = None
     read: PublicRead | None = None
     playlist: str = ""  # the playlist it joins: filled in from the roadmap
-    size: tuple[int, int] = (1080, 1920)  # the cover's size and shape: filled in from the film's format
-    shape: str = "9x16"
+    size: tuple[int, int] = Field(default_factory=lambda: film_format().size)  # the cover's size and shape: filled in from the film's format
+    shape: str = Field(default_factory=lambda: film_format().shape)
 
 
 def load_release(root: Path, slug: str) -> Release | None:
@@ -244,6 +244,8 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add("hashtags_valid", not bad, f"hashtags are # and one word: {bad}")
     lo, hi = c["hashtags_min"], c["hashtags_max"]
     g.add("hashtags_count", lo <= len(r.hashtags) <= hi, f"{len(r.hashtags)} hashtags, want {lo}..{hi}")
+    first = c["format_hashtag"]
+    g.add("hashtag_of_the_format", not first or r.hashtags[:1] == [first], f"the first hashtag says what kind of film it is: {first}")
     tag_chars = sum(len(x) + (2 if " " in x else 0) for x in r.tags) + max(0, len(r.tags) - 1) + 25  # + the marker tag
     g.add("tags_length", tag_chars <= c["tags_max_chars"], f"tags take {tag_chars} characters, want <= {c['tags_max_chars']}")
     if r.thumbnail is None:
@@ -365,17 +367,17 @@ def release_dir(root: Path, slug: str) -> Path:
 
 
 def build(root: Path, slug: str, duration: float) -> dict:
-    """Check and package an approved film; returns the manifest. Raises ReleaseError."""
+    """Check and package a reviewed film; returns the manifest. Raises ReleaseError."""
     led = Ledger.load(root)
     v = led.video(slug)
     if v is None or not v.sha256:
-        raise ReleaseError(f"{slug} is not an approved film in the ledger: run review and approve first")
+        raise ReleaseError(f"{slug} is not a reviewed film in the ledger: run make and review first")
     mp4 = build_dir(root, slug) / "output" / f"{slug}.mp4"
     if not mp4.exists():
         raise ReleaseError(f"{mp4.relative_to(root)} is missing: run make")
     sha = file_sha256(mp4)
     if sha != v.sha256:
-        raise ReleaseError("the video changed since it was approved: review and approve it again")
+        raise ReleaseError("the video changed since it was reviewed: review it again")
     d = load_all(episode_dir(root, slug))
     r = load_release(root, slug)
     if r is not None:  # the sheet is what the reader reads, so it is written before the gate

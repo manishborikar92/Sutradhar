@@ -59,7 +59,7 @@ def fake_thumbnails(root, release=RELEASE, **report):
     out = TH.thumbs_dir(root, SAMPLE)
     out.mkdir(parents=True, exist_ok=True)
     posters = []
-    for it in TH.items(r.thumbnail):
+    for it in TH.items(r):
         Image.new("RGB", (it["w"], it["h"]), (120, 60, 30)).save(out / f"{it['name']}.jpg")
         p = {
             "name": it["name"],
@@ -137,6 +137,7 @@ class FakeGoogle:
         self.thumbnails: list[tuple[str, str]] = []  # (video, its uploadStatus when the thumbnail was set)
         self.captions: dict[str, list[dict]] = {}
         self.caption_status = 200
+        self.caption_word = b"namaste"  # a word the uploaded captions must carry
         self.reads_to_process = 1  # reads of a new video before YouTube calls it processed
         self.new_playlist_lag = 0  # reads of a new playlist that answer playlistNotFound
         self.not_yet_found: dict[str, int] = {}
@@ -194,7 +195,7 @@ class FakeGoogle:
                 return self._json(self.caption_status, {"error": {"message": "scope", "errors": [{"reason": "insufficientPermissions"}]}})
             assert headers["Content-Type"].startswith("multipart/related; boundary=")
             head = json.loads(data.split(b"\r\n\r\n", 1)[1].split(b"\r\n--", 1)[0])["snippet"]
-            assert b"namaste" in data and head["isDraft"] is False
+            assert self.caption_word in data and head["isDraft"] is False
             tracks = self.captions.setdefault(head["videoId"], [])
             tracks.append({"id": f"cap{len(tracks) + 1}", "snippet": {"language": head["language"], "name": head["name"], "trackKind": "standard"}})
             return self._json(200, {"id": tracks[-1]["id"]})
@@ -335,7 +336,7 @@ def test_the_slot_works_without_a_time_zone_database(monkeypatch):
 
 
 # ------------------------------------------------------------------ the release gate
-def test_a_good_release_packages_the_approved_film(packaged):
+def test_a_good_release_packages_the_reviewed_film(packaged):
     rdir = R.release_dir(packaged, SAMPLE)
     names = ["captions.srt", "cover.jpg", "manifest.json", "metadata.json", "metadata.md", "video.mp4"]
     assert sorted(p.name for p in rdir.iterdir()) == names
@@ -512,10 +513,20 @@ def test_a_title_is_never_used_twice(root):
     assert any(f.startswith("title_unique") for f in g.failures())
 
 
-def test_only_the_approved_video_is_packaged(root):
+def test_nothing_is_uploaded_before_the_owner_has_approved_the_film(packaged, google):
+    turn_on(packaged)
+    led = Ledger.load(packaged)
+    led.video(SAMPLE).approved_at = ""
+    led.save()
+    with pytest.raises(PB.PublishError, match="the owner has not approved"):
+        PB.publish(packaged, SAMPLE, yt(packaged))
+    assert not google.videos
+
+
+def test_only_the_reviewed_video_is_packaged(root):
     mp4 = root / "build" / SAMPLE / "output" / "sample.mp4"
     mp4.write_bytes(mp4.read_bytes() + b"x")
-    with pytest.raises(R.ReleaseError, match="changed since it was approved"):
+    with pytest.raises(R.ReleaseError, match="changed since it was reviewed"):
         R.build(root, SAMPLE, 3.0)
 
 
@@ -814,8 +825,8 @@ def test_two_films_get_two_days(packaged, google):
     turn_on(packaged)
     PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
     led = Ledger.load(packaged)
-    assert PB._taken(led, "other") == [SLOT]
-    assert S.next_slot("18:30", "Asia/Kolkata", PB._taken(led, "other"), 90, AT) == "2026-12-13T13:00:00Z"
+    assert PB.taken(led, "other") == [SLOT]
+    assert S.next_slot("18:30", "Asia/Kolkata", PB.taken(led, "other"), 90, AT) == "2026-12-13T13:00:00Z"
 
 
 def published(root):
@@ -856,7 +867,7 @@ def test_sync_sees_a_film_made_private_with_no_date_and_frees_its_slot(packaged,
     led = Ledger.load(packaged)
     v = led.video(SAMPLE)
     assert v.status == "withdrawn" and v.youtube["privacy"] == "private" and v.youtube["id"] == vid
-    assert PB._taken(led, "other") == [] and led.live_video_for(v.story_id) is None
+    assert PB.taken(led, "other") == [] and led.live_video_for(v.story_id) is None
 
 
 def test_a_second_sync_changes_nothing(packaged, google):
@@ -958,3 +969,33 @@ def test_the_sign_in_needs_every_permission(monkeypatch):
     monkeypatch.setattr(net, "transport", answer(A.SCOPES[0]))
     with pytest.raises(AuthError, match="did not grant"):
         A.exchange("cid", "sec", "code", "v", "http://127.0.0.1:5/")
+
+
+def scheduling(root, words=""):
+    """The run's last stage on this film, as `run <slug>` reaches it."""
+    from sutradhar.run import orchestrator as O
+    from sutradhar.run.state import load_state
+
+    st = load_state(root / "episodes" / SAMPLE, SAMPLE)
+    c = O.Ctx(root, SAMPLE, st, approved=words)
+    out = O.STAGE_FUNCS["schedule"](c)
+    st.stage("schedule").outputs = out.outputs  # as the run keeps them
+    O.save_state(root / "episodes" / SAMPLE, st)
+    return out
+
+
+def test_an_upload_that_fails_keeps_the_yes_and_the_time_it_was_given_for(packaged, google, monkeypatch):
+    turn_on(packaged)
+    monkeypatch.setattr(YouTube, "from_env", classmethod(lambda cls, root, **k: yt(packaged)))
+    slots = iter(["2099-01-05T13:00:00Z", *["2099-01-06T13:00:00Z"] * 9])
+    monkeypatch.setattr(PB, "next_slot", lambda *a, **k: next(slots))
+    asked = scheduling(packaged)
+    assert asked.status == "ask_owner" and asked.show["goes_public"] == "2099-01-05T13:00:00Z"
+    google.token_error = "invalid_grant"
+    failed = scheduling(packaged, "yes, schedule it")
+    assert failed.status == "blocked" and "invalid_grant" in failed.message and not google.videos
+    google.token_error = ""
+    done = scheduling(packaged)
+    assert done.status == "done", (done.message, done.show)
+    (v,) = google.videos.values()
+    assert v["status"]["publishAt"] == "2099-01-05T13:00:00Z", "the time the owner approved, not the next free one"

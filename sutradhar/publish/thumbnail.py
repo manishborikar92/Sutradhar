@@ -1,4 +1,4 @@
-"""Designed covers in the film's own shape (9:16 for a Short): `python -m sutradhar thumbnail <slug>`.
+"""Designed covers in the film's own shape: `python -m sutradhar thumbnail <slug>`.
 
 `04_release.yaml` picks three frames from the film (`thumbnail.options`) with a short Hinglish
 eyebrow/headline/kicker lockup in the upper sky above the hero. The renderer draws the clean frame
@@ -157,7 +157,7 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
     for p in report["posters"]:
         if (p["w"], p["h"]) != tuple(r.size):
             misshapen.append(f"{p['name']} ({p['w']}x{p['h']})")
-        need = c["min_text_share_portrait"]
+        need = c["min_text_share"]
         if p["px_share"] < need:
             small.append(f"{p['name']} {p['px_share']:.3f} < {need}")
         if p["contrast"] < c["min_contrast"]:

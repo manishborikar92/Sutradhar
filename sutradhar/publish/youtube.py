@@ -232,7 +232,7 @@ class YouTube:
         self._raise(r, "videos.insert (resume)")
         return None
 
-    def send(self, session: str, path: Path, offset: int, chunk: int, progress=None, tries: int = 5) -> Uploaded:
+    def send(self, session: str, path: Path, offset: int, chunk: int, progress=None, *, tries: int) -> Uploaded:
         """Send the file from `offset` in chunks; after a dropped connection or a 5xx, ask the
         session where it stands and carry on from there."""
         size = path.stat().st_size
