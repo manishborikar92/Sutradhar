@@ -8,7 +8,7 @@ Every episode folder holds episode.yaml, film.mjs (the picture) and score.py (th
     01_story/script.yaml        Story Writer        every line the narrator says, each resting on dossier facts
     01_story/read_through.yaml  Story Editor        the script read as a newcomer hears it, before any voice
     02_bible.yaml               Creative Director   tone, palette, the cast and places from the libraries, music
-    03_timeline.yaml            Editor              tempo grid, sections, events, texts, silences, bridges
+    03_timeline.yaml            Editor              tempo grid, sections, events, texts, pauses, bridges
     04_release.yaml             Publisher           titles, description, tags, thumbnail lockup
 
 The timeline is the one source of time: film.mjs anchors every plate to a word of the narration
@@ -30,7 +30,7 @@ class Brief(BaseModel):
     topic: str
     story_id: str = ""  # the claimed story's id (ledger/videos.yaml); the duplicate check works from it
     language: str = "hi"
-    format: str = "short"  # the kind of film (config.yaml `formats`): its size, its longest length
+    format: str = ""  # the kind of film (config.yaml `formats`; `default_format` when unsaid)
     duration: float = Field(gt=3)
     fps: int = 30
     voice: bool = True
@@ -97,7 +97,7 @@ class Story(BaseModel):
 class Music(BaseModel):
     """The film's band and harmony: the score plays exactly this ensemble, led by `lead`."""
 
-    ensemble: list[str]  # instrument names, as sutradhar.audio.instruments.NAMES spells them
+    ensemble: list[str]  # instrument names, from those the channel keeps (config sound.keep.instruments)
     lead: str = "bansuri"  # the instrument that carries the melody through the film
     mode: str  # a scale from sutradhar.audio.theory.SCALES
     tonic: str = "D"  # the Sa the whole score is pitched on: C, C#, D ... B (octave 3)
@@ -110,12 +110,14 @@ class CastMember(BaseModel):
     """A character of the film, cast from the library (theatre/cast). `id` is the name the beats
     and the film use, the id the puppet carries on screen (a cast entry that takes an argument,
     like nakshatra(k), is seen as any of its figures); `names` are how the narration names the
-    character, each form as spoken, so the continuity check can see who a line is about;
+    character, each form as spoken, so the continuity check can see who a line is about; `forms`
+    are other library entries the character appears as (a god who walks in disguise is still himself);
     `not_in` are phrases where a name means something else (a source's title, a place)."""
 
     id: str
     identity: str  # the library entry: "shiva", or "nakshatra(3)" for one that takes an argument
     role: str = ""
+    forms: list[str] = []
     names: list[str] = []
     not_in: list[str] = []
 
@@ -139,7 +141,7 @@ class Bible(BaseModel):
 
 
 class Section(BaseModel):
-    environment: str = ""
+    environment: str = ""  # the place heard in the bed: one the channel keeps (config sound.keep.places), or none
     id: str
     t: float
     mood: str = ""
@@ -172,20 +174,25 @@ class Text(BaseModel):
 
 class Bridge(BaseModel):
     t: float
-    kind: Literal["J", "L", "carry", "crossfade"]
+    kind: Literal["J", "L"]
     sound: str
 
 
 class Pause(BaseModel):
     start: float
     end: float
-    depth_db: float = Field(9, gt=0, le=24)
+    depth_db: float = Field(4, gt=0, le=6)  # how far the music dips; the bed under it never does
     reason: str = Field(min_length=4)
+
+    @model_validator(mode="after")
+    def _forward(self):
+        if not self.start < self.end:
+            raise ValueError(f"a pause ends after it starts: {self.start} to {self.end}")
+        return self
 
 
 class Timeline(BaseModel):
     pauses: list[Pause] = []
-    silence_reasons: list[str] = []
     bpm: float = Field(gt=20, lt=300)
     beats_per_bar: int = 4
     offset: float = 0.0
@@ -193,7 +200,6 @@ class Timeline(BaseModel):
     cues: dict[str, float] = {}
     events: list[Event] = []
     texts: list[Text] = []
-    silences: list[tuple[float, float]] = []
     bridges: list[Bridge] = []
 
     @model_validator(mode="after")
@@ -293,11 +299,10 @@ class ReadThrough(BaseModel):
     recorded, as a newcomer would hear it. `script` is the digest of the script it was read
     on (`python -m sutradhar check` prints the current one), so a changed script is read
     again. `answers` answers each question in config.yaml story_edit.questions; a film may add
-    questions of its own. `approved` is the owner's sign-off on the story and script, before any voice credits are spent."""
+    questions of its own."""
 
     script: str = ""
     reader: str = "story editor"
-    approved: bool = False
     answers: dict[str, Answer] = {}
     changes: str = ""
 

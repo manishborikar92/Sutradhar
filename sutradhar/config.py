@@ -1,9 +1,11 @@
 """Settings from config.yaml. The repository's own file is the one place a value is written, with
 its reason beside it; another root's file (a test's) is read over it.
 
-The file is set for a Short. A film names its format in 00_brief.yaml, and config.yaml `formats`
-says what each format is: its picture size, its longest length, where captions may stand, and any
-other setting it changes (`settings`). Code asks for a film's settings, never for a Short's.
+What stands in the file is true of every film. What depends on the kind of film stands under
+`formats`: its picture size, its longest length, where captions may stand, its guide, and every
+setting that differs (`settings`, in the file's own shape). A film names its format in 00_brief.yaml;
+code asks for that film's settings. A setting one format has, every format must give: none is
+guessed from another's.
 """
 
 from __future__ import annotations
@@ -18,22 +20,21 @@ from pydantic import BaseModel, Field
 
 from .paths import ROOT, episode_dir
 
-DEFAULT_FORMAT = "short"
-
 
 class Format(BaseModel):
-    """What a kind of film is: everything that differs between a Short and a longer film."""
+    """What a kind of film is: everything that differs from one kind to another."""
 
     name: str
     size: tuple[int, int]  # the picture, width and height in pixels
     max_duration_s: float = Field(gt=3)
     safe: dict[str, int]  # top, left, right, bottom: captions stay inside (YouTube draws over the rest)
     captions: dict[str, int]  # bottom_y and max_line_width, in pixels
-    settings: dict = {}  # whatever else it changes in config.yaml, in the same shape
+    guide: str  # how a film of this kind is told, made and released (docs/formats/)
+    settings: dict = {}  # every other setting that depends on it, in config.yaml's shape
 
     @property
     def shape(self) -> str:
-        """ "9x16" for a Short: names the cover's files."""
+        """The sides in lowest terms, as in 16x9: names the cover's files."""
         w, h = self.size
         return f"{w // gcd(w, h)}x{h // gcd(w, h)}"
 
@@ -52,29 +53,45 @@ def _read(p: Path) -> dict:
 @lru_cache(maxsize=16)
 def _load(path: str, fmt: str) -> dict:
     data = _merge(_read(ROOT / "config.yaml"), _read(Path(path)))
-    return _merge(data, _format(data, fmt).settings)
+    own = _format(data, fmt)
+    said = _keys(own.settings)
+    unsaid = {k for f in data["formats"].values() for k in _keys(f.get("settings") or {})} - said - _keys(data)
+    if unsaid:
+        raise ValueError(f"format {own.name!r} must say {', '.join(sorted(unsaid))} under formats.{own.name}.settings in config.yaml")
+    return _merge(data, own.settings)
+
+
+def _keys(d: dict, at: str = "") -> set[str]:
+    """Every setting's full name: story.max_hook_s."""
+    return {k for n, v in d.items() for k in (_keys(v, f"{at}{n}.") if isinstance(v, dict) else {f"{at}{n}"})}
 
 
 def _format(data: dict, name: str) -> Format:
-    on = data["formats"]
+    on, name = data["formats"], name or data["default_format"]
     if name not in on:
         raise ValueError(f"no film format {name!r}: config.yaml formats has {', '.join(on)}")
     return Format(name=name, **on[name])
 
 
-def config(root: Path = ROOT, fmt: str = DEFAULT_FORMAT) -> dict:
-    """The settings for a film of this format in the repository at `root` (cached; tests pass a temp root)."""
+def config(root: Path = ROOT, fmt: str = "") -> dict:
+    """The settings for a film of this format in the repository at `root`; `default_format` when none is
+    named (cached; tests pass a temp root)."""
     return _load(str(Path(root) / "config.yaml"), fmt)
 
 
-def film_format(root: Path = ROOT, name: str = DEFAULT_FORMAT) -> Format:
+def formats(root: Path = ROOT) -> list[str]:
+    """The kinds of film that are switched on."""
+    return list(config(root)["formats"])
+
+
+def film_format(root: Path = ROOT, name: str = "") -> Format:
     return _format(config(root), name)
 
 
 def format_of(root: Path, slug: str) -> Format:
     """The format a film names in its brief."""
     brief = _read(episode_dir(root, slug) / "00_brief.yaml")
-    return film_format(root, brief.get("format") or DEFAULT_FORMAT)
+    return film_format(root, brief.get("format") or "")
 
 
 def film_config(root: Path, slug: str) -> dict:

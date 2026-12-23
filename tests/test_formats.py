@@ -25,7 +25,15 @@ WIDE = {
     "max_duration_s": 1200,
     "safe": {"top": 40, "left": 64, "right": 1216, "bottom": 680},
     "captions": {"bottom_y": 660, "max_line_width": 900},
-    "settings": {"story": {"max_hook_s": 12.0}, "elevenlabs": {"film_credit_budget": 5000}},
+    "guide": "docs/formats/wide.md",
+    "settings": {
+        "story": {"max_hook_s": 12.0, "max_tail_s": 20.0},
+        "script": {"max_speech_share": 0.8},
+        "elevenlabs": {"film_credit_budget": 5000},
+        "film": {**config()["film"], "shot_s": [3.0, 9.0], "max_shot_s": 20.0},
+        "release": {"format_hashtag": ""},
+        "thumbnail": {"min_text_share": 0.1},
+    },
 }
 
 
@@ -63,7 +71,8 @@ def test_a_format_changes_only_the_settings_it_names(wide):
     c, short = film_config(wide, SAMPLE), config(wide)
     assert c["story"]["max_hook_s"] == 12.0 and short["story"]["max_hook_s"] == 3.0
     assert c["elevenlabs"]["film_credit_budget"] == 5000 and c["elevenlabs"]["voice_id"] == short["elevenlabs"]["voice_id"]
-    assert c["story"]["max_turn_share"] == short["story"]["max_turn_share"] and c["film"] == short["film"]
+    assert c["story"]["max_turn_share"] == short["story"]["max_turn_share"] and c["film"]["cast"] == short["film"]["cast"]
+    assert c["film"]["shot_s"] == [3.0, 9.0] and short["film"]["shot_s"] == [1.8, 4.5]
     d = load_all(episode_dir(wide, SAMPLE))
     late = d["story"].model_copy(update={"hook": {"t": 8.0, "what": "the king sets out"}})
     assert G.gate_story(late, 24, wide, "wide").checks["hook_in_film"][0]

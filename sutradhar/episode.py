@@ -4,7 +4,7 @@
     title: { hi: "राजा और ऋषि", en: "The King and the Sage" }
     duration: 24.0
     seed: 20261211
-    audio: { voice_duck_db: 9.0, duck_effects: 0.4 }   # how far the score steps aside for the voices, if the film speaks
+    audio: { voice_rooms: [{ t: 0, room: hall }] }     # how the narration is prepared, if the film speaks
     master: { lufs: -14.0, true_peak: -1.5 }
 
 Named times live here (cues) and in 03_timeline.yaml (sections, events anchored to the
@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from .config import format_of
+from .config import film_format, format_of
 from .paths import episode_dir
 
 SLUG_RE = r"^[a-z0-9][a-z0-9_-]{1,60}$"
@@ -31,28 +31,20 @@ class Title(BaseModel):
 
 
 class AudioSpec(BaseModel):
-    """Narration comes from the takes of a narrated film (00_brief.yaml voice: true); this only
-    says how far the score steps aside for it: music and beds dip `voice_duck_db` under a
-    line (easing in just before it and out after it), effects `duck_effects` of that.
+    """Narration comes from the takes of a narrated film (00_brief.yaml voice: true). How far it stands
+    over the background is the channel's (config.yaml `sound`), the same in every film.
 
     The voice itself is prepared the way a dialogue editor would: `voice_clarity` scales a
     clean-up EQ (0 leaves the takes as recorded), `de_ess_db` is the most the "s" band may be
     turned down (0 = off) and `voice_rooms` puts the voice in the scene's space over time:
     keys {t: seconds or cue, room: a preset from config sound.rooms (dry, open, chamber, hall,
-    cave) or {size, wet, bright}}. With no keys the voice is in open air. Where a line would
-    still not stand `voice_clear_db` over the score (a quiet line, a loud bar), the bed dips
-    further under it, by at most `voice_clear_max_db` (0 = off)."""
+    cave) or {size, wet, bright}}. With no keys the voice is in open air."""
 
-    voice_duck_db: float = Field(9.0, ge=0.0, le=24.0)
-    ambience_duck_db: float = Field(1.25, ge=0, le=3)
     speaker_trim_db: dict[str, float] = {}
     line_trim_db: dict[str, float] = {}
-    duck_effects: float = Field(0.4, ge=0.0, le=1.0)
     voice_clarity: float = Field(1.0, ge=0.0, le=2.0)
     de_ess_db: float = Field(6.0, ge=0.0, le=12.0)
     voice_rooms: list[dict] = Field(default_factory=list)
-    voice_clear_db: float = Field(6.0, ge=0.0, le=18.0)
-    voice_clear_max_db: float = Field(9.0, ge=0.0, le=18.0)
 
 
 class MasterSpec(BaseModel):
@@ -65,8 +57,8 @@ class EpisodeSpec(BaseModel):
     title: Title = Title()
     duration: float = Field(gt=3.0)
     fps: int = 30
-    width: int = 1080  # both from the film's format (load_episode)
-    height: int = 1920
+    width: int = Field(default_factory=lambda: film_format().size[0])  # both from the film's format (load_episode)
+    height: int = Field(default_factory=lambda: film_format().size[1])
     seed: int = 20261211
     cues: dict[str, float] = {}
     audio: AudioSpec = AudioSpec()

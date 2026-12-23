@@ -1,4 +1,4 @@
-"""Sutradhar: a code-only animation studio for vertical shorts.
+"""Sutradhar: a code-only animation studio for films of the Indian epics and Puranas.
 
 An episode folder (episodes/<slug>/) holds the production documents, the scene and the
 score; `python -m sutradhar make <slug>` checks every stage, makes the sound and the

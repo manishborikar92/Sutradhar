@@ -35,15 +35,43 @@ run:
   min_free_gb: 5              # free disk needed to render
 
 # ---------------------------------------------------------------- the kinds of film
-# A film names its format in 00_brief.yaml (`format`, short when unsaid). Every other setting in
-# this file is set for a Short; another format changes what it must under `settings`, in this
-# file's own shape. Only Shorts are switched on: a new format is the owner's decision.
+# Everything outside this block is true of every film. What depends on the kind of film stands here,
+# under its format, and nowhere else: a film names its format in 00_brief.yaml (`format`), and its
+# `guide` says how such a film is told and released. `settings` has this file's own shape; a setting
+# one format gives, every format must give. A new format is the owner's decision.
+default_format: short         # what a brief that names none gets
 formats:
   short:
+    guide: docs/formats/short.md
     size: [1080, 1920]
     max_duration_s: 180
     safe: { top: 288, left: 48, right: 935, bottom: 1530 }  # above YouTube's bottom controls (y >= 1540), left of its buttons
     captions: { bottom_y: 1506, max_line_width: 760 }
+    settings:
+      story:
+        max_hook_s: 3.0             # the viewer-stopping hook lands inside the first 3 seconds
+        max_tail_s: 3.0             # the film ends at most this long after its last spoken word (the curtain closes, no long music tail)
+      script:
+        max_speech_share: 0.92      # estimated speech with its breaths may use at most this share of the film (the references narrate nearly wall to wall)
+      elevenlabs:
+        film_credit_budget: 1200    # most a film may spend on voice, retakes included, until the channel earns
+      # The reference films were measured with sutradhar.gates.film.measure (2026-12-20): a 179 s and a
+      # 153 s Hindi mythology Short told as painted puppet theatre. A film is held to their range, the
+      # plan to their pace.
+      film:
+        shot_s: [1.8, 4.5]           # the median shot length a plan may have (references: 2.3 and 4.0 s)
+        max_shot_s: 9.0              # no plate held longer: split it on the narration's phrases
+        max_transition_share: 0.45   # at most this share of the joins are dissolves, dips, flashes or doors
+        reference:
+          motion_median: [1.6, 2.57]   # frame-to-frame change (grey 72x128 at 10 fps)
+          motion_tolerance: 0.8        # a film moves at least this share of the references' lowest
+          still_share: [0.149, 0.294]  # share of near-still frames
+          still_tolerance: 1.3         # a film is still at most this times the references' highest
+          max_walled_share: 0.08       # the frame boxed in by side walls (a curtain call's worth at most)
+      release:
+        format_hashtag: "#Shorts"    # the first hashtag, which tells YouTube and the viewer what it is
+      thumbnail:
+        min_text_share: 0.05         # the headline's letters: at least 96 px (112 px target) of the cover's 1920
 
 voice:
   usage_max_age_minutes: 60   # a recorded voice-credit check older than this is not trusted
@@ -51,17 +79,14 @@ voice:
   default_chars_per_video: 900  # estimate before a script exists
 
 story:
-  max_hook_s: 3.0             # viewer-stopping hook must land inside the first 3 seconds
   min_turn_share: 0.35        # earliest share of the film where the main turn may land
   max_turn_share: 0.85        # latest share of the film where the main turn may land
-  max_tail_s: 3.0             # a narrated film ends at most this long after its last spoken word (the curtain closes, no long music tail)
 
 script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
   min_hooks: 3                # opening hook candidates compared in 01_story/script.yaml (hooks_considered)
   target_aksharas_per_second: 6.0  # the reference films' narration pace (measured), used to estimate spoken duration
-  max_speech_share: 0.92      # estimated speech with its breaths may use at most this share of the film (the references narrate nearly wall to wall)
   cliche_openings:
     - "एक बार की बात है"
     - "बहुत समय पहले"
@@ -107,8 +132,7 @@ elevenlabs:
   voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj - Calm Devotional Narrator", the channel's narrator (Manish's pick, 2026-12-12)
   voice_name: Viraj
   # Assign recurring character voices in 01_story/script.yaml under voices (who -> voice id).
-  credits_per_char: 0.50           # what a take costs per prompt char, direction tags included (measured on ketaki-curse and dadhichi-vajra; 1.0 list ceiling)
-  film_credit_budget: 1200         # most a film may spend on voice, retakes included, until the channel earns
+  credits_per_char: 0.50           # what a take costs per prompt char, direction tags included (measured on two recorded films; 1.0 list ceiling)
   output_format: mp3_44100_128
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
   seed: 20261211
@@ -124,38 +148,42 @@ voice_qa:
   retakes: 1                       # at most one paid retake per line, only when QA fails
 
 # ---------------------------------------------------------------- the picture
-# The reference films the house style follows were measured with sutradhar.gates.film.measure
-# (2026-12-20): a 179 s and a 153 s Hindi mythology Short told as painted puppet theatre. A film
-# is held to their range; the plan to their pace.
+# How a film is paced and how much it moves depends on its format (`formats`).
 film:
-  shot_s: [1.8, 4.5]           # the median shot length a plan may have (references: 2.3 and 4.0 s)
-  max_shot_s: 9.0              # no plate held longer: split it on the narration's phrases
-  max_transition_share: 0.45   # at most this share of the joins are dissolves, dips, flashes or doors
+  staging: { scenes: 2, options: [2, 3] }  # at least this many key scenes tried as stills, each staged this many ways
+  max_frame_ms: 900            # the median time a storyboard frame may take to draw (old look 105, moonlit 250)
   storyboard_at: 0.6           # where in each shot its storyboard frame is taken
   # How alike two characters may look (theatre/cast/likeness.mjs: 1 is the same picture). Measured
-  # on the library: Daksha and Brahma as first drawn (white hair and beard, the same tiered crown,
-  # plume and sash) score 0.74, head 0.84; the most alike distinct pair scores 0.72, head 0.80.
+  # on the library: two elders first drawn with the same white hair and beard, tiered crown, plume and
+  # sash score 0.74, head 0.84; the most alike distinct pair scores 0.72, head 0.80.
   cast:
     likeness: 0.73             # head and figure together, for any two characters
     head: 0.82                 # the head alone (face, hair, crown, beard): viewers know a character by it
     same: 0.97                 # extras of one kin may resemble, never be the same picture
-  reference:
-    motion_median: [1.6, 2.57]   # frame-to-frame change (grey 72x128 at 10 fps)
-    motion_tolerance: 0.8        # a film moves at least this share of the references' lowest
-    still_share: [0.149, 0.294]  # share of near-still frames
-    still_tolerance: 1.3         # a film is still at most this times the references' highest
-    max_walled_share: 0.08       # the frame boxed in by side walls (a curtain call's worth at most)
 
 # ---------------------------------------------------------------- sound
 # A limit on what reads as a fault, not on taste. A hall takes a second or two to fall 60 dB
-# (30-60 dB/s); a mix that collapses much faster and stays down is heard as the sound being cut
-# off. A film that wants a hard stop declares it at a hush: s.silence(t0, t1, cut=True).
+# (30-60 dB/s); a mix that collapses much faster and stays down is heard as the sound being cut off.
 sound:
+  # One steady background lies under every film (sutradhar/audio/bed.py): the engine lays it, sets the
+  # music level over it and never ducks it, so a film cannot leave a gap. Heard and chosen by the owner.
+  voice_over_background_db: 17.5  # how far the narration stands over the bed and the music together
+  lift_between_lines_db: 2.5      # how far the background rises while nobody speaks
+  bed_under_music_db: 4.0         # the bed lies this far under the music
+  effects_under_voice_db: { clear: 6, soft: 16 }  # the loudest moment of an effect, under the level of the voice
+  background_sinks_at_most_db: 9  # sound gate: the furthest the background may sink under its own level
+  # What a film may play, and nothing else: the owner listened to every sound and kept these. `clear` effects are
+  # heard as they are, `soft` ones only far back in the hall. An event whose sound is not here is seen, not heard.
+  keep:
+    instruments: [bansuri, ravanhatta, santoor, veena, sitar, swarmandal, dotara, jaltarang, temple bell, shankh, tanpura, shruti box, synth pad, mridangam, tabla, dholak, khol, damru, low drum]
+    effects:
+      clear: [bow, thud, wood, chop, clink, chime, splash, coo]
+      soft: [rumble, impact, vajra, whoosh, soul, wing, step, cloth, stamp]
+    places: [crickets, breeze]
   max_fall_db_per_s: 90       # sound gate and mix gate: fastest sustained fall over 0.3 s
   # A line is buried when its words sit less than this far over the rest of the mix, in the
   # speech band (300-3400 Hz), for more than `buried_share` of the time it is spoken.
-  # A film's mix aims higher (episode audio.voice_clear_db, 6 by default) and dips the bed
-  # further where it must; this is the floor the gate holds it to.
+  # The mix stands well over it (voice_over_background_db); this is the floor the gate holds it to.
   min_voice_over_bed_db: 3
   buried_share: 0.4
   # Rooms a film can put its voices in (episode audio.voice_rooms). Added to or overriding the
@@ -201,24 +229,21 @@ thumbnail:                 # 04_release.yaml `thumbnail`; `python -m sutradhar t
   kicker_max_chars: 28
   max_devanagari_share: 0.25  # Hinglish default: Roman script (set allow_devanagari: true only if a story needs it)
   min_option_gap: 1.0      # seconds between the options' frames
-  min_text_share_portrait: 0.05    # Poppins headline >= ~96 px (112 px target) / 1920
   min_contrast: 4.5        # letters against what is behind them (WCAG AA)
   min_subject_height: 0.33 # the main figure fills a third of the picture
 
-caption_style:             # Backgroundless Hindi word-sync standard (Noto Sans Devanagari)
-  style: backgroundless_word_sync
+caption_style:             # how a spoken line is broken into captions
   max_phrase_aksharas: 21  # Hindi-grammar-aware phrase budget (postpositions & compound verbs kept whole)
-  max_line_aksharas: 15
-  font: Noto Sans Devanagari
+  max_line_aksharas: 15    # a phrase's natural line
 
 publish:
   lead_minutes: 90                 # a slot closer than this goes to the next day
   processing_wait_minutes: 20
   chunk_mb: 8
-  thumbnail: true                  # custom cover, set once YouTube has processed the video (Shorts drop one set earlier)
+  thumbnail: true                  # custom cover, set once YouTube has processed the video (one set earlier can be dropped)
   captions: true                   # upload the release's captions.srt as a published track (needs youtube.force-ssl)
   captions_name: Hindi
-  max_retries: 5
+  max_retries: 5                   # sending one part of the film is given up after this many failures in a row
 
 # Branch policy enforced on runs and agent Git workflows.
 git:

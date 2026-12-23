@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sutradhar"
 version = "2.0.0"
-description = "Code-only studio for Hindi mythological Shorts: research, story, narration, a puppet-theatre film drawn in code, a synthesized score, quality gates and release"
+description = "Code-only studio for Hindi films of the epics and Puranas: research, story, narration, a puppet-theatre film drawn in code, a synthesized score, quality gates and release"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -32,7 +32,8 @@ sutradhar = ["starter/*", "starter/01_story/*", "starter/01_research/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not slow'"
+markers = ["slow: makes a whole film; run `pytest -m slow` after changing the run, make or the renderer"]
 
 [tool.ruff]
 line-length = 160
