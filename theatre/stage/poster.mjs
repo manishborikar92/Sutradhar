@@ -1,15 +1,16 @@
 /**
- * The channel's thumbnail: one clean frame of the film (no captions) turned into a 9:16 Hinglish
+ * The channel's thumbnail: one clean frame of the film (no captions) turned into a Hinglish
  * upper-sky hero lockup (a gold eyebrow pill, a heavy Poppins headline, a dark kicker pill, the
  * hero framed below them with a warm rim halo):
  *   composePoster(src, spec, style, subjects) -> { canvas, report }
  *
- * spec: { w?: 1080, h?: 1920, headline, eyebrow?, kicker?, place?: "auto"|"top"|"bottom",
- *         zoom?, focus?: [x, y] } in source film pixels (1080x1920).
+ * spec: { w?, h? (the film's size), headline, eyebrow?, kicker?, place?: "auto"|"top"|"bottom",
+ *         zoom?, focus?: [x, y] } in source film pixels.
  * style: the lockup's tokens (POSTER below).
  * subjects: the figures on screen in that frame (stage/puppet.mjs: boxes, heads, key, alpha).
  */
 import { createCanvas } from '@napi-rs/canvas';
+import { FORMAT } from '../core/format.mjs';
 
 /** The lockup's look: Poppins 900, white with a gold line, a gold eyebrow pill, a navy kicker. */
 export const POSTER = {
@@ -174,9 +175,9 @@ function measureHeadlineBlock(c, rawText, style, maxW) {
   return { lines, ms, px, widest, h, fontFam, weight, lineGap };
 }
 
-/** Frame the hero cleanly in 9:16 portrait and letter the three-tier Hinglish lockup in the upper sky. */
+/** Frame the hero cleanly and letter the three-tier Hinglish lockup in the upper sky. */
 export function composePoster(src, spec, style, subjects = []) {
-  const W = spec.w || 1080, H = spec.h || 1920;
+  const W = spec.w || FORMAT.size[0], H = spec.h || FORMAT.size[1];
   const SRC_W = src.width, SRC_H = src.height;
   const out = createCanvas(W, H);
   const c = out.getContext("2d", { willReadFrequently: true });
@@ -270,7 +271,7 @@ export function composePoster(src, spec, style, subjects = []) {
   const ch = drawH / k;
   const map = ([x, y]) => [(x - cx) * k, (y - cy) * k + dstY];
 
-  // Continuous deep upper-sky gradient behind extended top strip + subtle vibrancy punch
+  // A deep sky under everything, then the picture with a little more punch
   const skyFill = c.createLinearGradient(0, 0, 0, Math.max(420, dstY + 260));
   skyFill.addColorStop(0, "rgb(11, 14, 24)");
   skyFill.addColorStop(1, "rgb(16, 20, 32)");
@@ -279,6 +280,9 @@ export function composePoster(src, spec, style, subjects = []) {
 
   c.filter = "contrast(1.10) saturate(1.16)";
   c.drawImage(src, cx, cy, cw, ch, 0, dstY, W, drawH);
+  if (dstY > 0) { // the sky above goes on: its own top turned over, so no edge shows
+    c.save(); c.translate(0, dstY); c.scale(1, -1); c.drawImage(src, cx, cy, cw, dstY / k, 0, 0, W, dstY); c.restore();
+  }
   c.filter = "none";
 
   // Warm rim halo behind main figure for mobile thumbnail pop

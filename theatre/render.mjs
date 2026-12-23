@@ -5,6 +5,8 @@
 //
 //   node theatre/render.mjs --episode <slug> --plan out.json           the director's shot plan
 //   node theatre/render.mjs --episode <slug> --stills 3,12.5 --out dir  frames, with who is on screen
+//        (--film <file> draws another film file of the episode: a staging trial)
+//   node theatre/render.mjs --episode <slug> --facts out.json          what every frame shows, painting nothing
 //   node theatre/render.mjs --episode <slug> --video out.mp4 --audio mix.wav [--workers 4]
 //   node theatre/render.mjs --episode <slug> --posters spec.json        the thumbnail options
 //   node theatre/render.mjs --episode <slug> --cast out.json --limits <json>  the film's cast reviewed
@@ -28,11 +30,12 @@ const dataFile = args.data || path.join(root, 'build', slug, 'film', 'episode.js
 if (fs.existsSync(dataFile)) setFormat(JSON.parse(fs.readFileSync(dataFile, 'utf8')).format);
 const { Composer } = await import('./stage/compose.mjs');
 const { composePoster, POSTER } = await import('./stage/poster.mjs');
-const { W, H } = await import('./core/frame.mjs');
+const { W, H, runDry } = await import('./core/frame.mjs');
+if (args.facts) runDry();
 const { review } = await import('./cast/review.mjs');
 
 async function load() {
-  const film = (await import(pathToFileURL(path.join(edir, 'film.mjs')).href)).default;
+  const film = (await import(pathToFileURL(path.join(edir, args.film || 'film.mjs')).href)).default;
   const data = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
   return { film, data };
 }
@@ -98,6 +101,14 @@ async function main() {
     console.log(args.plan);
     return;
   }
+  if (args.facts) {
+    const comp = new Composer(film, data, { dry: true });
+    const n = Math.round((data.duration || film.duration) * fps);
+    const frames = Array.from({ length: n }, (_, i) => comp.facts(i / fps));
+    const shots = comp.shots.map((s) => ({ t0: +s.t0.toFixed(3), t1: +s.t1.toFixed(3), place: s.spec?.place ?? null, size: s.size ?? null }));
+    fs.writeFileSync(args.facts, JSON.stringify({ fps, size: [W, H], shots, frames }));
+    return;
+  }
   if (args.cast) {
     // the film's cast: each puppet's design (is it the library's own?) and how alike they look
     const S = film.setup(data);
@@ -120,10 +131,13 @@ async function main() {
     for (const s of String(args.stills).split(',')) {
       const t = Number(s);
       const fi = Math.round(t * fps);
+      const began = performance.now();
       const cv = comp.frame(fi / fps, fi);
+      cv.getContext('2d').getImageData(0, 0, 1, 1);
+      const ms = Math.round(performance.now() - began);
       const name = `${t.toFixed(2)}.png`;
       fs.writeFileSync(path.join(out, name), cv.toBuffer('image/png'));
-      seen.push({ t, file: name, subjects: comp.subjects.map((x) => ({ id: x.id, box: x.box.map(Math.round), head: x.headC.map(Math.round), r: Math.round(x.headR), key: !!x.key })), texts: comp.texts });
+      seen.push({ t, file: name, ms, subjects: comp.subjects.map((x) => ({ id: x.id, box: x.box.map(Math.round), head: x.headC.map(Math.round), r: Math.round(x.headR), key: !!x.key })), texts: comp.texts });
     }
     fs.writeFileSync(path.join(out, 'stills.json'), JSON.stringify(seen, null, 1));
     return;

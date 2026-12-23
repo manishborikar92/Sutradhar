@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { FORMAT } from './format.mjs';
+import { DryCanvas } from './dry.mjs';
+import { facts } from '../stage/facts.mjs';
 
 export const [W, H] = FORMAT.size; // the film's format, set by the renderer before this is loaded
 export const LIGHT_SCALE = 0.25;
@@ -21,8 +23,13 @@ export function registerFonts() {
   fontsReady = true;
 }
 
+let dry = false;
+/** From here on every canvas paints nothing (core/dry.mjs): the film is run for its facts. */
+export function runDry() { dry = true; }
+
 export function canvas(w, h) {
-  return createCanvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  const size = [Math.max(1, Math.round(w)), Math.max(1, Math.round(h))];
+  return dry ? new DryCanvas(...size) : createCanvas(...size);
 }
 
 export class Frame {
@@ -50,6 +57,8 @@ export class Frame {
     ctx.fillRect(0, 0, W, H);
     lx.setTransform(1, 0, 0, 1, 0, 0);
     lx.clearRect(0, 0, this.light.width, this.light.height);
+    this.facts = facts(); // what this frame shows (stage/facts.mjs)
+    this.lit = null; // the light the place sets (stage/light.mjs)
     this.subjects = []; // who is on screen this frame: puppets (stage/puppet.mjs) and appear()
   }
 

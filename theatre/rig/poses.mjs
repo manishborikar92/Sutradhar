@@ -2,13 +2,14 @@
 // puppet alive (the sway on its strings, the breath, the settle after a move).
 import { drift, mix, lerp, clamp, smooth } from '../core/math.mjs';
 
+// No pose smiles: a face is calm until a film asks for more (puppet's face: { smile: 0.3 }).
 // angle sign: negative swings a limb toward the figure's front (+x), positive toward its back
 export const POSES = {
   stand: { j: { armB: 10, foreB: -8, armF: -10, foreF: -12, thighB: 3, thighF: -3, shinB: 0, shinF: 0, head: 0, torso: 0 } },
   standHold: { j: { armB: 12, foreB: -6, armF: -18, foreF: -40, thighB: 4, thighF: -4 }, hands: { F: 'fist' } },
   namaste: { j: { armB: -25, foreB: -114, armF: 25, foreF: 137, head: 6, torso: 2, thighB: 3, thighF: -3 }, face: { open: 0.85, brow: 'calm' } },
-  bless: { j: { armB: 10, foreB: -10, armF: -40, foreF: -112, head: 0, thighB: 3, thighF: -3 }, face: { open: 0.85, smile: 0.3 } },
-  blessHigh: { j: { armB: 14, foreB: -12, armF: -118, foreF: -22, head: -10, torso: -3, thighB: 3, thighF: -3 }, face: { open: 0.8, smile: 0.4 } },
+  bless: { j: { armB: 10, foreB: -10, armF: -40, foreF: -112, head: 0, thighB: 3, thighF: -3 }, face: { open: 0.85 } },
+  blessHigh: { j: { armB: 14, foreB: -12, armF: -118, foreF: -22, head: -10, torso: -3, thighB: 3, thighF: -3 }, face: { open: 0.8 } },
   point: { j: { armB: 10, foreB: -6, armF: -84, foreF: -6, head: 0, thighB: 3, thighF: -3 }, face: { brow: 'stern' } },
   lookUp: { j: { armB: 14, foreB: -10, armF: -28, foreF: -30, head: -24, torso: -4, thighB: 3, thighF: -3 }, face: { lookY: -1, brow: 'lift', look: 0.6 } },
   shade: { j: { armB: 12, foreB: -8, armF: -40, foreF: -128, head: -8, torso: -2, thighB: 3, thighF: -3 }, face: { look: 1, brow: 'lift' } },
@@ -22,7 +23,11 @@ export const POSES = {
   sitTired: { j: { thighF: -122, shinF: 128, thighB: -90, shinB: 160, footB: -60, torso: 12, head: 16, armB: -6, foreB: -40, armF: -46, foreF: -36 }, face: { open: 0.6, brow: 'sad', lookY: 0.6 } },
   lie: { root: { rot: -90 }, j: { thighF: 4, shinF: 6, thighB: -2, shinB: 4, armF: 6, foreF: -6, armB: -8, foreB: -4, head: -4, torso: 0 }, face: { open: 0 } },
   lieCurl: { root: { rot: -90 }, j: { thighF: -20, shinF: 30, thighB: -10, shinB: 24, armF: -20, foreF: -30, armB: 10, foreB: -20, head: 8, torso: 0 }, face: { open: 0 } },
-  onLeg: { j: { thighB: -4, thighF: -64, shinF: 140, footF: 10, armB: 14, foreB: -12, armF: -40, foreF: -112, torso: 0 }, face: { open: 0.7, smile: 0.4 } },
+  onLeg: { j: { thighB: -4, thighF: -64, shinF: 140, footF: 10, armB: 14, foreB: -12, armF: -40, foreF: -112, torso: 0 }, face: { open: 0.7 } },
+  tapas: { j: { thighB: -4, thighF: -64, shinF: 140, footF: 10, armB: 196, foreB: -14, armF: -166, foreF: -22, torso: 0, head: -4 }, face: { open: 0.15, brow: 'calm' } },
+  dare: { j: { armB: 46, foreB: -24, armF: -48, foreF: 4, torso: -6, head: -3, thighB: 9, thighF: -9 }, face: { brow: 'calm' } },
+  beaten: { j: { thighF: -88, shinF: 92, thighB: 20, shinB: 98, footB: -70, torso: 24, head: 26, armB: -14, foreB: -20, armF: -30, foreF: -16 }, face: { open: 0.5, brow: 'sad', lookY: 1 } },
+  kneelPray: { j: { thighF: -88, shinF: 90, thighB: 18, shinB: 98, footB: -70, torso: 4, armB: -25, foreB: -114, armF: 25, foreF: 137, head: 2 }, face: { open: 0.6, brow: 'calm' } },
   bow: { j: { torso: 36, head: 18, armB: -25, foreB: -114, armF: 25, foreF: 137, thighB: 4, thighF: -4 }, face: { open: 0.1 } },
 };
 

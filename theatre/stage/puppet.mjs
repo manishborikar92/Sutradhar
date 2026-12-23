@@ -1,19 +1,34 @@
 // Putting a puppet on the stage: its performance keys, its place, its size, its stand. Each
 // puppet drawn is registered on the frame (fr.subjects: who, where on screen, the head), which is
-// what the thumbnail frames its hero by and the continuity check reads to see who is on screen.
+// what the thumbnail frames its hero by and the continuity check reads to see who is on screen, and
+// it says what its body does (stage/facts.mjs), which the action check reads.
 import { stand } from '../sets/common.mjs';
 import { drawFigure, perform } from './actor.mjs';
+import { figure } from './facts.mjs';
+import { drawLit } from './light.mjs';
 
 /** A puppet on its stand: performance keys, a place on the stage, a size. */
-export function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed = 3, halo = 0.45, haloColor = '#ffcf7a', face = null, board = true, alpha = 1, hold = null, moon = null } = {}) {
+export function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed = 3, halo = 0.45, haloColor = '#ffcf7a', face = null, board = true, alpha = 1, hold = null, moon = null, speak = null, wreath = null, aloft = false, shadow = null } = {}) {
   const k = typeof keys === 'string' ? [[0, keys]] : keys;
   // the references' puppets are never frozen: they breathe and sway between gestures
-  let p = perform(k, t, { seed, face, life: 1.6 });
-  p.root = { ...(p.root || {}), x, y: 0, scale, flip };
-  if (hold) p.hold = hold;
-  if (moon != null) p.moon = moon; // the crescent in Shiva's jata: 0 before he takes it, 1 after
-  p = rig.plant(p, ground);
+  const p = posed(rig, k, t, x, ground, scale, { flip, seed, face, hold, moon, speak, wreath });
+  const named = k.filter(([kt]) => kt <= t).at(-1)?.[1] ?? k[0][1];
+  return show(fr, rig, p, { x, ground, scale, flip, halo, haloColor, board, alpha, aloft, shadow, posed: typeof named === 'string' ? named : null });
+}
+
+/** A posed and planted figure put on the stage: drawn in the place's light when it has one, else on its
+ * lamp-lit stand, and said to be there. `aloft` is for one who is meant to stand off the ground. */
+export function show(fr, rig, p, { x, ground, scale, flip = false, halo = 0.45, haloColor = '#ffcf7a', board = true, alpha = 1, aloft = false, posed = null, shadow = null }) {
   const { ctx } = fr;
+  figure(fr, rig, p, { ground, alpha, posed, aloft });
+  if (fr.lit) {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    drawLit(fr, rig, p, { x, ground, scale, shadow });
+    ctx.restore();
+    if (fr.subjects && alpha > 0.3) fr.subjects.push(subject(ctx, rig, p, ground, scale, alpha));
+    return p;
+  }
   if (board) stand(ctx, x + (flip ? -8 : 8) * scale, ground + 4 * scale, 250 * scale, scale);
   ctx.save();
   ctx.globalAlpha *= alpha;
@@ -40,10 +55,13 @@ function subject(ctx, rig, p, ground, scale, alpha) {
   };
 }
 
-/** A puppet's pose on the stage without drawing it (to aim the camera at a hand or a face). */
-export function posed(rig, keys, t, x, ground, scale, { flip = false, seed = 3 } = {}) {
+/** A puppet's pose on the stage without drawing it (for the camera, and for the action library). */
+export function posed(rig, keys, t, x, ground, scale, { flip = false, seed = 3, face = null, hold = null, moon = null, speak = null, wreath = null } = {}) {
   const k = typeof keys === 'string' ? [[0, keys]] : keys;
-  const p = perform(k, t, { seed, life: 1.6 });
+  const p = perform(k, t, { seed, face, speak, life: 1.6 });
   p.root = { ...(p.root || {}), x, y: 0, scale, flip };
+  if (hold) p.hold = hold;
+  if (moon != null) p.moon = moon; // the crescent in Shiva's jata: 0 before he takes it, 1 after
+  if (wreath != null) p.wreath = wreath; // a garland laid on the head: 0 none, 1 there
   return rig.plant(p, ground);
 }

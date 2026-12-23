@@ -50,7 +50,6 @@ export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const lerp = (a, b, k) => a + (b - a) * k;
 export const inv = (a, b, x) => clamp((x - a) / (b - a));
 export const smooth = (k) => k * k * (3 - 2 * k);
-export const smoother = (k) => k * k * k * (k * (k * 6 - 15) + 10);
 
 export const ease = {
   linear: (k) => k,

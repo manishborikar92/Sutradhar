@@ -8,7 +8,7 @@
 //     seaShore(fr, t, { moon: 0.9 });
 //   });
 //   ...
-//   export default film({ seed: 20261220, cast: () => ({ chandra: humanoid(CAST.chandra) }), plates });
+//   export default film({ seed: 20261220, cast: () => ({ king: humanoid(CAST.yudhishthira) }), plates });
 //
 // A plate starts on [line id, word index, offset s] of the timeline's spoken texts (or at a time in
 // seconds), says what it shows in its spec (stage/direct.mjs: place, who to look at, and only

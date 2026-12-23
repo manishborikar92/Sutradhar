@@ -1,6 +1,6 @@
 // The channel's in-video captions: backgroundless Hindi word-sync. Each spoken phrase shows
 // while its words are heard, in Noto Sans Devanagari over a dark ink stroke and soft shadow,
-// centred above the Shorts controls (bottom at the format's captions.bottom_y). The word being spoken is
+// centred inside the safe area (bottom at the format's captions.bottom_y). The word being spoken is
 // yellow and a weight heavier; words still to come are a warm grey. The text comes from the
 // timeline's texts with their phrases and word timings (sutradhar/captions.py rich_cues).
 import { W } from '../core/frame.mjs';

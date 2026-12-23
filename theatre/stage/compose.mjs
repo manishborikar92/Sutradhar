@@ -6,13 +6,13 @@ import { inv, smooth, ease, clamp } from '../core/math.mjs';
 import { curtains } from './curtain.mjs';
 
 export class Composer {
-  constructor(film, data, { clean = false } = {}) {
+  constructor(film, data, { clean = false, dry = false } = {}) {
     this.film = film;
     this.clean = clean; // a clean frame has no captions over it (thumbnails)
     this.A = new Frame();
     this.B = new Frame();
     this.O = new Frame();
-    this.finish = new Finish(film.seed || 1);
+    this.finish = dry ? null : new Finish(film.seed || 1); // a dry run has no picture to finish
     this.state = film.setup(data);
     this.shots = film.shots.slice().sort((a, b) => a.t0 - b.t0);
   }
@@ -34,6 +34,13 @@ export class Composer {
     shot.draw(fr, t, this.state);
     fr.ctx.setTransform(1, 0, 0, 1, 0, 0);
     fr.ctx.globalAlpha = 1; fr.ctx.globalCompositeOperation = 'source-over'; fr.ctx.filter = 'none';
+  }
+
+  /** What the frame at t shows (stage/facts.mjs), of the shot that holds it. */
+  facts(t) {
+    const act = this.active(t), shot = act.b && act.k >= 0.5 ? act.b : act.a;
+    this.drawShot(this.A, shot, t);
+    return { t: Math.round(t * 1000) / 1000, shot: this.shots.indexOf(shot), ...this.A.facts };
   }
 
   frame(t, fi) {

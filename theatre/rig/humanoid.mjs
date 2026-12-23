@@ -14,6 +14,7 @@
 import { Rig } from './rig.mjs';
 import { paint as basePaint, topLight, dots, poly, curve, line } from './paint.mjs';
 import { shade, rgba, drift, DEG, TAU } from '../core/math.mjs';
+import { marigolds } from '../props/flora.mjs';
 import { check } from '../cast/canon.mjs';
 
 const INK = '#2e2010';
@@ -172,6 +173,51 @@ function crownJata(ctx, c, opts, moon = 1) {
     paint(ctx, '#f6f8ff', opts, { width: 2.2 });
     ctx.restore();
   }
+}
+
+/** Peacock feathers standing up out of the hair, leaning back: [x, y] where they are tucked, n of them. */
+function peacock(ctx, x, y, n, opts, t = 0) {
+  for (let k = n - 1; k >= 0; k--) {
+    const L = 84 - k * 9;
+    ctx.save(); ctx.translate(x - k * 7, y); ctx.rotate(-0.24 - k * 0.3 + drift(31 + k, t, 0.5) * 0.05);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-3, -L * 0.5, 0, -L);
+    ctx.strokeStyle = opts.mono || INK; ctx.lineWidth = 4; ctx.stroke();
+    if (!opts.mono) { ctx.strokeStyle = '#cfae4c'; ctx.lineWidth = 2; ctx.stroke(); }
+    for (const [rx, ry, col] of [[14, 21, '#2f7a52'], [10, 14.5, '#c9962f'], [7.4, 10, '#2aa6a0'], [4.4, 6, '#1d2f7a']]) {
+      ctx.beginPath(); ctx.ellipse(0, -L - 4 + (21 - ry) * 0.35, rx, ry, 0, 0, TAU);
+      if (rx === 14) paint(ctx, col, opts, { width: 2.4 }); else if (!opts.mono) { ctx.fillStyle = col; ctx.fill(); }
+    }
+    ctx.restore();
+  }
+}
+
+/** A mountain woman's band of leaves and beads round the hair, with peacock feathers behind. */
+function crownFeathers(ctx, c, opts, t) {
+  peacock(ctx, -20, -74, c.feathers ?? 2, opts, t);
+  const band = [[-44, -48], [-34, -66], [-8, -76], [18, -76], [32, -66]];
+  curve(ctx, band, false);
+  ctx.strokeStyle = opts.mono || INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
+  if (opts.mono) return;
+  ctx.strokeStyle = c.color || '#b8322a'; ctx.lineWidth = 6; ctx.stroke();
+  band.forEach(([x, y], i) => { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.9 + i * 0.4); ctx.beginPath(); ctx.ellipse(0, -9, 5, 11, 0, 0, TAU); paint(ctx, '#5b8a3c', opts, { width: 1.6 }); ctx.restore(); });
+  dotRow(ctx, along(band), 8, 2.4, '#f2ead6', opts);
+}
+
+/** The karanda-mukuta of the goddesses: rounds like upturned pots, each smaller than the one below. */
+function crownKaranda(ctx, c, opts) {
+  const col = c.color || GOLD, n = c.tiers ?? 5, H = c.height ?? 78, h = H / n;
+  for (let k = n - 1; k >= 0; k--) {
+    const y = -60 - k * h, w = 36 * (1 - (k / n) * 0.78);
+    curve(ctx, [[-4 - w, y - h * 0.2], [-4 - w * 0.9, y - h * 0.95], [-4, y - h * 1.2], [-4 + w * 0.9, y - h * 0.95], [-4 + w, y - h * 0.2], [-4, y + h * 0.12]], true, 0.4);
+    paint(ctx, col, opts, { width: 2.4, grad: opts.mono ? null : topLight(ctx, col, y - h * 1.2, y, 0.24) });
+    if (!opts.mono) dotRow(ctx, [[-4 - w * 0.8, y - h * 0.3], [-4 + w * 0.8, y - h * 0.3]], 6, 1.5, CREAM, opts);
+  }
+  ctx.beginPath(); ctx.arc(-4, -66 - H, 5, 0, TAU); paint(ctx, c.jewel || RED, opts, { width: 1.8 });
+  curve(ctx, [[-44, -52], [-24, -68], [6, -74], [30, -66]], false);
+  ctx.strokeStyle = opts.mono || INK; ctx.lineWidth = 9; ctx.stroke();
+  if (opts.mono) return;
+  ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.stroke();
+  ctx.beginPath(); ctx.arc(16, -73, 5.4, 0, TAU); paint(ctx, c.jewel || RED, opts, { width: 1.6 });
 }
 
 function crownFlame(ctx, c, opts) {
@@ -615,10 +661,8 @@ function skirt(ctx, id, d, opts, pose, dims) {
   paint(ctx, GOLD, opts, { width: 2.6 });
 }
 
-/** What a hand can hold: a pose's hold, or else the attribute the identity always carries. */
-export const HELD = ['bow', 'mace', 'lotus', 'kamandalu', 'vedas', 'mala', 'sceptre', 'staff', 'conch', 'chakra', 'sword', 'trishul'];
-
-function weapon(ctx, kind, opts, across = true) {
+/** What a hand holds: a pose's hold, or else the attribute the identity always carries. */
+export function weapon(ctx, kind, opts, across = true) {
   if (kind === 'bow') {
     // a slim bow: along the arm when carried, across the hand when drawn to shoot
     ctx.save();
@@ -708,6 +752,23 @@ function weapon(ctx, kind, opts, across = true) {
     curve(ctx, [[-8, 22], [-14, 90], [-4, 170], [16, 196], [10, 150], [10, 60], [8, 22]]);
     paint(ctx, '#d8dde6', opts, { width: 2.4, grad: opts.mono ? null : topLight(ctx, '#d8dde6', 22, 196, 0.35) });
     ctx.restore();
+  } else if (kind === 'bowstave') {
+    // a bow held by one end, to strike with
+    ctx.save(); ctx.translate(0, 14);
+    ctx.beginPath(); ctx.moveTo(-2, 14); ctx.quadraticCurveTo(-58, -92, -4, -206); ctx.strokeStyle = opts.mono || INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
+    if (!opts.mono) { ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 6; ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-2, 14); ctx.lineTo(-4, -206); ctx.strokeStyle = opts.mono || rgba('#fbeccb', 0.9); ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+  } else if (kind === 'hilt') {
+    // what is left of a sword that broke: the grip, the guard and a jagged stump
+    ctx.save(); ctx.translate(0, 16); ctx.rotate(Math.PI);
+    ctx.beginPath(); ctx.rect(-5, -16, 10, 30); paint(ctx, '#7a3a1e', opts, { width: 2 });
+    poly(ctx, [[-20, 14], [20, 14], [20, 22], [-20, 22]]); paint(ctx, GOLD, opts, { width: 1.8 });
+    poly(ctx, [[-8, 22], [-11, 56], [-5, 49], [-1, 66], [4, 52], [9, 60], [8, 22]]); paint(ctx, '#d8dde6', opts, { width: 2.4 });
+    ctx.restore();
+  } else if (kind === 'stylus') {
+    // an iron pen for palm leaves
+    line(ctx, [[-8, 2], [16, 44]], INK, 7, opts); line(ctx, [[-8, 2], [16, 44]], '#b9b2a2', 4, opts);
   } else if (kind === 'trishul') {
     // Shiva's trident through the fist, leaning out from the body so its prongs stand clear of
     // the head and the serpent's hood, the damaru tied below them
@@ -955,7 +1016,6 @@ function earOrnament(ctx, f, o) {
 
 /** A beard: `full` covers the jaw, `long` falls to the chest in a point (the elders and the
  * creator), `short` is trimmed close along the jaw with a pointed tuft at the chin (a king). */
-export const BEARDS = ['full', 'long', 'short'];
 function beard(ctx, b, o) {
   const style = b.style || 'full';
   const P = style === 'long'
@@ -1069,13 +1129,22 @@ function crown(ctx, id, opts, pose) {
   if (c.type === 'tiered') return crownTower(ctx, c, opts, t);
   ctx.translate(4, -16); ctx.scale(0.92, 0.92);
   if (c.type === 'flame') crownFlame(ctx, c, opts);
-  else if (c.type === 'jata') crownJata(ctx, c, opts, pose.moon ?? c.moon ?? 1);
+  else if (c.type === 'jata') {
+    if (c.feathers) peacock(ctx, -22, -66 - (c.height ?? 84) * 0.55, c.feathers, opts, t);
+    crownJata(ctx, c, opts, pose.moon ?? c.moon ?? 1);
+  } else if (c.type === 'feathers') crownFeathers(ctx, c, opts, t);
+  else if (c.type === 'karanda') crownKaranda(ctx, c, opts);
   else if (c.type === 'kirita') crownKirita(ctx, c, opts);
   else if (c.type === 'jatamukuta') crownJataMukuta(ctx, c, opts);
 }
 
-/** The crown types the rig draws (cast/*.mjs picks one per character). */
-export const CROWNS = ['tiered', 'kirita', 'jatamukuta', 'jata', 'flame'];
+/** A garland worn on the head: round the hair above the brow, an end of it hanging by the ear. */
+function wornWreath(ctx, amt, o) {
+  ctx.save(); ctx.globalAlpha *= Math.min(1, amt);
+  marigolds(ctx, [[-54, -46], [-46, -66], [-24, -80], [6, -85], [32, -78], [40, -66]], 11, o);
+  marigolds(ctx, [[-54, -46], [-60, -22], [-58, 4], [-52, 28]], 9.5, o);
+  ctx.restore();
+}
 
 // ------------------------------------------------------------------ chest
 
@@ -1313,7 +1382,7 @@ export function humanoid(id) {
   const skirtLen = (id.garment?.length ?? 330) * 0.74;
   const covered = fem && skirtLen - 40 >= TH + SH * 0.85;
   // a god in meditation looks out under lowered lids unless a pose says otherwise
-  const face = (pose) => ({ open: id.face?.calm ? 0.62 : 1, look: 0.4, brow: 'calm', mouth: 0, smile: id.face?.calm ? 0.25 : 0, ...(pose.face || {}) });
+  const face = (pose) => ({ open: id.face?.calm ? 0.62 : 1, look: 0.4, brow: 'calm', mouth: 0, smile: 0, ...(pose.face || {}) });
   const upper = (c, o, k = 1) => {
     c.save(); c.translate(0, 2.5); tube(c, UA * k - 2.5, 30 * lw, 27 * lw, sk, o); c.restore();
     goldBand(c, UA * k * 0.53, 29 * lw, 6.5, o); stud(c, 0, 0, o);
@@ -1368,7 +1437,10 @@ export function humanoid(id) {
       else if (style === 'veil') veil(c, { cloth: id.garment?.color, border: id.garment?.border, ...h }, o);
       if (h.topknot) topknot(c, h, o);
     } },
-    { id: 'crown', parent: 'head', at: [0, 0], z: 10, draw: (c, p, pose, o) => crown(c, id, o, pose) },
+    { id: 'crown', parent: 'head', at: [0, 0], z: 10, draw: (c, p, pose, o) => {
+      c.save(); crown(c, id, o, pose); c.restore();
+      if (pose.wreath) wornWreath(c, pose.wreath, o); // a garland laid on the head: 0 none, 1 there
+    } },
     ...(id.serpent ? [{ id: 'hood', parent: 'torso', at: [0, 0], z: 10.3, draw: (c, p, pose, o) => serpentHood(c, id.serpent, o, pose.t || 0) }] : []),
     { id: 'armF', parent: 'torso', at: [67.5 * d.chest, -132.5], z: 11, draw: (c, p, pose, o) => upper(c, o) },
     { id: 'foreF', parent: 'armF', at: [0, UA], z: 11.1, draw: (c, p, pose, o) => fore(c, o) },
