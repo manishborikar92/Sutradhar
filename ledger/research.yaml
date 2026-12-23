@@ -1,2 +1,17 @@
-# Duplicate judgments and stories researched and dropped. Never re-research a dropped story.
-judgments: []
+# Duplicate judgments, stories researched and dropped (never research one again) and entries removed.
+judgments:
+- at: '2026-12-23T05:31:08Z'
+  kind: removed
+  story: hanuman-surasa
+  other: youtube:HnmmNeQYkcM
+  why: Released before the channel's new start; made private and taken out by the owner's decision of 2026-12-23
+- at: '2026-12-23T05:31:14Z'
+  kind: removed
+  story: nachiketa
+  other: youtube:8hovbRjUuSs
+  why: Released before the channel's new start; made private and taken out by the owner's decision of 2026-12-23
+- at: '2026-12-23T05:31:17Z'
+  kind: removed
+  story: yaksha-prashna
+  other: youtube:doPyPP8An28
+  why: Released before the channel's new start; made private and taken out by the owner's decision of 2026-12-23

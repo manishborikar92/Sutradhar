@@ -32,11 +32,14 @@ def test_the_sample_film_loads(sample):
 
 def test_every_film_in_the_repository_is_one_the_ledger_records():
     """The repository ships only films the pipeline made and recorded: an episode folder with
-    no entry in ledger/videos.yaml is a leftover, and a recorded film must have its sources."""
+    no entry in ledger/videos.yaml is a leftover, and a recorded film must have its sources. A
+    withdrawn film keeps its folder only while the roadmap has it to be made again."""
     films = {p.name for p in (ROOT / "episodes").iterdir() if p.is_dir()} if (ROOT / "episodes").exists() else set()
     videos = yaml.safe_load((ROOT / "ledger" / "videos.yaml").read_text(encoding="utf-8")).get("videos") or []
     # a record written without a status is a claim (the ledger leaves defaults out)
-    recorded = {v["slug"] for v in videos if v.get("status", "claimed") != "withdrawn"}
+    roadmap = yaml.safe_load((ROOT / "ledger" / "roadmap.yaml").read_text(encoding="utf-8"))
+    to_make = {e["story"] for e in roadmap.get("queue") or []}
+    recorded = {v["slug"] for v in videos if v.get("status", "claimed") != "withdrawn" or v["story"]["id"] in to_make}
     assert films <= recorded, f"films with no ledger record: {sorted(films - recorded)}"
     for slug in films:
         for name in ("episode.yaml", "score.py", "film.mjs"):

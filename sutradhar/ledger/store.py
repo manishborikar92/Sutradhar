@@ -18,13 +18,10 @@ from pathlib import Path
 import yaml
 
 from ..config import config
-from .model import LIVE, Claim, Control, Judgment, Story, Video
+from .model import LIVE, OUT, ChannelVideo, Claim, Control, Judgment, LedgerError, Story, Video
+from .roadmap import Roadmap
 
-FILES = {"videos": "videos.yaml", "research": "research.yaml", "control": "control.yaml"}
-
-
-class LedgerError(RuntimeError):
-    pass
+FILES = {"videos": "videos.yaml", "roadmap": "roadmap.yaml", "research": "research.yaml", "channel": "channel.yaml", "control": "control.yaml"}
 
 
 def now() -> str:
@@ -45,8 +42,12 @@ def _read(p: Path) -> dict:
     return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
 
 
+class _Line(dict):
+    """A mapping written on one line."""
+
+
 class _Dumper(yaml.SafeDumper):
-    """Lists of numbers on one line; everything else block style."""
+    """Lists of numbers and roadmap entries on one line; everything else block style."""
 
 
 def _list(dumper: yaml.SafeDumper, data: list) -> yaml.Node:
@@ -55,13 +56,14 @@ def _list(dumper: yaml.SafeDumper, data: list) -> yaml.Node:
 
 
 _Dumper.add_representer(list, _list)
+_Dumper.add_representer(_Line, lambda dumper, data: dumper.represent_mapping("tag:yaml.org,2002:map", data.items(), flow_style=True))
 
 
 def _write(p: Path, header: str, data: dict) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
     body = yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=110)
     fd, tmp = tempfile.mkstemp(dir=p.parent, prefix=f".{p.name}.", suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
         f.write(header + body)
     os.replace(tmp, p)
 
@@ -69,10 +71,15 @@ def _write(p: Path, header: str, data: dict) -> None:
 HEADERS = {
     "videos": (
         "# Every production, the story it tells and where it stands. Written by `claim` (from topic\n"
-        "# research), the orchestrator, `approve` and publishing. There is no list of stories to pick\n"
-        "# from: each story is researched fresh and recorded here when a film claims it.\n"
+        "# research), the orchestrator, `approve` and publishing. What comes next is in roadmap.yaml.\n"
     ),
-    "research": "# Duplicate judgments and stories researched and dropped. Never re-research a dropped story.\n",
+    "roadmap": (
+        "# What the channel makes, in the order of `queue`, and the collection or season (one playlist\n"
+        "# each) every film stands in. Changed only with the owner's yes: `roadmap propose`, then\n"
+        "# `roadmap approve`. `place` is a film's place in the story, not the order it is made in.\n"
+    ),
+    "research": "# Duplicate judgments, stories researched and dropped (never research one again) and entries removed.\n",
+    "channel": "# Public videos on the channel that no production in videos.yaml made. Written by `youtube sync`.\n",
     "control": "# Operational switches. paused: true stops every run before it starts.\n",
 }
 
@@ -81,7 +88,9 @@ HEADERS = {
 class Ledger:
     root: Path
     videos: list[Video] = field(default_factory=list)
+    roadmap: Roadmap = field(default_factory=Roadmap)
     judgments: list[Judgment] = field(default_factory=list)
+    channel: list[ChannelVideo] = field(default_factory=list)
     control: Control = field(default_factory=Control)
     _loaded: dict = field(default_factory=dict, repr=False)  # what was read, so save() writes only changes
 
@@ -92,7 +101,9 @@ class Ledger:
         led = cls(Path(root))
         try:
             led.videos = [Video(**v) for v in _read(d / FILES["videos"]).get("videos", [])]
+            led.roadmap = Roadmap(**_read(d / FILES["roadmap"]))
             led.judgments = [Judgment(**j) for j in _read(d / FILES["research"]).get("judgments", [])]
+            led.channel = [ChannelVideo(**c) for c in _read(d / FILES["channel"]).get("videos", [])]
             led.control = Control(**_read(d / FILES["control"]))
         except LedgerError:
             raise
@@ -117,7 +128,13 @@ class Ledger:
     def _data(self) -> dict[str, dict]:
         return {
             "videos": {"videos": [v.model_dump(exclude_defaults=True) for v in self.videos]},
+            "roadmap": {
+                "collections": [c.model_dump() for c in self.roadmap.collections],
+                "seasons": [s.model_dump() for s in self.roadmap.seasons],
+                "queue": [_Line(e.model_dump(exclude_defaults=True)) for e in self.roadmap.queue],
+            },
             "research": {"judgments": [j.model_dump(exclude_defaults=True) for j in self.judgments]},
+            "channel": {"videos": [c.model_dump() for c in self.channel]},
             "control": self.control.model_dump(),
         }
 
@@ -180,6 +197,9 @@ class Ledger:
         if v is None:
             v = Video(slug=slug, story=story.model_copy(deep=True), topic=story.title_en)
             self.videos.append(v)
+        if v.status == "withdrawn" and v.youtube.get("id"):  # made again: a new upload, never the old one touched
+            v.earlier.append(v.youtube)
+            v.youtube, v.sha256, v.approved_at = {}, "", ""
         v.claim = Claim(by=by, at=now(), slug=slug)
         self._set_status(v, "claimed", f"claimed by {by}")
         self.validate()
@@ -191,6 +211,18 @@ class Ledger:
             raise LedgerError(f"no production {slug} in videos.yaml")
         self._set_status(v, status, why)
         return v
+
+    def remove(self, slug: str, why: str) -> Judgment:
+        """Take a production's entry out of the ledger and record why; its story may then be made.
+        A film that is out, or going out, is never removed: the ledger must know what is live."""
+        v = self.video(slug)
+        if v is None:
+            raise LedgerError(f"no production {slug} in videos.yaml")
+        if v.status in OUT:
+            raise LedgerError(f"{slug} is {v.status}: take it off the channel in YouTube Studio, run `youtube sync`, then remove it")
+        j = self.judge("removed", v.story_id, f"youtube:{v.youtube['id']}" if v.youtube.get("id") else "", why)
+        self.videos.remove(v)
+        return j
 
     def release_stale(self, hours: float | None = None) -> list[str]:
         """Release claims with no progress for `hours` (claims.ttl_hours by default)."""

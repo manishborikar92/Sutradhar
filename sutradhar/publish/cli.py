@@ -9,7 +9,9 @@ youtube check [--enable]     who is signed in; pins the channel in ledger/contro
 youtube plan <slug>          what publishing would send, and when (no network)
 youtube publish <slug>       upload privately and schedule at the next free slot
 youtube verify <slug>        check scheduled settings, text, captions, playlist and the local thumbnail record
-youtube sync                 read the channel and update the local ledger
+youtube sync                 compare the records and the roadmap with the channel; correct the records
+youtube place <slug>         put a film on the channel into its playlists, at its place in the story
+youtube hide <id>... [--yes] make the named videos and playlists private; shows them first
 """
 
 from __future__ import annotations
@@ -63,13 +65,13 @@ def metadata(root: Path, slug: str) -> int:
     return 0
 
 
-def youtube(root: Path, action: str, args: list[str], *, enable: bool = False) -> int:
+def youtube(root: Path, action: str, args: list[str], *, enable: bool = False, yes: bool = False) -> int:
     if action == "auth":
         from .auth import authorize
 
         authorize(root)
         return 0
-    if action in ("plan", "publish", "verify") and len(args) != 1:
+    if action in ("plan", "publish", "verify", "place") and len(args) != 1:
         print(f"sutradhar: youtube {action} needs one episode slug")
         return 1
     if action == "plan":
@@ -101,6 +103,16 @@ def youtube(root: Path, action: str, args: list[str], *, enable: bool = False) -
         problems = PB.check_upload(root, args[0], yt)
         print(json.dumps({"slug": args[0], "ok": not problems, "problems": problems}, indent=2, ensure_ascii=False))
         return 0 if not problems else 2
+    if action == "place":
+        rep = PB.place(root, args[0], yt)
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0 if not rep["problems"] else 2
+    if action == "hide":
+        if not args:
+            raise ValueError("usage: python -m sutradhar youtube hide <video or playlist id>... [--yes]")
+        rep = PB.hide(yt, args, yes=yes)
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0 if not rep["not_private"] else 2
     if action == "sync":
         print(json.dumps(PB.sync(root, yt), indent=2, ensure_ascii=False))
         return 0

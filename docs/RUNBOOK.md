@@ -1,12 +1,13 @@
 # Runbook: making a video
 
 The procedure an agent (or a person) follows to take one film from an idea to a packaged,
-approved video with `python -m sutradhar run`. The run does the bookkeeping: it picks and claims
-a story, checks every document, renders, and records the film in the ledger. It never writes a
+approved video with `python -m sutradhar run`. The run does the bookkeeping: it takes the next film
+from the roadmap, claims its story, checks every document, renders, and records the film in the ledger. It never writes a
 document itself. Where writing is needed it stops, says what to write, and you run it again.
 
 ```
-python -m sutradhar run --topics <file>               # start: the best story in the topic research
+python -m sutradhar run                               # the roadmap's next film: start it, or carry it on
+python -m sutradhar run --topics <file>               # the best story in the topic research
 python -m sutradhar run --topics <file> --pick <id>   # a lower-ranked proposal, with a reason
 python -m sutradhar run --story <id>                  # make a recorded story again (its film withdrawn)
 python -m sutradhar run <slug>                        # carry an episode on
@@ -55,12 +56,16 @@ switch, but only when whoever paused it says so.
 
 ## ideate
 
-Every film starts from fresh research; there is no list of stories to pick from. Write what you
-found to `research/topics/<date>-<subject>.yaml` (the model is `sutradhar/ledger/topics.py`;
+With nothing named, the run makes the next film on [the roadmap](#the-roadmap). It reads the channel
+first (`youtube sync`), so a film taken off the schedule in YouTube Studio is seen. If the next
+story has no research yet, it names the file to write. A withdrawn film is made again in its own
+folder: its research, script and recorded voice stand, and everything from the plan on is done anew.
+
+Research goes to `research/topics/<date>-<subject>.yaml` (the model is `sutradhar/ledger/topics.py`;
 `research/topics/2026-12-20-moon.yaml` is a worked example):
 
 - `method`: where you searched and what you read.
-- At least three `proposals`, each with a `story` (id, titles, aliases, kind, source `anchors`,
+- At least three `proposals` (one is enough for a story the roadmap names), each with a `story` (id, titles, aliases, kind, source `anchors`,
   `characters`, key `events`, `synopsis`), the `hook` the film opens on (a question about
   something people see, believe or do), the `real_world` tie ("and truly ..."), `interest`
   (signs people want it now, each with where it was seen), `sources` (title, ref, url, a `quote`
@@ -72,7 +77,8 @@ found to `research/topics/<date>-<subject>.yaml` (the model is `sutradhar/ledger
 Check each idea first: `python -m sutradhar ledger check "<the idea in a sentence>"`. Then
 `python -m sutradhar topics <file>` ranks the proposals: the weighted mean of the scores
 (`topics.weights`), less `topics.same_source` and `topics.same_lead` for a source or lead used in
-the last `topics.recent_window` films. A proposal under `topics.min_accuracy`, with no primary
+the last `topics.recent_window` films (a story on the roadmap loses nothing: a season keeps its
+book and its heroes). A proposal under `topics.min_accuracy`, with no primary
 text quoted (folk tales aside), dropped before, or not distinct from every made film is left
 out. `run --topics <file>` takes the top one and writes the ranking to `01_research/topic.yaml`.
 A `duplicate` is never made; a `review` needs the owner's decision, recorded with
@@ -80,6 +86,34 @@ A `duplicate` is never made; a `review` needs the owner's decision, recorded wit
 
 Favour stories the library can stage well and a viewer can follow in under three minutes: one
 incident with a clear want, a turn and an ending that answers the opening question.
+
+A public video on the channel that no film here made is known by its title: a story whose
+characters it names comes back as `review`. Settle it with `ledger judge same|different <id> youtube:<video id> --why "..."`.
+
+## The roadmap
+
+`ledger/roadmap.yaml` says what the channel makes. A **collection** is an open group of whole
+stories and a **season** is one long story in numbered episodes; each is one YouTube playlist. A film
+has one `home`, and may stand in one more collection (`also`). In a collection its `place` is its
+place in the larger story, whenever it is made; in a season it has its episode number, `ep`. The
+`queue` is the order films are made in.
+
+```
+python -m sutradhar roadmap show                    # every playlist in story order, and what is next
+python -m sutradhar roadmap propose <file>          # a change, and what is wrong with it; adds nothing
+python -m sutradhar roadmap approve <id>            # record the owner's yes to a collection or season
+python -m sutradhar roadmap approve --from <file>   # add an approved proposal
+```
+
+A proposal file has the roadmap's own lists (`collections`, `seasons`, `queue`) with only what is new
+or changed; `before: <story>` puts a film ahead of another. Show the owner the proposal and approve it
+only after their yes. The run refuses an unapproved collection or season, an episode before the one
+that comes before it is scheduled, a story listed twice and a film with no place. When the queue is
+finished it stops: research new stories and propose them.
+
+A season's episode ends its own part of the story, and may point to the next one, except the last.
+Its title gets the season's name and number, and its description the link to the episode before; both
+are added for you.
 
 ## claim
 
@@ -122,7 +156,7 @@ the spoken time within `script.max_speech_share` of the film at
 only hold the takes). Give a line a short `direction` (one or two words:
 `warmly`, `awed`). Where a line names someone on purpose who is not on screen (a source's title,
 reported speech, a god yet to come), list their cast id in `offscreen`. The film ends on its own
-last line: no "part 2", no trailing question.
+last line: no "part 2", no trailing question (a season's episode before the last may lead on).
 
 Then read it through as the story editor, as a newcomer would hear it
 (`01_story/read_through.yaml`): answer every question in `story_edit.questions` yes or no with
@@ -230,7 +264,7 @@ prints; a no means rewrite and read again. The run checks the release and builds
 Neither runs inside `run`; both wait for the owner's go-ahead.
 
 - `python -m sutradhar youtube plan <slug>` shows the upload and the next free 6:30 PM IST slot
-  without a network call. With `publishing: on` and the owner's yes,
+  and the playlists it joins, without a network call. With `publishing: on` and the owner's yes,
   `python -m sutradhar youtube publish <slug>` uploads it private and scheduled, then
   `python -m sutradhar youtube verify <slug>` and `python -m sutradhar youtube sync`. The
   pinned comment is posted and pinned by hand once the film is public (metadata.md has it

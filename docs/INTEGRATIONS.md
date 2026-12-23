@@ -163,9 +163,11 @@ before uploading, deleting or changing a schedule.
 - Altered or synthetic content is declared when the film has AI narration, through the upload's
   `containsSyntheticMedia` setting: YouTube's own place for it, which adds its own label
   ([Disclosing use of altered or synthetic content](https://support.google.com/youtube/answer/14328491)).
-- Category, languages and the playlist come from `config.yaml` `channel`. The video joins
-  the playlist named there ("Sutradhar: Kathayein"), which is made (public) when the channel
-  has none and `channel.create_playlist` is true, as it is by default.
+- Category and languages come from `config.yaml` `channel`.
+- The video joins the playlist of its collection or season, and a second one if the roadmap says so
+  (`ledger/roadmap.yaml`), at its place in the story. The playlist is found by its title, or made
+  (public) with its first film; its id is kept in `ledger/control.yaml` `playlists`. A film with no
+  place, or in a collection or season the owner has not approved, is not uploaded.
 - The release's `captions.srt` goes up as a published Hindi track (`publish.captions`).
 
 `python -m sutradhar youtube publish <slug>` (with explicit authorization and `publishing: on`):
@@ -175,7 +177,7 @@ before uploading, deleting or changing a schedule.
 2. Marks the film `uploading` in the ledger, then uploads it **private** with `publishAt` set
    to the slot, in resumable chunks. A dropped connection resumes where the upload stood.
 3. Waits for processing, requests the custom thumbnail, uploads the captions and adds
-   the video to the playlist.
+   the video to its playlists, before the first film that comes later in the story.
 4. Checks private visibility, scheduled time, audience setting, returned title,
    description, tag set, category and languages, a non-automatic Hindi caption track
    and playlist membership. A missing thumbnail receipt in the ledger also blocks
@@ -185,9 +187,30 @@ before uploading, deleting or changing a schedule.
 It expects a private scheduled video. It cannot establish exact thumbnail pixels, caption
 contents, tag order or the synthetic-media disclosure. Check those separately when needed.
 
-YouTube makes the video public at the slot. `python -m sutradhar youtube sync` (run explicitly after publishing) updates the local ledger. It moves films that
-went public to `published` and then `verified`, marks deleted ones `withdrawn`, and reports
-any Sutradhar upload the ledger does not know.
+YouTube makes the video public at the slot.
+
+### Keeping the records true
+
+`python -m sutradhar youtube sync` compares the ledger and the roadmap with every upload and
+playlist on the channel, and corrects the ledger; it changes nothing on YouTube. The run does it
+before choosing the next film. Running it twice changes nothing the second time.
+
+| On the channel | In the ledger |
+|---|---|
+| public | `published`, then `verified` once processed |
+| private with a date | `scheduled`, at the channel's own date |
+| private with no date, unlisted, or deleted | `withdrawn`: its slot is free and it can be made again |
+| taken out of a playlist, or the playlist deleted | taken out of the record, and reported |
+| a public video no film here made | kept by title in `ledger/channel.yaml` for the duplicate check |
+
+It also reports what it leaves to you: a date that passed with the film still private, an old upload
+back beside its remake, a playlist out of the story's order, a Sutradhar upload the ledger does not know.
+
+- `python -m sutradhar youtube place <slug>` puts a film already on the channel into its playlists.
+- `python -m sutradhar youtube hide <id>` shows what making a video or playlist private would change;
+  with `--yes` (after the owner's yes) it does it and reads it back. Nothing is deleted.
+- `python -m sutradhar ledger remove <slug> --why "..."` shows an entry leaving the ledger, and
+  `--yes` removes it and keeps the reason. A film that is scheduled or out is never removed.
 
 The pinned comment is posted and pinned by hand once the film is public; metadata.md has it
 ready to copy. The YouTube Data API can post a comment (`commentThreads.insert`) but has no call
@@ -198,7 +221,7 @@ pipeline does not have, so the upload leaves both to the owner.
 
 Each release has a marker tag (`sutradhar-r` and 12 hex digits from the film's hash). A run
 that dies after the ledger says `uploading` finds its upload again by the saved upload
-session or by that tag among the channel's recent uploads, and never uploads a second copy.
+session or by that tag among the channel's uploads, and never uploads a second copy.
 
 ### Quota
 

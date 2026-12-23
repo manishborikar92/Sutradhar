@@ -44,7 +44,7 @@ episodes/<slug>/
 | `00_brief.yaml` | the topic set and not made before (the ledger), the claimed `story_id`, an allowed fps |
 | `01_research/dossier.yaml` | `research.min_sources` sources including the text or a translation, facts quoted word for word with refs, variants decided, verdict go |
 | `01_story/beats.yaml` | a chosen structure, the hook inside `story.max_hook_s`, the turn within `story.min_turn_share`..`story.max_turn_share`, one incident told whole, contiguous beats with colours, sourced facts, every beat saying who is in it |
-| `01_story/script.yaml` | `script.min_hooks` hooks weighed, no cliché opening, every line resting on quoted facts, numbers matching the sources, Devanagari, the spoken time within budget, no cliffhanger |
+| `01_story/script.yaml` | `script.min_hooks` hooks weighed, no cliché opening, every line resting on quoted facts, numbers matching the sources, Devanagari, the spoken time within budget, no cliffhanger (a season's episode before the last may lead on) |
 | `01_story/read_through.yaml` | this very script read through, every question in `story_edit.questions` answered yes with reasons, the owner's `approved: true` |
 | `02_bible.yaml` | 3 to 8 colours; every character from `theatre/cast`, once each; everyone the story has is cast and named; every place a set in `theatre/sets` (or `film`); a playable ensemble led by its lead; a known mode and tonic; a sound world |
 | `03_timeline.yaml` | times inside the film, cues on the beat grid, readable captions without collisions, ordered sections, a reason for every silence, word-synced events on their words |

@@ -3,9 +3,11 @@ next free daily slot, and keep the ledger in step with the channel.
 
 Never a duplicate: before uploading, the ledger is set to `uploading` and the release's marker
 tag goes on the video. A run that dies anywhere after that finds the upload again (by the
-ledger's id, by resuming its saved upload session, or by the marker among the channel's recent
+ledger's id, by resuming its saved upload session, or by the marker among the channel's
 uploads) instead of uploading twice. Nothing is ever made public directly: YouTube turns the
 private video public at publishAt, so a film can still be cancelled in YouTube Studio until then.
+Every film goes into the playlist of its collection or season, at its place in the story
+(ledger/roadmap.yaml); the playlist is found by its title, or made with the first film.
 
     packaged -> uploading -> uploaded (id known) -> scheduled (read back and verified)
     scheduled -> published (public on the channel, checked by sync)
@@ -19,7 +21,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from ..config import config
-from ..ledger import Ledger, LedgerError, now
+from ..ledger import ChannelVideo, Ledger, LedgerError, now
+from ..ledger.model import OUT
+from ..ledger.roadmap import may_make
 from .release import release_dir, verify
 from .schedule import next_slot, parse
 from .youtube import YouTube, YouTubeError
@@ -37,8 +41,7 @@ def publishing_mode(led: Ledger) -> str:
 
 
 def _taken(led: Ledger, slug: str) -> list[str]:
-    busy = ("uploading", "uploaded", "scheduled", "published", "verified")
-    return [v.youtube.get("publish_at", "") for v in led.videos if v.slug != slug and v.status in busy]
+    return [v.youtube.get("publish_at", "") for v in led.videos if v.slug != slug and v.status in OUT]
 
 
 def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
@@ -49,6 +52,12 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
         raise PublishError(f"no production {slug} in the ledger")
     if v.status not in ("packaged", "uploading", "uploaded", "scheduled"):
         raise PublishError(f"{slug} is {v.status}: only a packaged film is published")
+    shelves = led.roadmap.homes(v.story_id)
+    if not shelves:
+        raise PublishError(f"{slug} has no place on the roadmap: `roadmap propose` one, and ask the owner")
+    why = may_make(led, v.story_id)
+    if why:
+        raise PublishError(why)
     man = verify(root, slug)
     if man["video_sha256"] != v.sha256:
         raise PublishError("the packaged video is not the approved one: package it again")
@@ -64,7 +73,7 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
         "privacy": "private until publish_at",
         "made_for_kids": meta["status"]["selfDeclaredMadeForKids"],
         "synthetic_media": meta["status"]["containsSyntheticMedia"],
-        "playlist": meta.get("playlist", ""),
+        "playlists": [s.title + ("" if s.id in led.control.playlists else " (new)") for s in shelves],
         "marker": man["marker"],
         "channel_id": c.channel_id,
         "bytes": (release_dir(root, slug) / "video.mp4").stat().st_size,
@@ -72,7 +81,7 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
     }
 
 
-def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, log=print, wait_processing: bool = True, sleep=time.sleep) -> dict:
+def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, log=print, wait_processing: bool = True) -> dict:
     """Upload (or find again) and schedule one packaged film; returns its YouTube record."""
     p = plan(root, slug, at=at)
     led = Ledger.load(root)
@@ -88,7 +97,6 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
     v = led.video(slug)
     rdir = release_dir(root, slug)
     meta = json.loads((rdir / "metadata.json").read_text(encoding="utf-8"))
-    playlist = meta.pop("playlist", "") or config(root)["channel"]["playlist"]
     meta["status"]["publishAt"] = p["publish_at"]
     video = rdir / "video.mp4"
     size = video.stat().st_size
@@ -100,7 +108,7 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
         v = led.video(slug)
 
     cfg = config(root)["publish"]
-    item = _wait(yt, vid, cfg["processing_wait_minutes"] if wait_processing else 0, sleep, log)
+    item = _wait(yt, vid, cfg["processing_wait_minutes"] if wait_processing else 0, log)
     led = Ledger.load(root)
     v = led.video(slug)
     v.youtube["upload_status"] = item.get("status", {}).get("uploadStatus", "")
@@ -119,18 +127,7 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
     if cfg["captions"] and (rdir / CAPTIONS_FILE).exists() and not v.youtube.get("captions_id"):
         _captions(root, yt, vid, rdir / CAPTIONS_FILE, v, log)
         led.save()
-    if playlist and not str(v.youtube.get("playlist_id", "")).startswith("PL"):
-        ch_cfg = config(root)["channel"]
-        pid = led.control.playlist_id or yt.playlist_id(playlist, ch_cfg["playlist_description"], create=ch_cfg["create_playlist"])
-        if pid:
-            led.control.playlist_id = pid  # kept before adding, so a failed add never makes a second playlist
-            led.save()
-            yt.add_to_playlist(pid, vid)
-            v.youtube["playlist_id"] = pid
-        else:  # the channel has no playlist by that title, and making one is switched off
-            v.youtube["playlist_id"] = f"none: no playlist titled {playlist!r}"
-            log(f"      no playlist titled {playlist!r} on the channel; not added to one")
-        led.save()
+    _shelve(led, v, yt)
 
     problems = check_upload(root, slug, yt, item=item, meta=meta)
     if problems:
@@ -140,6 +137,52 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
         led.progress(slug, "scheduled", f"private, public at {p['publish_at']}")
     led.save()
     return {"slug": slug, **v.youtube, "status": "scheduled"}
+
+
+def place(root: Path, slug: str, yt: YouTube) -> dict:
+    """Put a film already on the channel into the playlists the roadmap gives it, at its place."""
+    led = Ledger.load(root)
+    v = led.video(slug)
+    if v is None or v.status not in OUT or not v.youtube.get("id"):
+        raise PublishError(f"{slug} is not on the channel")
+    _shelve(led, v, yt)
+    return {"slug": slug, "playlists": v.youtube.get("playlists", {}), "problems": _misplaced(led, v, yt)}
+
+
+def _shelve(led: Ledger, v, yt: YouTube) -> None:
+    """Every step looks before it makes: a repeat after a dropped connection adds nothing twice."""
+    vid = v.youtube["id"]
+    for s in led.roadmap.homes(v.story_id):
+        pid = led.control.playlists.get(s.id)
+        if not pid:
+            same = [p["id"] for p in yt.playlists() if p["snippet"]["title"].strip().lower() == s.title.strip().lower()]
+            pid = same[0] if same else yt.make_playlist(s.title, s.about)
+            led.control.playlists[s.id] = pid
+            led.save()
+        there = yt.playlist_videos(pid)
+        if vid not in there:
+            yt.add_to_playlist(pid, vid, led.roadmap.position(s.id, v.story_id, _stories(led, there)))
+        v.youtube.setdefault("playlists", {})[s.id] = pid
+        led.save()
+
+
+def _stories(led: Ledger, videos: list[str]) -> list[str]:
+    """The story each video tells, "" for one the ledger does not know."""
+    known = {v.youtube["id"]: v.story_id for v in led.videos if v.youtube.get("id")}
+    return [known.get(i, "") for i in videos]
+
+
+def _misplaced(led: Ledger, v, yt: YouTube) -> list[str]:
+    """What is wrong with a film's playlists, read back from the channel."""
+    bad = []
+    for s in led.roadmap.homes(v.story_id):
+        pid = v.youtube.get("playlists", {}).get(s.id)
+        there = yt.playlist_videos(pid) if pid else []
+        if v.youtube["id"] not in there:
+            bad.append(f"not in playlist {s.title!r}")
+        elif not led.roadmap.in_order(s.id, _stories(led, there)):
+            bad.append(f"playlist {s.title!r} is not in the story's order")
+    return bad
 
 
 def _captions(root: Path, yt: YouTube, vid: str, srt: Path, v, log) -> None:
@@ -182,12 +225,7 @@ def check_upload(root: Path, slug: str, yt: YouTube, *, item: dict | None = None
                 bad.append(f"no {lang} caption track ({v.youtube.get('captions') or 'never uploaded'})")
         except YouTubeError as e:
             bad.append(f"captions not checked: {e}")
-    pid = str(v.youtube.get("playlist_id", ""))
-    if meta.get("playlist", config(root)["channel"]["playlist"]):
-        if not pid.startswith("PL"):
-            bad.append(f"not in a playlist ({pid or 'never added'})")
-        elif not yt.in_playlist(pid, vid):
-            bad.append(f"not in playlist {pid}")
+    bad += _misplaced(led, v, yt)
     return bad
 
 
@@ -230,7 +268,7 @@ def _upload(root: Path, led: Ledger, slug: str, yt: YouTube, ch: dict, meta: dic
     return vid
 
 
-def _wait(yt: YouTube, vid: str, minutes: float, sleep, log) -> dict:
+def _wait(yt: YouTube, vid: str, minutes: float, log) -> dict:
     """Read the video back, waiting (up to `minutes`) for YouTube to finish processing it."""
     deadline = time.monotonic() + minutes * 60
     while True:
@@ -245,7 +283,7 @@ def _wait(yt: YouTube, vid: str, minutes: float, sleep, log) -> dict:
         if st == "processed" or time.monotonic() >= deadline:
             return item
         log("      waiting for YouTube to process the video")
-        sleep(30)
+        yt.sleep(30)
 
 
 def check_scheduled(item: dict, meta: dict) -> list[str]:
@@ -273,42 +311,126 @@ def check_scheduled(item: dict, meta: dict) -> list[str]:
 
 
 def sync(root: Path, yt: YouTube, *, at: datetime | None = None) -> dict:
-    """Bring the ledger in step with the channel: scheduled films that went public become
-    published (verified once processed), deleted ones withdrawn; unknown Sutradhar uploads are
-    reported, never touched."""
+    """Bring the ledger in step with the channel, which is the truth of what is out; nothing on
+    the channel is changed. Every film with a video is looked at, whatever the ledger calls it:
+
+        public                        published, or verified once processed
+        private with a date           scheduled, at the channel's own date
+        private with no date, or gone withdrawn: its slot is free and its story can be made again
+
+    A playlist deleted by hand, or a film taken out of one, is taken out of the records too.
+    Reported, never settled here: a film missing from a playlist the roadmap gives it, or a playlist
+    out of the story's order (`youtube place` mends the first), a date that passed with the film still private, an old upload
+    that came back beside its remake, and uploads with a Sutradhar tag the ledger does not know.
+    The public videos no film here made are kept in ledger/channel.yaml, for the duplicate check."""
     led = Ledger.load(root)
     ch = yt.my_channel()
     if led.control.channel_id and ch["id"] != led.control.channel_id:
         raise PublishError(f"signed in to {ch['id']}, but the ledger publishes to {led.control.channel_id}")
-    tracked = [v for v in led.videos if v.youtube.get("id") and v.status in ("uploaded", "scheduled", "published", "verified")]
-    found = {i["id"]: i for i in yt.videos([v.youtube["id"] for v in tracked], part="snippet,status,processingDetails")}
-    now_ = at or datetime.now(UTC)
-    changes = []
+    on = {i["id"]: i for i in yt.videos(yt.uploads(ch["uploads"]), part="snippet,status")}
+    tracked = [v for v in led.videos if v.youtube.get("id")]
+    missing = [v.youtube["id"] for v in tracked if v.youtube["id"] not in on]
+    on |= {i["id"]: i for i in yt.videos(missing, part="snippet,status")}  # a new upload can reach the uploads list late
+    now_, changes, problems = at or datetime.now(UTC), [], []
     for v in tracked:
-        item = found.get(v.youtube["id"])
-        if item is None:
-            led.progress(v.slug, "withdrawn", "no longer on the channel")
-            changes.append(f"{v.slug}: withdrawn (not on the channel)")
-            continue
-        st = item.get("status", {})
-        if st.get("privacyStatus") == "public":
-            v.youtube["privacy"] = "public"
-            done = st.get("uploadStatus") == "processed"
-            want = "verified" if done else "published"
-            if v.status != want:
-                led.progress(v.slug, want, "public on the channel" + (" and processed" if done else ""))
-                changes.append(f"{v.slug}: {want}")
-        elif v.status == "scheduled" and st.get("publishAt") and parse(st["publishAt"]) < now_ and st.get("privacyStatus") == "private":
-            changes.append(f"{v.slug}: past its publish time but still private (check YouTube Studio)")
-    known = {v.youtube.get("marker") for v in led.videos if v.youtube.get("marker")}
-    untracked = []
-    for item in yt.videos(yt.recent_uploads(ch["uploads"]), part="snippet"):
-        tags = item.get("snippet", {}).get("tags") or []
-        mk = [t for t in tags if t.startswith("sutradhar-r")]
-        if mk and mk[0] not in known:
-            untracked.append(item["id"])
+        _follow(led, v, on.get(v.youtube["id"]), now_, changes, problems)
+    _follow_playlists(led, yt, changes, problems)
+    problems += [f"roadmap: {p}" for p in led.roadmap.problems()]
+    known = {v.youtube.get("marker") for v in led.videos}
+    ours = {v.youtube["id"] for v in tracked} | {e.get("id") for v in led.videos for e in v.earlier}
+    ours |= {j.other.removeprefix("youtube:") for j in led.judgments if j.kind == "removed"}
+    markers = {i: [t for t in it.get("snippet", {}).get("tags") or [] if t.startswith("sutradhar-r")] for i, it in on.items() if i not in ours}
+    untracked = [i for i, mk in markers.items() if mk and mk[0] not in known]
+    public = [i for i, it in on.items() if i not in ours and it.get("status", {}).get("privacyStatus") == "public"]
+    led.channel = [ChannelVideo(id=i, title=on[i]["snippet"].get("title", "")) for i in sorted(public)]
     try:
         led.save()
     except LedgerError as e:
         raise PublishError(str(e)) from e
-    return {"channel": ch["title"], "changes": changes, "untracked_uploads": untracked}
+    return {"channel": ch["title"], "changes": changes, "problems": problems, "untracked_uploads": untracked, "public_videos": len(public)}
+
+
+def _follow(led: Ledger, v, item: dict | None, now_: datetime, changes: list[str], problems: list[str]) -> None:
+    """Record what the channel says of one film."""
+    st = (item or {}).get("status", {})
+    privacy, date = st.get("privacyStatus", "") if item else "deleted", st.get("publishAt")
+    if privacy == "public":
+        want, why = ("verified" if st.get("uploadStatus") == "processed" else "published"), "public on the channel"
+    elif privacy == "private" and date:
+        want, why = "scheduled", f"private on the channel until {date}"
+        if parse(date) < now_:
+            problems.append(f"{v.slug}: past its publish time ({date}) but still private: check YouTube Studio")
+        if v.status in ("uploading", "uploaded"):  # publishing has not finished checking it
+            want = v.status
+    else:
+        want, why = "withdrawn", "deleted from the channel" if item is None else f"{privacy} on the channel, with no date"
+    if want != "withdrawn" and v.status not in OUT:
+        other = led.live_video_for(v.story_id)
+        if other is not None and other is not v:
+            problems.append(f"{v.slug}: its old upload is {privacy} again, but {other.slug} is the same story made again: make one of them private")
+            return
+    was = v.youtube.get("publish_at", "")
+    if want == "withdrawn":
+        v.youtube.pop("publish_at", None)
+    elif date and (not was or parse(was) != parse(date)):
+        v.youtube["publish_at"] = date
+        if v.status == want:
+            changes.append(f"{v.slug}: its date is {date}, not {was}")
+    v.youtube["privacy"] = privacy
+    if v.status != want:
+        changes.append(f"{v.slug}: {v.status} -> {want} ({why})")
+        led.progress(v.slug, want, why)
+
+
+def _follow_playlists(led: Ledger, yt: YouTube, changes: list[str], problems: list[str]) -> None:
+    """Record which playlists stand and which films are in them; say what is out of place."""
+    out = [v for v in led.videos if v.status in OUT and v.youtube.get("id")]
+    if not led.control.playlists and not out:
+        return
+    live = {p["id"] for p in yt.playlists()}
+    for s, pid in list(led.control.playlists.items()):
+        if pid not in live:
+            del led.control.playlists[s]
+            changes.append(f"playlist {s}: no longer on the channel")
+    there = {s: yt.playlist_videos(pid) for s, pid in led.control.playlists.items()}
+    titles = {s.id: s.title for s in led.roadmap.shelves.values()}
+    for v in out:
+        mine = v.youtube.get("playlists", {})
+        for s in [s for s in mine if v.youtube["id"] not in there.get(s, [])]:
+            del mine[s]
+            changes.append(f"{v.slug}: no longer in playlist {titles.get(s, s)!r}")
+        for s in led.roadmap.homes(v.story_id):
+            if v.youtube["id"] in there.get(s.id, []):
+                mine[s.id] = led.control.playlists[s.id]
+                v.youtube["playlists"] = mine
+            elif v.status not in ("uploading", "uploaded"):
+                problems.append(f"{v.slug}: not in playlist {s.title!r}: `python -m sutradhar youtube place {v.slug}` puts it there")
+    for s, videos in there.items():
+        if not led.roadmap.in_order(s, _stories(led, videos)):
+            problems.append(f"playlist {titles.get(s, s)!r} is not in the story's order")
+
+
+def hide(yt: YouTube, ids: list[str], *, yes: bool = False) -> dict:
+    """Make the named videos and playlists private. Without `yes`, only say what would change.
+    Nothing is deleted, and nothing changes unless every id is on this channel."""
+    playlists = {p["id"]: p for p in yt.playlists()}
+    videos = {v["id"]: v for v in yt.videos([i for i in ids if i not in playlists], part="snippet,status")}
+    channel = yt.my_channel()["id"]
+    unknown = [i for i in ids if i not in playlists and videos.get(i, {}).get("snippet", {}).get("channelId") != channel]
+    if unknown:
+        raise PublishError(f"not on this channel: {', '.join(unknown)}; nothing was changed")
+    found = {**playlists, **videos}
+    rows = [
+        {"id": i, "kind": "playlist" if i in playlists else "video", "title": found[i]["snippet"]["title"], "was": found[i]["status"]["privacyStatus"]}
+        for i in ids
+    ]
+    for r in rows:
+        if yes and (r["was"] != "private" or found[r["id"]]["status"].get("publishAt")):
+            (yt.hide_playlist if r["kind"] == "playlist" else yt.hide_video)(found[r["id"]])
+    if yes:
+        back = {p["id"]: p for p in yt.playlists()} | {v["id"]: v for v in yt.videos([r["id"] for r in rows if r["kind"] == "video"], part="snippet,status")}
+        for r in rows:
+            r["now"] = back.get(r["id"], {}).get("status", {}).get("privacyStatus", "not found")
+    wrong = [r["title"] for r in rows if yes and r["now"] != "private"]
+    nxt = "run `python -m sutradhar youtube sync`" if yes else "nothing changed yet: run it again with --yes"
+    return {"hidden": yes and not wrong, "items": rows, "not_private": wrong, "next": nxt}

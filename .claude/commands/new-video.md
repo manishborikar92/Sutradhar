@@ -1,6 +1,6 @@
 ---
-description: Create a new Sutradhar video, from topic research to a packaged release
-argument-hint: "[optional: a subject to research, or a slug to carry on]"
+description: Make the next Sutradhar video on the roadmap, or one the owner names, to a packaged release
+argument-hint: "[optional: a subject, or a slug to carry on]"
 ---
 
 Create a new Sutradhar video. Follow [AGENTS.md](../../AGENTS.md) and work through
@@ -10,9 +10,12 @@ Create a new Sutradhar video. Follow [AGENTS.md](../../AGENTS.md) and work throu
 Arguments: $ARGUMENTS
 
 1. **Start.** If the arguments name an episode under `episodes/`, carry it on with
-   `python -m sutradhar run <slug>`. Otherwise research topics afresh, about the subject the
-   arguments name or any you judge best ([ideate](../../docs/RUNBOOK.md#ideate)), write
-   `research/topics/<date>-<subject>.yaml` and run `python -m sutradhar run --topics <file>`.
+   `python -m sutradhar run <slug>`. If they name a subject, research it
+   ([ideate](../../docs/RUNBOOK.md#ideate)), write `research/topics/<date>-<subject>.yaml` and run
+   `python -m sutradhar run --topics <file>`. With no arguments run `python -m sutradhar run`: it
+   reads the channel, corrects the records and starts the roadmap's next film. Say which film it is
+   and what the channel showed. If the roadmap is finished or waits for a yes, stop and ask the
+   owner; never pick a story yourself.
 2. **Write what the run asks for.** Each call prints JSON: write or fix the files in `write`,
    using `failures` and the runbook section named in `runbook`, then run its `next` command.
    [The production guide](../../docs/PRODUCTION.md) says how each document, the film and the

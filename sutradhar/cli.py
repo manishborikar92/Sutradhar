@@ -19,9 +19,10 @@ Characters (theatre/cast; docs/PRODUCTION.md, Characters)
     python -m sutradhar cast --lock      lock the library's designs after a deliberate redesign
 
 Runs (docs/RUNBOOK.md)
-    python -m sutradhar run [<slug>] [--topics FILE [--pick ID] | --story ID]
-                                         start the next film from topic research (or make a recorded
-                                         story again), or carry one on; prints the next step
+    python -m sutradhar run              make the roadmap's next film, or carry it on; prints the next step
+    python -m sutradhar run <slug> | --topics FILE [--pick ID] | --story ID
+                                         a film named by the owner: carry it on, start it from topic
+                                         research, or make a recorded story again
     python -m sutradhar preflight [--voice-left N] [--voice-chars N]
     python -m sutradhar topics <file>    check topic research and rank its proposals
 
@@ -35,6 +36,13 @@ Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar metadata <slug>  check the release text, write episodes/<slug>/metadata.md
     python -m sutradhar package <slug>   check 04_release.yaml, build build/<slug>/release
     python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | verify <slug> | sync
+    python -m sutradhar youtube place <slug> | hide <video or playlist id>... [--yes]
+
+The roadmap (ledger/roadmap.yaml: collections, seasons, what is made next)
+    python -m sutradhar roadmap show
+    python -m sutradhar roadmap propose <file>         a change, and what is wrong with it; adds nothing
+    python -m sutradhar roadmap approve <id>... | --from <file>
+                                         record the owner's yes to collections or seasons, or to a proposal
 
 Making a film again (docs/RUNBOOK.md, "Making a film again")
     python -m sutradhar repro check <slug>          is everything the film is made from committed?
@@ -46,6 +54,8 @@ The ledger (ledger/*.yaml: stories, films, judgments, the kill switch)
     python -m sutradhar ledger check "<idea or story id>"
     python -m sutradhar ledger judge same|different|dropped <story> [<other>] --why "..."
     python -m sutradhar ledger claim <story> <slug> | release <slug> | release --stale
+    python -m sutradhar ledger remove <slug> --why "..." [--yes]
+                                         take an entry out; shows the change, --yes makes it
     python -m sutradhar ledger pause --why "..." | resume
 
 Exit code 0 when the command succeeds, 2 when a gate, QA check or duplicate check fails, 3
@@ -189,12 +199,69 @@ def ledger_cmd(a) -> int:
         else:
             raise ValueError("ledger release <slug> | --stale")
         led.save()
+    elif a.action == "remove":
+        if len(a.args) != 1:
+            raise ValueError('ledger remove <slug> --why "..." [--yes]')
+        v = led.video(a.args[0])
+        j = led.remove(a.args[0], a.why or "")
+        out = {
+            "removed": bool(a.yes),
+            "entry": {"slug": v.slug, "story": v.story_id, "status": v.status, "video": v.youtube.get("url", ""), "privacy": v.youtube.get("privacy", "")},
+            "recorded": j.model_dump(exclude={"at"}),
+            "kept": "the episode's files and the video on YouTube are not touched; the story may be made again",
+        }
+        if a.yes:
+            led.save()
+        else:
+            out["next"] = "nothing changed yet: run it again with --yes"
     elif a.action in ("pause", "resume"):
         led.control.paused, led.control.paused_reason = a.action == "pause", (a.why or "") if a.action == "pause" else ""
         led.save()
         out = led.control.model_dump()
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return code
+
+
+def roadmap_cmd(a) -> int:
+    import yaml
+
+    from .ledger import roadmap as RM
+
+    led = Ledger.load(ROOT)
+    src = a.from_file or (a.args[0] if a.action == "propose" and a.args else None)
+    if a.action == "show":
+        print(RM.text(led))
+        bad = led.roadmap.problems()
+    elif src:
+        new = yaml.safe_load(Path(src).read_text(encoding="utf-8")) or {}
+        road, bad = RM.merged(led, new)
+        ids = [s["id"] for s in [*(new.get("collections") or []), *(new.get("seasons") or [])]]
+        if a.action == "approve" and not bad:
+            led.roadmap = _approved(road, ids)
+            led.save()
+        print(RM.text(led, road))
+        print("approved and saved" if a.action == "approve" and not bad else "nothing changed: this is a proposal")
+    elif a.action == "approve" and a.args:
+        led.roadmap = _approved(led.roadmap, a.args)
+        led.save()
+        print(RM.text(led))
+        bad = led.roadmap.problems()
+    else:
+        raise ValueError("roadmap show | propose <file> | approve <id>... | approve --from <file>")
+    for p in bad:
+        print(f"  PROBLEM {p}")
+    return 2 if bad else 0
+
+
+def _approved(road, ids: list[str]):
+    from .ledger import now
+
+    unknown = [i for i in ids if i not in road.shelves]
+    if unknown:
+        raise ValueError(f"no collection or season {unknown} on the roadmap")
+    for i in ids:
+        road.shelves[i].approved = now()[:10]
+    return road
 
 
 def run_cmd(a) -> int:
@@ -269,9 +336,14 @@ def build_parser() -> argparse.ArgumentParser:
     md = sub.add_parser("metadata", help="check the release text and write the metadata sheet")
     md.add_argument("slug")
     yt = sub.add_parser("youtube", help="sign in, check the channel, publish, sync")
-    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "verify", "sync"))
+    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "verify", "sync", "place", "hide"))
     yt.add_argument("args", nargs="*")
     yt.add_argument("--enable", action="store_true", help="check: turn publishing on")
+    yt.add_argument("--yes", action="store_true", help="hide: make the change it showed")
+    rm = sub.add_parser("roadmap", help="collections, seasons and what is made next")
+    rm.add_argument("action", choices=("show", "propose", "approve"))
+    rm.add_argument("args", nargs="*")
+    rm.add_argument("--from", dest="from_file", help="approve: the proposal file to add")
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
     vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore", "retime"))
     vc.add_argument("args", nargs="*")
@@ -283,12 +355,13 @@ def build_parser() -> argparse.ArgumentParser:
     rp.add_argument("action", choices=("check", "compare", "tools"))
     rp.add_argument("args", nargs="*")
     lg = sub.add_parser("ledger", help="the channel's history")
-    lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "pause", "resume"))
+    lg.add_argument("action", choices=("validate", "list", "show", "check", "judge", "claim", "release", "remove", "pause", "resume"))
     lg.add_argument("args", nargs="*")
     lg.add_argument("--status")
     lg.add_argument("--why")
     lg.add_argument("--by", default="")
     lg.add_argument("--stale", action="store_true")
+    lg.add_argument("--yes", action="store_true", help="remove: make the change it showed")
     lg.add_argument("--topics", help="claim: the topic research the story comes from")
     return ap
 
@@ -334,7 +407,9 @@ def main(argv=None) -> int:
 
             if a.action in ("plan", "publish") and not a.args:
                 raise ValueError(f"usage: python -m sutradhar youtube {a.action} <slug>")
-            return youtube(ROOT, a.action, a.args, enable=a.enable)
+            return youtube(ROOT, a.action, a.args, enable=a.enable, yes=a.yes)
+        if a.command == "roadmap":
+            return roadmap_cmd(a)
         if a.command == "repro":
             return repro_cmd(a)
         if a.command == "voice":

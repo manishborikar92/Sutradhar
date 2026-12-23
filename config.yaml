@@ -159,9 +159,6 @@ channel:
   category_id: "27"                # Education
   audio_language: hi
   metadata_language: hi            # Hinglish is Hindi written in Latin letters
-  playlist: "Sutradhar: Kathayein"
-  playlist_description: "Hindi animated Shorts from the Indian epics, Puranas and Upanishads, every story told from its sources."
-  create_playlist: true            # make the playlist (public) when the channel has none by that title
 
 release:
   title_min: 20

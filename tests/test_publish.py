@@ -12,13 +12,14 @@ from datetime import UTC, datetime
 
 import pytest
 import yaml
-from conftest import SAMPLE, sample_root
+from conftest import SAMPLE, SAMPLE_STORY, SHELF, sample_root
 from PIL import Image
 
 from sutradhar import net
 from sutradhar.config import config
 from sutradhar.documents import load_all
 from sutradhar.ledger import Ledger
+from sutradhar.ledger.roadmap import Entry
 from sutradhar.paths import ROOT, STARTER
 from sutradhar.publish import auth as A
 from sutradhar.publish import publisher as PB
@@ -124,7 +125,8 @@ class FakeGoogle:
         self.channel, self.title = channel, title
         self.videos: dict[str, dict] = {}
         self.uploads: list[str] = []  # the channel's uploads playlist, newest first
-        self.playlists: dict[str, dict] = {"PLold": {"title": "Sutradhar: Kathayein", "items": []}}
+        self.playlists: dict[str, dict] = {"PLold": self.playlist("Sutradhar: Kathayein", "Old films")}
+        self.fail_once: str = ""  # a path whose next write is made, then its answer is lost
         self.sessions: dict[str, dict] = {}
         self.calls: list[tuple[str, str]] = []
         self.token_error = ""
@@ -141,7 +143,18 @@ class FakeGoogle:
         self.quota = False
         self.chunks = 0
 
+    @staticmethod
+    def playlist(title, description="", privacy="public"):
+        return {"title": title, "description": description, "privacy": privacy, "items": []}
+
     def __call__(self, method, url, headers, data, timeout):
+        r = self._answer(method, url, headers, data)
+        if self.fail_once and method == "POST" and self.fail_once in url:
+            self.fail_once = ""
+            raise KeyboardInterrupt("the connection is lost before the answer comes")
+        return r
+
+    def _answer(self, method, url, headers, data):
         u = urllib.parse.urlparse(url)
         q = {k: v[0] for k, v in urllib.parse.parse_qs(u.query).items()}
         self.calls.append((method, u.path))
@@ -162,8 +175,9 @@ class FakeGoogle:
             sid = f"s{len(self.sessions) + 1}"
             self.sessions[sid] = {"meta": json.loads(data), "size": int(headers["X-Upload-Content-Length"]), "got": b""}
             return net.Response(200, b"", {"location": f"https://upload.example/{sid}"})
-        if path == "/videos":
+        if path == "/videos" and method == "GET":
             ids = q["id"].split(",")
+            assert len(ids) <= 50, "videos.list takes 50 ids at most"
             for i in ids:
                 v = self.videos.get(i)
                 if v and v["status"].get("uploadStatus") == "uploaded":
@@ -191,21 +205,39 @@ class FakeGoogle:
                     del self.not_yet_found[q["playlistId"]]
                 return self._json(404, {"error": {"message": "not found", "errors": [{"reason": "playlistNotFound"}]}})
             if q["playlistId"] == "UU":
-                return self._json(200, {"items": [{"contentDetails": {"videoId": v}} for v in self.uploads[:50]]})
-            items = self.playlists.get(q["playlistId"], {}).get("items", [])
-            if "videoId" in q:
-                items = [i for i in items if i == q["videoId"]]
+                at = int(q.get("pageToken", 0))
+                more = {"nextPageToken": str(at + 50)} if len(self.uploads) > at + 50 else {}
+                return self._json(200, {"items": [{"contentDetails": {"videoId": v}} for v in self.uploads[at : at + 50]], **more})
+            if q["playlistId"] not in self.playlists:
+                return self._json(404, {"error": {"message": "not found", "errors": [{"reason": "playlistNotFound"}]}})
+            items = self.playlists[q["playlistId"]]["items"]
             return self._json(200, {"items": [{"contentDetails": {"videoId": i}} for i in items]})
         if path == "/playlistItems":
             body = json.loads(data)["snippet"]
-            self.playlists[body["playlistId"]]["items"].append(body["resourceId"]["videoId"])
+            items = self.playlists[body["playlistId"]]["items"]
+            items.insert(body.get("position", len(items)), body["resourceId"]["videoId"])
             return self._json(200, {"id": "pi1"})
         if path == "/playlists" and method == "GET":
-            items = [{"id": k, "snippet": {"title": p["title"]}} for k, p in self.playlists.items()]
-            return self._json(200, {"items": items})
+            row = lambda k, p: {  # noqa: E731
+                "id": k,
+                "snippet": {"title": p["title"], "description": p["description"], "defaultLanguage": "hi"},
+                "status": {"privacyStatus": p["privacy"]},
+                "contentDetails": {"itemCount": len(p["items"])},
+            }
+            return self._json(200, {"items": [row(k, p) for k, p in self.playlists.items()]})
+        if method == "PUT":  # an update replaces every part it names
+            body = json.loads(data)
+            if path == "/playlists":
+                sn = body["snippet"]
+                self.playlists[body["id"]].update(title=sn["title"], description=sn.get("description", ""), privacy=body["status"]["privacyStatus"])
+            else:
+                was = self.videos[body["id"]]["status"]
+                self.videos[body["id"]]["status"] = {"uploadStatus": was.get("uploadStatus", "processed"), **body["status"]}
+            return self._json(200, {})
         if path == "/playlists":
             pid = f"PL{len(self.playlists) + 1}"
-            self.playlists[pid] = {"title": json.loads(data)["snippet"]["title"], "items": []}
+            sn = json.loads(data)["snippet"]
+            self.playlists[pid] = self.playlist(sn["title"], sn["description"])
             self.not_yet_found[pid] = self.new_playlist_lag
             return self._json(200, {"id": pid})
         if path == "/thumbnails/set":
@@ -317,7 +349,7 @@ def test_a_good_release_packages_the_approved_film(packaged):
     # the description is the author's words, the sources and the hashtags: nothing else is added
     d = load_all(packaged / "episodes" / SAMPLE)
     assert sn["description"] == "\n\n".join([RELEASE["description"], R.sources_block(d), "#Shorts #Kahani #Rishi"])
-    assert sn["tags"][-1].startswith("sutradhar-r") and sn["categoryId"] == "27" and meta["playlist"]
+    assert sn["tags"][-1].startswith("sutradhar-r") and sn["categoryId"] == "27" and set(meta) == {"snippet", "status"}
     v = Ledger.load(packaged).video(SAMPLE)
     assert v.status == "packaged" and v.youtube["title"] == RELEASE["title"]
     assert R.verify(packaged, SAMPLE)["video_sha256"] == v.sha256
@@ -405,7 +437,7 @@ def test_the_metadata_sheet_is_kept_with_the_episode(root):
 
 def test_every_field_on_the_metadata_sheet_copies_whole_and_alone(root):
     d = load_all(root / "episodes" / SAMPLE)
-    s = R.sheet(R.Release(**RELEASE), d, "Kathayein")
+    s = R.sheet(R.Release(**RELEASE), d)
     s["pinned_comment"] = "Use ``` to fence code?"  # a field that holds backticks still copies whole
     text = R.sheet_markdown(SAMPLE, s)
     blocks, fence, body = [], None, []
@@ -555,12 +587,12 @@ def test_a_film_is_uploaded_private_and_scheduled_for_the_slot(packaged, google)
     led = Ledger.load(packaged)
     v = led.video(SAMPLE)
     assert v.status == "scheduled" and v.youtube["id"] == vid and v.youtube["thumbnail"] == "set"
-    assert led.control.playlist_id and vid in google.playlists[led.control.playlist_id]["items"]
+    assert vid in google.playlists[led.control.playlists[SHELF["id"]]]["items"] and not google.playlists["PLold"]["items"]
     assert [h["status"] for h in v.history][-3:] == ["uploading", "uploaded", "scheduled"]
     assert not (R.release_dir(packaged, SAMPLE) / PB.SESSION_FILE).exists()
     # publishing again changes nothing on the channel
     PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    assert len(google.videos) == 1 and len(google.playlists[led.control.playlist_id]["items"]) == 1
+    assert len(google.videos) == 1 and len(google.playlists[led.control.playlists[SHELF["id"]]]["items"]) == 1
 
 
 def test_a_run_killed_mid_upload_resumes_the_same_session(packaged, google):
@@ -596,17 +628,18 @@ def test_a_run_killed_after_the_upload_finds_it_again_by_its_marker(packaged, go
     assert rec["status"] == "scheduled" and len(google.videos) == 1 and rec["id"] == next(iter(google.videos))
 
 
-def test_no_playlist_is_made_when_config_forbids_it_and_the_film_is_not_called_scheduled(packaged, google, monkeypatch):
+def test_a_film_with_no_place_or_an_unapproved_one_is_not_uploaded(packaged, google):
     turn_on(packaged)
-    google.playlists.clear()
-    from sutradhar import config as C
-
-    cfg = C.config(packaged)
-    monkeypatch.setitem(cfg["channel"], "create_playlist", False)
-    with pytest.raises(PB.PublishError, match="not in a playlist"):
+    led = Ledger.load(packaged)
+    led.roadmap.collections[0].approved = None
+    led.save()
+    with pytest.raises(PB.PublishError, match="not approved"):
         PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    v = Ledger.load(packaged).video(SAMPLE)
-    assert not google.playlists and v.youtube["playlist_id"].startswith("none") and v.status == "uploaded"
+    led.roadmap.queue = []
+    led.save()
+    with pytest.raises(PB.PublishError, match="no place on the roadmap"):
+        PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
+    assert not google.videos and len(google.playlists) == 1
 
 
 def test_a_refused_thumbnail_keeps_the_film_from_counting_as_scheduled(packaged, google):
@@ -623,7 +656,7 @@ def test_a_refused_thumbnail_keeps_the_film_from_counting_as_scheduled(packaged,
 def test_the_thumbnail_is_set_only_once_youtube_has_processed_the_short(packaged, google):
     turn_on(packaged)
     google.reads_to_process = 2
-    PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None, sleep=lambda s: None)
+    PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
     assert google.thumbnails == [(next(iter(google.videos)), "processed")]
 
 
@@ -654,20 +687,99 @@ def test_captions_refused_for_a_missing_permission_say_how_to_sign_in_again(pack
     assert Ledger.load(packaged).video(SAMPLE).status == "uploaded"
 
 
-def test_the_playlist_is_made_when_the_channel_has_none_and_a_missed_one_is_caught_up(packaged, google):
-    turn_on(packaged)
-    google.playlists.clear()
-    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    [(pid, pl)] = google.playlists.items()
-    assert pl["title"] == "Sutradhar: Kathayein" and pl["items"] == [rec["id"]] and rec["playlist_id"] == pid
+def ours(google):
+    """The playlists made for the roadmap (the channel's old one apart)."""
+    return {k: p for k, p in google.playlists.items() if k != "PLold"}
+
+
+def test_the_films_own_playlist_is_made_with_its_first_film(packaged, google):
+    assert PB.plan(packaged, SAMPLE, at=AT)["playlists"] == [SHELF["title"] + " (new)"]
+    vid = published(packaged)
+    [(pid, pl)] = ours(google).items()
+    assert (pl["title"], pl["description"], pl["items"]) == (SHELF["title"], SHELF["about"], [vid])
+    led = Ledger.load(packaged)
+    assert led.control.playlists == {"kings": pid} and led.video(SAMPLE).youtube["playlists"] == {"kings": pid}
+
+
+def test_a_film_goes_in_before_the_films_that_come_later_in_the_story(packaged, google):
+    led = Ledger.load(packaged)
+    for story, at in (("early", 10), ("late", 30)):
+        led.claim(SAMPLE_STORY.model_copy(update={"id": story}), story, by="t")
+        led.progress(story, "verified", "x").youtube = {"id": f"v-{story}", "playlists": {"kings": "PLk"}}
+        led.roadmap.queue.append(Entry(story=story, home="kings", place=at))
+        on_channel(google, f"v-{story}", story)
+    led.control.playlists = {"kings": "PLk"}
+    led.save()
+    google.playlists["PLk"] = google.playlist(SHELF["title"]) | {"items": ["v-early", "byhand", "v-late"]}
+    vid = published(packaged)
+    assert google.playlists["PLk"]["items"] == ["v-early", "byhand", vid, "v-late"] and len(ours(google)) == 1
+
+
+@pytest.mark.parametrize("step", ["/playlists?", "/playlistItems?", "/captions?", "/thumbnails/"])
+def test_a_connection_lost_half_way_leaves_one_upload_one_playlist_and_one_place(packaged, google, step):
+    google.fail_once = step
+    with pytest.raises(KeyboardInterrupt):
+        published(packaged)
+    vid = published(packaged)
+    [pl] = ours(google).values()
+    assert len(google.videos) == 1 and pl["items"] == [vid] and len(google.captions[vid]) == 1
 
 
 def test_a_new_playlist_not_yet_readable_is_waited_for_never_made_twice(packaged, google):
-    turn_on(packaged)
-    google.playlists.clear()
     google.new_playlist_lag = 2
-    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    assert len(google.playlists) == 1 and google.playlists[rec["playlist_id"]]["items"] == [rec["id"]]
+    vid = published(packaged)
+    assert [p["items"] for p in ours(google).values()] == [[vid]]
+
+
+def test_a_film_taken_out_of_its_playlist_by_hand_is_noticed_and_can_be_put_back(packaged, google):
+    vid = published(packaged)
+    [pl] = ours(google).values()
+    pl["items"].clear()
+    rep = PB.sync(packaged, yt(packaged), at=AT)
+    assert "no longer in playlist" in rep["changes"][0] and "youtube place sample" in rep["problems"][0]
+    assert Ledger.load(packaged).video(SAMPLE).youtube["playlists"] == {}
+    assert PB.sync(packaged, yt(packaged), at=AT)["changes"] == [], "recorded once"
+    assert PB.place(packaged, SAMPLE, yt(packaged))["problems"] == [] and pl["items"] == [vid]
+    assert PB.sync(packaged, yt(packaged), at=AT)["problems"] == []
+
+
+def test_a_playlist_deleted_by_hand_is_forgotten_and_made_again(packaged, google):
+    vid = published(packaged)
+    del google.playlists[next(iter(ours(google)))]
+    assert any("no longer on the channel" in c for c in PB.sync(packaged, yt(packaged), at=AT)["changes"])
+    assert Ledger.load(packaged).control.playlists == {}
+    PB.place(packaged, SAMPLE, yt(packaged))
+    assert [p["items"] for p in ours(google).values()] == [[vid]]
+
+
+def test_hiding_shows_first_then_makes_private_and_reads_back(packaged, google):
+    on_channel(google, "old1", "An old film", embeddable=True, license="youtube", selfDeclaredMadeForKids=False)
+    google.videos["old1"]["snippet"]["channelId"] = "UCmine"
+    c = yt(packaged)
+    rep = PB.hide(c, ["PLold", "old1"])
+    assert not rep["hidden"] and [(r["kind"], r["was"]) for r in rep["items"]] == [("playlist", "public"), ("video", "public")]
+    assert google.playlists["PLold"]["privacy"] == "public" and google.videos["old1"]["status"]["privacyStatus"] == "public"
+    rep = PB.hide(c, ["PLold", "old1"], yes=True)
+    assert rep["hidden"] and {r["now"] for r in rep["items"]} == {"private"}
+    old = google.playlists["PLold"]
+    assert (old["title"], old["description"], old["privacy"]) == ("Sutradhar: Kathayein", "Old films", "private")
+    st = google.videos["old1"]["status"]
+    assert st["embeddable"] is True and st["license"] == "youtube" and st["selfDeclaredMadeForKids"] is False
+
+
+def test_hiding_a_scheduled_film_takes_its_date_off(packaged, google):
+    vid = published(packaged)
+    google.videos[vid]["snippet"]["channelId"] = "UCmine"
+    assert PB.hide(yt(packaged), [vid], yes=True)["hidden"] and "publishAt" not in google.videos[vid]["status"]
+
+
+def test_hiding_changes_nothing_when_one_id_is_not_on_the_channel(packaged, google):
+    on_channel(google, "theirs", "Someone else's")
+    google.videos["theirs"]["snippet"]["channelId"] = "UCother"
+    for other in ("theirs", "nosuch"):
+        with pytest.raises(PB.PublishError, match="not on this channel"):
+            PB.hide(yt(packaged), ["PLold", other], yes=True)
+    assert google.playlists["PLold"]["privacy"] == "public"
 
 
 def test_verify_reads_back_every_field_that_was_sent(packaged, google):
@@ -677,7 +789,7 @@ def test_verify_reads_back_every_field_that_was_sent(packaged, google):
     sn = google.videos[rec["id"]]["snippet"]
     sn["description"], sn["tags"] = "changed in Studio", sn["tags"][:1]
     google.captions[rec["id"]].clear()
-    google.playlists[rec["playlist_id"]]["items"].clear()
+    google.playlists[rec["playlists"]["kings"]]["items"].clear()
     bad = " | ".join(PB.check_upload(packaged, SAMPLE, yt(packaged)))
     assert "description differs" in bad and "tags differ" in bad and "caption track" in bad and "not in playlist" in bad
 
@@ -710,18 +822,118 @@ def test_two_films_get_two_days(packaged, google):
     assert S.next_slot("18:30", "Asia/Kolkata", PB._taken(led, "other"), 90, AT) == "2026-12-13T13:00:00Z"
 
 
+def published(root):
+    """The sample film uploaded and scheduled; returns its YouTube id."""
+    turn_on(root)
+    return PB.publish(root, SAMPLE, yt(root), at=AT, log=lambda m: None)["id"]
+
+
+def on_channel(google, vid, title, privacy="public", **status):
+    """A video on the channel that no film in the ledger made."""
+    google.videos[vid] = {"id": vid, "snippet": {"title": title, "tags": status.pop("tags", [])}, "status": {"privacyStatus": privacy, **status}}
+    google.uploads.insert(0, vid)
+
+
 def test_sync_follows_the_channel(packaged, google):
-    turn_on(packaged)
-    rec = PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
-    google.videos[rec["id"]]["status"]["privacyStatus"] = "public"
-    google.videos["stray"] = {"id": "stray", "snippet": {"tags": ["sutradhar-r000000000000"]}, "status": {}}
-    google.uploads.insert(0, "stray")
+    vid = published(packaged)
+    google.videos[vid]["status"]["privacyStatus"] = "public"
+    on_channel(google, "stray", "Stray", "private", tags=["sutradhar-r000000000000"])
     rep = PB.sync(packaged, yt(packaged), at=AT)
-    assert rep["changes"] == ["sample: verified"] and rep["untracked_uploads"] == ["stray"]
+    assert rep["changes"] == ["sample: scheduled -> verified (public on the channel)"] and rep["untracked_uploads"] == ["stray"]
     assert Ledger.load(packaged).video(SAMPLE).status == "verified"
-    del google.videos[rec["id"]]
+    del google.videos[vid]
     PB.sync(packaged, yt(packaged), at=AT)
-    assert Ledger.load(packaged).video(SAMPLE).status == "withdrawn"
+    v = Ledger.load(packaged).video(SAMPLE)
+    assert v.status == "withdrawn" and v.youtube["privacy"] == "deleted" and "publish_at" not in v.youtube
+
+
+@pytest.mark.parametrize("was", ["scheduled", "public"])
+def test_sync_sees_a_film_made_private_with_no_date_and_frees_its_slot(packaged, google, was):
+    vid = published(packaged)
+    if was == "public":
+        google.videos[vid]["status"].update(privacyStatus="public")
+        PB.sync(packaged, yt(packaged), at=AT)
+    google.videos[vid]["status"].update(privacyStatus="private")
+    google.videos[vid]["status"].pop("publishAt")
+    rep = PB.sync(packaged, yt(packaged), at=AT)
+    assert len(rep["changes"]) == 1 and "withdrawn (private on the channel, with no date)" in rep["changes"][0]
+    led = Ledger.load(packaged)
+    v = led.video(SAMPLE)
+    assert v.status == "withdrawn" and v.youtube["privacy"] == "private" and v.youtube["id"] == vid
+    assert PB._taken(led, "other") == [] and led.live_video_for(v.story_id) is None
+
+
+def test_a_second_sync_changes_nothing(packaged, google):
+    vid = published(packaged)
+    google.videos[vid]["status"].pop("publishAt")
+    on_channel(google, "byhand", "Savitri aur Yamraj")
+    assert PB.sync(packaged, yt(packaged), at=AT)["changes"]
+    before = {p.name: p.read_bytes() for p in (packaged / "ledger").iterdir()}
+    assert PB.sync(packaged, yt(packaged), at=AT)["changes"] == []
+    assert {p.name: p.read_bytes() for p in (packaged / "ledger").iterdir()} == before
+
+
+def test_sync_follows_a_date_moved_or_given_back_in_studio(packaged, google):
+    vid = published(packaged)
+    st = google.videos[vid]["status"]
+    st["publishAt"] = "2026-12-20T13:00:00Z"
+    assert "2026-12-20" in PB.sync(packaged, yt(packaged), at=AT)["changes"][0]
+    assert Ledger.load(packaged).video(SAMPLE).youtube["publish_at"] == "2026-12-20T13:00:00Z"
+    st.pop("publishAt")
+    PB.sync(packaged, yt(packaged), at=AT)
+    st["publishAt"] = "2026-12-21T13:00:00Z"
+    PB.sync(packaged, yt(packaged), at=AT)
+    v = Ledger.load(packaged).video(SAMPLE)
+    assert v.status == "scheduled" and v.youtube["publish_at"] == "2026-12-21T13:00:00Z"
+
+
+def test_sync_reports_a_date_that_passed_with_the_film_still_private(packaged, google):
+    published(packaged)
+    rep = PB.sync(packaged, yt(packaged), at=datetime(2026, 12, 14, tzinfo=UTC))
+    assert rep["changes"] == [] and "still private" in rep["problems"][0]
+
+
+def test_an_old_upload_going_public_beside_its_remake_is_reported_not_recorded(packaged, google):
+    vid = published(packaged)
+    google.videos[vid]["status"].pop("publishAt")
+    PB.sync(packaged, yt(packaged), at=AT)
+    led = Ledger.load(packaged)
+    led.claim(led.video(SAMPLE).story, "sample-2", by="t")
+    led.save()
+    google.videos[vid]["status"]["privacyStatus"] = "public"
+    rep = PB.sync(packaged, yt(packaged), at=AT)
+    assert "sample-2" in rep["problems"][0] and Ledger.load(packaged).video(SAMPLE).status == "withdrawn"
+
+
+def test_every_upload_on_the_channel_is_read_not_the_newest_fifty(packaged, google):
+    for i in range(120):
+        on_channel(google, f"old{i}", f"Old {i}", tags=["sutradhar-r00000000000a"] if i == 0 else [])
+    vid = published(packaged)
+    c = yt(packaged)
+    assert len(c.uploads("UU")) == 121 and c.find_by_tag("UU", "sutradhar-r00000000000a")["id"] == "old0"
+    assert [v["id"] for v in c.videos([vid, *(f"old{i}" for i in range(120))])] == [vid, *(f"old{i}" for i in range(120))]
+    rep = PB.sync(packaged, c, at=AT)
+    assert rep["untracked_uploads"] == ["old0"] and rep["public_videos"] == 120
+
+
+def test_sync_notes_the_public_videos_no_film_in_the_ledger_made(packaged, google):
+    vid = published(packaged)
+    google.videos[vid]["status"]["privacyStatus"] = "public"
+    on_channel(google, "byhand", "Savitri aur Yamraj")
+    on_channel(google, "hidden", "Not public", "private")
+    PB.sync(packaged, yt(packaged), at=AT)
+    assert [(c.id, c.title) for c in Ledger.load(packaged).channel] == [("byhand", "Savitri aur Yamraj")]
+
+
+def test_a_film_made_again_uploads_a_new_video_and_keeps_the_record_of_the_old(packaged, google):
+    old = published(packaged)
+    google.videos[old]["status"].pop("publishAt")
+    PB.sync(packaged, yt(packaged), at=AT)
+    led = Ledger.load(packaged)
+    v = led.claim(led.video(SAMPLE).story, SAMPLE, by="t")
+    assert "id" not in v.youtube and [e["id"] for e in v.earlier] == [old] and not v.sha256
+    led.save()
+    assert PB.sync(packaged, yt(packaged), at=AT)["changes"] == []
 
 
 # ------------------------------------------------------------------ sign-in

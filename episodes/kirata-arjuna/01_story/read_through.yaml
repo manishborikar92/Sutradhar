@@ -1,11 +1,11 @@
 # Story Editor: read-through, done before any voice was recorded.
-script: a3155825a48f
+script: 57450b4aa7f2
 reader: story editor (read aloud as a newcomer)
-approved: true          # Manish approved this batch's stories, scripts and narration cost in advance, 2026-12-22 ("Approve all in advance"); script and quotes checked by the producer, not yet read by Manish
+approved: true          # Manish approved this batch's stories, scripts and narration cost in advance, 2026-12-22 ("Approve all in advance"); script and quotes checked by the producer, not yet read by Manish; the hook's hunter line is Manish's own wording, 2026-12-23
 answers:
   hook:
     ok: true
-    note: 'The first line is a picture with a question: Arjuna shooting and shooting while a hunter only smiles. A great archer failing is a reason to stay, and the line ends asking who he was.'
+    note: 'The first line is a picture with a question: Arjuna shooting and shooting while a hunter does not move at all. A great archer failing is a reason to stay, and the line ends asking who he was.'
   curiosity_gap:
     ok: true
     note: Who the hunter is stays unsaid in the hook. The narration tells that Shiva took a hunter's form early on, so the viewer watches Arjuna not knowing, and waits for him to find out; the finding comes
@@ -37,5 +37,5 @@ answers:
     note: The garland resolves it, then pardon, embrace and weapon; 'aur sach mein' turns to Bharavi's poem, and the moral and curtain close it with no open question.
   earned_payoff:
     ok: true
-    note: The hook's question, who was he, is answered by the garland and by name, and the smile is explained by Mahadeva looking for courage in a beaten man.
+    note: The hook's question, who was he, is answered by the garland and by name, and his stillness is explained by Mahadeva looking for courage in a beaten man.
 changes: Merged the two quiver lines, named Uma as Parvati for the ear, dropped the Kathakali line so the fact tie rests on a text that was read, and cut 'test' language the source does not support.

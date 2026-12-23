@@ -1,12 +1,14 @@
-"""What the ledger holds. Three files under ledger/, all YAML, all tracked in git:
+"""What the ledger holds. Five files under ledger/, all YAML, all tracked in git:
 
     videos.yaml     every production: the story it tells (as research chose and verified it),
                     status, source commit, costs, YouTube id
-    research.yaml   duplicate judgments and stories researched and dropped, with reasons
+    roadmap.yaml    which films are made next, and the collection or season each stands in (roadmap.py)
+    research.yaml   duplicate judgments, stories researched and dropped, and entries removed, with reasons
+    channel.yaml    the public videos on the channel that no production here made
     control.yaml    the kill switch, the daily publish slot and the budgets
 
 The live YouTube channel is the ground truth for what is published; publishing
-reconciles videos.yaml with it (`youtube sync`).
+reconciles videos.yaml and channel.yaml with it (`youtube sync`).
 """
 
 from __future__ import annotations
@@ -31,6 +33,11 @@ VIDEO_STATUS = (
     "withdrawn",  # taken down, or set aside unpublished so its story can be made again
 )
 LIVE = ("claimed", "in_production", "produced", "packaged", "uploading", "uploaded", "scheduled", "published", "verified")
+OUT = ("uploading", "uploaded", "scheduled", "published", "verified")  # on the channel, or on its way there
+
+
+class LedgerError(RuntimeError):
+    pass
 
 
 def _ref_tuple(ref: str) -> tuple[int, ...]:
@@ -111,6 +118,7 @@ class Video(BaseModel):
     sha256: str = ""  # of the approved video
     made_with: dict = {}  # tool versions the approved video was rendered with (python -m sutradhar repro)
     youtube: dict = {}  # id, url, privacy, publish_at, playlist
+    earlier: list[dict] = []  # the youtube records of this film's withdrawn uploads, before it was made again
     costs: dict = {}  # voice_chars, ... per run
     notes: str = ""
     history: list[dict] = []  # status changes: {at, status, why}
@@ -121,10 +129,11 @@ class Video(BaseModel):
 
 
 class Judgment(BaseModel):
-    """A recorded decision on a near match, or a story researched and dropped."""
+    """A recorded decision on a near match, a story researched and dropped, or a production
+    whose entry was removed (`other` is then its video, youtube:<id>). A removed story may be made."""
 
     at: str
-    kind: Literal["same", "different", "dropped"]
+    kind: Literal["same", "different", "dropped", "removed"]
     story: str  # story id or candidate text
     other: str = ""  # the story it was compared with (same / different)
     why: str
@@ -138,6 +147,14 @@ class Judgment(BaseModel):
         return v
 
 
+class ChannelVideo(BaseModel):
+    """A public video on the channel that no production in the ledger made: all that is known of
+    the story it tells is its title."""
+
+    id: str
+    title: str
+
+
 class Control(BaseModel):
     paused: bool = False  # kill switch: no run starts while true
     paused_reason: str = ""
@@ -145,6 +162,6 @@ class Control(BaseModel):
     timezone: str = "Asia/Kolkata"
     channel_id: str = ""  # the YouTube channel publishing goes to, pinned by `youtube check`
     channel_title: str = ""
-    playlist_id: str = ""  # the series playlist, found or made on the first upload
+    playlists: dict[str, str] = {}  # collection or season id -> its YouTube playlist, found or made on its first upload
     publishing: Literal["on", "off"] = "off"  # on: youtube publish can upload and schedule
     notes: str = ""

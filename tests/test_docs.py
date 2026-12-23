@@ -78,7 +78,7 @@ def test_every_documented_config_key_exists():
                 continue  # a file name, not a key
             if sec in cfg and isinstance(cfg[sec], dict) and key not in cfg[sec]:
                 bad.append(f"{doc.name}: {sec}.{key}")
-    for key in ("publish_slot", "timezone", "publishing", "channel_id", "playlist_id", "paused"):
+    for key in ("publish_slot", "timezone", "publishing", "channel_id", "playlists", "paused"):
         assert key in control, f"ledger/control.yaml lacks {key}"
     assert not bad, bad
 

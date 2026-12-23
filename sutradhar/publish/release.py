@@ -33,6 +33,7 @@ from ..config import config
 from ..documents import Answer, load_all
 from ..gates.common import GateResult
 from ..ledger import Ledger, now
+from ..ledger.roadmap import film_of
 from ..paths import build_dir, episode_dir
 from ..review import file_sha256
 
@@ -79,6 +80,15 @@ class PublicRead(BaseModel):
     answers: dict[str, Answer] = {}
 
 
+class Series(BaseModel):
+    """What a season's episode says of its season, read from the roadmap and never written by hand."""
+
+    name: str
+    ep: int
+    of: int
+    previous: str = ""  # the address of the episode before it
+
+
 class Release(BaseModel):
     """04_release.yaml, written by the author in natural Hinglish (Roman-script Hindi)."""
 
@@ -90,8 +100,9 @@ class Release(BaseModel):
     tags: list[str] = []
     hashtags: list[str] = []  # shown above the title; 2-5, the first is usually #Shorts
     thumbnail: Thumbnail | None = None
-    playlist: str = ""  # default: config channel.playlist
     read: PublicRead | None = None
+    playlists: list[str] = []  # the collections or season it joins: filled in from the roadmap
+    series: Series | None = None  # filled in from the roadmap
 
 
 def load_release(root: Path, slug: str) -> Release | None:
@@ -100,9 +111,34 @@ def load_release(root: Path, slug: str) -> Release | None:
         return None
     data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     try:
-        return Release(**data)
+        return Release(**data | on_the_channel(root, slug))
     except Exception as e:
         raise ValueError(f"{RELEASE_FILE}: {e}") from e
+
+
+def on_the_channel(root: Path, slug: str) -> dict:
+    """The playlists a film joins and, for a season's episode, its number and the one before it."""
+    led = Ledger.load(root)
+    v = led.video(slug)
+    road, story = led.roadmap, v.story_id if v else ""
+    s, series = road.season_of(story), None
+    if s is not None:
+        ep = road.entry(story).ep
+        before = next((film_of(led, x.story) for x in road.queue if x.home == s.id and x.ep == ep - 1), None)
+        series = Series(name=s.name, ep=ep, of=s.episodes, previous=before.youtube.get("url", "") if before else "")
+    return {"playlists": [h.title for h in road.homes(story)], "series": series}
+
+
+def full_title(r: Release) -> str:
+    """The title as YouTube shows it: an episode's ends with its season and number."""
+    return r.title.strip() + (f" | {r.series.name} Ep {r.series.ep}" if r.series else "")
+
+
+def _series_block(r: Release) -> str:
+    if not r.series:
+        return ""
+    line = f"{r.series.name}, Episode {r.series.ep} / {r.series.of}"
+    return line + (f"\nPichhla episode: {r.series.previous}" if r.series.previous else "")
 
 
 def marker(slug: str, video_sha: str) -> str:
@@ -143,13 +179,13 @@ def narrated(d: dict) -> bool:
 
 
 def full_description(r: Release, d: dict) -> str:
-    parts = [r.description.strip(), sources_block(d), " ".join(r.hashtags)]
+    parts = [r.description.strip(), _series_block(r), sources_block(d), " ".join(r.hashtags)]
     return "\n\n".join(p for p in parts if p)
 
 
 def public_copy(r: Release, d: dict) -> str:
     """Every word of the release a viewer can see, as they would meet it."""
-    return "\n\n".join([r.title.strip(), full_description(r, d), ", ".join(t.strip() for t in r.tags), r.pinned_comment.strip()])
+    return "\n\n".join([full_title(r), full_description(r, d), ", ".join(t.strip() for t in r.tags), r.pinned_comment.strip()])
 
 
 def copy_digest(r: Release, d: dict) -> str:
@@ -170,7 +206,7 @@ def metadata(root: Path, slug: str, r: Release, d: dict, video_sha: str) -> dict
     tags = [t.strip() for t in r.tags if t.strip()] + [marker(slug, video_sha)]
     return {
         "snippet": {
-            "title": r.title.strip(),
+            "title": full_title(r),
             "description": full_description(r, d),
             "tags": tags,
             "categoryId": str(ch["category_id"]),
@@ -196,11 +232,11 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     if r is None:
         g.add("release_written", False, f"write episodes/{slug}/{RELEASE_FILE}")
         return g
-    t = r.title.strip()
-    g.add("title_length", c["title_min"] <= len(t) <= c["title_max"], f"{len(t)} characters, want {c['title_min']}..{c['title_max']}")
+    t, shown = r.title.strip(), full_title(r)
+    g.add("title_length", c["title_min"] <= len(t) and len(shown) <= c["title_max"], f"{len(shown)} characters, want {c['title_min']}..{c['title_max']}")
     g.add("title_hinglish", _devanagari_share(t) <= c["max_devanagari_share_title"], "write the title in Hinglish (Roman script)")
     g.add("title_not_shouting", not (t.isupper() and len(t) > 8) and not any(w in t.lower() for w in LOUD), "no all-caps titles or clickbait phrases")
-    g.add("title_unique", t.lower() not in {o.lower() for o in others}, "another film already has this title")
+    g.add("title_unique", shown.lower() not in {o.lower() for o in others}, "another film already has this title")
     want = c["title_options"]
     opts = list(dict.fromkeys(o.strip() for o in r.title_options if o.strip()))
     g.add("title_options", len(opts) >= want and t in opts, f"write {want} different titles in title_options; `title` is the one chosen")
@@ -227,6 +263,8 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add("comment_unique", not near, f"another film's comment reads almost the same; ask something only this story raises: {near[:1]}")
     full = full_description(r, d)
     g.add("no_angle_brackets", not ANGLE.search(t + full + "".join(r.tags)), "YouTube refuses < and > in titles, descriptions and tags")
+    if r.series and r.series.ep > 1:
+        g.add("previous_linked", bool(r.series.previous), f"episode {r.series.ep - 1} has no video yet: schedule it first")
     g.add("description_written", len(r.description.strip()) >= 80, "write two or three sentences that tell the viewer what the story is")
     g.add("description_length", len(full) <= c["description_max"], f"{len(full)} characters with sources, want <= {c['description_max']}")
     g.add("sources_cited", bool(sources_block(d)), "the dossier's sources are missing, so the description cannot cite them")
@@ -262,18 +300,18 @@ def _read(g: GateResult, r: Release, d: dict, root: Path) -> None:
 METADATA_MD, METADATA_JSON = "metadata.md", "metadata.json"
 
 
-def sheet(r: Release, d: dict, playlist: str) -> dict:
+def sheet(r: Release, d: dict) -> dict:
     """Everything a person types into YouTube Studio, in the order it asks for it."""
     th = r.thumbnail
     return {
-        "title": r.title.strip(),
+        "title": full_title(r),
         "title_options": [o.strip() for o in r.title_options if o.strip()],
         "description": full_description(r, d),
         "tags": [t.strip() for t in r.tags if t.strip()],
         "hashtags": list(r.hashtags),
         "keywords": [k.strip() for k in r.keywords if k.strip()],
         "pinned_comment": r.pinned_comment.strip(),
-        "playlist": playlist,
+        "playlist": " + ".join(r.playlists),
         "altered_or_synthetic_content": narrated(d),
         "made_for_kids": False,
         "thumbnail": None if th is None else {
@@ -305,7 +343,7 @@ def sheet_markdown(slug: str, s: dict) -> str:
     and settings stay plain text. Show metadata the same way wherever it is shared."""
     out = [f"# {s['title']}", "", f"Metadata for `{slug}`, written by `python -m sutradhar metadata {slug}` from 04_release.yaml.", ""]
     out += ["## Title", "", *copy_block(s["title"])]
-    others = [o for o in s["title_options"] if o != s["title"]]
+    others = [o for o in s["title_options"] if not s["title"].startswith(o)]
     if others:
         out += ["Other titles considered:", ""]
         for o in others:
@@ -330,7 +368,7 @@ def sheet_markdown(slug: str, s: dict) -> str:
 
 def write_metadata(root: Path, slug: str, r: Release, d: dict) -> Path:
     """episodes/<slug>/metadata.md and metadata.json: the film's metadata, kept with its sources."""
-    s = sheet(r, d, r.playlist or config(root)["channel"]["playlist"])
+    s = sheet(r, d)
     e = episode_dir(root, slug)
     (e / METADATA_JSON).write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (e / METADATA_MD).write_text(sheet_markdown(slug, s), encoding="utf-8")
@@ -391,7 +429,6 @@ def build(root: Path, slug: str, duration: float) -> dict:
     if srt.exists():
         shutil.copyfile(srt, out / "captions.srt")
     meta = metadata(root, slug, r, d, sha)
-    meta["playlist"] = r.playlist or config(root)["channel"]["playlist"]
     (out / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     sheet = write_metadata(root, slug, r, d)
     shutil.copyfile(sheet, out / "metadata.md")

@@ -157,6 +157,11 @@ def test_save_writes_only_what_changed_and_reloads_the_same(root, led):
     assert again.video("nachiketa").status == "claimed" and again.stories["nachiketa"] == STORIES["nachiketa"]
 
 
+def test_the_ledger_is_saved_the_same_on_every_system(root, led):
+    make(led, "nachiketa").save()
+    assert b"\r" not in (root / "ledger" / "videos.yaml").read_bytes()
+
+
 def test_the_shipped_ledger_agrees_with_itself():
     """Every recorded film carries the story it tells, no story has two live films, and the
     registry the identity gate compares against holds only recorded films."""
@@ -230,3 +235,44 @@ def test_ledger_commands(monkeypatch, root, capsys):
     assert cli.main(["ledger", "resume"]) == 0
     assert cli.main(["topics", str(TOPICS)]) == 0
     capsys.readouterr()
+
+
+# ------------------------------------------------------------------ the channel and removals
+def test_a_story_a_public_video_already_tells_is_held_for_a_decision(led):
+    """A video uploaded by hand is known only by its title: two of the story's characters in it,
+    or one that no other story has, hold the story until someone decides."""
+    from sutradhar.ledger import ChannelVideo
+
+    led.channel = [ChannelVideo(id="yt1", title="Savitri Ne Apni Buddhi Se Yamraj Ko Bhi Hara Diya!")]
+    c = Candidate.from_story(STORIES["savitri-satyavan"])
+    v = check(c, led)
+    assert v.verdict == "review" and v.matches[0].other == "youtube:yt1"
+    assert check(Candidate.from_story(STORIES["nachiketa"]), led).verdict == "distinct"
+    led.judge("different", c.id, "youtube:yt1", "the old film tells another part of it")
+    assert check(c, led).verdict == "distinct"
+
+
+def test_removing_an_entry_shows_the_change_first_and_keeps_why(monkeypatch, root, capsys):
+    monkeypatch.setattr(cli, "ROOT", root)
+    make(Ledger.load(root), "nachiketa").save()
+    led = Ledger.load(root)
+    led.video("nachiketa").youtube = {"id": "yt9", "privacy": "private"}
+    led.progress("nachiketa", "withdrawn", "private")
+    led.save()
+    before = (root / "ledger" / "videos.yaml").read_bytes()
+    assert cli.main(["ledger", "remove", "nachiketa", "--why", "the owner starts the channel again"]) == 0
+    assert '"removed": false' in capsys.readouterr().out and (root / "ledger" / "videos.yaml").read_bytes() == before
+    assert cli.main(["ledger", "remove", "nachiketa", "--why", "the owner starts the channel again", "--yes"]) == 0
+    led = Ledger.load(root)
+    assert led.video("nachiketa") is None and "nachiketa" not in led.stories
+    j = led.judgments[-1]
+    assert (j.kind, j.story, j.other) == ("removed", "nachiketa", "youtube:yt9") and "starts the channel again" in j.why
+    assert check(Candidate.from_story(STORIES["nachiketa"]), led).verdict == "distinct", "a removed film's story can be made"
+
+
+@pytest.mark.parametrize("status", ["scheduled", "published", "verified", "uploading"])
+def test_a_film_that_is_out_or_going_out_is_never_removed(led, status):
+    make(led, "nachiketa")
+    led.progress("nachiketa", status, "x")
+    with pytest.raises(LedgerError, match="youtube sync"):
+        led.remove("nachiketa", "the owner starts the channel again")

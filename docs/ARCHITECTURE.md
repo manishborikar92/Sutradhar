@@ -37,7 +37,7 @@ sutradhar/                  Python package: the pipeline (python -m sutradhar ..
     dialogue.py, layered.py the narration prepared and ridden under the score
     master.py               mastering to the target loudness and true peak
   voice/                    narration (ElevenLabs): client, cached takes and voice QA, the takes on the timeline
-  ledger/                   the channel's memory: stories, productions, judgments, topic research, dedupe
+  ledger/                   the channel's memory: productions, judgments, topic research, dedupe, and the roadmap
   publish/                  release folder, metadata sheet, thumbnails, YouTube upload and sync
   run/                      python -m sutradhar run: stages, state, preflight
   starter/                  the episode `new` copies
@@ -55,7 +55,7 @@ theatre/                    the animation library and renderer (Node)
   tools/castsheet.mjs       a model sheet of any characters
   tools/likeness.mjs        the cast library reviewed (python -m sutradhar cast), or locked
 episodes/<slug>/            one film's documents, takes, film.mjs and score.py
-ledger/                     videos.yaml, research.yaml, control.yaml
+ledger/                     videos.yaml, roadmap.yaml, research.yaml, channel.yaml, control.yaml
 research/topics/            topic research, one file per search
 tests/                      pytest, with a small complete sample film in tests/fixtures/sample/
 ```
@@ -106,8 +106,9 @@ than guessing from pixels; the thumbnail frames its hero by the same subjects.
 
 ## Not making a story twice
 
-There is no list of stories to pick from. Each film's story is found by topic research
-(`research/topics/`) and recorded with its production in `ledger/videos.yaml`: a fixed id, its
+The roadmap (`ledger/roadmap.yaml`) says what should be made, the ledger what was made, and YouTube
+what is live; each fact is kept in one place. A film's story is found by topic research
+(`research/topics/`), given its place on the roadmap by the owner, and recorded with its production in `ledger/videos.yaml`: a fixed id, its
 titles and aliases in any script, where the sources tell it (`anchors`), its characters, key
 events and a synopsis. A candidate is compared with every story already made or claimed:
 
@@ -118,6 +119,9 @@ events and a synopsis. A candidate is compared with every story already made or 
    English) and **synopsis** (TF-IDF over character n-grams): above `dedupe.fingerprint_block` or
    `dedupe.synopsis_block` a duplicate, above the `*_review` values a near match for the owner.
 5. **Recorded judgment** (`ledger judge`): the owner's "same" or "different" settles a near match.
+   Episodes of one season share heroes by design, so only layers 1 and 3 part them.
+6. **Public videos** no film here made (`ledger/channel.yaml`): a title that names two of the story's
+   characters, or one no other story has, is a near match.
 
 ## Determinism
 

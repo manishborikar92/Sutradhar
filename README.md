@@ -15,7 +15,7 @@ numpy.
 
 | Part | How it is made |
 |---|---|
-| Story | fresh topic research ranked against the films already made; one incident told whole, every fact quoted from its source |
+| Story | the next film on a roadmap the owner approves, in a season or a collection; researched and checked against the films already made; one incident told whole, every fact quoted from its source |
 | Narration | one narrator, ElevenLabs `eleven_v4`, bought only after the owner approves the script and the cost; takes are kept and reused for free |
 | Picture | painted wooden puppets on a lamp-lit stage, before layered paper scenery: a library of characters, places and props, and a director that shoots every plate from the story's beats (shot size, angle, camera move, transition) |
 | Sound | a raag-based score whose lead line carries each section without a break, a drone and pad under everything, foley on every event, transitions heard as well as seen, the narration mixed clear |
@@ -49,10 +49,10 @@ Open the repository in your coding agent (Claude Code, Codex, Gemini CLI, Antigr
 Create a new video.
 ```
 
-In Claude Code the same is `/new-video`; add a subject to steer the research
-(`/new-video the moon's curse`). The agent follows [AGENTS.md](AGENTS.md) and
-[the runbook](docs/RUNBOOK.md): it researches topics, picks and claims a story, writes the
-research, the beats and the script, and then stops for you three times only:
+In Claude Code the same is `/new-video`. It makes the next film on the roadmap
+(`python -m sutradhar roadmap show`); name a subject to make another one (`/new-video the moon's
+curse`). The agent follows [AGENTS.md](AGENTS.md) and [the runbook](docs/RUNBOOK.md): it reads the
+channel, claims the story, writes the research, the beats and the script, and then stops for you three times only:
 
 1. **Approve the story.** It shows you the beats, the script and its read-through.
 2. **Approve the narration's cost.** It shows you the lines and the credits before buying them.
@@ -65,8 +65,8 @@ metadata. To carry on an interrupted video, say "Carry on with <slug>".
 By hand, the same pipeline is one command, run again after each document it asks for:
 
 ```
-python -m sutradhar run --topics research/topics/<file>.yaml    # start from your topic research
-python -m sutradhar run <slug>                                  # carry it on
+python -m sutradhar run                 # the roadmap's next film
+python -m sutradhar run <slug>          # carry one on
 ```
 
 ## Commands
@@ -92,7 +92,7 @@ python -m sutradhar --help                everything else
 | `episodes/<slug>/` | one film: its documents, narration takes, `film.mjs` (the picture) and `score.py` (the sound) |
 | `theatre/` | the animation library and renderer: characters, places, props, the director, captions, posters |
 | `sutradhar/` | the pipeline: documents, gates, sound, narration, ledger, release, the run |
-| `ledger/` | the channel's memory: every story made, every judgment, the kill switch and the publish slot |
+| `ledger/` | the channel's memory: the roadmap, every story made, every judgment, the kill switch and the publish slot |
 | `research/topics/` | topic research, one file per search |
 | `config.yaml` | every threshold and setting, in one place |
 | `build/` | everything the pipeline makes (ignored by git) |

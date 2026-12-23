@@ -90,9 +90,6 @@ DEFAULTS: dict = {
         "category_id": "27",
         "audio_language": "hi",
         "metadata_language": "hi",
-        "playlist": "Sutradhar: Kathayein",
-        "playlist_description": "Hindi animated Shorts from the Indian epics, Puranas and Upanishads, every story told from its sources.",
-        "create_playlist": True,
     },
     "release": {
         "title_max": 100,

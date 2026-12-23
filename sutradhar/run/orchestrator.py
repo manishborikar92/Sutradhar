@@ -1,8 +1,9 @@
 """`python -m sutradhar run`: one film from idea to a packaged deliverable, stage by stage.
 
     preflight  tools, disk, ledger, kill switch, main branch, optional voice budget
-    ideate     the best proposal in fresh topic research (`--topics`), checked against made
-               films; or a recorded story made again (`--story`); 01_research/topic.yaml
+    ideate     the roadmap's next film (nothing named), after reading the channel; or a story
+               named by the owner: a proposal in topic research (`--topics`), checked against
+               made films, or a recorded story made again (`--story`); 01_research/topic.yaml
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
     story      01_story/beats.yaml passes the story gate (<=3s hook, arc, bounded turn, beats)
@@ -40,8 +41,9 @@ from ..config import config
 from ..documents import load_all
 from ..episode import load_episode
 from ..gates import report_text
-from ..ledger import Ledger, LedgerError, Story, choose, load_research, now
+from ..ledger import Ledger, LedgerError, Story, choose, load_research, next_entry, now
 from ..ledger.model import LIVE
+from ..ledger.roadmap import film_of, may_make
 from ..paths import STARTER, build_dir, episode_dir
 from ..review import ReviewError, approve, record_approval
 from .preflight import preflight
@@ -353,6 +355,8 @@ def _package(c: Ctx) -> Outcome:
     """Check 04_release.yaml and build the release folder (no network, nothing spent)."""
     from ..publish import release as R
 
+    if not Ledger.load(c.root).roadmap.homes(c.state.story_id):
+        return Outcome("blocked", f"{c.state.story_id} has no place on the roadmap: `python -m sutradhar roadmap propose <file>` one, and ask the owner")
     f = c.rel(R.RELEASE_FILE)
     if not (c.edir / R.RELEASE_FILE).exists():
         src = STARTER / R.RELEASE_FILE
@@ -500,13 +504,20 @@ def _result(c: Ctx, stage: str, out: Outcome) -> dict:
 def run(
     root: Path, slug: str | None = None, *, story: str | None = None, topics: Path | None = None, pick: str | None = None, workers: int = 4, log=print
 ) -> dict:
-    """Start a film (from topic research, or a recorded story made again), or carry one on."""
+    """Start a film or carry one on. With nothing named it is the roadmap's next film."""
+    if not (slug or story or topics):
+        nxt = _next(root)
+        if "status" in nxt:
+            return nxt
+        return run(root, nxt["slug"], topics=nxt["topics"], pick=nxt["pick"], workers=workers, log=log) | nxt["say"]
     if slug and (episode_dir(root, slug) / "state.json").exists():
         st = load_state(episode_dir(root, slug), slug)
+        _made_again(root, slug, st)
     else:
         if slug and not story:  # an existing episode without run state keeps its own story
             brief = _docs(Ctx(root, slug, RunState(slug=slug))).get("brief")
-            story = brief.story_id if brief and brief.story_id else None
+            v = Ledger.load(root).video(slug)
+            story = brief.story_id if brief and brief.story_id else v.story_id if v else None
         st = _start(root, slug, story, topics, pick)
         if isinstance(st, dict):
             return st
@@ -517,6 +528,58 @@ def run(
         if res["status"] == "done":
             _finish(c)
         return res
+
+
+def read_channel(root: Path) -> dict:
+    """Bring the records in step with YouTube before choosing what to make (reads the channel only)."""
+    from ..publish.publisher import sync
+    from ..publish.youtube import YouTube
+
+    return sync(root, YouTube.from_env(root))
+
+
+def _next(root: Path) -> dict:
+    """The roadmap's next film: how to run it, or why no film can be started."""
+    say: dict = {}
+    try:
+        if Ledger.load(root).control.publishing == "on":
+            rep = read_channel(root)
+            say = {"channel": rep["changes"], "channel_problems": rep["problems"]}
+        led = Ledger.load(root)
+        e = next_entry(led)
+    except LedgerError as err:
+        return _stop("ideate", str(err)) | say
+    except RuntimeError as err:  # no sign-in or no connection
+        return _stop("ideate", f"the channel could not be read, so the next film is not chosen: {err}")
+    home = led.roadmap.homes(e.story)[0]
+    say["roadmap"] = f"{e.story}: {home.title}, " + (f"episode {e.ep}" if e.ep else f"place {e.place}")
+    v = film_of(led, e.story)
+    if v is not None:
+        return {"slug": v.slug, "topics": None, "pick": None, "say": say}
+    for f in sorted((root / "research" / "topics").glob("*.yaml"), reverse=True):
+        try:
+            if any(p.story.id == e.story for p in load_research(f).proposals):
+                return {"slug": None, "topics": f, "pick": e.story, "say": say}
+        except ValueError:
+            continue
+    f = f"research/topics/{now()[:10]}-{e.story}.yaml"
+    what = f"{e.story} ({e.title})" if e.title else e.story
+    why = f"the roadmap's next film is {what}: research that story and write it as a proposal with the id {e.story}"
+    return _stop("ideate", why) | {"status": "needs_author", "write": [f], "next": f"python -m sutradhar run --topics {f} --pick {e.story}"} | say
+
+
+def _made_again(root: Path, slug: str, st: RunState) -> None:
+    """A film taken off the channel is made again in its own folder: its research, script and
+    recorded voice stand, and everything from the plan on is done anew."""
+    v = Ledger.load(root).video(slug)
+    if v is not None and v.status == "withdrawn" and st.stage("claim").status == "done":
+        st.stage("claim").status, st.run_id = "pending", _run_id()
+        st.reset_after("voice")
+        st.note("claim", "pending", "withdrawn from the channel: made again")
+
+
+def _run_id() -> str:
+    return f"run-{now().replace(':', '').replace('-', '')[:15]}"
 
 
 def _stop(stage: str, message: str, failures: list[str] | None = None) -> dict:
@@ -543,15 +606,19 @@ def _start(root: Path, slug: str | None, story: str | None, topics: Path | None 
             return _stop("ideate", f"no recorded story {story!r}: research topics and start with `run --topics <file>`")
         why, score = "a recorded story, named by the person who started the run", None
     else:
-        return _stop("ideate", "research topics first: write research/topics/<date>-<subject>.yaml and run `run --topics <file>`")
-    slug = slug or _free_slug(led, story, root)
+        return _stop("ideate", f"episodes/{slug} names no story in its brief: start it with `run --topics <file>`")
+    why_not = may_make(led, story)
+    if why_not:
+        return _stop("ideate", why_not)
+    old = film_of(led, story)
+    slug = slug or (old.slug if old is not None and old.status == "withdrawn" else _free_slug(led, story, root))
     if record:
         import yaml
 
         f = episode_dir(root, slug) / TOPIC
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
-    st = RunState(slug=slug, story_id=story, run_id=f"run-{now().replace(':', '').replace('-', '')[:15]}", started_at=now())
+    st = RunState(slug=slug, story_id=story, run_id=_run_id(), started_at=now())
     ide = st.stage("ideate")
     ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "score": score}
     st.note("ideate", "done", f"{story}: {why}")

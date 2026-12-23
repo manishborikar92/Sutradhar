@@ -8,12 +8,13 @@ and topic research to start runs from (tests/fixtures/topics.yaml) are test data
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 
-from sutradhar.ledger import Ledger, Story
+from sutradhar.ledger import Ledger, Roadmap, Story
 from sutradhar.paths import ROOT
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -21,6 +22,7 @@ SAMPLE_DIR = FIXTURES / "sample"
 TOPICS = FIXTURES / "topics.yaml"
 STORIES = {s["id"]: Story(**s) for s in yaml.safe_load((FIXTURES / "stories.yaml").read_text(encoding="utf-8"))["stories"]}
 SAMPLE = "sample"
+SHELF = {"id": "kings", "title": "राजा · Kings and Sages", "about": "Kings and sages.", "approved": "2026-12-12"}
 SAMPLE_STORY = Story(
     id="king-and-sage",
     title_en="The King and the Sage",
@@ -32,12 +34,25 @@ SAMPLE_STORY = Story(
 )
 
 
+def link_dir(link: Path, target: Path) -> None:
+    """Make `link` stand for the folder `target`. Windows lets only an administrator make a
+    symbolic link, so there it is a junction, which anyone may make. Removing the test's folder
+    removes the link, never what it points at."""
+    if sys.platform == "win32":
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
 def fresh_ledger(root: Path) -> Ledger:
     """The ledger copied into `root` as a fresh project starts it: the films the repository
     ships are not part of it. Saved, and returned for more changes."""
     led = Ledger.load(root)
-    led.videos = []
-    led.control.channel_id = led.control.channel_title = led.control.playlist_id = ""  # no channel pinned yet
+    led.videos, led.channel, led.roadmap = [], [], Roadmap()
+    led.control.channel_id = led.control.channel_title = ""  # no channel pinned yet
+    led.control.playlists = {}
     led.control.publishing = "off"  # as a new project starts, whatever the studio's own switch says
     led.save()
     return led
@@ -49,11 +64,12 @@ def sample_root(root: Path, *, made: bool = False) -> Path:
     as approved, as `approve` would."""
     shutil.copytree(ROOT / "ledger", root / "ledger", dirs_exist_ok=True)
     if not (root / "theatre").exists():
-        (root / "theatre").symlink_to(ROOT / "theatre", target_is_directory=True)
+        link_dir(root / "theatre", ROOT / "theatre")
     if not (root / "config.yaml").exists():
         shutil.copy(ROOT / "config.yaml", root / "config.yaml")
     shutil.copytree(SAMPLE_DIR, root / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("__pycache__"))
     led = fresh_ledger(root)
+    led.roadmap = Roadmap(collections=[SHELF], queue=[{"story": SAMPLE_STORY.id, "home": SHELF["id"], "place": 20}])
     v = led.claim(SAMPLE_STORY, SAMPLE, by="tests")  # as `run` claims it from topic research
     led.progress(SAMPLE, "in_production", "the sample film")
     if made:

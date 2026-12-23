@@ -1,7 +1,8 @@
-"""Which story next? Chosen from fresh topic research, never from a fixed list.
+"""Topic research: the stories proposed for the roadmap, and the sources of the next one on it.
 
-An agent researches before every film and writes what it found to research/topics/<file>.yaml
-(docs/RUNBOOK.md#ideate): at least three proposals, each a story with its sources quoted, the
+An agent researches a story before its film and writes what it found to research/topics/<file>.yaml
+(docs/RUNBOOK.md#ideate): at least three proposals when the choice is open (one is enough for a
+story the roadmap already names), each a story with its sources quoted, the
 question it would open on, why an audience would care now (searches, festivals, news, questions
 people ask, each with where it was seen), and scores with reasons. `select` then:
 
@@ -11,7 +12,8 @@ people ask, each with where it was seen), and scores with reasons. `select` then
     scores   the weighted mean of its scores (config.yaml `topics.weights`), out of 5,
     minus    `topics.same_source` per recent film from the same source text
              `topics.same_lead` per main character (first two listed) seen in a recent film
-             (recent: the last `topics.recent_window` films)
+             (recent: the last `topics.recent_window` films; a story the roadmap names loses
+             nothing: a season keeps its book and its heroes)
 
 Ties break by id, so the same research ranks the same way every time. The ranking is a
 recommendation: an agent may pick a lower proposal and say why (`run --pick`).
@@ -87,7 +89,7 @@ class TopicResearch(BaseModel):
     researched_at: str  # ISO date
     by: str = ""
     method: str  # how the research was done: where it searched and what it read
-    proposals: list[Proposal] = Field(min_length=3)
+    proposals: list[Proposal] = Field(min_length=1)
     rejected: list[Rejected] = []  # ideas looked at and set aside, with why
 
     @model_validator(mode="after")
@@ -143,6 +145,8 @@ def _judge(led: Ledger, p: Proposal, cfg: dict, recent_texts: list[str], recent_
     if v.verdict != "distinct":
         pick.ok = False
         pick.why.append(f"{v.verdict}: " + ", ".join(f"{m.other} ({'; '.join(m.reasons)[:80]})" for m in v.matches if m.verdict != "distinct"))
+    if led.roadmap.entry(s.id):
+        return pick
     same_text = recent_texts.count(s.anchors[0].text) if s.anchors else 0
     if same_text:
         pick.score -= cfg["same_source"] * same_text
@@ -156,6 +160,8 @@ def _judge(led: Ledger, p: Proposal, cfg: dict, recent_texts: list[str], recent_
 
 def choose(led: Ledger, research: TopicResearch, pick: str | None = None) -> tuple[Proposal, list[Pick]]:
     """The proposal to make (the top eligible one, or `pick` if it is eligible) and the ranking."""
+    if len(research.proposals) < 3 and not all(led.roadmap.entry(p.story.id) for p in research.proposals):
+        raise ValueError(f"{len(research.proposals)} proposal(s): compare at least three when the roadmap does not name the story")
     ranked = select(led, research)
     by_id = {p.story.id: p for p in research.proposals}
     if pick:

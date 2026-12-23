@@ -7,12 +7,15 @@ claimed, in production, produced or published. Every verdict carries its evidenc
     3 fingerprint      shared cast (overlap coefficient) and key events (Jaccard)  -> duplicate / review
     4 synopsis         TF-IDF cosine of character n-grams on transliterated text  -> duplicate / review
                        (a free-text idea: how much of it a story's text covers)
-    5 judgment         a recorded "same" or "different" (ledger/research.yaml) settles layers 3-4
+    5 judgment         a recorded "same" or "different" (ledger/research.yaml) settles layers 3-4,
+                       and so does being episodes of one season
 
 "review" means an agent must decide and record why (`sutradhar ledger judge`); unattended
 runs treat review as duplicate and move on. Thresholds: config.yaml `dedupe`.
 
-The live channel (titles of uploads made by hand) is read in by `youtube sync`.
+A public video on the channel that no production made (ledger/channel.yaml, read in by
+`youtube sync`) is known only by its title: two of a story's characters in it, or one that no
+other recorded story has, is a "review" (settle it with `ledger judge different <story> youtube:<id>`).
 """
 
 from __future__ import annotations
@@ -234,6 +237,9 @@ def _judged(m: Match, c: Candidate, s: Story, led: Ledger) -> Match:
         m.judged = j.kind
         m.verdict = "duplicate" if j.kind == "same" else "distinct"
         m.reasons.append(f"judged {j.kind} on {j.at[:10]}: {j.why}")
+    elif not j and m.verdict != "distinct" and led.roadmap.siblings(c.id, s.id):
+        m.verdict = "distinct"
+        m.reasons.append("episodes of one season: the same heroes, another part of the story")
     return m
 
 
@@ -250,9 +256,33 @@ def check(c: Candidate, led: Ledger, *, against: list[Story] | None = None, own_
     aliases = alias_map(led.stories.values())
     tf = Tfidf([Candidate.from_story(s).text() for s in led.stories.values()] + [c.text()])
     matches = sorted((compare(c, s, led, tf, aliases) for s in pool), key=lambda m: -m.score)
+    if against is None:
+        matches = sorted([*matches, *_on_channel(c, led)], key=lambda m: -m.score)
     order = {"duplicate": 2, "review": 1, "distinct": 0}
     worst = max((m.verdict for m in matches), key=lambda v: order[v], default="distinct")
     return Verdict(worst, c.id or c.title, matches)
+
+
+def _on_channel(c: Candidate, led: Ledger) -> list[Match]:
+    """Public videos nobody here made whose titles name the candidate's characters."""
+    if not c.structured:
+        return []
+    others = [s for s in led.stories.values() if s.id != c.id]
+    aliases = alias_map([*others, Story(id="candidate", title_en="", kind="folk", synopsis="", characters=c.characters)])
+    cast = characters_of(c, aliases)
+    shared = set().union(*(characters_of(Candidate.from_story(s), aliases) for s in others)) if others else set()
+    out = []
+    for v in led.channel:
+        named = characters_of(Candidate.from_text(v.title), aliases) & cast
+        if len(named) < 2 and not named - shared:
+            continue
+        m = Match(other=f"youtube:{v.id}", score=0.5, verdict="review", reasons=[f"a public video names {sorted(named)}: {v.title}"])
+        j = led.judged(c.id, m.other)
+        if j:
+            m.judged, m.verdict = j.kind, "duplicate" if j.kind == "same" else "distinct"
+            m.reasons.append(f"judged {j.kind} on {j.at[:10]}: {j.why}")
+        out.append(m)
+    return out
 
 
 def resolve(text: str, led: Ledger, n: int = 3) -> list[tuple[str, float]]:
