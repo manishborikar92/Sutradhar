@@ -5,16 +5,16 @@ tone: ""                  # the feeling of the whole film, in a sentence
 palette: []               # 3..8 colours the film's light and costumes keep to
 
 cast: []
-# - id: chandra            # the id the beats, the film and the puppet carry
-#   identity: chandra      # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "the moon, cursed to waste away"
-#   names: ["चंद्रमा", "चाँद"]   # every form in which the narration names them
+# - id: king               # the id the beats, the film and the puppet carry
+#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
+#   role: "a young king who walks to the sage for his blessing"
+#   names: ["राजा"]        # every form in which the narration names them
 
 places: []
-# - { id: sea, set: seaShore, what: "the night shore at Prabhasa" }   # set: a theatre/sets function, or film
+# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
 
 music:
-  ensemble: []            # instruments from sutradhar/audio/instruments.py NAMES; score.py plays these
+  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
   lead: bansuri           # the instrument that carries the melody through the film
   mode: ""                # a scale from sutradhar/audio/theory.py SCALES
   tonic: D                # the Sa the score is pitched on (C .. B)

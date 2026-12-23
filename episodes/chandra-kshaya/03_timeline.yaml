@@ -7,7 +7,7 @@ beats_per_bar: 8
 offset: 0.0
 sections:
 - id: question
-  environment: sea
+  environment: ''
   t: 0.0
   mood: a full moon over a dark sea shrinks to a crescent and fills again; why?
   pace: still
@@ -15,7 +15,7 @@ sections:
   - tanpura
   - swarmandal
 - id: title
-  environment: sea
+  environment: ''
   t: 8.85
   mood: the moon himself, shining, as the narrator names the story
   pace: still
@@ -48,7 +48,7 @@ sections:
   - bansuri
   - tanpura
 - id: curse
-  environment: wind
+  environment: breeze
   t: 36.11
   mood: Daksha rises in anger and curses the moon
   pace: mid
@@ -57,7 +57,7 @@ sections:
   - ravanhatta
   - tanpura
 - id: wane
-  environment: wind
+  environment: breeze
   t: 42.44
   mood: the moon fades night by night
   pace: still
@@ -65,7 +65,7 @@ sections:
   - tanpura
   - synth pad
 - id: world
-  environment: wind
+  environment: breeze
   t: 47.44
   mood: fields wither, creatures grow thin under a fading moon
   pace: slow
@@ -73,7 +73,7 @@ sections:
   - ravanhatta
   - tanpura
 - id: plea
-  environment: wind
+  environment: breeze
   t: 56.17
   mood: the gods plead; Daksha will not take back his word
   pace: mid
@@ -81,7 +81,7 @@ sections:
   - low drum
   - tanpura
 - id: prabhasa
-  environment: sea
+  environment: ''
   t: 64.85
   mood: Brahma points west, where the Sarasvati meets the sea
   pace: slow
@@ -89,7 +89,7 @@ sections:
   - bansuri
   - tanpura
 - id: tapas
-  environment: sea
+  environment: ''
   t: 73.98
   mood: the moon sits by the sea in penance, chanting, months passing
   pace: still
@@ -98,7 +98,7 @@ sections:
   - temple bell
   - tanpura
 - id: shiva
-  environment: sea
+  environment: ''
   t: 81.35
   mood: Shiva appears in light and changes the curse into waning and waxing
   pace: mid
@@ -108,7 +108,7 @@ sections:
   - damru
   - tanpura
 - id: somnath
-  environment: sea
+  environment: ''
   t: 95.23
   mood: Shiva stays as Someshvara; the temple of Somnath by the sea today
   pace: slow
@@ -117,7 +117,7 @@ sections:
   - bansuri
   - tanpura
 - id: crescent
-  environment: sea
+  environment: ''
   t: 108.57
   mood: the crescent on Shiva's head, as tradition tells
   pace: still
@@ -431,14 +431,6 @@ pauses:
   end: 114.14
   depth_db: 4
   reason: a breath before the real sky
-silences:
-- - 42.05
-  - 42.4
-- - 113.6
-  - 113.95
-silence_reasons:
-- the curse lands, and the music holds its breath for a beat
-- a held breath before the real sky
 bridges: []
 key_actions:
 - name: curse

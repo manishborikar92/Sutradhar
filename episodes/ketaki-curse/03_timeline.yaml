@@ -6,7 +6,7 @@ beats_per_bar: 8
 offset: 0.0
 sections:
 - id: question
-  environment: hearth
+  environment: ''
   t: 0.0
   mood: flowers fall on a lamp-lit linga, but one flower is held back; why?
   pace: still
@@ -14,7 +14,7 @@ sections:
   - tanpura
   - temple bell
 - id: title
-  environment: hearth
+  environment: ''
   t: 7.2
   mood: the story named over the sanctum
   pace: still
@@ -22,7 +22,7 @@ sections:
   - tanpura
   - swarmandal
 - id: quarrel
-  environment: wind
+  environment: breeze
   t: 8.71
   mood: Brahma and Vishnu quarrel in the field of the sky and take up weapons
   pace: mid
@@ -30,7 +30,7 @@ sections:
   - mridangam
   - low drum
 - id: column
-  environment: fire
+  environment: ''
   t: 19.55
   mood: a column of fire with no end rises between them
   pace: mid
@@ -38,14 +38,14 @@ sections:
   - low drum
   - synth pad
 - id: wonder
-  environment: fire
+  environment: ''
   t: 26.37
   mood: weapons fall still; both stare at the fire
   pace: still
   instruments:
   - synth pad
 - id: search
-  environment: fire
+  environment: ''
   t: 30.18
   mood: the boar dives and the swan climbs
   pace: mid
@@ -53,14 +53,14 @@ sections:
   - bansuri
   - tabla
 - id: depths
-  environment: drone
+  environment: ''
   t: 37.57
   mood: deep under the earth, no root; the boar comes back tired
   pace: slow
   instruments:
   - bansuri
 - id: heights
-  environment: wind
+  environment: breeze
   t: 42.73
   mood: high above the clouds, a falling Ketaki flower
   pace: slow
@@ -68,7 +68,7 @@ sections:
   - bansuri
   - swarmandal
 - id: lie
-  environment: fire
+  environment: ''
   t: 53.61
   mood: Brahma takes the flower as witness and claims the top; Vishnu bows
   pace: slow
@@ -76,7 +76,7 @@ sections:
   - sitar
   - tabla
 - id: shiva
-  environment: fire
+  environment: ''
   t: 67.03
   mood: the column opens and Shiva steps out
   pace: mid
@@ -85,7 +85,7 @@ sections:
   - damru
   - swarmandal
 - id: wrath
-  environment: fire
+  environment: ''
   t: 74.41
   mood: Shiva's wrath and the raised sword; Brahma falls trembling
   pace: fast
@@ -93,35 +93,35 @@ sections:
   - low drum
   - damru
 - id: plead
-  environment: fire
+  environment: ''
   t: 80.57
   mood: Vishnu weeps at Shiva's feet
   pace: slow
   instruments:
   - bansuri
 - id: spare
-  environment: fire
+  environment: ''
   t: 85.36
   mood: Brahma spared, but left without temples
   pace: slow
   instruments:
   - sitar
 - id: ban
-  environment: fire
+  environment: ''
   t: 91.91
   mood: the flower is barred from worship
   pace: mid
   instruments:
   - low drum
 - id: plea
-  environment: fire
+  environment: ''
   t: 97.11
   mood: the flower weeps and pleads
   pace: slow
   instruments:
   - bansuri
 - id: canopy
-  environment: hearth
+  environment: ''
   t: 101.41
   mood: the flower given a place in the canopy above the linga
   pace: slow
@@ -129,7 +129,7 @@ sections:
   - shruti box
   - temple bell
 - id: truly
-  environment: hearth
+  environment: ''
   t: 108.42
   mood: 'temples today: every flower but the Ketaki'
   pace: still
@@ -137,14 +137,14 @@ sections:
   - tanpura
   - temple bell
 - id: moral
-  environment: hearth
+  environment: ''
   t: 116.23
   mood: a lie never reaches the top of truth
   pace: still
   instruments:
   - bansuri
 - id: curtain
-  environment: hearth
+  environment: ''
   t: 120.54
   mood: the curtain closes
   pace: still
@@ -467,6 +467,4 @@ pauses:
   end: 67.23
   depth_db: 6
   reason: the lie is believed; the fire holds before it opens
-silences: []
-silence_reasons: []
 bridges: []

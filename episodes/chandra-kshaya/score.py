@@ -1,4 +1,4 @@
-"""चंद्रमा का श्राप score, after the reference films' sound: a low drone that carries the whole
+"""चंद्रमा का श्राप score, after the reference films' sound: the steady bed that carries the whole
 film (most of the energy under 200 Hz), a chord pad and a soft tabla pulse that flow on under
 every line, and the bansuri leading from the first frame to the last: one through-composed line
 whose mood changes with each section and which carries its last note into the next, so the
@@ -56,18 +56,9 @@ def compose(s, cues):
         s.music(I.drum_low(), t, g, 0.0, 0.25, label="low drum")
 
     # ---- foley: one sound for every timeline event
-    s.levels.update(music=-3.0, ambience=-9.0, sfx=-7.0, reverb=-9.0)
     s.foley(tl["events"])
 
-    # ---- places: each section's bed, crossfaded, kept low under the narration
-    for x in tl["sections"]:
-        a, z = x["t"], nxt[x["id"]]
-        s.ambience(x["environment"], [(max(0, a - 0.6), 0), (a + 0.6, 0.07), (z - 0.6, 0.07), (z + 0.6, 0)])
-
-    # ---- the bed that never stops: the tanpura on Sa and Pa from the first frame to the last,
-    # and a chord pad that changes colour with each section, each crossfading into the next
-    drone = [h(-5), h(0), h(0), h(-12)]
-    s.drone(0.0, end, drone, g=0.46, period=1.3)
+    # ---- over the steady bed: a pad coloured by each place, each crossfading into the next
     colour = {
         "question": ([h(-12), h(0), h(7)], 1300),
         "title": ([h(-12), h(0), h(7)], 1500),
@@ -182,9 +173,5 @@ def compose(s, cues):
     for i in range(9):
         s.music(I.santoor(deg((i * 2) % 7, 2)), sec["stars"] + 0.6 + i * 1.15, 0.16, (i % 3 - 1) * 0.3, 0.6, label="santoor")
 
-    # ---- the curtain: the bansuri's opening phrase again, and the drone to the end
+    # ---- the curtain: the bansuri's opening phrase again
     sweep(cues["curtain_cut"] + 1.5, up=False, g=0.2)
-
-    # ---- breaths: the editor's hushes
-    for t0, t1 in tl["silences"]:
-        s.silence(t0, t1)

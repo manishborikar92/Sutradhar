@@ -1,4 +1,4 @@
-"""केतकी का झूठ score, after the reference films' sound: a low tanpura drone that carries the whole
+"""केतकी का झूठ score, after the reference films' sound: the steady bed that carries the whole
 film, a chord pad that changes colour with each place, and one through-composed bansuri line whose
 mood follows each section and carries its last note into the next, so the melody never restarts at
 a cut. The battle and the wrath are carried by the mridangam and a low drum, the lie by a sly sitar,
@@ -54,16 +54,9 @@ def compose(s, cues):
         s.music(I.drum_low(), t, g * 0.7, 0.0, 0.25, label="low drum")
 
     # ---- foley: one sound for every timeline event
-    s.levels.update(music=-3.0, ambience=-9.0, sfx=-7.0, reverb=-9.0)
     s.foley(tl["events"])
 
-    # ---- places: each section's bed, crossfaded, kept low under the narration
-    for x in secs:
-        a, z = x["t"], nxt[x["id"]]
-        s.ambience(x["environment"], [(max(0, a - 0.6), 0), (a + 0.6, 0.07), (z - 0.6, 0.07), (z + 0.6, 0)])
-
-    # ---- the bed that never stops: the tanpura on Sa and Pa, and a pad coloured by each place
-    s.drone(0.0, end, [h(-5), h(0), h(0), h(-12)], g=0.38, period=1.3)
+    # ---- over the steady bed: a pad coloured by each place, each crossfading into the next
     colour = {
         "question": ([h(-12), h(0), h(7)], 1300),
         "title": ([h(-12), h(0), h(4)], 1500),
@@ -180,12 +173,8 @@ def compose(s, cues):
     bell(sec["canopy"] + 0.3, g=0.24, o=0)
     bell(sec["truly"] + 0.3, g=0.26, o=1)
 
-    # ---- the curtain: a sweep down, and the drone to the end
+    # ---- the curtain: a sweep down
     sweep(cues["curtain_cut"] + 1.5, up=False, g=0.2)
-
-    # ---- breaths: the editor's hushes
-    for t0, t1 in tl["silences"]:
-        s.silence(t0, t1)
 
 
 def tl_event(tl, eid):
