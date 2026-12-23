@@ -5,6 +5,7 @@ publish_slot: '18:30'
 timezone: Asia/Kolkata
 channel_id: UCfuoX2JogzVfq-UJnt1DQLw
 channel_title: Sutradhar Chronicles
-playlists: {}
+playlists:
+  mahadev: PLX1CDm6SHuQY
 publishing: 'on'
 notes: ''
