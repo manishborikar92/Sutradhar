@@ -8,7 +8,7 @@ declared through YouTube's own setting (containsSyntheticMedia), never in the pu
 build/<slug>/release/:
 
     video.mp4        the approved film (its sha256 must match the ledger's)
-    cover.jpg        the thumbnail: the picked 9:16 design (thumbnail.py)
+    cover.jpg        the thumbnail: the picked design (thumbnail.py)
     metadata.md      the metadata sheet, also kept in episodes/<slug>/ (metadata.md, metadata.json)
     captions.srt     the film's captions
     metadata.json    exactly what the upload will send (snippet and status, minus publishAt)
@@ -29,11 +29,10 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from ..config import config
+from ..config import config, film_config, format_of
 from ..documents import Answer, load_all
 from ..gates.common import GateResult
 from ..ledger import Ledger, now
-from ..ledger.roadmap import film_of
 from ..paths import build_dir, episode_dir
 from ..review import file_sha256
 
@@ -59,7 +58,7 @@ class ThumbOption(BaseModel):
 
 
 class Thumbnail(BaseModel):
-    """A 9:16 Hinglish thumbnail lettered in the upper sky, drawn from the film with captions off."""
+    """A Hinglish thumbnail lettered in the upper sky, drawn from the film with captions off."""
 
     headline: str  # 1-4 words in Hinglish, the story's hook (e.g. "Sab Kuch Thukraya!")
     eyebrow: str = ""  # optional short Hinglish story pill above the headline (e.g. "Kathopanishad")
@@ -80,15 +79,6 @@ class PublicRead(BaseModel):
     answers: dict[str, Answer] = {}
 
 
-class Series(BaseModel):
-    """What a season's episode says of its season, read from the roadmap and never written by hand."""
-
-    name: str
-    ep: int
-    of: int
-    previous: str = ""  # the address of the episode before it
-
-
 class Release(BaseModel):
     """04_release.yaml, written by the author in natural Hinglish (Roman-script Hindi)."""
 
@@ -101,8 +91,9 @@ class Release(BaseModel):
     hashtags: list[str] = []  # shown above the title; 2-5, the first is usually #Shorts
     thumbnail: Thumbnail | None = None
     read: PublicRead | None = None
-    playlists: list[str] = []  # the collections or season it joins: filled in from the roadmap
-    series: Series | None = None  # filled in from the roadmap
+    playlist: str = ""  # the playlist it joins: filled in from the roadmap
+    size: tuple[int, int] = (1080, 1920)  # the cover's size and shape: filled in from the film's format
+    shape: str = "9x16"
 
 
 def load_release(root: Path, slug: str) -> Release | None:
@@ -110,35 +101,18 @@ def load_release(root: Path, slug: str) -> Release | None:
     if not p.exists():
         return None
     data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    fmt = format_of(root, slug)
     try:
-        return Release(**data | on_the_channel(root, slug))
+        return Release(**data | {"playlist": _playlist(root, slug), "size": fmt.size, "shape": fmt.shape})
     except Exception as e:
         raise ValueError(f"{RELEASE_FILE}: {e}") from e
 
 
-def on_the_channel(root: Path, slug: str) -> dict:
-    """The playlists a film joins and, for a season's episode, its number and the one before it."""
+def _playlist(root: Path, slug: str) -> str:
     led = Ledger.load(root)
     v = led.video(slug)
-    road, story = led.roadmap, v.story_id if v else ""
-    s, series = road.season_of(story), None
-    if s is not None:
-        ep = road.entry(story).ep
-        before = next((film_of(led, x.story) for x in road.queue if x.home == s.id and x.ep == ep - 1), None)
-        series = Series(name=s.name, ep=ep, of=s.episodes, previous=before.youtube.get("url", "") if before else "")
-    return {"playlists": [h.title for h in road.homes(story)], "series": series}
-
-
-def full_title(r: Release) -> str:
-    """The title as YouTube shows it: an episode's ends with its season and number."""
-    return r.title.strip() + (f" | {r.series.name} Ep {r.series.ep}" if r.series else "")
-
-
-def _series_block(r: Release) -> str:
-    if not r.series:
-        return ""
-    line = f"{r.series.name}, Episode {r.series.ep} / {r.series.of}"
-    return line + (f"\nPichhla episode: {r.series.previous}" if r.series.previous else "")
+    p = led.roadmap.playlist_of(v.story_id) if v else None
+    return p.title if p else ""
 
 
 def marker(slug: str, video_sha: str) -> str:
@@ -179,13 +153,13 @@ def narrated(d: dict) -> bool:
 
 
 def full_description(r: Release, d: dict) -> str:
-    parts = [r.description.strip(), _series_block(r), sources_block(d), " ".join(r.hashtags)]
+    parts = [r.description.strip(), sources_block(d), " ".join(r.hashtags)]
     return "\n\n".join(p for p in parts if p)
 
 
 def public_copy(r: Release, d: dict) -> str:
     """Every word of the release a viewer can see, as they would meet it."""
-    return "\n\n".join([full_title(r), full_description(r, d), ", ".join(t.strip() for t in r.tags), r.pinned_comment.strip()])
+    return "\n\n".join([r.title.strip(), full_description(r, d), ", ".join(t.strip() for t in r.tags), r.pinned_comment.strip()])
 
 
 def copy_digest(r: Release, d: dict) -> str:
@@ -206,7 +180,7 @@ def metadata(root: Path, slug: str, r: Release, d: dict, video_sha: str) -> dict
     tags = [t.strip() for t in r.tags if t.strip()] + [marker(slug, video_sha)]
     return {
         "snippet": {
-            "title": full_title(r),
+            "title": r.title.strip(),
             "description": full_description(r, d),
             "tags": tags,
             "categoryId": str(ch["category_id"]),
@@ -227,16 +201,16 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     """YouTube's limits and the channel's decisions: Hinglish title, sources, not for kids,
     hashtags that work, nothing that reads as clickbait, no title or comment used before, and a
     read-through of everything public by a reader who judges it as a viewer would."""
-    c = config(root)["release"]
+    c = film_config(root, slug)["release"]
     g = GateResult("release")
     if r is None:
         g.add("release_written", False, f"write episodes/{slug}/{RELEASE_FILE}")
         return g
-    t, shown = r.title.strip(), full_title(r)
-    g.add("title_length", c["title_min"] <= len(t) and len(shown) <= c["title_max"], f"{len(shown)} characters, want {c['title_min']}..{c['title_max']}")
+    t = r.title.strip()
+    g.add("title_length", c["title_min"] <= len(t) <= c["title_max"], f"{len(t)} characters, want {c['title_min']}..{c['title_max']}")
     g.add("title_hinglish", _devanagari_share(t) <= c["max_devanagari_share_title"], "write the title in Hinglish (Roman script)")
     g.add("title_not_shouting", not (t.isupper() and len(t) > 8) and not any(w in t.lower() for w in LOUD), "no all-caps titles or clickbait phrases")
-    g.add("title_unique", shown.lower() not in {o.lower() for o in others}, "another film already has this title")
+    g.add("title_unique", t.lower() not in {o.lower() for o in others}, "another film already has this title")
     want = c["title_options"]
     opts = list(dict.fromkeys(o.strip() for o in r.title_options if o.strip()))
     g.add("title_options", len(opts) >= want and t in opts, f"write {want} different titles in title_options; `title` is the one chosen")
@@ -263,8 +237,6 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     g.add("comment_unique", not near, f"another film's comment reads almost the same; ask something only this story raises: {near[:1]}")
     full = full_description(r, d)
     g.add("no_angle_brackets", not ANGLE.search(t + full + "".join(r.tags)), "YouTube refuses < and > in titles, descriptions and tags")
-    if r.series and r.series.ep > 1:
-        g.add("previous_linked", bool(r.series.previous), f"episode {r.series.ep - 1} has no video yet: schedule it first")
     g.add("description_written", len(r.description.strip()) >= 80, "write two or three sentences that tell the viewer what the story is")
     g.add("description_length", len(full) <= c["description_max"], f"{len(full)} characters with sources, want <= {c['description_max']}")
     g.add("sources_cited", bool(sources_block(d)), "the dossier's sources are missing, so the description cannot cite them")
@@ -275,15 +247,15 @@ def gate_release(root: Path, slug: str, r: Release | None, d: dict, duration: fl
     tag_chars = sum(len(x) + (2 if " " in x else 0) for x in r.tags) + max(0, len(r.tags) - 1) + 25  # + the marker tag
     g.add("tags_length", tag_chars <= c["tags_max_chars"], f"tags take {tag_chars} characters, want <= {c['tags_max_chars']}")
     if r.thumbnail is None:
-        g.add("thumbnail_planned", False, "plan a thumbnail: a Hinglish headline and three 9:16 frames to choose from (`thumbnail`)")
-    _read(g, r, d, root)
+        g.add("thumbnail_planned", False, "plan a thumbnail: a Hinglish headline and three frames to choose from (`thumbnail`)")
+    _read(g, r, d, root, slug)
     return g
 
 
-def _read(g: GateResult, r: Release, d: dict, root: Path) -> None:
+def _read(g: GateResult, r: Release, d: dict, root: Path, slug: str) -> None:
     """The public text was read through as a viewer, on this very text, every question answered
     yes with its reason. The questions are a reader's, not rules: the reader decides, and says why."""
-    c = config(root)["release"]
+    c = film_config(root, slug)["release"]
     digest, rd = copy_digest(r, d), r.read
     g.add("read_as_viewer", rd is not None, f"read the public text (metadata.md) as a viewer and answer release.read_questions under `read` (digest: {digest})")
     if rd is None:
@@ -304,14 +276,14 @@ def sheet(r: Release, d: dict) -> dict:
     """Everything a person types into YouTube Studio, in the order it asks for it."""
     th = r.thumbnail
     return {
-        "title": full_title(r),
+        "title": r.title.strip(),
         "title_options": [o.strip() for o in r.title_options if o.strip()],
         "description": full_description(r, d),
         "tags": [t.strip() for t in r.tags if t.strip()],
         "hashtags": list(r.hashtags),
         "keywords": [k.strip() for k in r.keywords if k.strip()],
         "pinned_comment": r.pinned_comment.strip(),
-        "playlist": " + ".join(r.playlists),
+        "playlist": r.playlist,
         "altered_or_synthetic_content": narrated(d),
         "made_for_kids": False,
         "thumbnail": None if th is None else {
@@ -320,7 +292,8 @@ def sheet(r: Release, d: dict) -> dict:
                 {"option": i, "t": o.t, "headline": o.headline or th.headline, "eyebrow": o.eyebrow or th.eyebrow, "kicker": o.kicker or th.kicker}
                 for i, o in enumerate(th.options, 1)
             ],
-            "files": [f"option-{th.pick}-9x16.jpg"],
+            "size": f"{r.shape.replace('x', ':')}, {r.size[0]}x{r.size[1]}",
+            "files": [f"option-{th.pick}-{r.shape}.jpg"],
         },
     }  # fmt: skip
 
@@ -360,7 +333,7 @@ def sheet_markdown(slug: str, s: dict) -> str:
         if th["kicker"]:
             out += ["Kicker:", "", *copy_block(th["kicker"])]
         out += [f"- Option {o['option']}: frame at {o['t']:.1f} s" + (" (picked)" if o["option"] == th["pick"] else "") for o in th["options"]]
-        out += ["", f"File: build/{slug}/thumbnails/{th['files'][0]} (Shorts 9:16, 1080x1920).", ""]
+        out += ["", f"File: build/{slug}/thumbnails/{th['files'][0]} ({th['size']}).", ""]
     out += ["## Settings", "", f"- Playlist: {s['playlist']}", "- Made for kids: no",
             f"- Altered or synthetic content: {'yes (AI narration)' if s['altered_or_synthetic_content'] else 'no'}", ""]  # fmt: skip
     return "\n".join(out)

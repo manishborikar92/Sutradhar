@@ -4,9 +4,9 @@ import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { FORMAT } from './format.mjs';
 
-export const W = 1080;
-export const H = 1920;
+export const [W, H] = FORMAT.size; // the film's format, set by the renderer before this is loaded
 export const LIGHT_SCALE = 0.25;
 
 const here = path.dirname(fileURLToPath(import.meta.url));

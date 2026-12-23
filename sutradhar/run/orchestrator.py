@@ -7,7 +7,8 @@
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
     story      01_story/beats.yaml passes the story gate (<=3s hook, arc, bounded turn, beats)
-    script     01_story/script.yaml and owner-approved read_through pass the script & editor gates
+    script     01_story/script.yaml and owner-approved read_through pass the script & editor gates;
+               the film's playlist is chosen before the owner is asked
     voice      a take per spoken line (ElevenLabs), cached in episodes/<slug>/voice/
     plan       the bible (cast and places from the theatre library, the music) and the timeline
                pass their gates, with the takes laid on the timeline
@@ -37,13 +38,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import pipeline as P
-from ..config import config
+from ..config import config, film_config, format_of
 from ..documents import load_all
 from ..episode import load_episode
 from ..gates import report_text
 from ..ledger import Ledger, LedgerError, Story, choose, load_research, next_entry, now
 from ..ledger.model import LIVE
-from ..ledger.roadmap import film_of, may_make
+from ..ledger.roadmap import film_of, shelf_line
 from ..paths import STARTER, build_dir, episode_dir
 from ..review import ReviewError, approve, record_approval
 from .preflight import preflight
@@ -169,7 +170,7 @@ def _story(c: Ctx) -> Outcome:
 
     brief = d.get("brief")
     duration = brief.duration if brief else load_episode(c.root, c.slug).duration
-    g = gate_story(d["story"], duration, c.root)
+    g = gate_story(d["story"], duration, c.root, format_of(c.root, c.slug).name)
     return Outcome("done", "story beat sheet passed") if g.passed else Outcome("needs_author", "fix the story beat sheet", [f], g.failures(), repair=True)
 
 
@@ -199,13 +200,28 @@ def _script(c: Ctx) -> Outcome:
         return Outcome("done", "script gate and approved read-through passed")
     waiting_approval = r.checks.get("owner_approved", (True,))[0] is False and all(ok for k, (ok, _) in r.checks.items() if k != "owner_approved")
     if waiting_approval:
+        unplaced = _needs_playlist(c)
+        if unplaced:
+            return unplaced
         why = (
             "read-through answered; present 01_story/beats.yaml, 01_story/script.yaml and "
-            "01_story/read_through.yaml for owner approval, then set approved: true"
+            f"01_story/read_through.yaml for owner approval, with its playlist, {shelf_line(Ledger.load(c.root), c.state.story_id)}; then set approved: true"
         )
         return Outcome("needs_author", why, [rt], r.failures(), repair=False)
     why = "read the script through as its story editor, as a newcomer would hear it, before any voice is recorded; change the script where a question reads no"
     return Outcome("needs_author", why, [rt, f], r.failures(), repair=d.get("read_through") is not None)
+
+
+def _needs_playlist(c: Ctx) -> Outcome | None:
+    """The agent chooses where the film belongs; the choice is shown to the owner with the script."""
+    led = Ledger.load(c.root)
+    story, r = c.state.story_id, led.roadmap
+    if r.playlist_of(story) is not None:
+        return None
+    have = [f"{p.id}: {p.title} [" + ", ".join(sorted(r.order(p.id), key=r.order(p.id).get)) + "]" for p in r.playlists]
+    how = f"python -m sutradhar roadmap place {story} --playlist <id> [--at <place>]"
+    why = f"choose the playlist this film belongs to: `{how}`; make a new one (--title, --about, --why) only when none of these suits"
+    return Outcome("needs_author", why, ["ledger/roadmap.yaml"], have, repair=False)
 
 
 def _voice(c: Ctx) -> Outcome:
@@ -222,7 +238,7 @@ def _voice(c: Ctx) -> Outcome:
         return Outcome("needs_author", "a narrated film needs its script", write=[c.rel("01_story/script.yaml")])
     p = T.plan(c.root, c.slug, sc)
     if p.make:
-        cfg_el = config(c.root)["elevenlabs"]
+        cfg_el = film_config(c.root, c.slug)["elevenlabs"]
         cost, cap = T.credits(p.chars, c.root), int(cfg_el.get("film_credit_budget", 0))
         model_id = cfg_el["model_id"]
         if cap and cost > cap:
@@ -355,8 +371,9 @@ def _package(c: Ctx) -> Outcome:
     """Check 04_release.yaml and build the release folder (no network, nothing spent)."""
     from ..publish import release as R
 
-    if not Ledger.load(c.root).roadmap.homes(c.state.story_id):
-        return Outcome("blocked", f"{c.state.story_id} has no place on the roadmap: `python -m sutradhar roadmap propose <file>` one, and ask the owner")
+    unplaced = _needs_playlist(c)
+    if unplaced:
+        return unplaced
     f = c.rel(R.RELEASE_FILE)
     if not (c.edir / R.RELEASE_FILE).exists():
         src = STARTER / R.RELEASE_FILE
@@ -551,8 +568,7 @@ def _next(root: Path) -> dict:
         return _stop("ideate", str(err)) | say
     except RuntimeError as err:  # no sign-in or no connection
         return _stop("ideate", f"the channel could not be read, so the next film is not chosen: {err}")
-    home = led.roadmap.homes(e.story)[0]
-    say["roadmap"] = f"{e.story}: {home.title}, " + (f"episode {e.ep}" if e.ep else f"place {e.place}")
+    say["roadmap"] = f"{e.story}: {shelf_line(led, e.story) or 'no playlist chosen yet'}"
     v = film_of(led, e.story)
     if v is not None:
         return {"slug": v.slug, "topics": None, "pick": None, "say": say}
@@ -563,7 +579,7 @@ def _next(root: Path) -> dict:
         except ValueError:
             continue
     f = f"research/topics/{now()[:10]}-{e.story}.yaml"
-    what = f"{e.story} ({e.title})" if e.title else e.story
+    what = f"{e.story} ({e.tells})" if e.tells else e.story
     why = f"the roadmap's next film is {what}: research that story and write it as a proposal with the id {e.story}"
     return _stop("ideate", why) | {"status": "needs_author", "write": [f], "next": f"python -m sutradhar run --topics {f} --pick {e.story}"} | say
 
@@ -607,9 +623,6 @@ def _start(root: Path, slug: str | None, story: str | None, topics: Path | None 
         why, score = "a recorded story, named by the person who started the run", None
     else:
         return _stop("ideate", f"episodes/{slug} names no story in its brief: start it with `run --topics <file>`")
-    why_not = may_make(led, story)
-    if why_not:
-        return _stop("ideate", why_not)
     old = film_of(led, story)
     slug = slug or (old.slug if old is not None and old.status == "withdrawn" else _free_slug(led, story, root))
     if record:

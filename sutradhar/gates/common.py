@@ -1,12 +1,9 @@
-"""Shared pieces of the quality gates: the result type, the report, the frame format and
-the films already made (read from the ledger)."""
+"""Shared pieces of the quality gates: the result type and the report."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-W, H = 1080, 1920
-SAFE = {"top": 288, "left": 48, "right": 935, "bottom": 1530}  # above YouTube Shorts bottom UI (y >= 1540) and left of right-rail icons
 FRAME = 1 / 30
 
 

@@ -74,9 +74,9 @@ HEADERS = {
         "# research), the orchestrator, `approve` and publishing. What comes next is in roadmap.yaml.\n"
     ),
     "roadmap": (
-        "# What the channel makes, in the order of `queue`, and the collection or season (one playlist\n"
-        "# each) every film stands in. Changed only with the owner's yes: `roadmap propose`, then\n"
-        "# `roadmap approve`. `place` is a film's place in the story, not the order it is made in.\n"
+        "# The channel's playlists, and the films to make in the order of `queue`. The owner chooses the\n"
+        "# films (`roadmap add`); the agent chooses each one's playlist (`roadmap place`). `place` is a\n"
+        "# film's place in the larger story, not the order it is made in.\n"
     ),
     "research": "# Duplicate judgments, stories researched and dropped (never research one again) and entries removed.\n",
     "channel": "# Public videos on the channel that no production in videos.yaml made. Written by `youtube sync`.\n",
@@ -129,8 +129,7 @@ class Ledger:
         return {
             "videos": {"videos": [v.model_dump(exclude_defaults=True) for v in self.videos]},
             "roadmap": {
-                "collections": [c.model_dump() for c in self.roadmap.collections],
-                "seasons": [s.model_dump() for s in self.roadmap.seasons],
+                "playlists": [p.model_dump(exclude_defaults=True) for p in self.roadmap.playlists],
                 "queue": [_Line(e.model_dump(exclude_defaults=True)) for e in self.roadmap.queue],
             },
             "research": {"judgments": [j.model_dump(exclude_defaults=True) for j in self.judgments]},

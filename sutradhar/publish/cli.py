@@ -10,7 +10,7 @@ youtube plan <slug>          what publishing would send, and when (no network)
 youtube publish <slug>       upload privately and schedule at the next free slot
 youtube verify <slug>        check scheduled settings, text, captions, playlist and the local thumbnail record
 youtube sync                 compare the records and the roadmap with the channel; correct the records
-youtube place <slug>         put a film on the channel into its playlists, at its place in the story
+youtube place <slug>         put a film on the channel into its playlist, at its place in the story
 youtube hide <id>... [--yes] make the named videos and playlists private; shows them first
 """
 

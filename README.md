@@ -15,7 +15,7 @@ numpy.
 
 | Part | How it is made |
 |---|---|
-| Story | the next film on a roadmap the owner approves, in a season or a collection; researched and checked against the films already made; one incident told whole, every fact quoted from its source |
+| Story | the next film on the roadmap the owner chose; researched and checked against the films already made; one incident told whole, every fact quoted from its source |
 | Narration | one narrator, ElevenLabs `eleven_v4`, bought only after the owner approves the script and the cost; takes are kept and reused for free |
 | Picture | painted wooden puppets on a lamp-lit stage, before layered paper scenery: a library of characters, places and props, and a director that shoots every plate from the story's beats (shot size, angle, camera move, transition) |
 | Sound | a raag-based score whose lead line carries each section without a break, a drone and pad under everything, foley on every event, transitions heard as well as seen, the narration mixed clear |

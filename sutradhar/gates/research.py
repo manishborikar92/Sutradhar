@@ -3,16 +3,16 @@
 The researcher quotes the sources word for word (01_research/dossier.yaml); the writer's every
 line names the quoted facts it rests on (01_story/script.yaml). The script gate then fails a
 line that states something with no quoted fact behind it, a number the facts do not contain,
-or an ending that leaves the story open for a "part 2" (only a season's episode before the last
-may lead on to the next).
+or an ending that leaves the story open for a "part 2".
 """
 
 from __future__ import annotations
 
 import re
 
-from ..config import config
+from ..config import DEFAULT_FORMAT, config
 from ..documents import Brief, Dossier, ReadThrough, Script, script_digest
+from ..paths import ROOT
 from .common import GateResult
 from .preproduction import aksharas
 
@@ -41,17 +41,6 @@ CLIFFHANGERS = (
 )
 OPEN_ENDINGS = ("?", "…", "...", "।।?")
 _DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-
-
-def leads_on(root, story_id: str) -> bool:
-    """Is this story an episode of a season on the roadmap, with another to follow?"""
-    if not root or not story_id:
-        return False
-    from ..ledger import Ledger
-
-    r = Ledger.load(root).roadmap
-    s = r.season_of(story_id)
-    return s is not None and r.entry(story_id).ep < s.episodes
 
 
 def _numbers(text: str) -> set[str]:
@@ -125,7 +114,7 @@ def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
 
 
 def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: float, root=None, *, spoken_end: float | None = None) -> GateResult:
-    cfg = config(root)["script"] if root else config()["script"]
+    cfg = config(root or ROOT, brief.format if brief else DEFAULT_FORMAT)["script"]
     g = GateResult("script")
     g.add("has_lines", bool(s.lines), "the script has no lines")
     g.add("dossier_exists", d is not None, "01_research/dossier.yaml is missing: every line rests on its quoted facts")
@@ -149,14 +138,12 @@ def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: flo
     used = {f for ln in s.lines for f in ln.facts if f in facts}
     g.add("uses_the_research", len(used) >= min(2, len(facts)) if facts else False, f"{len(used)} dossier facts used")
 
-    # the film is complete: no "part 2", no question or trailing dots as the last word. A season's
-    # episode ends its own part of the story, and may then point to the next.
-    onward = leads_on(root, brief.story_id if brief else "")
+    # the film is complete: no "part 2", no question or trailing dots as the last word.
     joined = " ".join(ln.text for ln in s.lines).lower()
     hooks = [c for c in CLIFFHANGERS if c in joined]
-    g.add("no_cliffhanger", onward or not hooks, f"the film must end on its own; found {hooks}")
+    g.add("no_cliffhanger", not hooks, f"the film must end on its own; found {hooks}")
     last = s.lines[-1].text.strip() if s.lines else ""
-    g.add("ending_resolves", bool(last) and (onward or not last.endswith(OPEN_ENDINGS)), f"the last line ends open: {last[-30:]!r}")
+    g.add("ending_resolves", bool(last) and not last.endswith(OPEN_ENDINGS), f"the last line ends open: {last[-30:]!r}")
     g.add("ending_described", len(s.ending.strip()) > 10, "say how the last line closes the story")
 
     if (s.language or (brief.language if brief else "hi")) == "hi":

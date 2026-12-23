@@ -72,7 +72,7 @@ def qa(spec: EpisodeSpec, mp4: Path) -> dict:
     freezes = [(s, e) for s, e in _detect(mp4, "freezedetect=n=0.0015:d=2.5", "freeze") if (min(e, dur) - s) > 2.5]
     blacks = [(s, e) for s, e in _detect(mp4, "blackdetect=d=0.35:pix_th=0.06", "black") if s > 0.8 and e < dur - 1.7]
     checks = {
-        "resolution_1080x1920": (v["width"], v["height"]) == (spec.width, spec.height),
+        "resolution": (v["width"], v["height"]) == (spec.width, spec.height),
         "fps": abs(num / den - spec.fps) < 0.01,
         "duration_matches": abs(dur - spec.duration) <= 0.15,
         "h264_yuv420p": v.get("codec_name") == "h264" and v.get("pix_fmt") == "yuv420p",

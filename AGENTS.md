@@ -15,10 +15,10 @@ They hold in every task. The how-to lives in one place each:
 | The request | What to do |
 |---|---|
 | "Create a new video", `/new-video` | follow [.claude/commands/new-video.md](.claude/commands/new-video.md): `python -m sutradhar run` starts the next film on the roadmap; write what it asks for until it prints `done`, `blocked` or `failed` |
-| "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is distinct, research it as a proposal and `run --topics <file> --pick <id>`, and give it a place on the roadmap with the owner's yes; a near match needs the owner's decision |
+| "Make a video about X" | `python -m sutradhar ledger check "X"`; if it is distinct, research it as a proposal and `run --topics <file> --pick <id>`; a near match needs the owner's decision |
 | "Carry on with <slug>" | `python -m sutradhar run <slug>` |
 | "What should we make next?" | `python -m sutradhar roadmap show`; when it is finished, research topics ([ideate](docs/RUNBOOK.md#ideate)) and propose them |
-| "Plan a season", a new collection | research it, then `python -m sutradhar roadmap propose <file>`; `roadmap approve` only after the owner's yes ([the roadmap](docs/RUNBOOK.md#the-roadmap)) |
+| "Add X to what we make" | after the owner's yes: `python -m sutradhar roadmap add <story>` ([the roadmap](docs/RUNBOOK.md#the-roadmap)) |
 | "Publish <slug>" | after the owner's go-ahead: `python -m sutradhar youtube publish <slug>` |
 | "Stop all videos" | `python -m sutradhar ledger pause --why "..."` |
 
@@ -50,10 +50,12 @@ They hold in every task. The how-to lives in one place each:
   for the daily slot (6:30 PM IST), to the channel pinned there. Never make a video public. Hiding
   a video or playlist (`youtube hide`) also waits for the owner's yes; nothing on YouTube is deleted.
 - **Secrets.** Keys and tokens stay in `.env.local`; never read, print, log or commit it.
-- **The roadmap is the owner's.** `ledger/roadmap.yaml` says which films are made, in what order,
-  and the collection or season each stands in. Never add, move or approve anything on it, and never
-  pick a story outside it, without the owner's yes. Nothing runs on a timer: a film is made only
-  when the owner asks for one.
+- **The owner chooses the films, you choose their playlist.** `ledger/roadmap.yaml` says which films
+  are made and in what order: never add, drop or reorder one without the owner's yes, and never pick
+  a story outside it. Where a film belongs is your call: put it in the playlist that suits it, or
+  make a new one when none does, and show the choice with the script. Playlists are the only
+  grouping: no seasons, no numbered episodes; every film stands on its own. Nothing runs on a
+  timer: a film is made only when the owner asks for one.
 - **Never make a story twice.** The ledger (`ledger/`) is the channel's memory. Every film rests
   on topic research (`research/topics/`), and a story already made, claimed or judged
   the same is never started again. Never edit `ledger/videos.yaml` by hand to get around a check.

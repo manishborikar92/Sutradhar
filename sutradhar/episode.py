@@ -19,6 +19,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from .config import format_of
 from .paths import episode_dir
 
 SLUG_RE = r"^[a-z0-9][a-z0-9_-]{1,60}$"
@@ -62,9 +63,9 @@ class MasterSpec(BaseModel):
 class EpisodeSpec(BaseModel):
     slug: str = Field(pattern=SLUG_RE)
     title: Title = Title()
-    duration: float = Field(gt=3.0, le=180.0)
+    duration: float = Field(gt=3.0)
     fps: int = 30
-    width: int = 1080
+    width: int = 1080  # both from the film's format (load_episode)
     height: int = 1920
     seed: int = 20261211
     cues: dict[str, float] = {}
@@ -92,9 +93,12 @@ class EpisodeSpec(BaseModel):
 def load_episode(root: Path, slug: str) -> EpisodeSpec:
     d = episode_dir(root, slug)
     data = yaml.safe_load((d / "episode.yaml").read_text(encoding="utf-8"))
-    spec = EpisodeSpec(**data)
+    fmt = format_of(root, slug)
+    spec = EpisodeSpec(**data | {"width": fmt.size[0], "height": fmt.size[1]})
     if spec.slug != slug:
         raise ValueError(f"episode.yaml slug {spec.slug!r} does not match folder {slug!r}")
+    if spec.duration > fmt.max_duration_s:
+        raise ValueError(f"{slug} is {spec.duration:g} s: a {fmt.name} film is at most {fmt.max_duration_s:g} s")
     for f in ("film.mjs", "score.py"):
         if not (d / f).exists():
             raise FileNotFoundError(f"{d / f} is missing")

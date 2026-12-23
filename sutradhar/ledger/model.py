@@ -2,7 +2,7 @@
 
     videos.yaml     every production: the story it tells (as research chose and verified it),
                     status, source commit, costs, YouTube id
-    roadmap.yaml    which films are made next, and the collection or season each stands in (roadmap.py)
+    roadmap.yaml    which films are made next, and the playlist each belongs to (roadmap.py)
     research.yaml   duplicate judgments, stories researched and dropped, and entries removed, with reasons
     channel.yaml    the public videos on the channel that no production here made
     control.yaml    the kill switch, the daily publish slot and the budgets
@@ -162,6 +162,6 @@ class Control(BaseModel):
     timezone: str = "Asia/Kolkata"
     channel_id: str = ""  # the YouTube channel publishing goes to, pinned by `youtube check`
     channel_title: str = ""
-    playlists: dict[str, str] = {}  # collection or season id -> its YouTube playlist, found or made on its first upload
+    playlists: dict[str, str] = {}  # playlist id on the roadmap -> its id on YouTube, found or made with its first film
     publishing: Literal["on", "off"] = "off"  # on: youtube publish can upload and schedule
     notes: str = ""

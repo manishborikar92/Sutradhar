@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from ..config import config
+from ..config import film_config
 from ..documents import load_doc
 from ..env import secret
 from ..paths import episode_dir
@@ -46,7 +46,7 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
     if action == "plan":
         need(1, "plan <slug>")
         p = T.plan(root, args[0], script(args[0]))
-        cfg_el = config(root)["elevenlabs"]
+        cfg_el = film_config(root, args[0])["elevenlabs"]
         cost, cap = T.credits(p.chars, root), int(cfg_el.get("film_credit_budget", 0))
         provider = "rest_api" if secret(root, KEY_NAME) else "connector_import"
         print(
@@ -70,7 +70,7 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
     if action == "requests":
         need(1, "requests <slug>")
         p = T.plan(root, args[0], script(args[0]))
-        cfg_el = config(root)["elevenlabs"]
+        cfg_el = film_config(root, args[0])["elevenlabs"]
         out = [{"line": r.id, "voice_id": r.voice_id, "model_id": r.model_id, "language": r.language, "prompt": r.prompt} for r in p.make]
         print(
             json.dumps(
@@ -87,7 +87,7 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         if not p.make:
             print(json.dumps({"made": [], "chars_spent": 0, "note": "every take is current"}))
             return 0
-        cap = int(config(root)["elevenlabs"].get("film_credit_budget", 0))
+        cap = int(film_config(root, args[0])["elevenlabs"].get("film_credit_budget", 0))
         cost = T.credits(p.chars, root)
         if cap and cost > cap:
             print(

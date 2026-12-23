@@ -14,14 +14,15 @@ Arguments: $ARGUMENTS
    ([ideate](../../docs/RUNBOOK.md#ideate)), write `research/topics/<date>-<subject>.yaml` and run
    `python -m sutradhar run --topics <file>`. With no arguments run `python -m sutradhar run`: it
    reads the channel, corrects the records and starts the roadmap's next film. Say which film it is
-   and what the channel showed. If the roadmap is finished or waits for a yes, stop and ask the
-   owner; never pick a story yourself.
+   and what the channel showed. If the roadmap is finished, stop and ask the owner;
+   never pick a story yourself.
 2. **Write what the run asks for.** Each call prints JSON: write or fix the files in `write`,
    using `failures` and the runbook section named in `runbook`, then run its `next` command.
    [The production guide](../../docs/PRODUCTION.md) says how each document, the film and the
    score are made.
 3. **Stop only where the owner decides.** The run pauses, and you ask the owner, at three
-   points: approving the beats, script and read-through before any voice is bought; buying the
+   points: approving the beats, script and read-through, with the playlist you chose
+   for the film, before any voice is bought; buying the
    narration (show the `voice plan` cost first); and anything that spends, publishes or commits.
 4. **Look before you sign off.** At `storyboard` and `review`, look at every sheet and watch the
    film yourself; sign off only what you checked.

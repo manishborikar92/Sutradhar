@@ -1,13 +1,13 @@
-"""Designed Shorts thumbnails (9:16 portrait only): `python -m sutradhar thumbnail <slug>`.
+"""Designed covers in the film's own shape (9:16 for a Short): `python -m sutradhar thumbnail <slug>`.
 
 `04_release.yaml` picks three frames from the film (`thumbnail.options`) with a short Hinglish
 eyebrow/headline/kicker lockup in the upper sky above the hero. The renderer draws the clean frame
 (captions off) at each time and theatre/stage/poster.mjs sets the headline, the gold eyebrow
-pill, the kicker pill and the rim halo at 1080x1920.
+pill, the kicker pill and the rim halo at the film's size.
 
 `gate_thumbnail` checks the report: a short Hinglish headline legible on a phone (letter size
 and contrast), safe 2:3/4:5 headline bounds, a prominent hero figure whose face and crown clear
-the typography, and distinct candidate frames. Packaging copies the chosen 9:16 image to
+the typography, and distinct candidate frames. Packaging copies the chosen image to
 `cover.jpg`.
 """
 
@@ -19,12 +19,10 @@ from pathlib import Path
 
 from PIL import Image
 
-from ..config import config
+from ..config import film_config
 from ..gates.common import GateResult
 from ..paths import build_dir, film_dir
 from .release import Release, Thumbnail
-
-SIZES = {"9x16": (1080, 1920)}
 
 
 class ThumbnailError(RuntimeError):
@@ -48,13 +46,13 @@ def drawn_from(root: Path, slug: str) -> str:
     return file_sha256(mp4) if mp4.exists() else ""
 
 
-def items(th: Thumbnail) -> list[dict]:
-    """What the renderer draws: each option as a 9:16 card."""
-    out = []
-    w, h = SIZES["9x16"]
+def items(r: Release) -> list[dict]:
+    """What the renderer draws: each option as a card in the film's shape."""
+    out, th = [], r.thumbnail
+    w, h = r.size
     for i, o in enumerate(th.options, 1):
         out.append({
-            "name": f"option-{i}-9x16", "option": i, "t": o.t, "w": w, "h": h,
+            "name": f"option-{i}-{r.shape}", "option": i, "t": o.t, "w": w, "h": h,
             "headline": (o.headline or th.headline).strip(),
             "eyebrow": (o.eyebrow or th.eyebrow).strip(),
             "kicker": (o.kicker or th.kicker).strip(),
@@ -73,20 +71,22 @@ def _jpg(png: Path, jpg: Path, max_bytes: int) -> None:
     raise ThumbnailError(f"{jpg.name} is over {max_bytes} bytes even at low quality")
 
 
-def _contact(out: Path, n: int, pick: int) -> None:
-    """The 9:16 options in a row, the pick framed, to choose from at a glance."""
-    tiles = [Image.open(out / f"option-{i}-9x16.jpg").resize((360, 640)) for i in range(1, n + 1)]
-    sheet = Image.new("RGB", (len(tiles) * 380 + 20, 680), (24, 22, 20))
+def _contact(out: Path, r: Release) -> None:
+    """The options in a row, the pick framed, to choose from at a glance."""
+    n, pick = len(r.thumbnail.options), r.thumbnail.pick
+    w, h = 360, round(360 * r.size[1] / r.size[0])
+    tiles = [Image.open(out / f"option-{i}-{r.shape}.jpg").resize((w, h)) for i in range(1, n + 1)]
+    sheet = Image.new("RGB", (n * (w + 20) + 20, h + 40), (24, 22, 20))
     for i, t in enumerate(tiles):
-        x = 20 + i * 380
+        x = 20 + i * (w + 20)
         if i + 1 == pick:
-            sheet.paste((240, 190, 60), (x - 8, 12, x + 368, 668))
+            sheet.paste((240, 190, 60), (x - 8, 12, x + w + 8, h + 28))
         sheet.paste(t, (x, 20))
     sheet.save(out / "contact.jpg", "JPEG", quality=88)
 
 
 def render(root: Path, slug: str, r: Release) -> dict:
-    """Draw every 9:16 option from the film; returns the report."""
+    """Draw every option from the film; returns the report."""
     from .. import film
 
     if r.thumbnail is None:
@@ -97,13 +97,13 @@ def render(root: Path, slug: str, r: Release) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("option-*"):
         old.unlink()
-    posters = film.posters(root, slug, items(r.thumbnail), out)
+    posters = film.posters(root, slug, items(r), out)
     (out / "posters.json").unlink(missing_ok=True)
-    max_bytes = config(root)["release"]["cover_max_bytes"]
+    max_bytes = film_config(root, slug)["release"]["cover_max_bytes"]
     for p in posters:
         _jpg(out / f"{p['name']}.png", out / f"{p['name']}.jpg", max_bytes)
         p["file"] = f"{p['name']}.jpg"
-    _contact(out, len(r.thumbnail.options), r.thumbnail.pick)
+    _contact(out, r)
     report = {"spec": spec_hash(r.thumbnail), "video": drawn_from(root, slug), "posters": posters}
     (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report
@@ -120,11 +120,11 @@ def _deva_share(s: str) -> float:
 
 
 def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, report: dict | None = None) -> GateResult:
-    c = config(root)["thumbnail"]
+    c = film_config(root, slug)["thumbnail"]
     g = GateResult("thumbnail")
     th = r.thumbnail if r else None
     if th is None:
-        g.add("thumbnail_planned", False, "04_release.yaml needs a thumbnail: a Hinglish headline and three 9:16 frames")
+        g.add("thumbnail_planned", False, "04_release.yaml needs a thumbnail: a Hinglish headline and three frames")
         return g
     heads = {(o.headline or th.headline).strip() for o in th.options} or {th.headline.strip()}
     long = [h for h in heads if not (1 <= len(h.split()) <= c["headline_max_words"]) or len(h) > c["headline_max_chars"]]
@@ -153,10 +153,10 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
         return g
     out = thumbs_dir(root, slug)
     g.add("thumbnail_files", all((out / p["file"]).exists() for p in report["posters"]), "a thumbnail file is missing: draw them again")
-    non_portrait, small, dim, little, hidden, cropped = [], [], [], [], [], []
+    misshapen, small, dim, little, hidden, cropped = [], [], [], [], [], []
     for p in report["posters"]:
-        if not (p["h"] > p["w"]):
-            non_portrait.append(f"{p['name']} ({p['w']}x{p['h']})")
+        if (p["w"], p["h"]) != tuple(r.size):
+            misshapen.append(f"{p['name']} ({p['w']}x{p['h']})")
         need = c["min_text_share_portrait"]
         if p["px_share"] < need:
             small.append(f"{p['name']} {p['px_share']:.3f} < {need}")
@@ -170,7 +170,7 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
             little.append(f"{p['name']} {main['h'] if main else 0:.2f}")
         if not main or not (main["face_in"] and main["face_clear"] and p.get("face_crown_clear", True)):
             hidden.append(p["name"])
-    g.add("portrait_only", not non_portrait, f"thumbnails must be 9:16 portrait: {non_portrait}")
+    g.add("cover_shape", not misshapen, f"a cover has the film's own shape, {r.size[0]}x{r.size[1]}: {misshapen}")
     g.add("headline_legible", not small, f"headline too small for a phone shelf: {small}")
     g.add("headline_contrast", not dim, f"headline contrast under {c['min_contrast']}: {dim}")
     g.add("headline_safe_crops", not cropped, f"headline falls outside 2:3 mobile crop bounds: {cropped}")
@@ -180,6 +180,6 @@ def gate_thumbnail(root: Path, slug: str, r: Release | None, duration: float, re
 
 
 def picked(root: Path, slug: str, r: Release) -> Path:
-    """The chosen option's 9:16 cover file."""
+    """The chosen option's cover file."""
     out, n = thumbs_dir(root, slug), r.thumbnail.pick
-    return out / f"option-{n}-9x16.jpg"
+    return out / f"option-{n}-{r.shape}.jpg"

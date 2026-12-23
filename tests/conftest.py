@@ -22,7 +22,7 @@ SAMPLE_DIR = FIXTURES / "sample"
 TOPICS = FIXTURES / "topics.yaml"
 STORIES = {s["id"]: Story(**s) for s in yaml.safe_load((FIXTURES / "stories.yaml").read_text(encoding="utf-8"))["stories"]}
 SAMPLE = "sample"
-SHELF = {"id": "kings", "title": "राजा · Kings and Sages", "about": "Kings and sages.", "approved": "2026-12-12"}
+SHELF = {"id": "kings", "title": "राजा · Kings and Sages", "about": "Kings and sages."}
 SAMPLE_STORY = Story(
     id="king-and-sage",
     title_en="The King and the Sage",
@@ -69,7 +69,7 @@ def sample_root(root: Path, *, made: bool = False) -> Path:
         shutil.copy(ROOT / "config.yaml", root / "config.yaml")
     shutil.copytree(SAMPLE_DIR, root / "episodes" / SAMPLE, ignore=shutil.ignore_patterns("__pycache__"))
     led = fresh_ledger(root)
-    led.roadmap = Roadmap(collections=[SHELF], queue=[{"story": SAMPLE_STORY.id, "home": SHELF["id"], "place": 20}])
+    led.roadmap = Roadmap(playlists=[SHELF], queue=[{"story": SAMPLE_STORY.id, "playlist": SHELF["id"], "place": 20}])
     v = led.claim(SAMPLE_STORY, SAMPLE, by="tests")  # as `run` claims it from topic research
     led.progress(SAMPLE, "in_production", "the sample film")
     if made:

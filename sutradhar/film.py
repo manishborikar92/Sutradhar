@@ -23,7 +23,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import captions
-from .config import config
+from .config import config, film_config, format_of
 from .documents import load_doc
 from .episode import load_episode
 from .paths import THEATRE, build_dir, episode_dir, film_dir
@@ -63,13 +63,14 @@ def anchored_timeline(root: Path, slug: str, w: dict | None = None):
 
 def export(root: Path, slug: str) -> Path:
     """Write build/<slug>/film/episode.json, everything film.mjs is timed against."""
-    spec = load_episode(root, slug)
+    spec, fmt = load_episode(root, slug), format_of(root, slug)
     edir = episode_dir(root, slug)
     w = words(root, slug)
     tl = anchored_timeline(root, slug, w)
     story = load_doc(edir, "story")
     data = {
         "slug": slug,
+        "format": {"name": fmt.name, "size": fmt.size, "captions": fmt.captions},
         "duration": spec.duration,
         "fps": spec.fps,
         "cues": captions.rich_cues(tl, words=w),
@@ -163,7 +164,7 @@ def storyboard(root: Path, slug: str, shots: list[dict] | None = None) -> dict:
     """A frame from each shot (at film.storyboard_at of its length) and from the middle of each
     narration line, with who is on screen in each. Writes the contact sheet of the shots."""
     shots = shots if shots is not None else plan(root, slug)["shots"]
-    at = config(root)["film"]["storyboard_at"]
+    at = film_config(root, slug)["film"]["storyboard_at"]
     shot_t = [round(s["t0"] + at * (s["t1"] - s["t0"]), 2) for s in shots]
     line_t = [round((a + b) / 2, 2) for _, a, b, _ in script_lines(root, slug)]
     times = sorted(set(shot_t) | set(line_t))

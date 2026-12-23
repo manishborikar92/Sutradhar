@@ -5,7 +5,7 @@ store    load, validate, claim, progress and save (atomic, only changed files)
 text     one spelling per name across Devanagari, IAST and plain English
 dedupe   is this story already made? id, source anchor, fingerprint, synopsis, judgment
 topics   topic research: proposals sourced, checked against made films and ranked
-roadmap  what is made next, and the collection or season each film stands in
+roadmap  what is made next, and the playlist each film belongs to
 """
 
 from .dedupe import Candidate, Verdict, check, resolve  # noqa: F401

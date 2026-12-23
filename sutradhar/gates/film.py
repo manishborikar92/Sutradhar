@@ -28,9 +28,10 @@ from itertools import pairwise
 
 import numpy as np
 
-from .common import SAFE, GateResult
+from ..config import film_format
+from .common import GateResult
 
-FPS, TW, TH = 10, 72, 128
+FPS = 10
 SR = 16000
 
 
@@ -79,7 +80,7 @@ def _seen(member, ids: set[str]) -> bool:
     return "(" in member.identity and any(i.startswith(entry) for i in ids)
 
 
-def gate_continuity(stills: list[dict], story, bible, script_lines: list[tuple[str, float, float, list[str]]]) -> GateResult:
+def gate_continuity(stills: list[dict], story, bible, script_lines: list[tuple[str, float, float, list[str]]], safe: dict | None = None) -> GateResult:
     """stills: the storyboard (a frame per shot and per line, with who is on screen); script_lines:
     (text, start, end, offscreen) of each narration line in film time, offscreen being the cast
     the line names on purpose without showing. A character the story or the
@@ -102,18 +103,19 @@ def gate_continuity(stills: list[dict], story, bible, script_lines: list[tuple[s
             if any(n in words for n in c.names) and not _seen(c, seen):
                 unseen.append(f"{c.id} named at {t0:.1f}s")
     g.add("named_on_screen", not unseen, f"the narration names someone the picture does not show: {unseen[:6]}")
-    unsafe, covered = caption_problems(stills)
-    g.add("captions_in_safe_zone", not unsafe, f"a caption under the Shorts buttons or the right rail (keep inside {SAFE}): {unsafe[:6]}")
+    safe = safe or film_format().safe
+    unsafe, covered = caption_problems(stills, safe)
+    g.add("captions_in_safe_zone", not unsafe, f"a caption where YouTube draws over the picture (keep inside {safe}): {unsafe[:6]}")
     g.add("captions_clear_faces", not covered, f"a caption over a face: frame the figure higher or wider at {covered[:6]}")
     return g
 
 
-def caption_problems(stills: list[dict]) -> tuple[list[str], list[str]]:
-    """Captions that leave the Shorts safe zone, and captions drawn over a puppet's face."""
+def caption_problems(stills: list[dict], safe: dict) -> tuple[list[str], list[str]]:
+    """Captions that leave the safe area, and captions drawn over a puppet's face."""
     unsafe, covered = [], []
     for x in stills:
         for x0, y0, x1, y1 in x.get("texts") or []:
-            if x0 < SAFE["left"] or x1 > SAFE["right"] or y1 > SAFE["bottom"] or y0 < SAFE["top"]:
+            if x0 < safe["left"] or x1 > safe["right"] or y1 > safe["bottom"] or y0 < safe["top"]:
                 unsafe.append(f"{x['t']:.1f}s")
             for s in x["subjects"]:
                 if not s.get("key") or "head" not in s:
@@ -125,11 +127,18 @@ def caption_problems(stills: list[dict]) -> tuple[list[str], list[str]]:
 
 
 # ---------------------------------------------------------------- the rendered film
-def frames(path: str) -> np.ndarray:
+def _grey(path: str, fps: int, size: tuple[int, int], short_side: int) -> np.ndarray:
+    """The film's frames in grey, small, in its own shape."""
+    k = short_side / min(size)
+    w, h = round(size[0] * k), round(size[1] * k)
     raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", path, "-vf", f"fps={FPS},scale={TW}:{TH},format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True
+        ["ffmpeg", "-v", "error", "-i", path, "-vf", f"fps={fps},scale={w}:{h},format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True
     ).stdout
-    return np.frombuffer(raw, np.uint8).reshape(-1, TH, TW).astype(np.float32)
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(np.float32)
+
+
+def frames(path: str, size: tuple[int, int]) -> np.ndarray:
+    return _grey(path, FPS, size, 72)
 
 
 def audio(path: str) -> np.ndarray:
@@ -155,14 +164,11 @@ def picture(a: np.ndarray) -> dict:
     }
 
 
-def walls(path: str) -> dict:
-    """Frames (2 a second, 270x480) with a vertical edge running most of the frame's height in
+def walls(path: str, size: tuple[int, int]) -> dict:
+    """Frames (2 a second, 270 pixels on the short side) with a vertical edge running most of the frame's height in
     both the left and the right 15% of the frame: the inner edge of a drape or wall on each side."""
-    raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", path, "-vf", "fps=2,scale=270:480,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True
-    ).stdout
-    a = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270).astype(np.float32)
-    band = int(270 * 0.15)
+    a = _grey(path, 2, size, 270)
+    band = int(a.shape[2] * 0.15)
     hits = 0
     for f in a:
         prof = (np.abs(np.diff(f, axis=1)) > 18).mean(0)
@@ -188,9 +194,9 @@ def music_gaps(x: np.ndarray) -> dict:
     return {"music_gaps": gaps}
 
 
-def measure(path: str) -> dict:
+def measure(path: str, size: tuple[int, int]) -> dict:
     """What a viewer feels of the film: motion, stillness, cutting, walls, the music bed."""
-    return picture(frames(path)) | walls(path) | music_gaps(audio(path))
+    return picture(frames(path, size)) | walls(path, size) | music_gaps(audio(path))
 
 
 def gate_render(m: dict, ref: dict) -> GateResult:

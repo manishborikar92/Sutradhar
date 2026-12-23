@@ -33,7 +33,7 @@ from .audio.layered import layered_mix
 from .audio.master import master as master_audio
 from .audio.score import Score
 from .audio.theory import tonic_hz
-from .config import config
+from .config import film_config, format_of
 from .documents import load_all, load_doc
 from .episode import EpisodeSpec, load_episode
 from .ledger import load_registry
@@ -65,10 +65,11 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         return g
 
     b = d["brief"]
-    out = [G.gate_brief(b, reg, led) if b else missing("brief", "00_brief.yaml")]
+    fmt = format_of(root, slug).name
+    out = [G.gate_brief(b, reg, led, root) if b else missing("brief", "00_brief.yaml")]
     if d["research"] or (b and b.story_id):  # a claimed story is researched before it is written
         out.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
-    out.append(G.gate_story(d["story"], duration, root) if d["story"] else missing("story", "01_story/beats.yaml"))
+    out.append(G.gate_story(d["story"], duration, root, fmt) if d["story"] else missing("story", "01_story/beats.yaml"))
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
     words = film.words(root, slug, d["timeline"]) if (b and b.voice and written and d["timeline"]) else {}
     if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
@@ -78,7 +79,7 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
         out.append(G.gate_read_through(d["read_through"], d["script"], root))
     out.append(G.gate_bible(d["bible"], d["story"], root) if d["bible"] else missing("bible", "02_bible.yaml"))
     out.append(library_gate(root)[0])  # the characters the bible casts, before anything is animated
-    out.append(G.gate_timeline(d["timeline"], duration, words=words) if d["timeline"] else missing("timeline", "03_timeline.yaml"))
+    out.append(G.gate_timeline(d["timeline"], duration, words=words, root=root, fmt=fmt) if d["timeline"] else missing("timeline", "03_timeline.yaml"))
     if narrated(root, slug, d):
         out.append(voice_gate(root, slug, d, duration))
     return out
@@ -195,20 +196,20 @@ def plan_gate(root: Path, slug: str) -> tuple[G.GateResult, dict]:
     """The director's plan for film.mjs, and whether it is paced and varied like the references."""
     p = film.plan(root, slug)
     bible = load_doc(episode_dir(root, slug), "bible")
-    return G.gate_plan(p, config(root)["film"], {x.id for x in bible.places} if bible else None), p
+    return G.gate_plan(p, film_config(root, slug)["film"], {x.id for x in bible.places} if bible else None), p
 
 
 def continuity_gate(root: Path, slug: str, shots: list[dict]) -> tuple[G.GateResult, dict]:
     """The storyboard, and whether everyone the story and the narration put in a moment is seen."""
     d = load_all(episode_dir(root, slug))
     board = film.storyboard(root, slug, shots)
-    return G.gate_continuity(board["stills"], d["story"], d["bible"], film.script_lines(root, slug)), board
+    return G.gate_continuity(board["stills"], d["story"], d["bible"], film.script_lines(root, slug), format_of(root, slug).safe), board
 
 
-def render_gate(root: Path, mp4: Path) -> tuple[G.GateResult, dict]:
+def render_gate(root: Path, slug: str, mp4: Path) -> tuple[G.GateResult, dict]:
     """The finished film measured the way a viewer feels it, against the reference films."""
-    m = G.measure(str(mp4))
-    return G.gate_render(m, config(root)["film"]["reference"]), m
+    m = G.measure(str(mp4), format_of(root, slug).size)
+    return G.gate_render(m, film_config(root, slug)["film"]["reference"]), m
 
 
 # ------------------------------------------------------------------ the whole film
@@ -254,7 +255,7 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     mp4 = film.render(root, slug, workers=workers)
     log(f"      {mp4}")
     log("[7/8] the film against the reference films")
-    rend, measures = render_gate(root, mp4)
+    rend, measures = render_gate(root, slug, mp4)
     log(f"      motion {measures['motion_median']}, still {measures['still_share']}; render gate {'PASS' if rend.passed else 'FAIL'}")
     results.append(rend)
     log("[8/8] QA and review pack")

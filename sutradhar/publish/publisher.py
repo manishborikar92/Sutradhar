@@ -6,8 +6,8 @@ tag goes on the video. A run that dies anywhere after that finds the upload agai
 ledger's id, by resuming its saved upload session, or by the marker among the channel's
 uploads) instead of uploading twice. Nothing is ever made public directly: YouTube turns the
 private video public at publishAt, so a film can still be cancelled in YouTube Studio until then.
-Every film goes into the playlist of its collection or season, at its place in the story
-(ledger/roadmap.yaml); the playlist is found by its title, or made with the first film.
+Every film goes into its playlist, at its place in the story (ledger/roadmap.yaml); the playlist
+is found on the channel by its title, or made with its first film.
 
     packaged -> uploading -> uploaded (id known) -> scheduled (read back and verified)
     scheduled -> published (public on the channel, checked by sync)
@@ -23,7 +23,7 @@ from pathlib import Path
 from ..config import config
 from ..ledger import ChannelVideo, Ledger, LedgerError, now
 from ..ledger.model import OUT
-from ..ledger.roadmap import may_make
+from ..ledger.roadmap import shelf_line
 from .release import release_dir, verify
 from .schedule import next_slot, parse
 from .youtube import YouTube, YouTubeError
@@ -52,12 +52,8 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
         raise PublishError(f"no production {slug} in the ledger")
     if v.status not in ("packaged", "uploading", "uploaded", "scheduled"):
         raise PublishError(f"{slug} is {v.status}: only a packaged film is published")
-    shelves = led.roadmap.homes(v.story_id)
-    if not shelves:
-        raise PublishError(f"{slug} has no place on the roadmap: `roadmap propose` one, and ask the owner")
-    why = may_make(led, v.story_id)
-    if why:
-        raise PublishError(why)
+    if led.roadmap.playlist_of(v.story_id) is None:
+        raise PublishError(f"{slug} has no playlist: `python -m sutradhar roadmap place {v.story_id}` puts it in one")
     man = verify(root, slug)
     if man["video_sha256"] != v.sha256:
         raise PublishError("the packaged video is not the approved one: package it again")
@@ -73,7 +69,7 @@ def plan(root: Path, slug: str, *, at: datetime | None = None) -> dict:
         "privacy": "private until publish_at",
         "made_for_kids": meta["status"]["selfDeclaredMadeForKids"],
         "synthetic_media": meta["status"]["containsSyntheticMedia"],
-        "playlists": [s.title + ("" if s.id in led.control.playlists else " (new)") for s in shelves],
+        "playlist": shelf_line(led, v.story_id),
         "marker": man["marker"],
         "channel_id": c.channel_id,
         "bytes": (release_dir(root, slug) / "video.mp4").stat().st_size,
@@ -140,30 +136,31 @@ def publish(root: Path, slug: str, yt: YouTube, *, at: datetime | None = None, l
 
 
 def place(root: Path, slug: str, yt: YouTube) -> dict:
-    """Put a film already on the channel into the playlists the roadmap gives it, at its place."""
+    """Put a film already on the channel into the playlist the roadmap gives it, at its place."""
     led = Ledger.load(root)
     v = led.video(slug)
     if v is None or v.status not in OUT or not v.youtube.get("id"):
         raise PublishError(f"{slug} is not on the channel")
     _shelve(led, v, yt)
-    return {"slug": slug, "playlists": v.youtube.get("playlists", {}), "problems": _misplaced(led, v, yt)}
+    return {"slug": slug, "playlist": v.youtube.get("playlist", ""), "problems": _misplaced(led, v, yt)}
 
 
 def _shelve(led: Ledger, v, yt: YouTube) -> None:
     """Every step looks before it makes: a repeat after a dropped connection adds nothing twice."""
-    vid = v.youtube["id"]
-    for s in led.roadmap.homes(v.story_id):
-        pid = led.control.playlists.get(s.id)
-        if not pid:
-            same = [p["id"] for p in yt.playlists() if p["snippet"]["title"].strip().lower() == s.title.strip().lower()]
-            pid = same[0] if same else yt.make_playlist(s.title, s.about)
-            led.control.playlists[s.id] = pid
-            led.save()
-        there = yt.playlist_videos(pid)
-        if vid not in there:
-            yt.add_to_playlist(pid, vid, led.roadmap.position(s.id, v.story_id, _stories(led, there)))
-        v.youtube.setdefault("playlists", {})[s.id] = pid
+    vid, p = v.youtube["id"], led.roadmap.playlist_of(v.story_id)
+    if p is None:
+        raise PublishError(f"{v.slug} has no playlist: `python -m sutradhar roadmap place {v.story_id}` puts it in one")
+    pid = led.control.playlists.get(p.id)
+    if not pid:
+        same = [x["id"] for x in yt.playlists() if x["snippet"]["title"].strip().lower() == p.title.strip().lower()]
+        pid = same[0] if same else yt.make_playlist(p.title, p.about)
+        led.control.playlists[p.id] = pid
         led.save()
+    there = yt.playlist_videos(pid)
+    if vid not in there:
+        yt.add_to_playlist(pid, vid, led.roadmap.position(v.story_id, _stories(led, there)))
+    v.youtube["playlist"] = p.id
+    led.save()
 
 
 def _stories(led: Ledger, videos: list[str]) -> list[str]:
@@ -173,16 +170,15 @@ def _stories(led: Ledger, videos: list[str]) -> list[str]:
 
 
 def _misplaced(led: Ledger, v, yt: YouTube) -> list[str]:
-    """What is wrong with a film's playlists, read back from the channel."""
-    bad = []
-    for s in led.roadmap.homes(v.story_id):
-        pid = v.youtube.get("playlists", {}).get(s.id)
-        there = yt.playlist_videos(pid) if pid else []
-        if v.youtube["id"] not in there:
-            bad.append(f"not in playlist {s.title!r}")
-        elif not led.roadmap.in_order(s.id, _stories(led, there)):
-            bad.append(f"playlist {s.title!r} is not in the story's order")
-    return bad
+    """What is wrong with a film's place in its playlist, read back from the channel."""
+    p = led.roadmap.playlist_of(v.story_id)
+    if p is None:
+        return ["no playlist on the roadmap"]
+    pid = led.control.playlists.get(p.id)
+    there = yt.playlist_videos(pid) if pid else []
+    if v.youtube["id"] not in there:
+        return [f"not in playlist {p.title!r}"]
+    return [] if led.roadmap.in_order(p.id, _stories(led, there)) else [f"playlist {p.title!r} is not in the story's order"]
 
 
 def _captions(root: Path, yt: YouTube, vid: str, srt: Path, v, log) -> None:
@@ -393,18 +389,18 @@ def _follow_playlists(led: Ledger, yt: YouTube, changes: list[str], problems: li
             del led.control.playlists[s]
             changes.append(f"playlist {s}: no longer on the channel")
     there = {s: yt.playlist_videos(pid) for s, pid in led.control.playlists.items()}
-    titles = {s.id: s.title for s in led.roadmap.shelves.values()}
+    titles = {p.id: p.title for p in led.roadmap.playlists}
     for v in out:
-        mine = v.youtube.get("playlists", {})
-        for s in [s for s in mine if v.youtube["id"] not in there.get(s, [])]:
-            del mine[s]
-            changes.append(f"{v.slug}: no longer in playlist {titles.get(s, s)!r}")
-        for s in led.roadmap.homes(v.story_id):
-            if v.youtube["id"] in there.get(s.id, []):
-                mine[s.id] = led.control.playlists[s.id]
-                v.youtube["playlists"] = mine
-            elif v.status not in ("uploading", "uploaded"):
-                problems.append(f"{v.slug}: not in playlist {s.title!r}: `python -m sutradhar youtube place {v.slug}` puts it there")
+        mine, p = v.youtube.get("playlist", ""), led.roadmap.playlist_of(v.story_id)
+        if mine and v.youtube["id"] not in there.get(mine, []):
+            del v.youtube["playlist"]
+            changes.append(f"{v.slug}: no longer in playlist {titles.get(mine, mine)!r}")
+        if p is None:
+            continue
+        if v.youtube["id"] in there.get(p.id, []):
+            v.youtube["playlist"] = p.id
+        elif v.status not in ("uploading", "uploaded"):
+            problems.append(f"{v.slug}: not in playlist {p.title!r}: `python -m sutradhar youtube place {v.slug}` puts it there")
     for s, videos in there.items():
         if not led.roadmap.in_order(s, _stories(led, videos)):
             problems.append(f"playlist {titles.get(s, s)!r} is not in the story's order")

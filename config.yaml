@@ -34,6 +34,17 @@ run:
   max_repairs: 3              # failed gate attempts on one authored stage before the run parks the episode
   min_free_gb: 5              # free disk needed to render
 
+# ---------------------------------------------------------------- the kinds of film
+# A film names its format in 00_brief.yaml (`format`, short when unsaid). Every other setting in
+# this file is set for a Short; another format changes what it must under `settings`, in this
+# file's own shape. Only Shorts are switched on: a new format is the owner's decision.
+formats:
+  short:
+    size: [1080, 1920]
+    max_duration_s: 180
+    safe: { top: 288, left: 48, right: 935, bottom: 1530 }  # above YouTube's bottom controls (y >= 1540), left of its buttons
+    captions: { bottom_y: 1506, max_line_width: 760 }
+
 voice:
   usage_max_age_minutes: 60   # a recorded voice-credit check older than this is not trusted
   margin: 1.2                 # credits needed = billable characters of the script x margin
@@ -183,7 +194,7 @@ release:
     comment: "Does the comment ask something only this story raises, that a viewer would want to answer?"
 
 thumbnail:                 # 04_release.yaml `thumbnail`; `python -m sutradhar thumbnail <slug>`
-  options: 3               # three 9:16 (1080x1920) frames to choose from (the Hinglish upper-sky lockup)
+  options: 3               # three frames to choose from, in the film's own shape (the Hinglish upper-sky lockup)
   headline_max_words: 4    # Hinglish hook, read in a glance on a phone
   headline_max_chars: 28
   eyebrow_max_chars: 28
@@ -198,7 +209,6 @@ caption_style:             # Backgroundless Hindi word-sync standard (Noto Sans 
   style: backgroundless_word_sync
   max_phrase_aksharas: 21  # Hindi-grammar-aware phrase budget (postpositions & compound verbs kept whole)
   max_line_aksharas: 15
-  bottom_y: 1506           # clear of the YouTube Shorts bottom UI chrome (y >= 1540)
   font: Noto Sans Devanagari
 
 publish:

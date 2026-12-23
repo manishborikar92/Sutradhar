@@ -7,8 +7,7 @@ claimed, in production, produced or published. Every verdict carries its evidenc
     3 fingerprint      shared cast (overlap coefficient) and key events (Jaccard)  -> duplicate / review
     4 synopsis         TF-IDF cosine of character n-grams on transliterated text  -> duplicate / review
                        (a free-text idea: how much of it a story's text covers)
-    5 judgment         a recorded "same" or "different" (ledger/research.yaml) settles layers 3-4,
-                       and so does being episodes of one season
+    5 judgment         a recorded "same" or "different" (ledger/research.yaml) settles layers 3-4
 
 "review" means an agent must decide and record why (`sutradhar ledger judge`); unattended
 runs treat review as duplicate and move on. Thresholds: config.yaml `dedupe`.
@@ -237,9 +236,6 @@ def _judged(m: Match, c: Candidate, s: Story, led: Ledger) -> Match:
         m.judged = j.kind
         m.verdict = "duplicate" if j.kind == "same" else "distinct"
         m.reasons.append(f"judged {j.kind} on {j.at[:10]}: {j.why}")
-    elif not j and m.verdict != "distinct" and led.roadmap.siblings(c.id, s.id):
-        m.verdict = "distinct"
-        m.reasons.append("episodes of one season: the same heroes, another part of the story")
     return m
 
 

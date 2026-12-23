@@ -8,8 +8,9 @@ import unicodedata
 from itertools import pairwise
 from pathlib import Path
 
-from ..config import config
+from ..config import DEFAULT_FORMAT, config, film_format
 from ..documents import Bible, Brief, Story, Timeline
+from ..paths import ROOT
 from .common import FRAME, GateResult
 
 
@@ -17,13 +18,19 @@ def _norm(s: str) -> str:
     return " ".join(str(s).lower().replace("-", " ").replace("_", " ").split())
 
 
-def gate_brief(b: Brief, registry: list[dict], ledger=None) -> GateResult:
+def gate_brief(b: Brief, registry: list[dict], ledger=None, root: Path | None = None) -> GateResult:
     """The topic is set and not made before. With a ledger, the brief's story_id must be the
     story this episode claimed (from its topic research) and not a duplicate of another made
     film; a brief without a story_id has its topic checked as free text instead."""
     g = GateResult("brief")
     g.add("topic_set", bool(b.topic.strip()), "topic is empty")
     g.add("fps_allowed", b.fps in (24, 25, 30, 60), f"fps {b.fps}")
+    try:
+        fmt = film_format(root or ROOT, b.format)
+        g.add("format_known", True)
+        g.add("length_in_format", b.duration <= fmt.max_duration_s, f"{b.duration:g} s: a {fmt.name} film is at most {fmt.max_duration_s:g} s")
+    except ValueError as e:
+        g.add("format_known", False, str(e))
     made = [e for e in registry if _norm(e.get("topic", "")) == _norm(b.topic) and e.get("slug") != b.slug]
     g.add("topic_not_made_before", not made, f"already made as {[e['slug'] for e in made]}")
     if ledger is not None:
@@ -55,8 +62,8 @@ def _matches(v) -> str:
 
 
 # ---------------------------------------------------------------- 1 story writer
-def gate_story(s: Story, duration: float, root: Path | None = None) -> GateResult:
-    cfg = (config(root) if root else config())["story"]
+def gate_story(s: Story, duration: float, root: Path | None = None, fmt: str = DEFAULT_FORMAT) -> GateResult:
+    cfg = config(root or ROOT, fmt)["story"]
     g = GateResult("story")
     names = [x.name for x in s.structures]
     g.add("chosen_is_one_of_them", bool(s.chosen.strip()) and s.chosen in names, f"{s.chosen!r} not in {names}")
@@ -161,7 +168,7 @@ def _grid_err(t: float, tl: Timeline, half: bool = False) -> float:
     return abs(round(k) - k) * step
 
 
-def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None) -> GateResult:
+def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, root: Path | None = None, fmt: str = DEFAULT_FORMAT) -> GateResult:
     g = GateResult("timeline")
     outside = [k for k, v in tl.cues.items() if not 0 <= v <= duration] + [f"event@{e.t}" for e in tl.events if not 0 <= e.t <= duration]
     outside += [t.id for t in tl.texts if not (0 <= t.t0 < t.t1 <= duration)]
@@ -218,7 +225,7 @@ def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None) -
     )
     # a narrated film ends as its curtain closes, not on a long tail of music after the last word
     spoken = [w[2] for line in (words or {}).values() for w in line]
-    max_tail = float(config()["story"]["max_tail_s"])
+    max_tail = float(config(root or ROOT, fmt)["story"]["max_tail_s"])
     tail = duration - max(spoken) if spoken else 0.0
     g.add(
         "ending_not_drawn_out",

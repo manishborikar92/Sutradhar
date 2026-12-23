@@ -11,7 +11,7 @@ from conftest import SAMPLE, SAMPLE_DIR, STORIES, TOPICS, link_dir
 from sutradhar import cli
 from sutradhar.gates import GateResult
 from sutradhar.ledger import Ledger, choose, load_research
-from sutradhar.ledger.roadmap import Entry
+from sutradhar.ledger.roadmap import place
 from sutradhar.paths import ROOT
 from sutradhar.run import orchestrator as O
 from sutradhar.run.preflight import preflight, record_voice_usage, voice_budget
@@ -116,10 +116,9 @@ def test_a_picked_proposal_is_used_and_a_made_story_refused(root):
 def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeypatch):
     calls, _ = fake
     res = O.run(root, topics=TOPICS)
-    assert res["status"] == "blocked" and res["stage"] == "package" and "no place on the roadmap" in res["message"]
+    assert res["status"] == "needs_author" and res["stage"] == "package" and "choose the playlist" in res["message"]
     led = Ledger.load(root)
-    led.roadmap.collections[0].approved = "2026-12-23"
-    led.roadmap.queue.append(Entry(story="kaliya", home=led.roadmap.collections[0].id, place=99))
+    place(led, "kaliya", "shiva-tests", title="Tests", about="A playlist for the tests.", why="none suits")
     led.save()
     res = O.run(root, "kaliya")
     assert res["status"] == "needs_author" and res["stage"] == "package"

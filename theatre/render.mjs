@@ -12,10 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, fork } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { Composer } from './stage/compose.mjs';
-import { composePoster, POSTER } from './stage/poster.mjs';
-import { W, H } from './core/frame.mjs';
-import { review } from './cast/review.mjs';
+import { setFormat } from './core/format.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -26,6 +23,13 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 const slug = args.episode;
 const edir = args.dir || path.join(root, 'episodes', slug);
 const dataFile = args.data || path.join(root, 'build', slug, 'film', 'episode.json');
+
+// the film's shape is settled before anything that measures the frame is loaded
+if (fs.existsSync(dataFile)) setFormat(JSON.parse(fs.readFileSync(dataFile, 'utf8')).format);
+const { Composer } = await import('./stage/compose.mjs');
+const { composePoster, POSTER } = await import('./stage/poster.mjs');
+const { W, H } = await import('./core/frame.mjs');
+const { review } = await import('./cast/review.mjs');
 
 async function load() {
   const film = (await import(pathToFileURL(path.join(edir, 'film.mjs')).href)).default;

@@ -38,11 +38,12 @@ Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | verify <slug> | sync
     python -m sutradhar youtube place <slug> | hide <video or playlist id>... [--yes]
 
-The roadmap (ledger/roadmap.yaml: collections, seasons, what is made next)
+The roadmap (ledger/roadmap.yaml: the playlists, and the films made next)
     python -m sutradhar roadmap show
-    python -m sutradhar roadmap propose <file>         a change, and what is wrong with it; adds nothing
-    python -m sutradhar roadmap approve <id>... | --from <file>
-                                         record the owner's yes to collections or seasons, or to a proposal
+    python -m sutradhar roadmap add <story> [--tells "..."] [--before <story>]
+                                         queue a film the owner has chosen
+    python -m sutradhar roadmap place <story> --playlist <id> [--at <place>] [--title "..." --about "..." --why "..."]
+                                         put a film in the playlist it belongs to, or in a new one
 
 Making a film again (docs/RUNBOOK.md, "Making a film again")
     python -m sutradhar repro check <slug>          is everything the film is made from committed?
@@ -223,45 +224,24 @@ def ledger_cmd(a) -> int:
 
 
 def roadmap_cmd(a) -> int:
-    import yaml
-
     from .ledger import roadmap as RM
 
     led = Ledger.load(ROOT)
-    src = a.from_file or (a.args[0] if a.action == "propose" and a.args else None)
-    if a.action == "show":
-        print(RM.text(led))
-        bad = led.roadmap.problems()
-    elif src:
-        new = yaml.safe_load(Path(src).read_text(encoding="utf-8")) or {}
-        road, bad = RM.merged(led, new)
-        ids = [s["id"] for s in [*(new.get("collections") or []), *(new.get("seasons") or [])]]
-        if a.action == "approve" and not bad:
-            led.roadmap = _approved(road, ids)
-            led.save()
-        print(RM.text(led, road))
-        print("approved and saved" if a.action == "approve" and not bad else "nothing changed: this is a proposal")
-    elif a.action == "approve" and a.args:
-        led.roadmap = _approved(led.roadmap, a.args)
+    if a.action != "show" and not a.story:
+        raise ValueError("roadmap show | add <story> | place <story> --playlist <id>")
+    if a.action == "add":
+        RM.add(led, a.story, tells=a.tells, before=a.before)
         led.save()
-        print(RM.text(led))
-        bad = led.roadmap.problems()
-    else:
-        raise ValueError("roadmap show | propose <file> | approve <id>... | approve --from <file>")
+    elif a.action == "place":
+        if not a.playlist:
+            raise ValueError("roadmap place <story> --playlist <id>: `roadmap show` lists them")
+        RM.place(led, a.story, a.playlist, at=a.at, title=a.title, about=a.about, why=a.why)
+        led.save()
+    print(RM.text(led))
+    bad = led.roadmap.problems()
     for p in bad:
         print(f"  PROBLEM {p}")
     return 2 if bad else 0
-
-
-def _approved(road, ids: list[str]):
-    from .ledger import now
-
-    unknown = [i for i in ids if i not in road.shelves]
-    if unknown:
-        raise ValueError(f"no collection or season {unknown} on the roadmap")
-    for i in ids:
-        road.shelves[i].approved = now()[:10]
-    return road
 
 
 def run_cmd(a) -> int:
@@ -340,10 +320,16 @@ def build_parser() -> argparse.ArgumentParser:
     yt.add_argument("args", nargs="*")
     yt.add_argument("--enable", action="store_true", help="check: turn publishing on")
     yt.add_argument("--yes", action="store_true", help="hide: make the change it showed")
-    rm = sub.add_parser("roadmap", help="collections, seasons and what is made next")
-    rm.add_argument("action", choices=("show", "propose", "approve"))
-    rm.add_argument("args", nargs="*")
-    rm.add_argument("--from", dest="from_file", help="approve: the proposal file to add")
+    rm = sub.add_parser("roadmap", help="the playlists, and what is made next")
+    rm.add_argument("action", choices=("show", "add", "place"))
+    rm.add_argument("story", nargs="?", default="")
+    rm.add_argument("--tells", default="", help="add: what it tells, for a story not yet researched")
+    rm.add_argument("--before", default="", help="add: the film in the queue it goes ahead of")
+    rm.add_argument("--playlist", default="", help="place: the playlist's id")
+    rm.add_argument("--at", type=int, default=0, help="place: its place in the larger story (the end when left out)")
+    rm.add_argument("--title", default="", help="place: a new playlist's title")
+    rm.add_argument("--about", default="", help="place: a new playlist's description")
+    rm.add_argument("--why", default="", help="place: why none of the playlists that stand suits")
     vc = sub.add_parser("voice", help="narration takes (ElevenLabs)")
     vc.add_argument("action", choices=("status", "plan", "requests", "make", "import", "times", "restore", "retime"))
     vc.add_argument("args", nargs="*")

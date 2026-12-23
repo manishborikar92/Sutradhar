@@ -12,8 +12,7 @@ people ask, each with where it was seen), and scores with reasons. `select` then
     scores   the weighted mean of its scores (config.yaml `topics.weights`), out of 5,
     minus    `topics.same_source` per recent film from the same source text
              `topics.same_lead` per main character (first two listed) seen in a recent film
-             (recent: the last `topics.recent_window` films; a story the roadmap names loses
-             nothing: a season keeps its book and its heroes)
+             (recent: the last `topics.recent_window` films)
 
 Ties break by id, so the same research ranks the same way every time. The ranking is a
 recommendation: an agent may pick a lower proposal and say why (`run --pick`).
@@ -145,8 +144,6 @@ def _judge(led: Ledger, p: Proposal, cfg: dict, recent_texts: list[str], recent_
     if v.verdict != "distinct":
         pick.ok = False
         pick.why.append(f"{v.verdict}: " + ", ".join(f"{m.other} ({'; '.join(m.reasons)[:80]})" for m in v.matches if m.verdict != "distinct"))
-    if led.roadmap.entry(s.id):
-        return pick
     same_text = recent_texts.count(s.anchors[0].text) if s.anchors else 0
     if same_text:
         pick.score -= cfg["same_source"] * same_text

@@ -1,8 +1,7 @@
 # Story Writer: every line the film says or shows. Each line names the dossier facts it rests
 # on; only "framing" lines (a question to the viewer, a title) may state nothing. Compare 3+
 # opening hooks in hooks_considered before choosing lines[0] (avoid cliché openings). The film
-# ends on its own last line: no "part 2", no question or trailing dots at the end
-# (a season's episode before the last may lead on to the next).
+# ends on its own last line: no "part 2", no question or trailing dots at the end.
 # Required for voice: true.
 language: hi
 title: ""

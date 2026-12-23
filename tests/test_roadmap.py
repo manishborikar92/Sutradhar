@@ -1,35 +1,27 @@
-"""The roadmap: collections and seasons, what the next command makes, and the order films stand
-in. Each problem that could spoil the channel's organisation is planted here and must be caught."""
+"""The roadmap: what the next command makes, which playlist a film belongs to, and its order
+there. Each problem that could spoil the channel's organisation is planted here and must be caught."""
 
 from __future__ import annotations
 
-import json
 import shutil
 
 import pytest
-import yaml
 from conftest import STORIES, TOPICS, fresh_ledger
 
 from sutradhar import cli
 from sutradhar.gates import GateResult
-from sutradhar.gates.research import leads_on
-from sutradhar.ledger import Candidate, Ledger, LedgerError, RoadmapError, check, next_entry, select
-from sutradhar.ledger import load_research as load_topics
-from sutradhar.ledger.roadmap import Entry, Roadmap, may_make
+from sutradhar.ledger import Ledger, LedgerError, RoadmapError, next_entry
+from sutradhar.ledger import roadmap as RM
+from sutradhar.ledger.roadmap import Entry, Roadmap
 from sutradhar.paths import ROOT
-from sutradhar.publish import release as R
 from sutradhar.run import orchestrator as O
 
-SHIVA = {"id": "shiva", "title": "शिव · Shiva Stories", "about": "Shiva.", "approved": "2026-12-23"}
-KINGS = {"id": "kings", "title": "राजा · Kings", "about": "Kings.", "approved": "2026-12-23"}
-NALA = {
-    "id": "nala", "title": "नल-दमयंती · Nala Damayanti", "name": "Nala Damayanti", "about": "Nala.",
-    "source": "mahabharata", "episodes": 3, "approved": "2026-12-23",
-}  # fmt: skip
+SHIVA = {"id": "shiva", "title": "शिव · Shiva Stories", "about": "Stories of Shiva."}
+KINGS = {"id": "kings", "title": "राजा · Kings", "about": "Stories of kings."}
 
 
 def road(queue, **kw) -> Roadmap:
-    return Roadmap(**({"collections": [SHIVA, KINGS], "seasons": [NALA], "queue": queue} | kw))
+    return Roadmap(**({"playlists": [SHIVA, KINGS], "queue": queue} | kw))
 
 
 @pytest.fixture
@@ -60,17 +52,10 @@ def film(led, story, status):
 @pytest.mark.parametrize(
     "queue, says",
     [
-        ([{"story": "aa", "home": "nowhere", "place": 10}], "no collection or season"),
-        ([{"story": "aa", "home": "shiva"}], "no place"),
-        ([{"story": "aa", "home": "shiva", "place": 10}, {"story": "aa", "home": "kings", "place": 10}], "listed twice"),
-        ([{"story": "aa", "home": "shiva", "place": 10}, {"story": "bb", "home": "shiva", "place": 10}], "share place 10"),
-        ([{"story": "aa", "home": "nala"}], "no episode number"),
-        ([{"story": "aa", "home": "nala", "ep": 1}, {"story": "cc", "home": "nala", "ep": 3}], "episode 3 where 2 is due"),
-        ([{"story": "bb", "home": "nala", "ep": 2}, {"story": "aa", "home": "nala", "ep": 1}], "episode 2 where 1 is due"),
-        ([{"story": f"n{i}", "home": "nala", "ep": i} for i in (1, 2, 3, 4)], "has 3 episodes"),
-        ([{"story": "aa", "home": "shiva", "place": 10, "also": {"kings": 10, "nala": 1}}], "two playlists"),
-        ([{"story": "aa", "home": "shiva", "place": 10, "also": {"shiva": 20}}], "two playlists"),
-        ([{"story": "aa", "home": "shiva", "place": 10, "also": {"gone": 20}}], "no collection or season"),
+        ([{"story": "aa", "playlist": "nowhere", "place": 10}], "no playlist"),
+        ([{"story": "aa", "playlist": "shiva"}], "no place"),
+        ([{"story": "aa", "playlist": "shiva", "place": 10}, {"story": "aa", "playlist": "kings", "place": 10}], "listed twice"),
+        ([{"story": "aa", "playlist": "shiva", "place": 10}, {"story": "bb", "playlist": "shiva", "place": 10}], "share place 10"),
     ],
 )
 def test_a_wrong_roadmap_is_caught_before_anything_is_made(led, queue, says):
@@ -80,33 +65,16 @@ def test_a_wrong_roadmap_is_caught_before_anything_is_made(led, queue, says):
         next_entry(led)
 
 
-def test_a_finished_roadmap_stops_and_asks_for_proposals(led):
-    led.roadmap = road([{"story": "aa", "home": "shiva", "place": 10}])
+def test_a_finished_roadmap_stops_and_asks_the_owner(led):
+    led.roadmap = road([{"story": "aa", "playlist": "shiva", "place": 10}])
     film(led, "aa", "scheduled")
-    with pytest.raises(RoadmapError, match="finished.*propose"):
+    with pytest.raises(RoadmapError, match="finished.*owner"):
         next_entry(led)
-
-
-def test_a_season_the_owner_has_not_approved_is_refused(led):
-    led.roadmap = road([{"story": "aa", "home": "nala", "ep": 1}], seasons=[NALA | {"approved": None}])
-    assert led.roadmap.problems() == []
-    with pytest.raises(RoadmapError, match="not approved"):
-        next_entry(led)
-
-
-def test_an_episode_waits_for_the_one_before_it_even_when_named(led):
-    led.roadmap = road([{"story": s, "home": "nala", "ep": i} for i, s in enumerate(("aa", "bb", "cc"), 1)])
-    assert "episode 1" in may_make(led, "bb") and may_make(led, "aa") == ""
-    film(led, "aa", "in_production")
-    assert "episode 1" in may_make(led, "bb")
-    led.progress("aa", "scheduled", "xx")
-    assert may_make(led, "bb") == "" and "episode 2" in may_make(led, "cc")
 
 
 def test_the_next_film_is_the_first_not_yet_on_its_way(led):
-    led.roadmap = road(
-        [{"story": "aa", "home": "shiva", "place": 40}, {"story": "bb", "home": "kings", "place": 10}, {"story": "cc", "home": "shiva", "place": 10}]
-    )
+    places = (("aa", "shiva", 40), ("bb", "kings", 10), ("cc", "shiva", 10))
+    led.roadmap = road([{"story": s, "playlist": p, "place": n} for s, p, n in places])
     assert next_entry(led).story == "aa"
     film(led, "aa", "packaged")
     assert next_entry(led).story == "aa", "a film is not done until it is scheduled"
@@ -121,7 +89,7 @@ def test_the_next_film_is_the_first_not_yet_on_its_way(led):
 
 @pytest.mark.parametrize("how", ["failed", "dropped"])
 def test_a_parked_or_dropped_film_stops_the_queue_for_the_owner(led, how):
-    led.roadmap = road([{"story": "aa", "home": "shiva", "place": 10}])
+    led.roadmap = road([{"story": "aa", "playlist": "shiva", "place": 10}])
     if how == "failed":
         film(led, "aa", "failed")
     else:
@@ -132,68 +100,19 @@ def test_a_parked_or_dropped_film_stops_the_queue_for_the_owner(led, how):
 
 # ------------------------------------------------------------------ order in a playlist
 def test_a_film_goes_to_its_place_in_the_story_whenever_it_is_made():
-    r = road([{"story": s, "home": "shiva", "place": p} for s, p in (("dd", 40), ("aa", 10), ("cc", 30), ("bb", 20))])
+    r = road([{"story": s, "playlist": "shiva", "place": p} for s, p in (("dd", 40), ("aa", 10), ("cc", 30), ("bb", 20))])
     there: list[str] = []
     for s in ("dd", "aa", "cc", "bb"):
-        at = r.position("shiva", s, there)
+        at = r.position(s, there)
         there.insert(len(there) if at is None else at, s)
     assert there == ["aa", "bb", "cc", "dd"] and r.in_order("shiva", there)
-    assert r.position("shiva", "bb", ["aa", "", "cc"]) == 2, "a video the ledger does not know stays where it is"
+    assert r.position("bb", ["aa", "", "cc"]) == 2, "a video the ledger does not know stays where it is"
     assert not r.in_order("shiva", ["bb", "", "aa"])
 
 
-def test_a_film_can_stand_in_a_second_playlist_at_its_own_place():
-    r = road([{"story": "n1", "home": "nala", "ep": 1, "also": {"kings": 30}}, {"story": "kk", "home": "kings", "place": 40}])
-    assert r.problems() == [] and [s.id for s in r.homes("n1")] == ["nala", "kings"]
-    assert r.position("kings", "n1", ["kk"]) == 0
-
-
-# ------------------------------------------------------------------ seasons against the other rules
-def test_episodes_of_one_season_are_not_taken_for_repeats_of_each_other(led):
-    a = STORIES["savitri-satyavan"]
-    b = a.model_copy(update={"id": "savitri-2", "anchors": [], "kind": "folk"})
-    led.claim(a, a.id, by="t")
-    assert check(Candidate.from_story(b), led).verdict != "distinct"
-    led.roadmap = road([{"story": a.id, "home": "nala", "ep": 1}, {"story": b.id, "home": "nala", "ep": 2}])
-    assert check(Candidate.from_story(b), led).verdict == "distinct"
-    same = a.model_copy(update={"id": "savitri-2"})
-    assert check(Candidate.from_story(same), led).verdict == "duplicate", "the same passage is still never told twice"
-
-
-def test_a_roadmap_story_loses_no_points_for_its_seasons_source_and_hero(led):
-    led.claim(STORIES["kaliya"], "kaliya", by="t")
-    led.progress("kaliya", "scheduled", "xx")
-    res = load_topics(TOPICS)
-    p = res.proposals[0].model_copy(deep=True)
-    p.story = p.story.model_copy(update={"id": "next-ep", "characters": STORIES["kaliya"].characters[:2]})
-    res.proposals = [p]
-    assert any("recent film" in w for w in select(led, res)[0].why)
-    led.roadmap = road([{"story": "next-ep", "home": "nala", "ep": 1}])
-    assert not any("recent film" in w for w in select(led, res)[0].why)
-
-
-def test_only_a_season_episode_before_the_last_may_lead_on(root, led):
-    led.roadmap = road([{"story": s, "home": "nala", "ep": i} for i, s in enumerate(("aa", "bb", "cc"), 1)] + [{"story": "zz", "home": "shiva", "place": 10}])
-    led.save()
-    assert [leads_on(root, s) for s in ("aa", "bb", "cc", "zz", "unknown", "")] == [True, True, False, False, False, False]
-
-
-def test_an_episodes_title_and_description_name_its_season_and_the_film_before(root, led):
-    led.roadmap = road([{"story": s, "home": "nala", "ep": i} for i, s in enumerate(("aa", "bb", "cc"), 1)])
-    film(led, "aa", "scheduled")
-    film(led, "bb", "in_production")
-    led.save()
-    (root / "episodes" / "bb").mkdir()
-    rel = {"title": "Hans ne kya kaha tha", "description": "Nala ki katha.", "hashtags": ["#Shorts"]}
-    (root / "episodes" / "bb" / R.RELEASE_FILE).write_text(yaml.safe_dump(rel), encoding="utf-8")
-    r = R.load_release(root, "bb")
-    assert R.full_title(r) == "Hans ne kya kaha tha | Nala Damayanti Ep 2"
-    assert "Nala Damayanti, Episode 2 / 3\nPichhla episode: https://youtu.be/yt-aa" in R.full_description(r, {})
-
-
 # ------------------------------------------------------------------ the command that makes the next film
-def test_the_next_film_carries_on_an_episode_already_begun(root, led):
-    led.roadmap = road([{"story": "kaliya", "home": "shiva", "place": 10}])
+def test_the_next_film_carries_on_a_film_already_begun(root, led):
+    led.roadmap = road([{"story": "kaliya", "playlist": "shiva", "place": 10}])
     led.save()
     first = O.run(root, topics=TOPICS, pick="kaliya")
     res = O.run(root)
@@ -201,7 +120,7 @@ def test_the_next_film_carries_on_an_episode_already_begun(root, led):
 
 
 def test_the_next_film_not_yet_researched_asks_for_its_research_only(root, led):
-    led.roadmap = road([{"story": "never-seen", "home": "nala", "ep": 1, "title": "Nala hears of Damayanti"}])
+    led.roadmap = road([{"story": "never-seen", "tells": "Nala hears of Damayanti"}])
     led.save()
     res = O.run(root)
     assert res["status"] == "needs_author" and res["stage"] == "ideate" and "Nala hears of Damayanti" in res["message"]
@@ -209,7 +128,7 @@ def test_the_next_film_not_yet_researched_asks_for_its_research_only(root, led):
 
 
 def test_the_next_film_is_started_from_research_already_written(root, led):
-    led.roadmap = road([{"story": "kaliya", "home": "shiva", "place": 10}])
+    led.roadmap = road([{"story": "kaliya", "playlist": "shiva", "place": 10}])
     led.save()
     (root / "research" / "topics").mkdir(parents=True)
     shutil.copy(TOPICS, root / "research" / "topics" / "2026-12-01-x.yaml")
@@ -220,11 +139,11 @@ def test_with_nothing_left_on_the_roadmap_no_film_is_started(root, led):
     led.roadmap = road([])
     led.save()
     res = O.run(root)
-    assert res["status"] == "blocked" and "propose" in res["message"] and not list((root / "episodes").iterdir())
+    assert res["status"] == "blocked" and "owner" in res["message"] and not list((root / "episodes").iterdir())
 
 
 def test_the_channel_is_read_before_the_next_film_is_chosen(root, led, monkeypatch):
-    led.roadmap = road([{"story": "aa", "home": "shiva", "place": 10}, {"story": "bb", "home": "shiva", "place": 20}])
+    led.roadmap = road([{"story": "aa", "playlist": "shiva", "place": 10}, {"story": "bb", "playlist": "shiva", "place": 20}])
     film(led, "aa", "scheduled")
     led.control.publishing = "on"
     led.save()
@@ -247,7 +166,7 @@ def test_the_channel_is_read_before_the_next_film_is_chosen(root, led, monkeypat
 
 
 def test_a_withdrawn_film_is_made_again_in_its_own_folder(root, led):
-    led.roadmap = road([{"story": "kaliya", "home": "shiva", "place": 10}])
+    led.roadmap = road([{"story": "kaliya", "playlist": "shiva", "place": 10}])
     led.save()
     slug = O.run(root, topics=TOPICS, pick="kaliya")["slug"]
     led = Ledger.load(root)
@@ -265,61 +184,98 @@ def test_a_withdrawn_film_is_made_again_in_its_own_folder(root, led):
     assert st.stage("voice").status == "done" and st.stage("make").status == st.stage("package").status == "pending"
 
 
-def test_a_later_episode_named_outright_is_refused_before_it_is_claimed(root, led):
-    led.roadmap = road([{"story": "xx", "home": "nala", "ep": 1}, {"story": "kaliya", "home": "nala", "ep": 2}])
-    led.save()
-    res = O.run(root, topics=TOPICS, pick="kaliya")
-    assert res["status"] == "blocked" and "episode 1" in res["message"] and not Ledger.load(root).videos
+# ------------------------------------------------------------------ the owner chooses the films, the agent their playlist
+def put(*args) -> int:
+    return cli.main(["roadmap", *args])
 
 
-# ------------------------------------------------------------------ the roadmap commands
-def test_a_proposal_changes_nothing_until_it_is_approved(root, led, capsys):
-    led.roadmap = road([{"story": "aa", "home": "shiva", "place": 10}], seasons=[])
+NEW = ("--title", "भक्त · Devotees", "--about", "Stories of devotees.", "--why", "no playlist holds devotees")
+
+
+def test_a_chosen_film_joins_the_queue_at_the_end_or_before_another(root, led):
+    led.roadmap = road([{"story": "aa", "playlist": "shiva", "place": 10}])
     led.save()
-    f = root / "new.yaml"
-    new = {
-        "seasons": [NALA | {"approved": None}],
-        "queue": [{"story": "n1", "home": "nala", "ep": 1, "before": "aa"}, {"story": "bb", "home": "shiva", "place": 5}],
-    }
-    f.write_text(yaml.safe_dump(new, allow_unicode=True), encoding="utf-8")
+    assert put("add", "bb", "--tells", "a king's vow") == 0 and put("add", "cc", "--before", "aa") == 0
+    q = Ledger.load(root).roadmap.queue
+    assert [e.story for e in q] == ["cc", "aa", "bb"] and q[2].tells == "a king's vow" and not q[0].playlist
+    assert put("add", "dd", "--before", "gone") == 1 and put("add", "bb", "--before", "cc") == 0
+    q = Ledger.load(root).roadmap.queue
+    assert [(e.story, e.playlist) for e in q] == [("bb", ""), ("cc", ""), ("aa", "shiva")], "moved, never listed twice"
+
+
+def test_a_dropped_or_finished_film_is_not_queued(led):
+    led.roadmap = road([])
+    led.judge("dropped", "aa", "", "the sources do not support it")
+    film(led, "bb", "scheduled")
+    for s, says in (("aa", "dropped"), ("bb", "already on the channel")):
+        with pytest.raises(RoadmapError, match=says):
+            RM.add(led, s)
+
+
+def test_a_film_is_placed_at_the_end_or_at_its_place_in_the_story(root, led):
+    led.roadmap = road([{"story": "aa", "playlist": "shiva", "place": 10}, {"story": "bb"}, {"story": "cc"}])
+    led.save()
+    assert put("place", "bb", "--playlist", "shiva") == 0 and put("place", "cc", "--playlist", "shiva", "--at", "15") == 0
+    assert Ledger.load(root).roadmap.order("shiva") == {"aa": 10, "bb": 20, "cc": 15}
     before = (root / "ledger" / "roadmap.yaml").read_bytes()
-    assert cli.main(["roadmap", "propose", str(f)]) == 0
-    assert (root / "ledger" / "roadmap.yaml").read_bytes() == before and "n1" in capsys.readouterr().out
-    assert cli.main(["roadmap", "approve", "--from", str(f)]) == 0
+    assert put("place", "cc", "--playlist", "shiva", "--at", "10") == 1, "the place is taken"
+    assert (root / "ledger" / "roadmap.yaml").read_bytes() == before
+
+
+def test_a_new_playlist_is_made_only_with_a_title_words_and_a_reason(root, led, capsys):
+    led.roadmap = road([{"story": "aa"}])
+    led.save()
+    assert put("place", "aa", "--playlist", "devotees") == 1
+    assert "Shiva Stories" in capsys.readouterr().err, "it says which playlists stand"
+    assert put("place", "aa", "--playlist", "devotees", *NEW[:4]) == 1, "no reason given"
+    assert put("place", "aa", "--playlist", "devotees", *NEW) == 0
     r = Ledger.load(root).roadmap
-    assert [e.story for e in r.queue] == ["n1", "aa", "bb"] and r.seasons[0].approved
+    assert r.playlist_of("aa").title == "भक्त · Devotees" and r.playlist("devotees").why and r.entry("aa").place == 10
+    assert put("place", "aa", "--playlist", "shiva") == 0
+    assert Ledger.load(root).roadmap.playlist("devotees") is None, "an empty one made for a film since moved goes"
 
 
-def test_a_proposal_that_breaks_the_roadmap_is_never_approved(root, led):
-    led.roadmap = road([{"story": "aa", "home": "shiva", "place": 10}])
+def test_a_second_playlist_of_the_same_name_is_refused(led):
+    led.roadmap = road([{"story": "aa"}])
+    with pytest.raises(RoadmapError, match="share the title"):
+        RM.place(led, "aa", "shiva-2", title="शिव ·  shiva stories", about="The same again.", why="missed the first")
+    assert [p.id for p in led.roadmap.playlists] == ["shiva", "kings"] and not led.roadmap.entry("aa").playlist
+
+
+def test_placing_never_adds_a_film_nobody_chose(led):
+    led.roadmap = road([])
+    with pytest.raises(RoadmapError, match="the owner chooses"):
+        RM.place(led, "aa", "shiva")
+    film(led, "aa", "in_production")  # one the owner asked for by its subject
+    RM.place(led, "aa", "shiva")
+    assert led.roadmap.order("shiva") == {"aa": 10}
+
+
+def test_a_film_that_is_out_stays_in_its_playlist(led):
+    led.roadmap = road([{"story": "aa", "playlist": "shiva", "place": 10}])
     film(led, "aa", "scheduled")
-    led.save()
-    f = root / "new.yaml"
-    f.write_text(yaml.safe_dump({"queue": [{"story": "bb", "home": "shiva", "place": 10}]}), encoding="utf-8")
-    assert cli.main(["roadmap", "propose", str(f)]) == 2 and cli.main(["roadmap", "approve", "--from", str(f)]) == 2
-    assert [e.story for e in Ledger.load(root).roadmap.queue] == ["aa"]
+    with pytest.raises(RoadmapError, match="waits for the owner"):
+        RM.place(led, "aa", "kings")
 
 
-def test_the_owners_yes_is_kept_with_its_date(root, led, capsys):
-    led.roadmap = road([{"story": "aa", "home": "shiva", "place": 10}], collections=[SHIVA | {"approved": None}, KINGS])
+def test_the_playlist_is_chosen_before_the_owner_reads_the_script(root, led):
+    led.roadmap = road([{"story": "kaliya"}, {"story": "bb", "playlist": "kings", "place": 10}])
     led.save()
-    assert cli.main(["roadmap", "approve", "shiva"]) == 0
-    assert Ledger.load(root).roadmap.shelves["shiva"].approved.startswith("20")
-    assert cli.main(["roadmap", "approve", "nothing"]) == 1
-    capsys.readouterr()
-    assert cli.main(["roadmap", "show"]) == 0
-    out = capsys.readouterr().out
-    assert "Shiva Stories" in out and "next" in out
+    c = O.Ctx(root, "kaliya", O.RunState(slug="kaliya", story_id="kaliya"))
+    out = O._needs_playlist(c)
+    assert out.status == "needs_author" and "roadmap place kaliya" in out.message and not out.repair
+    assert any("Kings [bb]" in x for x in out.failures), "with the films each playlist holds"
+    assert put("place", "kaliya", "--playlist", "kings") == 0 and O._needs_playlist(c) is None
 
 
 def test_the_shipped_roadmap_agrees_with_itself_and_the_ledger():
     led = Ledger.load(ROOT)
     assert led.roadmap.problems() == []
-    assert {v.story_id for v in led.videos} <= {e.story for e in led.roadmap.queue}, "every film has a place"
-    json.dumps(led.roadmap.model_dump())
+    assert {v.story_id for v in led.videos} <= {e.story for e in led.roadmap.queue}, "every film is on it"
+    assert all(led.roadmap.playlist_of(e.story) for e in led.roadmap.queue)
 
 
 def test_a_story_cannot_be_placed_by_two_spellings_of_its_id():
     with pytest.raises(ValueError):
-        Entry(story="Not An Id", home="shiva", place=1)
+        Entry(story="Not An Id", playlist="shiva", place=1)
     assert issubclass(RoadmapError, LedgerError)

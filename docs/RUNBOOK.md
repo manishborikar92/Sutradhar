@@ -77,8 +77,7 @@ Research goes to `research/topics/<date>-<subject>.yaml` (the model is `sutradha
 Check each idea first: `python -m sutradhar ledger check "<the idea in a sentence>"`. Then
 `python -m sutradhar topics <file>` ranks the proposals: the weighted mean of the scores
 (`topics.weights`), less `topics.same_source` and `topics.same_lead` for a source or lead used in
-the last `topics.recent_window` films (a story on the roadmap loses nothing: a season keeps its
-book and its heroes). A proposal under `topics.min_accuracy`, with no primary
+the last `topics.recent_window` films. A proposal under `topics.min_accuracy`, with no primary
 text quoted (folk tales aside), dropped before, or not distinct from every made film is left
 out. `run --topics <file>` takes the top one and writes the ranking to `01_research/topic.yaml`.
 A `duplicate` is never made; a `review` needs the owner's decision, recorded with
@@ -92,28 +91,26 @@ characters it names comes back as `review`. Settle it with `ledger judge same|di
 
 ## The roadmap
 
-`ledger/roadmap.yaml` says what the channel makes. A **collection** is an open group of whole
-stories and a **season** is one long story in numbered episodes; each is one YouTube playlist. A film
-has one `home`, and may stand in one more collection (`also`). In a collection its `place` is its
-place in the larger story, whenever it is made; in a season it has its episode number, `ep`. The
-`queue` is the order films are made in.
+`ledger/roadmap.yaml` says what the channel makes: its `playlists`, each a YouTube playlist, and the
+`queue`, the films in the order they are made. A film belongs to one playlist, and its `place` there
+is its place in the larger story (10 stands before 20), whenever it is made.
 
 ```
-python -m sutradhar roadmap show                    # every playlist in story order, and what is next
-python -m sutradhar roadmap propose <file>          # a change, and what is wrong with it; adds nothing
-python -m sutradhar roadmap approve <id>            # record the owner's yes to a collection or season
-python -m sutradhar roadmap approve --from <file>   # add an approved proposal
+python -m sutradhar roadmap show                                  # every playlist in story order, and what is next
+python -m sutradhar roadmap add <story> --before <story>          # queue a film the owner chose (--tells "..." says what it is)
+python -m sutradhar roadmap place <story> --playlist <id>         # put a film where it belongs (--at <place>)
 ```
 
-A proposal file has the roadmap's own lists (`collections`, `seasons`, `queue`) with only what is new
-or changed; `before: <story>` puts a film ahead of another. Show the owner the proposal and approve it
-only after their yes. The run refuses an unapproved collection or season, an episode before the one
-that comes before it is scheduled, a story listed twice and a film with no place. When the queue is
-finished it stops: research new stories and propose them.
+The owner chooses the films: `roadmap add` only after their yes. When the queue is finished the run
+stops: research new stories and propose them.
 
-A season's episode ends its own part of the story, and may point to the next one, except the last.
-Its title gets the season's name and number, and its description the link to the episode before; both
-are added for you.
+You choose the playlist. The run asks for it when the read-through is ready, so the owner sees the
+choice with the script; no other stop is added. Ask which playlist a viewer who liked this film
+would look in, by the heroes and the theme and not by the source book alone. Make a new one
+(`--title`, `--about`, `--why`) only when none that stands suits, and at least three stories you
+could name would belong there; its title follows the others (Hindi name · English name). It is made
+on YouTube, public, when its first film is scheduled. A film already scheduled or out is moved only
+with the owner's yes.
 
 ## claim
 
@@ -156,7 +153,7 @@ the spoken time within `script.max_speech_share` of the film at
 only hold the takes). Give a line a short `direction` (one or two words:
 `warmly`, `awed`). Where a line names someone on purpose who is not on screen (a source's title,
 reported speech, a god yet to come), list their cast id in `offscreen`. The film ends on its own
-last line: no "part 2", no trailing question (a season's episode before the last may lead on).
+last line: no "part 2", no trailing question.
 
 Then read it through as the story editor, as a newcomer would hear it
 (`01_story/read_through.yaml`): answer every question in `story_edit.questions` yes or no with

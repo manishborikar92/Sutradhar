@@ -466,7 +466,7 @@ def test_every_field_on_the_metadata_sheet_copies_whole_and_alone(root):
         ({"options": [{"t": 0.5}, {"t": 0.9}, {"t": 2.5}]}, {}, "options_to_choose"),
         ({"options": [{"t": 0.5}, {"t": 1.5}]}, {}, "options_to_choose"),
         ({"pick": 4}, {}, "pick_valid"),
-        ({}, {"w": 1280, "h": 720}, "portrait_only"),
+        ({}, {"w": 1280, "h": 720}, "cover_shape"),
         ({}, {"px_share": 0.03}, "headline_legible"),
         ({}, {"contrast": 2.1}, "headline_contrast"),
         ({}, {"safe_2_3": False}, "headline_safe_crops"),
@@ -628,16 +628,12 @@ def test_a_run_killed_after_the_upload_finds_it_again_by_its_marker(packaged, go
     assert rec["status"] == "scheduled" and len(google.videos) == 1 and rec["id"] == next(iter(google.videos))
 
 
-def test_a_film_with_no_place_or_an_unapproved_one_is_not_uploaded(packaged, google):
+def test_a_film_with_no_playlist_is_not_uploaded(packaged, google):
     turn_on(packaged)
     led = Ledger.load(packaged)
-    led.roadmap.collections[0].approved = None
-    led.save()
-    with pytest.raises(PB.PublishError, match="not approved"):
-        PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
     led.roadmap.queue = []
     led.save()
-    with pytest.raises(PB.PublishError, match="no place on the roadmap"):
+    with pytest.raises(PB.PublishError, match="no playlist"):
         PB.publish(packaged, SAMPLE, yt(packaged), at=AT, log=lambda m: None)
     assert not google.videos and len(google.playlists) == 1
 
@@ -693,20 +689,20 @@ def ours(google):
 
 
 def test_the_films_own_playlist_is_made_with_its_first_film(packaged, google):
-    assert PB.plan(packaged, SAMPLE, at=AT)["playlists"] == [SHELF["title"] + " (new)"]
+    assert PB.plan(packaged, SAMPLE, at=AT)["playlist"].startswith(SHELF["title"] + " (made on YouTube")
     vid = published(packaged)
     [(pid, pl)] = ours(google).items()
     assert (pl["title"], pl["description"], pl["items"]) == (SHELF["title"], SHELF["about"], [vid])
     led = Ledger.load(packaged)
-    assert led.control.playlists == {"kings": pid} and led.video(SAMPLE).youtube["playlists"] == {"kings": pid}
+    assert led.control.playlists == {"kings": pid} and led.video(SAMPLE).youtube["playlist"] == "kings"
 
 
 def test_a_film_goes_in_before_the_films_that_come_later_in_the_story(packaged, google):
     led = Ledger.load(packaged)
     for story, at in (("early", 10), ("late", 30)):
         led.claim(SAMPLE_STORY.model_copy(update={"id": story}), story, by="t")
-        led.progress(story, "verified", "x").youtube = {"id": f"v-{story}", "playlists": {"kings": "PLk"}}
-        led.roadmap.queue.append(Entry(story=story, home="kings", place=at))
+        led.progress(story, "verified", "x").youtube = {"id": f"v-{story}", "playlist": "kings"}
+        led.roadmap.queue.append(Entry(story=story, playlist="kings", place=at))
         on_channel(google, f"v-{story}", story)
     led.control.playlists = {"kings": "PLk"}
     led.save()
@@ -737,7 +733,7 @@ def test_a_film_taken_out_of_its_playlist_by_hand_is_noticed_and_can_be_put_back
     pl["items"].clear()
     rep = PB.sync(packaged, yt(packaged), at=AT)
     assert "no longer in playlist" in rep["changes"][0] and "youtube place sample" in rep["problems"][0]
-    assert Ledger.load(packaged).video(SAMPLE).youtube["playlists"] == {}
+    assert "playlist" not in Ledger.load(packaged).video(SAMPLE).youtube
     assert PB.sync(packaged, yt(packaged), at=AT)["changes"] == [], "recorded once"
     assert PB.place(packaged, SAMPLE, yt(packaged))["problems"] == [] and pl["items"] == [vid]
     assert PB.sync(packaged, yt(packaged), at=AT)["problems"] == []
@@ -789,7 +785,7 @@ def test_verify_reads_back_every_field_that_was_sent(packaged, google):
     sn = google.videos[rec["id"]]["snippet"]
     sn["description"], sn["tags"] = "changed in Studio", sn["tags"][:1]
     google.captions[rec["id"]].clear()
-    google.playlists[rec["playlists"]["kings"]]["items"].clear()
+    google.playlists[Ledger.load(packaged).control.playlists[rec["playlist"]]]["items"].clear()
     bad = " | ".join(PB.check_upload(packaged, SAMPLE, yt(packaged)))
     assert "description differs" in bad and "tags differ" in bad and "caption track" in bad and "not in playlist" in bad
 

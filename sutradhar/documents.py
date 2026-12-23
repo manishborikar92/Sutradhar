@@ -30,7 +30,8 @@ class Brief(BaseModel):
     topic: str
     story_id: str = ""  # the claimed story's id (ledger/videos.yaml); the duplicate check works from it
     language: str = "hi"
-    duration: float = Field(gt=3, le=180)
+    format: str = "short"  # the kind of film (config.yaml `formats`): its size, its longest length
+    duration: float = Field(gt=3)
     fps: int = 30
     voice: bool = True
     audience: str = ""

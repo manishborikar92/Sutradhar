@@ -11,7 +11,7 @@ and the ledger; Node owns the picture.
 ```
 sutradhar/                  Python package: the pipeline (python -m sutradhar ...)
   cli.py                    the command line
-  config.py                 config.yaml merged over the defaults
+  config.py                 config.yaml read, and the settings of one film by its format
   paths.py                  where things live (the repository, the theatre library, the starter, build folders)
   episode.py                episode.yaml (EpisodeSpec)
   documents.py              the documents: brief, dossier, beats, script, read-through, bible, timeline
@@ -108,7 +108,7 @@ than guessing from pixels; the thumbnail frames its hero by the same subjects.
 
 The roadmap (`ledger/roadmap.yaml`) says what should be made, the ledger what was made, and YouTube
 what is live; each fact is kept in one place. A film's story is found by topic research
-(`research/topics/`), given its place on the roadmap by the owner, and recorded with its production in `ledger/videos.yaml`: a fixed id, its
+(`research/topics/`), chosen for the roadmap by the owner, and recorded with its production in `ledger/videos.yaml`: a fixed id, its
 titles and aliases in any script, where the sources tell it (`anchors`), its characters, key
 events and a synopsis. A candidate is compared with every story already made or claimed:
 
@@ -119,7 +119,6 @@ events and a synopsis. A candidate is compared with every story already made or 
    English) and **synopsis** (TF-IDF over character n-grams): above `dedupe.fingerprint_block` or
    `dedupe.synopsis_block` a duplicate, above the `*_review` values a near match for the owner.
 5. **Recorded judgment** (`ledger judge`): the owner's "same" or "different" settles a near match.
-   Episodes of one season share heroes by design, so only layers 1 and 3 part them.
 6. **Public videos** no film here made (`ledger/channel.yaml`): a title that names two of the story's
    characters, or one no other story has, is a near match.
 

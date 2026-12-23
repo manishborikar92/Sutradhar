@@ -12,7 +12,7 @@ Thresholds live next to the checks that use them, each with its reason.
 """
 
 from .cast import gate_cast  # noqa: F401
-from .common import FRAME, SAFE, GateResult, H, W, report_text  # noqa: F401
+from .common import FRAME, GateResult, report_text  # noqa: F401
 from .film import gate_continuity, gate_plan, gate_render, measure  # noqa: F401
 from .preproduction import (  # noqa: F401
     aksharas,

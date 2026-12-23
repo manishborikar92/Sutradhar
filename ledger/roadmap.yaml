@@ -1,28 +1,27 @@
-# What the channel makes, in the order of `queue`, and the collection or season (one playlist
-# each) every film stands in. Changed only with the owner's yes: `roadmap propose`, then
-# `roadmap approve`. `place` is a film's place in the story, not the order it is made in.
-collections:
+# The channel's playlists, and the films to make in the order of `queue`. The owner chooses the
+# films (`roadmap add`); the agent chooses each one's playlist (`roadmap place`). `place` is a
+# film's place in the larger story, not the order it is made in.
+playlists:
 - id: mahadev
   title: महादेव की अनसुनी कथाएँ · Shiva Stories
-  about: भगवान शिव की वे कथाएँ जो कम सुनाई जाती हैं, पुराणों और महाभारत से। हर कथा अपने मूल स्रोत के साथ। Lesser-told stories of Shiva, each from its source.
-  approved: null
+  about: भगवान शिव की वे कथाएँ जो कम सुनाई जाती हैं, पुराणों और महाभारत से। हर कथा अपने मूल स्रोत के साथ। Lesser-told
+    stories of Shiva, each from its source.
 - id: ram-hanuman
   title: राम और हनुमान की कथाएँ · Ram and Hanuman
-  about: राम, हनुमान और उनके साथियों की कथाएँ, रामायण और महाभारत से, कथा के क्रम में। Stories of Ram, Hanuman and their companions, in story order.
-  approved: null
+  about: राम, हनुमान और उनके साथियों की कथाएँ, रामायण और महाभारत से, कथा के क्रम में। Stories of Ram, Hanuman and
+    their companions, in story order.
 - id: rishi-raja
   title: ऋषि, राजा और रहस्य · Sages and Kings
-  about: ऋषियों, राजाओं और उनके गहरे प्रश्नों की कथाएँ, उपनिषदों, पुराणों और महाभारत से। Sages, kings and the questions they asked, from the old texts.
-  approved: null
-seasons: []
+  about: ऋषियों, राजाओं और उनके गहरे प्रश्नों की कथाएँ, उपनिषदों, पुराणों और महाभारत से। Sages, kings and the questions
+    they asked, from the old texts.
 queue:
-- {story: kirata-arjuna, home: mahadev, place: 40}
-- {story: sampati-wings, home: ram-hanuman, place: 10}
-- {story: dadhichi-vajra, home: rishi-raja, place: 10}
-- {story: tripura-one-arrow, home: mahadev, place: 30}
-- {story: bhima-hanuman-tail, home: ram-hanuman, place: 30}
-- {story: kakudmi-revati, home: rishi-raja, place: 20}
-- {story: nala-setu, home: ram-hanuman, place: 20}
-- {story: svetaketu-salt, home: rishi-raja, place: 30}
-- {story: ketaki-curse, home: mahadev, place: 10}
-- {story: chandra-kshaya, home: mahadev, place: 20}
+- {story: kirata-arjuna, playlist: mahadev, place: 40}
+- {story: sampati-wings, playlist: ram-hanuman, place: 10}
+- {story: dadhichi-vajra, playlist: rishi-raja, place: 10}
+- {story: tripura-one-arrow, playlist: mahadev, place: 30}
+- {story: bhima-hanuman-tail, playlist: ram-hanuman, place: 30}
+- {story: kakudmi-revati, playlist: rishi-raja, place: 20}
+- {story: nala-setu, playlist: ram-hanuman, place: 20}
+- {story: svetaketu-salt, playlist: rishi-raja, place: 30}
+- {story: ketaki-curse, playlist: mahadev, place: 10}
+- {story: chandra-kshaya, playlist: mahadev, place: 20}
