@@ -102,3 +102,13 @@ def test_spoken_handoff_can_be_immediate_but_must_not_overlap():
     assert gate_voice_fit(sc, tl, ts, 5).passed
     tl.texts[1].t0 -= 0.01
     assert not gate_voice_fit(sc, tl, ts, 5).checks["lines_do_not_overlap"][0]
+
+
+def test_a_caption_phrase_is_as_long_as_the_settings_allow(monkeypatch):
+    from sutradhar import captions
+    from sutradhar.config import config
+
+    text = "अर्जुन ने अपना धनुष उठाया और उस शिकारी की ओर बहुत सारे तीर एक साथ चला दिए"
+    usual = captions.split_phrases(text)
+    monkeypatch.setitem(config()["caption_style"], "max_phrase_aksharas", 10)
+    assert len(captions.split_phrases(text)) > len(usual)

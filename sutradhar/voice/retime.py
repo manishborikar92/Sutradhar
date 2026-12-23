@@ -18,7 +18,6 @@ phrases. Use it to close up a slow read, not to squeeze a long story into a shor
 from __future__ import annotations
 
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
 
 import yaml
@@ -28,13 +27,6 @@ from . import VoiceError
 from .takes import TakeInfo, decode, file_sha256, load_manifest, measure, save_manifest, voice_dir
 
 TIME_KEYS = {"t", "t0", "t1", "start", "end", "at"}
-
-
-@dataclass
-class Placement:
-    line: str
-    s: float  # where the words start, film time
-    e: float  # where the words end, film time
 
 
 def stretch(src: Path, dst: Path, tempo: float) -> None:

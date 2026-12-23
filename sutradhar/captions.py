@@ -1,8 +1,7 @@
-"""Captions for Shorts (9:16 portrait): Backgroundless Hindi phrases with ElevenLabs word
-synchronisation, plus captions.srt for accessibility / YouTube CC upload.
+"""Captions: backgroundless Hindi phrases with ElevenLabs word synchronisation, plus captions.srt for accessibility / YouTube CC upload.
 
-On-screen captions render centred at bottom-centre, above the Shorts UI overlay (y <= 1506 px). They break strictly along Hindi clause,
-postposition, genitive, and compound-verb boundaries.
+On-screen captions render at bottom-centre, inside the safe area of the film's format. They break
+strictly along Hindi clause, postposition, genitive, and compound-verb boundaries.
 """
 
 from __future__ import annotations
@@ -11,12 +10,11 @@ import json
 import re
 from pathlib import Path
 
+from .config import config
 from .documents import Timeline
 from .gates.preproduction import aksharas
 
 KINDS = ("caption", "subtitle", "title")
-PHRASE_AKSHARAS = 21  # natural 1-2 line Hindi clause (~15 aksharas per line)
-LINE_AKSHARAS = 15
 MAX_DRIFT = 0.55  # protect the word anchor when borrowing time from a neighbouring phrase
 
 _PUNCT_STRIP = " ।,!?…:;.-—–\"'“”‘’"
@@ -197,10 +195,11 @@ def _split_long_clause(cl: str, limit: int) -> list[str]:
     return [*_split_long_clause(pair[0], limit), *_split_long_clause(pair[1], limit)]
 
 
-def split_phrases(text: str, limit: int = PHRASE_AKSHARAS) -> list[str]:
+def split_phrases(text: str) -> list[str]:
     """Split a Hindi line at sentence/clause boundaries into natural display phrases
     (<= `limit` aksharas each when separable), respecting Hindi postpositions, genitives
     and compound verbs."""
+    limit = config()["caption_style"]["max_phrase_aksharas"]
     body = str(text or "").strip()
     if not body:
         return [""]
@@ -227,9 +226,10 @@ def split_phrases(text: str, limit: int = PHRASE_AKSHARAS) -> list[str]:
     return out or [body]
 
 
-def wrap_lines(text: str, max_line_aksh: int = LINE_AKSHARAS) -> list[str]:
+def wrap_lines(text: str) -> list[str]:
     """Wrap one display phrase into 1-2 balanced lines preserving Hindi postpositions,
     genitives and compound verbs."""
+    max_line_aksh = config()["caption_style"]["max_line_aksharas"]
     if aksharas(text) <= max_line_aksh + 2:
         return [text]
     words = text.split()

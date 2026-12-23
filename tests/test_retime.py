@@ -19,7 +19,7 @@ def test_relay_closes_gaps_and_moves_times_with_their_words():
         "sections": [{"id": "one", "t": 0.0}, {"id": "two", "t": 4.5}],
         "cues": {"word_b": 5.2, "end": 7.0},
         "texts": [{"id": "a", "t0": 1.0, "t1": 3.2}, {"id": "b", "t0": 5.0, "t1": 6.2}],
-        "silences": [[3.5, 3.8]],
+        "pauses": [{"start": 3.5, "end": 3.8, "reason": "a breath"}],
     }
     out, end, f = relay(tl, old, new, gap=0.4)
     a_end = 1.0 - 0.09 + 2.1 / 1.1

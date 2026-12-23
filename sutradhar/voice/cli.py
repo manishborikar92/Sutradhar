@@ -26,10 +26,17 @@ from ..config import film_config
 from ..documents import load_doc
 from ..env import secret
 from ..paths import episode_dir
+from ..run import approval as A
 from ..run.state import load_state, save_state, state_path
 from . import KEY_NAME, ElevenLabs, VoiceError, status
 from . import takes as T
 from .assemble import suggest_times
+
+
+def _not_allowed(root: Path, slug: str, chars: int) -> str:
+    """Credits are spent only on the script the owner said yes to, up to what they were shown."""
+    left = A.chars_left(root, slug)
+    return "" if chars <= left else f"these takes need {chars} characters and the owner has allowed {left}: `python -m sutradhar run {slug}` asks them"
 
 
 def main(root: Path, action: str, args: list[str], *, made: str | None = None, words: str | None = None, tempo: float = 1.0, gap: float = 0.4) -> int:
@@ -71,6 +78,10 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         need(1, "requests <slug>")
         p = T.plan(root, args[0], script(args[0]))
         cfg_el = film_config(root, args[0])["elevenlabs"]
+        no = _not_allowed(root, args[0], p.chars)
+        if no:
+            print(f"sutradhar: {no}", file=sys.stderr)
+            return 2
         out = [{"line": r.id, "voice_id": r.voice_id, "model_id": r.model_id, "language": r.language, "prompt": r.prompt} for r in p.make]
         print(
             json.dumps(
@@ -96,11 +107,16 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
                 file=sys.stderr,
             )
             return 2
+        no = _not_allowed(root, args[0], p.chars)
+        if no:
+            print(f"sutradhar: {no}", file=sys.stderr)
+            return 2
         r = status(root, needed_chars=p.chars)
         if not r.ok:
             print(f"sutradhar: narration cannot be made: {r.reason}", file=sys.stderr)
             return 2
         res = T.synthesize(root, args[0], sc, ElevenLabs.from_env(root), budget=r.usage.left)
+        A.spend(root, args[0], res.chars_spent)
         edir = episode_dir(root, args[0])
         if res.chars_spent and state_path(edir).exists():
             st = load_state(edir, args[0])
@@ -112,7 +128,9 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         need(3, "import <slug> <line id> <audio file>")
         how = json.loads(Path(made).read_text(encoding="utf-8")) if made else None
         wt = json.loads(Path(words).read_text(encoding="utf-8")) if words else None
+        chars = next((len(r.prompt) for r in T.plan(root, args[0], script(args[0])).make if r.id == args[1]), 0)
         info = T.import_take(root, args[0], script(args[0]), args[1], Path(args[2]), made=how, words=wt)
+        A.spend(root, args[0], chars)
         bad = T.check(info, root)
         print(
             json.dumps(

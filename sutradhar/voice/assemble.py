@@ -1,21 +1,16 @@
 """Lay the takes on the film's timeline: each spoken line starts speaking at its timeline
-text's t0 (the text with the same id as the script line), and the whole narration is written
-as one WAV the master ducks the score under. The same placement gives the word times the
-captions and the film's plates are timed to.
+text's t0 (the text with the same id as the script line). `audio/layered.py` mixes the takes by
+this placement, and the captions and the film's plates are timed to its word times.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
-
-import numpy as np
-import soundfile as sf
 
 from ..config import config
 from ..documents import Script, Timeline
 from ..gates.common import GateResult
-from .takes import SPOKEN, SR, TakeInfo, decode, load_manifest, voice_dir
+from .takes import SPOKEN, TakeInfo
 
 
 @dataclass
@@ -96,32 +91,6 @@ def suggest_times(script: Script, takes: dict[str, TakeInfo], start: float = 0.0
             out[ln.id] = (round(t, 3), round(t + tk.speech, 3))
             t += tk.speech + (tk.tail if gap is None else gap)
     return out
-
-
-def render_track(root: Path, slug: str, script: Script, tl: Timeline, duration: float, out_wav: Path) -> Path:
-    """One mono 48 kHz WAV of the narration, each take at its place, the length of the film."""
-    takes = load_manifest(root, slug)
-    placed, missing = place(script, tl, takes)
-    if missing:
-        raise ValueError("; ".join(missing))
-    track = np.zeros(int(round(duration * SR)) + 1, dtype=np.float32)
-    vdir = voice_dir(root, slug)
-    for p in placed:
-        y = decode(vdir / p.take.file)
-        i = int(round(p.start * SR))
-        if i < 0:
-            y, i = y[-i:], 0
-        j = min(len(track), i + len(y))
-        # 8 ms fades so a take never clicks in or out
-        f = min(len(y), int(SR * 0.008))
-        if f:
-            y = y.copy()
-            y[:f] *= np.linspace(0, 1, f, dtype=np.float32)
-            y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
-        track[i:j] += y[: j - i]
-    out_wav.parent.mkdir(parents=True, exist_ok=True)
-    sf.write(str(out_wav), np.clip(track, -1, 1), SR, subtype="PCM_16")
-    return out_wav
 
 
 def spoken_words(words):

@@ -56,7 +56,7 @@ SCRIPT = Script(
 def timeline(a=(1.0, 3.0), b=(4.0, 6.0)) -> Timeline:
     return Timeline(
         bpm=60,
-        sections=[Section(id="s", environment="hearth", t=0)],
+        sections=[Section(id="s", environment="breeze", t=0)],
         texts=[Text(id="a", t0=a[0], t1=a[1], text="आज यम आएंगे।"), Text(id="b", t0=b[0], t1=b[1], text="यम बोले, लौट जाओ, पुत्री।")],
     )
 
@@ -266,8 +266,11 @@ def test_takes_that_fit_their_slots_pass_and_overlaps_fail(root, tmp_path):
 
 def test_the_track_puts_each_first_word_at_its_caption(root, tmp_path):
     T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path, takes=[(0.3, 1.4, 0.1), (0.1, 1.4, 0.1)]))
-    out = A.render_track(root, "film", SCRIPT, timeline(), 8.0, tmp_path / "voice.wav")
-    y, sr = sf.read(str(out))
+    from sutradhar.audio.layered import dialogue_track
+    from sutradhar.episode import EpisodeSpec
+
+    dialogue_track(root, EpisodeSpec(slug="film", duration=8.0), SCRIPT, timeline(), tmp_path)
+    y, sr = sf.read(str(tmp_path / "voice.wav"))
     assert sr == 48000 and abs(len(y) / sr - 8.0) < 0.01
     env = np.abs(y)
     assert env[int(0.9 * sr) : int(0.98 * sr)].max() < 0.01  # silent just before 1.0 s
@@ -294,20 +297,50 @@ def episode(root, monkeypatch):
     return O.Ctx(root, "film", O.RunState(slug="film"), log=lambda *a: None)
 
 
+def allow(ep, chars):
+    from sutradhar.run import approval as A
+
+    A.give(ep.root, "film", "go_ahead", A.script_shown(ep.root, "film"), "yes, record it", chars)
+
+
+def test_only_what_the_owner_allowed_is_recorded(episode, monkeypatch, capsys):
+    from sutradhar.voice import cli
+
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
+    monkeypatch.setattr(cli.ElevenLabs, "from_env", classmethod(lambda cls, root, timeout=120: pytest.fail("bought without a yes")))
+    chars = T.plan(episode.root, "film", SCRIPT).chars
+    for allowed in (None, chars - 1):
+        if allowed is not None:
+            allow(episode, allowed)
+        for action in ("make", "requests"):
+            assert cli.main(episode.root, action, ["film"]) == 2
+            assert "the owner has allowed" in capsys.readouterr().err
+        out = O.STAGE_FUNCS["voice"](episode)
+        assert out.status == "ask_owner" and out.show["voice"]["credits"] > 0
+    episode.approved = "yes, the longer reading too"
+    assert O.STAGE_FUNCS["voice"](episode).status == "needs_author"
+    assert cli.main(episode.root, "requests", ["film"]) == 0
+    allow(episode, 100000)
+    script = episode.edir / "01_story/script.yaml"
+    script.write_text(script.read_text(encoding="utf-8").replace("text: ", "text: और ", 1), encoding="utf-8")
+    assert cli.main(episode.root, "requests", ["film"]) == 2, "a yes is to the words it was given for"
+
+
 def test_run_pauses_cleanly_for_missing_takes_and_never_disables_voice(episode, monkeypatch):
     from sutradhar import voice as V
 
     monkeypatch.setattr(V, "status", lambda *args, **kwargs: pytest.fail("unexpected account access"))
     monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    allow(episode, 10000)
     out = O.STAGE_FUNCS["voice"](episode)
-    assert out.status == "blocked"
+    assert out.status == "needs_author"
     assert "voice requests film" in out.message and out.outputs["provider"] == "connector_import"
     assert "--spend" not in out.message and "voice: false" not in out.message
     monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key-for-rest-check")
     out2 = O.STAGE_FUNCS["voice"](episode)
-    assert out2.status == "blocked" and "voice make film" in out2.message and out2.outputs["provider"] == "rest_api"
+    assert out2.status == "needs_author" and "voice make film" in out2.message and out2.outputs["provider"] == "rest_api"
     assert "voice: true" in (episode.edir / "00_brief.yaml").read_text(encoding="utf-8")
-    assert out2.outputs["make"] == ["a", "b"] and out2.outputs["chars"] > 0 and out2.outputs["estimated_credits"] > 0
+    assert out2.outputs["make"] == ["a", "b"] and out2.outputs["chars"] > 0 and out2.outputs["credits"] > 0
     assert out2.outputs["list_credits"] == out2.outputs["chars"] and out2.outputs["model_id"] == "eleven_v4"
 
 
@@ -320,6 +353,7 @@ def test_cached_voice_takes_need_no_spending(episode, tmp_path):
 def test_voice_make_stops_cleanly_without_a_paid_voice_plan(episode, capsys):
     from sutradhar.voice import cli
 
+    allow(episode, 10000)
     assert cli.main(episode.root, "make", ["film"]) == 2
     assert "ELEVENLABS_API_KEY is not set" in capsys.readouterr().err
     assert "voice: true" in (episode.edir / "00_brief.yaml").read_text(encoding="utf-8")
@@ -332,7 +366,8 @@ def test_voice_make_enforces_budget_cap(episode, capsys):
     from sutradhar.voice import cli
 
     cfg = yaml.safe_load((episode.root / "config.yaml").read_text(encoding="utf-8"))
-    cfg["elevenlabs"]["film_credit_budget"] = 5
+    for f in cfg["formats"].values():
+        f["settings"]["elevenlabs"]["film_credit_budget"] = 5
     (episode.root / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
     _load.cache_clear()
     assert cli.main(episode.root, "make", ["film"]) == 2
@@ -345,6 +380,7 @@ def test_voice_make_creates_takes_and_run_reuses_them(episode, tmp_path, monkeyp
     from sutradhar.voice import cli
 
     save_state(episode.edir, episode.state)
+    allow(episode, T.plan(episode.root, "film", SCRIPT).chars)
     v = FakeVoice(tmp_path)
     monkeypatch.setattr(cli, "status", lambda root, needed_chars=0: V.Readiness(True, "starter plan", Usage("starter", 0, 30000)))
     monkeypatch.setattr(cli.ElevenLabs, "from_env", classmethod(lambda cls, root, timeout=120: v))
@@ -352,6 +388,9 @@ def test_voice_make_creates_takes_and_run_reuses_them(episode, tmp_path, monkeyp
     assert len(v.calls) == 2
     st = O.load_state(episode.edir, "film")
     assert st.costs["voice_chars"] == sum(len(c["text"]) for c in v.calls)
+    from sutradhar.run import approval as A
+
+    assert A.chars_left(episode.root, "film") == 0, "what was allowed is used up"
     out = O.STAGE_FUNCS["voice"](episode)
     assert out.status == "done" and len(v.calls) == 2  # nothing paid twice
 
@@ -540,3 +579,17 @@ def test_import_keeps_provider_word_timings(root, tmp_path):
     assert info.words == [["आज", 0.1, 0.5], ["यम", 0.55, 0.9], ["आएंगे", 0.95, 1.4]]
     assert T.load_manifest(root, "film")["a"].words == info.words
     assert info.source == "import" and info.note == "studio"
+
+
+def test_recorded_takes_say_how_long_a_script_runs_before_its_timeline_is_written(root, tmp_path):
+    from sutradhar.film import recorded_end
+
+    T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path))
+    blank = Timeline(bpm=60, sections=[])
+    end = recorded_end(root, "film", SCRIPT, blank)
+    assert end == max(z for _, z in A.suggest_times(SCRIPT, T.load_manifest(root, "film")).values())
+    placed = recorded_end(root, "film", SCRIPT, timeline())
+    assert placed > 4.0 and placed != end, "once the lines are placed, their places count"
+    reworded = SCRIPT.model_copy(deep=True)
+    reworded.lines[0].text = "आज यमराज स्वयं आएंगे।"
+    assert recorded_end(root, "film", reworded, blank) is None, "a line not recorded yet leaves only the estimate"
