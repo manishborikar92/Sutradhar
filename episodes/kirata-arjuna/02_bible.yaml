@@ -1,25 +1,41 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (docs/PRODUCTION.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+tone: "a mountain night where a proud man spends everything he has against someone who will not move, and is loved for it"
+palette: ["#0A1426", "#1D4A42", "#C9D8E8", "#C98A3A", "#E8A040", "#D2442A", "#F2E6C8"]
 
-cast: []
-# - id: chandra            # the id the beats, the film and the puppet carry
-#   identity: chandra      # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "the moon, cursed to waste away"
-#   names: ["चंद्रमा", "चाँद"]   # every form in which the narration names them
+cast:
+  - { id: arjuna, identity: arjuna, role: "the archer, on the mountain to win a weapon for the war", names: ["अर्जुन"] }
+  - { id: shiva, identity: shiva, forms: [kirata], role: "Mahadeva, who comes as a hunter to try him and stays himself all the while", names: ["महादेव", "शिव"] }
+  - { id: hunter, identity: kirata, role: "the mountain hunter who does not move", names: ["शिकारी", "किरात"] }
+  - { id: parvati, identity: parvati, forms: [kirati], role: "the goddess, who walks beside him as a huntress", names: ["पार्वती"] }
+  - { id: huntress, identity: kirati, role: "Parvati as the mountain huntress", names: ["शिकारिन"] }
+  - { id: muka, identity: muka, role: "the demon who charges as a boar", names: ["मूक", "दानव", "सूअर"] }
+  - { id: agni, identity: agni, role: "the fire god, whose quivers Arjuna carries", names: ["अग्निदेव"] }
+  - { id: bharavi, identity: bharavi, role: "the poet who made the meeting a great poem", names: ["भारवि"] }
 
-places: []
-# - { id: sea, set: seaShore, what: "the night shore at Prabhasa" }   # set: a theatre/sets function, or film
+places:
+  - { id: clearing, set: forest, what: "the moonlit clearing under the deodars where the two meet" }
+  - { id: peak, set: mountain, what: "the snow ledge on the Himalaya where Arjuna does his penance" }
+  - { id: kailash, set: mountain, what: "the high snow where Shiva and Parvati put on the hunters' forms" }
+  - { id: path, set: forest, what: "the forest path the two hunters walk down" }
+  - { id: thicket, set: forest, what: "the dark trees the demon comes out of" }
+  - { id: altar, set: forest, what: "the foot of a tree where Arjuna shapes his clay Shiva" }
+  - { id: revealed, set: forest, what: "the same clearing in the light of the god who stands in it" }
+  - { id: war, set: cloth, what: "the war to come, on the shadow-play screen" }
+  - { id: study, set: nightStage, what: "the poet's lamp-lit stage, some fourteen hundred years ago" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # instruments from sutradhar/audio/instruments.py NAMES; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [bansuri, ravanhatta, santoor, mridangam, low drum, temple bell, shankh, damru, veena, tanpura]
+  lead: bansuri
+  mode: bhairav
+  tonic: C#
+  tempo: 66
+  meter: "8 (adi)"
+  form: "a hard mridangam drives the opening and the fight and thins out as Arjuna loses each weapon; the ravanhatta holds the quarrel, the bansuri the prayers; the drums stop for the clay Shiva, and the garland brings the bell, the conch and the damru; the opening's drum returns, gentle, for the last line, under a veena"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - crickets in a mountain forest at night
+  - bowstrings, and arrows that snap on something they cannot hurt
+  - wind over snow
+  - a temple bell far off

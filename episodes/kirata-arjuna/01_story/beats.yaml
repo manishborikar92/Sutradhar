@@ -8,19 +8,19 @@ arc:
   turn: the garland he offers to a clay Shiva appears on the hunter's head
   resolution: he bows, is forgiven and receives the Pashupata; Mahadeva saw that he did not give up
 structures:
-- name: the smiling hunter first
+- name: the unmoving hunter first
   summary: open mid-fight on the unmoved hunter, then tell it from the penance onward and answer with the garland
 - name: the empty quiver first
   summary: open on quivers that never empty running dry; strong, but it needs the viewer to know them
 - name: the penance first
   summary: open on Arjuna living on air; calm and slow to ask a question
-chosen: the smiling hunter first
+chosen: the unmoving hunter first
 why: It opens on a picture with a question, and keeps the garland, which answers it, for the turn.
 hook:
   t: 0.5
-  what: arrows fly at a hunter who stands and smiles
+  what: arrow after arrow flies at a hunter who does not move at all
 turn_at: 92.36
-ending_echo: 'It opens on a hunter smiling at Arjuna''s arrows and ends on what that smile was watching for: whether
+ending_echo: 'It opens on a hunter who does not move under Arjuna''s arrows and ends on what they were watching for: whether
   he would give up.'
 characters:
 - id: arjuna
@@ -38,7 +38,7 @@ characters:
 beats:
 - t: 0.0
   end: 8.48
-  beat: arrows fly at a smiling mountain hunter who does not move
+  beat: arrows fly at a mountain hunter who does not move
   emotion: 0.0
   intensity: 0.8
   colors:

@@ -28,7 +28,7 @@ sources:
   url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
   accessed: '2026-12-22'
 - id: dcs
-  title: Kiratarjuniya, Sanskrit text in the Digital Corpus of Sanskrit (files Kir 1 to Kir 18)
+  title: Kiratarjuniya of Bharavi, Sanskrit text in the Digital Corpus of Sanskrit
   kind: primary
   edition: DCS conllu files, OliverHellwig/sanskrit on GitHub; sargas 1, 12 and 18 opened
   url: https://github.com/OliverHellwig/sanskrit/tree/master/dcs/data/conllu/files/Kir%C4%81t%C4%81rjun%C4%ABya

@@ -1,27 +1,33 @@
-# Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
-# with the English a viewer would use), for the viewer and about the story, never clickbait.
-# How the film was made stays out: AI narration is declared through YouTube's own setting. The
-# sources and the hashtags line are added to the description for you. `python -m sutradhar run`
-# checks it, draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
-title: ""                 # 20-100 characters: the pick from title_options
-title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
-keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
+# Publisher: how the film appears on YouTube, in natural Hinglish, for the viewer and about the story.
+title: "Arjun ke saare teer khatam, aur wo shikari hila tak nahi"
+title_options:
+  - "Arjun ke saare teer khatam, aur wo shikari hila tak nahi"
+  - "Kirat aur Arjun: ek shikari jise koi teer ghayal na kar saka"
+  - "Jab Arjun ek pahaadi shikari se haar gaya | Mahabharat"
+keywords: [Arjun, Kirat Arjun, Mahadev, Pashupatastra, Mahabharat, Kiratarjuniya]
 description: |
+  Arjun ka har teer toot gaya, par saamne khada shikari hila tak nahi. Aakhir kaun tha wo?
 
-# ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
-#   before "more". Then two or three sentences on what the story is.
-pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
-tags: []                  # a few search phrases: the story, its characters, its text
-hashtags: ["#Shorts"]     # 2-5, one word each
-thumbnail:                # 9:16 Hinglish lockup in the upper sky, drawn captions off (`python -m sutradhar thumbnail <slug>`)
-  eyebrow: ""             # optional short Hinglish story tag for the gold top pill (e.g. "Kathopanishad")
-  headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
-  kicker: ""              # optional short Hinglish context pill below the headline (e.g. "Nachiketa vs Yamraj")
-  options:                # three frames, at least a second apart: hero shot, two-shot/confrontation, payoff
-    - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), eyebrow/headline/kicker overrides
-    - {t: 1.0}
-    - {t: 2.0}
-  pick: 1                 # which option becomes the cover.jpg
-read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
-  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
-  answers: {}             # question: {ok: true|false, note: what in the text shows it}
+  Mahabharat ke yuddh se pehle Arjun Himalaya par Mahadev ki tapasya karne gaya, divya astra paane ke liye. Wahan ek jangli suar par do teer ek saath lage, ek Arjun ka aur ek pahaadi shikari ka, aur wahin se jhagda shuru hua. Teer, dhanush, talwar, sab bekaar gaye. Phir ek phoolon ki maala ne raaz khol diya.
+
+  Ye katha Mahabharat ke Vana Parva mein hai, aur isi par Mahakavi Bharavi ne Kiratarjuniya likha.
+pinned_comment: "Arjun ladai haar gaya, phir bhi use Pashupatastra mila. Aapko kya lagta hai, Mahadev ne us mein sabse zyada kya dekha: himmat, dheeraj ya bhakti?"
+tags: [Arjun aur Kirat, Kirat Arjun yuddh, Arjun aur Shiv ki ladai, Pashupatastra ki kahani, Kiratarjuniya, Mahabharat ki kahani, Vana Parva, Mahadev]
+hashtags: ["#Shorts", "#Mahabharat", "#Arjun", "#Mahadev"]
+thumbnail:
+  eyebrow: "Mahabharat"
+  headline: "Hila Tak Nahi!"
+  kicker: "Arjun vs Wo Shikari"
+  options:
+    - {t: 76.45}
+    - {t: 82.6, headline: "Arjun Haar Gaya!", kicker: "Kaun Tha Wo Shikari?"}
+    - {t: 72.7, headline: "Gandiv Bhi Chheen Liya!", kicker: "Kaun Tha Wo Shikari?"}
+  pick: 2
+read:
+  digest: 9cf1bb598c69
+  answers:
+    for_the_viewer: {ok: true, note: "Title, description, tags and comment speak only of Arjun, the hunter and the garland; a source line that carried our file names was cleaned on this read."}
+    natural: {ok: true, note: "It opens on the question the film opens on and tells the quarrel the way one would tell a friend: teer, dhanush, talwar, sab bekaar gaye."}
+    honest: {ok: true, note: "The arrows do run out and the hunter does not move; who he is stays a question. A title option that said no arrow touched him was changed, because they hit him and break."}
+    found: {ok: true, note: "Arjun opens the title, and the tags are what people type: Kirat Arjun yuddh, Arjun aur Shiv ki ladai, Pashupatastra ki kahani."}
+    comment: {ok: true, note: "Only this story has a man who loses and is still given the weapon, so asking what Mahadev saw in him is a question it alone raises."}

@@ -1,0 +1,21 @@
+# Director: the opening and the turn, each tried two or three ways before the film was drawn in full.
+scenes:
+  - beat: arrows fly at a mountain hunter who does not move
+    options:
+      - { id: from-the-archer, idea: "we stand with the sure archer first, so the hunter's stillness is a surprise to us as it is to him", file: staging/hook-a.mjs, at: [1.9, 4.6, 6.2] }
+      - { id: from-the-hunter, idea: "arrows from nowhere break on a man who does not blink; we wonder who he is and who is shooting", file: staging/hook-b.mjs, at: [1.9, 4.6] }
+      - { id: from-the-side, idea: "one unbroken look at both, small under the moon, like a duel on a stage", file: staging/hook-c.mjs, at: [1.9, 4.6] }
+    pick: from-the-archer
+    why: >-
+      Arjuna's skill is seen before the hunter's stillness, so the stillness lands as a surprise. Starting on the hunter
+      hides who is shooting while the voice already names him, and from the side both are too small to care about on a phone.
+  - beat: "the same garland rests on the hunter's head"
+    options:
+      - { id: three-looks, idea: "his eyes, the clay with nothing on it, then the hunter wearing it: we work it out a moment before he does", file: staging/turn-a.mjs, at: [93.6, 94.8, 96.4] }
+      - { id: one-climb, idea: "the eye climbs from the bare clay up the hunter and finds the garland at the top, in one breath", file: staging/turn-b.mjs, at: [92.8, 94.6, 96.4] }
+      - { id: seen-whole, idea: "the kneeling man, the bare clay and the garlanded hunter in one frame, all seen at once", file: staging/turn-c.mjs, at: [94.6, 96.4] }
+    pick: three-looks
+    why: >-
+      It gives us his eyes, then the clay with nothing on it, and only then the garland, on the word for the hunter's head.
+      The climb shows the garland two seconds before the voice does, and seen whole it is too small to find; the climb is
+      kept inside the third look, from his chest up to his head.
