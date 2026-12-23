@@ -1,6 +1,6 @@
 # Architecture
 
-Sutradhar turns an episode folder into a finished, reviewed vertical Short. Everything but the
+Sutradhar turns an episode folder into a finished, reviewed film. Everything but the
 narration is made in code on this computer: the picture is drawn frame by frame in Canvas2D by the
 theatre library (Node, `@napi-rs/canvas`), the music and effects are synthesized in numpy, and
 FFmpeg encodes and measures the result. Python owns the documents, the timing, the sound, the gates
@@ -17,29 +17,34 @@ sutradhar/                  Python package: the pipeline (python -m sutradhar ..
   documents.py              the documents: brief, dossier, beats, script, read-through, bible, timeline
   library.py                what the theatre library offers: its characters and its sets
   pipeline.py               check and make: the steps in order, stopping at a failed gate
+  staging.py                the staging trials: key scenes drawn two or three ways, side by side
   film.py                   the bridge to the renderer: export, plan, storyboard, render, posters
   captions.py               Hindi caption phrases with word times, and captions.srt
   qa.py                     format, loudness, size and freeze checks on the MP4
   review.py                 the review pack, REVIEW.md, sign-off and the ledger record
   repro.py                  can a film be made again: committed sources, approved takes, re-render comparison
   gates/                    quality gates (pure checks returning a GateResult)
+    common.py               GateResult, and which checks are advice
+    action.py               what the characters do, on every frame: arrows, hands, faces, sizes, shadows
+    fresh.py                the film against the most recent ones
     preproduction.py        brief, story, bible, timeline
     research.py             dossier, script, read-through
     film.py                 the director's plan, the storyboard's continuity, the rendered film against the references
-    sound.py                the rendered score and mix: events heard, hushes, dead air, cuts, the music bed, voice clarity
+    sound.py                the rendered score and mix: it never breaks, its background is steady, only kept sounds, voice clarity
     continuity.py           the sound across cuts and bridges, and the encoded AAC against the master
   audio/                    the sound engine
     dsp.py, theory.py       envelopes, filters, noise, panning, hall reverb (seeded); tonic, scales, chords
     instruments.py          modelled and additive instruments
     melody.py               raag lines composed for a mood
-    sfx.py                  effects, ambience beds and foley
-    score.py                Score: buses, the verbs a score.py uses, hushes, bridges, transitions, render
-    dialogue.py, layered.py the narration prepared and ridden under the score
+    sfx.py                  effects by name (FOLEY), and a record of what a score makes by hand
+    bed.py                  the steady bed under every film: strings, tanpura, the mood's colour, the place
+    score.py                Score: the verbs a score.py uses, every level, bridges, transitions, render
+    dialogue.py, layered.py the narration prepared, and laid over the background at one fixed distance
     master.py               mastering to the target loudness and true peak
   voice/                    narration (ElevenLabs): client, cached takes and voice QA, the takes on the timeline
   ledger/                   the channel's memory: productions, judgments, topic research, dedupe, and the roadmap
   publish/                  release folder, metadata sheet, thumbnails, YouTube upload and sync
-  run/                      python -m sutradhar run: stages, state, preflight
+  run/                      python -m sutradhar run: stages, state, preflight, the owner's approvals
   starter/                  the episode `new` copies
 theatre/                    the animation library and renderer (Node)
   render.mjs                the renderer: a plan, stills, posters or the whole film in parallel workers
@@ -49,9 +54,11 @@ theatre/                    the animation library and renderer (Node)
   cast/                     the characters, by source (Puranas, Mahabharata, people, animals); canon.mjs keeps one
                             design per character with its marks, likeness.mjs measures how alike two look,
                             review.mjs reviews them, canon.lock.json locks each design
-  sets/                     places: night stage, palace and court, fields, sea shore and Somnath, nakshatra wheel, shadow screen
+  actions/                  what characters do to each other: shoot, give, strike, hurl, bow, snatch, grapple, embrace, offer, each exact and reported
+  sets/                     places: night stage, palace and court, fields, sea shore, snow mountain, star wheel, shadow screen
   props/                    sky bodies on threads, flora, water, lamps, temples, atmosphere, effects
-  stage/                    the director, the camera, plates, transitions (compose), curtains, puppets, captions, posters
+  stage/                    the director, the camera, plates, transitions (compose), curtains, puppets, captions,
+                            posters, soft layers near and far (depth), the light and its one shadow rule, and what a frame says it shows (facts)
   tools/castsheet.mjs       a model sheet of any characters
   tools/likeness.mjs        the cast library reviewed (python -m sutradhar cast), or locked
 episodes/<slug>/            one film's documents, takes, film.mjs and score.py
@@ -73,20 +80,38 @@ tests/                      pytest, with a small complete sample film in tests/f
    director (`theatre/stage/direct.mjs`) plans every shot from the plates and the beats:
    size, angle, move and transition. `gate_plan` checks it. Before it, `--cast` reviews every
    puppet the film builds (`theatre/cast/review.mjs`): each the library's own locked design,
-   described and marked, and no two alike. `gate_cast` checks it.
+   described and marked, and no two alike. `gate_cast` checks it. Then `--facts` runs every frame on a
+   canvas that paints nothing (`theatre/core/dry.mjs`) and writes what each one shows, and
+   `gate_action` checks what the characters do.
 3. **Score.** The episode's `score.py` composes on a `Score` with the timeline (`s.timeline`) and
    the plan (`s.shots`, so each transition is heard). The sound gate checks the pre-mix.
 4. **Master.** The narration is laid on the timeline, prepared and ridden under the score, and
    mastered to `episode.yaml`'s loudness. The mix gate checks the finished mix.
 5. **Storyboard.** `--stills` draws a frame from every shot and every narration line and reports
-   who is on screen in each and where the captions are. `gate_continuity` checks it.
+   who is on screen in each, where the captions are and how long the frame took to draw.
+   `gate_continuity` checks it; a face outside the frame is not on screen.
 6. **Render.** The renderer splits the film across workers, each drawing its frames and piping
    them to FFmpeg, then joins the parts and muxes the master.
 7. **The film against the references.** `gates/film.py` `measure()` reads the encoded film the
    way a viewer feels it (motion, stillness, walls at the frame's sides, the music bed) and
    `gate_render` holds it to the reference films' range (`film.reference`).
 8. **QA and review.** `qa.py` checks the MP4; `review.py` writes the review pack and `REVIEW.md`.
-   `approve` signs off once every line is ticked and records the film in the ledger.
+   The run signs it off once every line is ticked and records the film in the ledger.
+
+## What is shared, and what is one film's
+
+Four levels, and each thing stands on one of them:
+
+| Level | Where | What belongs there |
+|---|---|---|
+| every film | `config.yaml`, `docs/`, `sutradhar/`, `theatre/` | what is true whatever the story and however long it is |
+| a format | `config.yaml` `formats`, `docs/formats/` | what a kind of film changes: its frame, length, pace, budget, cover, release |
+| the library | `theatre/cast`, `theatre/sets`, `theatre/props`, `theatre/actions`, `sutradhar/audio` | a character, place, act or sound any film may use, drawn after its tradition |
+| one film | `episodes/<slug>/` | its story, staging, palette, music and every choice made for it |
+
+Code asks for a film's own settings (`film_config`, `format_of`), and a format that leaves out a setting
+another gives is refused. `tests/test_shared.py` fails when a shared file names a film or is written for
+one format.
 
 ## One clock
 
@@ -99,10 +124,15 @@ so every transition is heard where it is seen.
 ## What the picture reports
 
 Every puppet drawn registers itself on the frame (`theatre/stage/puppet.mjs`: its id, its box,
-its head), and so does anything that stands for a character without a puppet (`fr.appear`: the
-moon is Chandra, a jyotirlinga is Shiva, a silhouette whoever casts it). Captions report their
+its head), and so does anything that stands for a character without a puppet (`fr.appear`: a face in
+the moon, a silhouette on a cloth). Captions report their
 boxes. The storyboard's `stills.json` carries both, and the continuity gate measures them rather
 than guessing from pixels; the thumbnail frames its hero by the same subjects.
+
+A puppet and an action also say what they do (`theatre/stage/facts.mjs`): where each stands, its
+hands and what they hold, what flies and where it is aimed, who acts on whom, the light and every
+shadow. The picture is drawn from the same numbers, so the two cannot disagree. The action gate reads
+these facts for every frame of the film.
 
 ## Not making a story twice
 

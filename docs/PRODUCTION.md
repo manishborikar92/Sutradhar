@@ -3,19 +3,18 @@
 How each part of a film is made: the documents, the picture, the sound, and what the gates and
 the reviewer hold them to. [The runbook](RUNBOOK.md) says in which order; this guide says how.
 `tests/fixtures/sample/` is a small complete episode the tests check (a king, his guard and a
-sage, 24 s, captions only); `episodes/chandra-kshaya/` is a full narrated film.
+sage, 24 s, captions only).
 
 ```
 python -m sutradhar new <slug>                  scaffold episodes/<slug>/ from the starter
 python -m sutradhar check <slug>                every pre-production gate, with what fails and why
 python -m sutradhar status <slug>               the same, as JSON
-python -m sutradhar plan <slug>                 the director's shots for film.mjs, and the plan gate
+python -m sutradhar plan <slug>                 the director's shots for film.mjs, the plan gate and the action gate
 python -m sutradhar storyboard <slug>           a frame per shot, the cast sheet, the continuity gate
 python -m sutradhar storyboard <slug> --approve  sign it off once looked at
 python -m sutradhar score <slug>                the sound only: score and master
 python -m sutradhar make <slug>                 the whole film: gates, sound, picture, render, QA, review pack
 python -m sutradhar qa <slug>                   check build/<slug>/output/<slug>.mp4 again
-python -m sutradhar approve <slug>              sign off once every line of review/REVIEW.md is ticked
 ```
 
 Exit code 0 means success, 2 a failed gate or QA check, 1 an error.
@@ -29,12 +28,15 @@ episodes/<slug>/
   01_research/topic.yaml     the topic research's ranking (written by run)
   01_story/beats.yaml        Story writer: the arc, the hook, the turn, beats with intensity, emotion and who is in them
   01_story/script.yaml       Story writer: every line, the facts it rests on, its direction, who it names off screen
-  01_story/read_through.yaml Story editor and owner: the read-through and the owner's approval
+  01_story/read_through.yaml Story editor: the script read through as a newcomer hears it
   voice/                     the narration takes and manifest.json (committed)
   02_bible.yaml              Director: tone, palette, cast, places, music, sound world
-  03_timeline.yaml           Editor and music director: line times, sections, events, hushes, bridges
+  03_timeline.yaml           Editor and music director: line times, sections, events, pauses, bridges
+  02_staging.yaml            Director: key scenes staged two or three ways (staging/*.mjs), and the picks
+  choices.yaml               the advice this film goes against, and why
+  approvals.yaml             the owner's yes at the two stops (written by run)
   film.mjs                   the picture: a cast and a chain of plates, written with the theatre library
-  score.py                   compose(s, cues): music, effects and beds from the timeline and the plan
+  score.py                   compose(s, cues): what is played over the steady bed, from the timeline and the plan
   episode.yaml               title, duration, fps, seed, extra cues, the mix
   04_release.yaml            Hinglish title, description, tags, hashtags, thumbnail
 ```
@@ -45,22 +47,35 @@ episodes/<slug>/
 | `01_research/dossier.yaml` | `research.min_sources` sources including the text or a translation, facts quoted word for word with refs, variants decided, verdict go |
 | `01_story/beats.yaml` | a chosen structure, the hook inside `story.max_hook_s`, the turn within `story.min_turn_share`..`story.max_turn_share`, one incident told whole, contiguous beats with colours, sourced facts, every beat saying who is in it |
 | `01_story/script.yaml` | `script.min_hooks` hooks weighed, no cliché opening, every line resting on quoted facts, numbers matching the sources, Devanagari, the spoken time within budget, no cliffhanger |
-| `01_story/read_through.yaml` | this very script read through, every question in `story_edit.questions` answered yes with reasons, the owner's `approved: true` |
-| `02_bible.yaml` | 3 to 8 colours; every character from `theatre/cast`, once each; everyone the story has is cast and named; every place a set in `theatre/sets` (or `film`); a playable ensemble led by its lead; a known mode and tonic; a sound world |
-| `03_timeline.yaml` | times inside the film, cues on the beat grid, readable captions without collisions, ordered sections, a reason for every silence, word-synced events on their words |
+| `01_story/read_through.yaml` | this very script read through, every question in `story_edit.questions` answered yes with reasons |
+| `02_bible.yaml` | 3 to 8 colours; every character from `theatre/cast`, once each; everyone the story has is cast and named; every place a set in `theatre/sets` (or `film`); an ensemble of the instruments the channel keeps, led by its lead; a known mode and tonic; a sound world |
+| `03_timeline.yaml` | times inside the film, cues on the beat grid, readable captions without collisions, ordered sections in places the channel keeps, word-synced events on their words |
 | the takes | every spoken line has a take and a slot, no two overlap, speech ends inside the film |
+| `02_staging.yaml` | `film.staging` scenes and options, the hook and the turn among them, every option drawn, no two the same picture, a pick with its reason |
 | the director's plan | every plate placed in a place the bible lists, shots paced like the references (`film.shot_s`, `film.max_shot_s`), no move repeated in one place, cuts carrying the film (`film.max_transition_share`) |
-| the storyboard | everyone a beat puts on stage is seen in it; whoever the narration names is on screen while it is said (unless the line lists them `offscreen`); captions in the Shorts safe zone and off faces |
-| the score | every timeline event heard on time, the music bed never dropping out, hushes that ring out, no dead air, no sound cut off while ringing, the band and tonic the bible declares |
-| the mix | the finished mix with the narration: no dead air or hard cut, every line clear of the bed |
-| the render | the film measured against the reference films (`film.reference`): it moves as much, holds still as rarely, is never boxed in by walls, and its music never drops |
+| the storyboard | everyone a beat puts on stage is seen in it; whoever the narration names is on screen while it is said (unless the line lists them `offscreen`); captions in the format's safe area and off faces |
+| the score | the sound never breaks (`sound_never_breaks`), the background stays steady, effects ring out, only sounds the channel keeps, every one of them on time, the band and tonic the bible declares |
+| the mix | the finished mix with the narration: it never breaks, its background stays steady, every line is clear of the bed |
+| the render | the film measured against the reference films (`film.reference`): it moves as much, holds still as rarely, is never boxed in by walls, and its sound never breaks |
 | QA | format, length, loudness, true peak, size, no frozen or black stretch |
+
+### Rules and advice
+
+Most checks are strict: facts, continuity, clear narration, no gap or hard cut in the sound, a picture
+that works. Some are advice, craft rules that usually make a better film: how long a shot holds,
+how many camera moves, which colours, how the hook opens, being unlike the last films. A report marks
+these `advice`. Follow them, or break one on purpose: name the check in `choices.yaml` with what the
+film gains, in a sentence. The owner reads every such choice before the film is scheduled, and a rule
+that three films have broken is put to them to drop. The list is `ADVICE` in
+`sutradhar/gates/common.py`.
 
 ### Formats
 
-A film names its `format` in the brief; `short` is the only one switched on, and what a brief that
-says nothing gets. `config.yaml` `formats` holds all that depends on it: the picture's size, the
-longest length, the safe area captions stay in, and any other setting the format changes. Never
+A film names its `format` in the brief; one that names none gets `default_format`. This guide is true
+of every film. What a format changes stands in two places only: its numbers in `config.yaml` `formats` (the
+picture's size, the longest length, the safe area captions stay in, and every other setting that depends on it),
+and how such a film is told in its own guide in [docs/formats/](formats/). The run names
+the guide with every step (`format_guide`): read it before the story. Never
 write a frame size, a length limit or a safe area anywhere else: in Python ask `film_config` and
 `format_of` (`sutradhar/config.py`), in the theatre library use `W` and `H` from
 `theatre/core/frame.mjs`. New places and props are drawn to fill `W` by `H`, so they serve a wide
@@ -68,7 +83,7 @@ picture too. Switching on another format is the owner's decision.
 
 ## The picture standard
 
-Every film is a lamp-lit puppet theatre, drawn after the reference Shorts the channel studied:
+Every film is a lamp-lit puppet theatre, drawn after the reference films the channel studied:
 painted wooden string puppets with visible pins, flat ornamented colour and one warm ink line,
 before layered paper scenery with the sun, moon and stars hanging on threads, finished with a
 warm bloom, a heavy vignette and coarse grain. What it holds to:
@@ -79,22 +94,28 @@ warm bloom, a heavy vignette and coarse grain. What it holds to:
   proportions on full builds (the head about a seventh of the height); faces act (brows, eyes,
   mouth) and bodies breathe and sway between gestures, never frozen. Clothes drape over the legs
   in every pose.
-- **Gods and places are recognisable.** Shiva with his matted jata, crescent, blue throat, third
-  eye and serpent; Somnath as a Maru-Gurjara temple on its sea wall. Research a figure or a place
-  before drawing it, and draw it after its tradition.
+- **Gods and places are recognisable.** A god wears and holds what the texts give them; a temple is
+  built in the style of its region. Research a figure or a place before drawing it, and draw it
+  after its tradition.
 - **Cinema, not a slideshow.** The director (`theatre/stage/direct.mjs`) shoots every plate: a
   new place opens wide, the camera comes closer as the beat's intensity rises, it always moves
   (in on tension, back or up on release, across a group), a god is seen from below, anger tilts
-  the frame, loss looks down. Shots change on the narration's phrases, every 2 to 4 s; cuts carry
+  the frame, loss looks down. Shots change on the narration's phrases, at the format's pace; cuts carry
   the film, with a dissolve for a new place, a dip for time passing, a flash for divine light.
 - **Never boxed in.** The frame stays inside the painted set; no wall or drape frames the sides.
   Curtains close only at the curtain call.
-- **Every word on screen.** Whoever the narration speaks of is on screen while it is said; the
-  moon in the sky is Chandra, a shadow on the cloth is whoever casts it.
+- **Every word on screen.** Whoever the narration speaks of is on screen while it is said; a face
+  in the moon or a shadow on the cloth counts as whoever it is.
+- **What they do is true.** An arrow leaves the bow, flies point first and lands on the one it was
+  aimed at; a hand holds what it touches; two who act on each other stand on one ground, face each
+  other and keep their size; whoever acts, whoever it is done to and the weapon are in the frame.
+- **One light, one shadow.** Each figure casts one shadow, its own, from its own feet, away from the
+  light. A shadow of another shape is only for a story about that shadow.
+- **A calm face.** No one smiles unless the moment asks for it.
 - **Always alive.** Something moves in every frame: the camera, breathing puppets, swinging
   lamps, drifting dust.
 - **Captions and thumbnails** stay the channel's own: backgroundless Noto Sans Devanagari phrases
-  bottom-centre, the spoken word lit in gold; a 9:16 Hinglish lockup in the upper sky.
+  bottom-centre, the spoken word lit in gold; a Hinglish lockup in the upper sky.
 
 ## The film
 
@@ -105,19 +126,19 @@ import { humanoid } from '../../theatre/rig/humanoid.mjs';
 import { film, chain } from '../../theatre/film.mjs';
 import { shoot } from '../../theatre/stage/direct.mjs';
 import { puppet } from '../../theatre/stage/puppet.mjs';
-import { seaShore } from '../../theatre/sets/shore.mjs';
+import { nightStage } from '../../theatre/sets/night.mjs';
 import * as CAST from '../../theatre/cast/index.mjs';
 
 const { plates, plate } = chain();
 
-// starts on word 0 of the line `tapas`, 0.4 s early; shows Chandra on the shore
-plate(['tapas', 0, -0.4], { place: 'sea', on: [330, 1640, 1.15], shot: 'full' }, (fr, t, S, sh) => {
+// starts on word 0 of the line `prayer`, 0.4 s early; shows the king before the hut
+plate(['prayer', 0, -0.4], { place: 'hut', on: [330, 1640, 1.15], shot: 'full' }, (fr, t, S, sh) => {
   shoot(fr, sh, t);                        // the camera the director planned
-  seaShore(fr, t, { moon: 0.1 });           // the place, from the library
-  puppet(fr, S.chandra, [[sh.t0, 'sit'], [sh.t0 + 1.5, 'namaste']], t, 330, 1640, 1.15);
+  nightStage(fr, t, { moon: 0.5 });         // the place, from the library
+  puppet(fr, S.king, [[sh.t0, 'sit'], [sh.t0 + 1.5, 'namaste']], t, 330, 1640, 1.15);
 });
 
-export default film({ seed: 20261220, plates, cast: () => ({ chandra: humanoid(CAST.chandra) }) });
+export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST.yudhishthira) }) });
 ```
 
 - **A plate** starts at `[line id, word index, offset]` of the narration (or at seconds) and
@@ -129,23 +150,72 @@ export default film({ seed: 20261220, plates, cast: () => ({ chandra: humanoid(C
   phrase, so no shot outstays its line.
 - **The cast** builds each puppet with `humanoid(CAST.<name>)` (a kin's extra with
   `CAST.nakshatra(k)`), exactly as the library designs it, and the puppet carries the
-  character's id on screen. A film never changes a character inline (`{ ...CAST.daksha, crown }`
-  is not Daksha and fails the cast gate); a change a character needs is made in `theatre/cast`
+  character's id on screen. A film never changes a character inline (`{ ...CAST.<name>, crown }`
+  is no longer that character and fails the cast gate); a change a character needs is made in `theatre/cast`
   for every film. The bible maps the story's ids to library characters (`id: king`,
-  `identity: yudhishthira`).
+  `identity: yudhishthira`). One who takes another shape lists the library characters they appear as
+  (`forms: [<name>, ...]`), and is on screen whenever any of them is.
 - **A performance** is keys `[[t, pose], ...]` of `POSES` (`theatre/rig/poses.mjs`: stand,
   namaste, bless, point, kneel, sit, lie, bow and more) or `{ j, face, hands }`; `puppet()`
   breathes, blinks and sways it, plants the feet, and registers who is on screen.
-- **Times the sound shares** come from the timeline: `S.event('curse-strike')`; a word's time is
+- **An action** comes from `theatre/actions/index.mjs`, never by hand: `shoot` (archery), `give`,
+  `strike`, `hurl` (a thrown weapon), `bowTo` (joined palms, or touching the feet), `snatch`, `grapple`,
+  `embrace` and `offer` (laying something down before someone). Make it once in
+  the film's `cast` from two `player`s and the times the story gives, and draw it in the plate; both
+  bodies, what passes between them and the shadows are then exact ([an example](#an-action)).
+- **The light** is the place's: `moonlight(fr, [x, y])` (`theatre/stage/light.mjs`) after the set is
+  drawn, with the point the light comes from. Every puppet of that frame then stands in it: a lit
+  rim, a shaded far side, and its own shadow. Keep the light on the same side of a figure in every
+  shot of a place. A story about a shadow gives `puppet()` its `shadow: { rig, story: 'why' }`.
+- **A smile** is asked for: `puppet(..., { face: { smile: 0.3 } })`.
+- **Depth**: a set paints each part at its own distance (`theatre/stage/depth.mjs`), so the camera moves
+  through it. `forest` has two more parts, drawn after the puppets: `canopy` (leaves overhead) and
+  `nearLeaves` (ferns at the lens). A set is sized by the picture, so it fills any format.
+- **Times the sound shares** come from the timeline: `S.event('blessing')`; a word's time is
   `S.word(line, w)`. Never write a time by hand that the sound also needs.
-- **What is on screen without a puppet** says so: `fr.appear(ctx, 'shiva', x, y, r)` (the library
-  already does it for the moon, a shore linga and the Somnath temple); a silhouette names its
-  figures, `silhouette(fr, draw, { who: ['daksha'] })`.
-- **The library**: `theatre/sets/` draws places (`nightStage`, `palace`, `court`, `fields`,
-  `seaShore`, `somnath`, `nakshatraWheel`, `cloth`), `theatre/props/` the things in them (sky
+- **What is on screen without a puppet** says so: `fr.appear(ctx, '<id>', x, y, r)` (a library
+  place or prop that stands for a god already does it); a silhouette names its
+  figures, `silhouette(fr, draw, { who: ['king'] })`.
+- **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `palace`, `court`,
+  `fields`, `seaShore`, `mountain`, `cloth` and more), `theatre/props/` the things in them (sky
   bodies on threads, trees, water, lamps, temples, effects such as `bolt`, `mantra`, `mandala`),
   `theatre/stage/` the camera, plates, curtains, captions and posters. Look at a figure with
-  `node theatre/tools/castsheet.mjs shiva,chandra out.png`.
+  `node theatre/tools/castsheet.mjs arjuna,bhima out.png`.
+
+### An action
+
+```js
+import { player, shoot as archery } from '../../theatre/actions/index.mjs';
+
+cast: (S) => {
+  const arjuna = humanoid(CAST.arjuna), bhima = humanoid(CAST.bhima);
+  return {
+    // player(rig, x, ground, scale, options): at least 1.8 body heights apart for archery
+    duel: archery({ by: player(arjuna, 200, 1500, 0.6), to: player(bhima, 880, 1500, 0.6, { flip: true }), releases: [S.event('shot-1'), S.event('shot-2')], after: 'break' }),
+  };
+},
+// in a plate: both of them; or, in a shot of the one aimed at, S.duel.draw(fr, t, { only: 'to' })
+S.duel.draw(fr, t);
+```
+
+| Action | Times | Where they stand |
+|---|---|---|
+| `shoot({ by, to, releases, after })` | each arrow's release, 0.85 s apart or more | 1.8 body heights apart or more |
+| `give({ by, to, what, start, meet, end })` | it changes hands at `meet` | 0.55 to 0.85 of a body height apart |
+| `strike({ by, to, weapon, start, hit, end })` | the weapon lands at `hit` | within the arm and the weapon |
+| `hurl({ by, to, what, spin, start, release })` | it leaves the hand at `release` | 1.2 body heights apart or more |
+| `bowTo({ by, to, how, start, down, up, end })` | down at `down` | for the feet, within 0.65 of a body height |
+| `snatch({ by, to, what, start, grip, end })` | `by` has hold of it at `grip` | within reach of what the other holds |
+| `grapple({ by, to, start, press, end })` | they close at `start`; `by` bears down from `press` | 0.4 to 0.5 of a body height apart |
+| `embrace({ by, to, start, close })` | arms closed at `close` | within arm's reach |
+| `offer({ by, at, what, start, lay, end, both })` | it is laid down at `lay` | the spot within reach of the hand |
+
+`shoot`'s `drawn` is when the bow is first drawn, for a string held taut before the release. `volley({ by, to, start,
+end })` is a storm of arrows, for a shot of the one it breaks on. `strike`'s `breaks: true` snaps the blade where it lands.
+
+The action gate reads what every frame says of itself (no picture is drawn, so it takes seconds) and
+names the moment and the fault: `python -m sutradhar plan <slug>` runs it. An action the library lacks
+is added to `theatre/actions/`, with a scene in `tests/fixtures/actions/film.mjs`, so it is checked too.
 
 Render single frames while you work:
 `node theatre/render.mjs --episode <slug> --stills 12,40.5 --out build/stills` (after
@@ -153,35 +223,41 @@ Render single frames while you work:
 
 ## The score
 
-`score.py` defines `compose(s, cues)` and places sounds on the score's buses. `s.timeline` is the
+The engine lays one steady bed under the whole film (`sutradhar/audio/bed.py`): held strings on Sa and
+Pa, a quiet tanpura, soft voices in the colour of each section's mood, a little air, and the place a
+section names. It also sets every level (`config.yaml` `sound`): the music over the bed, each effect
+under the voice, the narration over all of it. So no film can leave a gap, and no film chooses how loud
+anything is.
+
+`score.py` defines `compose(s, cues)` and says what this story plays over the bed. `s.timeline` is the
 timeline with every word-synced event placed on its word; `s.shots` is the director's plan.
 
-- **A bed that never stops**: `s.drone`, `s.shruti`, `s.pad` under the whole film.
-- **The lead carries each section**: `s.lead(t0, t1, mood, step_hz, 'bansuri', start=last)`
-  composes a raag line for the section's mood (`sutradhar/audio/melody.py` `MOODS`) and returns
-  its last note, so the next line picks up from it and the melody runs on across cuts.
-- **One sound per event**: `s.foley(tl["events"])`, and the story's hits (`s.hit`, `s.thunder`,
-  `s.conch`, `s.bell`) on their events.
-- **The picture's changes heard**: `s.transitions()` sounds every dissolve, dip, flash, door and
-  curtain the director chose.
-- **Places heard**: `s.ambience(bed, points)` for each section's `environment` (a bed in
-  `sutradhar/audio/sfx.py` `BEDS`).
-- **Quiet**: a `pauses` entry dips the music under a moment; a `silences` entry (with its reason)
-  is a held breath of at most a few tenths of a second; the music bed never stops under the
-  narration.
+- **The lead carries each section**: `s.lead(t0, t1, mood, step_hz, start=last)` composes a raag line on
+  the mood's own instrument (`sutradhar/audio/melody.py` `MOODS`; name another of `score.py` `LEADS` to
+  change it) and returns its last note, so the next line picks up from it across the cut.
+- **The story's sounds**: `s.foley(tl["events"])` plays each event by its name, and `s.effect(name, t)`
+  places one more. An event whose sound the channel does not keep is seen, not heard: `unheard` in the
+  score report lists them. Give the moment the story turns on `priority: story`.
+- **Its great moments**: `s.build_into`, `s.hit`, `s.thunder`, `s.conch`, `s.bell`, on their events.
+- **The picture's changes of place**: `s.transitions()`.
+- **The place**: a section's `environment`, one of `sound.keep.places` or empty.
+- **The colour**: a section's `mood` gives the bed its chord; `s.colour(section, semitones)` gives it another.
+- **Quiet**: a `pauses` entry dips the music by `depth_db` under a moment. The bed goes on.
+- **A sound across a cut**: `s.bridge(t, "J" or "L", x)`, listed in the timeline's `bridges`.
 
-Instruments and effects are synthesized (`sutradhar/audio/instruments.py`, `sutradhar/audio/sfx.py`):
-tanpura, bansuri, santoor, sitar, veena, ravanhatta, nadaswaram, tabla, mridangam, dholak, damru,
-shankh, temple bell, swarmandal, jaltarang, shruti box and more (`NAMES` lists them).
+**What may be heard** is `sound.keep`: the instruments, effects and places the owner listened to and kept.
+A new sound is made in `sutradhar/audio/`, played to the owner, and added to the list on their yes. The
+gate refuses anything else.
 
 ## Narration and captions
 
 One narrator voices every spoken line with ElevenLabs `eleven_v4`
 ([ElevenLabs](INTEGRATIONS.md#elevenlabs)). Each take is placed at its timeline text's `t0`, and
 the mix prepares the voice the way a dialogue editor would: `audio.voice_clarity` (a clean-up EQ),
-`audio.de_ess_db`, `audio.voice_rooms` (the space the voice is in), and where a line would stand
-less than `audio.voice_clear_db` over the score, the bed dips further under it, by at most
-`audio.voice_clear_max_db`. The mix gate holds every line `sound.min_voice_over_bed_db` clear.
+`audio.de_ess_db`, `audio.voice_rooms` (the space the voice is in), and it
+stands `sound.voice_over_background_db` over the background for the whole film. Nothing ducks under a
+line: between lines the background rises by `sound.lift_between_lines_db`, slowly, and settles again. The
+mix gate holds every line `sound.min_voice_over_bed_db` clear.
 
 Captions come from the timeline's texts and the takes' word times: phrases of at most
 `caption_style.max_phrase_aksharas` aksharas, split on Hindi clause, postposition and compound-verb
@@ -191,28 +267,24 @@ boundaries, drawn bottom-centre inside the format's safe area (`formats`) with t
 ## Characters
 
 A character is one design, kept once in `theatre/cast` and cast the same in every film. Look a
-character up in its tradition before drawing it, and draw what the tradition says sets it apart:
-Brahma's four faces and four arms, the Vedas, mala and kamandalu, his long white beard and
-jata-mukuta; Daksha as a proud king of middle years, curled hair going grey, a short dark beard
-and curled moustache, a kirita and a sceptre; Shiva's jata, crescent, third eye, blue throat,
-serpent, tiger skin and trishul. The rig draws such attributes from the design, so a fix there
-reaches every film: Shiva's Vasuki is coiled once round his neck with its tail down his chest, and
-its five hoods spread behind the far shoulder above the head and arms, where no pose hides them (a
-test holds every pose to that). Every figure is drawn in one house style, set by the approved
-Shani Dev design: flat colour inside a thin dark outline, a profile head and neck cut in one piece
+character up in its tradition before drawing it, and draw what the tradition says sets it apart: how many
+faces and arms, the crown or the matted hair, the beard, the marks on the brow, the garment, what the
+hands hold. What a character is, and why it looks so, is written beside its design (`about`), not here. The
+rig draws such attributes from the design, so a fix there
+reaches every film. Every figure is drawn in one house style: flat colour inside a thin dark outline, a profile head and neck cut in one piece
 with a small almond eye, a frontal torso with a gold collar band and a sash from the back shoulder
 to the front hip, slim tube limbs pinned with gold studs at the joints, plain gold bands, booted
 feet, and a knee-length dhoti of two panels with a pleated fall (a sari for women). Every
 character is made with `character()` (`theatre/cast/canon.mjs`):
 
 ```js
-export const daksha = character({
-  id: 'daksha',
-  about: "Daksha Prajapati, Brahma's son ... (Bhagavata Purana 4.2-4.7; Shiva Purana, Rudra Samhita 2).",
-  marks: ['kirita crown', 'curled hair', 'grey streaks', 'curled moustache', 'short beard', 'shawl', 'holds a sceptre'],
+export const name = character({
+  id: 'name',
+  about: 'Who they are, how the text describes them (the text, its chapter and verse).',
+  marks: ['kirita crown', 'curled hair', 'short beard', 'holds a sceptre'],
   skin: '#c99868',
-  hair: { color: '#2a2420', style: 'curls', streak: '#a8a29a' },
-  face: { moustache: 2.2, curl: true, tilak: 'line', beard: { color: '#3a3430', style: 'short' } },
+  hair: { color: '#2a2420', style: 'curls' },
+  face: { moustache: 1.4, tilak: 'line', beard: { color: '#3a3430', style: 'short' } },
   crown: { type: 'kirita', jewel: '#2f8a6a' },
   ...
 });
@@ -254,10 +326,12 @@ because nothing draws it. Decide while writing the bible, not when a gate fails.
 |---|---|
 | a character | a design made with `character()` in `theatre/cast/` (in the file of its source), exported from `theatre/cast/index.mjs` ([Characters](#characters)); a crown, hair style, garment or attribute the rig lacks in `theatre/rig/humanoid.mjs`, with its mark in `theatre/cast/canon.mjs` |
 | a place | a function in `theatre/sets/` that draws it, so the bible can name it |
+| an action between characters | `theatre/actions/` (it poses, draws and reports both sides: `theatre/stage/facts.mjs`) |
 | a prop, building or effect | `theatre/props/` |
 | a shot, transition or camera behaviour | `theatre/stage/` (the director, the plates, the composer) |
-| a sound effect or an ambience | `sutradhar/audio/sfx.py` (`BEDS` for an ambience) |
-| an instrument | `sutradhar/audio/instruments.py` |
+| a sound effect | `sutradhar/audio/sfx.py` (`FOLEY`), then the owner's yes and `sound.keep` ([The score](#the-score)) |
+| the sound of a place | `sutradhar/audio/bed.py` (`PLACES`), then the same |
+| an instrument | `sutradhar/audio/instruments.py`, then the same |
 
 Only what this one story has (a god's particular transformation) stays in `film.mjs` or `score.py`.
 What you build is drawn in the theatre look, deterministic (`prng(seed)`), and registers what is on
@@ -271,9 +345,9 @@ of every beat), `timeline.jpg` (every 2 s), `cast.png` (the model sheet), `measu
 film against the references), `continuity.json` (the sound across every cut), every gate's
 report, and `REVIEW.md`, the checklist of what the gates cannot judge: characters, costume,
 acting, camera, transitions, places, continuity, picture, sound, sync, captions and story. Watch
-the film, tick only what holds for the whole film, then `python -m sutradhar approve <slug>`: it
+the film, tick only what holds for the whole film, then run it again: it
 refuses while a line is unticked, a gate failed or the video changed after the review.
 
-QA (`output/qa_report.json`, fail-closed): 1080x1920 at the declared fps and length, H.264
+QA (`output/qa_report.json`, fail-closed): the format's size at the declared fps and length, H.264
 yuv420p with AAC 48 kHz stereo, loudness within 0.5 LU of `master.lufs` and the true peak at or
 under `master.true_peak`, at most 128 MiB, no shot frozen over 2.5 s, no black gap but the ends.

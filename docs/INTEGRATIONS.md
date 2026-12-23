@@ -30,7 +30,7 @@ the same committed takes:
    `python -m sutradhar voice plan <slug>` shows missing lines, `model_id`, detected `provider`
    (`rest_api` vs `connector_import`), and both the expected cost (`elevenlabs.credits_per_char` per
    prompt character, measured on the films made so far) and the `1.0` list-price ceiling;
-   after explicit owner confirmation, `python -m sutradhar voice make <slug>` synthesizes via
+   after the owner's yes at `go_ahead`, `python -m sutradhar voice make <slug>` synthesizes via
    `sutradhar/voice/eleven.py`, uniquely providing native `/with-timestamps` word sync,
    `previous_text`/`next_text` stitching, seed reproducibility, and workspace-owned history IDs for free
    `voice restore`.
@@ -77,11 +77,9 @@ instead of spending unlicenced credits or silently disabling narration.
   what it paid for.
 - `run` never calls ElevenLabs TTS synthesis directly. Existing valid takes in
   `episodes/<slug>/voice/manifest.json` are reused automatically at zero credit cost.
-  Whenever new or changed takes need synthesis, explain the lines, `model_id` (`eleven_v4`),
-  available provider (`Direct REST` via `voice make` vs cloud ElevenLabs connector via `voice requests`
-  + `voice import`), and estimated credits (`credits` verified rate and `list_credits` ceiling) and
-  ask the owner for confirmation before spending. If declined, pause without generating audio or
-  turning off `voice: true`. Synthesis checks that characters left cover the film with
+  New or changed takes are recorded only up to the characters the owner allowed at
+  [the first stop](RUNBOOK.md#go_ahead), kept with what was used in `episodes/<slug>/approvals.yaml`: `voice make`
+  and `voice requests` refuse more. Synthesis checks that characters left cover the film with
   `voice.margin`. Each take is checked (leading and trailing silence, clipping and missing
   speech) and retaken once with the next seed if it fails. Judge the speaking rate in context
   when you watch the film at review.
@@ -147,12 +145,11 @@ Check its status before taking further action.
 
 [YouTube cannot replace an uploaded file in place](https://support.google.com/youtube/answer/55770?hl=en).
 A new upload gets a different URL. Keep the original release intact. A revised cut needs
-its own caption timing and changes the hash-based marker tag. Obtain explicit approval
-before uploading, deleting or changing a schedule.
+its own caption timing and changes the hash-based marker tag.
 
 ### What an upload is
 
-`python -m sutradhar package <slug>` builds `build/<slug>/release/` from the approved film and
+`python -m sutradhar package <slug>` builds `build/<slug>/release/` from the reviewed film and
 `episodes/<slug>/04_release.yaml`; the release gate checks it first.
 
 - Title and description in natural Hinglish (Roman script), written by the agent for the viewer
@@ -169,9 +166,11 @@ before uploading, deleting or changing a schedule.
   `ledger/control.yaml` `playlists`. A film with no playlist is not uploaded.
 - The release's `captions.srt` goes up as a published Hindi track (`publish.captions`).
 
-`python -m sutradhar youtube publish <slug>` (with explicit authorization and `publishing: on`):
+The run's last step uploads the film the owner approved ([schedule](RUNBOOK.md#schedule)), with
+`publishing: on`. `python -m sutradhar youtube publish <slug>` does the same by hand and refuses a film
+they have not approved:
 
-1. Picks the next free daily slot: 6:30 PM in Asia/Kolkata (`ledger/control.yaml`
+1. Takes the slot the owner approved (once that time has gone, the run asks them about the next): 6:30 PM in Asia/Kolkata (`ledger/control.yaml`
    `publish_slot` and `timezone`), one film per day, at least `publish.lead_minutes` away.
 2. Marks the film `uploading` in the ledger, then uploads it **private** with `publishAt` set
    to the slot, in resumable chunks. A dropped connection resumes where the upload stood.
@@ -234,8 +233,8 @@ upload plus about 150 units, so one film a day is far inside it.
 | `YOUTUBE_REFRESH_TOKEN not set` | not signed in | publish stops; run `youtube auth` |
 | `Google refused the saved sign-in (invalid_grant)` | token expired (consent screen in Testing) or revoked | run `youtube auth` again; move the consent screen to production |
 | `signed in to channel ... but the ledger publishes to ...` | another account | sign in with the channel's owner |
-| `quotaExceeded` or `uploadLimitExceeded` | the day's quota is used | the run stops as `blocked`; run `youtube publish <slug>` the next day |
-| `the upload does not read back as it was sent` | YouTube changed a setting, or a step below failed | fix it, then `youtube publish <slug>` again (it does not upload again) |
-| `YouTube is still processing` | processing took longer than `publish.processing_wait_minutes` | `youtube publish <slug>` again later |
-| `custom thumbnail not set` | channel not phone-verified | verify the channel, then `youtube publish <slug>` again |
-| `captions not uploaded: the sign-in lacks a permission` | the sign-in predates the captions permission (`youtube.force-ssl`) | run `youtube auth` again and allow every permission, then `youtube publish <slug>` |
+| `quotaExceeded` or `uploadLimitExceeded` | the day's quota is used | the run stops as `blocked`; run it again the next day |
+| `the upload does not read back as it was sent` | YouTube changed a setting, or a step below failed | fix it, then run the film again (it does not upload again) |
+| `YouTube is still processing` | processing took longer than `publish.processing_wait_minutes` | run the film again later |
+| `custom thumbnail not set` | channel not phone-verified | verify the channel, then run the film again |
+| `captions not uploaded: the sign-in lacks a permission` | the sign-in predates the captions permission (`youtube.force-ssl`) | run `youtube auth` again and allow every permission, then run the film again |

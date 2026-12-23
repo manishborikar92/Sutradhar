@@ -1,5 +1,5 @@
 ---
-description: Make the next Sutradhar video on the roadmap, or one the owner names, to a packaged release
+description: Make the next Sutradhar video on the roadmap, or one the owner names, to a scheduled upload
 argument-hint: "[optional: a subject, or a slug to carry on]"
 ---
 
@@ -19,14 +19,14 @@ Arguments: $ARGUMENTS
 2. **Write what the run asks for.** Each call prints JSON: write or fix the files in `write`,
    using `failures` and the runbook section named in `runbook`, then run its `next` command.
    [The production guide](../../docs/PRODUCTION.md) says how each document, the film and the
-   score are made.
-3. **Stop only where the owner decides.** The run pauses, and you ask the owner, at three
-   points: approving the beats, script and read-through, with the playlist you chose
-   for the film, before any voice is bought; buying the
-   narration (show the `voice plan` cost first); and anything that spends, publishes or commits.
-4. **Look before you sign off.** At `storyboard` and `review`, look at every sheet and watch the
-   film yourself; sign off only what you checked.
-5. **Report** in a few lines: the story, the status, where the film and the release are, what the
+   score are made, and the guide in `format_guide` what is particular to this kind of film.
+3. **Stop only where the run says `ask_owner`**, twice in a film. Show the owner everything in `show`,
+   in plain words, with the read-through's doubts or the advice you went against; ask one question
+   and end your turn. On their yes run `next` with their own words in `--approved`. On a no or a
+   change, change the film and run it again.
+4. **Look before you sign off.** At `staging`, `storyboard` and `review`, look at every sheet and
+   watch the film yourself; sign off only what you checked.
+5. **Report** in a few lines: the story, the status, when the film goes public, where the film and the release are, what the
    film added to the theatre library or the sound library, the test results, and anything you
    could not check. Give the metadata as `episodes/<slug>/metadata.md` does: each field in its
    own fenced block, its name above it. On `blocked` or `failed`, say why and what would unblock it.

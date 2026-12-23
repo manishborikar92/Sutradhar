@@ -1,9 +1,9 @@
 # Runbook: making a video
 
-The procedure an agent (or a person) follows to take one film from an idea to a packaged,
-approved video with `python -m sutradhar run`. The run does the bookkeeping: it takes the next film
-from the roadmap, claims its story, checks every document, renders, and records the film in the ledger. It never writes a
-document itself. Where writing is needed it stops, says what to write, and you run it again.
+The procedure an agent (or a person) follows to take one film from an idea to a scheduled
+video with `python -m sutradhar run`. The run does the bookkeeping: it takes the next film
+from the roadmap, claims its story, checks every document, renders, schedules the upload and records
+it all in the ledger. It never writes a document itself. Where writing is needed it stops, says what to write, and you run it again.
 
 ```
 python -m sutradhar run                               # the roadmap's next film: start it, or carry it on
@@ -11,36 +11,46 @@ python -m sutradhar run --topics <file>               # the best story in the to
 python -m sutradhar run --topics <file> --pick <id>   # a lower-ranked proposal, with a reason
 python -m sutradhar run --story <id>                  # make a recorded story again (its film withdrawn)
 python -m sutradhar run <slug>                        # carry an episode on
+python -m sutradhar run <slug> --approved "<their words>"   # the owner said yes to what it stopped to show
 ```
 
-Each call prints JSON. Copy its `next` command to carry on.
+Each call prints JSON. Copy its `next` command to carry on. `runbook` names the section below to follow, and
+`format_guide` the guide to this kind of film ([formats](PRODUCTION.md#formats)): what is particular to its
+length, pace, cover and release stands there, not here.
 
 | status | exit | what to do |
 |---|---|---|
 | `needs_author` | 3 | write or fix the files in `write`, using `failures` and the section named in `runbook`, then run `next` |
-| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a key, or narration waiting for the owner's yes): fix it or ask |
+| `ask_owner` | 4 | show the owner everything in `show` and wait; on their yes run `next` with their own words |
+| `blocked` | 2 | something outside the episode stops the run (a tool, the ledger, the kill switch, a key, YouTube): fix it or ask |
 | `failed` | 2 | the episode is parked in the ledger (research dropped the story, or a gate still failed after `run.max_repairs` fixes): tell the owner why |
-| `done` | 0 | the film is approved, packaged in `build/<slug>/release/` and recorded in the ledger |
+| `done` | 0 | the film is approved, scheduled and recorded in the ledger; running it again does nothing |
 
 ```mermaid
 flowchart TD
     A["preflight, ideate, claim"] --> B["research: dossier.yaml"]
-    B --> C["story: beats.yaml"]
-    C --> D["script + read-through, owner approves"]
-    D --> E{"voice: takes cached, or owner buys them"}
+    B --> C["story + script, read through"]
+    C --> D{{"STOP 1, go_ahead: story, script, playlist, narration cost"}}
+    D --> E["voice: the takes"]
     E --> F["plan: bible + timeline"]
-    F --> G["film: film.mjs + score.py, plan gate"]
+    F --> S["staging: key scenes tried as stills"]
+    S --> G["film: film.mjs + score.py"]
     G --> H["storyboard: look, then --approve"]
     H --> I["make: sound, render, gates, QA, review pack"]
     I --> J["review: watch, tick REVIEW.md"]
-    J --> K(["package: build/slug/release/"])
+    J --> K["package: build/slug/release/"]
+    K --> L{{"STOP 2, schedule: the film, its title, its time"}}
+    L --> M(["uploaded private, scheduled, in its playlist"])
 ```
 
 A run keeps its place in `episodes/<slug>/state.json`. A stage is done for the inputs it ran
 on; change an input and that stage and those after it run again, nothing earlier. A run stopped
 or killed carries on where it was, and a finished render or a bought take is never paid for
-twice. One run works on an episode at a time (`episodes/<slug>/.run.lock`). The run never buys
-narration, publishes or commits: those wait for the owner (see [AGENTS.md](../AGENTS.md)).
+twice. One run works on an episode at a time (`episodes/<slug>/.run.lock`). The run never commits.
+
+The owner's yes is kept in `episodes/<slug>/approvals.yaml` for exactly what they were shown. Change
+the words of the script or the playlist after the first yes, or the film, its title or its playlist
+after the second, and the run stops there again.
 
 ## preflight
 
@@ -62,7 +72,7 @@ story has no research yet, it names the file to write. A withdrawn film is made 
 folder: its research, script and recorded voice stand, and everything from the plan on is done anew.
 
 Research goes to `research/topics/<date>-<subject>.yaml` (the model is `sutradhar/ledger/topics.py`;
-`research/topics/2026-12-20-moon.yaml` is a worked example):
+`tests/fixtures/topics.yaml` is a worked example):
 
 - `method`: where you searched and what you read.
 - At least three `proposals` (one is enough for a story the roadmap names), each with a `story` (id, titles, aliases, kind, source `anchors`,
@@ -83,7 +93,7 @@ out. `run --topics <file>` takes the top one and writes the ranking to `01_resea
 A `duplicate` is never made; a `review` needs the owner's decision, recorded with
 `python -m sutradhar ledger judge same|different <idea or id> <story> --why "..."`.
 
-Favour stories the library can stage well and a viewer can follow in under three minutes: one
+Favour stories the library can stage well and a viewer can follow at the length of the format: one
 incident with a clear want, a turn and an ending that answers the opening question.
 
 A public video on the channel that no film here made is known by its title: a story whose
@@ -104,8 +114,8 @@ python -m sutradhar roadmap place <story> --playlist <id>         # put a film w
 The owner chooses the films: `roadmap add` only after their yes. When the queue is finished the run
 stops: research new stories and propose them.
 
-You choose the playlist. The run asks for it when the read-through is ready, so the owner sees the
-choice with the script; no other stop is added. Ask which playlist a viewer who liked this film
+You choose the playlist. The run asks for it before `go_ahead`, so the owner sees the choice with the
+script. Ask which playlist a viewer who liked this film
 would look in, by the heroes and the theme and not by the source book alone. Make a new one
 (`--title`, `--about`, `--why`) only when none that stands suits, and at least three stories you
 could name would belong there; its title follows the others (Hindi name · English name). It is made
@@ -157,20 +167,26 @@ last line: no "part 2", no trailing question.
 
 Then read it through as the story editor, as a newcomer would hear it
 (`01_story/read_through.yaml`): answer every question in `story_edit.questions` yes or no with
-what shows it. A no means change the script and read again. Show the owner the beats, the
-script and the read-through; set `approved: true` only after they say yes. Changing the words
-asks for a fresh read and approval; changing a direction does not.
+what shows it. A no means change the script and read again. Changing the words
+asks for a fresh read; changing a direction does not.
+
+## go_ahead
+
+The first stop. Put the film in its playlist when the run asks ([the roadmap](#the-roadmap)); then it
+prints `ask_owner`. Show the owner, together: the story and its turn, every line of the script, what
+the read-through doubted, the playlist and why, and the narration: its lines, the model and the
+estimated credits. Their yes allows the narration to be recorded, up to that cost.
 
 ## voice
 
 For a brief with `voice: true` (every film). Valid takes in `episodes/<slug>/voice/` are reused
-free. When lines need takes the run stops `blocked` with the lines and the estimated credits:
+free. When lines need takes the run names them:
 
-1. Run `python -m sutradhar voice plan <slug>` (and `python -m sutradhar voice status` with a
-   key), tell the owner the lines, `eleven_v4`, the provider and the cost, and wait for their yes.
-2. Then `python -m sutradhar voice make <slug>` (with a key), or `voice requests` + the ElevenLabs
-   connector + `voice import` (without one). See [ElevenLabs](INTEGRATIONS.md#elevenlabs).
-3. A take that fails voice QA twice stops the run with the line named: shorten or reword it.
+1. `python -m sutradhar voice make <slug>` (with a key), or `voice requests` + the ElevenLabs
+   connector + `voice import` (without one). See [ElevenLabs](INTEGRATIONS.md#elevenlabs). Both refuse
+   what the owner has not allowed.
+2. A take that fails voice QA twice stops the run with the line named: shorten or reword it. New words
+   go back to `go_ahead`; a line read again beyond the agreed cost asks for that cost alone.
 
 If the narration runs slow, `python -m sutradhar voice retime <slug> --tempo 1.08 --gap 0.4`
 closes it up without buying it again. Keep within `elevenlabs.film_credit_budget` by telling one
@@ -183,16 +199,25 @@ Write the bible and the timeline ([the documents](PRODUCTION.md#the-episode)):
 - `02_bible.yaml`: the tone, the palette, the `cast` (every character from `theatre/cast`, with
   every form in which the narration names them), the `places` (each a set from `theatre/sets`, or
   `film` for one drawn in the film alone) and the `music` (an ensemble from
-  `sutradhar/audio/instruments.py`, its lead, mode, tonic, tempo, meter and form). A character or
+  `config.yaml` `sound.keep.instruments`, its lead, mode, tonic, tempo, meter and form). A character or
   a place the library lacks is added to the library first.
 - `03_timeline.yaml`: after the takes, from `python -m sutradhar voice times <slug>`: a text per
-  spoken line at its take's time, the sections (each with its ambience `environment` and its
+  spoken line at its take's time, the sections (each with the place heard in it, `environment`, and its
   `mood` for the lead), and the events the picture and the sound share, anchored to the words
   (`sync: word`, `line`, `word`).
 
 Set the duration in the brief and `episode.yaml` from the takes: the film ends as the curtain closes,
 at most `story.max_tail_s` after its last spoken word, never on a long tail of music.
 `python -m sutradhar check <slug>` shows every failure at once.
+
+## staging
+
+Try the key scenes before drawing the film. In `02_staging.yaml` stage at least
+`film.staging.scenes` beats, the hook and the turn among them, two or three ways each. The ways
+differ in what the viewer feels (whose eyes we see through, who is large and who is small, what is
+hidden), not in small numbers. Each is a small film file of its own in `staging/`, with only that
+scene's plates. The run draws them side by side in `build/<slug>/film/staging/staging.jpg`: look, then
+write each scene's `pick` and `why` it is the better picture, and build the film from the picks.
 
 ## film
 
@@ -202,7 +227,10 @@ both differ from the starter, then runs the cast gate (every puppet built from i
 `theatre/cast`, unchanged, and no two alike: [Characters](PRODUCTION.md#characters)), asks the
 director for its plan and runs the plan gate: every
 plate in a place the bible lists, shots paced like the reference films, the camera never
-repeating a move in one place, cuts carrying the film. `python -m sutradhar plan <slug>` runs
+repeating a move in one place, cuts carrying the film. Then the action gate checks what the characters
+do on every frame ([An action](PRODUCTION.md#an-action)): arrows, hands, faces, distances, sizes and
+shadows. Last, the film is compared with the most recent
+ones: one that repeats their opening, closing line or palette is told so. `python -m sutradhar plan <slug>` runs
 the same by hand.
 
 ## storyboard
@@ -230,7 +258,7 @@ Watch `build/<slug>/output/<slug>.mp4` with sound, at normal speed, whole. Then 
 film every 2 s), `cast.png`, `measures.json`, `continuity.json` and the gates. Listen in stereo
 and mono at a fixed volume. Tick a line of `REVIEW.md` only for what you checked across the whole
 film; fix anything that fails and make again (a new render needs a new review). When every line is
-ticked the run approves the film and records it in the ledger.
+ticked the run records the film in the ledger.
 
 ## package
 
@@ -242,10 +270,10 @@ Write `episodes/<slug>/04_release.yaml` (the run copies a starter with the rules
   comes from (the sources and the hashtags are added for you). Everything public is written for
   the viewer about the story: how the film was made, its tools and our own notes stay out. AI
   narration is declared through YouTube's altered-content setting, which the upload sets.
-- `keywords` (one in the title's first 40 characters), `tags`, `hashtags` (2 to 5, `#Shorts`
-  first) and a `pinned_comment`: the channel's own comment, one question only this story raises
+- `keywords` (one in the title's first 40 characters), `tags`, `hashtags` (2 to 5, the
+  format's own first: `release.format_hashtag`) and a `pinned_comment`: the channel's own comment, one question only this story raises
   that a viewer would want to answer (never another film's comment reworded).
-- `thumbnail`: a 9:16 Hinglish lockup in the upper sky: an optional `eyebrow`, a 1 to 4 word
+- `thumbnail`: a Hinglish lockup in the upper sky: an optional `eyebrow`, a 1 to 4 word
   `headline`, an optional `kicker`, three `options` at least a second apart and the `pick`.
   `python -m sutradhar thumbnail <slug>` draws them from the film, captions off, and checks them.
 
@@ -256,19 +284,24 @@ sheet as a viewer who has just found the film, and answer each of `release.read_
 prints; a no means rewrite and read again. The run checks the release and builds
 `build/<slug>/release/` (by hand: `python -m sutradhar package <slug>`).
 
-## Publishing and Git
+## schedule
 
-Neither runs inside `run`; both wait for the owner's go-ahead.
+The second stop, and then the last step. The run shows the film, its title, its playlist, when it goes
+public (the next free 6:30 PM IST slot), what it spent, and each piece of advice the film went against
+with its reason. Show the owner all of it; if `rules_to_drop` names a rule that three films have
+broken, propose dropping it. Their yes uploads the film: private, scheduled, in its playlist, read
+back and recorded ([what an upload is](INTEGRATIONS.md#what-an-upload-is)). If YouTube cannot finish,
+the run is `blocked` and the same yes stands until that time has gone: run it again. With `publishing: off` it ends after the
+yes and uploads nothing.
 
-- `python -m sutradhar youtube plan <slug>` shows the upload and the next free 6:30 PM IST slot
-  and the playlists it joins, without a network call. With `publishing: on` and the owner's yes,
-  `python -m sutradhar youtube publish <slug>` uploads it private and scheduled, then
-  `python -m sutradhar youtube verify <slug>` and `python -m sutradhar youtube sync`. The
-  pinned comment is posted and pinned by hand once the film is public (metadata.md has it
-  ready): YouTube's API cannot pin, and nothing runs at the 6:30 PM release.
-- Before a commit: `pytest`, `ruff check . && ruff format --check .` and `node --check` on every
-  `.mjs` touched; then, with the owner's yes, commit under the configured identity and run
-  `python -m sutradhar repro check <slug>`.
+The pinned comment is posted and pinned by hand once the film is public (metadata.md has it ready).
+
+## Commits
+
+Before a commit: `pytest`, `ruff check . && ruff format --check .` and `node --check` on every `.mjs`
+touched; `pytest -m slow` too (it makes and schedules a whole film on a pretend YouTube) after a change
+to the run, `make` or the renderer. Then, with the owner's yes, commit under the configured identity
+and run `python -m sutradhar repro check <slug>`.
 
 ## Making a film again
 
@@ -297,6 +330,6 @@ the tools its `made_with` lists.
   ledger) and the story is free again. Tell the owner what failed.
 - **Another run holds the lock.** Wait for it. A lock left by a process that has ended is taken over.
 - **Start an episode over.** Delete `episodes/<slug>/state.json`; the documents stay.
-- **Publishing stopped.** Read the reason, fix it ([YouTube](INTEGRATIONS.md#youtube)), then publish
-  again: the ledger and the upload marker make a repeat safe.
+- **Scheduling stopped.** Read the reason, fix it ([YouTube](INTEGRATIONS.md#youtube)), then run the
+  film again: the ledger and the upload marker make a repeat safe.
 - **Stop everything.** `python -m sutradhar ledger pause --why "..."`: no run starts until `ledger resume`.
