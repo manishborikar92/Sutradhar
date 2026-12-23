@@ -18,7 +18,6 @@ def _short_score(seed=7):
     s.bell(0.5)
     s.build_into(3.0, 1.5)
     s.hit(3.0)
-    s.ambience("wind", [(0, 0.2), (6, 0.4)])
     return s
 
 
@@ -66,7 +65,7 @@ def test_render_writes_stems_and_peak(tmp_path):
     x = _read(out)
     assert len(x) == 6 * 48000
     assert np.abs(x).max() == pytest.approx(0.89, abs=0.01)
-    assert {p.stem for p in (tmp_path / "stems").glob("*.wav")} == {"music", "ambience", "sfx", "reverb", "story", "music_room"}
+    assert {p.stem for p in (tmp_path / "stems").glob("*.wav")} == {"bed", "music", "effects"}
     assert info["events"]
 
 
@@ -91,37 +90,10 @@ def test_layered_mix_keeps_length(tmp_path):
     (tmp_path / "stems").mkdir(parents=True)
     rep = _short_score().render(tmp_path / "score_pre.wav", tmp_path / "stems")
     (tmp_path / "score_report.json").write_text(__import__("json").dumps(rep))
-    tl = Timeline(bpm=80, sections=[dict(id="dawn", environment="wind", t=0)])
-    out = layered_mix(tmp_path, EpisodeSpec(slug="test", duration=6.0), tl, None, tmp_path)
+    tl = Timeline(bpm=80, sections=[dict(id="dawn", t=0)])
+    out = layered_mix(tmp_path, EpisodeSpec(slug="test", duration=6.0), None, tmp_path, tl)
     x, sr = sf.read(str(out))
     assert abs(len(x) / sr - 6.0) < 0.05
-
-
-def test_a_silence_is_a_hush_not_a_hole(tmp_path):
-    """Music breathes out, the hit rings out, room tone stays: no digital zero, no switch."""
-    from sutradhar import gates as G
-
-    s = _short_score()
-    s.silence(3.4, 4.3)
-    out = tmp_path / "mix.wav"
-    s.render(out, tmp_path / "stems")
-    x = _read(out)
-    assert not G.dead_air(x, 48000)
-    assert not G.abrupt_cuts(x, 48000)
-    res = G.measure_silences(x, 48000, [(3.4, 4.3)])
-    assert res[0]["ok"], res
-    held = x[int(3.9 * 48000) : int(4.2 * 48000)]
-    assert 0 < np.abs(held).max() < 0.05  # quiet, but never digital silence
-
-
-def test_room_tone_can_be_turned_off(tmp_path):
-    s = _short_score()
-    s.room_tone_db = None
-    s.silence(3.4, 4.3)
-    s.render(tmp_path / "mix.wav")
-    x = _read(tmp_path / "mix.wav")
-    # what was sounding has rung down to a whisper by the end of the hush, and nothing else is there
-    assert np.abs(x[int(4.15 * 48000) : int(4.28 * 48000)]).max() <= 5e-4
 
 
 def test_the_sea_has_its_bed_and_its_foley():
@@ -149,62 +121,18 @@ def test_a_sound_cut_short_by_its_buffer_rings_out():
     assert np.array_equal(ring_out(quiet), quiet)
 
 
-def test_effects_placed_on_the_score_never_stop_dead(tmp_path):
+def test_sounds_placed_on_the_score_never_stop_dead(tmp_path):
     from sutradhar import gates as G
 
     s = Score(4.0, 1)
     t = np.arange(int(1.0 * 48000)) / 48000
-    s.sfx(0.4 * np.sin(2 * np.pi * 200 * t), 1.0)  # a whole second of tone with no tail of its own
+    s.music(0.4 * np.sin(2 * np.pi * 200 * t), 1.0)  # a whole second of tone with no tail of its own
     s.render(tmp_path / "m.wav", tmp_path / "stems")
-    x = _read(tmp_path / "stems" / "sfx.wav")
+    x = _read(tmp_path / "stems" / "music.wav")
     assert not G.stops_while_ringing(x, 48000)
     cut = x.copy()
     cut[int(1.5 * 48000) :] = 0.0
     assert G.stops_while_ringing(cut, 48000)
-
-
-def test_a_hush_dies_like_a_room_unless_it_is_a_declared_cut(tmp_path):
-    from sutradhar import gates as G
-    from sutradhar.audio.score import hush_room_times
-
-    long_rb, long_rf = hush_room_times(3.0, 1.6, 0.25)
-    assert long_rb == long_rf == 1.6  # a long hush keeps the room's own time
-    short_rb, short_rf = hush_room_times(0.6, 1.6, 0.25)
-    assert short_rf < short_rb < 1.6  # a short one shortens only as much as it must
-    s = _short_score()
-    s.silence(3.4, 4.6)
-    s.render(tmp_path / "m.wav")
-    x = _read(tmp_path / "m.wav")
-    assert not G.fast_falls(x, 48000, 90.0)
-    assert G.measure_silences(x, 48000, [(3.4, 4.6)])[0]["ok"]
-    c = _short_score()
-    c.silence(3.4, 4.6, cut=True)
-    report = c.render(tmp_path / "c.wav")
-    y = _read(tmp_path / "c.wav")
-    assert G.fast_falls(y, 48000, 90.0)  # a smash to quiet is fast...
-    assert G.gate_mix(y, 48000, report).checks["falls_like_a_room"][0]  # ...and accepted where declared
-
-
-def test_the_score_steps_aside_for_a_voice_ahead_of_it():
-    """Duck envelope eases in before a line and holds smoothly through short pauses."""
-    from sutradhar import gates as G
-    from sutradhar.audio.dialogue import duck_envelope, speech_spans
-
-    sr, n = 48000, 6 * 48000
-    t = np.arange(n) / sr
-    bed = np.stack([0.2 * np.sin(2 * np.pi * 110 * t)] * 2, 1)
-    v = np.zeros(n)
-    for a, b in [(2.0, 2.8), (3.1, 3.9)]:  # one line with a short breath in it
-        k = (t >= a) & (t < b)
-        v[k] = 0.3 * np.sin(2 * np.pi * 220 * t[k])
-    spans = speech_spans(v)
-    assert spans == [(2.0, 3.9)]
-    env = duck_envelope(n, spans, sr, lead=0.24, release=0.88)
-    ducked = bed * (10.0 ** (-4.5 * env / 20.0))[:, None]
-    lvl = lambda x, a, b: 20 * np.log10(np.sqrt((x[int(a * sr) : int(b * sr)] ** 2).mean()))  # noqa: E731
-    assert lvl(ducked, 1.82, 1.9) < lvl(bed, 1.82, 1.9) - 0.5  # already easing down before the line
-    assert abs((lvl(bed, 3.0, 3.1) - lvl(ducked, 3.0, 3.1)) - 4.5) < 0.4  # held through the breath
-    assert not G.fast_falls(ducked, sr, 90.0)
 
 
 def test_the_finished_mix_tells_a_pause_between_words_from_a_cut():

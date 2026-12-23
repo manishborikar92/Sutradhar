@@ -2,11 +2,14 @@
 
 Spot effects: whoosh, riser, reverse_swell, impact, thunder, splash_hit, sparkle,
 chirp, fire_whoosh, metal_shing, gong, heartbeat, footstep, rumble.
-Beds (full-length, shaped with Score.ambience): wind, rain, roar, babble, fire, river_flow, sea.
+Beds (full-length): wind, rain, roar, babble, fire, river_flow, sea.
 The sea's creatures: wave_crash, serpent_hiss, rock_rumble, demon_growl.
 """
 
 from __future__ import annotations
+
+from functools import wraps
+from inspect import isfunction
 
 import numpy as np
 
@@ -640,3 +643,42 @@ FOLEY.update(
         "fall": lambda g: body_fall(g),
     }
 )
+
+
+# ---------------------------------------------------------------- what was made
+MADE: set[str] = set()  # effects a score made by hand since the last Score was made (Score resets it)
+_deep = 0
+
+
+def _remembered(fn):
+    """Record a use of this effect, but not of the effects it is itself built from."""
+
+    @wraps(fn)
+    def made(*a, **k):
+        global _deep
+        if not _deep:
+            MADE.add(fn.__name__)
+        _deep += 1
+        try:
+            return fn(*a, **k)
+        finally:
+            _deep -= 1
+
+    return made
+
+
+for _name, _fn in list(globals().items()):
+    if getattr(_fn, "__module__", "") == __name__ and isfunction(_fn) and not _name.startswith("_") and _fn not in BEDS.values():
+        globals()[_name] = _remembered(_fn)
+
+
+def effect(name: str, g: float = 1.0) -> np.ndarray:
+    """An effect by the name an event gives it."""
+    global _deep
+    if name not in FOLEY:
+        raise ValueError(f"no foley sound for event type {name!r} (known: {sorted(FOLEY)})")
+    _deep += 1  # asked for by name: the score reports that name, not the function behind it
+    try:
+        return FOLEY[name](g)
+    finally:
+        _deep -= 1

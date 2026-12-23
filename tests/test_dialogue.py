@@ -94,8 +94,8 @@ def test_the_mix_gate_holds_each_line_clear_of_the_bed():
     from sutradhar.gates import gate_mix
 
     v, loud = _line_over(0.25)
-    assert not gate_mix(loud + v, SR, {}, voice=v, bed=loud).checks["voices_clear_of_the_bed"][0]
+    assert not gate_mix(loud + v, SR, voice=v, bed=loud).checks["voices_clear_of_the_bed"][0]
     dip = clearing_dip(v, loud, speech_spans(v), 6.0, 12.0)
     cleared = loud * (10.0 ** (-dip / 20.0))[:, None]
-    assert gate_mix(cleared + v, SR, {}, voice=v, bed=cleared).checks["voices_clear_of_the_bed"][0]
-    assert "voices_clear_of_the_bed" not in gate_mix(loud + v, SR, {}).checks
+    assert gate_mix(cleared + v, SR, voice=v, bed=cleared).checks["voices_clear_of_the_bed"][0]
+    assert "voices_clear_of_the_bed" not in gate_mix(loud + v, SR).checks

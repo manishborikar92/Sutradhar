@@ -32,17 +32,19 @@ class Mood:
     shape: str  # rise, fall, arch or hover
     notes: tuple[int, int] = (3, 6)  # notes in a phrase, fewest and most
     ornament: float = 0.3  # how often a note is approached by a glide from its neighbour
+    lead: str = "bansuri"  # the instrument the mood is heard on unless the film asks for another
 
 
 MOODS: dict[str, Mood] = {
     "still": Mood(3, 7, (-1, 0, 1), (4, 6, 8), 2.0, "hover", (2, 3), 0.5),
     "calm": Mood(3, 8, (-1, 1), (2, 3, 4), 1.0, "arch", (3, 4), 0.4),
     "tender": Mood(2, 8, (-2, -1, 1, 2), (1, 1, 2, 3), 1.0, "arch", (4, 6), 0.4),
-    "sorrow": Mood(-1, 5, (-2, -1, -1, 1), (2, 3, 4), 1.5, "fall", (3, 5), 0.6),
-    "tension": Mood(-2, 3, (-1, 0, 1), (1, 1, 2), 1.0, "hover", (4, 6), 0.2),
+    "sorrow": Mood(-1, 5, (-2, -1, -1, 1), (2, 3, 4), 1.5, "fall", (3, 5), 0.6, "ravanhatta"),
+    "tension": Mood(-2, 3, (-1, 0, 1), (1, 1, 2), 1.0, "hover", (4, 6), 0.2, "ravanhatta"),
     "hope": Mood(2, 9, (-1, 1, 1, 2), (1, 2, 2, 3), 1.0, "rise", (4, 6), 0.4),
+    "wonder": Mood(4, 11, (-2, -1, 1, 2), (1, 2, 2, 4), 1.0, "arch", (3, 5), 0.2, "santoor"),
     "divine": Mood(5, 11, (-1, 1, 2), (2, 3, 4, 6), 1.0, "rise", (3, 5), 0.5),
-    "joy": Mood(4, 10, (-2, -1, 1, 2), (1, 1, 1, 2), 0.5, "arch", (5, 7), 0.3),
+    "joy": Mood(4, 10, (-2, -1, 1, 2), (1, 1, 1, 2), 0.5, "arch", (5, 7), 0.3, "veena"),
     "prayer": Mood(0, 5, (-1, 0, 1), (3, 4, 6), 1.5, "hover", (2, 4), 0.6),
 }
 

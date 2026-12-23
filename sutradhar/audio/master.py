@@ -1,5 +1,5 @@
-"""Mastering: gentle glue compression (voices and stems are layered before mastering),
-static gain to the loudness target, and a 4x-oversampled peak limiter (FFmpeg).
+"""Mastering: one fixed gain to the loudness target and a 4x-oversampled peak limiter (FFmpeg). There is
+no compressor: it would turn the background up in every breath of the voice.
 
 Targets are the arguments of :func:`master`: -14 LUFS integrated and
 <= -1.5 dBTP, 48 kHz stereo 16-bit.
@@ -12,7 +12,6 @@ import re
 import subprocess
 from pathlib import Path
 
-COMP = "acompressor=threshold=-18dB:ratio=1.6:attack=30:release=350:makeup=2"
 LIMIT = "aresample=192000,alimiter=limit={lim}:attack=2:release=80:level=disabled,aresample=48000"
 
 
@@ -47,11 +46,11 @@ def master(src: Path, out: Path, lufs: float = -14.0, true_peak: float = -1.5) -
     limiter = LIMIT.format(lim=lim)
     gain = 0.0
     for _ in range(4):
-        got = _measure_chain(src, f"{COMP},volume={gain}dB,{limiter}")
+        got = _measure_chain(src, f"volume={gain}dB,{limiter}")
         if abs(got - lufs) < 0.15:
             break
         gain = round(gain + (lufs - got), 2)
-    p = _ff(["-y", "-i", str(src), "-af", f"{COMP},volume={gain}dB,{limiter}", "-ar", "48000", "-c:a", "pcm_s16le", str(out)])
+    p = _ff(["-y", "-i", str(src), "-af", f"volume={gain}dB,{limiter}", "-ar", "48000", "-c:a", "pcm_s16le", str(out)])
     if p.returncode:
         raise RuntimeError("mastering failed: " + p.stderr[-400:])
     res = measure(out)

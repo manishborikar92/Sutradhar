@@ -72,10 +72,12 @@ def pad_tone(dur: float, freqs, a=1.5, r=1.8, cutoff=1800, det=0.12, voices=5) -
             d = (v - (voices - 1) / 2) * det
             fv = f * 2 ** (d / 12)
             ph = rng().random()
-            s = np.zeros(n)
-            for h in range(1, int(min(40, cutoff * 2.5 / fv)) + 1):
-                s += np.sin(2 * np.pi * fv * h * t + ph * h) / h
-            y += pan(s, (v / max(1, voices - 1) * 2 - 1) * 0.7) / voices
+            z = np.exp(1j * (2 * np.pi * fv * t + ph))
+            s = np.zeros(n, complex)  # the sum of sin(h x) / h, by Horner's rule: a sine for every h is ten times the work
+            for h in range(int(min(40, cutoff * 2.5 / fv)), 0, -1):
+                s += 1 / h
+                s *= z
+            y += pan(s.imag, (v / max(1, voices - 1) * 2 - 1) * 0.7) / voices
     y = lp(y, cutoff, 2)
     return y * env_adsr(n, a, 0.1, 1.0, r)[:, None] / max(1, len(freqs)) * 0.5
 
@@ -212,7 +214,7 @@ def brass(freqs, dur: float, g: float = 1.0, cut0: float = 400, cut1: float = 32
 
 @instrument("strings")
 def string_note(f: float, dur: float = 0.24, cutoff: float = 900) -> np.ndarray:
-    """Short bowed-string stab for driving ostinatos."""
+    """A quick bowed-string stab for driving ostinatos."""
     n = samples(dur)
     t = tt(n)
     s = sum(np.sin(2 * np.pi * f * h * t) / h for h in range(1, 14))
