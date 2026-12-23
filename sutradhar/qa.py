@@ -18,7 +18,7 @@ MAX_FILE_BYTES = 134_217_728  # 128 MiB: a three-minute film at the renderer's 6
 
 
 def contact_sheet(images: list[Image.Image], labels: list[str], cols: int = 6, w: int = 270) -> Image.Image:
-    h = int(w * 16 / 9)
+    h = round(w * images[0].height / images[0].width)  # every image in the film's own shape
     cols = max(1, min(cols, len(images)))  # a short sheet is only as wide as its images
     rows = math.ceil(len(images) / cols)
     sheet = Image.new("RGB", (cols * w, rows * h), (10, 10, 14))

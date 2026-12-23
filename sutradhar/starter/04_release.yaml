@@ -12,11 +12,11 @@ description: |
 #   before "more". Then two or three sentences on what the story is.
 pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
 tags: []                  # a few search phrases: the story, its characters, its text
-hashtags: ["#Shorts"]     # 2-5, one word each
-thumbnail:                # 9:16 Hinglish lockup in the upper sky, drawn captions off (`python -m sutradhar thumbnail <slug>`)
-  eyebrow: ""             # optional short Hinglish story tag for the gold top pill (e.g. "Kathopanishad")
+hashtags: []              # 2-5, one word each; the format's own first (config.yaml release.format_hashtag)
+thumbnail:                # a Hinglish lockup in the upper sky, in the film's own shape, drawn captions off (`python -m sutradhar thumbnail <slug>`)
+  eyebrow: ""             # optional short Hinglish story tag for the gold top pill, such as the text it comes from
   headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
-  kicker: ""              # optional short Hinglish context pill below the headline (e.g. "Nachiketa vs Yamraj")
+  kicker: ""              # optional short Hinglish context pill below the headline, such as who faces whom
   options:                # three frames, at least a second apart: hero shot, two-shot/confrontation, payoff
     - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), eyebrow/headline/kicker overrides
     - {t: 1.0}

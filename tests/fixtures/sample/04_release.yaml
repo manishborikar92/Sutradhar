@@ -20,5 +20,5 @@ thumbnail:
   options:
     - {t: 1.5}
     - {t: 9.0, headline: "Rishi Ko Pranaam"}
-    - {t: 13.0, headline: "Aashirwad Mila"}
+    - {t: 19.0, headline: "Aashirwad Mila"}
   pick: 2

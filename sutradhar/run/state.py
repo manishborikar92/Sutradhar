@@ -19,8 +19,11 @@ from pydantic import BaseModel
 
 from ..ledger import now
 
-STAGES = ("preflight", "ideate", "claim", "research", "story", "script", "voice", "plan", "film", "storyboard", "make", "review", "package")
-StageStatus = Literal["pending", "done", "skipped", "needs_author", "blocked", "failed"]
+STAGES = (
+    *("preflight", "ideate", "claim", "research", "story", "script", "go_ahead", "voice", "plan", "staging"),
+    *("film", "storyboard", "make", "review", "package", "schedule"),
+)
+StageStatus = Literal["pending", "done", "skipped", "needs_author", "ask_owner", "blocked", "failed"]
 STATE_FILE = "state.json"
 LOCK_FILE = ".run.lock"
 
@@ -42,6 +45,7 @@ class RunState(BaseModel):
     updated_at: str = ""
     stages: dict[str, StageState] = {}
     costs: dict[str, float] = {}  # voice_chars, renders, render_seconds, ...
+    asked: dict[str, str] = {}  # {stage: digest of what the owner was last shown there}, until they say yes
     log: list[dict] = []  # {at, stage, status, detail}
 
     def stage(self, name: str) -> StageState:

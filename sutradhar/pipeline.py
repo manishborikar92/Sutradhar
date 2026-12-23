@@ -22,9 +22,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
+from collections import Counter
 from pathlib import Path
 
 import soundfile as sf
+import yaml
 
 from . import captions, film
 from . import gates as G
@@ -33,13 +36,16 @@ from .audio.layered import layered_mix
 from .audio.master import master as master_audio
 from .audio.score import Score
 from .audio.theory import tonic_hz
-from .config import film_config, format_of
+from .config import config, film_config, format_of
 from .documents import load_all, load_doc
 from .episode import EpisodeSpec, load_episode
 from .ledger import load_registry
+from .ledger.model import OUT
 from .paths import build_dir, episode_dir, film_dir
 from .qa import qa
 from .review import review
+
+FINISHED = ("produced", "packaged", *OUT)  # films that exist: a new one is compared with them
 
 
 class GateFailed(RuntimeError):
@@ -47,11 +53,6 @@ class GateFailed(RuntimeError):
 
 
 # ------------------------------------------------------------------ pre-production
-def spoken_end(words: dict) -> float | None:
-    """When the recorded narration's last word ends, in film time; None before there are takes."""
-    return max((w[2] for line in words.values() for w in line), default=None)
-
-
 def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     """Every pre-production gate in order. A missing document is a failed gate."""
     edir = episode_dir(root, slug)
@@ -73,7 +74,8 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     written = d["script"] is not None and bool(d["script"].lines)  # the untouched starter is no script
     words = film.words(root, slug, d["timeline"]) if (b and b.voice and written and d["timeline"]) else {}
     if written or (b and b.voice):  # a narrated film needs its script; a written one is checked anyway
-        script_gate = G.gate_script(d["script"], d["research"], b, duration, root, spoken_end=spoken_end(words)) if written else None
+        measured = film.recorded_end(root, slug, d["script"], d["timeline"]) if written and b and b.voice else None
+        script_gate = G.gate_script(d["script"], d["research"], b, duration, root, spoken_end=measured) if written else None
         out.append(script_gate or missing("script", "01_story/script.yaml"))
     if written and b and b.voice:  # read through before any voice is recorded
         out.append(G.gate_read_through(d["read_through"], d["script"], root))
@@ -82,7 +84,57 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     out.append(G.gate_timeline(d["timeline"], duration, words=words, root=root, fmt=fmt) if d["timeline"] else missing("timeline", "03_timeline.yaml"))
     if narrated(root, slug, d):
         out.append(voice_gate(root, slug, d, duration))
-    return out
+    return [weigh(root, slug, g) for g in out]
+
+
+def choices(root: Path, slug: str) -> dict[str, str]:
+    """The advice this film goes against, and why: `because` in episodes/<slug>/choices.yaml."""
+    p = episode_dir(root, slug) / "choices.yaml"
+    d = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
+    return {str(k): str(v or "").strip() for k, v in (d.get("because") or {}).items()}
+
+
+def weigh(root: Path, slug: str, g: G.GateResult) -> G.GateResult:
+    """The gate with the film's own reasons laid beside it. A reason that cannot count fails it."""
+    why = choices(root, slug)
+    bad = [f"{k} is not advice, so no reason sets it aside: fix the film" for k in why if k not in G.ADVICE]
+    bad += [f"{k}: say why in a sentence, what this film gains by it" for k, v in why.items() if k in G.ADVICE and len(v) < G.MIN_REASON]
+    if bad:
+        g.add("choices_say_why", False, "; ".join(bad))
+    g.reasons = {k: v for k, v in why.items() if len(v) >= G.MIN_REASON}
+    return g
+
+
+def worn_rules(root: Path) -> list[str]:
+    """Advice that three films or more went against: the rule may be wrong, and is put to the owner."""
+    n = Counter(k for f in (root / "episodes").glob("*/choices.yaml") for k in choices(root, f.parent.name) if k in G.ADVICE)
+    return sorted(k for k, films in n.items() if films >= 3)
+
+
+def look(root: Path, slug: str) -> dict:
+    """What a viewer would know a film by: its first and last line, where it opens, its colours."""
+    d = load_all(episode_dir(root, slug))
+    lines = [ln for ln in d["script"].lines if ln.text.strip()] if d["script"] else []
+    told = [ln.text for ln in lines if ln.kind != "framing"] or [ln.text for ln in lines]
+    f = episode_dir(root, slug) / "film.mjs"
+    first = re.search(r"place:\s*['\"](\w+)", f.read_text(encoding="utf-8")) if f.exists() else None
+    sets = {p.id: p.set for p in d["bible"].places} if d["bible"] else {}
+    return {
+        "slug": slug,
+        "opening": told[0] if told else "",
+        "closing": lines[-1].text if lines else "",
+        "place": sets.get(first.group(1), "") if first else "",
+        "palette": d["bible"].palette if d["bible"] else [],
+    }
+
+
+def fresh_gate(root: Path, slug: str) -> G.GateResult:
+    """This film beside the last few the channel made (topics.recent_window)."""
+    led = _ledger(root)
+    films = [v for v in led.videos if v.slug != slug and v.status in FINISHED and (episode_dir(root, v.slug) / "film.mjs").exists()] if led else []
+    films.sort(key=lambda v: v.approved_at)
+    recent = films[-config(root)["topics"]["recent_window"] :]
+    return weigh(root, slug, G.gate_fresh(look(root, slug), [look(root, v.slug) for v in recent]))
 
 
 def narrated(root: Path, slug: str, d: dict | None = None) -> bool:
@@ -129,6 +181,7 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
     bible = load_doc(edir, "bible")
     s = Score(spec.duration, spec.seed, tonic=tonic_hz(bible.music.tonic))
     s.timeline = tl.model_dump()
+    s.mode = bible.music.mode
     plan = film_dir(root, spec.slug) / "plan.json"
     s.shots = json.loads(plan.read_text(encoding="utf-8"))["shots"] if plan.exists() else []
     mod.compose(s, {**tl.cues, **spec.cues})
@@ -141,16 +194,15 @@ def build_score(root: Path, spec: EpisodeSpec) -> dict:
 def sound_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
     adir = build_dir(root, spec.slug) / "audio"
     pre, _ = sf.read(str(adir / "score_pre.wav"))
-    music, _ = sf.read(str(adir / "stems" / "music.wav"))
-    effects, _ = sf.read(str(adir / "stems" / "sfx.wav"))
+    bed, music, effects = (sf.read(str(adir / "stems" / f"{k}.wav"))[0] for k in ("bed", "music", "effects"))
     edir = episode_dir(root, spec.slug)
     ensemble = load_doc(edir, "bible").music.ensemble
     tl = load_doc(edir, "timeline")
-    g = G.gate_sound(tl, score_report, pre, SR, music=music, ensemble=ensemble, effects=effects)
+    g = G.gate_sound(score_report, pre, SR, background=bed + music, effects=effects, ensemble=ensemble)
     from .gates.continuity import check_score
 
-    check_score(g, tl, score_report, adir)
-    return g
+    check_score(g, tl, score_report)
+    return weigh(root, spec.slug, g)
 
 
 def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
@@ -158,22 +210,20 @@ def mix_gate(root: Path, spec: EpisodeSpec, score_report: dict) -> G.GateResult:
     stands clear of the score under it."""
     adir = build_dir(root, spec.slug) / "audio"
     mix, sr = sf.read(str(adir / "master_mix.wav"))
-    voice = bed = None
-    if (adir / "voice_mixed.wav").exists() and (adir / "bed.wav").exists() and narrated(root, spec.slug):
-        voice, _ = sf.read(str(adir / "voice_mixed.wav"))
-        bed, _ = sf.read(str(adir / "bed.wav"))
-    g = G.gate_mix(mix, sr, score_report, voice=voice, bed=bed)
+    bed, _ = sf.read(str(adir / "bed.wav"))
+    voice = sf.read(str(adir / "voice_mixed.wav"))[0] if narrated(root, spec.slug) else None
+    g = G.gate_mix(mix, sr, voice=voice, bed=bed)
     from .gates.continuity import check_mix
 
     check_mix(g, load_doc(episode_dir(root, spec.slug), "timeline"), score_report, adir, mix)
-    return g
+    return weigh(root, spec.slug, g)
 
 
 def build_master(root: Path, spec: EpisodeSpec) -> dict:
     adir = build_dir(root, spec.slug) / "audio"
     tl = load_doc(episode_dir(root, spec.slug), "timeline")
     script = load_doc(episode_dir(root, spec.slug), "script") if narrated(root, spec.slug) else None
-    src = layered_mix(root, spec, tl, script, adir)
+    src = layered_mix(root, spec, script, adir, tl)
     res = master_audio(src, adir / "master_mix.wav", spec.master.lufs, spec.master.true_peak)
     (adir / "master_report.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
@@ -189,27 +239,35 @@ def library_gate(root: Path) -> tuple[G.GateResult, dict]:
 def cast_gate(root: Path, slug: str) -> tuple[G.GateResult, dict]:
     """The film's own cast: every puppet the library's design, recognisable, unlike the others."""
     rep = film.cast(root, slug)
-    return G.gate_cast(rep, "cast"), rep
+    return weigh(root, slug, G.gate_cast(rep, "cast")), rep
 
 
 def plan_gate(root: Path, slug: str) -> tuple[G.GateResult, dict]:
     """The director's plan for film.mjs, and whether it is paced and varied like the references."""
     p = film.plan(root, slug)
     bible = load_doc(episode_dir(root, slug), "bible")
-    return G.gate_plan(p, film_config(root, slug)["film"], {x.id for x in bible.places} if bible else None), p
+    return weigh(root, slug, G.gate_plan(p, film_config(root, slug)["film"], {x.id for x in bible.places} if bible else None)), p
+
+
+def action_gate(root: Path, slug: str) -> G.GateResult:
+    """What the characters do, checked on every frame without drawing one."""
+    return weigh(root, slug, G.gate_action(film.facts(root, slug)))
 
 
 def continuity_gate(root: Path, slug: str, shots: list[dict]) -> tuple[G.GateResult, dict]:
     """The storyboard, and whether everyone the story and the narration put in a moment is seen."""
     d = load_all(episode_dir(root, slug))
     board = film.storyboard(root, slug, shots)
-    return G.gate_continuity(board["stills"], d["story"], d["bible"], film.script_lines(root, slug), format_of(root, slug).safe), board
+    g = G.gate_continuity(
+        board["stills"], d["story"], d["bible"], film.script_lines(root, slug), format_of(root, slug), film_config(root, slug)["film"]["max_frame_ms"]
+    )
+    return weigh(root, slug, g), board
 
 
 def render_gate(root: Path, slug: str, mp4: Path) -> tuple[G.GateResult, dict]:
     """The finished film measured the way a viewer feels it, against the reference films."""
     m = G.measure(str(mp4), format_of(root, slug).size)
-    return G.gate_render(m, film_config(root, slug)["film"]["reference"]), m
+    return weigh(root, slug, G.gate_render(m, film_config(root, slug)["film"]["reference"])), m
 
 
 # ------------------------------------------------------------------ the whole film
@@ -230,7 +288,11 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     _stop("cast gate", [cast_g])
     plan_g, plan = plan_gate(root, slug)
     log(f"      {len(plan['shots'])} shots; plan gate {'PASS' if plan_g.passed else 'FAIL'}")
-    _stop("plan gate", [plan_g])
+    fresh = fresh_gate(root, slug)
+    _stop("plan gate", [plan_g, fresh])
+    action = action_gate(root, slug)
+    log(f"      every frame's actions; action gate {'PASS' if action.passed else 'FAIL'}")
+    _stop("action gate", [action])
     log("[3/8] score")
     sr = build_score(root, spec)
     sound = sound_gate(root, spec, sr)
@@ -247,7 +309,7 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     _stop("continuity gate", [cont])
     tl = film.anchored_timeline(root, slug)
     captions.write(tl, build_dir(root, slug) / "output", words=film.words(root, slug, tl))
-    results = [*pre, cast_g, plan_g, sound, mixed, cont]
+    results = [*pre, cast_g, plan_g, fresh, action, sound, mixed, cont]
     result = {"score": sr, "master": mr, "storyboard": board["sheet"], "gates": [r.as_dict() for r in results]}
     if skip_render:
         return result

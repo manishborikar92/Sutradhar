@@ -1,4 +1,4 @@
-"""Sutradhar: make a finished, reviewed Short from an episode folder.
+"""Sutradhar: make a finished, reviewed film from an episode folder.
 
 Episodes
     python -m sutradhar new <slug>       scaffold episodes/<slug>/ from the starter
@@ -79,9 +79,8 @@ from .ledger import Candidate, Ledger, LedgerError, check, load_research, resolv
 from .ledger.model import LIVE
 from .paths import ROOT, STARTER, build_dir, episode_dir
 from .qa import qa
-from .review import approve, record_approval
 
-COMMANDS = ("new", "status", "check", "plan", "storyboard", "score", "make", "qa", "approve")
+COMMANDS = ("new", "status", "check", "plan", "storyboard", "score", "make", "qa")
 
 
 def new(slug: str) -> int:
@@ -100,11 +99,6 @@ def new(slug: str) -> int:
 def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
     if cmd == "new":
         return new(slug)
-    if cmd == "approve":
-        bd = build_dir(ROOT, slug)
-        rec = approve(bd / "review", bd / "output" / f"{slug}.mp4")
-        print(json.dumps({"approved": rec, "ledger": record_approval(ROOT, slug, rec)}, indent=2, ensure_ascii=False))
-        return 0
     if cmd == "make":
         res = P.make(ROOT, slug, workers=workers)
         return 0 if res["qa"]["passed"] else 2
@@ -122,7 +116,7 @@ def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
     if cmd in ("plan", "storyboard"):
         cg, _ = P.cast_gate(ROOT, slug)
         g, plan = P.plan_gate(ROOT, slug)
-        gates = [cg, g]
+        gates = [cg, g, P.action_gate(ROOT, slug)]
         if cmd == "storyboard":
             cont, board = P.continuity_gate(ROOT, slug, plan["shots"])
             gates.append(cont)
@@ -248,7 +242,7 @@ def run_cmd(a) -> int:
     from .run import run as run_film
     from .run.orchestrator import EXIT
 
-    res = run_film(ROOT, a.slug, story=a.story, topics=Path(a.topics) if a.topics else None, pick=a.pick, workers=a.workers)
+    res = run_film(ROOT, a.slug, story=a.story, topics=Path(a.topics) if a.topics else None, pick=a.pick, workers=a.workers, approved=a.approved)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return EXIT.get(res["status"], 1)
 
@@ -300,6 +294,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--topics", help="the topic research file to choose the story from (research/topics/)")
     r.add_argument("--pick", help="with --topics: this proposal instead of the top-ranked one")
     r.add_argument("--story", help="a recorded story to make again (its earlier film withdrawn)")
+    r.add_argument("--approved", metavar="WORDS", help="the owner said yes to what this film last stopped to show them: their own words")
     r.add_argument("--workers", type=int, default=4)
     ca = sub.add_parser("cast", help="review the cast library: no two characters alike")
     ca.add_argument("--try", dest="try_file", help="a JSON list of designs to measure against the library")

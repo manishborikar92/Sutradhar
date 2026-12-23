@@ -11,7 +11,6 @@ from conftest import SAMPLE, SAMPLE_DIR, STORIES, TOPICS, link_dir
 from sutradhar import cli
 from sutradhar.gates import GateResult
 from sutradhar.ledger import Ledger, choose, load_research
-from sutradhar.ledger.roadmap import place
 from sutradhar.paths import ROOT
 from sutradhar.run import orchestrator as O
 from sutradhar.run.preflight import preflight, record_voice_usage, voice_budget
@@ -62,7 +61,7 @@ def fake(monkeypatch):
         return out
 
     orig_claim = O.STAGE_FUNCS["claim"]
-    for name in ("research", "story", "plan", "film", "storyboard", "review"):
+    for name in ("research", "story", "go_ahead", "plan", "staging", "film", "storyboard", "review", "schedule"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name))
     monkeypatch.setitem(O.STAGE_FUNCS, "make", stage("make", paid=True))
     monkeypatch.setitem(O.STAGE_FUNCS, "claim", stage("claim", real=claim_non_narrated))
@@ -113,14 +112,9 @@ def test_a_picked_proposal_is_used_and_a_made_story_refused(root):
     assert res["status"] == "blocked" and res["stage"] == "claim"
 
 
-def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeypatch):
+def test_a_run_packages_a_film_once_and_never_commits(root, fake, monkeypatch):
     calls, _ = fake
     res = O.run(root, topics=TOPICS)
-    assert res["status"] == "needs_author" and res["stage"] == "package" and "choose the playlist" in res["message"]
-    led = Ledger.load(root)
-    place(led, "kaliya", "shiva-tests", title="Tests", about="A playlist for the tests.", why="none suits")
-    led.save()
-    res = O.run(root, "kaliya")
     assert res["status"] == "needs_author" and res["stage"] == "package"
     assert res["write"] == ["episodes/kaliya/04_release.yaml"] and (root / "episodes/kaliya/04_release.yaml").exists()
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
@@ -135,7 +129,7 @@ def test_unified_run_packages_and_never_publishes_or_commits(root, fake, monkeyp
     assert calls["make"] == 1, "a finished film is not rendered again"
 
 
-@pytest.mark.parametrize("stage", ["claim", "research", "story", "plan", "film", "storyboard", "make", "review"])
+@pytest.mark.parametrize("stage", ["claim", "research", "story", "go_ahead", "plan", "staging", "film", "storyboard", "make", "review", "schedule"])
 def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fake, monkeypatch, stage):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     calls, kill = fake
@@ -316,3 +310,46 @@ def test_story_runs_before_script_and_the_storyboard_is_signed_off_before_make(t
     tl = edir / "03_timeline.yaml"
     tl.write_text(tl.read_text(encoding="utf-8") + "\n# retimed\n", encoding="utf-8")
     assert not film.storyboard_approved(tmp_path, SAMPLE), "a retimed film is looked at again"
+
+
+# ------------------------------------------------------------------ the owner's yes
+def stop_at(c, stage, shown):
+    return O._owner(c, stage, shown, "look at this", {"what": shown})
+
+
+def test_a_yes_covers_one_stop_and_exactly_what_was_shown(tmp_path):
+    c = O.Ctx(tmp_path, "film", load_state(tmp_path, "film"))
+    assert stop_at(c, "go_ahead", "v1").status == "ask_owner"
+    assert stop_at(c, "go_ahead", "v1").show == {"what": "v1"}, "asked again, it shows the same"
+    c.approved = "yes"
+    changed = stop_at(c, "go_ahead", "v2")
+    assert changed.status == "ask_owner" and "changed since" in changed.message
+    assert stop_at(c, "go_ahead", "v2") is None, "now v2 is what they were shown"
+    assert O._yes(c) == "yes" and not c.approved and not c.state.asked
+    assert stop_at(c, "schedule", "film").status == "ask_owner", "one yes never passes two stops"
+
+
+def test_a_yes_goes_with_a_film_that_is_waiting(root, fake, monkeypatch):
+    assert "slug" in O.run(root, approved="yes")["message"]
+    assert not list((root / "episodes").glob("*/state.json")), "a stray yes starts nothing"
+    O.run(root, topics=TOPICS)
+    res = O.run(root, "kaliya", approved="yes")
+    assert res["status"] == "blocked" and "not waiting for the owner" in res["message"]
+    assert O.run(root, "kaliya", approved="  ")["status"] == "blocked"
+
+
+def test_the_owners_yes_is_kept_for_the_words_they_read(tmp_path):
+    from sutradhar.run import approval as A
+
+    e = tmp_path / "episodes" / "film" / "01_story"
+    e.mkdir(parents=True)
+    shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
+    script = "lines:\n  - {{ id: a, text: {text}, direction: {how}, facts: [f] }}\n"
+    (e / "script.yaml").write_text(script.format(text="नमस्ते", how="warmly"), encoding="utf-8")
+    A.give(tmp_path, "film", "go_ahead", A.script_shown(tmp_path, "film"), "haan", 100)
+    A.spend(tmp_path, "film", 30)
+    assert A.chars_left(tmp_path, "film") == 70 and A.load(tmp_path, "film")["go_ahead"].words == "haan"
+    (e / "script.yaml").write_text(script.format(text="नमस्ते", how="awed"), encoding="utf-8")
+    assert A.chars_left(tmp_path, "film") == 70, "a direction is not a word they read"
+    (e / "script.yaml").write_text(script.format(text="प्रणाम", how="awed"), encoding="utf-8")
+    assert A.chars_left(tmp_path, "film") == 0

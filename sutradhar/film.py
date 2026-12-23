@@ -49,6 +49,21 @@ def words(root: Path, slug: str, tl=None) -> dict[str, list]:
     return film_words(load_doc(edir, "script"), tl, load_manifest(root, slug))
 
 
+def recorded_end(root: Path, slug: str, script, tl=None) -> float | None:
+    """When the narration's last word ends, from its takes: where the timeline places them, or laid end
+    to end before it does. None while a line still has to be recorded and nothing is placed."""
+    from .voice.assemble import place, suggest_times
+    from .voice.takes import load_manifest, plan
+
+    takes = load_manifest(root, slug)
+    placed = place(script, tl, takes)[0] if tl else []
+    if placed:
+        return max(p.end for p in placed)
+    if plan(root, slug, script).make:
+        return None
+    return max((end for _, end in suggest_times(script, takes).values()), default=None)
+
+
 def anchored_timeline(root: Path, slug: str, w: dict | None = None):
     """The timeline with every word-synced event placed at its word."""
     from .voice.assemble import word_anchor
@@ -96,6 +111,14 @@ def plan(root: Path, slug: str) -> dict:
     export(root, slug)
     out = film_dir(root, slug) / "plan.json"
     _node(root, slug, "--plan", str(out))
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def facts(root: Path, slug: str) -> dict:
+    """What every frame of the film shows, said by the code that draws it (gates.gate_action reads it)."""
+    export(root, slug)
+    out = film_dir(root, slug) / "facts.json"
+    _node(root, slug, "--facts", str(out))
     return json.loads(out.read_text(encoding="utf-8"))
 
 
@@ -160,6 +183,15 @@ def script_lines(root: Path, slug: str, w: dict | None = None) -> list[tuple[str
     return [(x.text, x.t0, x.t1, off.get(x.id, [])) for x in tl.texts] if tl else []
 
 
+def stills(root: Path, slug: str, times: list[float], out: Path, *, file: str = "film.mjs") -> list[Path]:
+    """The film's frames at these times, or another film file's of the episode (a staging trial)."""
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.png"):
+        old.unlink()
+    _node(root, slug, "--film", file, "--stills", ",".join(f"{t:.2f}" for t in times), "--out", str(out))
+    return [out / x["file"] for x in json.loads((out / "stills.json").read_text(encoding="utf-8"))]
+
+
 def storyboard(root: Path, slug: str, shots: list[dict] | None = None) -> dict:
     """A frame from each shot (at film.storyboard_at of its length) and from the middle of each
     narration line, with who is on screen in each. Writes the contact sheet of the shots."""
@@ -169,12 +201,9 @@ def storyboard(root: Path, slug: str, shots: list[dict] | None = None) -> dict:
     line_t = [round((a + b) / 2, 2) for _, a, b, _ in script_lines(root, slug)]
     times = sorted(set(shot_t) | set(line_t))
     out = film_dir(root, slug) / "storyboard"
-    out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("*.png"):
-        old.unlink()
-    _node(root, slug, "--stills", ",".join(f"{t:.2f}" for t in times), "--out", str(out))
-    stills = json.loads((out / "stills.json").read_text(encoding="utf-8"))
-    by_t = {round(x["t"], 2): x for x in stills}
+    stills(root, slug, times, out)
+    seen = json.loads((out / "stills.json").read_text(encoding="utf-8"))
+    by_t = {round(x["t"], 2): x for x in seen}
     ims = [Image.open(out / by_t[t]["file"]) for t in shot_t]
     labels = [f"{t:.1f}s {s['size'] or ''}" for t, s in zip(shot_t, shots, strict=True)]
     sheet = out / "storyboard.jpg"
@@ -183,7 +212,7 @@ def storyboard(root: Path, slug: str, shots: list[dict] | None = None) -> dict:
 
     bible = load_doc(episode_dir(root, slug), "bible")
     cast = cast_sheet([c.identity for c in bible.cast], out / "cast.png") if bible else None
-    return {"sheet": str(sheet), "cast": str(cast) if cast else None, "stills": stills, "shots": len(shot_t)}
+    return {"sheet": str(sheet), "cast": str(cast) if cast else None, "stills": seen, "shots": len(shot_t)}
 
 
 def render(root: Path, slug: str, *, workers: int = 4) -> Path:
@@ -210,11 +239,11 @@ def posters(root: Path, slug: str, items: list[dict], out_dir: Path) -> list[dic
 
 # ---------------------------------------------------------------- the storyboard's sign-off
 def _fingerprint(root: Path, slug: str) -> str:
-    """What the storyboard shows: film.mjs, the documents it is timed and cast from, and the
+    """What the storyboard shows: film.mjs and the files beside it, the documents it is timed and cast from, and the
     theatre library."""
     h = hashlib.sha256()
     e = episode_dir(root, slug)
-    files = [e / "film.mjs", e / "02_bible.yaml", e / "03_timeline.yaml", e / "voice" / "manifest.json"]
+    files = [*sorted(e.glob("*.mjs")), e / "02_bible.yaml", e / "03_timeline.yaml", e / "voice" / "manifest.json"]
     files += [e / "01_story" / "beats.yaml", e / "01_story" / "script.yaml"]
     files += sorted(p for p in THEATRE.rglob("*.mjs") if "node_modules" not in p.parts)
     for p in files:

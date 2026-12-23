@@ -2,7 +2,7 @@
 director planned (shots.jpg), the middle of every story beat (beats.jpg), the film every 2 s
 (timeline.jpg), the model sheet of the cast (cast.png), every gate's report, the film's
 measurements against the reference films (measures.json) and REVIEW.md: the checklist a person
-ticks after watching the film. `approve` refuses until every line is ticked, every gate passed and
+ticks after watching the film. `sign_off` refuses until every line is ticked, every gate passed and
 the video is unchanged."""
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ class ReviewError(RuntimeError):
 
 
 # The visual inspection the gates cannot do. Every line must be ticked ([x]) by whoever
-# watched the film before `approve` signs it off.
+# watched the film before `sign_off` passes it.
 REVIEW_ITEMS = [
     (
         "Characters",
@@ -118,7 +118,7 @@ def review_checklist(slug: str, mp4: Path, gate_results: list[GateResult]) -> st
     return "\n".join(lines)
 
 
-def approve(review_dir: Path, mp4: Path) -> dict:
+def sign_off(review_dir: Path, mp4: Path) -> dict:
     """Sign off a reviewed film: every gate passed, every checklist line ticked, QA passed and
     the video is the one that was reviewed. Writes review/approved.json."""
     md = review_dir / "REVIEW.md"
@@ -149,10 +149,10 @@ def approve(review_dir: Path, mp4: Path) -> dict:
     return rec
 
 
-def record_approval(root: Path, slug: str, rec: dict) -> dict:
-    """Write an approved film into the ledger: its production moves to produced, with the
-    video's hash, the time and the toolchain it was made with. Returns the ledger entry, or {}
-    for a tree with no ledger."""
+def record_review(root: Path, slug: str, rec: dict) -> dict:
+    """Write a reviewed film into the ledger: its production moves to produced, with the video's
+    hash and the toolchain it was made with. The owner's yes comes later (`approved_at`), and only
+    ever stands for the video they saw. Returns the ledger entry, or {} for a tree with no ledger."""
     from .ledger import Ledger, now
 
     if not (root / "ledger" / "videos.yaml").exists():
@@ -164,8 +164,9 @@ def record_approval(root: Path, slug: str, rec: dict) -> dict:
         sid = d["brief"].story_id if d["brief"] else ""
         if not sid or sid not in led.stories:
             raise ReviewError("this film has no claimed story, so the ledger cannot record it: claim it from topic research first")
-        v = led.claim(led.stories[sid], slug, by="approve")
-    v.sha256, v.approved_at = rec["sha256"], now()
+        v = led.claim(led.stories[sid], slug, by="review")
+    if v.sha256 != rec["sha256"]:
+        v.sha256, v.approved_at = rec["sha256"], ""
     from .repro import toolchain
 
     tools = toolchain(root)
@@ -174,8 +175,8 @@ def record_approval(root: Path, slug: str, rec: dict) -> dict:
     if d["brief"]:
         v.topic = d["brief"].topic
     if v.status in ("claimed", "in_production", "failed"):
-        led.progress(slug, "produced", "approved after review")
+        led.progress(slug, "produced", "watched and passed its review")
     else:
-        v.history.append({"at": v.approved_at, "status": v.status, "why": "approved again after review"})
+        v.history.append({"at": now(), "status": v.status, "why": "watched again and passed its review"})
     led.save()
-    return v.model_dump(include={"slug", "story_id", "status", "approved_at", "sha256"})
+    return v.model_dump(include={"slug", "story_id", "status", "sha256"})
