@@ -3,6 +3,7 @@
 // a shrine, a ring of stars. Every piece is a painted cut-out, lit from inside where it glows.
 import { INK, paint, dots, poly, curve } from '../rig/paint.mjs';
 import { rgba, shade, TAU, prng, drift } from '../core/math.mjs';
+import { W, H } from '../core/frame.mjs';
 import { glowDisc } from './sky.mjs';
 
 const SILVER = '#f1ead6';
@@ -97,14 +98,15 @@ function mixHex(a, b, k) {
 }
 
 /** A palm-leaf book (pothi) on a thread: leaves tied between two boards, its title glowing. */
-export function pothi(fr, ctx, w, title, t, { glow = 1, open = 0, opts = {} } = {}) {
-  const h = w * 0.26;
+export function pothi(fr, ctx, w, title, t, { glow = 1, open = 0, leaves = 5, fan = 0.04, pivot = null, opts = {} } = {}) {
+  const h = w * 0.26, mid = (leaves - 1) / 2;
   ctx.save();
   // the leaves, fanned a little when open
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < leaves; k++) {
     ctx.save();
-    ctx.rotate((k - 2) * 0.04 * open);
-    ctx.translate(0, (k - 2) * 2);
+    if (pivot == null) ctx.rotate((k - mid) * fan * open);
+    else { ctx.translate(pivot * w, 0); ctx.rotate((k - leaves + 1) * fan * open); ctx.translate(-pivot * w, 0); } // fanned like a hand fan about its string
+    ctx.translate(0, (k - mid) * 2);
     ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, h * 0.4);
     paint(ctx, k % 2 ? '#e8d3a0' : '#dcc58e', opts, { width: 2.2 });
     ctx.restore();
@@ -154,7 +156,7 @@ export function shrineLantern(fr, ctx, s, t, seed, lit = 1, { opts = {} } = {}) 
 }
 
 /** Specks of starlight: tiny glints scattered over the sky, twinkling. */
-export function starfield(fr, ctx, t, seed, { n = 120, x0 = 0, x1 = 1080, y0 = 0, y1 = 1100, alpha = 1 } = {}) {
+export function starfield(fr, ctx, t, seed, { n = 120, x0 = 0, x1 = W, y0 = 0, y1 = Math.round(H * 0.573), alpha = 1 } = {}) {
   const r = prng(seed);
   for (let i = 0; i < n; i++) {
     const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), s = 0.8 + r() * 2.2, ph = r() * TAU;

@@ -2,7 +2,7 @@
 // mantra syllables rising, a turning mandala of petals, a god's attributes.
 import { clamp, lerp, prng, rgba, TAU, envelope } from '../core/math.mjs';
 import { glowDisc } from './sky.mjs';
-import { INK, paint } from '../rig/paint.mjs';
+import { INK, paint, poly } from '../rig/paint.mjs';
 
 export function glowText(fr, ctx, text, x, y, size, { color = '#ffd98a', alpha = 1, font = 'Tiro Devanagari Hindi' } = {}) {
   ctx.save();
@@ -101,4 +101,18 @@ export function trident(ctx, rig, p) {
   ctx.strokeStyle = '#c9c4b8'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
   ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
   ctx.restore();
+}
+
+/** Something hard bursting on something harder: chips fly back and fall to the ground, with a puff of dust.
+ * q: seconds since it struck; m: the way it came (1 from the left); colors: the chips'. */
+export function shatter(c, q, [x, y], ground, r, { m = 1, colors = ['#8b8577', '#5f5a50'], n = 16, seed = 5, long = 1 } = {}) {
+  if (q < 0) return;
+  const rnd = prng(seed), dust = 1 - q / 0.9;
+  if (dust > 0) { const g = c.createRadialGradient(x, y, 0, x, y, r * (1.2 + q * 2)); g.addColorStop(0, `rgba(226,206,170,${0.45 * dust})`); g.addColorStop(1, 'rgba(226,206,170,0)'); c.fillStyle = g; c.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); }
+  for (let k = 0; k < n; k++) {
+    const vx = (-m * (0.6 + rnd() * 3.4) + (rnd() - 0.5) * 2) * r, vy = -(1 + rnd() * 5) * r, g = 17 * r, y1 = ground + rnd() * r * 0.6, w = (rnd() - 0.5) * 14, s = r * (0.14 + rnd() * 0.24);
+    const land = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, y1 - y))) / g, z = Math.min(q, land);
+    c.save(); c.translate(x + vx * z, y + vy * z + 0.5 * g * z * z); c.rotate(q < land ? w * z : w * 0.1);
+    poly(c, [[-s * long, -s * 0.5], [s * 0.2, -s * 0.8], [s * long, s * 0.1], [s * 0.1, s * 0.7]]); paint(c, colors[k % colors.length], {}, { width: 2 }); c.restore();
+  }
 }

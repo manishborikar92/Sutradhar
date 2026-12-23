@@ -32,6 +32,8 @@ export const MARKS = {
   'kirita crown': (c) => c.crown?.type === 'kirita',
   'jata-mukuta': (c) => c.crown?.type === 'jatamukuta',
   'jata with the crescent': (c) => c.crown?.type === 'jata' && (c.crown.moon ?? 1) > 0,
+  'karanda crown': (c) => c.crown?.type === 'karanda',
+  'peacock feathers': (c) => (c.crown?.feathers ?? 0) > 0,
   'flame crown': (c) => c.crown?.type === 'flame',
   'bare head': (c) => !c.crown,
   'white hair': (c) => light(c.hair?.color),

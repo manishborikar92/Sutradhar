@@ -67,6 +67,62 @@ export const shiva = character({
   build: { chest: 1.18, waist: 1.02, limb: 1.1 },  // the yogi: broad shoulders, a lean strong middle
 });
 
+export const kirata = character({
+  id: 'kirata',
+  about: 'Shiva as the Kirata, the mountain hunter who came to try Arjuna: tall and bright, his matted hair tied up with peacock feathers, a tiger skin, rudraksha and a great bow; a calm face that gives nothing away (Mahabharata, Vana Parva 39 in the critical edition; the feathers from the Kiratamurti of the southern temples).',
+  marks: ['peacock feathers', 'long mane', 'tripundra', 'tiger skin', 'holds a bow', 'dark skin'],
+  skin: '#8a5434',
+  headScale: 1.04,
+  build: { chest: 1.16, waist: 1.04, limb: 1.12 },
+  hair: { color: '#1d1410', style: 'mane', length: 84 },
+  face: { moustache: 0.55, curl: false, tilak: 'lines', earJewel: '#e2d3a8' },
+  crown: { type: 'jata', color: '#2a1c14', height: 58, moon: 0, feathers: 3 },
+  garment: { color: '#c98a3a', border: '#3a2414', pleat: '#5b7a3a', pattern: 'tiger', length: 104, flare: 0.92 },
+  thread: '#e6d6ac',
+  holds: { B: 'bow' },
+});
+
+export const parvati = character({
+  id: 'parvati',
+  about: 'Parvati (Uma, Gauri), daughter of the Himalaya and wife of Shiva: golden-skinned, two-armed when she stands beside him, the karanda-mukuta of the goddesses on her head and a blue lotus in her hand (Vishnudharmottara 3; Amshumadbhedagama).',
+  marks: ['karanda crown', 'braid', 'nose ring', 'holds a lotus'],
+  female: true,
+  skin: '#eec27e',
+  hair: { color: '#1a1418', length: 116 },
+  face: { tilak: 'dot', noseRing: true, liner: true, eye: 1.12 },
+  crown: { type: 'karanda', jewel: '#2f8a6a' },
+  garment: { color: '#1f7a5c', border: '#d9a53a', pleat: '#b8322a', dots: '#f6e3a8' },
+  blouse: '#8f2445',
+  sash: '#e8b84a',
+  holds: { B: 'lotus' },
+});
+
+export const kirati = character({
+  id: 'kirati',
+  about: 'Parvati as the huntress who walked beside the Kirata, in the same guise as his: brown-skinned, leaves and peacock feathers in her hair, a bark-brown cloth (Mahabharata, Vana Parva 39: with Uma, dressed as he was).',
+  marks: ['peacock feathers', 'long mane', 'nose ring', 'dark skin'],
+  female: true,
+  skin: '#8f5a38',
+  hair: { color: '#1a1210', style: 'mane', length: 70 },
+  face: { tilak: 'dot', noseRing: true, liner: true },
+  crown: { type: 'feathers', feathers: 2, color: '#b8322a' },
+  garment: { color: '#7a5a2c', border: '#5b8a3c', pleat: '#5b8a3c', dots: '#e6d6ac' },
+  blouse: '#4e6b34',
+});
+
+export const agni = character({
+  id: 'agni',
+  about: 'Agni, the fire, mouth of the gods: red-gold, crowned with flames, his hair and beard tawny, robed in smoke-dark cloth; it was he who had Varuna give Arjuna the Gandiva and the two quivers that never empty (Mahabharata, Adi Parva; Vishnudharmottara 3.56).',
+  marks: ['flame crown', 'red-gold skin', 'full beard'],
+  skin: '#e07a3a',
+  hair: { color: '#7a2f14', style: 'curls', length: 30 },
+  face: { moustache: 1.8, tilak: 'line', beard: { color: '#a8461c' }, earJewel: '#ffd27a' },
+  crown: { type: 'flame', color: '#f2a52e' },
+  garment: { color: '#4a2a34', border: '#f2a52e', pleat: '#f2a52e', dots: '#f2a52e' },
+  sash: '#f2a52e',
+  build: { chest: 1.1, waist: 1.08 },
+});
+
 /** The devas of Indra's court, extras who stand together: youthful and beardless as the gods are
  * shown, in short kiritas and coloured shawls, each holding a lotus; one cut in four colourings. */
 export const deva = kin('deva', 4, (k) => ({

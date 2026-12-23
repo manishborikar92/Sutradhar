@@ -10,3 +10,11 @@ export const ketaki = Object.freeze({
   about: 'The Ketaki flower: a sheaf of long cream-gold spathes round a pollen spike, fragrant and pale.',
   prop: 'ketakiFlower',
 });
+
+/** Muka, the demon who took the shape of a boar to kill Arjuna at his penance (Mahabharata, Vana Parva 39).
+ * Drawn by demonBoar() in theatre/cast/animals.mjs. */
+export const muka = Object.freeze({
+  id: 'muka',
+  about: 'Muka, a danava in the shape of a wild boar: black and huge, a ridge of bristles, long tusks and burning eyes.',
+  prop: 'demonBoar',
+});

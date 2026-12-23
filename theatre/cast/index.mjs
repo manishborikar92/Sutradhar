@@ -5,5 +5,5 @@ export * from './puranas.mjs';
 export * from './mahabharata.mjs';
 export * from './people.mjs';
 export * from './things.mjs';
-export { heron, deer, gallop, boar, dig, swan, flap } from './animals.mjs';
+export { heron, deer, gallop, boar, demonBoar, dig, swan, flap } from './animals.mjs';
 export { canon, members, check, traits, fingerprint, MARKS } from './canon.mjs';

@@ -2,6 +2,7 @@
 // threads from the flies, each swinging a little on its own.
 import { INK, paint, poly, curve, dots } from '../rig/paint.mjs';
 import { drift, shade, rgba, prng, TAU } from '../core/math.mjs';
+import { W, H } from '../core/frame.mjs';
 
 export function gradient(ctx, x0, y0, x1, y1, stops) {
   const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -130,7 +131,7 @@ export function cloud(ctx, w, opts = {}, color = '#cfc3a3') {
  * front row filled down to the frame's foot. A floor for gods to stand on, or a bank to look over,
  * with the depth the reference films' heavens have. `y` is the front row's top.
  */
-export function cloudBank(ctx, t, y, { color = '#4c4270', haze = '#8a7aa8', rows = 3, mound = 150, seed = 31, w = 1080, h = 1920 } = {}) {
+export function cloudBank(ctx, t, y, { color = '#4c4270', haze = '#8a7aa8', rows = 3, mound = 150, seed = 31, w = W, h = H } = {}) {
   const r = prng(seed);
   for (let row = 0; row < rows; row++) {
     const back = rows - 1 - row;  // 0 for the front row
@@ -158,7 +159,7 @@ function mix(a, b, k) {
 }
 
 /** Specks of lamp-lit dust drifting through the light. */
-export function motes(ctx, frame, t, seed, { n = 40, w = 1080, h = 1920, color = '#ffd98a', size = 3 } = {}) {
+export function motes(ctx, frame, t, seed, { n = 40, w = W, h = H, color = '#ffd98a', size = 3 } = {}) {
   const r = prng(seed);
   for (let i = 0; i < n; i++) {
     const x0 = r() * w, y0 = r() * h, sp = 8 + r() * 18, ph = r() * TAU;

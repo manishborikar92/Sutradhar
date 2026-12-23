@@ -95,5 +95,3 @@ export const dharma = character({
   holds: { B: 'staff' },
   build: { chest: 1.12, waist: 1.08 },
 });
-
-export const PANDAVAS = { yudhishthira, bhima, arjuna, nakula, sahadeva };

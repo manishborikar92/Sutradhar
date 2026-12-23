@@ -150,6 +150,64 @@ export function boar() {
   return new Rig(parts);
 }
 
+/**
+ * Muka, the demon in a boar's shape: black and hump-backed, a ridge of bristles like spikes, long
+ * tusks, an eye that burns. He runs with gallop(phase). pose.arrows sticks that many arrows in his
+ * side; pose.down (0..1) closes the eye as he falls.
+ */
+export function demonBoar() {
+  const coat = '#3a2c30', belly = '#5a3c38', bristle = '#15101a', bone = '#efe0b4';
+  const parts = [
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      // the bristled ridge stands behind the back's line
+      for (let k = 0; k < 24; k++) {
+        const u = k / 23, x = -104 + u * 206, y = -30 - Math.sin(u * Math.PI * 0.92 + 0.35) * 58, L = 24 + 30 * Math.sin(u * 3) + (k % 3) * 8;
+        poly(c, [[x - 11, y + 18], [x - 14 - L * 0.55, y - L], [x + 10, y + 16]]); paint(c, k % 2 ? bristle : shade(bristle, 0.12), o, { width: 1.8 });
+      }
+      curve(c, [[-126, 2], [-112, -40], [-50, -66], [20, -88], [82, -74], [122, -30], [120, 14], [84, 44], [-10, 46], [-98, 38]], true, 0.4);
+      paint(c, coat, o, { grad: o.mono ? null : topLight(c, coat, -88, 46, 0.24) });
+      if (!o.mono) {
+        curve(c, [[-86, 26], [0, 34], [84, 28], [50, 43], [-50, 43]], true, 0.4); paint(c, belly, o, { width: 1.4 });
+        c.strokeStyle = rgba('#8a6a62', 0.55); c.lineWidth = 2; c.lineCap = 'round';
+        for (let k = 0; k < 34; k++) { const x = -96 + (k * 37) % 190, y = -46 + (k * 23) % 66; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 12, y + 7); c.stroke(); }
+      }
+      line(c, [[-122, -8], [-146, -20], [-152, 2]], o.mono || INK, 6, o);
+    } },
+    { id: 'head', parent: 'body', at: [104, -26], z: 7, draw: (c, p, pose, o) => {
+      curve(c, [[-22, -46], [26, -40], [72, -10], [108, 2], [112, 24], [70, 36], [10, 40], [-26, 22]], true, 0.4);
+      paint(c, coat, o, { grad: o.mono ? null : topLight(c, coat, -46, 40, 0.24) });
+      if (!o.mono) { curve(c, [[38, 30], [74, 24], [104, 25], [76, 36]], true, 0.4); paint(c, '#6a1c1c', o, { width: 1.6 }); }
+      c.beginPath(); c.ellipse(112, 12, 9, 15, -0.1, 0, TAU); paint(c, '#7a4a48', o, { width: 2.4 });
+      if (!o.mono) for (const y of [7, 17]) { c.beginPath(); c.ellipse(114, y, 2.4, 3.4, 0, 0, TAU); c.fillStyle = INK; c.fill(); }
+      for (const [x, k] of [[80, 1], [62, 0.74]]) { curve(c, [[x - 10, 28], [x + 14 * k, 14], [x + 20 * k, -26 * k], [x + 4 * k, 4], [x - 16, 18]], true, 0.35); paint(c, bone, o, { width: 2.2 }); }
+      poly(c, [[-10, -38], [-14, -78], [18, -40]]); paint(c, shade(coat, -0.1), o, { width: 2.4 });
+      if (o.mono) return;
+      const open = 1 - (pose.down ?? 0);
+      if (open < 0.4) return line(c, [[34, -14], [52, -9]], INK, 3, o);
+      c.save(); c.translate(44, -12); c.rotate(0.25);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 26); g.addColorStop(0, 'rgba(255,90,30,0.75)'); g.addColorStop(1, 'rgba(255,60,20,0)'); c.fillStyle = g; c.fillRect(-26, -26, 52, 52);
+      c.beginPath(); c.ellipse(0, 0, 9, 6 * open, 0, 0, TAU); c.fillStyle = '#ffcf4a'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+      c.beginPath(); c.ellipse(1, 0, 2.6, 5 * open, 0, 0, TAU); c.fillStyle = '#5a0e08'; c.fill();
+      line(c, [[-14, -12], [12, -4]], INK, 5, o); c.restore();
+    } },
+    // the arrows that brought him down, their feathers out
+    { id: 'arrows', parent: 'body', at: [0, 0], z: 8, draw: (c, p, pose, o) => {
+      [[34, -34, -0.5], [-28, -26, Math.PI + 0.5]].slice(0, pose.arrows ?? 0).forEach(([x, y, a]) => {
+        c.save(); c.translate(x, y); c.rotate(a);
+        line(c, [[0, 0], [92, 0]], INK, 8, o); line(c, [[0, 0], [92, 0]], '#d8ae62', 4.4, o);
+        for (const q of [-1, 1]) { poly(c, [[62, 0], [72, q * 11], [104, q * 13], [94, 0]]); paint(c, '#d9d0b8', o, { width: 2 }); }
+        c.restore();
+      });
+    } },
+  ];
+  for (const [n, x, z] of [['FL', 76, 3], ['FR', 62, 6.5], ['BL', -78, 3], ['BR', -92, 6.5]]) {
+    const col = z < 5 ? shade(coat, -0.2) : coat;
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, 24], z, draw: (c, p, pose, o) => limb(c, 48, 38, 24, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, 48], z: z + 0.1, draw: (c, p, pose, o) => { limb(c, 46, 20, 13, col, o); poly(c, [[-9, 44], [12, 44], [10, 58], [-9, 58]]); paint(c, '#15100e', o, { width: 1.6 }); }, contacts: [[0, 58]] });
+  }
+  return new Rig(parts);
+}
+
 /** Digging: the forelegs claw down in turn, the head roots, the body pitches nose-down. */
 export function dig(phase) {
   const s = Math.sin(phase * TAU), c = Math.cos(phase * TAU);

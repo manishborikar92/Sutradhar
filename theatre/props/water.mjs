@@ -1,9 +1,10 @@
 // Still water as a painted band: a deep gradient, long drawn lines, little curling crests,
 // ripples where something touches it, and the shimmer of reflected light.
 import { prng, drift, rgba, TAU, clamp } from '../core/math.mjs';
+import { W } from '../core/frame.mjs';
 import { INK } from '../rig/paint.mjs';
 
-export function lake(ctx, frame, x0, x1, y0, y1, t, seed, { top = '#22505a', bottom = '#0f2a32', glint = '#f4d08a', glintX = 540, ripples = [] } = {}) {
+export function lake(ctx, frame, x0, x1, y0, y1, t, seed, { top = '#22505a', bottom = '#0f2a32', glint = '#f4d08a', glintX = W / 2, ripples = [] } = {}) {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
   g.addColorStop(0, top); g.addColorStop(1, bottom);
   ctx.fillStyle = g;

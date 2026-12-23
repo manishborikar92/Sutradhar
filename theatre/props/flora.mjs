@@ -217,3 +217,19 @@ export function grassTuft(ctx, s, t, seed, opts = {}) {
     line(ctx, [[0, 0], [Math.sin(a) * s * 0.5, -s * 0.5], [Math.sin(a) * s * 1.1, -s * (0.8 + Math.abs(k) * -0.06)]], opts.mono || '#7f9a5a', 2.4, opts);
   }
 }
+
+/** A garland along a line of points: marigolds threaded close, a white jasmine between every few. */
+export function marigolds(ctx, pts, r = 11, opts = {}) {
+  let left = 0, k = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0);
+    for (let d = left; d < L; d += r * 1.35, k++) {
+      const x = x0 + (x1 - x0) * d / L, y = y0 + (y1 - y0) * d / L, white = k % 4 === 3, q = white ? r * 0.72 : r;
+      ctx.beginPath();
+      for (let j = 0; j <= 16; j++) { const a = j / 16 * TAU, z = q * (j % 2 ? 0.86 : 1.04); ctx.lineTo(x + Math.cos(a) * z, y + Math.sin(a) * z); }
+      ctx.closePath(); paint(ctx, white ? '#fbf4e2' : ['#f0a02c', '#e8662a', '#f4bf3a'][k % 4], opts, { width: 1.8 });
+      if (!opts.mono) { ctx.beginPath(); ctx.arc(x, y, q * 0.45, 0, TAU); ctx.fillStyle = white ? '#f0d890' : 'rgba(150,50,10,0.4)'; ctx.fill(); }
+    }
+    left = (left + Math.ceil(Math.max(0, L - left) / (r * 1.35)) * r * 1.35) - L;
+  }
+}
