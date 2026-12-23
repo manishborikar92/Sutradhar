@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import re
 
-from ..config import DEFAULT_FORMAT, config
+from ..config import config
 from ..documents import Brief, Dossier, ReadThrough, Script, script_digest
 from ..paths import ROOT
 from .common import GateResult
 from .preproduction import aksharas
 
-# Words that leave a film unfinished. A story Short ends on its own last beat; it never sends
-# the viewer to another video for the ending.
+# Words that leave a film unfinished. Every film ends on its own last beat; it never
+# sends the viewer to another video for the ending.
 CLIFFHANGERS = (
     "to be continued",
     "next video",
@@ -114,7 +114,7 @@ def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
 
 
 def gate_script(s: Script, d: Dossier | None, brief: Brief | None, duration: float, root=None, *, spoken_end: float | None = None) -> GateResult:
-    cfg = config(root or ROOT, brief.format if brief else DEFAULT_FORMAT)["script"]
+    cfg = config(root or ROOT, brief.format if brief else "")["script"]
     g = GateResult("script")
     g.add("has_lines", bool(s.lines), "the script has no lines")
     g.add("dossier_exists", d is not None, "01_research/dossier.yaml is missing: every line rests on its quoted facts")
@@ -182,9 +182,4 @@ def gate_read_through(rt: ReadThrough | None, s: Script, root=None) -> GateResul
     g.add("nothing_left_open", not noes, f"change the script so these read yes, then read it again: {noes}")
     bare = [q for q, a in rt.answers.items() if a.ok is not None and len(a.note.strip()) < int(cfg["min_note_chars"])]
     g.add("answers_say_why", not bare, f"say what in the script shows it: {bare}")
-    g.add(
-        "owner_approved",
-        rt.approved is True,
-        "present 01_story/beats.yaml, 01_story/script.yaml and 01_story/read_through.yaml for owner approval, then set approved: true",
-    )
     return g

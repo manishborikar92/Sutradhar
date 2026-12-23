@@ -62,14 +62,12 @@ def timeline(**kw):
     d = dict(
         bpm=90,
         sections=[
-            {"id": "a", "t": 0, "environment": "hearth", "pace": "slow", "instruments": ["veena"]},
-            {"id": "b", "t": 12, "environment": "hearth", "pace": "fast", "instruments": ["mridangam", "veena"]},
-            {"id": "c", "t": 30, "environment": "hearth", "pace": "still", "instruments": ["reed"]},
+            {"id": "a", "t": 0, "environment": "breeze", "pace": "slow", "instruments": ["veena"]},
+            {"id": "b", "t": 12, "environment": "breeze", "pace": "fast", "instruments": ["mridangam", "veena"]},
+            {"id": "c", "t": 30, "environment": "breeze", "pace": "still", "instruments": ["reed"]},
         ],
         events=[{"t": 2.0, "type": "step", "sync": "beat"}, {"t": 2.333, "type": "tap", "sync": "offbeat"}],
         texts=[{"id": "title", "t0": 1, "t1": 4, "text": "सावित्री", "kind": "title"}],
-        silences=[(11.0, 11.35), (27.4, 27.75)],
-        silence_reasons=["hush before entering", "hush before blessing"],
         bridges=[{"t": 12, "kind": "J", "sound": "drum"}, {"t": 28, "kind": "L", "sound": "lamp"}],
     )
     d.update(kw)
@@ -118,13 +116,11 @@ def test_text_reading_time():
     assert not G.gate_timeline(tl, DUR).checks["text_reading_time"][0]
 
 
-def test_silence_and_band_measures():
+def test_band_measures():
     sr = 8000
     t = np.arange(sr * 4) / sr
     x = 0.5 * np.sin(2 * np.pi * 440 * t)
     x[sr * 2 : int(sr * 2.6)] = 0.0
-    res = G.measure_silences(np.stack([x, x], 1), sr, [(2.0, 2.6), (0.5, 1.0)])
-    assert res[0]["ok"] and not res[1]["ok"]
     bass = 0.5 * np.sin(2 * np.pi * 60 * t)
     assert G.band_balance(bass, sr) > 0 > G.band_balance(x, sr)
 
@@ -149,35 +145,35 @@ def _review_pack(tmp_path, gates_pass=True, qa_pass=True):
     return S, rev, mp4
 
 
-def test_approve_refuses_an_unticked_review(tmp_path):
+def test_sign_off_refuses_an_unticked_review(tmp_path):
     S, rev, mp4 = _review_pack(tmp_path)
     with pytest.raises(S.ReviewError, match="not ticked"):
-        S.approve(rev, mp4)
+        S.sign_off(rev, mp4)
     assert not (rev / "approved.json").exists()
 
 
-def test_approve_signs_off_a_fully_ticked_review(tmp_path):
+def test_sign_off_passes_a_fully_ticked_review(tmp_path):
     S, rev, mp4 = _review_pack(tmp_path)
     md = rev / "REVIEW.md"
     md.write_text(md.read_text().replace("- [ ]", "- [x]"))
-    rec = S.approve(rev, mp4)
+    rec = S.sign_off(rev, mp4)
     assert rec["checked"] == [k for k, _ in S.REVIEW_ITEMS]
     assert (rev / "approved.json").exists()
 
 
-def test_approve_refuses_a_changed_video_or_failed_gate(tmp_path):
+def test_sign_off_refuses_a_changed_video_or_failed_gate(tmp_path):
     S, rev, mp4 = _review_pack(tmp_path, gates_pass=False)
     md = rev / "REVIEW.md"
     md.write_text(md.read_text().replace("- [ ]", "- [x]"))
     with pytest.raises(S.ReviewError, match="gates not all passed"):
-        S.approve(rev, mp4)
+        S.sign_off(rev, mp4)
     (tmp_path / "b").mkdir()
     S, rev, mp4 = _review_pack(tmp_path / "b")
     md = rev / "REVIEW.md"
     md.write_text(md.read_text().replace("- [ ]", "- [x]"))
     mp4.write_bytes(b"a different render")
     with pytest.raises(S.ReviewError, match="video changed"):
-        S.approve(rev, mp4)
+        S.sign_off(rev, mp4)
 
 
 def test_every_beat_says_who_is_in_it():
@@ -200,20 +196,8 @@ def test_sound_continuity_checks():
     assert G.dead_air(hole, sr) and G.dead_air(hole, sr)[0].startswith("4.00-4.60s")
     assert G.abrupt_cuts(hole, sr) and G.abrupt_cuts(hole, sr)[0].startswith("3.9")
     fade = np.where(t < 3.4, 1.0, np.where(t < 4.6, 10 ** (-3 * np.clip((t - 3.4) / 0.6, 0, 1)), np.clip((t - 4.6) / 0.4, 0, 1)))
-    hush = tone * fade + 1e-4 * np.sin(2 * np.pi * 900 * t)  # dies at an even dB rate, room tone stays
-    assert not G.dead_air(hush, sr) and not G.abrupt_cuts(hush, sr)
-    # the music bed may go away inside a declared hush, not for seconds before it
-    music = tone.copy()
-    music[int(sr * 1.5) : int(sr * 4.6)] = 0.0
-    gaps = G.music_gaps(music, sr, [(4.0, 4.6)])
-    assert len(gaps) == 1 and gaps[0].startswith("1.50-")
-    # a hush is a held breath (at most MAX_HUSH_S): the bed may dip through it, never stop for longer
-    music = tone.copy()
-    music[int(sr * 4.0) : int(sr * 4.35)] = 0.0
-    assert not G.music_gaps(music, sr, [(4.0, 4.35)])
-    music = tone.copy()
-    music[int(sr * 3.6) : int(sr * 4.6)] = 0.0
-    assert G.music_gaps(music, sr, [(4.0, 4.6)]), "a long declared silence no longer excuses the music stopping"
+    dying = tone * fade + 1e-4 * np.sin(2 * np.pi * 900 * t)  # dies at an even dB rate, room tone stays
+    assert not G.dead_air(dying, sr) and not G.abrupt_cuts(dying, sr)
 
 
 def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
@@ -225,16 +209,15 @@ def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
     assert not G.gate_story(story(beats=beats), DUR).checks["beat_intervals"][0]
 
 
-def test_one_musical_texture_and_a_held_breath_are_valid():
+def test_one_musical_texture_and_a_place_the_channel_keeps():
     tl = timeline(
-        sections=[dict(t=0, id="room", environment="hearth", pace="still", instruments=["veena"])],
-        silences=[(1, 1.4)],
-        silence_reasons=["A held breath in the dark"],
+        sections=[dict(t=0, id="room", environment="breeze", pace="still", instruments=["veena"])],
     )
     assert G.gate_timeline(tl, DUR).passed
-    tl.silences = [(1, 6)]
-    assert not G.gate_timeline(tl, DUR).checks["music_flows_on"][0], "the music never stops for seconds"
-    tl.silences = [(1, 1.4)]
+    tl.sections[0].environment = "sea"
+    assert "sea" in G.gate_timeline(tl, DUR).checks["places_are_kept"][1] and not G.gate_timeline(tl, DUR).passed
+    tl.sections[0].environment = ""
+    assert G.gate_timeline(tl, DUR).passed
     tl.sections[0].t = DUR
     assert not G.gate_timeline(tl, DUR).checks["section_times"][0]
 
@@ -262,9 +245,7 @@ def test_a_narrated_script_is_read_through_on_its_own_words_before_voices():
     questions = list(config()["story_edit"]["questions"])
     assert len(questions) == 11
     full = {q: Answer(ok=True, note=why) for q in questions}
-    unapproved = ReadThrough(script=script_digest(s), answers=full, approved=False)
-    assert not gate_read_through(unapproved, s).checks["owner_approved"][0]
-    good = ReadThrough(script=script_digest(s), answers=full, approved=True)
+    good = ReadThrough(script=script_digest(s), answers=full)
     assert gate_read_through(good, s).passed
     # the script changed since: read it again
     s2 = _rt_script()
@@ -394,6 +375,14 @@ def test_names_match_whole_words_only():
     assert not g.checks["named_on_screen"][0]
 
 
+def test_a_film_too_slow_to_draw_is_stopped_before_its_render():
+    st = story(beats=[{"t": 0, "end": 40, "beat": "b", "feel": {}}])
+    stills = [{**still(t), "ms": ms} for t, ms in ((5, 250), (6, 1400), (7, 260))]
+    assert G.gate_continuity(stills, st, bible(), [], max_ms=900).passed, "one slow shot is no fault"
+    g = G.gate_continuity([{**s, "ms": s["ms"] * 5} for s in stills], st, bible(), [], max_ms=900)
+    assert not g.passed and "6.0 s (7000 ms)" in g.checks["drawn_in_time"][1]
+
+
 def test_captions_stay_in_the_safe_zone_and_off_faces():
     st = story(beats=[{"t": 0, "end": 40, "beat": "b", "feel": {}}])
     ok = still(5, "daksha", texts=[[200, 1433, 880, 1514]], head=[540, 900])
@@ -411,13 +400,13 @@ REF = {"motion_median": [1.6, 2.57], "motion_tolerance": 0.8, "still_share": [0.
 
 
 def test_render_gate_holds_the_film_to_the_reference_films():
-    good = {"motion_median": 2.2, "still_share": 0.13, "walled_share": 0.03, "music_gaps": []}
+    good = {"motion_median": 2.2, "still_share": 0.13, "walled_share": 0.03, "sound_breaks": []}
     assert G.gate_render(good, REF).passed
-    g = G.gate_render({**good, "motion_median": 0.9, "still_share": 0.5, "walled_share": 0.3, "music_gaps": [[40.1, 41.0]]}, REF)
-    assert {k for k, (ok, _) in g.checks.items() if not ok} == {"always_moving", "rarely_still", "frame_never_walled", "music_never_drops"}
+    g = G.gate_render({**good, "motion_median": 0.9, "still_share": 0.5, "walled_share": 0.3, "sound_breaks": ["40.10-41.00s"]}, REF)
+    assert {k for k, (ok, _) in g.checks.items() if not ok} == {"always_moving", "rarely_still", "frame_never_walled", "sound_never_breaks"}
 
 
-def test_measure_reads_motion_and_the_music_bed():
+def test_measure_reads_motion():
     from sutradhar.gates import film as F
 
     x = np.zeros((40, 128, 72), np.float32)

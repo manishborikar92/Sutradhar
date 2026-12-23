@@ -8,7 +8,7 @@ import unicodedata
 from itertools import pairwise
 from pathlib import Path
 
-from ..config import DEFAULT_FORMAT, config, film_format
+from ..config import config, film_format
 from ..documents import Bible, Brief, Story, Timeline
 from ..paths import ROOT
 from .common import FRAME, GateResult
@@ -32,29 +32,32 @@ def gate_brief(b: Brief, registry: list[dict], ledger=None, root: Path | None = 
     except ValueError as e:
         g.add("format_known", False, str(e))
     made = [e for e in registry if _norm(e.get("topic", "")) == _norm(b.topic) and e.get("slug") != b.slug]
-    g.add("topic_not_made_before", not made, f"already made as {[e['slug'] for e in made]}")
+    again = [f"already made as {e['slug']}" for e in made]
     if ledger is not None:
-        _brief_against_ledger(g, b, ledger)
+        again += _brief_against_ledger(g, b, ledger)
+    g.add("story_not_made_before", not again, "; ".join(again))
     return g
 
 
-def _brief_against_ledger(g: GateResult, b: Brief, led) -> None:
+def _brief_against_ledger(g: GateResult, b: Brief, led) -> list[str]:
+    """What in the ledger says this story was made, is being made or was set aside."""
     from ..ledger import Candidate, check
 
-    fix = "record a judgment with `python -m sutradhar ledger judge` if a person decides they differ"
     if not b.story_id:
         v = check(Candidate.from_text(b.topic), led, own_slug=b.slug)
-        g.add("story_not_made_before", v.verdict == "distinct", f"topic looks like {_matches(v)}; claim a researched story and set story_id")
-        return
+        return [] if v.verdict == "distinct" else [f"topic looks like {_matches(v)}; claim a researched story and set story_id"]
     s = led.stories.get(b.story_id)
     g.add("story_recorded", s is not None, f"{b.story_id!r} is not a recorded story: claim it from topic research (`run --topics`)")
     if s is None:
-        return
+        return []
     live = led.live_video_for(s.id)
-    free = (live is None or live.slug == b.slug) and not led.dropped(s.id)
-    g.add("story_free", free, f"{s.id} is {live.status + ' as ' + live.slug if live and live.slug != b.slug else 'researched and dropped'}")
+    again = [f"{s.id} is {live.status} as {live.slug}"] if live is not None and live.slug != b.slug else []
+    if led.dropped(s.id):
+        again.append(f"{s.id} was researched and dropped")
     v = check(Candidate.from_story(s), led, own_slug=b.slug)
-    g.add("story_not_made_before", v.verdict == "distinct", f"{v.verdict}: {_matches(v)}; {fix}")
+    if v.verdict != "distinct":
+        again.append(f"{v.verdict}: {_matches(v)}; record a judgment with `python -m sutradhar ledger judge` if a person decides they differ")
+    return again
 
 
 def _matches(v) -> str:
@@ -62,7 +65,7 @@ def _matches(v) -> str:
 
 
 # ---------------------------------------------------------------- 1 story writer
-def gate_story(s: Story, duration: float, root: Path | None = None, fmt: str = DEFAULT_FORMAT) -> GateResult:
+def gate_story(s: Story, duration: float, root: Path | None = None, fmt: str = "") -> GateResult:
     cfg = config(root or ROOT, fmt)["story"]
     g = GateResult("story")
     names = [x.name for x in s.structures]
@@ -98,18 +101,24 @@ def gate_story(s: Story, duration: float, root: Path | None = None, fmt: str = D
 
 
 # ---------------------------------------------------------------- 2 creative director
+def not_in_library(cast, known) -> list[str]:
+    """The looks a film casts, each character's own and any it is disguised in, that the library lacks."""
+    from .. import library as L
+
+    return [x for c in cast for x in (c.identity, *c.forms) if L.cast_entry(x) not in known]
+
+
 def gate_bible(b: Bible, story: Story | None = None, root: Path | None = None) -> GateResult:
     """The bible casts from the library and places its plates in the library's sets, plays a
     known ensemble led by its lead, and casts everyone the story has."""
     from .. import library as L
-    from ..audio.instruments import NAMES
     from ..audio.theory import NOTES, SCALES
 
     root = root or L.ROOT
     g = GateResult("bible")
     g.add("palette_size", 3 <= len(b.palette) <= 8, f"{len(b.palette)} colours")
     known = L.characters(root)
-    missing = [c.identity for c in b.cast if L.cast_entry(c.identity) not in known]
+    missing = not_in_library(b.cast, known)
     g.add("cast_in_library", bool(b.cast) and not missing, f"add these characters to theatre/cast first (docs/PRODUCTION.md): {missing}")
     ids = [c.id for c in b.cast]
     g.add("cast_ids_distinct", len(ids) == len(set(ids)), f"duplicate cast ids {ids}")
@@ -124,8 +133,9 @@ def gate_bible(b: Bible, story: Story | None = None, root: Path | None = None) -
     bad = [f"{p.id}: {p.set}" for p in b.places if p.set != "film" and p.set not in sets]
     g.add("places_in_library", bool(b.places) and not bad, f"no such set in theatre/sets (add it, or draw the place in film.mjs as set: film): {bad}")
     m = b.music
-    unknown = [x for x in m.ensemble if x not in NAMES]
-    g.add("ensemble_playable", bool(m.ensemble) and not unknown, f"choose instruments from {sorted(NAMES)}; unknown {unknown}")
+    keep = config(root)["sound"]["keep"]["instruments"]
+    unknown = [x for x in m.ensemble if x not in keep]
+    g.add("ensemble_playable", bool(m.ensemble) and not unknown, f"choose from the instruments the channel keeps, {keep}: not {unknown}")
     g.add("lead_in_ensemble", m.lead in m.ensemble, f"the lead {m.lead!r} must be in the ensemble")
     g.add("mode_known", m.mode in SCALES and m.tonic in NOTES, f"mode {m.mode!r} (one of {sorted(SCALES)}), tonic {m.tonic!r} (one of {NOTES})")
     g.add("sound_world", any(x.strip() for x in b.sound_world), "describe the sound world")
@@ -168,9 +178,10 @@ def _grid_err(t: float, tl: Timeline, half: bool = False) -> float:
     return abs(round(k) - k) * step
 
 
-def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, root: Path | None = None, fmt: str = DEFAULT_FORMAT) -> GateResult:
+def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, root: Path | None = None, fmt: str = "") -> GateResult:
     g = GateResult("timeline")
     outside = [k for k, v in tl.cues.items() if not 0 <= v <= duration] + [f"event@{e.t}" for e in tl.events if not 0 <= e.t <= duration]
+    outside += [f"pause@{p.start}" for p in tl.pauses if p.end > duration or p.start < 0]
     outside += [t.id for t in tl.texts if not (0 <= t.t0 < t.t1 <= duration)]
     g.add("times_inside_film", not outside, f"outside 0..{duration}: {outside}")
     off = []
@@ -208,21 +219,9 @@ def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, r
     g.add(
         "section_times", bool(starts) and starts == sorted(set(starts)) and 0 <= starts[0] <= starts[-1] < duration, "place sections in order inside the film"
     )
-    g.add("environments_named", all(s.environment.strip() for s in tl.sections), "describe the environment in each section")
-    g.add("pause_bounds", all(0 <= p.start < p.end <= duration for p in tl.pauses), "emotional pause outside film")
-    g.add(
-        "silence_justified",
-        len(tl.silence_reasons) == len(tl.silences) and all(r.strip() for r in tl.silence_reasons) and all(0 <= a < b <= duration for a, b in tl.silences),
-        "give each exceptional silence a reason and valid bounds",
-    )
-    from .sound import MAX_HUSH_S
-
-    long_hush = [(a, b) for a, b in tl.silences if b - a > MAX_HUSH_S]
-    g.add(
-        "music_flows_on",
-        not long_hush,
-        f"the music never stops: a hush is a held breath of at most {MAX_HUSH_S} s, these are stops: {long_hush}",
-    )
+    places = config(root or ROOT)["sound"]["keep"]["places"]
+    unknown = sorted({s.environment for s in tl.sections if s.environment} - set(places))
+    g.add("places_are_kept", not unknown, f"a section's environment is one of {places}, or empty for the bed alone: {unknown}")
     # a narrated film ends as its curtain closes, not on a long tail of music after the last word
     spoken = [w[2] for line in (words or {}).values() for w in line]
     max_tail = float(config(root or ROOT, fmt)["story"]["max_tail_s"])

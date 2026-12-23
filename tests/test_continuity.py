@@ -14,14 +14,14 @@ from sutradhar.audio.score import Score
 from sutradhar.documents import Timeline
 from sutradhar.episode import EpisodeSpec
 from sutradhar.gates.common import GateResult
-from sutradhar.gates.continuity import alignment, bridge_errors, check_mix, check_score, holes
+from sutradhar.gates.continuity import alignment, bridge_errors, check_mix, check_score
 from sutradhar.gates.preproduction import gate_timeline
 from sutradhar.gates.sound import stops_while_ringing
 from sutradhar.voice.assemble import spoken_words, word_anchor
 
 
 def timeline(**kw):
-    return Timeline(bpm=80, sections=[dict(id="home", environment="hearth", t=0)], **kw)
+    return Timeline(bpm=80, sections=[dict(id="home", environment="breeze", t=0)], **kw)
 
 
 def test_multiword_direction_never_reaches_animation():
@@ -32,29 +32,27 @@ def test_multiword_direction_never_reaches_animation():
 def test_quiet_scene_keeps_step_and_location(tmp_path):
     import json
 
-    tl = timeline(events=[dict(type="step", material="bare", t=2.25, priority="story")], pauses=[dict(start=1.65, end=2.45, reason="listen to the journey")])
+    tl = timeline(events=[dict(type="step", t=2.25, priority="story")], pauses=[dict(start=1.65, end=2.45, reason="listen to the journey")])
     s = Score(5)
     s.timeline = tl.model_dump()
-    s.ambience("hearth", [(0, 0.12), (5, 0.12)])
     s.foley(s.timeline["events"])
     report = s.render(tmp_path / "pre.wav", tmp_path / "stems")
     (tmp_path / "score_report.json").write_text(json.dumps(report))
     g = GateResult("sound")
-    check_score(g, tl, report, tmp_path)
+    check_score(g, tl, report)
     assert g.passed
     spec = EpisodeSpec(slug="test", duration=5)
-    spec.audio.voice_duck_db = 4.5
-    src = layered_mix(tmp_path, spec, tl, None, tmp_path)
+    src = layered_mix(tmp_path, spec, None, tmp_path, tl)
     mix = sf.read(src)[0]
     check_mix(g, tl, report, tmp_path, mix)
     assert g.passed, g.failures()
     # A post-fader mute cannot hide behind a correct timestamp.
-    sf.write(tmp_path / "mixed/story.wav", np.zeros_like(mix), SR)
+    sf.write(tmp_path / "mixed/effects.wav", np.zeros_like(mix), SR)
     check_mix(g, tl, report, tmp_path, mix)
     assert not g.checks["post_mix_effects"][0]
     # An inaudible event or the wrong sound must also fail before mastering.
-    report["events"][0]["trace_db"] = [-120]
-    check_score(g, tl, report, tmp_path)
+    next(e for e in report["events"] if e["bus"] == "effects")["trace_db"] = [-120]
+    check_score(g, tl, report)
     assert not g.checks["cue_transients_survive"][0]
 
 
@@ -64,7 +62,7 @@ def test_cut_requires_correct_sound_and_carry_length():
     s.timeline = tl.model_dump()
     s.bridge(2, "L", sfx.wood(1), length=1.2, label="door")
     assert s.bridges[0]["end"] == 3.2
-    score = dict(bridges=s.bridges, environments=[dict(name="hearth")])
+    score = dict(bridges=s.bridges)
     assert not bridge_errors(tl, score)
     s.bridges[0]["sound"] = "unrelated bell"
     assert bridge_errors(tl, score)
@@ -72,29 +70,21 @@ def test_cut_requires_correct_sound_and_carry_length():
     assert bridge_errors(tl, score)
 
 
-def test_no_mandatory_pause_and_every_silence_justified():
-    g = gate_timeline(timeline(), 5)
-    assert g.checks["silence_justified"][0]
-    tl = timeline(silences=[(1, 2)], bridges=[dict(t=2, kind="carry", sound="hearth")], events=[dict(t=1, type="step", gain=0)])
-    g = gate_timeline(tl, 5)
-    assert not g.checks["silence_justified"][0]
-    assert not g.checks["distinct_cues"][0]
-
-
-def test_false_room_tone_and_encodes():
-    x = np.random.default_rng(5).normal(0, 0.06, (SR * 6, 2))
-    assert not holes(x)
-    assert alignment(x, np.roll(x, 400, axis=0), 2)["offset_samples"] == 400
-    x[2 * SR : 3 * SR] *= 0.005
-    assert holes(x)
-    assert not holes(x, [(2, 3)])
-
-
 def test_contacts_fully_decay():
     s = Score(7)
     for i, name in enumerate(("hoof", "heavy", "bare", "chime")):
-        s.sfx(sfx.FOLEY[name](1), 0.25 + i)
-    assert not stops_while_ringing(s.bus["sfx"], SR)
+        s.music(sfx.FOLEY[name](1), 0.25 + i)
+    assert not stops_while_ringing(s.dry, SR)
+
+
+def test_a_late_encode_is_measured():
+    x = np.random.default_rng(5).normal(0, 0.06, (SR * 6, 2))
+    assert alignment(x, np.roll(x, 400, axis=0), 2)["offset_samples"] == 400
+
+
+def test_cues_are_distinct_and_heard():
+    g = gate_timeline(timeline(events=[dict(t=1, type="step", gain=0)]), 5)
+    assert not g.checks["distinct_cues"][0]
 
 
 def test_shared_audio_files_invalidate_make(tmp_path: Path):
@@ -136,7 +126,7 @@ def test_encoded_track_must_match_master(tmp_path, monkeypatch):
 
     x = np.random.default_rng(42).normal(0, 0.05, (SR * 6, 2)).astype("float32")
     sf.write(tmp_path / "master_mix.wav", x, SR, subtype="FLOAT")
-    score = {"cuts": [{"t": 3}], "silences": []}
+    score = {"cuts": [{"t": 3}]}
     monkeypatch.setattr("sutradhar.gates.continuity.subprocess.check_output", lambda *a, **k: x.tobytes())
     checks, _ = delivery(tmp_path / "film.mp4", tmp_path, score)
     assert all(checks.values())
@@ -149,3 +139,21 @@ def test_encoded_track_must_match_master(tmp_path, monkeypatch):
     x = x[: 2 * SR]
     checks, _ = delivery(tmp_path / "film.mp4", tmp_path, score)
     assert not checks["aac_length"]
+
+
+def test_a_character_in_disguise_is_seen_as_who_they_are():
+    from sutradhar.documents import CastMember
+    from sutradhar.gates.film import _seen
+
+    king = CastMember(id="king", identity="king", forms=["beggar"], names=["राजा"])
+    assert _seen(king, {"beggar"}) and _seen(king, {"king"})
+    assert not _seen(CastMember(id="king", identity="king"), {"beggar"})
+
+
+def test_a_disguise_is_cast_from_the_library_too():
+    from sutradhar.documents import CastMember
+    from sutradhar.gates.preproduction import not_in_library
+
+    known = {"shiva", "nakshatra"}
+    assert not_in_library([CastMember(id="a", identity="shiva", forms=["nakshatra(2)"])], known) == []
+    assert not_in_library([CastMember(id="a", identity="shiva", forms=["nobody"])], known) == ["nobody"]

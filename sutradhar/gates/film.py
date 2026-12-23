@@ -16,8 +16,8 @@ measure() reads the picture at 10 fps on a 72x128 grey thumbnail and the sound a
 - cuts: picture changes (cuts and quick dissolves) and the time between them.
 - walls: the share of the film boxed in by a wall or drape down both sides of the frame, which the
   references never show outside their curtain call.
-- music gaps: stretches where the low band of the mix (the music bed) drops away for more than
-  0.4 s, other than the very end.
+- breaks: places where the sound stops, is switched off or collapses, other than the very end
+  (gates/sound.py breaks()).
 """
 
 from __future__ import annotations
@@ -28,8 +28,9 @@ from itertools import pairwise
 
 import numpy as np
 
-from ..config import film_format
+from ..config import Format, film_format
 from .common import GateResult
+from .sound import breaks
 
 FPS = 10
 SR = 16000
@@ -65,37 +66,45 @@ def gate_plan(plan: dict, cfg: dict, places: set[str] | None = None) -> GateResu
 
 
 # ---------------------------------------------------------------- who is on screen
-def _on_screen(stills: list[dict], t0: float, t1: float) -> set[str]:
-    return {s["id"] for x in stills if t0 - 1e-6 <= x["t"] <= t1 + 1e-6 for s in x["subjects"]}
+def _on_screen(stills: list[dict], t0: float, t1: float, size: tuple[int, int]) -> set[str]:
+    """Whose face is inside the frame: a figure drawn beyond its edge is not seen."""
+
+    def inside(s: dict) -> bool:
+        x, y = s.get("head", (0, 0))
+        return 0 <= x <= size[0] and 0 <= y <= size[1]
+
+    return {s["id"] for x in stills if t0 - 1e-6 <= x["t"] <= t1 + 1e-6 for s in x["subjects"] if inside(s)}
 
 
 def _seen(member, ids: set[str]) -> bool:
-    """A cast member is seen as its own id or its library entry's; an entry that takes an
-    argument (nakshatra(k)) as any of its figures."""
+    """A cast member is seen as its own id, its library entry's or that of a form it takes; an entry
+    that takes an argument (nakshatra(k)) as any of its figures."""
     from ..library import cast_entry
 
-    entry = cast_entry(member.identity)
-    if member.id in ids or entry in ids:
+    looks = [member.identity, *member.forms]
+    if member.id in ids or any(cast_entry(x) in ids for x in looks):
         return True
-    return "(" in member.identity and any(i.startswith(entry) for i in ids)
+    return any("(" in x and any(i.startswith(cast_entry(x)) for i in ids) for x in looks)
 
 
-def gate_continuity(stills: list[dict], story, bible, script_lines: list[tuple[str, float, float, list[str]]], safe: dict | None = None) -> GateResult:
+def gate_continuity(
+    stills: list[dict], story, bible, script_lines: list[tuple[str, float, float, list[str]]], shape: Format | None = None, max_ms: int | None = None
+) -> GateResult:
     """stills: the storyboard (a frame per shot and per line, with who is on screen); script_lines:
     (text, start, end, offscreen) of each narration line in film time, offscreen being the cast
     the line names on purpose without showing. A character the story or the
     narration puts in a moment must be seen in it, so the picture never shows someone else, or no
     one, while the voice speaks of them."""
-    g = GateResult("continuity")
+    g, shape = GateResult("continuity"), shape or film_format()
     cast = {c.id: c for c in bible.cast}
     missing = []
     for b in story.beats:
-        seen = _on_screen(stills, b.t, b.end)
+        seen = _on_screen(stills, b.t, b.end, shape.size)
         missing += [f"{who} in '{b.beat}'" for who in b.feel if who in cast and not _seen(cast[who], seen)]
     g.add("story_on_screen", not missing, f"a beat's characters are not on screen during it: {missing[:6]}")
     unseen = []
     for text, t0, t1, offscreen in script_lines:
-        seen = _on_screen(stills, t0 - 0.5, t1 + 1.5)
+        seen = _on_screen(stills, t0 - 0.5, t1 + 1.5, shape.size)
         words = set(re.findall(r"[\w\u0900-\u0963\u0966-\u097f]+", text))
         for c in bible.cast:
             if c.id in offscreen:
@@ -103,9 +112,14 @@ def gate_continuity(stills: list[dict], story, bible, script_lines: list[tuple[s
             if any(n in words for n in c.names) and not _seen(c, seen):
                 unseen.append(f"{c.id} named at {t0:.1f}s")
     g.add("named_on_screen", not unseen, f"the narration names someone the picture does not show: {unseen[:6]}")
-    safe = safe or film_format().safe
+    safe = shape.safe
     unsafe, covered = caption_problems(stills, safe)
     g.add("captions_in_safe_zone", not unsafe, f"a caption where YouTube draws over the picture (keep inside {safe}): {unsafe[:6]}")
+    if max_ms:
+        slow = sorted(((s["ms"], s["t"]) for s in stills if s.get("ms")), reverse=True)
+        usual = slow[len(slow) // 2][0] if slow else 0
+        worst = ", ".join(f"{t:.1f} s ({ms} ms)" for ms, t in slow[:3])
+        g.add("drawn_in_time", usual <= max_ms, f"a frame takes {usual} ms to draw, at most {max_ms}: make the slowest shots simpler, at {worst}")
     g.add("captions_clear_faces", not covered, f"a caption over a face: frame the figure higher or wider at {covered[:6]}")
     return g
 
@@ -176,27 +190,9 @@ def walls(path: str, size: tuple[int, int]) -> dict:
     return {"walled_share": round(hits / max(1, len(a)), 3)}
 
 
-def music_gaps(x: np.ndarray) -> dict:
-    from scipy.signal import butter, sosfilt
-
-    n = SR // 10
-    k = len(x) // n
-    low = sosfilt(butter(4, 500, "lowpass", fs=SR, output="sos"), x)
-    lv = 20 * np.log10(np.sqrt((low[: k * n].reshape(k, n) ** 2).mean(1)) + 1e-9)
-    gaps, s = [], None
-    for i, quiet in enumerate(lv < -48):
-        if quiet and s is None:
-            s = i
-        if not quiet and s is not None:
-            if i - s >= 5 and i < k - 20:
-                gaps.append([round(s / 10, 1), round(i / 10, 1)])
-            s = None
-    return {"music_gaps": gaps}
-
-
 def measure(path: str, size: tuple[int, int]) -> dict:
-    """What a viewer feels of the film: motion, stillness, cutting, walls, the music bed."""
-    return picture(frames(path, size)) | walls(path, size) | music_gaps(audio(path))
+    """What a viewer feels of the film: motion, stillness, cutting, walls, breaks in the sound."""
+    return picture(frames(path, size)) | walls(path, size) | {"sound_breaks": breaks(audio(path), SR, stay_s=0.2)}
 
 
 def gate_render(m: dict, ref: dict) -> GateResult:
@@ -207,5 +203,5 @@ def gate_render(m: dict, ref: dict) -> GateResult:
     hi = ref["still_share"][1] * ref["still_tolerance"]
     g.add("rarely_still", m["still_share"] <= hi, f"{m['still_share']:.0%} of frames near still, at most {hi:.0%}")
     g.add("frame_never_walled", m["walled_share"] <= ref["max_walled_share"], f"{m['walled_share']:.0%} of the film boxed in by walls at the sides")
-    g.add("music_never_drops", not m["music_gaps"], f"the music bed drops out: {m['music_gaps'][:6]}")
+    g.add("sound_never_breaks", not m["sound_breaks"], f"the sound stops, switches off or collapses: {m['sound_breaks'][:6]}")
     return g
