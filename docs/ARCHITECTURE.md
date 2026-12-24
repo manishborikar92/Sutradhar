@@ -54,8 +54,8 @@ theatre/                    the animation library and renderer (Node)
   cast/                     the characters, by source (Puranas, Mahabharata, people, animals); canon.mjs keeps one
                             design per character with its marks, likeness.mjs measures how alike two look,
                             review.mjs reviews them, canon.lock.json locks each design
-  actions/                  what characters do to each other: shoot, give, strike, hurl, bow, snatch, grapple, embrace, offer, menace, each exact and reported
-  sets/                     places: night stage, palace and court, fields, sea shore, snow mountain, temple courtyard, the first shore with the column of fire and the earth and sky it runs through, star wheel, shadow screen
+  actions/                  what characters do to each other: shoot, give, strike, hurl, bow, snatch, grapple, embrace, offer, menace, curse, each exact and reported
+  sets/                     places: night stage, palace and court, fields, sea shore, snow mountain, temple courtyard, the first shore with the column of fire and the earth and sky it runs through, moonlit sea and river mouth, star terrace and open sky, sacrifice hall, farmland, star wheel, shadow screen
   props/                    sky bodies on threads, flora, water, lamps, temples, atmosphere, effects
   stage/                    the director, the camera, plates, transitions (compose), curtains, puppets, captions,
                             posters, soft layers near and far (depth), the light and its one shadow rule, and what a frame says it shows (facts)

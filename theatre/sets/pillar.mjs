@@ -17,7 +17,7 @@ const U = H / 1920, MANY = LW / (1720 * U);
 const fall = (c, y0, y1, stops) => gradient(c, 0, y0, 0, y1, stops);
 
 /** Stars and the pale river of them across the sky. */
-function stars(c, n, seed, y1 = H * 0.7) {
+export function stars(c, n, seed, y1 = H * 0.7) {
   const r = prng(seed);
   for (let i = 0; i < 26 * MANY; i++) glowAt(c, -PAD + r() * LW, H * (0.1 + 0.34 * r()) - (i % 5) * 20 * U, (90 + r() * 200) * U, i % 3 ? '#6a5aa8' : '#a8708a', 0.1);
   for (let i = 0; i < n * MANY; i++) {
@@ -28,7 +28,7 @@ function stars(c, n, seed, y1 = H * 0.7) {
 }
 
 /** A bank of cloud in cut paper: heaped rounds, each ringed inside, on a line at y. */
-function clouds(c, { y, r0, color, light, n, seed, deep = 500 }) {
+export function clouds(c, { y, r0, color, light, n, seed, deep = 500 }) {
   const r = prng(seed), count = Math.round(n * MANY), heap = [];
   for (let i = 0; i < count; i++) heap.push([-PAD + (i + r()) * LW / count, y - r() * r0 * 0.9, r0 * (0.55 + r() * 0.75)]);
   heap.sort((a, b) => a[1] - a[2] - (b[1] - b[2]));

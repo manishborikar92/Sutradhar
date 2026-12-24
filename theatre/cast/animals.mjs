@@ -80,6 +80,40 @@ export function deer() {
   return new Rig(parts);
 }
 
+/** A humped Indian cow, white, her horns dyed and a bell at her neck. pose.thin: 0 well fed, 1 skin over her ribs. */
+export function cow() {
+  const hide = '#e9e2d4', low = (p) => p.thin ?? 0;
+  const parts = [
+    { id: 'tail', parent: 'body', at: [-104, -40], z: 4, draw: (c, p, pose, o) => { limb(c, 92, 10, 6, shade(hide, -0.08), o); curve(c, [[-8, 86], [8, 86], [11, 116], [0, 130], [-11, 114]], true, 0.4); paint(c, '#3a2c26', o, { width: 2 }); } },
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      const k = low(pose);
+      curve(c, [[-110, -34], [-92, -58], [-40, -52 + 9 * k], [18, -58 + 5 * k], [40, -92 + 22 * k], [64, -84 + 18 * k], [82, -56], [106, -34], [104, 14], [70, 42 - 7 * k], [0, 52 - 25 * k], [-56, 46 - 27 * k], [-98, 26 - 6 * k]], true, 0.36);
+      paint(c, hide, o, { grad: o.mono ? null : topLight(c, hide, -90, 54, 0.2) });
+      if (o.mono || k <= 0) return;
+      c.save(); c.globalAlpha *= k; c.lineCap = 'round';
+      for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(46 - i * 17, -34); c.quadraticCurveTo(36 - i * 17, -4, 44 - i * 17, 22 - i * 0.8); c.strokeStyle = 'rgba(90,70,62,0.75)'; c.lineWidth = 4; c.stroke(); }
+      c.beginPath(); c.moveTo(-104, -28); c.quadraticCurveTo(-84, -42, -70, -20); c.quadraticCurveTo(-74, 6, -88, 18); c.stroke(); c.restore();
+    } },
+    { id: 'neck', parent: 'body', at: [88, -30], z: 5.5, draw: (c, p, pose, o) => {
+      const k = low(pose); curve(c, [[-32, -8], [-24, 42], [-16, 78], [16, 80], [30 - 6 * k, 44], [42 - 12 * k, 2], [20, -16]], true, 0.4); paint(c, hide, o, { grad: o.mono ? null : topLight(c, hide, -10, 80, 0.12) });
+      if (!o.mono) { c.beginPath(); c.moveTo(-22, 52); c.quadraticCurveTo(4, 66, 28, 48); c.strokeStyle = '#a8402c'; c.lineWidth = 8; c.stroke(); c.beginPath(); c.arc(30, 58, 10, 0, TAU); paint(c, '#d9a83a', o, { width: 2.4 }); }
+    } },
+    { id: 'head', parent: 'neck', at: [0, 74], z: 7, draw: (c, p, pose, o) => {
+      for (const [x, s, col] of [[-8, 0.94, '#8a5a3a'], [2, 1, '#b8703a']]) { c.beginPath(); c.moveTo(x - 6, -20); c.bezierCurveTo(x - 14, -52 * s, x + 14, -74 * s, x + 32, -78 * s); c.bezierCurveTo(x + 18, -60 * s, x + 10, -40 * s, x + 9, -20); c.closePath(); paint(c, col, o, { width: 2.6 }); }
+      curve(c, [[-18, 10], [-16, -18], [8, -25], [40, -13], [76, 2], [84, 15], [72, 27], [30, 23], [0, 25]], true, 0.4); paint(c, hide, o);
+      curve(c, [[62, -4], [77, 2], [84, 15], [72, 27], [58, 25]], true, 0.4); paint(c, '#8a706a', o, { width: 2.2 });
+      c.save(); c.translate(-14, -8); c.rotate(0.5 + 0.5 * low(pose)); curve(c, [[0, -9], [-30, -13], [-44, 2], [-24, 11], [0, 9]], true, 0.4); paint(c, shade(hide, -0.08), o, { width: 2.6 }); c.restore();
+      if (!o.mono) { const open = pose.eye ?? 1; c.beginPath(); c.ellipse(23, -6, 6, 5 * Math.max(0.16, open), 0.2, 0, TAU); c.fillStyle = INK; c.fill(); c.beginPath(); c.arc(74, 9, 2.6, 0, TAU); c.fill(); }
+    } },
+  ];
+  for (const [n, x, z] of [['FL', 66, 4.4], ['FR', 82, 6.4], ['BL', -92, 4.5], ['BR', -76, 6.5]]) {
+    const col = z < 5 ? shade(hide, -0.16) : hide, back = n[0] === 'B';
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, 14], z, draw: (c, p, pose, o) => limb(c, 64, (back ? 44 : 32) - 8 * low(pose), 17, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, 62], z: z + 0.05, draw: (c, p, pose, o) => { limb(c, 58, 17, 12, col, o); poly(c, [[-9, 54], [11, 54], [14, 68], [-10, 68]]); paint(c, '#4a3a34', o, { width: 2 }); }, contacts: [[0, 68]] });
+  }
+  return new Rig(parts);
+}
+
 /** A gallop: the legs reach and gather, the body pitches. */
 export function gallop(phase) {
   const s = Math.sin(phase * TAU), c = Math.cos(phase * TAU);

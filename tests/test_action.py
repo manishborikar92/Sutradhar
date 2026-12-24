@@ -39,12 +39,12 @@ def test_the_library_does_every_action_right(said):
     g = G.gate_action(said)
     assert all(ok for ok, _ in g.checks.values()), {k: d for k, (ok, d) in g.checks.items() if not ok}
     assert {a["kind"] for f in said["frames"] for a in f["acts"]} == {
-        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace",
+        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace", "curse",
     }  # fmt: skip
     assert {a["where"] for f in said["frames"] for a in f["things"] if a["kind"] == "arrow"} == {"hand", "air"}
 
 
-DUEL, NEAR, GIFT, BLOW, THROW, FEET, WAITS, RAIN, BREAKS, TAKES, WRESTLE, HUG, LAID, THREAT, ALOFT = range(15)
+DUEL, NEAR, GIFT, BLOW, THROW, FEET, WAITS, RAIN, BREAKS, TAKES, WRESTLE, HUG, LAID, THREAT, ALOFT, CURSED = range(16)
 
 
 def who(f, name):
@@ -240,6 +240,13 @@ def test_what_is_snatched_changes_hands_once(said):
 def test_an_embrace_brings_two_together(said):
     apart = [abs(who(f, "daksha")["x"] - who(f, "arjuna")["x"]) / who(f, "arjuna")["tall"] for f in in_shot(said, HUG)]
     assert apart[0] > 0.45 and apart[-1] < 0.35
+
+
+def test_a_curse_throws_back_the_one_it_reaches(said):
+    head = [who(f, "arjuna")["head"][0] - who(f, "arjuna")["x"] for f in in_shot(said, CURSED)]
+    assert head[-1] > head[0] + 40  # he faces left: thrown back is to the right
+    marks = [a["mark"] for f in in_shot(said, CURSED) for a in f["acts"] if a.get("mark")]
+    assert len(marks) == 1
 
 
 def test_a_bow_without_an_arrow_and_an_unseen_target_are_reported():

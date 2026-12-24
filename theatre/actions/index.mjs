@@ -8,3 +8,4 @@ export { menace } from './menace.mjs';
 export { bowTo } from './bow.mjs';
 export { snatch, grapple, embrace } from './grip.mjs';
 export { offer } from './offer.mjs';
+export { curse } from './curse.mjs';

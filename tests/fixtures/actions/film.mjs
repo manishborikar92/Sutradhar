@@ -5,7 +5,7 @@ import { film, chain } from '../../../theatre/film.mjs';
 import { shoot as frame } from '../../../theatre/stage/direct.mjs';
 import { moonlight } from '../../../theatre/stage/light.mjs';
 import { nightStage } from '../../../theatre/sets/night.mjs';
-import { player, shoot, give, strike, hurl, bowTo, volley, snatch, grapple, embrace, offer, menace } from '../../../theatre/actions/index.mjs';
+import { player, shoot, give, strike, hurl, bowTo, volley, snatch, grapple, embrace, offer, menace, curse } from '../../../theatre/actions/index.mjs';
 import { put, poseOf } from '../../../theatre/actions/common.mjs';
 import * as CAST from '../../../theatre/cast/index.mjs';
 
@@ -33,6 +33,7 @@ plate(30, { place: 'hall', on: [540, G, 0.95], shot: 'full', group: true }, (fr,
 plate(32, { place: 'ashram', on: [540, G, 0.95], shot: 'wide', group: true }, (fr, t, S, sh) => { night(fr, t, sh); S.laid.draw(fr, t); });
 plate(34, { place: 'arena', on: [540, G, 0.95], shot: 'wide', group: true }, (fr, t, S, sh) => { night(fr, t, sh); S.threat.draw(fr, t); });
 plate(36.5, { place: 'field', shot: 'establish' }, (fr, t, S, sh) => { night(fr, t, sh); const p = player(S.sage, 540, 1100, 0.8, { aloft: true }); put(fr, p, poseOf(p, t)); });
+plate(38, { place: 'hall', on: [540, G, 0.95], shot: 'wide', group: true }, (fr, t, S, sh) => { night(fr, t, sh); S.cursed.draw(fr, t); });
 
 export default film({
   seed: 20261223,
@@ -56,6 +57,7 @@ export default film({
       hug: embrace({ by: player(sage, 420, G, 0.95, bare), to: player(arjuna, 730, G, 0.95, { flip: true, seed: 5, ...bare }), start: 30.2, close: 31 }),
       laid: offer({ by: player(arjuna, 400, G, 0.95, { ...bare, keys: 'kneel' }), at: [610, 1290], what: 'garland', draw: () => {}, start: 32.2, lay: 33, end: 33.8 }),
       threat: menace({ by: player(bhima, 740, G, 0.95, { flip: true, ...bare }), to: player(arjuna, 330, G, 0.95, { seed: 5, ...bare }), weapon: 'sword', start: 34.2, up: 34.9, lower: 35.6, end: 36.2 }),
+      cursed: curse({ by: player(sage, 250, G, 0.95), to: player(arjuna, 830, G, 0.95, { flip: true, seed: 5, ...bare }), start: 38.3, strike: 39.2, end: 40.3 }),
     };
   },
 });

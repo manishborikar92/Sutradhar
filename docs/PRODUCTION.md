@@ -160,7 +160,7 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
   breathes, blinks and sways it, plants the feet, and registers who is on screen.
 - **An action** comes from `theatre/actions/index.mjs`, never by hand: `shoot` (archery), `give`,
   `strike`, `hurl` (a thrown weapon), `bowTo` (joined palms, or touching the feet), `snatch`, `grapple`,
-  `embrace`, `offer` (laying something down before someone) and `menace` (a weapon raised over someone, and held). Make it once in
+  `embrace`, `offer` (laying something down before someone), `menace` (a weapon raised over someone, and held) and `curse` (words that strike). Make it once in
   the film's `cast` from two `player`s and the times the story gives, and draw it in the plate; both
   bodies, what passes between them and the shadows are then exact ([an example](#an-action)).
 - **The light** is the place's: `moonlight(fr, [x, y])` (`theatre/stage/light.mjs`) after the set is
@@ -179,8 +179,9 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
   place or prop that stands for a god already does it); a silhouette names its
   figures, `silhouette(fr, draw, { who: ['king'] })`.
 - **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `palace`, `court`,
-  `fields`, `seaShore`, `mountain`, `courtyard`, `pillar`, `cloth` and more), `theatre/props/` the things in them (sky
-  bodies on threads, leaves and lotuses, water, lamps, temples, effects such as `bolt`, `mantra`, `mandala`),
+  `fields`, `seaShore`, `mountain`, `courtyard`, `pillar`, `nightSea`,
+  `starTerrace`, `openSky`, `sacrificeHall`, `farmland`, `cloth` and more), `theatre/props/` the things in them (sky
+  bodies on threads, the moon and its phases, leaves and lotuses, water, lamps, temples, effects such as `bolt`, `mantra`, `mandala`),
   `theatre/stage/` the camera, plates, curtains, captions and posters. Look at a figure with
   `node theatre/tools/castsheet.mjs arjuna,bhima out.png`.
 
@@ -212,6 +213,7 @@ S.duel.draw(fr, t);
 | `embrace({ by, to, start, close })` | arms closed at `close` | within arm's reach |
 | `offer({ by, at, what, start, lay, end, both })` | it is laid down at `lay` | the spot within reach of the hand |
 | `menace({ by, to, weapon, start, up, lower, end })` | raised at `up`; it comes down unused from `lower`, or stays | near enough that it could fall |
+| `curse({ by, to, start, strike, end })` | the light lands at `strike` | room for it to cross, 0.7 of a body height or more |
 
 `shoot`'s `drawn` is when the bow is first drawn, for a string held taut before the release. `volley({ by, to, start,
 end })` is a storm of arrows, for a shot of the one it breaks on. `strike`'s `breaks: true` snaps the blade where it lands.
