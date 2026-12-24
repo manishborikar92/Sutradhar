@@ -88,7 +88,7 @@ def test_a_rule_three_films_broke_is_proposed_for_dropping(sample):
 
 
 # ------------------------------------------------------------------ unlike the films before it
-def like(opening="राजा वन में चला।", closing="और राजा लौट आया।", place="fields", palette=("#2A1608", "#F4E6C8", "#D69646")):
+def like(opening="राजा वन में चला।", closing="और राजा लौट आया।", place="farmland", palette=("#2A1608", "#F4E6C8", "#D69646")):
     return {"slug": "before", "opening": opening, "closing": closing, "place": place, "palette": list(palette)}
 
 
@@ -96,7 +96,7 @@ def test_a_film_that_repeats_the_ones_before_it_is_told_what_repeats():
     here = like() | {"slug": "now"}
     fresh = like("समुद्र के बीच एक पर्वत उठा।", "पर्वत आज भी वहीं है।", "shore", ("#0A1E3C", "#9FD7FF", "#FFE6A0"))
     assert G.gate_fresh(here, [fresh]).passed
-    for part, value in (("opening", here["opening"]), ("closing", here["closing"]), ("place", "fields"), ("palette", ["#2C180A", "#F0E4C6", "#D09040"])):
+    for part, value in (("opening", here["opening"]), ("closing", here["closing"]), ("place", "farmland"), ("palette", ["#2C180A", "#F0E4C6", "#D09040"])):
         g = G.gate_fresh(here, [fresh | {part: value}])
         assert not g.passed and part in g.failures()[0] and "before" in g.failures()[0]
         g.reasons = {"unlike_recent_films": WHY}
@@ -106,7 +106,7 @@ def test_a_film_that_repeats_the_ones_before_it_is_told_what_repeats():
 
 def test_a_film_is_compared_with_the_written_films_of_the_channel(sample):
     look = P.look(sample, SAMPLE)
-    assert look["opening"] and look["place"] == "fields" and len(look["palette"]) == 6
+    assert look["opening"] and look["place"] == "farmland" and len(look["palette"]) == 6
     assert P.fresh_gate(sample, SAMPLE).passed, "nothing else is made yet"
     import shutil
 

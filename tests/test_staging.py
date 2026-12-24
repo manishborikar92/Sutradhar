@@ -17,12 +17,12 @@ ONE = """import {{ humanoid }} from '../../../theatre/rig/humanoid.mjs';
 import {{ film, chain }} from '../../../theatre/film.mjs';
 import {{ shoot }} from '../../../theatre/stage/direct.mjs';
 import {{ puppet }} from '../../../theatre/stage/puppet.mjs';
-import {{ fields }} from '../../../theatre/sets/fields.mjs';
+import {{ farmland }} from '../../../theatre/sets/farmland.mjs';
 import * as CAST from '../../../theatre/cast/index.mjs';
 const {{ plates, plate }} = chain();
 plate(0, {{ place: 'forest', on: [540, 1500, {k}] }}, (fr, t, S, sh) => {{
   shoot(fr, sh, t);
-  fields(fr, t, {{ moon: 0.5 }});
+  farmland(fr, t, {{ ground: 1500 }});
   puppet(fr, S.king, 'stand', t, {x}, 1500, {k}, {{ seed: 1 }});
 }});
 export default film({{ seed: 7, plates, cast: () => ({{ king: humanoid(CAST.yudhishthira) }}) }});

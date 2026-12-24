@@ -178,10 +178,9 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
 - **What is on screen without a puppet** says so: `fr.appear(ctx, '<id>', x, y, r)` (a library
   place or prop that stands for a god already does it); a silhouette names its
   figures, `silhouette(fr, draw, { who: ['king'] })`.
-- **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `palace`, `court`,
-  `fields`, `seaShore`, `mountain`, `courtyard`, `pillar`, `nightSea`,
+- **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `mountain`, `courtyard`, `pillar`, `nightSea`,
   `starTerrace`, `openSky`, `sacrificeHall`, `farmland`, `cloth` and more), `theatre/props/` the things in them (sky
-  bodies on threads, the moon and its phases, leaves and lotuses, water, lamps, temples, effects such as `bolt`, `mantra`, `mandala`),
+  bodies on threads, the moon and its phases, leaves and lotuses, lamps, temples, effects such as `glowText`, `mantra`, `shatter`),
   `theatre/stage/` the camera, plates, curtains, captions and posters. Look at a figure with
   `node theatre/tools/castsheet.mjs arjuna,bhima out.png`.
 

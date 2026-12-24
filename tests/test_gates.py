@@ -50,7 +50,7 @@ def bible(**kw):
             {"id": "nakshatra", "identity": "nakshatra(1)", "role": "his wives", "names": ["बहनें"]},
             {"id": "daksha", "identity": "daksha", "names": ["दक्ष"]},
         ],
-        places=[{"id": "sea", "set": "seaShore"}, {"id": "court", "set": "court"}, {"id": "stage", "set": "film"}],
+        places=[{"id": "sea", "set": "nightSea"}, {"id": "court", "set": "sacrificeHall"}, {"id": "stage", "set": "film"}],
         music={"ensemble": ["tanpura", "bansuri", "tabla"], "lead": "bansuri", "mode": "kafi", "tonic": "E", "tempo": 66, "meter": "8", "form": "f"},
         sound_world=["the sea"],
     )

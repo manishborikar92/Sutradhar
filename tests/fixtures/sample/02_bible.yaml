@@ -6,7 +6,7 @@ cast:
   - { id: guard, identity: bhima, role: "the king's guard, a step behind" }
   - { id: sage, identity: daksha, role: "the forest sage at his altar fire", names: ["ऋषि"] }
 places:
-  - { id: forest, set: fields, what: "the path through the fields to the forest at first light" }
+  - { id: forest, set: farmland, what: "the path through the fields to the forest at first light" }
   - { id: hut, set: nightStage, what: "the clearing before the sage's hut, his altar fire lit" }
 music:
   ensemble: [shruti box, veena, mridangam]

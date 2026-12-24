@@ -5,7 +5,7 @@
 //   const { plates, plate } = chain();
 //   plate(['hook', 0, -0.6], { place: 'sea', focus: [540, 760] }, (fr, t, S, sh) => {
 //     shoot(fr, sh, t);
-//     seaShore(fr, t, { moon: 0.9 });
+//     nightSea(fr, t, { phase: 0.5 });
 //   });
 //   ...
 //   export default film({ seed: 20261220, cast: () => ({ king: humanoid(CAST.yudhishthira) }), plates });

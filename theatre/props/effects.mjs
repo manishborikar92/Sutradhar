@@ -1,8 +1,7 @@
-// Story effects drawn as light and paint: glowing letters, a curse's bolt, a wasting smoke,
-// mantra syllables rising, a turning mandala of petals, a god's attributes.
-import { clamp, lerp, prng, rgba, TAU, envelope } from '../core/math.mjs';
-import { glowDisc } from './sky.mjs';
-import { INK, paint, poly } from '../rig/paint.mjs';
+// Story effects drawn as light and paint: glowing letters, mantra syllables rising, chips flying
+// from a blow.
+import { prng, rgba, envelope } from '../core/math.mjs';
+import { paint, poly } from '../rig/paint.mjs';
 
 export function glowText(fr, ctx, text, x, y, size, { color = '#ffd98a', alpha = 1, font = 'Tiro Devanagari Hindi' } = {}) {
   ctx.save();
@@ -14,41 +13,6 @@ export function glowText(fr, ctx, text, x, y, size, { color = '#ffd98a', alpha =
   ctx.restore();
 }
 
-/** A curling dark smoke around a point: the wasting sickness. */
-export function sickness(fr, ctx, x, y, r, amt, t) {
-  if (amt <= 0) return;
-  ctx.save();
-  for (let k = 0; k < 7; k++) {
-    const a = t * 0.6 + k * TAU / 7;
-    const rr = r * (0.9 + 0.15 * Math.sin(t * 1.3 + k));
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(a) * rr * 0.3, y + Math.sin(a) * rr * 0.3, rr * (0.55 + 0.1 * Math.sin(t + k)), a, a + 2.2);
-    ctx.strokeStyle = rgba('#1a1420', 0.5 * amt);
-    ctx.lineWidth = 14 + 6 * Math.sin(t * 2 + k);
-    ctx.lineCap = 'round';
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/** The curse: a red-gold bolt from a pointing hand to its mark. */
-export function bolt(fr, ctx, a, b, t, k) {
-  if (k <= 0) return;
-  const r = prng(Math.floor(t * 12));
-  const pts = [a];
-  const n = 9;
-  for (let i = 1; i < n; i++) {
-    const u = i / n;
-    pts.push([lerp(a[0], b[0], u) + (r() - 0.5) * 60, lerp(a[1], b[1], u) + (r() - 0.5) * 60]);
-  }
-  pts.push(b);
-  const m = Math.max(2, Math.round(pts.length * clamp(k)));
-  const draw = (c, w, col) => { c.beginPath(); c.moveTo(...pts[0]); for (let i = 1; i < m; i++) c.lineTo(...pts[i]); c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.stroke(); };
-  draw(ctx, 10, '#ffd27a');
-  draw(ctx, 4, '#fff6dc');
-  fr.emissive((c) => draw(c, 26, '#ff5a2a'));
-}
-
 /** Mantra syllables rising and fading as light. */
 export function mantra(fr, ctx, x, y, t, t0, { amt = 1 } = {}) {
   const sy = ['ॐ', 'त्र्य', 'म्ब', 'कं', 'य', 'जा', 'म', 'हे'];
@@ -58,49 +22,6 @@ export function mantra(fr, ctx, x, y, t, t0, { amt = 1 } = {}) {
     const xx = x + Math.sin(i * 2.3 + t * 0.5) * 120;
     glowText(fr, ctx, sy[i % sy.length], xx, y - age * 160, 54, { color: '#ffe2a0', alpha: a });
   }
-}
-
-/** A wheel of gold and red petals that turns slowly behind a god (the references' divine halo). */
-export function mandala(fr, ctx, x, y, r, t, { alpha = 1 } = {}) {
-  ctx.save(); ctx.translate(x, y); ctx.globalAlpha *= alpha;
-  glowDisc(fr, ctx, 0, 0, r * 1.3, '#ffd9a0', 0.35);
-  for (const [rr, n, col, spin] of [[r, 24, '#c8452e', 0.04], [r * 0.82, 18, '#e2b13a', -0.06], [r * 0.6, 12, '#f2d38a', 0.08]]) {
-    ctx.save(); ctx.rotate(t * spin);
-    for (let k = 0; k < n; k++) {
-      ctx.save(); ctx.rotate((k / n) * TAU);
-      ctx.beginPath(); ctx.moveTo(0, -rr * 0.55); ctx.quadraticCurveTo(rr * 0.12, -rr * 0.8, 0, -rr); ctx.quadraticCurveTo(-rr * 0.12, -rr * 0.8, 0, -rr * 0.55);
-      paint(ctx, col, {}, { width: 2 });
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, TAU); ctx.strokeStyle = rgba('#f3d27a', 0.7); ctx.lineWidth = 4; ctx.setLineDash([3, 9]); ctx.stroke(); ctx.setLineDash([]);
-  ctx.restore();
-}
-
-/** The light of the crescent in Shiva's jata (the rig draws the jata and the crescent itself). */
-export function crescentGlow(fr, ctx, rig, p, crescent = 0) {
-  if (crescent <= 0 || !fr.emissive) return;
-  const [x, y] = rig.point(p, 'crown', [26, -148]);
-  glowDisc(fr, ctx, x, y, 90 * p.root.scale, '#eaf2ff', 0.6 * crescent);
-}
-
-/** Shiva's trident in his back hand. */
-export function trident(ctx, rig, p) {
-  const [x, y] = rig.point(p, 'handB', [0, 20]);
-  const s = p.root.scale;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  ctx.beginPath(); ctx.roundRect(-5, -420, 10, 620, 4); paint(ctx, '#8a6a3a', {}, { width: 2.4 });
-  ctx.beginPath();
-  ctx.moveTo(0, -420); ctx.lineTo(0, -520);
-  ctx.moveTo(-40, -440); ctx.quadraticCurveTo(-46, -480, -30, -510);
-  ctx.moveTo(40, -440); ctx.quadraticCurveTo(46, -480, 30, -510);
-  ctx.moveTo(-40, -440); ctx.lineTo(40, -440);
-  ctx.strokeStyle = '#c9c4b8'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke();
-  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
-  ctx.restore();
 }
 
 /** Something hard bursting on something harder: chips fly back and fall to the ground, with a puff of dust.

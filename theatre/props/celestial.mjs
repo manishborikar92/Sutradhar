@@ -1,7 +1,6 @@
-// The moon as a hanging stage prop that waxes and wanes, the stars as cut-out paper stars, and
-// the small devices the narration leans on: a hanging palm-leaf book, a hanging lantern holding
-// a shrine, a ring of stars. Every piece is a painted cut-out, lit from inside where it glows.
-import { INK, paint, dots, poly } from '../rig/paint.mjs';
+// The moon as a hanging stage prop that waxes and wanes, specks of starlight, and the palm-leaf
+// book the narration leans on. Every piece is a painted cut-out, lit from inside where it glows.
+import { INK, paint, dots } from '../rig/paint.mjs';
 import { rgba, TAU, prng } from '../core/math.mjs';
 import { W, H } from '../core/frame.mjs';
 import { glowDisc } from './sky.mjs';
@@ -75,28 +74,6 @@ export function moonGlow(fr, x, y, r, phase, alpha = 0.8) {
   });
 }
 
-/** A paper star that can be lit (0..1): dark gold when unlit, a white-gold glow when lit. */
-export function paperStar(fr, ctx, x, y, r, lit = 1, { color = '#e7b844', opts = {} } = {}) {
-  ctx.save();
-  ctx.translate(x, y);
-  const pts = [];
-  for (let k = 0; k < 10; k++) {
-    const a = -Math.PI / 2 + (k / 10) * TAU;
-    const rr = k % 2 ? r * 0.45 : r;
-    pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
-  }
-  poly(ctx, pts);
-  paint(ctx, lit > 0.05 ? mixHex('#6b5a3a', color, lit) : '#5a4a32', opts, { width: Math.max(1.4, r * 0.12) });
-  if (lit > 0.05) glowDisc(fr, ctx, 0, 0, r * 3.2, '#ffe9a8', 0.55 * lit);
-  ctx.restore();
-}
-
-function mixHex(a, b, k) {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * k)).join(',')})`;
-}
-
 /** A palm-leaf book (pothi) on a thread: leaves tied between two boards, its title glowing. */
 export function pothi(fr, ctx, w, title, t, { glow = 1, open = 0, leaves = 5, fan = 0.04, pivot = null, opts = {} } = {}) {
   const h = w * 0.26, mid = (leaves - 1) / 2;
@@ -126,33 +103,6 @@ export function pothi(fr, ctx, w, title, t, { glow = 1, open = 0, leaves = 5, fa
     if (glow > 0) fr.emissive((c) => { c.save(); c.globalAlpha *= 0.7 * glow; c.font = ctx.font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd27a'; c.fillText(title, 0, 2); c.restore(); });
   }
   ctx.restore();
-}
-
-/** A hanging temple lantern holding a small shrine (a linga), lit from inside by `lit`. */
-export function shrineLantern(fr, ctx, s, t, seed, lit = 1, { opts = {} } = {}) {
-  ctx.save();
-  ctx.scale(s, s);
-  // the cap and the bell-shaped body
-  poly(ctx, [[-34, -70], [0, -104], [34, -70]]);
-  paint(ctx, '#8a5a22', opts, { width: 2.6 });
-  ctx.beginPath();
-  ctx.moveTo(-46, -66); ctx.bezierCurveTo(-60, -10, -52, 40, -34, 62); ctx.lineTo(34, 62); ctx.bezierCurveTo(52, 40, 60, -10, 46, -66); ctx.closePath();
-  const inner = lit > 0.05 ? '#3a2416' : '#24180f';
-  paint(ctx, inner, opts, { width: 3 });
-  if (!opts.mono) {
-    // the dotted rim of a cut-out lantern
-    const rim = [];
-    for (let k = 0; k <= 26; k++) { const a = Math.PI + (k / 26) * Math.PI; rim.push([Math.cos(a) * 40, -20 + Math.sin(a) * 44]); }
-    dots(ctx, rim, 9, 2.2, lit > 0.05 ? '#ffe2a0' : '#7a6040', opts);
-    // the linga inside
-    ctx.beginPath(); ctx.ellipse(0, 40, 26, 7, 0, 0, TAU); paint(ctx, '#2a2a30', opts, { width: 2 });
-    ctx.beginPath(); ctx.roundRect(-12, 0, 24, 40, [12, 12, 2, 2]); paint(ctx, '#3a3a44', opts, { width: 2 });
-    for (const y of [10, 15, 20]) { ctx.beginPath(); ctx.moveTo(-10, y); ctx.lineTo(10, y); ctx.strokeStyle = '#e8e2d4'; ctx.lineWidth = 1.8; ctx.stroke(); }
-  }
-  // the base and the flame under it
-  ctx.beginPath(); ctx.roundRect(-38, 60, 76, 14, 6); paint(ctx, '#a8731c', opts, { width: 2.4 });
-  ctx.restore();
-  if (lit > 0.05) glowDisc(fr, ctx, 0, 10 * s, 130 * s, '#ffc86a', 0.65 * lit);
 }
 
 /** Specks of starlight: tiny glints scattered over the sky, twinkling. */
