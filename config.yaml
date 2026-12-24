@@ -76,7 +76,6 @@ formats:
 voice:
   usage_max_age_minutes: 60   # a recorded voice-credit check older than this is not trusted
   margin: 1.2                 # credits needed = billable characters of the script x margin
-  default_chars_per_video: 900  # estimate before a script exists
 
 story:
   min_turn_share: 0.35        # earliest share of the film where the main turn may land

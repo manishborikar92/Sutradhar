@@ -15,7 +15,6 @@ from .documents import Timeline
 from .gates.preproduction import aksharas
 
 KINDS = ("caption", "subtitle", "title")
-MAX_DRIFT = 0.55  # protect the word anchor when borrowing time from a neighbouring phrase
 
 _PUNCT_STRIP = " ।,!?…:;.-—–\"'“”‘’"
 _GLUE_POSTPOSITIONS = {

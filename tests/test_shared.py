@@ -90,10 +90,6 @@ def test_tools_that_draw_no_film_use_the_default_formats_frame():
     assert f"bottom_y: {fmt.captions['bottom_y']}" in js and f"max_line_width: {fmt.captions['max_line_width']}" in js
 
 
-# no code reads it; it leaves with the sounds the channel no longer plays
-WAITING = {"voice.default_chars_per_video"}
-
-
 def test_every_general_setting_is_read_by_the_code():
     """A number no code asks for changes nothing when it is changed, whatever the guides say of it."""
     code = "\n".join(p.read_text(encoding="utf-8") for d, x in (("sutradhar", "*.py"), ("theatre", "*.mjs")) for p in (ROOT / d).rglob(x))
@@ -101,4 +97,4 @@ def test_every_general_setting_is_read_by_the_code():
     # their entries are walked as a list, sent as they stand, or shown to the reader
     walked = ("story_edit.questions.", "release.read_questions.", "elevenlabs.settings.", "elevenlabs.voice_name", "formats.")
     unread = {k for k in keys(data) if not k.startswith(walked) and not re.search(rf"[\"'.]{re.escape(k.rsplit('.', 1)[-1])}\b", code)}
-    assert unread == WAITING
+    assert not unread, sorted(unread)
