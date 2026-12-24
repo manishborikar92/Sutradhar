@@ -10,7 +10,9 @@ const nothing = () => {};
 const paintbox = () => ({ addColorStop: nothing, setTransform: nothing });
 
 class DryContext {
-  constructor(canvas) { this.canvas = canvas; this.m = [1, 0, 0, 1, 0, 0]; this.globalAlpha = 1; this.kept = []; }
+  constructor(canvas) { this.canvas = canvas; this.reset(); }
+
+  reset() { this.m = [1, 0, 0, 1, 0, 0]; this.globalAlpha = 1; this.kept = []; }
 
   save() { this.kept.push([this.m, this.globalAlpha]); }
 

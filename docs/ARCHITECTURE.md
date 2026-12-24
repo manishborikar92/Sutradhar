@@ -157,7 +157,8 @@ events and a synopsis. A candidate is compared with every story already made or 
 No `Math.random()` or `Date.now()` in the theatre library or a film: `prng(seed)` from
 `theatre/core/math.mjs`, and every film has its seed. The audio generators are seeded. The tests
 fail on either call. Every frame is a pure function of its time, so frames render in any order and
-in parallel.
+in parallel. A canvas kept from one frame to the next is `reset()` before it is drawn on, so neither
+its pixels nor its settings (line caps, font, dashes) carry over (`tests/test_order.py`).
 
 Renders are not bit-identical across computers: the canvas library, FFmpeg and the encoders
 differ. A film made again is checked against the original with `python -m sutradhar repro compare`

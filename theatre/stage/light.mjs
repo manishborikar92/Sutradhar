@@ -20,11 +20,9 @@ export function castOf(x, ground, light) {
 }
 
 const SOFT = 0.25; // what is blurred is drawn this small and enlarged: it looks the same and takes a tenth of the time
+// Shared by every figure of every frame, so each is reset() whole before it is drawn on: a copy made smaller
+// also takes in the pixels just outside the part it copies, and what an earlier frame left there would show.
 let F, FX, M, MX, B, BX, D, DX;
-function wipe(c, [x, y, w, h]) {
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none';
-  c.clearRect(x, y, w, h);
-}
 
 /** A figure in the place's light: its shadow, then itself with a shaded far side and a lit rim. Only a
  * story about the shadow itself gives it another's shape: shadow = { rig, story: 'why' }. One who is
@@ -43,13 +41,12 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
   const lay = (to, img, ox = 0, oy = 0) => to.drawImage(img, ...box, x0 + ox, y0 + oy, box[2], box[3]);
   // a silhouette drawn small and soft, laid under the figure: its shadow, then the light round its edge
   const soft = (paint, blur, alpha) => {
-    const all = [0, 0, B.width, B.height];
-    wipe(BX, all); paint(BX); wipe(DX, all); DX.filter = `blur(${(blur * SOFT).toFixed(2)}px)`; DX.drawImage(B, 0, 0); DX.filter = 'none';
+    BX.reset(); paint(BX); DX.reset(); DX.filter = `blur(${(blur * SOFT).toFixed(2)}px)`; DX.drawImage(B, 0, 0); DX.filter = 'none';
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= alpha; c.drawImage(D, 0, 0, W, H); c.restore();
   };
   if (!aloft) soft((b) => { b.setTransform(SOFT, 0, 0, SOFT, 0, 0); b.transform(m.a, m.b, m.c, m.d, m.e, m.f); b.transform(1, 0, lean * from, -0.3, -lean * from * ground, ground * 1.3); caster.draw(b, pose, { mono: '#060805' }); }, 7 * k, strength);
   // the figure, its side away from the light in shade, warm from below
-  wipe(FX, box); FX.setTransform(m); rig.draw(FX, pose, {});
+  FX.reset(); FX.setTransform(m); rig.draw(FX, pose, {});
   FX.setTransform(1, 0, 0, 1, 0, 0); FX.globalCompositeOperation = 'source-atop';
   const w = 300 * scale * k, dark = lit.shade.join(',');
   let g = FX.createLinearGradient(px - from * w * 0.5, 0, px + from * w * 0.5, 0);
@@ -60,7 +57,7 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
   FX.fillStyle = g; FX.fillRect(...box);
   // the rim: the silhouette less itself moved away from the light
   const o = 6 * scale * k;
-  wipe(MX, box); lay(MX, F); MX.globalCompositeOperation = 'source-in'; MX.fillStyle = lit.rim; MX.fillRect(...box);
+  MX.reset(); lay(MX, F); MX.globalCompositeOperation = 'source-in'; MX.fillStyle = lit.rim; MX.fillRect(...box);
   MX.globalCompositeOperation = 'destination-out'; lay(MX, F, -from * o, o * 0.7);
   soft((b) => { b.drawImage(F, ...box, x0 * SOFT, y0 * SOFT, box[2] * SOFT, box[3] * SOFT); b.globalCompositeOperation = 'source-in'; b.fillStyle = 'rgb(255,214,140)'; b.fillRect(0, 0, B.width, B.height); }, 17, 0.5);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); lay(c, F);
@@ -75,8 +72,8 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
  * dark, 0 the figure as it is. Its outline is the figure's own, with all it wears, so it never changes shape. */
 export function drawDark(fr, rig, pose, color, amount = 1) {
   if (amount <= 0) return;
-  const { ctx: c } = fr, box = [0, 0, W, H];
-  wipe(FX, box); FX.setTransform(c.getTransform()); rig.draw(FX, pose, {});
-  FX.setTransform(1, 0, 0, 1, 0, 0); FX.globalCompositeOperation = 'source-in'; FX.fillStyle = color; FX.fillRect(...box);
+  const { ctx: c } = fr;
+  FX.reset(); FX.setTransform(c.getTransform()); rig.draw(FX, pose, {});
+  FX.setTransform(1, 0, 0, 1, 0, 0); FX.globalCompositeOperation = 'source-in'; FX.fillStyle = color; FX.fillRect(0, 0, W, H);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= amount; c.drawImage(F, 0, 0); c.restore();
 }

@@ -48,15 +48,11 @@ export class Frame {
   }
 
   begin() {
-    const { ctx, lx } = this;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.filter = 'none';
+    const { ctx } = this;
+    // blank, and every setting (pen, font, dashes) back to its default: nothing of an earlier frame stays
+    for (const c of [ctx, this.lx, this.sx, this.gx, this.gx2]) c.reset();
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
-    lx.setTransform(1, 0, 0, 1, 0, 0);
-    lx.clearRect(0, 0, this.light.width, this.light.height);
     this.facts = facts(); // what this frame shows (stage/facts.mjs)
     this.lit = null; // the light the place sets (stage/light.mjs)
     this.subjects = []; // who is on screen this frame: puppets (stage/puppet.mjs) and appear()
