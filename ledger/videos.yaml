@@ -134,15 +134,15 @@ videos:
       flower falling from the middle of the column, takes it as his witness and claims he saw the top. Shiva comes
       out of the column to punish the lie; Vishnu pleads and Shiva forgives Brahma, but he bars the flower from
       his worship and lets it hang only in the canopy above him.
-  status: withdrawn
+  status: scheduled
   claim:
-    by: run-20261221T020250
-    at: '2026-12-21T02:02:50Z'
+    by: run-20261224T100149
+    at: '2026-12-24T10:01:49Z'
     slug: ketaki-curse
   topic: Why the Ketaki flower is never offered to Shiva
-  source_commit: ade0a34
-  approved_at: '2026-12-21T17:27:34Z'
-  sha256: 621fcfb4e6eb94e6f6f8e7a4b1ee72209ec4429c1b674f3ba980ec2ca8d64fd6
+  source_commit: 247d3a5
+  approved_at: '2026-12-24T11:41:47Z'
+  sha256: d501b089acb756141490c3c2695eab0d0188dc5912a7b016bfc3480dd56a9243
   made_with:
     python: 3.12.10
     numpy: 2.5.5
@@ -153,6 +153,21 @@ videos:
     canvas: 1.2.1
   youtube:
     title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
+    marker: sutradhar-r2ccd775acb52
+    publish_at: '2026-12-25T13:00:00Z'
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: OvX2IUQ1wzs
+    url: https://youtu.be/OvX2IUQ1wzs
+    privacy: private
+    uploaded_at: '2026-12-24T11:45:26Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-24T11:46:36Z'
+    captions_id: AUieDaaMUMJBoSYbO0Dck9LgHJfAogX0oGyWfIdxzirx4YIPvrUbew
+    captions: uploaded
+    playlist: mahadev
+  earlier:
+  - title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
     marker: sutradhar-r462488b5ea70
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: qtbQOnoKfzY
@@ -166,8 +181,8 @@ videos:
     captions: uploaded
     playlist_id: PLRBFx-9fd4m8
   costs:
-    renders: 1.0
-    render_seconds: 963.391
+    renders: 3.0
+    render_seconds: 2518.907
   history:
   - at: '2026-12-21T02:02:50Z'
     status: claimed
@@ -229,6 +244,30 @@ videos:
   - at: '2026-12-23T05:30:38Z'
     status: withdrawn
     why: private on the channel, with no date
+  - at: '2026-12-24T10:01:49Z'
+    status: claimed
+    why: claimed by run-20261224T100149
+  - at: '2026-12-24T10:01:49Z'
+    status: in_production
+    why: run run-20261224T100149
+  - at: '2026-12-24T11:18:59Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-24T11:19:19Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-24T11:41:47Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-24T11:42:01Z'
+    status: uploading
+    why: upload started for 2026-12-25T13:00:00Z
+  - at: '2026-12-24T11:45:26Z'
+    status: uploaded
+    why: YouTube id OvX2IUQ1wzs
+  - at: '2026-12-24T11:46:45Z'
+    status: scheduled
+    why: private, public at 2026-12-25T13:00:00Z
 - slug: dadhichi-vajra
   story:
     id: dadhichi-vajra
