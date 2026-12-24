@@ -1,0 +1,13 @@
+# The owner's yes at each of the film's two stops, written by `run <slug> --approved`. Never by hand.
+go_ahead:
+  shown: aa20e40d09dc
+  at: '2026-12-24T12:30:24Z'
+  words: Yes, fix three lines
+  chars: 230
+  spent: 230
+schedule:
+  shown: a5b815aeef9b
+  at: '2026-12-24T14:46:57Z'
+  words: Yes, schedule it
+  chars: 0
+  spent: 0

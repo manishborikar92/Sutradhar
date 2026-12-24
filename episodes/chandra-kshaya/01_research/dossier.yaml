@@ -48,6 +48,16 @@ facts:
     source: ganguli
     ref: Shalya Parva XXXV
     quote: "Soma doth not live with us! He always payeth court to Rohini only!"
+  - id: asked
+    claim: Before the curse Daksha asked the moon to treat all his wives equally, and the moon went on as before.
+    source: ganguli
+    ref: Shalya Parva XXXV
+    quote: "'Behave equally towards all thy wives! Let not a great sin stain thee!'"
+  - id: asked-s
+    claim: The Shiva Purana says the same; the moon did not take the advice.
+    source: shiva
+    ref: Koti Rudra Samhita 14.10-16
+    quote: "Being subjected to the force of destiny the moon did not accept his advice."
   - id: curse
     claim: Daksha grew angry and cursed the moon with a wasting disease.
     source: ganguli
@@ -145,7 +155,14 @@ variants:
   - what: The name of the disease. The Mahabharata says phthisis, the Shiva Purana consumption and the wasting disease.
     sources: [ganguli, shiva]
     choice: The film says क्षय रोग, which is both.
+  - what: Who names the cure. In the Mahabharata Daksha himself, unable to unsay his word, names Prabhasa and the half-month rule; in the Shiva Purana Brahma sends the moon and Shiva gives the rule. That the Sarasvati meets the sea there is the Mahabharata's.
+    sources: [ganguli, shiva]
+    choice: The film follows the Shiva Purana, and takes the place's description from the Mahabharata. The owner was shown this on 2026-12-24 and kept the line as recorded.
+  - what: How often Daksha asked first. Twice in both, in the Mahabharata with a threat the second time.
+    sources: [ganguli, shiva]
+    choice: The film tells it once, as one asking that was not heeded.
 not_in_source:
+  - That the sisters wept; the texts say they were displeased and distressed. The first recording said so and was recorded again on 2026-12-24.
   - The crescent on Shiva's head; neither chapter read says it. The film gives it as what tradition holds, never as these texts' words.
   - Rohini being the moon's only true love in a romantic sense beyond "took great delight in her"; the film keeps to his favour for her.
 verdict: go

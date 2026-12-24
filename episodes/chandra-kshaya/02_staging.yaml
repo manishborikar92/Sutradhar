@@ -1,0 +1,16 @@
+# Director: the opening and the turn, each tried three ways before the film was drawn in full.
+scenes:
+  - beat: the moon changes over the sea; why?
+    options:
+      - { id: the-shore-goes-dark, idea: "the moon goes out over the water and the whole shore goes dark with it, two people looking up: we feel what we lose each month before the voice asks", file: staging/hook-a.mjs, at: [0.6, 2.2, 3.6] }
+      - { id: in-his-face, idea: "not a moon but a person, near: the disc behind his head drains and fills, and we ask who he is", file: staging/hook-b.mjs, at: [0.6, 2.2, 3.6] }
+      - { id: a-month-on-one-sky, idea: "night after night the moon is hung in its place on one arc: the month as a riddle laid out to be read", file: staging/hook-c.mjs, at: [0.6, 2.2, 3.6] }
+    pick: the-shore-goes-dark
+    why: "it is the moon everyone knows, and losing it costs something: the land, the water and two people go dark on the word. The month on one sky is a diagram and nothing is lost in it; his face is kept as the cut that follows, on the question."
+  - beat: Shiva appears and turns the curse into waning and waxing
+    options:
+      - { id: over-the-sea, idea: "the moon small and dark at the water's edge, Shiva immense above the sea: a light far greater than the one he lost", file: staging/turn-a.mjs, at: [80.0, 80.9, 82.4] }
+      - { id: out-of-the-sand, idea: "the little linga of sand he has prayed to blazes, and Shiva steps out of it, his own size: he was here all along", file: staging/turn-b.mjs, at: [80.0, 80.9, 82.4] }
+      - { id: in-the-moons-face, idea: "eyes shut, his disc all but gone; a light not his own comes over his face, and only then do we see whose", file: staging/turn-c.mjs, at: [80.0, 80.9, 82.4] }
+    pick: over-the-sea
+    why: "one picture says how far he has fallen and how great the one who answers is. Out of the sand the two are the same size and it reads as a visit; his face hides who has come, so it is kept as the breath before."

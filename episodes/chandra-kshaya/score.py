@@ -1,177 +1,119 @@
-"""चंद्रमा का श्राप score, after the reference films' sound: the steady bed that carries the whole
-film (most of the energy under 200 Hz), a chord pad and a soft tabla pulse that flow on under
-every line, and the bansuri leading from the first frame to the last: one through-composed line
-whose mood changes with each section and which carries its last note into the next, so the
-melody never restarts at a cut. Other instruments join by mood: the santoor for the night sky,
-the ravanhatta for the curse and the withering, the shruti box for the penance. The music never
-stops; it only dips for a held breath at the curse and before the real sky. Every transition the
-director chose in the picture has its sound, from the film's cue sheet. All synthesized (no
-samples, no AI audio).
+"""The film's score: every sound is synthesized here (no samples, no AI audio).
 
-Raag Shivaranjani (Sa Re ga Pa Dha: 0 2 3 7 9) on F#, the raga of longing sung for Shiva:
-the tanpura and a low pad hold Sa and Pa; santoor and swarmandal are the night sky and its
-stars, the bansuri the moon's love and sorrow, the ravanhatta the curse and the withering,
-a low drum Daksha's anger and the gods' plea, the shruti box and temple bell the penance,
-and the shankh, damru and swarmandal Shiva. Every time comes from 05_timeline.yaml.
+The santoor is the moon: it falls as he wanes and climbs as he fills, first over the sea, then in the
+fortnights Shiva gives him, last for the twenty-seven stars. One bowl of water sounds for each night he
+loses. The mridangam belongs to the father's anger and stops dead when the curse lands. In the six months
+by the sea no drum plays and no tune, only the reeds; the damru and the conch are kept for Shiva.
 """
 
 from sutradhar.audio import instruments as I
+from sutradhar.audio.theory import SCALES
 
-RAAG = [0, 2, 3, 7, 9]  # Sa Re ga Pa Dha
+WED = ("ge", "-", "na", "na", "-", "na", "ge", "na")  # the wedding: keherwa, light on its feet
+PLEA = ("ge", "-", "-", "na", "-", "-", "na", "-")
+RAGE = ["thom", "-", "ta", "-", "thom", "-", "ta", "ta"]
+WANING, WAXING = (11, 9, 8, 7, 5, 4, 2), (2, 4, 5, 7, 8, 9, 11)
 
 
 def compose(s, cues):
-    h, tl, end = s.hz, s.timeline, s.duration
-    sec = {x["id"]: x["t"] for x in tl["sections"]}
-    nxt = {x["id"]: (tl["sections"][i + 1]["t"] if i + 1 < len(tl["sections"]) else end) for i, x in enumerate(tl["sections"])}
-    beat = s.beat(1) - s.beat(0)
+    tl, end = s.timeline, s.duration
+    at = {e["id"]: e["t"] for e in tl["events"]}
+    raag, half = SCALES[s.mode], 30 / 64
 
     def deg(k, octave=1):
-        return h(RAAG[k % 5] + 12 * (octave + k // 5))
+        return s.hz(raag[k % len(raag)] + 12 * (octave + k // len(raag)))
 
-    def phrase(instrument, notes, t0, o=1, g=0.35, p=0.0):
-        """notes: [(degree or None, beats), ...]. Returns the end time."""
-        t, prev = t0, None
-        for k, du in notes:
-            if k is not None:
-                f = deg(k, o)
-                if instrument == "bansuri":
-                    x = I.bansuri(f, du * beat * 0.98, glide_from=prev)
-                elif instrument == "santoor":
-                    x = I.santoor(f)
-                elif instrument == "ravanhatta":
-                    x = I.ravanhatta(f, du * beat * 0.98, glide_from=prev)
-                s.music(x, t, g, p, 0.45, label=instrument)
-                prev = f
-            t += du * beat
-        return t
+    def strings(t, ks, g=0.45, up=True):
+        s.music(I.swarmandal([deg(k) for k in ks], 3.5, up), t, g, 0.1, send=0.6)
 
-    def sweep(t, up=True, g=0.3):
-        s.music(I.swarmandal([deg(k, 1) for k in range(10)], 3.5, up=up), t, g, 0.1, 0.5, label="swarmandal")
+    def moon(t0, t1, ks, g=0.4, swell=0.0):
+        """The moon's own run on the santoor, spread from t0 to t1."""
+        for i, k in enumerate(ks):
+            u = i / (len(ks) - 1)
+            s.music(I.santoor(deg(k)), t0 + (t1 - t0) * u, g * (1 + swell * (u - 0.5)), 0.25 - 0.5 * u, send=0.55)
 
-    def bell(t, g=0.28, o=1):
-        s.music(I.bell(deg(0, o), 5.0), t, g, -0.1, 0.5, label="temple bell")
-
-    def boom(t, g=0.55):
-        s.music(I.drum_low(), t, g, 0.0, 0.25, label="low drum")
-
-    # ---- foley: one sound for every timeline event
-    s.foley(tl["events"])
-
-    # ---- over the steady bed: a pad coloured by each place, each crossfading into the next
-    colour = {
-        "question": ([h(-12), h(0), h(7)], 1300),
-        "title": ([h(-12), h(0), h(7)], 1500),
-        "palace": ([h(-12), h(0), h(3), h(7)], 1700),
-        "rohini": ([h(-12), h(0), h(3), h(9)], 1700),
-        "sisters": ([h(-12), h(-5), h(3)], 1100),
-        "curse": ([h(-24), h(-12), h(-11)], 650),
-        "wane": ([h(-12), h(-5), h(0)], 700),
-        "world": ([h(-12), h(-5), h(-2)], 800),
-        "plea": ([h(-24), h(-12), h(-5)], 700),
-        "prabhasa": ([h(-12), h(0), h(7)], 1300),
-        "tapas": ([h(-12), h(-5), h(0)], 1000),
-        "shiva": ([h(-12), h(0), h(7), h(12)], 1500),
-        "boon": ([h(-12), h(0), h(4), h(7)], 2000),
-        "somnath": ([h(-12), h(0), h(7)], 1600),
-        "crescent": ([h(-12), h(0), h(9)], 1600),
-        "stars": ([h(-12), h(0), h(7)], 1800),
-        "curtain": ([h(-12), h(0), h(7)], 1500),
-    }
-    for x in tl["sections"]:
-        chord, cut = colour.get(x["id"], ([h(-12), h(0), h(7)], 1200))
-        a, z = max(0.0, x["t"] - 1.2), min(end, nxt[x["id"]] + 1.2)
-        s.music(I.pad_tone(z - a, chord, a=1.4, r=1.6, cutoff=cut), a, 0.2, 0.0, 0.4, label="synth pad")
-
-    # ---- the pulse: a soft keherwa on the tabla once the story starts, heavier through the curse,
-    # thinning to the bayan alone through the penance, and full again from Shiva to the curtain
-    step = beat / 2
-    soft = ("ge", "na", "-", "na", "ge", "-", "na", "-")
-    heavy = ("ge", "na", "ge", "na", "ge", "-", "na", "na")
-    bare = ("ge", "-", "-", "-", "-", "-", "-", "-")
-    s.theka(sec["palace"] + 0.2, sec["curse"], step, soft, g=0.5)
-    s.theka(sec["curse"], sec["prabhasa"], step, heavy, g=0.55)
-    s.theka(sec["prabhasa"], sec["shiva"], step, bare, g=0.5)
-    s.theka(sec["shiva"] + 1.6, sec["curtain"] + 1.5, step, soft, g=0.42)
-    # santoor stars twinkling over the night-sky sections
-    s.arpeggio(sec["palace"] + 0.2, sec["sisters"], [deg(0, 2), deg(2, 2), deg(3, 2), deg(4, 2)], step=beat, g=0.1)
-    s.arpeggio(sec["stars"] + 0.2, sec["curtain"], [deg(0, 2), deg(3, 2), deg(4, 2), deg(5, 2)], step=beat, g=0.09)
-
-    # ---- the lead: the bansuri through the whole film, its mood following each section, each
-    # line starting where the last one landed and overlapping it a little at the cut
-    theme = [(3, 2), (4, 1), (5, 3), (4, 1), (3, 2), (2, 1), (0, 4)]  # the moon's theme
-    moods = {
-        "question": ("still", "bansuri", 0.2),
-        "title": (None, "bansuri", 0.24),
-        "palace": ("joy", "bansuri", 0.2),
-        "rohini": ("tender", "bansuri", 0.26),
-        "sisters": ("sorrow", "bansuri", 0.17),
-        "curse": ("tension", "ravanhatta", 0.26),
-        "wane": ("sorrow", "bansuri", 0.24),
-        "world": ("sorrow", "ravanhatta", 0.22),
-        "plea": ("tension", "bansuri", 0.2),
-        "prabhasa": ("hope", "bansuri", 0.25),
-        "tapas": ("prayer", "bansuri", 0.2),
-        "shiva": ("divine", "bansuri", 0.15),
-        "somnath": ("calm", "bansuri", 0.23),
-        "crescent": ("tender", "bansuri", 0.24),
-        "stars": ("joy", "bansuri", 0.21),
-        "curtain": (None, "bansuri", 0.24),
-    }
-    last, busy = None, 0.0
-    for i, x in enumerate(tl["sections"]):
-        mood, inst, g = moods.get(x["id"], ("calm", "bansuri", 0.22))
-        o = 0 if inst == "ravanhatta" else 1
-        a, z = max(x["t"] + 0.25, busy), nxt[x["id"]] + 0.5
-        if z - a < 1.5:
-            continue  # the line before is still sounding through this short section
-        if mood is None:  # the theme itself; if it outlasts the section, the next line waits for it
-            busy = phrase(inst, theme, a, o=o, g=g)
-            last = 0
+    # the line that carries each section, in its mood: each picks up where the last one ended. None in the
+    # penance: it is left to the reeds.
+    last, parts = None, tl["sections"]
+    for n, sec in enumerate(parts):
+        t0, t1 = sec["t"] + 0.05, (parts[n + 1]["t"] + 0.45 if n + 1 < len(parts) else end - 0.8)
+        if sec["id"] == "penance":
+            last = None
             continue
-        last = s.lead(a, z, mood, lambda k, o=o: deg(k, o), inst, g=g, seed=100 + i, beat=beat, start=last)
-        busy = z - 0.25
-    # the bansuri doubles the ravanhatta an octave up through the withering, faintly
-    s.lead(sec["world"] + 0.25, nxt["world"] + 0.5, "sorrow", lambda k: deg(k, 2), "bansuri", g=0.1, seed=7, beat=beat)
+        last = s.lead(t0, t1, sec["mood"], deg, seed=53 + n, start=last)
 
-    # ---- the picture's transitions, from the director's plan
+    # the moon goes and comes back
+    moon(0.95, 2.35, WANING, 0.42, -0.8)
+    moon(2.6, 3.6, WAXING, 0.42, 0.8)
+    s.bell(7.9, g=0.34)
+
+    # the wedding, and the lotus
+    s.veena([(9.6 + k * 2 * half, deg(d, 0), 0.4 * (k % 2)) for k, d in enumerate((0, 2, 4, 5, 4, 7))], g=0.5)
+    s.theka(12.3, 14.8, half / 2, WED, 0.6)
+    strings(at["wed"], (0, 2, 4, 5, 7, 9), 0.5)
+    strings(at["rohini-seen"], (5, 7, 9, 11), 0.4)
+    moon(at["lotus-given"] - 0.1, at["lotus-given"] + 0.6, (7, 9, 11), 0.3)
+
+    # the lamps go out one by one
+    for k, d in enumerate((9, 7, 5, 4)):
+        s.music(I.jaltarang(deg(d, 0)), at["lamps-dim"] - 0.3 + 0.32 * k, 0.3 - 0.03 * k, 0.4 - 0.25 * k, send=0.6)
+
+    # asked once; the anger; the curse, and the drum stops dead
+    s.veena([(32.7, deg(0, 0), 0.6), (34.55, deg(2, 0), 0), (36.6, deg(1, 0), 0.8)], g=0.5)
+    s.mridangam_pattern(37.8, at["curse-strikes"] - 0.5, RAGE, half / 2, 0.75)
+    s.build_into(at["curse-strikes"], 1.3, damru=False)
+    s.hit(at["curse-strikes"], 0.85)
+
+    # a night, and a night, and a night
+    for t, d in ((at["night-1"], 8), (at["night-2"], 6), (47.05, 4)):
+        s.music(I.jaltarang(deg(d, 0)), t, 0.42, 0.0, send=0.65)
+    s.hit(at["sprout-falls"], 0.22)
+
+    # the gods plead; the word cannot be taken back
+    s.theka(56.0, at["word-seals"] - 0.4, half, PLEA, 0.5)
+    s.hit(at["word-seals"], 0.5)
+
+    # the way; the two waters
+    strings(at["way-shown"], (0, 2, 4, 7), 0.36)
+    moon(67.4, at["waters-meet"], (9, 7, 5, 4, 5, 7), 0.28)
+    strings(at["waters-meet"], (2, 4, 7, 9, 11), 0.42)
+
+    # six months: the reeds breathe alone, and a far bell
+    s.shruti(72.0, at["shiva-comes"] + 0.8, g=0.5)
+    s.bell(at["sits"], g=0.26)
+    s.bell(at["mantra"], g=0.26)
+
+    # Shiva
+    s.build_into(at["shiva-comes"], 1.2)
+    s.hit(at["shiva-comes"], 0.75)
+    s.conch(at["shiva-comes"] + 0.05, 0.7)
+    s.hit(at["curse-holds"], 0.3)
+    strings(at["curse-turns"], (0, 2, 4, 5, 7, 9, 11), 0.5)
+
+    # a fortnight down, a fortnight up
+    moon(86.3, 88.1, WANING, 0.4, -0.7)
+    moon(88.4, 90.3, WAXING, 0.4, 0.7)
+
+    # he stays; the first of the twelve; the light comes back
+    s.bell(at["stays"], g=0.4)
+    s.bell(at["first-lamp"], g=0.36)
+    moon(100.2, at["light-back"], WAXING, 0.36, 0.9)
+    strings(at["light-back"], (0, 4, 5, 7, 9, 11), 0.45)
+
+    # the crescent is set
+    s.bell(at["crescent-set"], g=0.44)
+    strings(at["crescent-set"] + 0.1, (4, 5, 7, 9, 11, 12), 0.42)
+
+    # twenty-seven stars, one note each, once round
+    ladder = (0, 2, 4, 5, 7, 5, 4, 2, 4)
+    for k in range(27):
+        s.music(I.santoor(deg(ladder[k % 9] + (k // 9) * 2)), 110.9 + k * 0.158, 0.17 + 0.05 * (k % 3 == 0), 0.6 - 1.2 * k / 26, send=0.5)
+    strings(at["wives-ring"], (0, 2, 4, 7, 9, 11), 0.42)
+
+    # tonight: down, or up?
+    moon(123.45, 124.0, (7, 5, 4), 0.32)
+    moon(124.5, 125.05, (4, 5, 7), 0.32)
+    s.bell(end - 2.4, g=0.3)
+
+    s.foley(tl["events"])
     s.transitions()
-
-    # ---- the question: the sky shimmers, nothing else
-    sweep(0.4, up=True, g=0.22)
-    phrase("santoor", [(4, 1), (3, 1), (2, 2), (1, 1), (0, 3)], 4.0, o=2, g=0.2)
-
-    # ---- the title: one bell on the curtain
-    bell(sec["title"] + 0.3, g=0.3)
-
-    # ---- the curse: the drum and the ravanhatta over the dark pad
-    boom(sec["curse"] + 0.2, g=0.5)
-    boom(cues["curse_word"], g=0.75)
-    phrase("ravanhatta", [(0, 2), (2, 1), (1, 2), (0, 3)], cues["curse_word"] + 0.4, o=0, g=0.3)
-
-    # ---- the plea: two drum strokes under Daksha's word
-    boom(sec["plea"] + 0.1, g=0.4)
-    boom(cues["word_cut"] + 0.2, g=0.55)
-
-    # ---- the penance: the shruti box and a bell each few beats, months passing
-    s.shruti(sec["tapas"], nxt["tapas"] + 0.5, (0, 7, 12), g=0.32)
-    for k in range(3):
-        bell(sec["tapas"] + 1.0 + k * 3.0, g=0.18, o=1)
-
-    # ---- Shiva: a damru roll, the shankh, a swarmandal sweep, and the bansuri rising
-    s.music(I.damru_roll(1.6), sec["shiva"] + 0.1, 0.35, 0.0, 0.3, label="damru")
-    s.music(I.conch(3.4, h(0)), cues["shiva_word"] - 0.2, 0.24, 0.0, 0.5, label="shankh")
-    sweep(cues["shiva_word"] + 0.3, up=True, g=0.22)
-
-    # ---- Somnath: the temple bell, and the bansuri at rest
-    bell(sec["somnath"] + 0.2, g=0.3, o=0)
-
-    # ---- the crescent: one sweep down
-    sweep(sec["crescent"] + 0.2, up=False, g=0.24)
-
-    # ---- the stars: santoor, one note for each few stars lighting
-    for i in range(9):
-        s.music(I.santoor(deg((i * 2) % 7, 2)), sec["stars"] + 0.6 + i * 1.15, 0.16, (i % 3 - 1) * 0.3, 0.6, label="santoor")
-
-    # ---- the curtain: the bansuri's opening phrase again
-    sweep(cues["curtain_cut"] + 1.5, up=False, g=0.2)

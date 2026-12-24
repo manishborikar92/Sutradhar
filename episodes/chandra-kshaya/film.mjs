@@ -1,591 +1,318 @@
-// चंद्रमा का श्राप: why the moon wanes and waxes. One narrator and a chain of plates that change
-// on the narration's phrases; each plate is a stage picture (painted puppets on their stands,
-// cut-outs hanging on threads, a lamp-lit backdrop) with its gesture, framed by the director.
-// Every plate starts on a word of the narration (03_timeline.yaml and the takes' word timings).
-import { humanoid } from '../../theatre/rig/humanoid.mjs';
-import { POSES } from '../../theatre/rig/poses.mjs';
-import { film, chain } from '../../theatre/film.mjs';
-import { shoot } from '../../theatre/stage/direct.mjs';
-import { puppet, posed } from '../../theatre/stage/puppet.mjs';
-import { curtains as curtainsFn, pelmet, sideDrapes } from '../../theatre/stage/curtain.mjs';
-import { garland } from '../../theatre/stage/plate.mjs';
-import { sky, dress, boards } from '../../theatre/sets/common.mjs';
-import { nightStage } from '../../theatre/sets/night.mjs';
-import { palace, court } from '../../theatre/sets/palace.mjs';
-import { fields } from '../../theatre/sets/fields.mjs';
-import { seaShore } from '../../theatre/sets/shore.mjs';
-import { nakshatraWheel } from '../../theatre/sets/nakshatra.mjs';
-import { cloth, silhouette, frameScreen } from '../../theatre/sets/shadowplay.mjs';
-import { hang, motes, glowDisc, gradient } from '../../theatre/props/sky.mjs';
-import { diya } from '../../theatre/props/lamps.mjs';
-import { lake } from '../../theatre/props/water.mjs';
-import { moonPhase, paperStar, shrineLantern, starfield } from '../../theatre/props/celestial.mjs';
-import { glowText, sickness, bolt, mantra, mandala, crescentGlow, trident } from '../../theatre/props/effects.mjs';
-import { paint } from '../../theatre/rig/paint.mjs';
+// The curse of the moon: he marries twenty-seven sisters and loves one, their father's curse wastes him away,
+// and Shiva, who cannot unsay it, turns it into the month we still see. One disc runs through the whole film,
+// behind his head or alone in the sky: it is as full as he is well, and it is the light of every place he is
+// in. In his house the sisters stand on the left and Rohini on the right; in the hall Daksha is on the left
+// of his fire; on the shore he kneels on the left and Shiva comes to him from the sea on the right.
 import { W, H } from '../../theatre/core/frame.mjs';
-import { clamp, smooth, lerp, inv, prng, rgba, TAU } from '../../theatre/core/math.mjs';
-import * as CAST from '../../theatre/cast/index.mjs';
+import { film, chain } from '../../theatre/film.mjs';
+import { clamp, inv, lerp, smooth, rgba, drift, TAU } from '../../theatre/core/math.mjs';
+import { player, put, poseOf, seg, between, PALM } from '../../theatre/actions/common.mjs';
+import { give, bowTo, curse } from '../../theatre/actions/index.mjs';
+import { puppet } from '../../theatre/stage/puppet.mjs';
+import { drawLit } from '../../theatre/stage/light.mjs';
+import { lips, travel } from '../../theatre/stage/actor.mjs';
+import { sideDrapes, pelmet, curtains } from '../../theatre/stage/curtain.mjs';
+import { garland } from '../../theatre/stage/plate.mjs';
+import { reach } from '../../theatre/rig/reach.mjs';
+import { walk } from '../../theatre/rig/poses.mjs';
+import { boards } from '../../theatre/sets/common.mjs';
+import { riverMouth } from '../../theatre/sets/nightsea.mjs';
+import { sprout } from '../../theatre/sets/farmland.mjs';
+import { moonDisc, phaseArc, starRound, starLamp, mansionAt, MANSIONS } from '../../theatre/props/moon.mjs';
+import { stoneLinga, petalFall } from '../../theatre/props/worship.mjs';
+import { clayLinga } from '../../theatre/props/offerings.mjs';
+import { haloRings } from '../../theatre/props/atmosphere.mjs';
+import { pothi } from '../../theatre/props/celestial.mjs';
+import { glowText } from '../../theatre/props/effects.mjs';
+import { diya } from '../../theatre/props/lamps.mjs';
+import { glowDisc, gradient } from '../../theatre/props/sky.mjs';
+import { rigs, at, one, moon, disc, shaded, shore, house, sky, hall, field, frame, litOf, BARE, TURNED, WHOLE, HALF, SLIVER, GONE, G } from './scenes.mjs';
 
 const { plates, plate } = chain();
+const CUT = { kind: 'cut', dur: 0 }, FADE = { kind: 'dissolve', dur: 0.5 };
+/** Both of them seen, and a big single shot of one. */
+const both = { focus: [540, 1130], zoom: 1.2, shot: 'full', group: true }, BIG = [1800, 1.55];
+const DOWN = { j: { head: 17, torso: 6, armF: -8, foreF: -12, armB: 8, foreB: -8, thighB: 3, thighF: -3 }, face: { brow: 'sad', open: 0.45, lookY: 0.8 } };
+const COUNSEL = { j: { armB: 10, foreB: -8, armF: -46, foreF: -62, head: 3, torso: 3, thighB: 5, thighF: -5 }, face: { brow: 'calm' } };
+const AWAY = { j: { armB: 14, foreB: -10, armF: 10, foreF: -10, head: -7, torso: -5, thighB: 5, thighF: -5 }, face: { brow: 'calm', open: 0.6 } };
+const SWELL = { j: { armB: 24, foreB: -22, armF: -20, foreF: -58, head: -5, torso: -8, thighB: 11, thighF: -11 }, hands: { F: 'fist' }, face: { brow: 'stern', open: 1 } };
+const REFUSE = { j: { armB: 12, foreB: -8, armF: -70, foreF: -62, head: 2, torso: -2, thighB: 6, thighF: -6 }, face: { brow: 'stern', open: 1 } };
+const WEAK = { j: { head: 20, torso: 13, armF: -14, foreF: -20, armB: -4, foreB: -14, thighB: 6, thighF: -10, shinF: 10 }, face: { brow: 'sad', open: 0.4, lookY: 0.8 } };
+const HANDS = { j: { head: 15, torso: 5, armF: -34, foreF: -66, armB: -22, foreB: -74, thighB: 3, thighF: -3 }, face: { brow: 'sad', open: 0.7, lookY: 1 } };
+const OPEN = { j: { armB: 52, foreB: 14, armF: -58, foreF: -18, head: -13, torso: -5, thighB: 5, thighF: -5 }, face: { brow: 'calm', open: 0.75 } };
+const WAY = { j: { armB: 10, foreB: -8, armF: -98, foreF: -8, head: -4, torso: 0, thighB: 4, thighF: -4 }, face: { brow: 'calm' } };
+const FROM = (x, y = 860) => ({ from: [x, y] });
 
-// ------------------------------------------------------------------ the plates
-// Each plate starts on a word of the narration: [line id, word index], cut 0.12 s before it.
-// k is the plate's own progress (0 .. 1), used for its one gesture.
+/** Some of the sisters in ranks between two points; who: which of the twenty-six. */
+function ranks(fr, t, F, who, { x0, x1, ground = G, scale = 0.8, rows = 2, keys = 'stand', flip = false, step = 74, small = 0.06 } = {}) {
+  const per = Math.ceil(who.length / rows);
+  for (let r = rows - 1; r >= 0; r--) who.slice(r * per, (r + 1) * per).forEach((k, i, a) => {
+    const x = lerp(x0, x1, a.length > 1 ? (i + (r % 2 ? 0.5 : 0)) / (a.length - 0.5) : 0.5), s = scale * (1 - r * small);
+    one(fr, t, F.N[k], x, ground - r * step, s, { flip, seed: 20 + k, keys: typeof keys === 'function' ? keys(k) : keys });
+  });
+}
+const span = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+const cow = (fr, t, rig, x, ground, scale, thin, { lie = 0, flip = false } = {}) => {
+  const j = { neck: 228 + 40 * thin + drift(4, t, 0.3) * 4, head: -210 - 12 * thin, tail: 8 + drift(6, t, 0.7) * 16, uFL: -52 * lie, lFL: 128 * lie, uFR: -44 * lie, lFR: 122 * lie, uBL: -6 * lie, lBL: 10 * lie, uBR: -6 * lie, lBR: 10 * lie };
+  const pose = rig.plant({ j, thin, t, eye: 1 - 0.6 * thin, root: { x, y: 0, scale, flip, rot: 7 * lie * (flip ? -1 : 1) } }, ground); drawLit(fr, rig, pose, { x, ground, scale });
+};
 
-const WORD_KEYS = [[0, { j: { ...POSES.stand.j, armF: -150, foreF: -30, head: -4 }, face: { brow: 'stern' } }]];
+// ------------------------------------------------------------------ every month: the moon goes, and comes back
+const month = (F, t) => 0.5 + 0.44 * seg(t, F.event('moon-dims') - 0.55, F.word('hook', 4) + 0.2) + 0.12 * seg(t, F.word('hook', 5) - 0.25, F.event('moon-grows') - 0.1) + 0.44 * seg(t, F.event('moon-grows') - 0.1, F.word('hook', 7) + 0.4);
+plate(0, { place: 'sea', shot: 'establish', focus: [540, 960], zoom: 1.06, move: 'push' }, shore((t, F) => ({ moon: [620, 520], r: 280, phase: month(F, t) }), (fr, t, F) => { one(fr, t, F.man, 170, 1565, 0.52, { keys: 'lookUp' }); one(fr, t, F.woman, 285, 1565, 0.49, { keys: 'lookUp', seed: 8 }); }, { dark: 0.6 }));
+plate(['hook', 8], { place: 'heaven', on: [520, 1960, 1.9], shot: 'medium', focus: [560, 960], zoom: 1.16, move: 'push' }, sky((t, F) => ({ from: [580, 760], light: litOf(WHOLE + 0.4 * seg(t, F.word('hook', 8), F.word('hook', 9) + 0.5)) }), (fr, t, F) => {
+  const k = seg(t, F.word('hook', 8), F.word('hook', 9) + 0.5); moon(fr, t, F, 520, 1960, 1.9, WHOLE + 0.4 * k, { size: 200, face: { brow: k > 0.4 ? 'sad' : 'calm' } });
+}, { dark: 0.55 }), CUT);
+plate(['hook', 11, -0.2], { place: 'heaven', focus: [540, 980], zoom: 1.12, shot: 'close', move: 'drift' }, sky({ ground: null, light: 0.7, from: [900, 400] }, (fr, t, F) => {
+  const c = fr.ctx, a = seg(t, F.word('hook', 12) - 0.15, F.word('hook', 12) + 0.5), b = seg(t, F.word('hook', 14) - 0.15, F.word('hook', 14) + 0.5);
+  glowDisc(fr, c, 540, 960, 620, '#ffc870', 0.35);
+  at(c, 540, 750, (d) => { d.rotate(-0.03); pothi(fr, d, 640, 'महाभारत', t, { glow: 0.9 * a, leaves: 16, open: a, fan: 0.045, pivot: -0.3 }); }); at(c, 540, 1190, (d) => { d.rotate(0.02); pothi(fr, d, 640, 'शिव पुराण', t, { glow: 0.9 * b, leaves: 16, open: b, fan: 0.045, pivot: -0.3 }); });
+}), CUT);
+plate(['title', 0, -0.05], { place: 'heaven', focus: [540, 1040], zoom: 1.1, shot: 'wide', move: 'pull' }, sky((t, F) => ({ ...FROM(600), light: 0.5 - 0.35 * seg(t, F.word('title', 2) - 0.1, F.word('title', 2) + 0.5) }), (fr, t, F) => {
+  const k = seg(t, F.word('title', 2) - 0.1, F.word('title', 2) + 0.5); moon(fr, t, F, 540, 1590, 1.25, lerp(0.7, SLIVER, k), { size: 230, ill: k * 0.9, keys: [[F.word('title', 1), 'stand'], [F.word('title', 2) + 0.4, DOWN]] });
+}), CUT);
 
-// ---- the question: the moon over the sea shrinks and fills
-plate(['hook', 0, -0.6], { place: 'sea', focus: [540, 760], zoom: 1.08, move: 'pull' }, (fr, t, S, sh) => {
-  const u = shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.5 + 0.45 * smooth(inv(sh.t0 + 0.6, sh.t0 + 3.0, t)), river: false, moonX: 540, moonY: 600, moonR: 140 });
-});
-plate(['hook', 5], { place: 'sea', focus: [540, 640], zoom: 1.45, move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.05 + 0.45 * smooth(inv(sh.t0, sh.t0 + 1.2, t)), river: false, moonX: 540, moonY: 600, moonR: 140 });
-});
-plate(['hook', 8], { place: 'night', focus: [540, 780], zoom: 1.2 }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.25, moonX: 540, moonY: 760, moonR: 230, clouds: true });
-});
-plate(['hook', 10], { place: 'screen', focus: [545, 980], zoom: 1.1, move: 'panR' }, (fr, t, S, sh) => {
-  // the tale as the old texts keep it, shown first on the shadow screen: a father's raised hand,
-  // the moon before him, and the moon hanging between them
-  shoot(fr, sh, t);
-  cloth(fr, t, { floor: 1490 });
-  const u = smooth(inv(sh.t0 + 0.3, sh.t0 + 1.6, t));
-  silhouette(fr, (c) => {
-    S.rig.daksha.draw(c, S.rig.daksha.plant({ j: { ...POSES.stand.j, armF: -40 - 90 * u, foreF: -40 }, root: { x: 300, y: 0, scale: 1.0 } }, 1420), { mono: '#140d07' });
-    S.rig.chandra.draw(c, S.rig.chandra.plant({ ...POSES.stand, root: { x: 790, y: 0, scale: 1.0, flip: true } }, 1420), { mono: '#140d07' });
-    c.save(); c.translate(545, 560 + Math.sin(t * 0.8) * 6); c.beginPath(); c.arc(0, 0, 70, 0, TAU); c.arc(26, -10, 62, 0, TAU, true); c.fillStyle = '#140d07'; c.fill('evenodd'); c.restore();
-  }, { who: ['daksha', 'chandra'] });
-  frameScreen(fr, t, { floor: 1490 });
-});
+// ------------------------------------------------------------------ the wedding
+plate(['daughters', 0, -0.1], { place: 'hall', ...both, focus: [540, 1080], zoom: 1.06, move: 'panR' }, hall({}, (fr, t, F) => {
+  one(fr, t, F.D, 215, G, 0.96, { keys: [[F.word('daughters', 2), 'stand'], [F.word('daughters', 3) + 0.3, 'bless']] }); ranks(fr, t, F, span(0, 26), { x0: 640, x1: 965, rows: 5, scale: 0.8, step: 88, flip: true }); one(fr, t, F.R, 720, G + 50, 0.82, { ...TURNED });
+}), FADE);
+const petals = (fr, t) => petalFall(fr.ctx, t, { x0: 60, x1: 1020, y0: 380, y1: 1560, n: 34, size: 17 });
+plate(['daughters', 6, -0.1], { place: 'terrace', focus: [540, 1040], zoom: 1.06, shot: 'establish', group: true, move: 'push' }, house({ ...FROM(700) }, (fr, t, F) => {
+  const e = F.event('wed'); ranks(fr, t, F, span(0, 26), { x0: 105, x1: 440, rows: 5, scale: 0.76, step: 88, keys: (k) => [[e - 0.3 + (k % 5) * 0.06, 'stand'], [e + 0.35 + (k % 5) * 0.06, 'namaste']] });
+  one(fr, t, F.R, 900, G, 0.8, { ...TURNED, keys: [[e - 0.2, 'stand'], [e + 0.4, 'namaste']] }); moon(fr, t, F, 650, G + 20, 0.9, WHOLE, { ...TURNED, ...BARE, keys: [[e - 0.2, 'stand'], [e + 0.5, 'namaste']] }); petals(fr, t);
+}));
+plate(['daughters', 10, -0.15], { place: 'terrace', on: [500, ...BIG], shot: 'medium', focus: [540, 1000], zoom: 1.24, move: 'drift' }, house({ ...FROM(560, 800) }, (fr, t, F, sh) => { petals(fr, t); moon(fr, t, F, 540, ...BIG, WHOLE, { ...BARE, keys: [[sh.t0 - 0.3, 'namaste'], [sh.t0 + 0.9, 'stand']] }); }));
 
-// ---- the story named: the moon himself, shining, the moon hanging behind him
-plate(['title', 0, -0.25], { place: 'night', on: [470, 1560, 1.5], shot: 'full', angle: 'low' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.5, moonX: 600, moonY: 520, moonR: 230, clouds: true, floor: 1560 });
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.4, 'bless']], t, 470, 1560, 1.5, { seed: 5, haloColor: '#dfeeff', halo: 0.8 });
-});
+// ------------------------------------------------------------------ only Rohini
+plate(['rohini', 0], { place: 'terrace', ...both, focus: [540, 1080], zoom: 1.1, move: 'panR' }, house({ ...FROM(600) }, (fr, t, F) => {
+  const e = F.word('rohini', 4), k = t > e; ranks(fr, t, F, span(0, 8), { x0: 135, x1: 350, rows: 2, scale: 0.84, keys: () => [[e + 0.2, 'stand'], [e + 1.1, DOWN]] });
+  one(fr, t, F.R, 925, G, 0.96, { ...TURNED }); moon(fr, t, F, 570, G, 1, WHOLE, { ...BARE, flip: !k, seed: 5, keys: [[e - 0.7, 'stand'], [e - 0.1, { j: { head: 6, armF: -8, foreF: -10, armB: 8, foreB: -8 } }], [e + 0.5, 'stand']] });
+}));
+plate(['rohini', 8], { place: 'terrace', on: [560, ...BIG], shot: 'close', focus: [560, 1010], zoom: 1.5, move: 'push' }, house({ ...FROM(120, 800) }, (fr, t, F) => {
+  const e = F.event('rohini-seen'), p = one(fr, t, F.R, 590, ...BIG, { ...TURNED, keys: [[e - 0.7, { j: { head: 12, torso: 2, armF: -10, foreF: -12, armB: 8, foreB: -8 }, face: { open: 0.4, lookY: 0.6 } }], [e + 0.1, 'stand']], face: { smile: 0.25 } }), [x, y] = F.R.point(p, 'head', [4, -176]), k = seg(t, e - 0.15, e + 0.15) * (1 - 0.6 * seg(t, e + 0.3, e + 1));
+  glowDisc(fr, fr.ctx, x, y, 210 * k + 1, '#fff0c0', 1.2 * k); at(fr.ctx, x, y, (c) => { c.globalAlpha = k; starLamp(fr, c, 26 * k + 1, 1, t * 0.5); });
+}));
+plate(['rohini', 11], { place: 'terrace', ...both, focus: [560, 1130], zoom: 1.24, move: 'pull' }, house({ ...FROM(470) }, (fr, t, F) => {
+  const c = fr.ctx; ranks(fr, t, F, [1, 4], { x0: 195, x1: 285, rows: 1, scale: 0.56, ground: 1430, keys: DOWN && [[0, DOWN]] });
+  const [a] = F.gift.at(t); disc(fr, F.C, a, WHOLE); F.gift.draw(fr, t); petalFall(c, t, { x0: 420, x1: 980, y0: 420, y1: 1500, n: 10, size: 13 });
+}));
 
-// ---- Daksha's twenty-seven daughters, wed to the moon
-plate(['daughters', 0, -0.3], { place: 'court', on: [540, 1385, 1.05] }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  court(fr, t);
-  puppet(fr, S.rig.daksha, [[0, 'bless']], t, 540, 1385, 1.05, { seed: 4 });
-}, { kind: 'doors', dur: 0.9 });
-plate(['daughters', 3], { place: 'palace', on: [540, 1640, 0.86], group: true, shot: 'wide' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  palace(fr, t);
-  const { ctx } = fr;
-  // twenty-seven paper stars light one by one across the arches
-  const lit = inv(sh.t0, sh.t0 + 1.6, t) * 27;
-  for (let i = 0; i < 27; i++) {
-    const row = Math.floor(i / 9), col = i % 9;
-    hang(ctx, 90 + col * 112, 480 + row * 120 + (col % 2) * 30, 480 + row * 120, t, 50 + i, (c) => paperStar(fr, c, 0, 0, 22, clamp(lit - i)), { swing: 2 });
-  }
-  for (let i = 0; i < 5; i++) puppet(fr, S.wives[i], 'namaste', t, 130 + i * 205, 1640, 0.86, { seed: 10 + i, halo: 0.35, flip: i > 2 });
-});
-plate(['daughters', 6], { place: 'palace', on: [540, 1620, 1.08], shot: 'full' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  palace(fr, t);
-  const { ctx } = fr;
-  // a marriage canopy of marigold strings above the moon and his brides
-  for (let k = 0; k < 7; k++) {
-    const x = 160 + k * 127;
-    hang(ctx, x, 760 + Math.sin(k) * 20, 360, t, 70 + k, (c) => { for (let y = -300; y < 0; y += 22) { c.beginPath(); c.arc(0, y, 9, 0, TAU); c.fillStyle = y % 44 ? '#efa93a' : '#e0662a'; c.fill(); } }, { swing: 2, thread: false });
-  }
-  for (let i = 0; i < 4; i++) puppet(fr, S.wives[i + 1], 'namaste', t, i < 2 ? 110 + i * 170 : 800 + (i - 2) * 170, 1640, 0.8, { seed: 20 + i, flip: i >= 2, halo: 0.3 });
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.5, 'bless']], t, 540, 1620, 1.08, { seed: 5, haloColor: '#dfeeff', halo: 0.7 });
-});
-plate(['daughters', 10], { place: 'night', on: [540, 1560, 1.45] }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.5, moonX: 540, moonY: 560, moonR: 260, clouds: true, floor: 1560 });
-  puppet(fr, S.rig.chandra, 'bless', t, 540, 1560, 1.45, { seed: 5, haloColor: '#dfeeff', halo: 0.8 });
-});
+// ------------------------------------------------------------------ the twenty-six
+plate(['sisters', 0], { place: 'terrace', focus: [540, 1060], zoom: 1.08, shot: 'establish', group: true, move: 'panL' }, house((t, F) => ({ ...FROM(1240), lamps: 1 - 0.85 * seg(t, F.event('lamps-dim') - 0.3, F.event('lamps-dim') + 0.8), light: 1 - 0.65 * seg(t, F.event('lamps-dim') - 0.3, F.event('lamps-dim') + 0.9) }), (fr, t, F) => {
+  const e = F.event('lamps-dim'); ranks(fr, t, F, span(0, 26), { x0: 130, x1: 905, rows: 4, scale: 0.76, step: 96, keys: (k) => [[e - 0.3 + (k % 7) * 0.08, 'stand'], [e + 0.6 + (k % 7) * 0.08, DOWN]] });
+}));
+plate(['sisters', 6], { place: 'hall', ...both, focus: [540, 1110], zoom: 1.14, move: 'panL' }, hall({}, (fr, t, F, sh) => {
+  const e = F.event('sisters-come'); [3, 8, 14, 5, 11].forEach((k, i) => { const v = travel(t, [[sh.t0 - 0.6, 1130 + i * 90], [e + 0.1 + i * 0.03, 690 + i * 68]], 150); const w = walk(v.phase, { stride: 0.75 }); one(fr, t, F.N[k], v.x, G + (i % 2 ? -44 : 0), 0.88, { flip: true, seed: 30 + k, keys: [[0, { j: { ...Object.fromEntries(Object.entries(w.j).map(([n, a]) => [n, a * v.moving])), head: 12 }, face: { brow: 'sad', open: 0.6 } }]] }); });
+  one(fr, t, F.D, 230, G, 1.05, { keys: [[e - 0.4, 'stand'], [e + 0.3, { ...COUNSEL, face: { brow: 'lift' } }]] });
+}));
+plate(['complaint', 0], { place: 'hall', focus: [700, 1210], zoom: 1.5, shot: 'full', group: true, move: 'push' }, hall({ fire: 380 }, (fr, t, F) => {
+  const e = F.event('sisters-kneel'); [[14, 960, -36], [3, 640, 0], [8, 820, 20]].forEach(([k, x, dy], i) => one(fr, t, F.N[k], x, 1570 + dy, 1.02, { flip: true, seed: 30 + k, keys: [[e - 0.5 + i * 0.1, 'stand'], [e + 0.25 + i * 0.1, 'kneelPray']], face: { brow: 'sad', open: 0.7, lookY: -0.3 }, speak: i === 1 ? F.says('complaint', 2, 6) : null }));
+}));
+plate(['complaint', 7, -0.1], { place: 'terrace', focus: [600, 1080], zoom: 1.2, shot: 'wide', move: 'pull' }, house({ ...FROM(700), lamps: 1 }, (fr, t, F) => {
+  one(fr, t, F.N[3], 280, 1700, 1.2, { seed: 33, keys: [[0, DOWN]] }); one(fr, t, F.R, 900, 1470, 0.78, { ...TURNED, keys: 'stand', face: { smile: 0.25 } }); moon(fr, t, F, 680, 1470, 0.82, WHOLE, { ...BARE, keys: 'stand' });
+}), CUT);
 
-// ---- the moon loves only Rohini
-plate(['rohini', 0, -0.4], { place: 'night', on: [540, 1560, 1.0], shot: 'wide', move: 'rise' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: null, floor: 1560, clouds: false });
-  const { ctx } = fr;
-  const pick = smooth(inv(sh.t0 + 1.4, sh.t0 + 2.4, t));
-  for (let i = 0; i < 27; i++) {
-    const a = Math.PI * (0.08 + 0.84 * i / 26);
-    const x = 540 + Math.cos(a) * 430, y = 860 - Math.sin(a) * 520;
-    hang(ctx, x, y, y + 40, t, 90 + i, (c) => paperStar(fr, c, 0, 0, i === 17 ? 30 : 20, i === 17 ? 0.6 + 0.4 * pick : 0.75 - 0.45 * pick, { color: i === 17 ? '#f2a7a0' : '#e7b844' }), { swing: 2 });
-  }
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 1.2, 'lookUp']], t, 540, 1560, 1.0, { seed: 5, haloColor: '#dfeeff', halo: 0.6 });
-});
-plate(['rohini', 8], { place: 'palace', on: [540, 1560, 1.3], shot: 'full', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  palace(fr, t, { warm: '#f2a7a0' });
-  const { ctx } = fr;
-  hang(ctx, 540, 520, 520, t, 107, (c) => paperStar(fr, c, 0, 0, 44, 1, { color: '#f2a7a0' }), { swing: 1.4 });
-  puppet(fr, S.rohini, 'namaste', t, 540, 1560, 1.3, { seed: 7, haloColor: '#ffc0b0', halo: 0.75 });
-});
-plate(['rohini', 11], { place: 'swing', on: [545, 1290, 0.95], shot: 'full' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.5, moonX: 540, moonY: 470, moonR: 150, floor: 1560 });
-  const { ctx } = fr;
-  // a swing hung from the sky, the two of them on it, the other stars dim
-  const sw = Math.sin((t - sh.t0) * 1.4) * 0.06;
-  ctx.save(); ctx.translate(540, 300); ctx.rotate(sw); ctx.translate(-540, -300);
-  for (const x of [330, 750]) { ctx.beginPath(); ctx.moveTo(x, 300); ctx.lineTo(x, 1260); ctx.strokeStyle = '#c9a25a'; ctx.lineWidth = 5; ctx.stroke(); }
-  ctx.beginPath(); ctx.roundRect(300, 1250, 480, 30, 8); paint(ctx, '#a8731c', {}, { width: 3 });
-  puppet(fr, S.rig.chandra, 'sit', t, 450, 1252, 0.8, { seed: 5, haloColor: '#dfeeff', halo: 0.6, board: false });
-  puppet(fr, S.rohini, 'sit', t, 640, 1252, 0.78, { seed: 7, flip: true, haloColor: '#ffc0b0', halo: 0.5, board: false });
-  ctx.restore();
-});
+// ------------------------------------------------------------------ he is asked once
+plate(['warning', 0], { place: 'hall', ...both, move: 'push' }, hall({}, (fr, t, F) => {
+  const e = F.event('counsel'); one(fr, t, F.D, 250, G, 1.05, { keys: [[e - 0.6, 'stand'], [e + 0.1, COUNSEL]] }); moon(fr, t, F, 830, G, 1, WHOLE, { ...TURNED, ...BARE, keys: [[e, 'stand'], [e + 0.8, { j: { head: 8, armF: -8, foreF: -12, armB: 8, foreB: -8 }, face: { open: 0.7 } }]] });
+}), CUT);
+plate(['warning', 5], { place: 'hall', on: [470, ...BIG], shot: 'medium', focus: [520, 1010], zoom: 1.24, move: 'drift' }, hall({ fire: null, from: [1010, 1100] }, (fr, t, F, sh) => one(fr, t, F.D, 470, ...BIG, { keys: [[sh.t0 - 0.2, 'stand'], [sh.t0 + 0.6, COUNSEL]], speak: F.says('warning', 5, 9) })));
+plate(['warning', 10, -0.15], { place: 'hall', ...both, focus: [560, 1120], zoom: 1.16, move: 'panR' }, hall({}, (fr, t, F) => {
+  const e = F.event('turns-away'), v = travel(t, [[e - 0.05, 800], [e + 1, 945]], 150), w = walk(v.phase, { stride: 0.7 }), gone = t > e - 0.18;
+  one(fr, t, F.D, 250, G, 1.05, { keys: [[e, COUNSEL], [e + 0.7, 'stand']], face: { brow: t > e + 0.2 ? 'stern' : 'calm' } });
+  moon(fr, t, F, v.x, G, 1, WHOLE, { ...BARE, flip: !gone, seed: 5, keys: [[0, { j: { ...AWAY.j, ...(v.moving > 0.05 ? Object.fromEntries(Object.entries(w.j).map(([n, a]) => [n, a * v.moving])) : {}), head: -6 }, face: AWAY.face }]] });
+}));
 
-// ---- the other twenty-six sisters, alone, go weeping to their father
-plate(['sisters', 0, -0.3], { place: 'night', on: [540, 1660, 0.84], group: true, shot: 'wide', angle: 'high' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.5, moonX: 880, moonY: 600, moonR: 70, floor: 1660, stars: 0.4 });
-  const { ctx } = fr;
-  for (let i = 0; i < 5; i++) {
-    const x = 120 + i * 210;
-    hang(ctx, x, 860 + (i % 2) * 40, 760, t, 120 + i, (c) => paperStar(fr, c, 0, 0, 18, 0.15), { swing: 1.4 });
-    puppet(fr, S.wives[i + 1], [[0, { j: { ...POSES.stand.j, head: 18 }, face: { brow: 'sad', lookY: 1, open: 0.5 } }]], t, x, 1660, 0.84, { seed: 30 + i, halo: 0.15, haloColor: '#9fb0d0' });
-  }
-});
-plate(['sisters', 6], { place: 'court', on: [470, 1520, 0.9], group: true, shot: 'wide', move: 'panR' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  court(fr, t);
-  puppet(fr, S.rig.daksha, 'stand', t, 790, 1385, 1.0, { seed: 4, flip: true });
-  for (let i = 0; i < 3; i++) {
-    const x = lerp(-160 + i * 175, 110 + i * 175, smooth(inv(sh.t0, sh.t1, t)));
-    puppet(fr, S.wives[i + 2], [[0, { j: { ...POSES.stand.j, head: 16, armF: -30, foreF: -120 }, face: { brow: 'sad', open: 0.5 } }]], t, x, 1600, 0.86, { seed: 40 + i, halo: 0.2 });
-  }
-});
+// ------------------------------------------------------------------ the curse
+const rage = (F, t) => seg(t, F.event('rage') - 0.75, F.event('rage') + 0.15);
+plate(['curse', 0], { place: 'hall', on: [500, ...BIG], shot: 'medium', focus: [530, 1000], zoom: 1.24, angle: 'low', move: 'push' }, hall((t, F) => ({ fire: null, from: [1010, 1100], anger: rage(F, t) }), (fr, t, F) => { const e = F.event('rage'); one(fr, t, F.D, 480, ...BIG, { keys: [[e - 0.85, 'stand'], [e, SWELL]], face: { brow: 'stern', open: 1 } }); }), CUT);
+plate(['curse', 5], { place: 'hall', focus: [540, 1070], zoom: 1.1, shot: 'wide', group: true, move: 'pull' }, hall({ anger: 1, size: 190 }, (fr, t, F) => {
+  const e = F.event('curse-strikes'), k = seg(t, e, e + 0.8), [, b] = F.curse.at(t); disc(fr, F.C, b, lerp(WHOLE, 0.6, k), { ill: seg(t, e, e + 0.5) }); F.curse.draw(fr, t);
+}));
+plate(['curse', 12, -0.12], { place: 'hall', focus: [560, 1000], zoom: 1.26, shot: 'medium', angle: 'dutch', move: 'push' }, hall({ fire: null, from: [80, 1100], anger: 0.8 }, (fr, t, F) => {
+  const e = F.event('wasting'), k = seg(t, e - 0.1, e + 0.9); moon(fr, t, F, 580, ...BIG, lerp(0.6, HALF, k), { ...TURNED, ...BARE, size: 170, ill: 1, keys: [[e - 0.3, { j: { torso: -12, head: -10, armF: -30, foreF: -40, armB: 24, foreB: -14 }, face: { brow: 'sad' } }], [e + 0.7, HANDS]], face: { brow: 'sad', open: 1 } });
+}));
 
-// ---- their complaint, and what it was about
-plate(['complaint', 0, -0.3], { place: 'court', on: [470, 1560, 0.8], shot: 'medium', move: 'panL' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  court(fr, t);
-  puppet(fr, S.wives[2], [[0, 'kneel'], [sh.t0 + 0.4, { j: { ...POSES.kneel.j, armF: -100, foreF: -30, head: -8 }, face: { brow: 'sad', open: 0.7 } }]], t, 460, 1560, 1.1, { seed: 41, halo: 0.4 });
-});
-plate(['complaint', 2], { place: 'court', on: [540, 1385, 1.05], shot: 'close', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  court(fr, t);
-  puppet(fr, S.rig.daksha, [[0, 'stand'], [sh.t0 + 0.6, { j: { ...POSES.stand.j, head: 8 }, face: { brow: 'stern' } }]], t, 540, 1385, 1.05, { seed: 4, flip: true });
-});
-plate(['complaint', 7], { place: 'screen', focus: [550, 1000], zoom: 1.12 }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  cloth(fr, t, { floor: 1490 });
-  silhouette(fr, (c) => {
-    S.rig.chandra.draw(c, S.rig.chandra.plant({ ...POSES.sit, root: { x: 440, y: 0, scale: 0.9 } }, 1300), { mono: '#140d07' });
-    S.rohini.draw(c, S.rohini.plant({ ...POSES.sit, root: { x: 660, y: 0, scale: 0.88, flip: true } }, 1300), { mono: '#140d07' });
-    c.save(); c.translate(550, 560); c.beginPath(); c.arc(0, 0, 90, 0, TAU); c.fillStyle = '#140d07'; c.fill(); c.restore();
-  }, { who: ['chandra', 'rohini'] });
-  frameScreen(fr, t, { floor: 1490 });
-  void ctx;
-});
+// ------------------------------------------------------------------ the light goes
+plate(['wane', 0, -0.05], { place: 'heaven', on: [500, ...BIG], shot: 'medium', focus: [540, 1000], zoom: 1.2, move: 'pull' }, sky((t, F) => ({ ...FROM(560, 800), light: litOf(HALF) }), (fr, t, F, sh) => moon(fr, t, F, 520, ...BIG, HALF, { ...BARE, size: 170, ill: 0.5, keys: [[sh.t0, 'stand'], [sh.t0 + 1, HANDS]] })), FADE);
+plate(['wane', 6, -0.12], { place: 'heaven', focus: [540, 960], zoom: 1.06, shot: 'establish', move: 'push' }, sky((t, F) => ({ ...FROM(620), light: 1 - nights(F, t) * 0.92, turn: nights(F, t) * 0.4 + 0.001 }), (fr, t, F) => {
+  const k = nights(F, t); phaseArc(fr, fr.ctx, { cx: 540, cy: 1000, rx: 370, ry: 540, a0: -Math.PI * 0.97, a1: -Math.PI * 0.03, n: 7, from: HALF - 0.1, to: GONE, r: 62, shown: 7 * k });
+  moon(fr, t, F, 540, G, 0.95, lerp(HALF - 0.08, SLIVER, k), { ...BARE, ill: 0.4, keys: [[F.event('night-1'), 'stand'], [F.event('night-2') + 1, WEAK]] });
+}));
+function nights(F, t) { return (seg(t, F.event('night-1') - 0.1, F.event('night-1') + 0.35) + seg(t, F.event('night-2') - 0.1, F.event('night-2') + 0.35) + seg(t, F.word('wane', 9) - 0.1, F.word('wane', 9) + 0.6)) / 3; }
 
-// ---- the curse
-plate(['curse', 0, -0.3], { place: 'court', on: [540, 1385, 1.15], shot: 'medium' }, (fr, t, S, sh) => {
-  const anger = smooth(inv(sh.t0, sh.t0 + 1.2, t));
-  shoot(fr, sh, t);
-  court(fr, t, { anger });
-  puppet(fr, S.rig.daksha, [[0, 'stand'], [sh.t0 + 0.5, { j: { ...POSES.stand.j, armF: -40, foreF: -60, head: -6, torso: -4 }, face: { brow: 'stern', mouth: 0.3 } }]], t, 540, 1385, 1.15, { seed: 4, flip: true, haloColor: '#ff6a3a', halo: 0.5 + 0.4 * anger });
-});
-plate(['curse', 5], { place: 'wrath', on: [525, 1560, 0.95], group: true, shot: 'wide', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#1a0606', '#4a1010', '#1a0808');
-  starfield(fr, ctx, t, 3, { n: 60, alpha: 0.5 });
-  boards(ctx, 1560, { color: '#2a1410' });
-  const p = puppet(fr, S.rig.daksha, [[0, 'stand'], [sh.t0 + 0.4, 'point']], t, 250, 1560, 0.95, { seed: 4, haloColor: '#ff6a3a', halo: 0.7 });
-  const strike = S.event('curse-strike', sh.t0 + 1.5);
-  const k = smooth(inv(strike - 0.5, strike, t));
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [strike, { j: { ...POSES.stand.j, torso: 14, head: 14, armF: -30, foreF: -110 }, face: { brow: 'sad', open: 0.4 } }]], t, 800, 1560, 0.95, { seed: 5, flip: true, haloColor: '#dfeeff', halo: 0.6 * (1 - 0.6 * k) });
-  const hand = S.rig.daksha.point(p, 'handF', [0, 40]);
-  bolt(fr, ctx, hand, [790, 980], t, inv(strike - 0.5, strike, t) * (t < strike + 1.0 ? 1 : 0));
-  if (t > strike) glowDisc(fr, ctx, 790, 980, 300, '#ff5a2a', 0.6 * (1 - inv(strike, strike + 1.0, t)));
-});
-plate(['curse', 12], { place: 'night', on: [540, 1560, 1.3], shot: 'medium' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.5, moonX: 540, moonY: 560, moonR: 220, floor: 1560, glow: 0.6, stars: 0.5 });
-  const p = puppet(fr, S.rig.chandra, [[0, { j: { ...POSES.stand.j, torso: 14, head: 14, armF: -30, foreF: -110 }, face: { brow: 'sad', open: 0.4 } }]], t, 540, 1560, 1.3, { seed: 5, haloColor: '#9fb0d0', halo: 0.4 });
-  const [cx, cy] = S.rig.chandra.point(p, 'torso', [0, -60]);
-  sickness(fr, fr.ctx, cx, cy, 300, smooth(inv(sh.t0, sh.t0 + 0.8, t)), t);
-});
+// ------------------------------------------------------------------ and the earth with him
+plate(['world', 0], { place: 'fields', shot: 'establish', focus: [540, 960], zoom: 1.06, move: 'panR' }, field((t, F) => { const k = seg(t, F.event('withers') - 0.7, F.event('withers') + 1.1); return { wilt: k, phase: lerp(HALF, 0.88, k) }; }, (fr, t, F) => {
+  const k = seg(t, F.event('withers') - 0.2, F.event('withers') + 1); one(fr, t, F.man, 220, G, 0.85, { keys: [[F.event('withers') - 0.4, 'stand'], [F.event('withers') + 0.5, 'lookUp']] }); cow(fr, t, F.cow, 700, G + 10, 0.98, 0.2 * k, {});
+}), FADE);
+plate(['world', 8, -0.2], { place: 'fields', focus: [540, 1300], zoom: 1.35, shot: 'close', move: 'push' }, field({ wilt: 1, phase: 0.88, side: -1, ground: 1540 }, (fr, t, F) => {
+  const e = F.event('sprout-falls'); [[250, 0.3, 3], [810, 0.45, 8], [530, 0, 5]].forEach(([x, dt, s], i) => { const k = smooth(inv(e - 0.9 - dt, e + 0.35 - dt * 0.4, t)); at(fr.ctx, x, 1600 + (i === 2 ? 40 : 0), (c) => sprout(c, i === 2 ? 560 : 430, k, t, s)); });
+}));
+plate(['world', 13, -0.12], { place: 'fields', focus: [540, 1180], zoom: 1.24, shot: 'full', move: 'drift' }, field({ wilt: 1, phase: 0.92 }, (fr, t, F) => {
+  const e = F.event('beast-sinks'), k = seg(t, e - 0.5, e + 0.5); cow(fr, t, F.cow, 740, G, 1.4, 0.55 + 0.45 * seg(t, e - 0.9, e + 0.4), { lie: 0.42 * k, flip: true });
+  one(fr, t, F.man, 265, G + 10, 1, { keys: [[e - 0.4, DOWN], [e + 0.5, { j: { thighF: -88, shinF: 92, thighB: 20, shinB: 98, footB: -70, torso: 18, head: 16, armB: 6, foreB: -20, armF: -64, foreF: -18 }, face: { brow: 'sad', open: 0.6, lookY: 0.6 } }]] });
+}));
 
-// ---- the light goes, night by night
-plate(['wane', 0, -0.4], { place: 'night', on: [540, 1560, 1.35], shot: 'full', angle: 'high', move: 'sink' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const dim = smooth(inv(sh.t0, sh.t1, t));
-  nightStage(fr, t, { moon: 0.5 - 0.15 * dim, moonX: 540, moonY: 560, moonR: 200, floor: 1560, glow: 1 - 0.6 * dim, stars: 0.6 });
-  const p = puppet(fr, S.rig.chandra, [[0, { j: { ...POSES.stand.j, head: 18, torso: 8 }, face: { brow: 'sad', lookY: 1, open: 0.5 } }]], t, 540, 1560, 1.35, { seed: 5, haloColor: '#9fb0d0', halo: 0.6 * (1 - dim) });
-  const [cx, cy] = S.rig.chandra.point(p, 'torso', [0, -60]);
-  sickness(fr, fr.ctx, cx, cy, 320, 0.7, t);
-});
-plate(['wane', 6], { place: 'nights', time: true, move: 'panR' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#05070f', '#0e1430', '#1a1a2a');
-  starfield(fr, ctx, t, 29, { n: 160, alpha: 0.8 });
-  // night after night: five moons on threads, each thinner, lighting in turn
-  for (let i = 0; i < 4; i++) {
-    const on = smooth(inv(sh.t0 + i * 0.45, sh.t0 + i * 0.45 + 0.5, t));
-    hang(ctx, 260 + i * 187, 820 + Math.sin(i * 1.7) * 50, 560, t, 140 + i, (c) => { c.globalAlpha = 0.25 + 0.75 * on; moonPhase(fr, c, 0, 0, 66, 0.5 + 0.12 * i, { glow: 0.6 * on }); }, { swing: 1.6 });
-  }
-  dress(fr, t, { color: '#3a1020' });
-});
+// ------------------------------------------------------------------ the gods plead
+plate(['gods', 0], { place: 'hall', ...both, focus: [540, 1090], zoom: 1.12, move: 'panL' }, hall({ anger: 0.25 }, (fr, t, F, sh) => {
+  const e = F.event('gods-come'); [0, 1, 2, 3].forEach((k, i) => { const v = travel(t, [[sh.t0 - 0.7, 880 + i * 86], [e + 0.15, 690 + i * 84]], 150), w = walk(v.phase, { stride: 0.9 }); one(fr, t, F.V[k], v.x, G + (i % 2 ? -46 : 0), 0.95, { ...BARE, flip: true, seed: 40 + k, keys: [[0, { j: Object.fromEntries(Object.entries(w.j).map(([n, a]) => [n, a * v.moving])), face: { brow: 'sad', open: 1 } }]] }); });
+  one(fr, t, F.D, 230, G, 1.05, { keys: 'stand', face: { brow: 'stern' } });
+}), CUT);
+plate(['gods', 6], { place: 'hall', ...both, focus: [560, 1140], zoom: 1.24, move: 'push' }, hall({ anger: 0.25 }, (fr, t, F) => {
+  const e = F.event('gods-bow'); [[1, 900, -50, 0.12], [2, 960, 0, 0.2]].forEach(([k, x, dy, d]) => one(fr, t, F.V[k], x, G + dy, 0.95, { ...BARE, flip: true, seed: 40 + k, keys: [[e - 0.6 + d, 'namaste'], [e + 0.1 + d, 'bow']] })); F.plea.draw(fr, t);
+}));
+plate(['word', 0], { place: 'hall', on: [480, ...BIG], shot: 'medium', focus: [530, 1000], zoom: 1.28, angle: 'low', move: 'rise' }, hall({ fire: null, from: [1010, 1100], anger: 0.5 }, (fr, t, F) => one(fr, t, F.D, 480, ...BIG, { keys: [[F.word('word', 2) - 0.3, 'stand'], [F.word('word', 3) + 0.1, SWELL]], face: { brow: 'stern', open: 1 }, speak: F.says('word', 3, 6) })));
+plate(['word', 6, -0.1], { place: 'hall', ...both, focus: [540, 1100], zoom: 1.12, move: 'pull' }, hall((t, F) => ({ size: 190, anger: 0.5 + 0.5 * seg(t, F.event('word-seals') - 0.1, F.event('word-seals') + 0.2) }), (fr, t, F) => {
+  const e = F.event('word-seals'); one(fr, t, F.D, 240, G, 1.05, { keys: [[e - 0.5, SWELL], [e, REFUSE]], face: { brow: 'stern', open: 1 } });
+  [0, 1, 2, 3].forEach((k, i) => one(fr, t, F.V[k], 760 + i * 68, G + (i % 2 ? -46 : 0), 0.95, { ...BARE, flip: true, seed: 40 + k, keys: [[e - 0.2 + i * 0.05, 'namaste'], [e + 0.5 + i * 0.05, DOWN]] }));
+}));
 
-// ---- the world withers with him
-plate(['world', 0, -0.4], { place: 'fields' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  fields(fr, t, { wilt: 0.1 + 0.6 * smooth(inv(sh.t0, sh.t1, t)), moon: 0.85 });
-  dress(fr, t, { color: '#3a1a10' });
-});
-plate(['world', 8], { place: 'fields', focus: [540, 1450], zoom: 1.75, move: 'panL' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  fields(fr, t, { wilt: 0.6 + 0.4 * smooth(inv(sh.t0, sh.t1, t)), moon: 0.9 });
-});
-plate(['world', 13], { place: 'fields', on: [540, 1640, 0.85], group: true, shot: 'wide' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  fields(fr, t, { wilt: 1, moon: 0.93, crops: true });
-  puppet(fr, S.villager, 'sitTired', t, 380, 1640, 0.85, { seed: 60, halo: 0.2 });
-  puppet(fr, S.villager2, [[0, { j: { ...POSES.stand.j, head: 18, torso: 10 }, face: { brow: 'sad', lookY: 1, open: 0.5 } }]], t, 700, 1640, 0.82, { seed: 61, flip: true, halo: 0.2 });
-  dress(fr, t, { color: '#3a1a10' });
-});
+// ------------------------------------------------------------------ the way to Prabhasa
+const DIM = 0.6; // what light there is when it is not his
+plate(['brahma', 0], { place: 'heaven', ...both, move: 'push' }, sky({ ...FROM(560), light: DIM }, (fr, t, F) => {
+  const e = F.event('way-shown'); moon(fr, t, F, 290, G, 0.98, SLIVER, { ...BARE, ill: 0.3, keys: [[e - 2, WEAK], [e - 0.6, 'namaste']] }); one(fr, t, F.B, 800, G, 1.02, { ...TURNED, keys: [[e - 0.5, 'stand'], [e + 0.2, 'bless']] });
+}), FADE);
+plate(['brahma', 5, -0.05], { place: 'heaven', on: [600, ...BIG], shot: 'medium', focus: [590, 1010], zoom: 1.2, move: 'drift' }, sky({ ...FROM(90, 900), light: 0.6 }, (fr, t, F) => { const e = F.event('way-shown'); one(fr, t, F.B, 620, ...BIG, { ...TURNED, keys: [[e - 0.5, 'stand'], [e + 0.25, WAY]], speak: F.says('brahma', 9, 10) }); }));
+plate(['brahma', 9, -0.05], { place: 'confluence', shot: 'establish', focus: [540, 960], zoom: 1.04, move: 'push' }, (fr, t, F, sh) => { frame(fr, sh, t); riverMouth(fr, t, { run: inv(sh.t0 - 0.2, F.event('waters-meet') + 0.25, t), light: 0.35 }); }, FADE);
+plate(['brahma', 17, -0.05], { place: 'heaven', ...both, zoom: 1.18, focus: [540, 1130], move: 'pull' }, sky({ ...FROM(560), light: DIM }, (fr, t, F) => { const [p] = [F.goes.at(t)]; disc(fr, F.C, p, SLIVER, { ill: 0.3 }); F.goes.draw(fr, t); shaded(fr, F.C, p, SLIVER); }), CUT);
 
-// ---- the gods plead; Daksha's word cannot be undone
-plate(['gods', 0, -0.3], { place: 'screen', focus: [540, 1000], zoom: 1.1, move: 'panR' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  cloth(fr, t, { floor: 1490 });
-  const u = smooth(inv(sh.t0, sh.t1 + 0.6, t));
-  silhouette(fr, (c) => {
-    for (let i = 0; i < 4; i++) {
-      const rig = S.devas[i];
-      rig.draw(c, rig.plant({ ...POSES.stand, root: { x: lerp(-200, 300, u) + i * 120, y: 0, scale: 0.62 } }, 1380), { mono: '#140d07' });
-    }
-    S.rig.daksha.draw(c, S.rig.daksha.plant({ ...POSES.stand, root: { x: 880, y: 0, scale: 0.72, flip: true } }, 1380), { mono: '#140d07' });
-  }, { who: ['deva0', 'deva1', 'deva2', 'deva3', 'daksha'] });
-  frameScreen(fr, t, { floor: 1490 });
-});
-plate(['gods', 6], { place: 'court', on: [470, 1540, 0.9], group: true, shot: 'wide' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  court(fr, t);
-  puppet(fr, S.rig.daksha, 'stand', t, 810, 1385, 1.0, { seed: 4, flip: true });
-  for (let i = 0; i < 3; i++) puppet(fr, S.devas[i], 'namaste', t, 130 + i * 190, 1600, 0.86, { seed: 70 + i, halo: 0.35 });
-});
-plate(['word', 0, -0.3], { place: 'court', on: [540, 1385, 1.15], shot: 'full', angle: 'low' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  court(fr, t, { anger: 0.3 });
-  puppet(fr, S.rig.daksha, [[0, 'stand'], [sh.t0 + 0.4, { j: { ...POSES.stand.j, armF: -150, foreF: -30, head: -4 }, face: { brow: 'stern' } }]], t, 540, 1385, 1.15, { seed: 4, flip: true, haloColor: '#ff7a4a', halo: 0.6 });
-});
-plate(['word', 3], (S) => { const p = posed(S.rig.daksha, WORD_KEYS, 0, 540, 1385, 1.15, { flip: true, seed: 4 }); const [hx, hy] = S.rig.daksha.point(p, 'handF', [0, 30]); const [fx, fy] = S.rig.daksha.point(p, 'head', [0, 0]); return { place: 'court', focus: [(hx + fx) / 2, (hy + fy) / 2 + 60], zoom: 1.85, shot: 'extreme', move: 'push' }; }, (fr, t, S, sh) => {
-  // the word that cannot be taken back: Daksha, close, his raised palm burning like a seal
-  const keys = WORD_KEYS;
-  const p = posed(S.rig.daksha, keys, t, 540, 1385, 1.15, { flip: true, seed: 4 });
-  const [hx, hy] = S.rig.daksha.point(p, 'handF', [0, 30]);
-  const [fx, fy] = S.rig.daksha.point(p, 'head', [0, 0]);
-  shoot(fr, sh, t);
-  court(fr, t, { anger: 0.6 });
-  puppet(fr, S.rig.daksha, keys, t, 540, 1385, 1.15, { seed: 4, flip: true, haloColor: '#ff7a4a', halo: 0.6 });
-  const a = smooth(inv(sh.t0, sh.t0 + 0.6, t));
-  glowDisc(fr, fr.ctx, hx, hy, 170, '#ff6a2a', 0.55 * a);
-  for (let k = 0; k < 3; k++) { fr.ctx.beginPath(); fr.ctx.arc(hx, hy, 70 + k * 34 + (t * 30) % 34, 0, TAU); fr.ctx.strokeStyle = rgba('#ffb04a', 0.35 * a / (k + 1)); fr.ctx.lineWidth = 4; fr.ctx.stroke(); }
-  dress(fr, t);
-});
+// ------------------------------------------------------------------ six months by the sea
+const LINGA = [760, 1600, 250];
+const sandLinga = (fr, t, made = 1, s = LINGA) => at(fr.ctx, s[0], s[1], (c) => clayLinga(fr, c, s[2], t, { made, garland: made >= 1 ? 1 : 0, glow: 0.5 }));
+const night = (o = {}) => ({ disc: false, moon: [700, 560], phase: GONE, light: 0.42, ...o });
+plate(['tapas', 0], { place: 'sea', focus: [540, 1080], zoom: 1.12, shot: 'wide', move: 'push' }, shore(night(), (fr, t, F, sh) => {
+  const e = F.event('sits'), v = travel(t, [[sh.t0 - 0.5, 90], [e - 0.55, 330]], 150), w = walk(v.phase, { stride: 0.7 }), going = Object.fromEntries(Object.entries(w.j).map(([n, a]) => [n, a * v.moving]));
+  sandLinga(fr, t); moon(fr, t, F, v.x, G + 20, 1, SLIVER, { ...BARE, keys: t < e - 0.5 ? [[0, { j: { ...going, head: 8 }, face: { brow: 'sad', open: 0.7 } }]] : [[e - 0.5, { j: { head: 8 }, face: { brow: 'sad', open: 0.7 } }], [e + 0.35, 'kneelPray']] });
+}, { dark: 0.2 }), FADE);
+plate(['tapas', 6, -0.1], { place: 'sea', shot: 'establish', focus: [540, 960], zoom: 1.05, move: 'rise' }, shore((t, F, sh) => night({ turn: 0.02 + 0.75 * smooth(inv(sh.t0 - 0.2, sh.t1 + 0.4, t)), light: 0.4 + 0.12 * Math.sin((t - sh.t0) * TAU * 1.4) }), (fr, t, F) => {
+  sandLinga(fr, t, 1, [650, 1580, 130]); moon(fr, t, F, 430, 1580, 0.62, lerp(SLIVER, GONE, seg(t, F.word('tapas', 6), F.word('tapas', 10))), { ...BARE, keys: 'tapas' });
+}, { dark: 0.2 }));
+plate(['tapas', 11, -0.1], { place: 'sea', on: [430, ...BIG], focus: [540, 1010], zoom: 1.22, shot: 'medium', move: 'push' }, shore(night({ moon: [1000, 760], light: 0.45 }), (fr, t, F, sh) => {
+  const e = F.event('mantra'), c = fr.ctx; for (let k = 0; k < 2; k++) { const q = inv(sh.t0 + 0.1 + k * 0.7, sh.t0 + 3.4 + k * 0.7, t); glowText(fr, c, ['ॐ त्र्यम्बकं यजामहे', 'सुगन्धिं पुष्टिवर्धनम्'][k], 540, 500 - 40 * q + k * 92, 62, { alpha: seg(t, sh.t0 + 0.1 + k * 0.7, e + 0.2 + k * 0.6) * 0.95 }); }
+  moon(fr, t, F, 430, ...BIG, GONE, { ...BARE, size: 160, most: 0.4, keys: 'namaste', face: { open: 0 }, speak: F.says('tapas', 11, 15) });
+}, { dark: 0.2 }));
 
-// ---- Brahma shows the way to Prabhasa
-plate(['brahma', 0, -0.4], { place: 'brahma', on: [540, 1540, 1.15], divine: true, shot: 'full' }, (fr, t, S, sh) => {
-  // the creator, close, a wheel of light turning behind him, as the references show a god
-  const { ctx } = fr;
-  shoot(fr, sh, t);
-  sky(ctx, '#2a1a3a', '#6a3a3a', '#2a1a1a');
-  starfield(fr, ctx, t, 43, { n: 60, alpha: 0.6 });
-  mandala(fr, ctx, 540, 820, 420, t);
-  puppet(fr, S.rig.brahma, [[0, 'stand'], [sh.t0 + 0.6, 'bless']], t, 540, 1540, 1.15, { seed: 8, board: false, haloColor: '#ffd27a', halo: 0.7 });
-  dress(fr, t);
-});
-plate(['brahma', 5], { place: 'brahma', on: [540, 1540, 1.15], shot: 'medium', angle: null }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#2a1a3a', '#6a3a3a', '#2a1a1a');
-  starfield(fr, ctx, t, 41, { n: 60, alpha: 0.6 });
-  // a lotus under the creator
-  ctx.save(); ctx.translate(540, 1560);
-  for (let k = -3; k <= 3; k++) { ctx.save(); ctx.rotate(k * 0.32); ctx.beginPath(); ctx.ellipse(0, -60, 50, 110, 0, 0, TAU); paint(ctx, k % 2 ? '#f2a7a0' : '#e88a8a', {}, { width: 2.4 }); ctx.restore(); }
-  ctx.restore();
-  glowDisc(fr, ctx, 540, 1100, 520, '#ffd9a0', 0.35);
-  puppet(fr, S.rig.brahma, [[0, 'stand'], [sh.t0 + 0.5, 'point']], t, 540, 1540, 1.15, { seed: 8, board: false, haloColor: '#ffd27a', halo: 0.7 });
-  dress(fr, t, { color: '#4a0e10' });
-});
-plate(['brahma', 9], { place: 'map', focus: [600, 1050], zoom: 1.18, move: 'panL' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  // a painted map on cloth: the coast of the west, the Sarasvati, and a lantern at Prabhasa
-  sky(ctx, '#d9c49a', '#e8d6ae', '#c9ae7e');
-  const r0 = prng(5);
-  for (let i = 0; i < 40; i++) { ctx.fillStyle = rgba('#8a6a3a', 0.06); ctx.beginPath(); ctx.arc(r0() * W, r0() * H, 40 + r0() * 120, 0, TAU); ctx.fill(); }
-  ctx.beginPath(); ctx.moveTo(1200, -100); ctx.bezierCurveTo(820, 300, 900, 700, 640, 980); ctx.bezierCurveTo(520, 1100, 380, 1180, 300, 1380); ctx.bezierCurveTo(240, 1560, 420, 1760, 380, 2100); ctx.lineTo(-200, 2100); ctx.lineTo(-200, -100); ctx.closePath();
-  ctx.fillStyle = rgba('#3f6f86', 0.75); ctx.fill(); ctx.strokeStyle = rgba('#3a2614', 0.9); ctx.lineWidth = 5; ctx.stroke();
-  for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.arc(120 + (k % 3) * 90, 400 + k * 140, 30, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = rgba('#dfeef4', 0.45); ctx.lineWidth = 3; ctx.stroke(); }
-  ctx.font = '46px "Tiro Devanagari Hindi"'; ctx.fillStyle = rgba('#f0e6cc', 0.85); ctx.textAlign = 'center';
-  ctx.fillText('पश्चिमी सागर', 220, 700);
-  ctx.beginPath(); ctx.moveTo(1100, 400); ctx.bezierCurveTo(900, 700, 760, 900, 560, 1220);
-  ctx.strokeStyle = rgba('#2f5f7a', 0.9); ctx.lineWidth = 8; ctx.stroke();
-  ctx.fillStyle = rgba('#3a2614', 0.85); ctx.fillText('सरस्वती', 900, 640);
-  const on = smooth(inv(sh.t0 + 0.3, sh.t0 + 1.0, t));
-  hang(ctx, 520, 1200, 700, t, 141, (c) => shrineLantern(fr, c, 1.1, t, 1, on), { swing: 1.8 });
-  glowText(fr, ctx, 'प्रभास', 520, 1400, 64, { alpha: on });
-  dress(fr, t, { color: '#4a0e10' });
-});
-plate(['brahma', 11], { place: 'sea' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.92, moonX: 820, moonY: 380, moonR: 80 });
-});
-plate(['brahma', 17], { place: 'sea', focus: [540, 1300], zoom: 1.3, move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.93, moonX: 820, moonY: 380, moonR: 80, river: false, linga: 0.2 });
-});
+// ------------------------------------------------------------------ Shiva
+const come = (F, t) => seg(t, F.event('shiva-comes') - 0.25, F.event('shiva-comes') + 0.6);
+plate(['shiva', 0, -0.55], { place: 'sea', on: [430, ...BIG], focus: [500, 960], zoom: 1.45, shot: 'close', move: 'drift' }, shore((t, F) => night({ moon: [1000, 760], light: 0.35 + 0.6 * seg(t, F.word('shiva', 0) - 0.2, F.word('shiva', 1) + 0.1) }), (fr, t, F) => {
+  const e = F.word('shiva', 0); moon(fr, t, F, 430, ...BIG, GONE, { ...BARE, size: 160, most: 0.5 - 0.4 * seg(t, e - 0.2, e + 0.6), keys: [[e - 0.1, 'namaste'], [e + 0.6, { j: { armB: -25, foreB: -114, armF: 25, foreF: 137, head: -14, torso: -4 }, face: { brow: 'lift', lookY: -0.7 } }]], face: { open: seg(t, e, e + 0.35) } });
+}));
+plate(['shiva', 1, -0.05], { place: 'sea', shot: 'establish', focus: [540, 960], zoom: 1.05, divine: true, move: 'rise' }, shore((t, F) => night({ light: 0.3 + 0.66 * come(F, t) }), (fr, t, F) => {
+  const k = come(F, t), c = fr.ctx; glowDisc(fr, c, 680, 640, 900 * k + 1, '#cfe4ff', 0.6 * k); haloRings(c, 670, 560, 330 + 70 * k, t, { alpha: 0.6 * k, color: '#fff0c8' });
+  if (k > 0) one(fr, t, F.Sh, 660, 1340, 1.5, { ...TURNED, aloft: true, alpha: k, moon: 0 }); sandLinga(fr, t, 1, [430, 1590, 110]); moon(fr, t, F, 210, 1580, 0.64, GONE, { ...BARE, most: 0.25, keys: 'kneelPray', face: { open: 1, lookY: -0.8 } });
+}));
+/** The two on the sand: his palm is laid on the dark disc. touch: 0..1, how far the hand has gone to it. */
+function healing(fr, t, F, phase, ill, touch, { rise = 0 } = {}) {
+  const a = player(F.C, 330, G + 20, 1, { ...BARE, keys: 'kneelPray', face: { open: 0.9, lookY: -0.5 } }), pose = poseOf(a, t), b = { at: F.C.point(pose, 'head', [2, -62]), r: 150 };
+  const s = player(F.Sh, 745, G + 10, 1.08, { ...TURNED, moon: 0, face: { lookY: 0.5 } }), p = poseOf(s, t), rim = [b.at[0] + b.r * 1.02, b.at[1] - 46];
+  disc(fr, F.C, pose, phase, { ill }); put(fr, a, pose); shaded(fr, F.C, pose, phase, 0.3); put(fr, s, { ...reach(F.Sh, p, 'F', between(F.Sh.point(p, 'handF', PALM), rim, touch)), hands: { F: 'open' } });
+  return { rim, c: b.at, r: b.r };
+}
+plate(['shiva', 4, -0.1], { place: 'sea', ...both, focus: [540, 1140], zoom: 1.26, move: 'drift' }, shore(night({ moon: [900, 700], light: 0.8 }), (fr, t, F, sh) => {
+  const e = F.event('curse-holds'), k = seg(t, e - 0.75, e), h = healing(fr, t, F, GONE, 0, k), c = fr.ctx, flare = seg(t, e - 0.05, e + 0.1) * (1 - 0.45 * seg(t, e + 0.2, e + 1));
+  c.beginPath(); c.arc(...h.c, h.r * 1.03, 0, TAU); c.strokeStyle = rgba('#e0321e', 0.35 + 0.65 * flare); c.lineWidth = 8 + 12 * flare; c.stroke(); glowDisc(fr, c, ...h.c, h.r * 1.7, '#ff4a2a', 0.5 * flare + 0.12); // the word is there, and holds
+}), CUT);
+plate(['shiva', 11, -0.1], { place: 'sea', ...both, focus: [545, 1100], zoom: 1.34, move: 'push' }, shore(night({ moon: [900, 700], light: 0.9 }), (fr, t, F) => {
+  const e = F.event('curse-turns'), k = seg(t, e - 0.15, e + 0.75), h = healing(fr, t, F, lerp(1.0, 1.22, k), 0, 1), c = fr.ctx, a0 = -0.4, sweep = TAU * k;
+  c.lineWidth = 11; c.beginPath(); c.arc(...h.c, h.r * 1.03, a0 + sweep, a0 + TAU); c.strokeStyle = 'rgba(224,50,30,0.75)'; if (k < 1) c.stroke(); if (k > 0) { c.beginPath(); c.arc(...h.c, h.r * 1.03, a0, a0 + sweep); c.strokeStyle = '#ffe2a0'; c.stroke(); } // red goes to gold, all the way round
+  const q = [h.c[0] + Math.cos(a0 + sweep) * h.r * 1.03, h.c[1] + Math.sin(a0 + sweep) * h.r * 1.03]; if (k > 0 && k < 1) glowDisc(fr, c, ...q, 130, '#fff0c0', 1.2); glowDisc(fr, c, ...h.c, h.r * 2.2, '#ffe8b0', 0.45 * k);
+}));
 
-// ---- the penance by the sea, months passing
-plate(['tapas', 0, -0.4], { place: 'sea', on: [330, 1640, 1.15], shot: 'full', move: 'panL' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.94, moonX: 820, moonY: 380, moonR: 70, river: false, linga: 0.2 });
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.8, 'sit', 'inOut']], t, 330, 1640, 1.15, { seed: 5, haloColor: '#9fb0d0', halo: 0.3 });
+// ------------------------------------------------------------------ a fortnight, and a fortnight
+const FORT = { cx: 540, cy: 980, rx: 365, ry: 500, r: 58, n: 8 };
+const fortnight = (from, to, ev, line) => sky((t, F) => ({ ...FROM(600), light: lerp(litOf(from), litOf(to), seg(t, F.event(ev) - 0.9, F.event(ev) + 0.7)) * 0.75 + 0.25 }), (fr, t, F, sh) => {
+  const k = seg(t, sh.t0 + 0.1, F.event(ev) + 0.75), grows = to > from && to > 1; phaseArc(fr, fr.ctx, { ...FORT, from, to, shown: 8 * k, bright: grows ? 7 : 0 });
+  moon(fr, t, F, 540, G, 1, lerp(from, to, k), { ...BARE, most: 0.4, keys: grows ? [[sh.t0, 'stand'], [F.event(ev) + 0.4, OPEN]] : [[sh.t0, 'stand'], [F.event(ev) + 0.5, { j: { head: 9, armF: -8, foreF: -12, armB: 8, foreB: -8 }, face: { brow: 'calm', open: 0.6 } }]] });
 });
-plate(['tapas', 6], { place: 'turning', time: true, on: [540, 1640, 1.05], shot: 'wide', move: 'pull' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  // the sky turning: sun and moon trade places on their threads, again and again
-  const spin = (t - sh.t0) * 2.2;
-  sky(ctx, '#080c1e', '#1a2448', '#2a3050', 1100);
-  starfield(fr, ctx, t, 19, { n: 160, y1: 1000 });
-  ctx.save(); ctx.translate(540, 1080); ctx.rotate(spin * 0.25);
-  for (let i = 0; i < 6; i++) {
-    const a = i * TAU / 6;
-    ctx.save(); ctx.translate(Math.cos(a) * 430, Math.sin(a) * 430);
-    if (i % 2) moonPhase(fr, ctx, 0, 0, 56, 0.93 + i * 0.008, { glow: 0.6 }); else { ctx.beginPath(); ctx.arc(0, 0, 50, 0, TAU); paint(ctx, '#e8b53e', {}, { width: 3 }); glowDisc(fr, ctx, 0, 0, 120, '#ffcf6a', 0.4); }
-    ctx.restore();
-  }
-  ctx.restore();
-  lake(ctx, fr, -200, W + 200, 1100, H, t, 13, { top: '#1f3e5a', bottom: '#0b1a2a' });
-  puppet(fr, S.rig.chandra, 'sit', t, 540, 1640, 1.05, { seed: 5, haloColor: '#9fb0d0', halo: 0.35, board: false });
-  dress(fr, t, { leaves: true });
-});
-plate(['tapas', 11], { place: 'sea', on: [540, 1500, 1.15], shot: 'medium', move: 'pull' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.95, moonX: 820, moonY: 380, moonR: 70, river: false });
-  puppet(fr, S.rig.chandra, [[0, { j: { ...POSES.sit.j, armB: -25, foreB: -114, armF: 25, foreF: 137, head: 6 }, face: { open: 0.05 } }]], t, 540, 1500, 1.15, { seed: 5, haloColor: '#dfeeff', halo: 0.5, board: false });
-  mantra(fr, fr.ctx, 540, 700, t, sh.t0);
-});
+plate(['boon', 0, -0.1], { place: 'heaven', shot: 'establish', focus: [540, 980], zoom: 1.08, move: 'panR' }, fortnight(0.5, 1, 'wanes'), FADE);
+plate(['boon', 4, -0.1], { place: 'heaven', shot: 'establish', focus: [540, 980], zoom: 1.08, move: 'panL' }, fortnight(1, 1.5, 'waxes'), CUT);
+plate(['boon', 9, -0.1], { place: 'fields', shot: 'establish', focus: [540, 960], zoom: 1.06, move: 'pull' }, field((t, F, sh) => { const k = inv(sh.t0 - 0.2, sh.t1 + 0.2, t); return { wilt: 1 - seg(t, sh.t0, sh.t0 + 1.1), phase: 1.1 + 0.9 * k }; }, (fr, t, F, sh) => { one(fr, t, F.man, 220, G, 0.85, { keys: 'lookUp' }); cow(fr, t, F.cow, 690, G + 10, 1, 1 - seg(t, sh.t0, sh.t0 + 1.2)); }), FADE);
 
-// ---- Shiva appears and changes the curse
-plate(['shiva', 0, -0.9], { place: 'sea', on: [540, 1420, 1.05], tall: 1.3, shot: 'wide', angle: 'low', move: 'rise' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const at = S.event('shiva-appears', sh.t0 + 1);
-  const rise = smooth(inv(at - 0.3, at + 0.5, t));
-  seaShore(fr, t, { moon: 0.95, moonX: 820, moonY: 380, moonR: 70, river: false, linga: 0.3 + rise });
-  if (rise > 0) {
-    const p = puppet(fr, S.rig.shiva, 'blessHigh', t, 540, 1420, 1.05, { seed: 9, moon: 0, haloColor: '#cfe6ff', halo: 0.9, board: false, alpha: rise });
-    
-  }
-});
-plate(['shiva', 4], { place: 'glory', on: [540, 1500, 1.25], tall: 1.3, divine: true, shot: 'full' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: null, river: false });
-  glowDisc(fr, fr.ctx, 540, 820, 600, '#cfe6ff', 0.35);
-  const p = puppet(fr, S.rig.shiva, 'bless', t, 540, 1500, 1.25, { seed: 9, moon: 0, haloColor: '#cfe6ff', halo: 0.9, board: false });
-  
-  trident(fr.ctx, S.rig.shiva, p);
-}, { kind: 'flash', dur: 0.5 });
-plate(['shiva', 11], { place: 'night', on: [540, 1560, 0.9], group: true, shot: 'wide' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: null, floor: 1560, clouds: false });
-  const { ctx } = fr;
-  const turn = smooth(inv(sh.t0 + 0.6, sh.t0 + 2.0, t));
-  const p = puppet(fr, S.rig.shiva, 'bless', t, 300, 1560, 0.9, { seed: 9, moon: 0, haloColor: '#cfe6ff', halo: 0.8 });
-  
-  const cp = puppet(fr, S.rig.chandra, 'namaste', t, 780, 1560, 0.9, { seed: 5, flip: true, haloColor: '#dfeeff', halo: 0.3 + 0.5 * turn });
-  const [cx, cy] = S.rig.chandra.point(cp, 'torso', [0, -60]);
-  sickness(fr, ctx, cx, cy, 300, 1 - turn, t);
-  if (turn > 0) { glowDisc(fr, ctx, cx, cy, 340, '#eaf2ff', 0.5 * turn); }
-});
+// ------------------------------------------------------------------ Somnath
+plate(['somnath', 0, -0.05], { place: 'sea', ...both, focus: [560, 1120], zoom: 1.2, move: 'push' }, shore({ disc: false, moon: [900, 640], phase: WHOLE, light: 0.85 }, (fr, t, F) => {
+  const e = F.event('stays'), k = seg(t, e - 0.75, e + 0.1), c = fr.ctx; moon(fr, t, F, 300, G + 20, 1, 0.38, { ...BARE, most: 0.2, keys: 'kneelPray' });
+  if (k > 0) { c.save(); c.globalAlpha = k; at(c, 720, 1610, (d) => stoneLinga(fr, d, 560, t, { offered: 9, name: k > 0.5 })); c.restore(); } if (k < 1) one(fr, t, F.Sh, 740, G + 10, 1.08, { ...TURNED, moon: 0, alpha: 1 - k, keys: 'bless' }); glowDisc(fr, c, 730, 1220, 620, '#e8f2ff', 1.3 * Math.sin(k * Math.PI));
+}), FADE);
+plate(['somnath', 6, -0.05], { place: 'temple', shot: 'establish', focus: [540, 940], zoom: 1.05, move: 'rise' }, shore((t, F, sh) => ({ temple: 0.15 + 0.85 * seg(t, sh.t0, F.word('somnath', 9) + 0.2), moon: [235, 400], r: 120, phase: 0.42, spire: [610, 0.92] }), (fr, t, F) => {
+  fr.appear(fr.ctx, 'shiva', 640, 760, 260); one(fr, t, F.woman, 300, 1610, 0.5, { keys: 'namaste' }); one(fr, t, F.man, 215, 1610, 0.53, { keys: 'namaste', seed: 9 }); for (let k = 0; k < 6; k++) diya(fr, fr.ctx, 440 + k * 92, 1640 + (k % 2) * 26, 24, t, 60 + k);
+}), FADE);
+plate(['somnath', 11, -0.1], { place: 'heaven', shot: 'establish', focus: [540, 960], zoom: 1.05, move: 'push' }, sky({ ground: null, light: 0.6, from: [540, 900] }, (fr, t, F, sh) => {
+  const c = fr.ctx, e = F.event('first-lamp'), n = seg(t, sh.t0, F.word('somnath', 12) + 0.4) * 11, k = seg(t, e - 0.35, e + 0.3);
+  for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + ((i + 1) / 12) * TAU, on = clamp(n - i); if (on <= 0) continue; c.save(); c.globalAlpha = on * (1 - 0.35 * k); at(c, 540 + Math.cos(a) * 380, 900 + Math.sin(a) * 500, (d) => stoneLinga(fr, d, 176, t, { leaves: 0, name: false, glow: 0.6 * on })); c.restore(); }
+  at(c, 540, lerp(480, 1080, k), (d) => stoneLinga(fr, d, lerp(176, 430, k), t, { leaves: k > 0.5 ? 3 : 0, offered: Math.round(12 * k), glow: 0.6 })); // the first of the twelve comes forward
+}), FADE);
 
-// ---- the boon: one fortnight waning, one waxing
-plate(['boon', 0, -0.4], { place: 'phases', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#05070f', '#0e1430', '#1a1a2a');
-  starfield(fr, ctx, t, 31, { n: 150 });
-  const done = inv(sh.t0, sh.t0 + 4.4, t) * 30;
-  for (let i = 0; i < 30; i++) {
-    const a = -Math.PI / 2 + (i / 30) * TAU;
-    const x = 540 + Math.cos(a) * 380, y = 960 + Math.sin(a) * 380;
-    const on = clamp(done - i);
-    ctx.save(); ctx.globalAlpha = 0.25 + 0.75 * on;
-    moonPhase(fr, ctx, x, y, 30, 0.5 + i / 30, { glow: on * 0.6, ring: false });
-    ctx.restore();
-  }
-  const big = 0.5 + clamp(done / 30);
-  moonPhase(fr, ctx, 540, 960, 150, big, { glow: 1, face: true });
-  dress(fr, t, { leaves: true });
-});
-plate(['boon', 9], { place: 'sea', focus: [540, 640], zoom: 1.3 }, (fr, t, S, sh) => {
-  // ever since: the moon over the sea thins and fills, thins and fills
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.5 + 0.36 * Math.sin((t - sh.t0) * 2.4), river: false, moonX: 540, moonY: 620, moonR: 190 });
-});
+// ------------------------------------------------------------------ Prabhasa: where the light came back
+plate(['prabhasa', 0], { place: 'sea', on: [520, G + 40, 1.2], focus: [540, 1040], zoom: 1.12, shot: 'full', move: 'pull' }, shore((t, F) => { const k = seg(t, F.word('prabhasa', 4) - 0.3, F.event('light-back') + 0.5); return { disc: false, moon: [580, 700], phase: lerp(1.08, 1.5, k), light: 0.25 + 0.75 * k }; }, (fr, t, F) => {
+  const e = F.event('light-back'), k = seg(t, F.word('prabhasa', 4) - 0.3, e + 0.5); moon(fr, t, F, 540, G + 40, 1.2, lerp(1.08, 1.5, k), { ...BARE, most: 0.4, size: 170, keys: [[e - 1.2, 'stand'], [e + 0.2, OPEN]] });
+}), FADE);
+plate(['prabhasa', 7, -0.1], { place: 'confluence', shot: 'establish', focus: [540, 960], zoom: 1.04, move: 'pull' }, (fr, t, F, sh) => {
+  const e = F.word('prabhasa', 13), k = seg(t, sh.t0, e + 0.2), c = fr.ctx; frame(fr, sh, t); riverMouth(fr, t, { light: 0.4 + 0.6 * k }); c.save(); c.globalCompositeOperation = 'screen'; for (let i = 0; i < 3; i++) { const q = ((t * 0.32 + i / 3) % 1), g = c.createRadialGradient(560, 1280, 0, 560, 1280, 200 + q * 900); g.addColorStop(0, 'rgba(255,232,170,0)'); g.addColorStop(0.8, `rgba(255,232,170,${0.3 * k * (1 - q)})`); g.addColorStop(1, 'rgba(255,232,170,0)'); c.fillStyle = g; c.fillRect(-300, -300, W + 600, H + 600); } c.restore(); glowDisc(fr, c, 560, 1290, 560, '#ffecb4', 0.8 * k);
+  at(c, 590, 1350, (d) => moonDisc(fr, d, 74, WHOLE, { glow: 0.9 * k })); // seen from there, he is the light on the water
+}, FADE);
 
-// ---- Somnath
-plate(['somnath', 0, -0.4], { place: 'sea', on: [540, 1420, 1.0], shot: 'wide', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const fade = smooth(inv(sh.t0 + 0.4, sh.t0 + 1.8, t));
-  seaShore(fr, t, { moon: 0.5, moonX: 820, moonY: 380, moonR: 80, river: false, linga: 0.4 + 0.6 * fade });
-  if (fade < 1) {
-    const p = puppet(fr, S.rig.shiva, 'bless', t, 540, 1420, 1.0, { seed: 9, moon: 0, haloColor: '#cfe6ff', halo: 0.8 * (1 - fade), board: false, alpha: 1 - fade });
-    
-  }
-});
-plate(['somnath', 6], { place: 'sea', move: 'panL' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.5, moonX: 250, moonY: 360, moonR: 80, river: false, temple: smooth(inv(sh.t0, sh.t0 + 1.4, t)) });
-});
-plate(['somnath', 11], { place: 'lamps', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#1a120c', '#3a2616', '#1a0e08');
-  motes(ctx, fr, t, 21, { n: 40 });
-  for (let i = 0; i < 12; i++) {
-    const row = Math.floor(i / 4), col = i % 4;
-    const x = 180 + col * 240, y = 520 + row * 430;
-    hang(ctx, x, y, y, t, 200 + i, (c) => shrineLantern(fr, c, i === 0 ? 1.15 : 0.85, t, i, i === 0 ? smooth(inv(sh.t0 + 0.6, sh.t0 + 1.2, t)) : 0.12), { swing: 1.6 });
-  }
-  dress(fr, t, { color: '#4a0e10' });
-});
+// ------------------------------------------------------------------ the crescent
+const HAIR = [26, -148];
+plate(['crescent', 0, -0.05], { place: 'sea', ...both, focus: [540, 1080], zoom: 1.14, move: 'panR' }, shore({ disc: false, moon: [900, 640], light: 0.9 }, (fr, t, F, sh) => {
+  const e = F.word('crescent', 4), p = moon(fr, t, F, 300, G, 1, WHOLE, { ...BARE, keys: 'namaste' }), k = seg(t, e - 0.35, e + 0.7), c = fr.ctx; one(fr, t, F.Sh, 760, G, 1.08, { ...TURNED, moon: 0, keys: [[e - 0.8, 'stand'], [e, COUNSEL]], face: { lookY: -0.2 * k } });
+  const [x, y] = F.C.point(p, 'head', [2, -62]); if (k > 0) at(c, lerp(x, 540, k), lerp(y, 640, k) - 90 * Math.sin(k * Math.PI), (d) => { d.rotate(0.3 * k); glowDisc(fr, d, 0, 0, 150, '#fff2cc', 0.6); moonDisc(fr, d, lerp(150, 60, k), 0.88, { beads: false, id: null, whole: false, glow: 0.5 }); });
+}), CUT);
+plate(['crescent', 7, -0.15], { place: 'sea', on: [600, ...BIG], shot: 'close', focus: [580, 960], zoom: 1.4, move: 'push' }, shore({ disc: false, moon: [960, 640], light: 1 }, (fr, t, F, sh) => {
+  const e = F.event('crescent-set'), set = t >= e, p = one(fr, t, F.Sh, 600, ...BIG, { ...TURNED, moon: set ? 1 : 0, face: { open: 0.8 } }), [x, y] = F.Sh.point(p, 'crown', HAIR), k = smooth(inv(sh.t0 - 0.1, e, t)), c = fr.ctx, u = 1.55;
+  if (!set) at(c, lerp(130, x, k), lerp(420, y, k) - 60 * Math.sin(k * Math.PI), (d) => { glowDisc(fr, d, 0, 0, 150, '#fff2cc', 0.6); moonDisc(fr, d, lerp(64, 20 * u, k), 0.88, { beads: false, id: null, whole: false, glow: 0.5 }); });
+  const g = set ? 1 - 0.55 * seg(t, e, e + 0.9) : 0; if (g) { glowDisc(fr, c, x, y, 260, '#fff4d0', 0.7 * g); haloRings(c, x, y, 60 + 150 * seg(t, e, e + 0.9), t, { alpha: 0.7 * (1 - seg(t, e, e + 1)), color: '#fff0c8', rings: 2 }); }
+}));
 
-// ---- the light returns; Prabhasa named
-plate(['prabhasa', 0, -0.4], { place: 'sea', on: [540, 1600, 1.3], shot: 'full', angle: 'low' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const back = smooth(inv(sh.t0, sh.t0 + 2.0, t));
-  seaShore(fr, t, { moon: 0.5, moonX: 540, moonY: 420, moonR: 120 + 40 * back, river: false });
-  puppet(fr, S.rig.chandra, [[0, 'stand'], [sh.t0 + 0.6, 'blessHigh']], t, 540, 1600, 1.3, { seed: 5, haloColor: '#eaf2ff', halo: 0.4 + 0.6 * back, board: false });
-});
-plate(['prabhasa', 6], { place: 'sea', move: 'pull' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  seaShore(fr, t, { moon: 0.5, moonX: 250, moonY: 380, moonR: 110, river: false, temple: 1 });
-});
+// ------------------------------------------------------------------ and truly: twenty-seven stars
+const ROUND = { cx: 540, cy: 830, rx: 420, ry: 500 };
+const inside = (i, r = 0.76) => { const [x, y] = mansionAt(i, ROUND); return [lerp(ROUND.cx, x, r), lerp(ROUND.cy, y, r)]; };
+const stars = (o, draw) => sky({ ground: null, light: 0.8, from: [540, 900], ...o }, draw);
+plate(['truly', 0], { place: 'heaven', shot: 'establish', focus: [540, 930], zoom: 1.05, move: 'push' }, stars({}, (fr, t, F, sh) => {
+  const pos = 27 * smooth(inv(F.word('truly', 3) - 0.3, F.word('truly', 14) + 0.2, t)), c = fr.ctx; starRound(fr, c, t, { ...ROUND, pos, show: seg(t, sh.t0, sh.t0 + 0.9), size: 25 }); at(c, ...inside(pos), (d) => moonDisc(fr, d, 62, 0.5 + pos / 27, { beads: false, glow: 0.9 }));
+  at(c, ROUND.cx, ROUND.cy, (d) => { d.beginPath(); d.arc(0, 0, 118, 0, TAU); d.fillStyle = '#27506e'; d.fill(); d.strokeStyle = '#1a1420'; d.lineWidth = 5; d.stroke(); d.save(); d.clip(); for (const [x, y, w, h] of [[-46, -34, 60, 44], [40, 24, 56, 50], [-16, 72, 66, 30], [58, -66, 40, 26]]) { d.beginPath(); d.ellipse(x, y, w, h, 0.4, 0, TAU); d.fillStyle = '#5a7a4a'; d.fill(); d.strokeStyle = 'rgba(20,16,30,0.6)'; d.lineWidth = 3; d.stroke(); } d.restore(); }); // the earth he goes round
+}), FADE);
+plate(['truly', 16, -0.1], { place: 'heaven', shot: 'close', focus: [540, 440], zoom: 1.9, move: 'panR' }, stars({}, (fr, t, F) => {
+  const pos = seg(t, F.word('truly', 17) - 0.1, F.word('truly', 17) + 0.35) + seg(t, F.word('truly', 19) - 0.05, F.event('new-star') + 0.1) - 1, c = fr.ctx; starRound(fr, c, t, { ...ROUND, pos: pos + 0.001, size: 40 }); at(c, ...inside(pos, 0.8), (d) => moonDisc(fr, d, 62, 0.4 + 0.03 * pos, { beads: false, glow: 0.8 }));
+}), CUT);
+plate(['truly', 21, -0.1], { place: 'heaven', shot: 'establish', focus: [540, 960], zoom: 1.04, move: 'pull' }, stars({}, (fr, t, F) => {
+  const c = fr.ctx, e = F.event('wives-ring'), k = seg(t, F.word('truly', 23) - 0.35, e + 0.1); starRound(fr, c, t, { ...ROUND, pos: 27, all: 1, show: 1 - 0.8 * k, size: 26 });
+  at(c, ROUND.cx, ROUND.cy, (d) => moonDisc(fr, d, 180, WHOLE, { glow: 0.7 })); if (k > 0) for (let i = 0; i < MANSIONS; i++) { const [x, y] = mansionAt(i, ROUND), q = clamp(k * 2 - (i / MANSIONS)); if (q <= 0) continue; one(fr, t, i === 3 ? F.R : F.N[i > 3 ? i - 1 : i], x, y + 95, 0.27, { aloft: true, alpha: q, flip: x > 540, seed: 60 + i }); }
+}), CUT);
 
-// ---- the crescent on Shiva's head, as tradition tells
-plate(['crescent', 0, -0.4], { place: 'screen', focus: [540, 1000], zoom: 1.1, move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  cloth(fr, t, { floor: 1490 });
-  silhouette(fr, (c) => {
-    const p = S.rig.shiva.plant({ ...POSES.bless, moon: 1, root: { x: 540, y: 0, scale: 0.95 } }, 1380);
-    S.rig.shiva.draw(c, p, { mono: '#140d07' });
-  }, { who: ['shiva'] });
-  frameScreen(fr, t, { floor: 1490 });
-});
-plate(['crescent', 4], { place: 'night', on: [540, 1560, 1.3], shot: 'close', move: 'rise', focus: [540, 830] }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: null, floor: 1560, clouds: false });
-  const set = smooth(inv(sh.t0 + 0.4, sh.t0 + 2.4, t));
-  const p = puppet(fr, S.rig.shiva, 'bless', t, 540, 1560, 1.3, { seed: 9, haloColor: '#cfe6ff', halo: 0.8, moon: smooth(inv(0.75, 1, set)) });
-  // the moon comes down on its thread and becomes the crescent in his jata
-  const [hx, hy] = S.rig.shiva.point(p, 'crown', [26, -148]);
-  if (set < 1) hang(fr.ctx, lerp(hx + 140, hx, set), lerp(hy - 420, hy, set), lerp(300, 620, set), t, 2, (c) => { c.globalAlpha = 1 - set * set; moonPhase(fr, c, 0, 0, lerp(80, 30, set), 0.12, { glow: 0.8 }); }, { swing: 0.6 });
-  crescentGlow(fr, fr.ctx, S.rig.shiva, p, smooth(inv(0.6, 1, set)));
-});
+// ------------------------------------------------------------------ tonight
+plate(['ask', 0], { place: 'sea', shot: 'wide', focus: [540, 1010], zoom: 1.12, move: 'push' }, shore({ moon: [640, 560], r: 210, phase: 0.3 }, (fr, t, F) => { one(fr, t, F.man, 250, 1590, 0.86, { keys: [[F.word('ask', 2), 'stand'], [F.word('ask', 3) + 0.2, 'lookUp']] }); one(fr, t, F.woman, 470, 1590, 0.82, { keys: [[F.word('ask', 2) + 0.1, 'stand'], [F.word('ask', 3) + 0.3, 'lookUp']], seed: 8 }); }), FADE);
+plate(['ask', 8, -0.15], { place: 'heaven', shot: 'close', focus: [540, 900], zoom: 1.1, move: 'drift' }, sky({ ground: null, light: 0.6, from: [540, 860] }, (fr, t, F) => {
+  const k = seg(t, F.word('ask', 12) - 0.1, F.word('ask', 13) + 0.15); at(fr.ctx, 540, 850, (d) => moonDisc(fr, d, 300, lerp(0.7, 1.3, k), { glow: 0.8 })); // the left half lit, then the right
+}));
 
-// ---- and truly: twenty-seven nights, twenty-seven stars
-plate(['truly', 0, -0.4], { place: 'stars', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#03050d', '#0a1028', '#141a30');
-  starfield(fr, ctx, t, 47, { n: 260 });
-  moonPhase(fr, ctx, 540, 900, 110, 0.5, { glow: 1, face: true, ring: false });
-});
-plate(['truly', 3], { place: 'wheel', move: 'pull' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nakshatraWheel(fr, t, { travel: inv(sh.t0, sh.t1 + 2, t) });
-});
-plate(['truly', 16], { place: 'wheel', move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nakshatraWheel(fr, t, { travel: inv(sh.t0, sh.t1, t) * 0.25, step: true });
-});
-plate(['truly', 21], { place: 'wheel', focus: [540, 960], zoom: 1.12, move: 'pull' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nakshatraWheel(fr, t, { travel: 0, show: smooth(inv(sh.t0 + 0.6, sh.t0 + 2.2, t)), figures: (c, i, x, y, a) => {
-    // the twenty-seven nakshatras as the moon's wives, Rohini the fourth
-    const rig = i === 3 ? S.rohini : S.wives[i % S.wives.length];
-    rig.draw(c, rig.plant({ ...POSES.namaste, root: { x, y: 0, scale: 0.16, flip: Math.cos(a) > 0 } }, y + 40), {});
-  } });
-});
-
-// ---- look at tonight's moon
-plate(['ask', 0, -0.4], { place: 'town', focus: [680, 1000], zoom: 1.3, move: 'pull' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#05070f', '#141c3a', '#2a2a3a', 1300);
-  starfield(fr, ctx, t, 53, { n: 140, y1: 1100 });
-  moonPhase(fr, ctx, 700, 500, 110, 0.32, { glow: 1, face: true });
-  // a town's rooftops, a family on a terrace looking up
-  ctx.fillStyle = '#0d0f1a';
-  ctx.beginPath(); ctx.moveTo(-100, H);
-  for (const [x, y] of [[-100, 1300], [120, 1300], [120, 1220], [300, 1220], [300, 1340], [460, 1340], [460, 1180], [520, 1140], [580, 1180], [580, 1360], [800, 1360], [800, 1260], [1180, 1260]]) ctx.lineTo(x, y);
-  ctx.lineTo(1180, H); ctx.closePath(); ctx.fill();
-  for (const [x, y] of [[200, 1260], [370, 1380], [690, 1400], [960, 1300]]) { ctx.fillStyle = '#ffcf6a'; ctx.fillRect(x, y, 22, 30); glowDisc(fr, ctx, x + 11, y + 15, 50, '#ffcf6a', 0.4); }
-  puppet(fr, S.villager, 'lookUp', t, 640, 1360, 0.42, { seed: 60, board: false, halo: 0.2, flip: false });
-  puppet(fr, S.wives[4], 'lookUp', t, 720, 1360, 0.38, { seed: 62, board: false, halo: 0.2 });
-});
-plate(['ask', 8], { place: 'sky', focus: [540, 860], zoom: 1.12, move: 'push' }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  const { ctx } = fr;
-  sky(ctx, '#05070f', '#141c3a', '#1a1a2a');
-  starfield(fr, ctx, t, 59, { n: 160 });
-  // the question in the sky: the moon thins (waning), then fills (waxing)
-  const u = smooth(inv(sh.t0, sh.t1, t));
-  const ph = u < 0.5 ? lerp(0.5, 0.85, smooth(u * 2)) : lerp(0.15, 0.5, smooth(u * 2 - 1));
-  hang(ctx, 540, 860, 760, t, 41, (c) => moonPhase(fr, c, 0, 0, 250, ph, { glow: 0.8, face: true }), { swing: 1 });
-});
-
-// ---- the curtain call: the cast in a row on the lit stage, then the curtains close, as both
-// reference films end
-plate(['curtain', 0, -0.5], { place: 'stage', zoom: 1.02, move: 'pull', amount: 0.3 }, (fr, t, S, sh) => {
-  const { ctx } = fr;
-  shoot(fr, sh, t);
-  // the painted backdrop: a warm cloth with a mandala of the moon's phases and marigold strings
-  ctx.fillStyle = gradient(ctx, 0, 0, 0, H, [[0, '#3a1c10'], [0.45, '#d8b47a'], [0.8, '#b88a4e'], [1, '#3a2010']]);
-  ctx.fillRect(-200, -200, W + 400, H + 400);
-  for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * TAU, r = 190;
-    moonPhase(fr, ctx, 540 + Math.cos(a) * r, 400 + Math.sin(a) * r, 28, k / 12, { glow: 0.2, ring: false });
-  }
-  moonPhase(fr, ctx, 540, 400, 95, 0.5, { glow: 0.5, face: true });
-  garland(ctx, t, { y: 150, sag: 50, swags: 4, seed: 9 });
-  boards(ctx, 1090, { color: '#4a2a14' });
-  // the cast, each on its stand, filling the stage as the references' curtain calls do
-  const row = [[S.rig.daksha, 150, 'bless'], [S.rohini, 345, 'namaste'], [S.rig.chandra, 540, 'bless'], [S.rig.shiva, 735, 'bless'], [S.rig.brahma, 930, 'bless']];
-  // footlights: a row of little lamps along the front of the stage
-  for (let k = 0; k < 9; k++) diya(fr, ctx, 70 + k * 117, 1520, 0.9, t, 90 + k);
-  // the cast stands above the captions, on the front of the stage
-  row.forEach(([rig, x, pose], i) => puppet(fr, rig, pose, t, x, 1090, 0.64, { seed: 80 + i, halo: 0.3, flip: x > 600 }));
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  sideDrapes(fr, ctx, t, { open: 0.86 });
-  pelmet(ctx, { mono: null });
-  const close = smooth(inv(sh.t1 - 1.6, sh.t1 - 0.2, t));
-  if (close > 0) curtainsFn(fr, ctx, close, t, { pelmetAlpha: 1 });
-}, { kind: 'dip', dur: 0.7 });
-
+// ------------------------------------------------------------------ the curtain call
+function curtainCall(fr, t, F, sh, close) {
+  const c = fr.ctx; frame(fr, sh, t);
+  c.fillStyle = gradient(c, 0, 0, 0, H, [[0, '#0a1030'], [0.45, '#25306c'], [0.8, '#3a2a56'], [1, '#160e20']]); c.fillRect(-200, -200, W + 400, H + 400);
+  at(c, 540, 600, (d) => moonDisc(fr, d, 170, WHOLE, { glow: 0.6 })); [[190, 480], [330, 640], [750, 640], [890, 480], [250, 760], [830, 760]].forEach(([x, y], k) => { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, y - 26); c.strokeStyle = 'rgba(20,14,24,0.8)'; c.lineWidth = 3; c.stroke(); at(c, x, y, (d) => starLamp(fr, d, 26, 1, drift(k, t, 0.4) * 0.2)); });
+  garland(c, t, { y: 150, sag: 50, swags: 4, seed: 9 }); boards(c, 1090, { color: '#4a2a14' });
+  for (let k = 0; k < 9; k++) diya(fr, c, 70 + k * 117, 1520, 34, t, 90 + k);
+  [[F.D, 160, false], [F.C, 370, false], [F.Sh, 560, false], [F.R, 750, true], [F.B, 940, true]].forEach(([rig, x, flip], i) => puppet(fr, rig, i === 2 ? 'bless' : 'namaste', t, x, 1090, 0.58, { seed: 80 + i, halo: 0.3, flip, ...(i === 2 ? {} : BARE) }));
+  c.setTransform(1, 0, 0, 1, 0, 0); sideDrapes(fr, c, t, { open: 0.86 }); pelmet(c, { mono: null }); if (close > 0) curtains(fr, c, close, t, { pelmetAlpha: 1 });
+}
+plate(['curtain', 0, -0.12], { place: 'stage', zoom: 1.02, move: 'pull', amount: 0.3 }, (fr, t, F, sh) => curtainCall(fr, t, F, sh, 0), { kind: 'dip', dur: 0.45 });
+plate(['curtain', 6], { place: 'stage', zoom: 1.08, move: 'push', amount: 0.3 }, (fr, t, F, sh) => curtainCall(fr, t, F, sh, smooth(inv(F.event('curtain-moves'), F.event('curtain-moves') + 1.7, t))));
 
 // ------------------------------------------------------------------ the film
-
 export default film({
-  seed: 20261220,
+  seed: 20261226,
   plates,
-  cast: () => ({
-    rig: { chandra: humanoid(CAST.chandra), daksha: humanoid(CAST.daksha), brahma: humanoid(CAST.brahma), shiva: humanoid(CAST.shiva) },
-    rohini: humanoid(CAST.rohini),
-    wives: Array.from({ length: 9 }, (_, k) => humanoid(CAST.nakshatra(k + 1))),
-    devas: Array.from({ length: 4 }, (_, k) => humanoid(CAST.deva(k))),
-    villager: humanoid(CAST.villager),
-    villager2: humanoid(CAST.villagerWoman),
-  }),
+  cast: (F) => {
+    const R = rigs(), { C, D, B, V, R: Ro } = R, E = F.event;
+    /** A mouth that says words i to j of a line. */
+    const says = (line, i, j) => lips(Array.from({ length: j - i + 1 }, (_, k) => { const a = F.word(line, i + k); let b = a + 0.4; try { b = F.word(line, i + k + 1); } catch { /* the last word */ } return { start: a, end: Math.min(b, a + 0.55) }; }));
+    const g = E('lotus-given'), c = E('curse-strikes'), b = E('gods-bow'), r = E('refuge');
+    return {
+      ...R, says,
+      gift: give({ by: player(C, 450, G, 1, { ...BARE }), to: player(Ro, 830, G, 0.96, { ...TURNED, ...BARE, face: { smile: 0.25 } }), what: 'lotus', start: g - 0.7, meet: g + 0.1, end: g + 1.1 }),
+      curse: curse({ by: player(D, 230, G, 1.02, { keys: [[0, SWELL]], face: { brow: 'stern', open: 1 } }), to: player(C, 850, G, 0.98, { ...TURNED, ...BARE }), start: c - 1.05, strike: c }),
+      plea: bowTo({ by: player(V[0], 800, G, 0.95, { ...BARE, flip: true, seed: 40, keys: 'namaste' }), to: player(D, 250, G, 1.05, { keys: 'stand', face: { brow: 'stern' } }), how: 'palms', start: b - 0.6, down: b + 0.1 }),
+      goes: bowTo({ by: player(C, 250, G, 0.98, { ...BARE, keys: 'namaste' }), to: player(B, 850, G, 1.02, { ...TURNED, keys: 'bless' }), how: 'palms', start: r - 0.55, down: r + 0.1 }),
+    };
+  },
 });

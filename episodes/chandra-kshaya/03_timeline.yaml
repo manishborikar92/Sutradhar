@@ -1,420 +1,616 @@
-# Editor + Music Director: the one source of time for picture and sound. 66 bpm, 8-beat bars
-# (keherwa). Every spoken line starts speaking at its text's t0 (the takes are laid there, with
-# breaths between, as the reference films let the narration rest); the picture changes on the
-# narration's phrases (scene cues), and the few sounds sit on the words they belong to.
-bpm: 66
+# The one source of time for picture and sound: 64 bpm, 8-beat bars (keherwa). Every line starts at its
+# text's t0, a breath after the last (longest before Shiva comes); what is done falls on the word that says it.
+bpm: 64
 beats_per_bar: 8
 offset: 0.0
 sections:
 - id: question
-  environment: ''
-  t: 0.0
-  mood: a full moon over a dark sea shrinks to a crescent and fills again; why?
+  t: 0
+  mood: wonder
   pace: still
-  instruments:
-  - tanpura
-  - swarmandal
-- id: title
-  environment: ''
-  t: 8.85
-  mood: the moon himself, shining, as the narrator names the story
-  pace: still
-  instruments:
-  - tanpura
-  - temple bell
-- id: palace
-  environment: crickets
-  t: 11.06
-  mood: Daksha gives twenty-seven star daughters to the moon in a palace of the night sky
-  pace: slow
+  environment: breeze
   instruments:
   - santoor
+  - swarmandal
+  - tanpura
+- id: title
+  t: 7.86
+  mood: prayer
+  pace: still
+  environment: breeze
+  instruments:
+  - temple bell
+  - bansuri
+  - tanpura
+- id: wedding
+  t: 9.51
+  mood: hope
+  pace: mid
+  environment: ''
+  instruments:
+  - veena
+  - tabla
+  - swarmandal
   - tanpura
 - id: rohini
-  environment: crickets
-  t: 17.09
-  mood: the moon turns only to Rohini, the brightest
+  t: 14.91
+  mood: calm
   pace: slow
+  environment: crickets
   instruments:
   - bansuri
   - santoor
   - tanpura
 - id: sisters
-  environment: breeze
-  t: 25.08
-  mood: twenty-six sisters alone, weeping, go to their father
+  t: 22.25
+  mood: sorrow
   pace: slow
+  environment: crickets
   instruments:
-  - bansuri
+  - ravanhatta
+  - tanpura
+- id: warning
+  t: 32.45
+  mood: tension
+  pace: slow
+  environment: ''
+  instruments:
+  - veena
+  - low drum
   - tanpura
 - id: curse
-  environment: breeze
-  t: 36.11
-  mood: Daksha rises in anger and curses the moon
-  pace: mid
+  t: 37.59
+  mood: tension
+  pace: fast
+  environment: ''
   instruments:
+  - mridangam
   - low drum
   - ravanhatta
   - tanpura
-- id: wane
-  environment: breeze
-  t: 42.44
-  mood: the moon fades night by night
+- id: waning
+  t: 43.35
+  mood: sorrow
   pace: still
-  instruments:
-  - tanpura
-  - synth pad
-- id: world
   environment: breeze
-  t: 47.44
-  mood: fields wither, creatures grow thin under a fading moon
-  pace: slow
   instruments:
   - ravanhatta
+  - jaltarang
+  - tanpura
+- id: world
+  t: 47.75
+  mood: sorrow
+  pace: slow
+  environment: breeze
+  instruments:
+  - ravanhatta
+  - low drum
   - tanpura
 - id: plea
-  environment: breeze
-  t: 56.17
-  mood: the gods plead; Daksha will not take back his word
+  t: 55.81
+  mood: tension
   pace: mid
-  instruments:
-  - low drum
-  - tanpura
-- id: prabhasa
   environment: ''
-  t: 64.85
-  mood: Brahma points west, where the Sarasvati meets the sea
+  instruments:
+  - tabla
+  - low drum
+  - ravanhatta
+  - tanpura
+- id: way
+  t: 63.59
+  mood: hope
   pace: slow
+  environment: breeze
   instruments:
   - bansuri
+  - santoor
   - tanpura
-- id: tapas
-  environment: ''
-  t: 73.98
-  mood: the moon sits by the sea in penance, chanting, months passing
+- id: penance
+  t: 72.2
+  mood: prayer
   pace: still
+  environment: breeze
   instruments:
   - shruti box
   - temple bell
   - tanpura
 - id: shiva
-  environment: ''
-  t: 81.35
-  mood: Shiva appears in light and changes the curse into waning and waxing
+  t: 79.6
+  mood: divine
   pace: mid
+  environment: ''
   instruments:
   - shankh
-  - swarmandal
   - damru
+  - low drum
+  - bansuri
+  - tanpura
+- id: boon
+  t: 86.08
+  mood: wonder
+  pace: slow
+  environment: ''
+  instruments:
+  - swarmandal
+  - santoor
   - tanpura
 - id: somnath
-  environment: ''
-  t: 95.23
-  mood: Shiva stays as Someshvara; the temple of Somnath by the sea today
+  t: 92.39
+  mood: prayer
   pace: slow
+  environment: breeze
   instruments:
   - temple bell
   - bansuri
   - tanpura
-- id: crescent
-  environment: ''
-  t: 108.57
-  mood: the crescent on Shiva's head, as tradition tells
-  pace: still
+- id: light
+  t: 99.29
+  mood: hope
+  pace: slow
+  environment: breeze
   instruments:
   - swarmandal
+  - bansuri
+  - tanpura
+- id: crescent
+  t: 105.16
+  mood: divine
+  pace: slow
+  environment: ''
+  instruments:
+  - swarmandal
+  - temple bell
+  - bansuri
   - tanpura
 - id: stars
+  t: 109.96
+  mood: wonder
+  pace: mid
   environment: crickets
-  t: 114.0
-  mood: the moon passes twenty-seven stars, one each night
-  pace: slow
   instruments:
   - santoor
+  - tabla
   - swarmandal
   - tanpura
-- id: curtain
-  environment: crickets
-  t: 124.84
-  mood: look at tonight's moon; the curtain closes
+- id: tonight
+  t: 120.24
+  mood: calm
   pace: still
+  environment: crickets
   instruments:
   - bansuri
   - tanpura
-cues:
-  title_cut: 8.85
-  palace_cut: 11.06
-  rohini_cut: 17.09
-  sisters_cut: 25.08
-  curse_cut: 36.11
-  curse_word: 39.72
-  wane_cut: 42.44
-  world_cut: 47.44
-  plea_cut: 56.17
-  word_cut: 60.35
-  brahma_cut: 64.85
-  tapas_cut: 73.98
-  shiva_cut: 81.35
-  shiva_word: 82.58
-  boon_cut: 88.39
-  somnath_cut: 95.23
-  prabhasa_cut: 102.52
-  crescent_cut: 108.57
-  stars_cut: 114.0
-  ask_cut: 124.84
-  curtain_cut: 130.31
-  end: 136.26
+- id: curtain
+  t: 125.36
+  mood: calm
+  pace: still
+  environment: ''
+  instruments:
+  - bansuri
+  - swarmandal
+  - tanpura
+cues: {}
 events:
-- id: title-chime
-  t: 9.07
-  type: chime
-  gain: 0.5
-- id: palace-stars
-  t: 12.5
+- id: moon-dims
+  t: 1.54
   type: soul
-  gain: 0.32
-- id: wedding-chime
-  t: 14.2
+  sync: word
+  line: hook
+  word: घटता
+  occurrence: 1
+  gain: 0.25
+- id: moon-grows
+  t: 2.77
   type: chime
+  sync: word
+  line: hook
+  word: बढ़ता
+  occurrence: 1
   gain: 0.3
-- id: rohini-star
-  t: 18.4
-  type: soul
-  gain: 0.28
-- id: sisters-step-1
-  t: 28.25
-  type: step
-  gain: 0.22
-- id: sisters-step-2
-  t: 28.85
-  type: step
-  gain: 0.2
-- id: sisters-step-3
-  t: 29.45
-  type: step
-  gain: 0.22
-- id: complaint-kneel
-  t: 30.45
+- id: wed
+  t: 12.98
+  type: chime
+  sync: word
+  line: daughters
+  word: विवाह
+  occurrence: 1
+  gain: 0.35
+- id: rohini-seen
+  t: 19.0
+  type: chime
+  sync: word
+  line: rohini
+  word: रोहिणी
+  occurrence: 1
+  gain: 0.35
+- id: lotus-given
+  t: 20.71
   type: cloth
+  sync: word
+  line: rohini
+  word: रोहिणी
+  occurrence: 2
+  gain: 0.35
+- id: lamps-dim
+  t: 23.86
+  type: whoosh
+  sync: word
+  line: sisters
+  word: अकेली
+  occurrence: 1
   gain: 0.3
-- id: daksha-rises
-  t: 36.7
+- id: sisters-come
+  t: 26.77
+  type: step
+  sync: word
+  line: sisters
+  word: पहुँचीं
+  occurrence: 1
+  gain: 0.4
+- id: sisters-kneel
+  t: 27.74
+  type: cloth
+  sync: word
+  line: complaint
+  word: कहा
+  occurrence: 1
+  gain: 0.4
+- id: counsel
+  t: 33.56
+  type: cloth
+  sync: word
+  line: warning
+  word: समझाया
+  occurrence: 1
+  gain: 0.35
+- id: turns-away
+  t: 36.76
+  type: step
+  sync: word
+  line: warning
+  word: नहीं
+  occurrence: 1
+  gain: 0.4
+- id: rage
+  t: 39.08
   type: stamp
-  gain: 0.42
-- id: curse-strike
-  t: 39.72
+  sync: word
+  line: curse
+  word: उठे
+  occurrence: 1
+  gain: 0.55
+- id: curse-strikes
+  t: 41.05
   type: vajra
-  priority: story
-  gain: 0.8
   sync: word
   line: curse
   word: श्राप
   occurrence: 1
-- id: curse-rumble
-  t: 39.95
-  type: rumble
-  gain: 0.45
-- id: wane-wind
-  t: 46.23
-  type: whoosh
-  gain: 0.35
-- id: fields-wind
-  t: 48.4
-  type: whoosh
-  gain: 0.22
-- id: gods-step-1
-  t: 56.5
-  type: step
-  gain: 0.2
-- id: gods-step-2
-  t: 57.15
-  type: step
-  gain: 0.2
-- id: gods-step-3
-  t: 57.8
-  type: step
-  gain: 0.2
-- id: word-seal
-  t: 61.95
-  type: impact
-  gain: 0.32
-- id: tapas-sits
-  t: 74.8
-  type: cloth
-  gain: 0.24
-- id: shiva-appears
-  t: 82.58
-  type: soul
+  gain: 0.8
   priority: story
-  gain: 0.7
+- id: wasting
+  t: 42.14
+  type: rumble
+  sync: word
+  line: curse
+  word: क्षय
+  occurrence: 1
+  gain: 0.6
+- id: night-1
+  t: 45.62
+  type: soul
+  sync: word
+  line: wane
+  word: रात
+  occurrence: 1
+  gain: 0.25
+- id: night-2
+  t: 46.2
+  type: soul
+  sync: word
+  line: wane
+  word: रात
+  occurrence: 2
+  gain: 0.25
+- id: withers
+  t: 49.78
+  type: whoosh
+  sync: word
+  line: world
+  word: मुरझाने
+  occurrence: 1
+  gain: 0.4
+- id: sprout-falls
+  t: 52.4
+  type: cloth
+  sync: word
+  line: world
+  word: बंद
+  occurrence: 1
+  gain: 0.35
+- id: beast-sinks
+  t: 54.65
+  type: thud
+  sync: word
+  line: world
+  word: दुबला
+  occurrence: 1
+  gain: 0.3
+- id: gods-come
+  t: 57.39
+  type: step
+  sync: word
+  line: gods
+  word: गए
+  occurrence: 1
+  gain: 0.45
+- id: gods-bow
+  t: 58.96
+  type: cloth
+  sync: word
+  line: gods
+  word: विनती
+  occurrence: 1
+  gain: 0.4
+- id: word-seals
+  t: 62.43
+  type: thud
+  sync: word
+  line: word
+  word: नहीं
+  occurrence: 1
+  gain: 0.6
+- id: way-shown
+  t: 65.86
+  type: chime
+  sync: word
+  line: brahma
+  word: राह
+  occurrence: 1
+  gain: 0.3
+- id: waters-meet
+  t: 69.86
+  type: splash
+  sync: word
+  line: brahma
+  word: मिलती
+  occurrence: 1
+  gain: 0.35
+- id: refuge
+  t: 71.39
+  type: cloth
+  sync: word
+  line: brahma
+  word: शरण
+  occurrence: 1
+  gain: 0.35
+- id: sits
+  t: 73.72
+  type: cloth
+  sync: word
+  line: tapas
+  word: बैठ
+  occurrence: 1
+  gain: 0.35
+- id: mantra
+  t: 77.69
+  type: chime
+  sync: word
+  line: tapas
+  word: मंत्र
+  occurrence: 1
+  gain: 0.3
+- id: shiva-comes
+  t: 80.58
+  type: impact
   sync: word
   line: shiva
   word: प्रकट
   occurrence: 1
-- id: trident-ring
-  t: 84.2
+  gain: 0.8
+  priority: story
+- id: curse-holds
+  t: 82.62
   type: clink
-  gain: 0.26
-- id: moon-healed
-  t: 86.7
+  sync: word
+  line: shiva
+  word: मिट
+  occurrence: 1
+  gain: 0.3
+- id: curse-turns
+  t: 85.23
   type: soul
-  gain: 0.34
-- id: phases-chime
-  t: 88.6
-  type: chime
-  gain: 0.28
-- id: somnath-bell
-  t: 99.0
-  type: chime
+  sync: word
+  line: shiva
+  word: बदल
+  occurrence: 1
   gain: 0.6
+- id: wanes
+  t: 87.37
+  type: soul
+  sync: word
+  line: boon
+  word: घटेंगे
+  occurrence: 1
+  gain: 0.3
+- id: waxes
+  t: 89.55
+  type: chime
+  sync: word
+  line: boon
+  word: बढ़ेंगे
+  occurrence: 1
+  gain: 0.35
+- id: stays
+  t: 94.12
+  type: soul
   sync: word
   line: somnath
-  word: सोमनाथ
+  word: बस
   occurrence: 1
-- id: light-returns
-  t: 102.95
-  type: soul
-  gain: 0.32
-- id: crescent-set
-  t: 111.9
+  gain: 0.4
+- id: first-lamp
+  t: 98.62
   type: chime
-  gain: 0.38
-- id: wives-appear
-  t: 122.1
+  sync: word
+  line: somnath
+  word: पहला
+  occurrence: 1
+  gain: 0.5
+- id: light-back
+  t: 101.44
   type: soul
-  gain: 0.28
-- id: curtain-cloth
-  t: 134.12
+  sync: word
+  line: prabhasa
+  word: मिली
+  occurrence: 1
+  gain: 0.5
+- id: crescent-set
+  t: 109.03
+  type: chime
+  sync: word
+  line: crescent
+  word: सजा
+  occurrence: 1
+  gain: 0.5
+- id: new-star
+  t: 116.5
+  type: chime
+  sync: word
+  line: truly
+  word: नक्षत्र
+  occurrence: 1
+  gain: 0.3
+- id: wives-ring
+  t: 119.41
+  type: soul
+  sync: word
+  line: truly
+  word: पत्नियाँ
+  occurrence: 1
+  gain: 0.35
+- id: curtain-moves
+  t: 127.23
   type: cloth
-  gain: 0.6
+  sync: word
+  line: curtain
+  word: सूत्रधार
+  occurrence: 1
+  gain: 0.5
 texts:
 - id: hook
-  t0: 0.6
-  t1: 8.37
+  t0: 0.18
+  t1: 7.86
   text: हर महीने चाँद घटता है... फिर बढ़ता है। पर क्यों? ये कहानी महाभारत और शिव पुराण में मिलती है।
   kind: caption
 - id: title
-  t0: 9.05
-  t1: 11.13
+  t0: 7.92
+  t1: 9.51
   text: चंद्रमा का श्राप
   kind: caption
 - id: daughters
-  t0: 11.24
-  t1: 16.69
+  t0: 9.57
+  t1: 14.91
   text: प्रजापति दक्ष की सत्ताईस बेटियाँ थीं। और सबका विवाह हुआ... चंद्रमा से।
   kind: caption
 - id: rohini
-  t0: 17.38
-  t1: 24.63
+  t0: 14.97
+  t1: 22.25
   text: पर चंद्रमा का मन बस एक पर था, सबसे सुंदर, रोहिणी। वो हर रात रोहिणी के पास ही रहते।
   kind: caption
 - id: sisters
-  t0: 25.3
-  t1: 30.29
-  text: बाकी छब्बीस बहनें अकेली रह गईं। वो रोती हुई पिता के पास पहुँचीं।
+  t0: 22.31
+  t1: 27.35
+  text: बाकी छब्बीस बहनें अकेली रह गईं। वो दुखी होकर पिता के पास पहुँचीं।
   kind: caption
 - id: complaint
-  t0: 30.63
-  t1: 35.7
+  t0: 27.41
+  t1: 32.45
   text: उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।
   kind: caption
+- id: warning
+  t0: 32.51
+  t1: 37.59
+  text: दक्ष ने चंद्रमा को समझाया, सब पत्नियों को बराबर मानो। पर वो नहीं माने।
+  kind: caption
 - id: curse
-  t0: 36.32
-  t1: 41.84
+  t0: 37.65
+  t1: 43.35
   text: दक्ष क्रोध से भर उठे। और उन्होंने चंद्रमा को श्राप दे दिया, क्षय रोग का।
   kind: caption
 - id: wane
-  t0: 42.6
-  t1: 47.02
+  t0: 43.41
+  t1: 47.75
   text: उसी पल से चंद्रमा की रोशनी, रात दर रात, घटने लगी।
   kind: caption
 - id: world
-  t0: 47.69
-  t1: 55.65
+  t0: 47.81
+  t1: 55.81
   text: और चाँद के साथ धरती भी मुरझाने लगी। जड़ी-बूटियाँ उगनी बंद हो गईं, और हर जीव दुबला होने लगा।
   kind: caption
 - id: gods
-  t0: 56.32
-  t1: 60.17
+  t0: 55.87
+  t1: 59.71
   text: घबराए देवता दक्ष के पास गए, श्राप वापस लेने की विनती की।
   kind: caption
 - id: word
-  t0: 60.6
-  t1: 64.29
+  t0: 59.77
+  t1: 63.59
   text: पर दक्ष बोले, मेरा वचन अब बदला नहीं जा सकता।
   kind: caption
 - id: brahma
-  t0: 64.98
-  t1: 73.5
+  t0: 63.65
+  t1: 72.2
   text: तब शिव पुराण के अनुसार, ब्रह्मा ने राह दिखाई। प्रभास जाओ, जहाँ सरस्वती सागर से मिलती है, और शिव की शरण लो।
   kind: caption
 - id: tapas
-  t0: 74.22
-  t1: 80.97
+  t0: 72.26
+  t1: 79.6
   text: चंद्रमा सागर के किनारे बैठ गए। छह महीने तक तप किया, और महामृत्युंजय मंत्र जपते रहे।
   kind: caption
 - id: shiva
-  t0: 81.66
-  t1: 88.11
+  t0: 79.66
+  t1: 86.08
   text: आख़िर शिव प्रकट हुए। दक्ष का वचन मिट नहीं सकता था, पर शिव ने उसे बदल दिया।
   kind: caption
 - id: boon
-  t0: 88.5
-  t1: 94.69
+  t0: 86.14
+  t1: 92.39
   text: एक पखवाड़ा चंद्रमा घटेंगे, और अगले पखवाड़े फिर बढ़ेंगे। तब से यही होता आया है।
   kind: caption
 - id: somnath
-  t0: 95.38
-  t1: 102.27
+  t0: 92.45
+  t1: 99.29
   text: शिव वहीं सोमेश्वर बनकर बस गए। आज वही जगह सोमनाथ है, बारह ज्योतिर्लिंगों में पहला।
   kind: caption
 - id: prabhasa
-  t0: 102.67
-  t1: 108.13
-  text: चंद्रमा को वहाँ अपनी प्रभा लौटी, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।
+  t0: 99.35
+  t1: 105.16
+  text: वहीं चंद्रमा को अपनी प्रभा वापस मिली, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।
   kind: caption
 - id: crescent
-  t0: 108.8
-  t1: 113.44
+  t0: 105.22
+  t1: 109.96
   text: और परंपरा कहती है, उसी चाँद को शिव ने अपने माथे पर सजा लिया।
   kind: caption
 - id: truly
-  t0: 114.14
-  t1: 124.31
-  text: और सच में, चाँद को तारों का एक चक्कर लगाने में करीब सत्ताईस दिन लगते हैं। हर रात एक नया नक्षत्र। सत्ताईस नक्षत्र,
-    सत्ताईस पत्नियाँ।
+  t0: 110.02
+  t1: 120.24
+  text: और सच में, चाँद को तारों का एक चक्कर लगाने में करीब सत्ताईस दिन लगते हैं। हर रात एक नया नक्षत्र। सत्ताईस नक्षत्र, सत्ताईस पत्नियाँ।
   kind: caption
 - id: ask
-  t0: 125.0
-  t1: 130.01
+  t0: 120.3
+  t1: 125.36
   text: आज रात चाँद देखिए, और कमेंट में बताइए, वो घट रहा है या बढ़ रहा है?
   kind: caption
 - id: curtain
-  t0: 130.41
-  t1: 133.82
+  t0: 125.42
+  t1: 129.0
   text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
   kind: caption
 pauses:
-- start: 41.84
-  end: 42.6
+- start: 78.7
+  end: 79.6
   depth_db: 6
-  reason: the curse lands; a breath before the fading
-- start: 80.97
-  end: 81.66
-  depth_db: 6
-  reason: months of penance pass before Shiva appears
-- start: 113.44
-  end: 114.14
-  depth_db: 4
-  reason: a breath before the real sky
+  reason: six months of silence by the sea, before he is answered
 bridges: []
-key_actions:
-- name: curse
-  t0: 36.32
-  t1: 41.84
-- name: boon
-  t0: 81.66
-  t1: 94.69
-- name: stars
-  t0: 114.14
-  t1: 124.31

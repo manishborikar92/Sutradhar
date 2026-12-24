@@ -35,7 +35,7 @@ lines:
   - id: sisters
     kind: narration
     who: narrator
-    text: "बाकी छब्बीस बहनें अकेली रह गईं। वो रोती हुई पिता के पास पहुँचीं।"
+    text: "बाकी छब्बीस बहनें अकेली रह गईं। वो दुखी होकर पिता के पास पहुँचीं।"
     facts: [complaint]
     direction: soft
   - id: complaint
@@ -44,6 +44,12 @@ lines:
     text: "उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।"
     facts: [complaint]
     direction: sad
+  - id: warning
+    kind: narration
+    who: narrator
+    text: "दक्ष ने चंद्रमा को समझाया, सब पत्नियों को बराबर मानो। पर वो नहीं माने।"
+    facts: [asked, asked-s]
+    direction: firm
   - id: curse
     kind: narration
     who: narrator
@@ -109,7 +115,7 @@ lines:
   - id: prabhasa
     kind: narration
     who: narrator
-    text: "चंद्रमा को वहाँ अपनी प्रभा लौटी, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।"
+    text: "वहीं चंद्रमा को अपनी प्रभा वापस मिली, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।"
     facts: [prabhasa]
     direction: warm
   - id: crescent

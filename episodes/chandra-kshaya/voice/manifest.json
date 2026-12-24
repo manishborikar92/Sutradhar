@@ -386,101 +386,6 @@
    "tempo": 1.1,
    "derived_from": "rohini-8a00f5a72580.mp3"
   },
-  "sisters": {
-   "id": "sisters",
-   "file": "sisters-3c288358de30-x1.100.flac",
-   "key": "3c288358de309321231a2bb88fa19e8fb42b471b1b6507d6036ed92acd86bc51",
-   "text": "बाकी छब्बीस बहनें अकेली रह गईं। वो रोती हुई पिता के पास पहुँचीं।",
-   "chars": 64,
-   "duration": 5.018,
-   "lead": 0.16,
-   "tail": 0.318,
-   "peak_dbfs": -5.57,
-   "rate": 6.17,
-   "words": [
-    [
-     "बाकी",
-     0.218,
-     0.509
-    ],
-    [
-     "छब्बीस",
-     0.582,
-     0.982
-    ],
-    [
-     "बहनें",
-     1.018,
-     1.382
-    ],
-    [
-     "अकेली",
-     1.673,
-     1.964
-    ],
-    [
-     "रह",
-     2.036,
-     2.182
-    ],
-    [
-     "गईं",
-     2.218,
-     2.909
-    ],
-    [
-     "वो",
-     2.982,
-     3.055
-    ],
-    [
-     "रोती",
-     3.127,
-     3.418
-    ],
-    [
-     "हुई",
-     3.455,
-     3.636
-    ],
-    [
-     "पिता",
-     3.709,
-     3.927
-    ],
-    [
-     "के",
-     3.964,
-     4.073
-    ],
-    [
-     "पास",
-     4.145,
-     4.291
-    ],
-    [
-     "पहुँचीं",
-     4.364,
-     5.091
-    ]
-   ],
-   "source": "import",
-   "voice_id": "uuyFQegRan8rpIQCGu9K",
-   "model_id": "eleven_v4",
-   "seed": null,
-   "request_id": "zungvGTlM8cxv4iokYsx",
-   "history_item_id": "uGUJv598WIZbtaH2Vuwe",
-   "settings": {},
-   "output_format": "",
-   "language": "",
-   "previous_text": "",
-   "next_text": "",
-   "sha256": "02c0502a7891bb975b6d066515d1cbc5c5adad1bb78cd86e4364aaece0279a3b",
-   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
-   "direction": "soft",
-   "tempo": 1.1,
-   "derived_from": "sisters-3c288358de30.mp3"
-  },
   "complaint": {
    "id": "complaint",
    "file": "complaint-1de0a3440bf0-x1.100.flac",
@@ -1631,101 +1536,6 @@
    "tempo": 1.1,
    "derived_from": "somnath-f6d98ce3624c.mp3"
   },
-  "prabhasa": {
-   "id": "prabhasa",
-   "file": "prabhasa-ffc379dda68b-x1.100.flac",
-   "key": "ffc379dda68b1ec8d1752bf4e3ddd614a5a691f1d876ed18e32f6c441d184174",
-   "text": "चंद्रमा को वहाँ अपनी प्रभा लौटी, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।",
-   "chars": 69,
-   "duration": 5.455,
-   "lead": 0.1,
-   "tail": 0.155,
-   "peak_dbfs": -5.03,
-   "rate": 5.58,
-   "words": [
-    [
-     "चंद्रमा",
-     0.145,
-     0.509
-    ],
-    [
-     "को",
-     0.582,
-     0.655
-    ],
-    [
-     "वहाँ",
-     0.727,
-     0.982
-    ],
-    [
-     "अपनी",
-     1.018,
-     1.309
-    ],
-    [
-     "प्रभा",
-     1.357,
-     1.6
-    ],
-    [
-     "लौटी",
-     1.636,
-     2.4
-    ],
-    [
-     "इसीलिए",
-     2.473,
-     2.982
-    ],
-    [
-     "उस",
-     3.018,
-     3.2
-    ],
-    [
-     "तीर्थ",
-     3.236,
-     3.491
-    ],
-    [
-     "का",
-     3.527,
-     3.636
-    ],
-    [
-     "नाम",
-     3.673,
-     3.855
-    ],
-    [
-     "पड़ा",
-     3.927,
-     4.509
-    ],
-    [
-     "प्रभास",
-     4.545,
-     5.527
-    ]
-   ],
-   "source": "import",
-   "voice_id": "uuyFQegRan8rpIQCGu9K",
-   "model_id": "eleven_v4",
-   "seed": null,
-   "request_id": "SVyyAWMB9j8sSK1mrlPl",
-   "history_item_id": "FIUzOjiPb443Up7FoeE7",
-   "settings": {},
-   "output_format": "",
-   "language": "",
-   "previous_text": "",
-   "next_text": "",
-   "sha256": "c4ed4cbd162cf7dd830d1c908a76326e9144eba4400005e5b6c58cf975f32851",
-   "note": "ElevenLabs connector (creative_generate_speech), flow zs1LLkZES3gvMOFWrVvS, default settings, one take",
-   "direction": "warm",
-   "tempo": 1.1,
-   "derived_from": "prabhasa-ffc379dda68b.mp3"
-  },
   "crescent": {
    "id": "crescent",
    "file": "crescent-eb4a7f9574ad-x1.100.flac",
@@ -2170,6 +1980,331 @@
    "direction": "warm",
    "tempo": 1.1,
    "derived_from": "curtain-ff2e01d3491f.mp3"
+  },
+  "sisters": {
+   "id": "sisters",
+   "file": "sisters-3e157c7805b4-x1.100.flac",
+   "key": "3e157c7805b446d0b83bff09150901a4d5f2f110db11a3f31c4ca27f358e7ae9",
+   "text": "बाकी छब्बीस बहनें अकेली रह गईं। वो दुखी होकर पिता के पास पहुँचीं।",
+   "chars": 65,
+   "duration": 5.309,
+   "lead": 0.12,
+   "tail": 0.389,
+   "peak_dbfs": -6.11,
+   "rate": 6.04,
+   "words": [
+    [
+     "[soft]",
+     0.0,
+     0.109
+    ],
+    [
+     "बाकी",
+     0.145,
+     0.436
+    ],
+    [
+     "छब्बीस",
+     0.509,
+     0.873
+    ],
+    [
+     "बहनें",
+     0.945,
+     1.309
+    ],
+    [
+     "अकेली",
+     1.673,
+     2.036
+    ],
+    [
+     "रह",
+     2.073,
+     2.182
+    ],
+    [
+     "गईं",
+     2.255,
+     2.982
+    ],
+    [
+     "वो",
+     3.055,
+     3.127
+    ],
+    [
+     "दुखी",
+     3.2,
+     3.491
+    ],
+    [
+     "होकर",
+     3.564,
+     3.927
+    ],
+    [
+     "पिता",
+     3.964,
+     4.145
+    ],
+    [
+     "के",
+     4.218,
+     4.291
+    ],
+    [
+     "पास",
+     4.327,
+     4.509
+    ],
+    [
+     "पहुँचीं",
+     4.582,
+     5.309
+    ]
+   ],
+   "source": "elevenlabs",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": 20261211,
+   "request_id": "3b6tVYDRo10aycBgpqaX",
+   "history_item_id": "l3yFKrkp2nsCwyOyFnFo",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.1,
+    "use_speaker_boost": true
+   },
+   "output_format": "mp3_44100_128",
+   "language": "hi",
+   "previous_text": "पर चंद्रमा का मन बस एक पर था, सबसे सुंदर, रोहिणी। वो हर रात रोहिणी के पास ही रहते।",
+   "next_text": "उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।",
+   "sha256": "f36400125f20ad418aa98caecc835136bc411a0d750b32b0b32bbf81d1f62284",
+   "note": "",
+   "direction": "soft",
+   "tempo": 1.1,
+   "derived_from": "sisters-3e157c7805b4.mp3"
+  },
+  "warning": {
+   "id": "warning",
+   "file": "warning-7125ff7cf9b0-x1.100.flac",
+   "key": "7125ff7cf9b039fe0aa60b06258df7b14f510bb2cf5e6546bacfaba3b70e7b02",
+   "text": "दक्ष ने चंद्रमा को समझाया, सब पत्नियों को बराबर मानो। पर वो नहीं माने।",
+   "chars": 70,
+   "duration": 5.164,
+   "lead": 0.04,
+   "tail": 0.404,
+   "peak_dbfs": -3.29,
+   "rate": 6.36,
+   "words": [
+    [
+     "[firm]",
+     0.0,
+     0.109
+    ],
+    [
+     "दक्ष",
+     0.145,
+     0.364
+    ],
+    [
+     "ने",
+     0.4,
+     0.509
+    ],
+    [
+     "चंद्रमा",
+     0.582,
+     0.909
+    ],
+    [
+     "को",
+     0.945,
+     1.055
+    ],
+    [
+     "समझाया",
+     1.091,
+     1.964
+    ],
+    [
+     "सब",
+     2.109,
+     2.327
+    ],
+    [
+     "पत्नियों",
+     2.4,
+     2.764
+    ],
+    [
+     "को",
+     2.8,
+     2.982
+    ],
+    [
+     "बराबर",
+     3.018,
+     3.345
+    ],
+    [
+     "मानो",
+     3.382,
+     4.0
+    ],
+    [
+     "पर",
+     4.036,
+     4.109
+    ],
+    [
+     "वो",
+     4.145,
+     4.218
+    ],
+    [
+     "नहीं",
+     4.291,
+     4.509
+    ],
+    [
+     "माने",
+     4.545,
+     5.164
+    ]
+   ],
+   "source": "elevenlabs",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": 20261211,
+   "request_id": "SrmWeYdjQotGg2iu6fOo",
+   "history_item_id": "OdymMt1iKGLL862S61tq",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.1,
+    "use_speaker_boost": true
+   },
+   "output_format": "mp3_44100_128",
+   "language": "hi",
+   "previous_text": "उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।",
+   "next_text": "दक्ष क्रोध से भर उठे। और उन्होंने चंद्रमा को श्राप दे दिया, क्षय रोग का।",
+   "sha256": "34119536d82a7ca47ecf551bf129edb46c4fbe745464c578e627db7d4a671c5c",
+   "note": "",
+   "direction": "firm",
+   "tempo": 1.1,
+   "derived_from": "warning-7125ff7cf9b0.mp3"
+  },
+  "prabhasa": {
+   "id": "prabhasa",
+   "file": "prabhasa-6ca246fb3141-x1.100.flac",
+   "key": "6ca246fb3141aad2f55dcea6f299ab91920182ee4a7699a490e0a9cd60274b94",
+   "text": "वहीं चंद्रमा को अपनी प्रभा वापस मिली, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।",
+   "chars": 74,
+   "duration": 5.818,
+   "lead": 0.02,
+   "tail": 0.378,
+   "peak_dbfs": -5.64,
+   "rate": 5.91,
+   "words": [
+    [
+     "[warm]",
+     0.0,
+     0.055
+    ],
+    [
+     "वहीं",
+     0.073,
+     0.364
+    ],
+    [
+     "चंद्रमा",
+     0.436,
+     0.8
+    ],
+    [
+     "को",
+     0.873,
+     0.982
+    ],
+    [
+     "अपनी",
+     1.018,
+     1.309
+    ],
+    [
+     "प्रभा",
+     1.357,
+     1.673
+    ],
+    [
+     "वापस",
+     1.745,
+     2.036
+    ],
+    [
+     "मिली",
+     2.109,
+     2.691
+    ],
+    [
+     "इसीलिए",
+     2.764,
+     3.2
+    ],
+    [
+     "उस",
+     3.273,
+     3.418
+    ],
+    [
+     "तीर्थ",
+     3.455,
+     3.709
+    ],
+    [
+     "का",
+     3.782,
+     3.855
+    ],
+    [
+     "नाम",
+     3.891,
+     4.109
+    ],
+    [
+     "पड़ा",
+     4.145,
+     4.727
+    ],
+    [
+     "प्रभास",
+     4.8,
+     5.818
+    ]
+   ],
+   "source": "elevenlabs",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": 20261211,
+   "request_id": "KF7ymablKKE5UAJk8h4R",
+   "history_item_id": "qn6cXOzSHDBe228yanvH",
+   "settings": {
+    "stability": 0.55,
+    "similarity_boost": 0.8,
+    "style": 0.1,
+    "use_speaker_boost": true
+   },
+   "output_format": "mp3_44100_128",
+   "language": "hi",
+   "previous_text": "शिव वहीं सोमेश्वर बनकर बस गए। आज वही जगह सोमनाथ है, बारह ज्योतिर्लिंगों में पहला।",
+   "next_text": "और परंपरा कहती है, उसी चाँद को शिव ने अपने माथे पर सजा लिया।",
+   "sha256": "f55f2730ce10b5d87f0d5a7c4637988e44d070a1e476d59d8d2359ad6d22a9d3",
+   "note": "",
+   "direction": "warm",
+   "tempo": 1.1,
+   "derived_from": "prabhasa-6ca246fb3141.mp3"
   }
  }
 }

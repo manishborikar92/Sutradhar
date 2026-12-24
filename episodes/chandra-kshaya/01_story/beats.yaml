@@ -1,5 +1,5 @@
 # Story Writer: logline, the arc, three structures considered and the beat sheet.
-# Times are first estimates from the script; they follow the recorded takes once voiced.
+# Times follow the recorded takes (tempo 1.1), as placed in 03_timeline.yaml.
 logline: >
   The moon marries Daksha's twenty-seven daughters but loves only Rohini; cursed by Daksha to waste
   away, he fades night by night and the world fades with him, until at Prabhasa Shiva turns the
@@ -23,7 +23,7 @@ why: >
   step by step, and the ending returns to the same sky, with the twenty-seven nakshatras tying the
   myth to what anyone can see tonight.
 hook: { t: 0.5, what: "a full moon over a dark sea shrinking to a thin crescent and filling again, as the narrator asks why" }
-turn_at: 80.5
+turn_at: 79.6
 ending_echo: >
   It opens on the moon changing over the sea and closes on the same moon over Somnath on the shore,
   with twenty-seven stars lighting one by one around it.
@@ -34,19 +34,20 @@ characters:
   - { id: shiva, want: to save the moon and the world, change: none }
   - { id: brahma, want: to show the way, change: none }
 beats:
-  - { t: 0.0, end: 8.23, beat: "the moon changes over the sea; why?", emotion: 0.1, intensity: 0.5, colors: ["#0B1230", "#F4E7C1", "#2A3A6E"], feel: { chandra: neutral } }
-  - { t: 8.23, end: 11.3, beat: "title", emotion: 0.2, intensity: 0.4, colors: ["#0B1230", "#E8B04A"], feel: { chandra: neutral } }
-  - { t: 11.3, end: 18.61, beat: "Daksha's twenty-seven daughters wed the moon", emotion: 0.5, intensity: 0.5, colors: ["#101A44", "#E8B04A", "#F4E7C1"], feel: { daksha: content, chandra: joy } }
-  - { t: 18.61, end: 26.63, beat: "the moon turns only to Rohini", emotion: 0.6, intensity: 0.4, colors: ["#101A44", "#F2A7A0", "#F4E7C1"], feel: { chandra: tender, rohini: content } }
-  - { t: 26.63, end: 37.99, beat: "the other sisters, alone, go weeping to their father", emotion: -0.5, intensity: 0.5, colors: ["#0E1530", "#7A88B8"], feel: { daksha: stern } }
-  - { t: 37.99, end: 44.74, beat: "Daksha curses the moon with a wasting sickness", emotion: -0.8, intensity: 0.9, colors: ["#2A0E10", "#C8452E", "#F4E7C1"], feel: { daksha: anger, chandra: fear } }
-  - { t: 44.74, end: 57.76, beat: "the moon fades night by night, and the earth withers with him", emotion: -0.8, intensity: 0.6, colors: ["#0A0E1C", "#6B6A55", "#B9B39A"], feel: { chandra: sorrow } }
-  - { t: 57.76, end: 66.04, beat: "the gods plead; Daksha's word cannot be undone", emotion: -0.6, intensity: 0.7, colors: ["#1A1430", "#C8452E"], feel: { daksha: stern } }
-  - { t: 66.04, end: 80.5, beat: "Brahma points to Prabhasa; the moon's penance by the sea", emotion: 0.1, intensity: 0.5, colors: ["#0C2236", "#7FB3C8", "#E8B04A"], feel: { brahma: resolve, chandra: resolve } }
-  - { t: 80.5, end: 93.55, beat: "Shiva appears and turns the curse into waning and waxing", emotion: 0.8, intensity: 1.0, colors: ["#0C1A3A", "#9FD7FF", "#F4E7C1"], feel: { shiva: content, chandra: joy } }
-  - { t: 93.55, end: 108.83, beat: "Shiva stays as Somnath; Prabhasa named; the crescent on Shiva's head", emotion: 0.7, intensity: 0.6, colors: ["#0C1A3A", "#E8B04A", "#F4E7C1"], feel: { shiva: content } }
-  - { t: 108.83, end: 120.88, beat: "and truly: twenty-seven nights, twenty-seven nakshatras", emotion: 0.6, intensity: 0.5, colors: ["#060A1C", "#F4E7C1", "#9FD7FF"], feel: { chandra: content } }
-  - { t: 120.88, end: 136.26, beat: "look at tonight's moon; the curtain closes", emotion: 0.5, intensity: 0.3, colors: ["#060A1C", "#E8B04A"], feel: { chandra: content } }
+  - { t: 0.0, end: 7.86, beat: "the moon changes over the sea; why?", emotion: 0.1, intensity: 0.5, colors: ["#0B1230", "#F4E7C1", "#2A3A6E"], feel: { chandra: neutral } }
+  - { t: 7.86, end: 9.51, beat: "title", emotion: 0.2, intensity: 0.4, colors: ["#0B1230", "#E8B04A"], feel: { chandra: neutral } }
+  - { t: 9.51, end: 14.91, beat: "Daksha's twenty-seven daughters wed the moon", emotion: 0.5, intensity: 0.5, colors: ["#101A44", "#E8B04A", "#F4E7C1"], feel: { daksha: content, chandra: joy } }
+  - { t: 14.91, end: 22.25, beat: "the moon turns only to Rohini", emotion: 0.6, intensity: 0.4, colors: ["#101A44", "#F2A7A0", "#F4E7C1"], feel: { chandra: tender, rohini: content } }
+  - { t: 22.25, end: 32.45, beat: "the other sisters, alone, go to their father", emotion: -0.5, intensity: 0.5, colors: ["#0E1530", "#7A88B8"], feel: { daksha: stern } }
+  - { t: 32.45, end: 37.59, beat: "Daksha asks him to be fair, and he does not listen", emotion: -0.3, intensity: 0.6, colors: ["#3A1C1A", "#C8784A", "#F4E7C1"], feel: { daksha: stern, chandra: neutral } }
+  - { t: 37.59, end: 43.35, beat: "Daksha curses the moon with a wasting sickness", emotion: -0.8, intensity: 0.95, colors: ["#2A0E10", "#C8452E", "#F4E7C1"], feel: { daksha: anger, chandra: fear } }
+  - { t: 43.35, end: 55.81, beat: "the moon fades night by night, and the earth withers with him", emotion: -0.8, intensity: 0.6, colors: ["#0A0E1C", "#6B6A55", "#B9B39A"], feel: { chandra: sorrow } }
+  - { t: 55.81, end: 63.59, beat: "the gods plead; Daksha's word cannot be undone", emotion: -0.6, intensity: 0.7, colors: ["#1A1430", "#C8452E"], feel: { daksha: stern } }
+  - { t: 63.59, end: 79.6, beat: "Brahma points to Prabhasa; the moon's penance by the sea", emotion: 0.1, intensity: 0.5, colors: ["#0C2236", "#7FB3C8", "#E8B04A"], feel: { brahma: resolve, chandra: resolve } }
+  - { t: 79.6, end: 92.39, beat: "Shiva appears and turns the curse into waning and waxing", emotion: 0.8, intensity: 1.0, colors: ["#0C1A3A", "#9FD7FF", "#F4E7C1"], feel: { shiva: content, chandra: joy } }
+  - { t: 92.39, end: 109.96, beat: "Shiva stays as Somnath; Prabhasa named; the crescent on Shiva's head", emotion: 0.7, intensity: 0.6, colors: ["#0C1A3A", "#E8B04A", "#F4E7C1"], feel: { shiva: content } }
+  - { t: 109.96, end: 120.24, beat: "and truly: twenty-seven nights, twenty-seven nakshatras", emotion: 0.6, intensity: 0.5, colors: ["#060A1C", "#F4E7C1", "#9FD7FF"], feel: { chandra: content } }
+  - { t: 120.24, end: 130.4, beat: "look at tonight's moon; the curtain closes", emotion: 0.5, intensity: 0.3, colors: ["#060A1C", "#E8B04A"], feel: { chandra: content } }
 facts:
   - { claim: "twenty-seven daughters wed to the moon", source: ganguli }
   - { claim: "the curse, the wasting and the withering world", source: ganguli }

@@ -1,51 +1,40 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
 # Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
-tone: "a hushed night story told by one voice, warm and grave, with the sky itself as the proof"
-palette: ["#0B1230", "#101A44", "#F4E7C1", "#E8B04A", "#F2A7A0", "#9FD7FF", "#C8452E"]
+tone: "a night lit by one lamp, the moon himself: when he is loved the whole sky is silver, when he is cursed the light goes out of every place he shines on, and it comes back a sliver at a time"
+palette: ["#0B1230", "#1A2A5E", "#F4E7C1", "#9FC3E8", "#E8B04A", "#C8452E", "#5A2448", "#6B6A55"]
 
 cast:
-  - { id: chandra, identity: chandra, role: "the moon, who loves only Rohini and is cursed to waste away", names: ["चंद्रमा", "चाँद"] }
+  - { id: chandra, identity: chandra, role: "the moon, his own disc behind his head: it wastes as he does", names: ["चंद्रमा", "चाँद"] }
   - { id: rohini, identity: rohini, role: "the brightest nakshatra, the one he loves", names: ["रोहिणी"] }
-  - { id: nakshatra, identity: "nakshatra(1)", role: "the other twenty-six daughters, left alone", names: ["बहनें", "बेटियाँ"] }
-  - { id: daksha, identity: daksha, role: "their father the Prajapati, whose curse cannot be undone", names: ["दक्ष"] }
+  - { id: nakshatra, identity: "nakshatra(1)", role: "the other twenty-six daughters, left alone", names: ["बहनें", "बेटियाँ", "पत्नियाँ"] }
+  - { id: daksha, identity: daksha, role: "their father the Prajapati, who asks once and then curses", names: ["दक्ष"] }
   - { id: deva, identity: "deva(0)", role: "the gods who plead for the moon", names: ["देवता"] }
   - { id: brahma, identity: brahma, role: "who points the way to Prabhasa", names: ["ब्रह्मा"] }
-  - { id: shiva, identity: shiva, role: "who turns the curse into the waning and the waxing", names: ["शिव"] }
-  - { id: villager, identity: villager, role: "the people of the withering earth", names: [] }
+  - { id: shiva, identity: shiva, role: "who cannot unsay the curse, and turns it", names: ["शिव"] }
+  - { id: villager, identity: villager, role: "a man of the withering earth, and one who looks up tonight", names: [] }
+  - { id: villager-woman, identity: villagerWoman, role: "who looks up at tonight's moon with him", names: [] }
 
 places:
-  - { id: sea, set: seaShore, what: "the night shore at Prabhasa, and the Somnath temple by it" }
-  - { id: glory, set: seaShore, what: "the shore on the night of the boon, the moon whole again" }
-  - { id: night, set: nightStage, what: "the lamp-lit stage under the stars where the moon and his wives are seen" }
-  - { id: swing, set: nightStage, what: "the moon and Rohini on a swing among the stars" }
-  - { id: screen, set: cloth, what: "the shadow-play screen for what is told rather than shown" }
-  - { id: court, set: court, what: "Daksha's court, where the daughters plead and the curse is spoken" }
-  - { id: palace, set: palace, what: "the moon's palace with his twenty-seven wives" }
-  - { id: fields, set: fields, what: "the fields and herbs that wither with the moon" }
-  - { id: wheel, set: nakshatraWheel, what: "the twenty-seven nakshatras round the moon's path" }
-  - { id: wrath, set: sky, what: "the curse as a red sky and a bolt" }
-  - { id: nights, set: sky, what: "night after night of the shrinking moon" }
-  - { id: brahma, set: sky, what: "Brahma in the high sky" }
-  - { id: map, set: sky, what: "the way to Prabhasa where the Saraswati meets the sea" }
-  - { id: turning, set: sky, what: "the moon's phases turning" }
-  - { id: phases, set: sky, what: "a fortnight of waning and a fortnight of waxing" }
-  - { id: lamps, set: sky, what: "the lamps of the jyotirlinga" }
-  - { id: stars, set: sky, what: "the moon's month among the stars" }
-  - { id: town, set: sky, what: "tonight's moon over a sleeping town" }
-  - { id: sky, set: sky, what: "the closing sky" }
+  - { id: sea, set: nightSea, what: "the shore at Prabhasa at night: wet sand, the western sea, and the moon's road across it" }
+  - { id: terrace, set: starTerrace, what: "the moon's own house: a marble terrace above the clouds, hung with star lamps" }
+  - { id: hall, set: sacrificeHall, what: "Daksha's hall, red stone round the fire of his sacrifices" }
+  - { id: heaven, set: openSky, what: "the open sky above the clouds, where the moon goes his round" }
+  - { id: fields, set: farmland, what: "fields under the moon, green and then straw" }
+  - { id: confluence, set: riverMouth, what: "from high above: the Sarasvati winding down to meet the sea" }
+  - { id: temple, set: nightSea, what: "Somnath today, on the same shore, its lamps lit" }
   - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: [tanpura, synth pad, tabla, santoor, swarmandal, bansuri, ravanhatta, low drum, shruti box, temple bell, damru, shankh]
+  ensemble: [tanpura, shruti box, synth pad, tabla, mridangam, low drum, damru, bansuri, ravanhatta, santoor, swarmandal, jaltarang, veena, temple bell, shankh]
   lead: bansuri
-  mode: shivaranjani
-  tonic: F#
-  tempo: 66
+  mode: minor_pentatonic
+  tonic: D
+  tempo: 64
   meter: "8 (keherwa)"
-  form: "a low drone, a chord pad that changes colour with each place, and a soft keherwa on the tabla carry the whole film without a break; the bansuri carries the moon's love, sorrow and hope, the ravanhatta and a low drum the curse and the withering, the shruti box and bell the penance, and the shankh, damru and a swarmandal sweep come when Shiva appears"
+  form: "Malkauns, a raga of deep night that tradition gives to Shiva: a santoor for the changing moon, a veena and light tabla for the wedding, the bansuri for Rohini alone; the ravanhatta when the others are left, a mridangam that runs up to the curse and stops dead on it; one jaltarang note for each night he loses; a shruti box alone through the six months; the damru and the conch only when Shiva comes; the santoor again, whole this time, for the round of twenty-seven stars"
 
 sound_world:
-  - the night sea at Prabhasa
-  - a dry wind over withered fields
-  - crickets under a starry sky
-  - a temple bell by the shore
+  - a night breeze over the western sea
+  - crickets on a terrace of stars
+  - a dry wind over fields that have stopped growing
+  - one temple bell by the shore

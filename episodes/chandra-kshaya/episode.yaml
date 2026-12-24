@@ -5,9 +5,9 @@ slug: chandra-kshaya
 title:
   hi: चंद्रमा का श्राप
   en: The curse of the moon
-duration: 136.26
+duration: 130.4  # timed to the recorded takes (tempo 1.1); the curtain closes 2 s after the last line
 fps: 30
-seed: 20261211
+seed: 20261226
 cues: {}
 audio:
   voice_clarity: 1.0      # clean-up EQ on the voice (0 = as recorded)
@@ -16,5 +16,4 @@ audio:
 master:
   lufs: -14.0
   true_peak: -1.5
-notes: >
-  Replace with your story and cite your sources here.
+notes: ""
