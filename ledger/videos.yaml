@@ -41,16 +41,16 @@ videos:
       Daksha's word cannot be taken back, so the moon goes to Prabhasa, where the Sarasvati meets the western sea,
       and worships Shiva; the curse is softened so that he wanes for half the month and waxes for the other half,
       and Shiva stays there as Somanatha.
-  status: withdrawn
+  status: scheduled
   claim:
-    by: experiment
-    at: '2026-12-20T16:40:47Z'
+    by: run-20261224T122204
+    at: '2026-12-24T12:22:04Z'
     slug: chandra-kshaya
   topic: Daksha curses the moon, who loves only Rohini of his twenty-seven wives, with a wasting sickness; at Prabhasa
     Shiva softens it so the moon wanes half the month and waxes the other half, and stays there as Somnath
-  source_commit: ade0a34
-  approved_at: '2026-12-21T17:27:44Z'
-  sha256: 1191889d5d8477815e708038bfab1fac382fdf6d0d7ac803d28aad3d84a8a4c2
+  source_commit: bf4d6a9
+  approved_at: '2026-12-24T14:46:57Z'
+  sha256: ae3b5aa8df13a6c517cdf0112db0c1d28c758c438900bf450f72b945f92c4847
   made_with:
     python: 3.12.10
     numpy: 2.5.5
@@ -61,6 +61,21 @@ videos:
     canvas: 1.2.1
   youtube:
     title: Chaand kyon ghatta-badhta hai? Chandra ko Daksha ka shraap
+    marker: sutradhar-r3adf1a6f4269
+    publish_at: '2026-12-26T13:00:00Z'
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: SmCQzne6qVU
+    url: https://youtu.be/SmCQzne6qVU
+    privacy: private
+    uploaded_at: '2026-12-24T14:49:35Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-24T14:50:44Z'
+    captions_id: AUieDaaAMVH32sF27Ca1lhLaIXApXQ4Aemr2Cwu_Jp2rCN5bu_UX-w
+    captions: uploaded
+    playlist: mahadev
+  earlier:
+  - title: Chaand kyon ghatta-badhta hai? Chandra ko Daksha ka shraap
     marker: sutradhar-r375e59ad5504
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: 858fmVqjx4g
@@ -73,6 +88,10 @@ videos:
     captions_id: AUieDaaiU0zRj5MewcZjeE60Cvf5Jq4rC_SPvmHCs5aE-G5fdbMUhw
     captions: uploaded
     playlist_id: PLRBFx-9fd4m8
+  costs:
+    renders: 2.0
+    render_seconds: 2366.359
+    voice_chars: 230.0
   history:
   - at: '2026-12-20T16:40:47Z'
     status: claimed
@@ -98,6 +117,30 @@ videos:
   - at: '2026-12-23T05:30:38Z'
     status: withdrawn
     why: private on the channel, with no date
+  - at: '2026-12-24T12:22:04Z'
+    status: claimed
+    why: claimed by run-20261224T122204
+  - at: '2026-12-24T12:22:04Z'
+    status: in_production
+    why: run run-20261224T122204
+  - at: '2026-12-24T14:14:40Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-24T14:15:09Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-24T14:46:57Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-24T14:46:59Z'
+    status: uploading
+    why: upload started for 2026-12-26T13:00:00Z
+  - at: '2026-12-24T14:49:35Z'
+    status: uploaded
+    why: YouTube id SmCQzne6qVU
+  - at: '2026-12-24T14:50:52Z'
+    status: scheduled
+    why: private, public at 2026-12-26T13:00:00Z
 - slug: ketaki-curse
   story:
     id: ketaki-curse
