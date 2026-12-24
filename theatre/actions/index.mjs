@@ -4,6 +4,7 @@ export { shoot, volley, CYCLE, FLIGHT } from './shoot.mjs';
 export { give } from './give.mjs';
 export { strike } from './strike.mjs';
 export { hurl } from './hurl.mjs';
+export { menace } from './menace.mjs';
 export { bowTo } from './bow.mjs';
 export { snatch, grapple, embrace } from './grip.mjs';
 export { offer } from './offer.mjs';

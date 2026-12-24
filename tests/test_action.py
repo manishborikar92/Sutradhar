@@ -39,12 +39,12 @@ def test_the_library_does_every_action_right(said):
     g = G.gate_action(said)
     assert all(ok for ok, _ in g.checks.values()), {k: d for k, (ok, d) in g.checks.items() if not ok}
     assert {a["kind"] for f in said["frames"] for a in f["acts"]} == {
-        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer",
+        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace",
     }  # fmt: skip
     assert {a["where"] for f in said["frames"] for a in f["things"] if a["kind"] == "arrow"} == {"hand", "air"}
 
 
-DUEL, NEAR, GIFT, BLOW, THROW, FEET, WAITS, RAIN, BREAKS, TAKES, WRESTLE, HUG, LAID = range(13)
+DUEL, NEAR, GIFT, BLOW, THROW, FEET, WAITS, RAIN, BREAKS, TAKES, WRESTLE, HUG, LAID, THREAT, ALOFT = range(15)
 
 
 def who(f, name):
@@ -95,6 +95,11 @@ def outside(q):
     q["seen"]["head"] = [540, -300]
 
 
+def in_shot_shadow(f):
+    q = f["figures"][0]
+    return [{"id": q["id"], "of": q["id"], "foot": [q["x"], q["ground"]], "from": 1, "lean": 0.3, "strength": 0.8}]
+
+
 # (what goes wrong, the shot it is planted in, how, the check that must say so)
 PLANTED = [
     ("the arrow stays in the hand after the shot", DUEL, stays_in_hand, "hand_empty_after"),
@@ -113,6 +118,10 @@ PLANTED = [
     ("one is drawn too big", GIFT, on("daksha", grow), "size_holds"),
     ("no shadow in one shot", NEAR, lambda f: f.update(shadows=[]), "shadows_belong"),
     ("two shadows", BLOW, lambda f: f.update(shadows=f["shadows"] * 2), "shadows_belong"),
+    ("a shadow under one who is in the air", ALOFT, lambda f: f.update(shadows=in_shot_shadow(f)), "shadows_belong"),
+    ("no shadow under one who stands", ALOFT, on("daksha", lambda q: q.update(aloft=False)), "shadows_belong"),
+    ("one takes aim from too near", WAITS, on("bhima", lambda q: move(q, -420)), "room_to_act"),
+    ("the one threatened looks away", THREAT, on("arjuna", lambda q: q.update(dir=-q["dir"])), "face_each_other"),
     ("the shadow of someone else", FEET, shadows(lambda s: s.update(of="shiva")), "shadows_belong"),
     ("the shadow falls towards the moon", GIFT, shadows(lambda s: s.update({"from": -s["from"]})), "shadows_belong"),
     ("the shadow slides off the feet", BLOW, shadows(shift("foot", 300)), "shadows_belong"),
@@ -159,6 +168,48 @@ def body(name, x, head, **kw) -> dict:
 
 def in_shot(said, shot):
     return [f for f in said["frames"] if f["shot"] == shot]
+
+
+def test_a_blade_held_over_someone_never_touches_them(said):
+    held = [f for f in in_shot(said, THREAT) if 34.9 <= f["t"] <= 35.6]
+    assert held and all(who(f, "bhima")["holds"]["F"] == "sword" for f in held)
+    assert all(who(f, "bhima")["hands"]["F"][1] < who(f, "bhima")["head"][1] for f in held)  # the hand is over his own head
+    assert not any(a["mark"] for f in in_shot(said, THREAT) for a in f["acts"])
+
+
+def test_a_blade_goes_up_by_the_elbow_not_at_arms_length(said):
+    """Swung up at full stretch, the fist would pass through what the other one holds before him."""
+    rising = [who(f, "bhima") for f in in_shot(said, THREAT) if 34.2 <= f["t"] <= 34.9]
+    reach = [abs(q["hands"]["F"][0] - q["chest"][0]) / q["u"] for q in rising]
+    assert max(reach) < 192
+
+
+TALL = """
+import { bowTo } from './theatre/actions/bow.mjs';
+import { player } from './theatre/actions/common.mjs';
+import { humanoid } from './theatre/rig/humanoid.mjs';
+import * as CAST from './theatre/cast/index.mjs';
+const who = { by: player(humanoid(CAST.vishnu), 840, 1430, 1, { flip: true }), to: player(humanoid(CAST.shiva), 455, 1430, 1, {}) };
+const crown = (headLast) => { // the nearest the crown's point comes to his chest, and where the head ends
+  const b = bowTo({ ...who, how: 'feet', start: 1, down: 2, headLast });
+  const c = who.to.rig.point(who.to.rig.plant({ j: {}, root: { x: 455, y: 0, scale: 1 } }, 1430), 'head');
+  let near = Infinity;
+  for (let t = 1; t < 1.7; t += 0.02) { const p = who.by.rig.point(b.at(t), 'head', [0, -200]); near = Math.min(near, Math.hypot(p[0] - c[0], p[1] - c[1])); }
+  return [near, b.at(2.5).j.head];
+};
+console.log(JSON.stringify([crown(0), crown(60)]));
+"""
+
+
+def test_a_tall_crown_is_bowed_last():
+    p = subprocess.run(["node", "--input-type=module", "-e", TALL], cwd=ROOT, capture_output=True, encoding="utf-8")
+    assert p.returncode == 0, p.stderr
+    (swept, low), (clear, low_too) = json.loads(p.stdout)
+    assert clear > swept + 40 and low == low_too
+
+
+def test_one_in_the_air_casts_no_shadow(said):
+    assert all(f["figures"][0]["aloft"] and not f["shadows"] for f in in_shot(said, ALOFT))
 
 
 def test_a_bow_may_be_held_drawn_until_the_word_that_looses_it(said):

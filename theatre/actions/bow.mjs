@@ -7,8 +7,9 @@ import { POSES } from '../rig/poses.mjs';
 import { poseOf, put, seg, blend, atMoment, PALM } from './common.mjs';
 
 /** how: 'palms' (a bow with joined palms) or 'feet' (kneels and touches the feet of `to`, who stands
- * within 0.65 of a body height). Down at `down`; rises from `up` to `end`, or stays when `up` is not given. */
-export function bowTo({ by, to, how = 'palms', start, down, up = Infinity, end = up + 1 }) {
+ * within 0.65 of a body height). Down at `down`; rises from `up` to `end`, or stays when `up` is not given.
+ * `headLast`: degrees the head is held back on the way down, for one whose tall crown would sweep the other. */
+export function bowTo({ by, to, how = 'palms', start, down, up = Infinity, end = up + 1, headLast = 0 }) {
   const { rig } = by, foot = (t) => to.rig.point(poseOf(to, t), 'footF', [16, 2]);
   const low = (t) => {
     if (how === 'palms') return poseOf(by, t, 'bow');
@@ -25,7 +26,8 @@ export function bowTo({ by, to, how = 'palms', start, down, up = Infinity, end =
     if (k <= 0) return a;
     const p = low(t);
     if (k >= 1) return p;
-    return rig.plant({ ...blend(a, p, k), root: { ...a.root } }, by.ground);
+    const b = blend(a, p, k), back = headLast * Math.min(1, 3 * k, 4 * (1 - k)); // up at once, bowed when he is nearly down
+    return rig.plant({ ...b, j: { ...b.j, head: (b.j.head || 0) - back }, root: { ...a.root } }, by.ground);
   };
   return {
     at,

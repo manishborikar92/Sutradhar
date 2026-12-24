@@ -57,7 +57,8 @@ export function shoot({ by, to = null, mark = null, releases, drawn = releases[0
         drawArrow(c, a.tip, a.a, a.u);
         if (a.state === 'air') thing(fr, { id: tag(a.id), kind: 'arrow', where: 'air', by: by.id, to: to?.id, tip: a.tip, tail: [a.tip[0] - Math.cos(a.a) * a.L, a.tip[1] - Math.sin(a.a) * a.L], a: a.a, v: a.v, target: a.target });
       }
-      if (t >= drawn && t < releases.at(-1) + air) act(fr, { kind: 'shoot', by: by.id, to: to?.id ?? null });
+      const waits = t > drawn + CYCLE && t < releases[0] - 0.1; // drawn full and held: aim taken, nothing done yet
+      if (t >= drawn && t < releases.at(-1) + air) act(fr, { kind: waits ? 'aim' : 'shoot', by: by.id, to: to?.id ?? null });
     },
   };
 }

@@ -21,7 +21,7 @@ LANDS = 40  # units from the mark, beyond one frame's flight
 DRAWS = 60  # units the hand must travel for a body to have done the deed
 TOUCHES = 25  # units between two things that touch
 ON_THE_BOW = 16  # units an arrow may lie off the bow hand
-APART = {"shoot": 1.8, "hurl": 1.2}  # body heights between the two, for what is done from a distance
+APART = {"shoot": 1.8, "aim": 1.8, "hurl": 1.2}  # body heights between the two, for what is done from a distance
 ONE_GROUND = 0.06  # of a body height
 SAME_SIZE = 0.15  # how much two bodies' scale may differ
 FACE_CUT = 0.4  # seconds a face may be cut by the frame's edge, or one who is aimed at be out of it
@@ -246,6 +246,8 @@ def gate_action(facts: dict) -> GateResult:
 
 def _shadow(bad: _Faults, t: float, q: dict, mine: list[dict], light) -> None:
     name = q["id"]
+    if q["aloft"]:  # in the air: nothing under the feet for a shadow to fall on
+        return bad.add("shadows_belong", t, f"{name} is in the air and casts a shadow") if mine else None
     if len(mine) != 1:
         return bad.add("shadows_belong", t, f"{name} has {len(mine) or 'no'} shadow{'s' if len(mine) != 1 else ''}")
     s, d = mine[0], q["x"] - light[0]

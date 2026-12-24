@@ -24,7 +24,7 @@ export function show(fr, rig, p, { x, ground, scale, flip = false, halo = 0.45, 
   if (fr.lit) {
     ctx.save();
     ctx.globalAlpha *= alpha;
-    drawLit(fr, rig, p, { x, ground, scale, shadow });
+    drawLit(fr, rig, p, { x, ground, scale, shadow, aloft });
     ctx.restore();
     if (fr.subjects && alpha > 0.3) fr.subjects.push(subject(ctx, rig, p, ground, scale, alpha));
     return p;

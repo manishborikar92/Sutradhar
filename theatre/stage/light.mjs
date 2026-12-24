@@ -27,12 +27,13 @@ function wipe(c, [x, y, w, h]) {
 }
 
 /** A figure in the place's light: its shadow, then itself with a shaded far side and a lit rim. Only a
- * story about the shadow itself gives it another's shape: shadow = { rig, story: 'why' }. */
-export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null }) {
+ * story about the shadow itself gives it another's shape: shadow = { rig, story: 'why' }. One who is
+ * `aloft`, in the air, casts none. */
+export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft = false }) {
   if (shadow && !shadow.story) throw new Error('a shadow of someone else needs its story: { rig, story }');
   const caster = shadow?.rig ?? rig;
   const { ctx: c, lit } = fr, m = c.getTransform(), k = Math.hypot(m.a, m.b), u = unit(rig, pose), { from, lean, strength } = castOf(x, ground, lit.at);
-  if (fr.facts) fr.facts.shadows.push({ id: rig.identity?.id ?? '', of: caster.identity?.id ?? '', story: shadow?.story ?? null, foot: [Math.round(x), Math.round(ground)], from, lean, strength });
+  if (fr.facts && !aloft) fr.facts.shadows.push({ id: rig.identity?.id ?? '', of: caster.identity?.id ?? '', story: shadow?.story ?? null, foot: [Math.round(x), Math.round(ground)], from, lean, strength });
   if (!F) { F = canvas(W, H); FX = F.getContext('2d'); M = canvas(W, H); MX = M.getContext('2d'); B = canvas(W * SOFT, H * SOFT); BX = B.getContext('2d'); D = canvas(W * SOFT, H * SOFT); DX = D.getContext('2d'); }
   // only the part of the frame the figure and its shadow can reach is worked on
   const px = m.a * x + m.c * ground + m.e, py = m.b * x + m.d * ground + m.f, reach = 460 * u * k;
@@ -46,7 +47,7 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null }) {
     wipe(BX, all); paint(BX); wipe(DX, all); DX.filter = `blur(${(blur * SOFT).toFixed(2)}px)`; DX.drawImage(B, 0, 0); DX.filter = 'none';
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= alpha; c.drawImage(D, 0, 0, W, H); c.restore();
   };
-  soft((b) => { b.setTransform(SOFT, 0, 0, SOFT, 0, 0); b.transform(m.a, m.b, m.c, m.d, m.e, m.f); b.transform(1, 0, lean * from, -0.3, -lean * from * ground, ground * 1.3); caster.draw(b, pose, { mono: '#060805' }); }, 7 * k, strength);
+  if (!aloft) soft((b) => { b.setTransform(SOFT, 0, 0, SOFT, 0, 0); b.transform(m.a, m.b, m.c, m.d, m.e, m.f); b.transform(1, 0, lean * from, -0.3, -lean * from * ground, ground * 1.3); caster.draw(b, pose, { mono: '#060805' }); }, 7 * k, strength);
   // the figure, its side away from the light in shade, warm from below
   wipe(FX, box); FX.setTransform(m); rig.draw(FX, pose, {});
   FX.setTransform(1, 0, 0, 1, 0, 0); FX.globalCompositeOperation = 'source-atop';
@@ -68,4 +69,14 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null }) {
   l.save(); l.setTransform(1, 0, 0, 1, 0, 0);
   l.globalCompositeOperation = 'destination-out'; l.globalAlpha = 0.9; small(F);
   l.globalCompositeOperation = 'source-over'; l.globalAlpha = 0.5; small(M); l.restore();
+}
+
+/** A figure just drawn with drawLit, darkened to a flat shape against a light behind it: amount 1 is all
+ * dark, 0 the figure as it is. Its outline is the figure's own, with all it wears, so it never changes shape. */
+export function drawDark(fr, rig, pose, color, amount = 1) {
+  if (amount <= 0) return;
+  const { ctx: c } = fr, box = [0, 0, W, H];
+  wipe(FX, box); FX.setTransform(c.getTransform()); rig.draw(FX, pose, {});
+  FX.setTransform(1, 0, 0, 1, 0, 0); FX.globalCompositeOperation = 'source-in'; FX.fillStyle = color; FX.fillRect(...box);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= amount; c.drawImage(F, 0, 0); c.restore();
 }
