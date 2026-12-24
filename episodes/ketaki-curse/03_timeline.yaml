@@ -1,470 +1,576 @@
-# Editor + Music Director: the one source of time for picture and sound. 72 bpm, 8-beat bars
-# (keherwa). Every spoken line starts at its text's t0, with breaths between; the picture changes on
-# the narration's phrases (the _cut cues), and the story's sounds sit on the words they belong to.
+# The one source of time for picture and sound: 72 bpm, 8-beat bars (keherwa). Every line starts at its
+# text's t0 (`python -m sutradhar voice times ketaki-curse`, with a breath more where the story holds one);
+# what is done falls on the word that says it.
 bpm: 72
 beats_per_bar: 8
 offset: 0.0
 sections:
 - id: question
-  environment: ''
-  t: 0.0
-  mood: flowers fall on a lamp-lit linga, but one flower is held back; why?
+  t: 0
+  mood: prayer
   pace: still
+  environment: crickets
   instruments:
-  - tanpura
   - temple bell
-- id: title
-  environment: ''
-  t: 7.2
-  mood: the story named over the sanctum
-  pace: still
-  instruments:
+  - bansuri
   - tanpura
-  - swarmandal
+- id: title
+  t: 6.94
+  mood: wonder
+  pace: still
+  environment: crickets
+  instruments:
+  - santoor
+  - tanpura
 - id: quarrel
-  environment: breeze
-  t: 8.71
-  mood: Brahma and Vishnu quarrel in the field of the sky and take up weapons
+  t: 8.49
+  mood: tension
   pace: mid
+  environment: breeze
+  instruments:
+  - ravanhatta
+  - tabla
+  - tanpura
+- id: battle
+  t: 14.02
+  mood: tension
+  pace: fast
+  environment: breeze
   instruments:
   - mridangam
   - low drum
+  - ravanhatta
+  - tanpura
 - id: column
-  environment: ''
-  t: 19.55
-  mood: a column of fire with no end rises between them
+  t: 19.66
+  mood: divine
   pace: mid
+  environment: ''
   instruments:
+  - damru
   - low drum
-  - synth pad
+  - bansuri
+  - tanpura
 - id: wonder
-  environment: ''
-  t: 26.37
-  mood: weapons fall still; both stare at the fire
+  t: 26.57
+  mood: wonder
   pace: still
-  instruments:
-  - synth pad
-- id: search
   environment: ''
-  t: 30.18
-  mood: the boar dives and the swan climbs
-  pace: mid
   instruments:
-  - bansuri
-  - tabla
-- id: depths
-  environment: ''
-  t: 37.57
-  mood: deep under the earth, no root; the boar comes back tired
-  pace: slow
-  instruments:
-  - bansuri
-- id: heights
-  environment: breeze
-  t: 42.73
-  mood: high above the clouds, a falling Ketaki flower
-  pace: slow
-  instruments:
-  - bansuri
+  - santoor
   - swarmandal
-- id: lie
+  - tanpura
+- id: search
+  t: 30.49
+  mood: hope
+  pace: fast
   environment: ''
-  t: 53.61
-  mood: Brahma takes the flower as witness and claims the top; Vishnu bows
-  pace: slow
   instruments:
-  - sitar
   - tabla
-- id: shiva
+  - bansuri
+  - tanpura
+- id: deep
+  t: 37.97
+  mood: sorrow
+  pace: slow
   environment: ''
-  t: 67.03
-  mood: the column opens and Shiva steps out
+  instruments:
+  - ravanhatta
+  - low drum
+  - tanpura
+- id: height
+  t: 43.22
+  mood: wonder
+  pace: slow
+  environment: breeze
+  instruments:
+  - santoor
+  - swarmandal
+  - tanpura
+- id: lie
+  t: 54.17
+  mood: tension
   pace: mid
+  environment: breeze
+  instruments:
+  - ravanhatta
+  - tabla
+  - tanpura
+- id: opens
+  t: 68.46
+  mood: divine
+  pace: mid
+  environment: ''
   instruments:
   - shankh
   - damru
-  - swarmandal
+  - low drum
+  - bansuri
+  - tanpura
 - id: wrath
-  environment: ''
-  t: 74.41
-  mood: Shiva's wrath and the raised sword; Brahma falls trembling
+  t: 75.95
+  mood: tension
   pace: fast
+  environment: ''
   instruments:
+  - mridangam
   - low drum
-  - damru
+  - ravanhatta
+  - tanpura
 - id: plead
-  environment: ''
-  t: 80.57
-  mood: Vishnu weeps at Shiva's feet
+  t: 82.29
+  mood: sorrow
   pace: slow
+  environment: ''
+  instruments:
+  - ravanhatta
+  - tanpura
+- id: spare
+  t: 87.11
+  mood: prayer
+  pace: slow
+  environment: ''
   instruments:
   - bansuri
-- id: spare
-  environment: ''
-  t: 85.36
-  mood: Brahma spared, but left without temples
-  pace: slow
-  instruments:
-  - sitar
+  - temple bell
+  - tanpura
 - id: ban
+  t: 93.72
+  mood: tension
+  pace: slow
   environment: ''
-  t: 91.91
-  mood: the flower is barred from worship
-  pace: mid
   instruments:
   - low drum
+  - ravanhatta
+  - tanpura
 - id: plea
-  environment: ''
-  t: 97.11
-  mood: the flower weeps and pleads
+  t: 98.99
+  mood: sorrow
   pace: slow
+  environment: ''
   instruments:
-  - bansuri
+  - ravanhatta
+  - jaltarang
+  - tanpura
 - id: canopy
-  environment: ''
-  t: 101.41
-  mood: the flower given a place in the canopy above the linga
+  t: 103.4
+  mood: divine
   pace: slow
+  environment: crickets
   instruments:
-  - shruti box
+  - swarmandal
   - temple bell
-- id: truly
-  environment: ''
-  t: 108.42
-  mood: 'temples today: every flower but the Ketaki'
-  pace: still
-  instruments:
+  - bansuri
   - tanpura
-  - temple bell
-- id: moral
-  environment: ''
-  t: 116.23
-  mood: a lie never reaches the top of truth
+- id: today
+  t: 110.55
+  mood: prayer
   pace: still
+  environment: crickets
+  instruments:
+  - temple bell
+  - bansuri
+  - tanpura
+- id: moral
+  t: 118.54
+  mood: wonder
+  pace: still
+  environment: breeze
+  instruments:
+  - santoor
+  - tanpura
+- id: curtain
+  t: 123.0
+  mood: calm
+  pace: still
+  environment: ''
   instruments:
   - bansuri
-- id: curtain
-  environment: ''
-  t: 120.54
-  mood: the curtain closes
-  pace: still
-  instruments:
+  - swarmandal
   - tanpura
-cues:
-  title_cut: 7.28
-  quarrel_cut: 8.79
-  battle_cut: 14.29
-  column_cut: 19.63
-  wonder_cut: 26.45
-  search_cut: 30.26
-  tired_cut: 37.65
-  flower_cut: 42.81
-  middle_cut: 48.05
-  witness_cut: 53.69
-  believed_cut: 61.42
-  shiva_cut: 67.11
-  wrath_cut: 74.49
-  plead_cut: 80.65
-  spare_cut: 85.44
-  ban_cut: 91.99
-  plea_cut: 97.19
-  canopy_cut: 101.49
-  truly_cut: 108.5
-  moral_cut: 116.31
-  curtain_cut: 120.62
-  end: 125.8
+cues: {}
 events:
-- id: weapon-raised
-  t: 19.1
-  type: impact
-  gain: 0.5
+- id: flower-laid
+  t: 1.59
+  type: cloth
+  sync: word
+  line: hook
+  word: चढ़ता
+  occurrence: 1
+  gain: 0.4
+- id: hand-stops
+  t: 3.16
+  type: chime
+  sync: word
+  line: hook
+  word: केतकी
+  occurrence: 1
+  gain: 0.3
+- id: mace-raised
+  t: 14.69
+  type: clink
   sync: word
   line: battle
-  word: तान
+  word: युद्ध
   occurrence: 1
-  priority: story
-- id: column-rise
-  t: 22.73
-  type: rumble
-  gain: 0.6
+  gain: 0.4
+- id: astra-burns
+  t: 17.96
+  type: vajra
+  sync: word
+  line: battle
+  word: पाशुपत
+  occurrence: 1
+  gain: 0.55
+- id: column-rises
+  t: 22.76
+  type: impact
   sync: word
   line: column
   word: स्तंभ
   occurrence: 1
+  gain: 0.8
   priority: story
+- id: column-roars
+  t: 22.86
+  type: rumble
+  gain: 0.7
 - id: weapons-fall
-  t: 27.11
-  type: clink
-  gain: 0.4
+  t: 27.23
+  type: thud
   sync: word
   line: wonder
   word: थम
   occurrence: 1
+  gain: 0.5
+- id: they-change
+  t: 31.86
+  type: soul
+  sync: word
+  line: search
+  word: निकले
+  occurrence: 1
+  gain: 0.4
 - id: boar-dives
-  t: 32.69
-  type: rumble
-  gain: 0.45
+  t: 32.92
+  type: thud
   sync: word
   line: search
   word: वराह
   occurrence: 1
+  gain: 0.5
 - id: swan-flies
-  t: 35.67
+  t: 35.9
   type: wing
-  gain: 0.45
   sync: word
   line: search
   word: हंस
   occurrence: 1
+  gain: 0.6
+- id: boar-digs
+  t: 39.11
+  type: thud
+  sync: word
+  line: tired
+  word: गहरे
+  occurrence: 1
+  gain: 0.35
 - id: boar-returns
-  t: 42.21
+  t: 42.53
   type: step
-  gain: 0.3
   sync: word
   line: tired
   word: लौट
   occurrence: 1
-- id: flower-falls
-  t: 46.43
-  type: whoosh
-  gain: 0.35
+  gain: 0.4
+- id: flower-seen
+  t: 46.84
+  type: chime
   sync: word
   line: flower
   word: फूल
   occurrence: 1
-- id: flower-glint
-  t: 47.38
+  gain: 0.35
+- id: flower-speaks
+  t: 50.88
   type: soul
-  gain: 0.3
   sync: word
-  line: flower
-  word: केतकी
+  line: middle
+  word: बोली
   occurrence: 1
-- id: witness-claim
-  t: 59.0
-  type: chime
-  gain: 0.25
+  gain: 0.3
+- id: flower-taken
+  t: 56.06
+  type: cloth
   sync: word
   line: witness
-  word: शिखर
+  word: गवाह
   occurrence: 1
-- id: vishnu-bows
-  t: 66.36
-  type: cloth
+  gain: 0.4
+- id: nod-1
+  t: 63.14
+  type: chime
+  sync: word
+  line: believed
+  word: हाँ
+  occurrence: 1
+  gain: 0.25
+- id: nod-2
+  t: 63.51
+  type: chime
+  sync: word
+  line: believed
+  word: हाँ
+  occurrence: 2
   gain: 0.3
+- id: vishnu-bows
+  t: 66.92
+  type: cloth
   sync: word
   line: believed
   word: प्रणाम
   occurrence: 1
+  gain: 0.4
 - id: column-opens
-  t: 69.46
+  t: 70.81
   type: vajra
-  gain: 0.75
   sync: word
   line: shiva
   word: खुला
   occurrence: 1
+  gain: 0.8
   priority: story
-- id: shiva-appears
-  t: 72.15
+- id: shiva-comes
+  t: 73.5
   type: soul
-  gain: 0.6
   sync: word
   line: shiva
   word: शिव
   occurrence: 1
-  priority: story
-- id: wrath-flare
-  t: 76.05
+  gain: 0.6
+- id: wrath-flares
+  t: 77.51
   type: rumble
-  gain: 0.5
   sync: word
   line: wrath
   word: क्रोध
   occurrence: 1
+  gain: 0.7
 - id: sword-raised
-  t: 78.12
+  t: 79.58
   type: clink
-  gain: 0.45
   sync: word
   line: wrath
   word: तलवार
   occurrence: 1
+  gain: 0.55
   priority: story
 - id: brahma-falls
-  t: 80.15
+  t: 81.61
   type: thud
-  gain: 0.35
   sync: word
   line: wrath
   word: गिर
   occurrence: 1
+  gain: 0.55
 - id: vishnu-kneels
-  t: 82.29
+  t: 83.93
   type: cloth
-  gain: 0.3
   sync: word
   line: plead
   word: गिर
   occurrence: 1
-- id: no-temple
-  t: 90.19
-  type: impact
+  gain: 0.4
+- id: forgiven
+  t: 88.33
+  type: chime
+  sync: word
+  line: spare
+  word: क्षमा
+  occurrence: 1
   gain: 0.3
+- id: lamps-out
+  t: 91.86
+  type: whoosh
   sync: word
   line: spare
   word: मंदिर
   occurrence: 1
-- id: flower-barred
-  t: 96.63
+  gain: 0.4
+- id: flags-fall
+  t: 93.17
+  type: cloth
+  sync: word
+  line: spare
+  word: उत्सव
+  occurrence: 1
+  gain: 0.4
+- id: barred
+  t: 98.36
   type: stamp
-  gain: 0.35
   sync: word
   line: ban
   word: जगह
   occurrence: 1
-- id: canopy-chime
-  t: 106.76
-  type: chime
+  gain: 0.5
+- id: flower-rises
+  t: 108.05
+  type: soul
+  sync: word
+  line: canopy
+  word: ऊपर
+  occurrence: 1
   gain: 0.35
+- id: canopy-hung
+  t: 108.67
+  type: chime
   sync: word
   line: canopy
   word: चँदोवे
   occurrence: 1
-- id: linga-bell
-  t: 111.12
-  type: chime
-  gain: 0.3
+  gain: 0.4
+- id: garland-today
+  t: 112.52
+  type: cloth
   sync: word
   line: truly
-  word: शिवलिंग
+  word: है
   occurrence: 1
+  gain: 0.35
+- id: swan-fails
+  t: 120.11
+  type: wing
+  sync: word
+  line: moral
+  word: उड़े
+  occurrence: 1
+  gain: 0.4
+- id: curtain-moves
+  t: 124.99
+  type: cloth
+  sync: word
+  line: curtain
+  word: सूत्रधार
+  occurrence: 1
+  gain: 0.5
 texts:
 - id: hook
-  t0: 0.58
-  t1: 7.15
+  t0: 0.18
+  t1: 7.0
   text: शिव को हर फूल चढ़ता है... पर केतकी नहीं। क्यों? इसका जवाब शिव पुराण में है।
   kind: caption
 - id: title
-  t0: 7.4
-  t1: 8.6
+  t0: 7.06
+  t1: 8.55
   text: केतकी का झूठ
   kind: caption
 - id: quarrel
-  t0: 8.91
-  t1: 14.19
+  t0: 8.61
+  t1: 14.08
   text: एक बार ब्रह्मा और विष्णु में बहस छिड़ गई। दोनों कहने लगे, स्वामी मैं हूँ।
   kind: caption
 - id: battle
-  t0: 14.41
-  t1: 19.55
+  t0: 14.14
+  t1: 19.72
   text: बात युद्ध तक पहुँच गई। ब्रह्मा ने विष्णु की छाती पर पाशुपत अस्त्र तान दिया।
   kind: caption
 - id: column
-  t0: 19.75
-  t1: 26.3
+  t0: 19.78
+  t1: 26.63
   text: तभी दोनों के बीच, आग का एक विशाल स्तंभ उठा। ना उसका आदि दिखता था, ना अंत।
   kind: caption
 - id: wonder
-  t0: 26.57
-  t1: 30.11
+  t0: 26.69
+  t1: 30.55
   text: हथियार थम गए। दोनों हैरान थे, ये क्या है?
   kind: caption
 - id: search
-  t0: 30.38
-  t1: 37.55
-  text: दोनों उसका छोर ढूँढने निकले। विष्णु वराह बनकर नीचे, जड़ की ओर। और ब्रह्मा
-    हंस बनकर ऊपर, शिखर की ओर।
+  t0: 30.61
+  t1: 38.03
+  text: दोनों उसका छोर ढूँढने निकले। विष्णु वराह बनकर नीचे, जड़ की ओर। और ब्रह्मा हंस बनकर ऊपर, शिखर की ओर।
   kind: caption
 - id: tired
-  t0: 37.77
-  t1: 42.68
+  t0: 38.09
+  t1: 43.28
   text: विष्णु बहुत गहरे गए, पर जड़ नहीं मिली। थककर वो लौट आए।
   kind: caption
 - id: flower
-  t0: 42.93
-  t1: 47.92
+  t0: 43.34
+  t1: 48.52
   text: उधर ब्रह्मा ऊपर उड़ते रहे। तभी उन्हें गिरता हुआ एक फूल दिखा, केतकी का।
   kind: caption
 - id: middle
-  t0: 48.17
-  t1: 53.54
+  t0: 48.58
+  t1: 54.23
   text: केतकी बरसों से गिर रही थी। बोली, मैं तो इस स्तंभ के बीच से गिर रही हूँ।
   kind: caption
 - id: witness
-  t0: 53.81
-  t1: 61.36
-  text: ब्रह्मा ने केतकी को अपना गवाह बना लिया। लौटकर बोले, विष्णु, मैंने शिखर देख
-    लिया। ये केतकी गवाह है।
+  t0: 54.29
+  t1: 62.04
+  text: ब्रह्मा ने केतकी को अपना गवाह बना लिया। लौटकर बोले, विष्णु, मैंने शिखर देख लिया। ये केतकी गवाह है।
   kind: caption
 - id: believed
-  t0: 61.54
-  t1: 67.01
-  text: केतकी ने भी हाँ में हाँ मिलाई। विष्णु ने सच मान लिया, और ब्रह्मा को प्रणाम
-    किया।
+  t0: 62.1
+  t1: 68.03
+  text: केतकी ने भी हाँ में हाँ मिलाई। विष्णु ने सच मान लिया, और ब्रह्मा को प्रणाम किया।
   kind: caption
 - id: shiva
-  t0: 67.23
-  t1: 74.38
-  text: पर तभी, वो आग का स्तंभ खुला। और उसमें से निकले... स्वयं शिव। वो स्तंभ शिव
-    ही थे।
+  t0: 68.58
+  t1: 76.01
+  text: पर तभी, वो आग का स्तंभ खुला। और उसमें से निकले... स्वयं शिव। वो स्तंभ शिव ही थे।
   kind: caption
 - id: wrath
-  t0: 74.61
-  t1: 80.56
-  text: झूठ पर शिव का क्रोध भड़क उठा। ब्रह्मा पर तलवार उठ गई, और वो काँपते हुए गिर
-    पड़े।
+  t0: 76.07
+  t1: 82.35
+  text: झूठ पर शिव का क्रोध भड़क उठा। ब्रह्मा पर तलवार उठ गई, और वो काँपते हुए गिर पड़े।
   kind: caption
 - id: plead
-  t0: 80.77
-  t1: 85.29
+  t0: 82.41
+  t1: 87.17
   text: तब विष्णु शिव के चरणों में गिर पड़े, और रोते हुए ब्रह्मा के लिए क्षमा माँगी।
   kind: caption
 - id: spare
-  t0: 85.56
-  t1: 91.8
-  text: शिव ने ब्रह्मा को क्षमा कर दिया। पर कहा, अब संसार में तुम्हारा न कोई मंदिर
-    होगा, न कोई उत्सव।
+  t0: 87.23
+  t1: 93.78
+  text: शिव ने ब्रह्मा को क्षमा कर दिया। पर कहा, अब संसार में तुम्हारा न कोई मंदिर होगा, न कोई उत्सव।
   kind: caption
 - id: ban
-  t0: 92.11
-  t1: 97.02
+  t0: 93.84
+  t1: 99.05
   text: फिर केतकी से बोले, तूने झूठी गवाही दी। अब मेरी पूजा में तेरी कोई जगह नहीं।
   kind: caption
 - id: plea
-  t0: 97.31
-  t1: 101.4
+  t0: 99.11
+  t1: 103.46
   text: केतकी रोकर बोली, प्रभु, मेरा जन्म व्यर्थ मत कीजिए।
   kind: caption
 - id: canopy
-  t0: 101.61
-  t1: 108.33
-  text: शिव बोले, मैं सत्य हूँ, तुझे धारण नहीं करूँगा। पर मेरे ऊपर सजे चँदोवे में,
-    तू रहेगी।
+  t0: 103.52
+  t1: 110.61
+  text: शिव बोले, मैं सत्य हूँ, तुझे धारण नहीं करूँगा। पर मेरे ऊपर सजे चँदोवे में, तू रहेगी।
   kind: caption
 - id: truly
-  t0: 108.62
-  t1: 116.15
-  text: और परंपरा आज भी यही मानती है। शिवलिंग पर केतकी नहीं चढ़ती। एक झूठी गवाही,
-    और पूजा से हमेशा की दूरी।
+  t0: 110.67
+  t1: 118.6
+  text: और परंपरा आज भी यही मानती है। शिवलिंग पर केतकी नहीं चढ़ती। एक झूठी गवाही, और पूजा से हमेशा की दूरी।
   kind: caption
 - id: moral
-  t0: 116.43
-  t1: 120.47
+  t0: 118.66
+  t1: 123.06
   text: झूठ कितना भी ऊँचा उड़े, सत्य के शिखर तक नहीं पहुँचता।
   kind: caption
 - id: curtain
-  t0: 120.74
-  t1: 123.81
+  t0: 123.12
+  t1: 126.65
   text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
   kind: caption
 pauses:
-- start: 30.11
-  end: 30.38
+- start: 3.56
+  end: 4.24
   depth_db: 4
-  reason: a breath before the search begins
-- start: 67.01
-  end: 67.23
+  reason: one flower is held back, and the question is about to be asked
+- start: 67.58
+  end: 69.08
   depth_db: 6
-  reason: the lie is believed; the fire holds before it opens
+  reason: the lie is believed; the fire holds its breath before it opens
 bridges: []

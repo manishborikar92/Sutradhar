@@ -162,6 +162,9 @@ variants:
   - what: What the flower is barred from. The translation says Shiva no longer wants it in his worship; the Sanskrit says he will not wear it, but his attendants will, and it will stay above him as a canopy.
     sources: [ch8, skt8]
     choice: The film says the flower is not offered to Shiva, and ends on the canopy above him, as both say.
+  - what: Which flowers Shiva does not take. Rudra Samhita, Srishti Khanda 14.36 sets aside two, the Campaka and the Ketaka; chapter 8 here speaks of the Ketaka alone.
+    sources: [ch8]
+    choice: The opening line says every flower but the Ketaki, as people commonly say it. The owner was shown the verse on 2026-12-24 and kept the line as recorded.
 not_in_source:
   - That Brahma has only one temple, at Pushkar; chapter 8 says he will have no temple of his own, and the film keeps to that.
   - That Shiva himself cut off a head; in chapter 8 the sword is raised and Shiva orders it stopped.

@@ -30,7 +30,7 @@
     "Jyotirlinga"
   ],
   "pinned_comment": "Aapke ghar ke paas wale mandir mein Shivling par kaun sa phool sabse zyada chadhta hai?",
-  "playlist": "Sutradhar: Kathayein",
+  "playlist": "महादेव की अनसुनी कथाएँ · Shiva Stories",
   "altered_or_synthetic_content": true,
   "made_for_kids": false,
   "thumbnail": {
@@ -41,26 +41,27 @@
     "options": [
       {
         "option": 1,
-        "t": 89.8,
+        "t": 69.6,
         "headline": "Jhoothi Gawahi!",
         "eyebrow": "Shiv Puran",
         "kicker": "Ketaki vs Shiv"
       },
       {
         "option": 2,
-        "t": 41.9,
-        "headline": "Jhoothi Gawahi!",
+        "t": 95.0,
+        "headline": "Ek Phool Ka Jhooth!",
         "eyebrow": "Shiv Puran",
-        "kicker": "Ketaki vs Shiv"
+        "kicker": "Shiv Ka Faisla"
       },
       {
         "option": 3,
-        "t": 59.5,
-        "headline": "Jhoothi Gawahi!",
+        "t": 73.9,
+        "headline": "Stambh Khul Gaya!",
         "eyebrow": "Shiv Puran",
-        "kicker": "Ketaki vs Shiv"
+        "kicker": "Andar Kaun Tha?"
       }
     ],
+    "size": "9:16, 1080x1920",
     "files": [
       "option-1-9x16.jpg"
     ]

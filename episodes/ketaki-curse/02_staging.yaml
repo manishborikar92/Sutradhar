@@ -1,0 +1,16 @@
+# Director: the opening and the turn, each tried three ways before the film was drawn in full.
+scenes:
+  - beat: flowers on the linga, but not the Ketaki; why?
+    options:
+      - { id: the-hand-that-stops, idea: "a woman lays flower after flower; she lifts a Ketaki, and her hand stops in the air: we ask why before the voice does", file: staging/hook-a.mjs, at: [1.4, 4.1, 5.2] }
+      - { id: from-the-flowers-place, idea: "the Ketaki lies near us on the stones and watches every other flower go to him: we are left out with it", file: staging/hook-b.mjs, at: [1.4, 4.1] }
+      - { id: carried-past, idea: "it falls with all the others straight at the linga, and at the last moment is carried past, as if by a will", file: staging/hook-c.mjs, at: [1.4, 3.4, 4.6] }
+    pick: the-hand-that-stops
+    why: "a person does it, so the custom is felt before it is explained: the hand stops on the very word, large in the frame. From the flower's place the linga is lost behind the caption, and carried past looks like wind, not like a rule."
+  - beat: the column opens; Shiva steps out in wrath, Brahma falls trembling
+    options:
+      - { id: seen-whole, idea: "two small gods and the fire parting over them, Shiva immense inside: how little they were all along", file: staging/turn-a.mjs, at: [71.1, 72.4, 74.2] }
+      - { id: out-of-the-fire, idea: "the fire's white heart darkens into someone walking at us, and only on his name do we see who", file: staging/turn-b.mjs, at: [71.4, 72.6, 74.2] }
+      - { id: in-the-liars-face, idea: "the light changes on Brahma's face and he knows before we do; then we look up at what he sees", file: staging/turn-c.mjs, at: [70.6, 71.9, 74.2] }
+    pick: seen-whole
+    why: "one picture holds the whole judgement: the two who quarrelled over who is greatest, ankle high on either side of the one who is. Out of the fire loses the two of them, and in the liar's face hides the fire opening. The liar's face is kept as the cut that follows."

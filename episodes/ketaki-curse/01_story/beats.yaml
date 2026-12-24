@@ -25,7 +25,7 @@ why: 'Anyone who has offered flowers at a Shiva temple has seen or heard that th
 hook:
   t: 0.5
   what: flowers falling on a lamp-lit linga while one white Ketaki flower is held back, as the narrator asks why
-turn_at: 67.23
+turn_at: 68.6
 ending_echo: 'It opens on a linga with every flower but the Ketaki, and closes on the same linga with the Ketaki hanging in the canopy above it, never on it.
 
   '
@@ -49,7 +49,7 @@ characters:
   change: none; he punishes and forgives
 beats:
 - t: 0.0
-  end: 7.2
+  end: 7.0
   beat: flowers on the linga, but not the Ketaki; why?
   emotion: 0.1
   intensity: 0.5
@@ -59,8 +59,8 @@ beats:
   - '#E8B04A'
   feel:
     ketaki: sad
-- t: 7.2
-  end: 8.71
+- t: 7.0
+  end: 8.45
   beat: title
   emotion: 0.2
   intensity: 0.4
@@ -69,8 +69,8 @@ beats:
   - '#E8B04A'
   feel:
     ketaki: neutral
-- t: 8.71
-  end: 19.55
+- t: 8.45
+  end: 19.5
   beat: Brahma and Vishnu quarrel and take up weapons
   emotion: -0.6
   intensity: 0.8
@@ -81,8 +81,8 @@ beats:
   feel:
     brahma: anger
     vishnu: anger
-- t: 19.55
-  end: 30.18
+- t: 19.5
+  end: 30.4
   beat: a column of fire with no end rises between them
   emotion: 0.2
   intensity: 0.9
@@ -93,8 +93,8 @@ beats:
   feel:
     brahma: awe
     vishnu: awe
-- t: 30.18
-  end: 42.73
+- t: 30.4
+  end: 43.15
   beat: the boar dives, the swan climbs; Vishnu comes back tired
   emotion: -0.1
   intensity: 0.7
@@ -105,8 +105,8 @@ beats:
   feel:
     vishnu: resolve
     brahma: resolve
-- t: 42.73
-  end: 53.61
+- t: 43.15
+  end: 54.1
   beat: high up, Brahma meets the falling Ketaki flower
   emotion: 0.2
   intensity: 0.5
@@ -117,8 +117,8 @@ beats:
   feel:
     brahma: curious
     ketaki: neutral
-- t: 53.61
-  end: 67.03
+- t: 54.1
+  end: 68.1
   beat: 'the lie: Brahma claims the top, the flower is his witness, Vishnu bows'
   emotion: -0.3
   intensity: 0.6
@@ -130,8 +130,8 @@ beats:
     brahma: proud
     ketaki: fear
     vishnu: content
-- t: 67.03
-  end: 80.57
+- t: 68.1
+  end: 82.2
   beat: the column opens; Shiva steps out in wrath, Brahma falls trembling
   emotion: -0.9
   intensity: 1.0
@@ -142,8 +142,8 @@ beats:
   feel:
     shiva: anger
     brahma: fear
-- t: 80.57
-  end: 91.91
+- t: 82.2
+  end: 93.65
   beat: Vishnu pleads; Shiva spares Brahma but leaves him no temple
   emotion: -0.2
   intensity: 0.7
@@ -155,8 +155,8 @@ beats:
     vishnu: sorrow
     shiva: stern
     brahma: shame
-- t: 91.91
-  end: 108.42
+- t: 93.65
+  end: 110.45
   beat: the flower is barred, weeps, and is kept in the canopy above him
   emotion: 0.1
   intensity: 0.6
@@ -167,8 +167,8 @@ beats:
   feel:
     shiva: stern
     ketaki: sorrow
-- t: 108.42
-  end: 120.54
+- t: 110.45
+  end: 122.9
   beat: 'and truly: no Ketaki on the linga today; a lie never reaches the top'
   emotion: 0.5
   intensity: 0.5
@@ -178,8 +178,8 @@ beats:
   - '#E8B04A'
   feel:
     ketaki: sad
-- t: 120.54
-  end: 125.8
+- t: 122.9
+  end: 128.5
   beat: the curtain closes
   emotion: 0.5
   intensity: 0.3

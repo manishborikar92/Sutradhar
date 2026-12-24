@@ -71,14 +71,14 @@ Kicker:
 Ketaki vs Shiv
 ```
 
-- Option 1: frame at 89.8 s (picked)
-- Option 2: frame at 41.9 s
-- Option 3: frame at 59.5 s
+- Option 1: frame at 69.6 s (picked)
+- Option 2: frame at 95.0 s
+- Option 3: frame at 73.9 s
 
-File: build/ketaki-curse/thumbnails/option-1-9x16.jpg (Shorts 9:16, 1080x1920).
+File: build/ketaki-curse/thumbnails/option-1-9x16.jpg (9:16, 1080x1920).
 
 ## Settings
 
-- Playlist: Sutradhar: Kathayein
+- Playlist: महादेव की अनसुनी कथाएँ · Shiva Stories
 - Made for kids: no
 - Altered or synthetic content: yes (AI narration)

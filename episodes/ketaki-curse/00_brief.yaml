@@ -3,7 +3,7 @@ slug: ketaki-curse
 story_id: ketaki-curse              # set by `run` from the topic research it chose (research/topics/)
 topic: "Why the Ketaki flower is never offered to Shiva"                 # one line in plain words; checked against every film already made
 language: hi
-duration: 125.8  # timed to the recorded takes (tempo 1.1); the curtain closes 2 s after the last line
+duration: 128.5  # timed to the recorded takes (tempo 1.1); the curtain closes 2 s after the last line
 fps: 30
 voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
 audience: "Hindi-speaking Shorts viewers, families and young adults, who offer flowers at Shiva temples and have heard the Ketaki is kept away but do not know why"

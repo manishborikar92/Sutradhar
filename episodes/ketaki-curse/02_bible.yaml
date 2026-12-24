@@ -1,34 +1,36 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
 # Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
-tone: "a temple tale told by one voice, grand at the column of fire and hushed at the judgement, with the flower's fate as its tender heart"
-palette: ["#120806", "#FF8A2A", "#FFE6A0", "#1E1640", "#3D5C9E", "#E0884A", "#F2E6C8", "#9FD7FF"]
+tone: "a dark first night with one fire standing in it: two proud gods made small, a lie told in its light, and a flower that pays for it"
+palette: ["#0B1030", "#2A2350", "#FF8A2A", "#FFE6A0", "#C8401C", "#3D5C9E", "#F3E7B6", "#5A4A3A"]
 
 cast:
   - { id: brahma, identity: brahma, role: "the creator, who flies up as a swan and lies that he saw the top", names: ["ब्रह्मा"] }
   - { id: vishnu, identity: vishnu, role: "the preserver, who digs down as a boar, believes the lie, then pleads for Brahma", names: ["विष्णु"] }
   - { id: ketaki, identity: ketaki, role: "the flower that fell from the column for years and bore false witness", names: ["केतकी", "फूल"] }
   - { id: shiva, identity: shiva, role: "the column of fire itself, who steps out of it to judge the lie", names: ["शिव", "स्तंभ"] }
+  - { id: villager-woman, identity: villagerWoman, role: "a woman of today who brings flowers to the linga, and leaves the Ketaki aside", names: [] }
 
 places:
-  - { id: shrine, set: shrine, what: "a lamp-lit sanctum with the linga, flowers falling on it and a canopy above" }
-  - { id: battle, set: cosmos, what: "the field of the sky where Brahma and Vishnu fought, before the column rose" }
-  - { id: column, set: cosmos, what: "the same field with the endless column of fire standing in it" }
-  - { id: depths, set: depths, what: "under the earth, where the boar digs for the column's root" }
-  - { id: heights, set: heights, what: "above the clouds, where the swan flies for the column's top and meets the flower" }
-  - { id: judgement, set: cosmos, what: "the field of the sky as the column opens and Shiva judges" }
+  - { id: courtyard, set: courtyard, what: "a temple courtyard at night, today: the linga on its stone under the bilva tree, a cloth canopy above it" }
+  - { id: shore, set: firstNight, what: "the first shore before the worlds were made: dark rock beside a still water, and nothing else" }
+  - { id: pillar, set: firstNight, what: "the same shore with the endless column of fire standing in the middle of it" }
+  - { id: below, set: underEarth, what: "inside the earth, layer under layer, the column going down through all of them" }
+  - { id: above, set: highSky, what: "over the clouds among the stars, the column going up past all of them" }
+  - { id: judgement, set: firstNight, what: "the shore in the light of the opened column, where Shiva judges" }
+  - { id: temple, set: courtyard, what: "the temple Brahma will never have: its lamps go out" }
   - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: [tanpura, synth pad, tabla, mridangam, bansuri, sitar, santoor, low drum, shruti box, temple bell, damru, shankh, swarmandal]
+  ensemble: [tanpura, shruti box, synth pad, tabla, mridangam, low drum, damru, bansuri, ravanhatta, santoor, swarmandal, jaltarang, temple bell, shankh]
   lead: bansuri
   mode: bhairav
   tonic: C#
   tempo: 72
   meter: "8 (keherwa)"
-  form: "a low drone and a pad under the whole film; a soft keherwa on the tabla carries the tale, the mridangam and low drum the battle and the wrath, the bansuri the search, the flower and its plea, the shruti box and temple bell the sanctum, and the shankh, damru and a swarmandal sweep when the column opens into Shiva"
+  form: "a bansuri and a far bell at the linga; the ravanhatta for the quarrel and the lie, driven by the mridangam to the drawn weapon; the damru when the column rises, a light tabla under the search, the santoor for the heights and the falling flower; the drums hold still before the column opens to the conch; one phrase on the jaltarang for the flower's tears; and the opening's bansuri again at the linga of today"
 
 sound_world:
-  - a temple sanctum with lamps and a bell
-  - the roar and crackle of a column of fire
-  - wind high above the clouds
-  - earth and stone under the ground
+  - crickets in a temple courtyard at night, and a far bell
+  - wind over a shore where nothing has been made yet
+  - the low roar of a column of fire
+  - wings high above the clouds, and earth thrown up by a boar
