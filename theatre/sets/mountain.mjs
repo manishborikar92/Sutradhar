@@ -2,13 +2,13 @@
 // between them, and a shelf of snow and black rock to stand on. Built in layers of depth like the
 // forest and sized by the picture; the moon lights every puppet that stands on it.
 import { W, H, LIGHT_SCALE } from '../core/frame.mjs';
-import { prng, drift, rgba, shade, TAU } from '../core/math.mjs';
+import { prng, drift, rgba, shade } from '../core/math.mjs';
 import { INK } from '../rig/paint.mjs';
 import { rock } from '../props/atmosphere.mjs';
 import { gradient } from '../props/sky.mjs';
 import { moonlight } from '../stage/light.mjs';
 import { view } from '../stage/camera.mjs';
-import { painted, lay, PAD, LW, LH } from '../stage/depth.mjs';
+import { painted, lay, PAD, LW } from '../stage/depth.mjs';
 import { moonSky, glowAt } from './forest.mjs';
 
 const U = H / 1920;

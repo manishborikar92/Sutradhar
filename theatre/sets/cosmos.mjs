@@ -7,7 +7,7 @@ import { starfield } from '../props/celestial.mjs';
 import { diya } from '../props/lamps.mjs';
 import { shoreLinga } from './shore.mjs';
 import { INK, paint, line, dots, curve } from '../rig/paint.mjs';
-import { prng, drift, rgba, shade, clamp, TAU } from '../core/math.mjs';
+import { prng, rgba, shade, clamp, TAU } from '../core/math.mjs';
 import { sky, dress } from './common.mjs';
 
 /**

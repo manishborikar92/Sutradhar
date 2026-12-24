@@ -1,4 +1,4 @@
-// Deterministic maths for the theatre: seeded randomness, smooth noise, easing and keyframe tracks.
+// Deterministic maths for the theatre: seeded randomness, smooth noise and easing.
 // Every frame is a pure function of time, so nothing here reads a clock or Math.random().
 
 export const TAU = Math.PI * 2;
@@ -66,34 +66,10 @@ export const ease = {
   settle: (k) => 1 - Math.exp(-6 * k) * Math.cos(9 * k),
 };
 
-/** Window 0..1 of `t` between a and b, eased. */
-export function span(t, a, b, e = ease.inOut) {
-  return e(inv(a, b, t));
-}
-
 /** Pulse that rises over `rise`, holds, and falls over `fall`, between a and b. */
 export function envelope(t, a, b, rise = 0.3, fall = 0.3) {
   if (t <= a || t >= b) return 0;
   return Math.min(smooth(inv(a, a + rise, t)), smooth(1 - inv(b - fall, b, t)));
-}
-
-/**
- * Keyframe track: keys are [t, value, easeName?]. Values may be numbers, arrays or flat objects
- * of numbers; the ease named on a key shapes the move that arrives at it.
- */
-export function track(keys) {
-  const ks = keys.slice().sort((a, b) => a[0] - b[0]);
-  return (t) => {
-    if (t <= ks[0][0]) return ks[0][1];
-    const last = ks[ks.length - 1];
-    if (t >= last[0]) return last[1];
-    let i = 1;
-    while (ks[i][0] < t) i++;
-    const [t0, v0] = ks[i - 1];
-    const [t1, v1, e] = ks[i];
-    const k = (ease[e || 'inOut'])(inv(t0, t1, t));
-    return mix(v0, v1, k);
-  };
 }
 
 export function mix(a, b, k) {

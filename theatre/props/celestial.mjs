@@ -1,8 +1,8 @@
 // The moon as a hanging stage prop that waxes and wanes, the stars as cut-out paper stars, and
 // the small devices the narration leans on: a hanging palm-leaf book, a hanging lantern holding
 // a shrine, a ring of stars. Every piece is a painted cut-out, lit from inside where it glows.
-import { INK, paint, dots, poly, curve } from '../rig/paint.mjs';
-import { rgba, shade, TAU, prng, drift } from '../core/math.mjs';
+import { INK, paint, dots, poly } from '../rig/paint.mjs';
+import { rgba, TAU, prng } from '../core/math.mjs';
 import { W, H } from '../core/frame.mjs';
 import { glowDisc } from './sky.mjs';
 
@@ -166,5 +166,3 @@ export function starfield(fr, ctx, t, seed, { n = 120, x0 = 0, x1 = W, y0 = 0, y
     if (s > 2) glowDisc(fr, ctx, x, y, s * 5, '#fff4dc', a * 0.5);
   }
 }
-
-export { drift, shade };

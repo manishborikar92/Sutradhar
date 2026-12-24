@@ -1,6 +1,6 @@
 // The theatre's red curtains and pelmet: they close over one scene and open on the next.
 import { W, H } from '../core/frame.mjs';
-import { INK, dots, paint } from '../rig/paint.mjs';
+import { INK, dots } from '../rig/paint.mjs';
 import { drift } from '../core/math.mjs';
 
 const FOLD = 64; // one fold of the velvet, in px: fixed, so the cloth never stretches or re-pleats

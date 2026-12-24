@@ -178,7 +178,7 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
   figures, `silhouette(fr, draw, { who: ['king'] })`.
 - **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `palace`, `court`,
   `fields`, `seaShore`, `mountain`, `cloth` and more), `theatre/props/` the things in them (sky
-  bodies on threads, trees, water, lamps, temples, effects such as `bolt`, `mantra`, `mandala`),
+  bodies on threads, leaves and lotuses, water, lamps, temples, effects such as `bolt`, `mantra`, `mandala`),
   `theatre/stage/` the camera, plates, curtains, captions and posters. Look at a figure with
   `node theatre/tools/castsheet.mjs arjuna,bhima out.png`.
 

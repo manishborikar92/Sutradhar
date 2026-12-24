@@ -1,11 +1,11 @@
 // How a plate is shot, after the reference films: the camera never stops (a slow push, pull or
 // pan over the plate with a gentle drift on top), the set is layered in depth so near things slide
-// past far ones, and the frame is filled edge to edge: hangings across the top and dark leaves or
-// cloud banks in the near foreground, never a wall or drape boxing the picture in.
+// past far ones, and the frame is filled edge to edge: garlands across the top and dark leaves
+// in the near foreground, never a wall or drape boxing the picture in.
 import { W, H } from '../core/frame.mjs';
 import { view } from './camera.mjs';
 import { clamp, smooth, lerp, drift, prng, rgba, shade, TAU } from '../core/math.mjs';
-import { INK, paint } from '../rig/paint.mjs';
+import { INK } from '../rig/paint.mjs';
 import { fern } from '../props/atmosphere.mjs';
 
 /** How far the reference films' camera always moves over a plate: zoom and drift. */
@@ -60,24 +60,6 @@ export function garland(ctx, t, { y = 40, sag = 90, swags = 3, seed = 1, colors 
   }
 }
 
-/** Little bells or lamps hanging on threads along the top, each on its own swing. */
-export function hangings(ctx, t, draw, { n = 5, y = 0, len = [120, 260], seed = 7 } = {}) {
-  const r = prng(seed);
-  for (let i = 0; i < n; i++) {
-    const x = (i + 0.5) * (W / n) + (r() - 0.5) * 80;
-    const l = lerp(len[0], len[1], r());
-    const a = drift(seed + i, t, 0.3) * 0.05;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(a);
-    ctx.strokeStyle = rgba('#1a120c', 0.8); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, l); ctx.stroke();
-    ctx.translate(0, l);
-    draw(ctx, i);
-    ctx.restore();
-  }
-}
-
 /**
  * Dark leaves in the near foreground at the bottom corners, the way the references frame a shot
  * through foliage. Drawn as silhouettes, a little out of the light.
@@ -93,17 +75,6 @@ export function foliage(ctx, t, { sides = [-1, 1], y = H + 40, color = '#0e1410'
       fern(ctx, (320 + r() * 260) * size, shade(color, r() * 0.25 - 0.1), { bend: (side < 0 ? 0.4 : -0.4) * (0.6 + r()), leaflets: 12, w: 0.2 });
       ctx.restore();
     }
-  }
-}
-
-/** A bank of paper clouds in the near foreground along the bottom edge. */
-export function cloudBank(ctx, t, cloudFn, { y = H - 60, color = '#3a3352', n = 5, size = 300, seed = 5 } = {}) {
-  const r = prng(seed);
-  for (let i = 0; i < n; i++) {
-    const x = (i / (n - 1)) * (W + 200) - 100 + (r() - 0.5) * 80 + drift(seed + i, t, 0.12) * 14;
-    ctx.save(); ctx.translate(x, y + r() * 60);
-    cloudFn(ctx, size * (0.8 + r() * 0.5), color);
-    ctx.restore();
   }
 }
 
@@ -124,14 +95,5 @@ export function dust(fr, t, { seed = 21, n = 90, color = '#ffe2a6', alpha = 0.55
     ctx.fillStyle = rgba(color, a);
     ctx.beginPath(); ctx.arc(x, y, sz, 0, TAU); ctx.fill();
   }
-  ctx.restore();
-}
-
-/** A painted puppet's wooden stand, as the reference puppets stand on theirs. */
-export function stand(ctx, x, y, w, s = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.beginPath(); ctx.roundRect(-w / 2, -6 * s, w, 22 * s, 5 * s);
-  paint(ctx, '#b58a52', {}, { width: 2.4 });
   ctx.restore();
 }

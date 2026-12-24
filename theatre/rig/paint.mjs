@@ -76,18 +76,6 @@ export function pin(ctx, r, color, opts) {
   ctx.fill();
 }
 
-/** A gold band across a limb at y, w wide, h tall. */
-export function band(ctx, y, w, h, opts, color = '#e3b23c') {
-  if (opts.mono) return;
-  ctx.beginPath();
-  ctx.rect(-w / 2, y - h / 2, w, h);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-}
-
 /** Dots along a polyline, every `gap` px. */
 export function dots(ctx, pts, gap, r, color, opts) {
   if (opts.mono) return;

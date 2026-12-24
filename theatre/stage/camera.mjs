@@ -25,8 +25,3 @@ export function toScreen(cam, [x, y], depth = 1) {
 
 /** A camera pointed at a stage point with a zoom. */
 export const cam = (x, y, zoom = 1) => ({ x, y, zoom });
-
-/** The camera that puts stage point (px, py) of a layer at `depth` in the centre at scale zp. */
-export function aim(px, py, zp, depth = 1) {
-  return { x: W / 2 + (px - W / 2) / depth, y: H / 2 + (py - H / 2) / depth, zoom: 1 + (zp - 1) / depth };
-}

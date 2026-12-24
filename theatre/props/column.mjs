@@ -4,7 +4,7 @@ import { paint, curve, line, dots, INK } from '../rig/paint.mjs';
 import { flame } from './lamps.mjs';
 import { glowDisc } from './sky.mjs';
 import { godRays } from './atmosphere.mjs';
-import { prng, drift, rgba, shade, TAU } from '../core/math.mjs';
+import { prng, drift, rgba, TAU } from '../core/math.mjs';
 
 /**
  * A column of fire with no end: it runs from y0 to y1 (past the frame both ways), a white-gold

@@ -1,6 +1,6 @@
-// The sky of a puppet stage: a painted gradient, and the sun, moon, stars and clouds hanging on
+// The sky of a puppet stage: a painted gradient, and the sun and clouds hanging on
 // threads from the flies, each swinging a little on its own.
-import { INK, paint, poly, curve, dots } from '../rig/paint.mjs';
+import { INK, paint, poly, dots } from '../rig/paint.mjs';
 import { drift, shade, rgba, prng, TAU } from '../core/math.mjs';
 import { W, H } from '../core/frame.mjs';
 
@@ -60,33 +60,6 @@ export function sun(ctx, r, opts = {}, spin = 0) {
       dots(ctx, q, r * 0.13, 1.8, '#f6d27c', opts);
     }
   }
-}
-
-export function moon(ctx, r, opts = {}) {
-  ctx.beginPath();
-  ctx.arc(0, 0, r, Math.PI * 0.35, Math.PI * 1.65, false);
-  ctx.arc(r * 0.42, 0, r * 0.82, Math.PI * 1.55, Math.PI * 0.45, true);
-  ctx.closePath();
-  paint(ctx, '#f1e6c8', opts, { width: 3 });
-  if (!opts.mono) {
-    const pts = [];
-    for (let k = 0; k <= 20; k++) {
-      const a = Math.PI * 0.55 + (k / 20) * Math.PI * 0.9;
-      pts.push([Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8]);
-    }
-    dots(ctx, pts, r * 0.2, 1.8, '#c9b98e', opts);
-  }
-}
-
-export function star(ctx, r, opts = {}) {
-  const pts = [];
-  for (let k = 0; k < 10; k++) {
-    const a = -Math.PI / 2 + (k / 10) * TAU;
-    const rr = k % 2 ? r * 0.45 : r;
-    pts.push([Math.cos(a) * rr, Math.sin(a) * rr]);
-  }
-  poly(ctx, pts);
-  paint(ctx, '#e7b844', opts, { width: Math.max(1.4, r * 0.12) });
 }
 
 export function cloud(ctx, w, opts = {}, color = '#cfc3a3') {
@@ -189,5 +162,3 @@ export function glowDisc(frame, ctx, x, y, r, color, alpha = 1) {
     c.fillRect(x - r, y - r, r * 2, r * 2);
   });
 }
-
-export { curve };

@@ -91,7 +91,7 @@ export function lips(words, { rate = 7.5, amt = 0.8 } = {}) {
   };
 }
 
-export { rgba };
+
 
 /**
  * Travel along keyed x positions: where the figure is, whether it is walking, and its stride phase.

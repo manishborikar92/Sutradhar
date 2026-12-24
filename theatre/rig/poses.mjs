@@ -1,6 +1,6 @@
 // The pose library: named poses as pin angles, a walk cycle, and the small motions that keep a
 // puppet alive (the sway on its strings, the breath, the settle after a move).
-import { drift, mix, lerp, clamp, smooth } from '../core/math.mjs';
+import { drift } from '../core/math.mjs';
 
 // No pose smiles: a face is calm until a film asks for more (puppet's face: { smile: 0.3 }).
 // angle sign: negative swings a limb toward the figure's front (+x), positive toward its back
@@ -31,24 +31,6 @@ export const POSES = {
   bow: { j: { torso: 36, head: 18, armB: -25, foreB: -114, armF: 25, foreF: 137, thighB: 4, thighF: -4 }, face: { open: 0.1 } },
 };
 
-/** Blend named or literal poses: blend([[pose, weight], ...]). */
-export function pose(name) {
-  const p = POSES[name];
-  if (!p) throw new Error(`no pose ${name}`);
-  return p;
-}
-
-export function blendPose(a, b, k) {
-  const A = typeof a === 'string' ? pose(a) : a;
-  const B = typeof b === 'string' ? pose(b) : b;
-  return {
-    j: mix(A.j || {}, B.j || {}, k),
-    root: mix(A.root || {}, B.root || {}, k),
-    hands: k < 0.5 ? A.hands : B.hands,
-    face: k < 0.5 ? A.face : B.face,
-  };
-}
-
 /** A walk: the stride swings legs and arms; the body bobs twice a cycle. phase in cycles. */
 export function walk(phase, { stride = 1, limp = 0 } = {}) {
   const s = Math.sin(phase * Math.PI * 2);
@@ -65,14 +47,6 @@ export function walk(phase, { stride = 1, limp = 0 } = {}) {
     },
     bob: -Math.abs(Math.sin(phase * Math.PI * 2)) * 8 * stride - (limp ? limp * 10 * Math.max(0, s) : 0),
   };
-}
-
-export function run(phase, k = 1) {
-  const w = walk(phase, { stride: 1.5 * k });
-  w.j.torso = -12 * k;
-  w.j.foreF = -70; w.j.foreB = -70;
-  w.bob *= 1.6;
-  return w;
 }
 
 /** The life a puppet has on its strings: sway, breath and a slow head drift. */
@@ -96,5 +70,3 @@ export function addJ(...ps) {
   for (const p of ps) for (const [k, v] of Object.entries(p || {})) out[k] = (out[k] || 0) + v;
   return out;
 }
-
-export { lerp, clamp, smooth };

@@ -73,5 +73,3 @@ export function frameScreen(fr, t, { floor = 1490 } = {}) {
   ctx.fillStyle = '#100a05';
   ctx.fillRect(0, 0, W, 90);
 }
-
-export { rgba };
