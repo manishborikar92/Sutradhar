@@ -138,20 +138,26 @@ def test_a_soft_effect_stays_under_a_clear_one_whatever_gain_is_asked(tmp_path):
     assert gate(tmp_path, rep, stems).passed
 
 
-def test_an_event_whose_sound_is_not_kept_is_seen_and_not_heard(tmp_path):
+def test_an_event_whose_sound_is_not_kept_is_seen_and_not_heard(tmp_path, monkeypatch):
+    from sutradhar.audio import sfx as X
+
+    monkeypatch.setitem(X.FOLEY, "growl", X.FOLEY["rumble"])  # made, and not yet on the owner's list
     rep, stems = render(tmp_path, events=[dict(t=4, type="growl")])
     assert rep["unheard"] == ["growl@4.0"] and np.abs(stems["effects"]).max() < 1e-6
     with pytest.raises(ValueError, match="no foley sound"):
         render(tmp_path, events=[dict(t=4, type="growll")])
 
 
-def test_only_the_sounds_the_channel_keeps_are_played(tmp_path):
+def test_only_the_sounds_the_channel_keeps_are_played(tmp_path, monkeypatch):
+    monkeypatch.setattr(I, "NAMES", set(I.NAMES))
+    reed = I.instrument("reed pipe")(lambda f: I.santoor.raw(f))  # made, and not on the owner's list
+
     def compose(s):
-        s.music(I.nadaswaram(s.hz(0), 1.0), 2)
+        s.music(reed(s.hz(0)), 2)
 
     rep, stems = render(tmp_path, compose=compose)
     g = gate(tmp_path, rep, stems)
-    assert not g.checks["sounds_the_channel_keeps"][0] and "nadaswaram" in g.checks["sounds_the_channel_keeps"][1]
+    assert not g.checks["sounds_the_channel_keeps"][0] and "reed pipe" in g.checks["sounds_the_channel_keeps"][1]
 
 
 def test_an_effect_made_by_hand_is_caught(tmp_path):

@@ -33,16 +33,11 @@ def _read(path):
         lambda: I.bansuri(587.3, 1.0),
         lambda: I.santoor(440.0),
         lambda: I.tabla_na(),
-        lambda: I.brass([146.8, 220.0], 1.0),
         lambda: I.conch(),
         lambda: X.thunder(2.0),
         lambda: X.impact(1.0),
         lambda: X.whoosh(1.0),
-        lambda: X.riser(1.0),
-        lambda: X.wave_crash(),
-        lambda: X.serpent_hiss(),
         lambda: X.rock_rumble(),
-        lambda: X.demon_growl(),
     ],
 )
 def test_sounds_are_finite_and_audible(fn):
@@ -96,16 +91,15 @@ def test_layered_mix_keeps_length(tmp_path):
     assert abs(len(x) / sr - 6.0) < 0.05
 
 
-def test_the_sea_has_its_bed_and_its_foley():
-    """The sea's sounds: a bed for the ambience and the waves, a serpent's hiss, a mountain's
-    rumble and a demon's growl as named foley a timeline event can ask for."""
-    assert {"wave", "hiss", "rumble", "growl"} <= set(X.FOLEY)
-    for name in ("wave", "hiss", "rumble", "growl"):
-        x = np.asarray(X.FOLEY[name](1.0))
-        assert np.isfinite(x).all() and np.abs(x).max() > 1e-3
-    n = 48000
-    bed = np.asarray(X.BEDS["sea"](n, np.arange(n) / 48000.0))
-    assert bed.shape[0] == n and np.isfinite(bed).all() and np.abs(bed).max() > 1e-4
+def test_every_effect_is_heard_and_is_the_same_each_time():
+    from sutradhar.audio.dsp import seed
+
+    for name in X.FOLEY:
+        seed(3)
+        x = np.asarray(X.effect(name))
+        assert np.isfinite(x).all() and np.abs(x).max() > 1e-3, name
+        seed(3)
+        assert np.array_equal(x, np.asarray(X.effect(name))), name
 
 
 def test_a_sound_cut_short_by_its_buffer_rings_out():
@@ -147,16 +141,3 @@ def test_the_finished_mix_tells_a_pause_between_words_from_a_cut():
     cut = x.copy()
     cut[int(2.0 * sr) :] *= 1e-3  # the sound is switched off and stays off
     assert G.abrupt_cuts(cut, sr, fade_out=0.5, stay_s=0.2)
-
-
-def test_the_lake_has_its_bed_and_its_foley():
-    """The lake's sounds: still water lapping as an ambience bed, and a crane's call, a bow
-    loosing, a hand scooping water and a body falling as named foley a timeline event can ask for."""
-    assert {"crane", "bow", "scoop", "fall"} <= set(X.FOLEY)
-    for name in ("crane", "bow", "scoop", "fall"):
-        x = np.asarray(X.FOLEY[name](1.0))
-        assert np.isfinite(x).all() and np.abs(x).max() > 1e-3
-    n = 48000
-    bed = np.asarray(X.BEDS["lake"](n, np.arange(n) / 48000.0))
-    assert bed.shape[0] == n and np.isfinite(bed).all() and np.abs(bed).max() > 1e-4
-    assert np.array_equal(np.asarray(X.FOLEY["crane"](1.0)), np.asarray(X.FOLEY["crane"](1.0)))

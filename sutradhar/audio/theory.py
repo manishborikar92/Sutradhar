@@ -34,15 +34,3 @@ SCALES: dict[str, list[int]] = {
     "pentatonic": [0, 2, 4, 7, 9],  # Bhupali: calm, open, safe for any mood
     "minor_pentatonic": [0, 3, 5, 7, 10],  # Malkauns-like: deep, night, meditation
 }
-
-
-def scale_note(scale: str, degree: int, octave: int = 0) -> float:
-    """Semitone offset of a scale degree (wraps into octaves): degree 7 = Sa' above."""
-    s = SCALES[scale]
-    o, d = divmod(degree, len(s))
-    return s[d] + 12 * (o + octave)
-
-
-def chord(scale: str, degree: int, size: int = 3, octave: int = 0) -> list[float]:
-    """Stacked-thirds chord on a scale degree, as semitone offsets from Sa."""
-    return [scale_note(scale, degree + 2 * k, octave) for k in range(size)]

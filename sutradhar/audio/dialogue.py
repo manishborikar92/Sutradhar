@@ -160,22 +160,6 @@ def speech_spans(voice: np.ndarray, sr: int = SR, floor_db: float = -40.0, bridg
     return [(a, b) for a, b in spans]
 
 
-def duck_envelope(n: int, spans: list[tuple[float, float]], sr: int = SR, lead: float = 0.3, release: float = 0.7) -> np.ndarray:
-    """0..1 per sample: how far into the duck the mix is. Each span eases in over `lead` s
-    before it starts and out over `release` s after it ends, on raised cosines."""
-    ts = np.arange(n) / sr
-    env = np.zeros(n)
-    for a, b in spans:
-        e = np.zeros(n)
-        e[(ts >= a) & (ts <= b)] = 1.0
-        i = (ts > a - lead) & (ts < a)
-        e[i] = 0.5 - 0.5 * np.cos(np.pi * (ts[i] - (a - lead)) / lead)
-        o = (ts > b) & (ts < b + release)
-        e[o] = 0.5 + 0.5 * np.cos(np.pi * (ts[o] - b) / release)
-        env = np.maximum(env, e)
-    return env
-
-
 def speech_band_db(x: np.ndarray, sr: int = SR, win: float = 0.4) -> np.ndarray:
     """dBFS of x in the speech band, every `win` s."""
     m = x.mean(axis=1) if x.ndim == 2 else x
@@ -215,33 +199,3 @@ def buried_lines(voice: np.ndarray, bed: np.ndarray, spans, min_db: float = 3.0,
         if float((m < min_db).mean()) > share:
             out.append(f"{a:.1f}-{z:.1f}s voice only {float(np.median(m)):.1f} dB over the mix")
     return out
-
-
-def clearing_dip(voice: np.ndarray, bed: np.ndarray, spans, target_db: float, max_db: float = 9.0, sr: int = SR, win: float = 0.2) -> np.ndarray:
-    """Extra dB to take off the bed, per sample, where a line's words would stand less than
-    `target_db` over it: the mixer riding the fader a little further for a quiet line or a
-    loud bar, and no further than `max_db`. Eased over each line so it never pumps."""
-    n = len(bed)
-    dip = np.zeros(n)
-    if target_db <= 0 or max_db <= 0:
-        return dip
-    v, b = speech_band_db(voice, sr, win), speech_band_db(bed, sr, win)
-    for a, z in spans:
-        i0, i1 = int(a / win), int(np.ceil(z / win))
-        vv, bb = v[i0:i1], b[i0:i1]
-        k = min(len(vv), len(bb))
-        talk = _talking(vv[:k])
-        if not talk.any():
-            continue
-        m = (vv[:k] - bb[:k])[talk]
-        need = float(np.clip(target_db - np.percentile(m, 30), 0.0, max_db))
-        if need <= 0:
-            continue
-        s0, s1 = int(max(0.0, a - 0.3) * sr), min(n, int((z + 0.5) * sr))
-        ramp = np.ones(s1 - s0)
-        r = min(int(0.3 * sr), len(ramp) // 3)
-        if r:
-            ramp[:r] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, r))
-            ramp[-r:] = ramp[:r][::-1]
-        dip[s0:s1] = np.maximum(dip[s0:s1], need * ramp)
-    return dip

@@ -29,7 +29,7 @@ from . import melody as M
 from . import sfx as X
 from .bed import colour_of, steady_bed
 from .dsp import SR, convolve_stereo, db, hall_ir, hp, lp, ring_out, samples, seed, to_stereo, tt
-from .theory import SCALES, chord, hz, scale_note
+from .theory import SCALES, hz
 
 FADE_IN, FADE_OUT = 0.4, 2.5  # the film's own first and last breath
 LEVEL_S, LEVEL_GLIDE_S = 1.6, 2.0  # the music's level is read over this long, and corrected this slowly
@@ -62,12 +62,6 @@ class Score:
     def hz(self, semi: float) -> float:
         """Frequency `semi` semitones from the tonic (Sa)."""
         return hz(semi, self.tonic)
-
-    def chord(self, scale: str, degree: int, size: int = 3, octave: int = 0) -> list[float]:
-        return [self.hz(s) for s in chord(scale, degree, size, octave)]
-
-    def note(self, scale: str, degree: int, octave: int = 0) -> float:
-        return self.hz(scale_note(scale, degree, octave))
 
     # -------------------------------------------------------------- placement
     def music(self, x: np.ndarray, t0: float, g: float = 1.0, p: float = 0.0, send: float = 0.3, label: str = "") -> None:
@@ -111,11 +105,6 @@ class Score:
     def pad(self, t0, t1, freqs, g=1.0, a=1.5, r=1.8, cutoff=1800, det=0.12, send=0.5, voices=5) -> None:
         """Sustained chord pad from t0 to t1 (attack a, release r)."""
         self.music(I.pad_tone(t1 - t0, freqs, a, r, cutoff, det, voices), t0, g, send=send)
-
-    def melody(self, notes, instrument: str = "bansuri", g: float = 0.8, p: float = 0.0, send: float = 0.6) -> None:
-        """notes: [(start, dur, freq, glide_from_freq_or_None), ...] on one of LEADS."""
-        for st, du, f, gl in notes:
-            self.music(LEADS[instrument](f, du, gl), st, g, p, send)
 
     def lead(
         self,
@@ -185,26 +174,11 @@ class Score:
             elif kind == "tin":
                 self.music(I.tabla_tin(), bt, 0.3 * g, 0.2, 0.1)
 
-    def heartbeat_drum(self, t0: float, t1: float, every: float = 1.0, g: float = 0.35, grow: float = 0.05) -> None:
-        """Slow low drum pulse (doubled like a heartbeat) that builds in level."""
-        for k, bt in enumerate(np.arange(t0, t1, every)):
-            self.music(I.drum_low(90, 45, 0.4, 0.2), bt, g + grow * k)
-            self.music(I.drum_low(90, 45, 0.3, 0.2), bt + 0.28, (g + grow * k) * 0.57)
-
-    def ostinato(self, t0: float, t1: float, freqs, step: float = 0.25, g: float = 0.22, bar: int = 8) -> None:
-        """Driving low-string ostinato; cycles through freqs every `bar` steps."""
-        for k, bt in enumerate(np.arange(t0, t1, step)):
-            f = freqs[(k // bar) % len(freqs)]
-            self.music(I.string_note(f, step * 0.96), bt, g * (1.1 if k % 4 == 0 else 0.7), send=0.15)
-
     def bell(self, t0, semi=24, g=0.45, p=0.0, dur=5.0) -> None:
         self.music(I.bell(self.hz(semi), dur), t0, g, p, send=0.75)
 
     def conch(self, t0, g=0.75) -> None:
         self.music(I.conch(3.4, self.hz(0)), t0, g, send=0.5, label="shankh")
-
-    def brass(self, t0, freqs, dur, g=0.9, cut0=400, cut1=3200, a=0.25, send=0.4) -> None:
-        self.music(I.brass(freqs, dur, 1.0, cut0, cut1, a), t0, g, send=send)
 
     # -------------------------------------------------------------- the story's moments
     def build_into(self, t_hit: float, dur: float = 1.8, damru: bool = True, g: float = 0.75) -> None:
@@ -234,11 +208,6 @@ class Score:
         for st, f, gam in notes:
             self.music(I.veena_pluck(f, 2.8, 0.6, gam), st, g, p, send)
 
-    def nadaswaram(self, notes, g: float = 0.7, p: float = 0.15, send: float = 0.5) -> None:
-        """notes: [(start, dur, freq, glide_from_or_None), ...] on the nadaswaram."""
-        for st, du, f, gl in notes:
-            self.music(I.nadaswaram(f, du, 1.0, gl), st, g, p, send, label="nadaswaram")
-
     def mridangam_pattern(self, t0: float, t1: float, pattern, step: float, g: float = 1.0, f: float | None = None) -> None:
         """Lay a mridangam pattern ('thom', 'nam', 'dhin', 'ta', 'chapu', 'gumki', '-' = rest)
         from t0 to t1 on a grid of `step` seconds."""
@@ -251,11 +220,6 @@ class Score:
                 self.music(I.mridangam(st, f), t, gain * g * (1.15 if k % len(pattern) == 0 else 1.0), -0.12, 0.12)
             k += 1
             t += step
-
-    def talam(self, times, g: float = 0.5, damp_every: int = 2) -> None:
-        """Cymbal strokes at times; every `damp_every`-th is choked (the ta-ki pair)."""
-        for k, t in enumerate(times):
-            self.music(I.talam(1.4, damp=bool(damp_every) and k % damp_every == 1), t, g, 0.3, 0.3)
 
     def shruti(self, t0: float, t1: float, semis=(0, 7, 12), g: float = 1.0) -> None:
         """Reed drone box on Sa-Pa-Sa' (or any semitones) from t0 to t1."""

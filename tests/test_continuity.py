@@ -72,7 +72,7 @@ def test_cut_requires_correct_sound_and_carry_length():
 
 def test_contacts_fully_decay():
     s = Score(7)
-    for i, name in enumerate(("hoof", "heavy", "bare", "chime")):
+    for i, name in enumerate(("step", "thud", "wood", "chime")):
         s.music(sfx.FOLEY[name](1), 0.25 + i)
     assert not stops_while_ringing(s.dry, SR)
 

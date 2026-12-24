@@ -1,9 +1,8 @@
 """Synthesized instruments. Each function returns a mono or stereo numpy array at SR.
 
-Classical colour (tanpura, bansuri, santoor, tabla, damru, shankh, temple bells, veena,
-nadaswaram, mridangam, talam, shruti box), folk colour (dotara, khol, swarmandal, jaltarang,
-morsing, kanjira, ravanhatta, dholak, manjira, ghungroo) and cinematic layers (pads, brass,
-taiko-style low drums, string ostinato). Place them in time with ``Score.put``.
+Classical colour (tanpura, bansuri, santoor, sitar, tabla, damru, shankh, temple bells, veena,
+mridangam, shruti box), folk colour (dotara, khol, swarmandal, jaltarang, ravanhatta, dholak) and
+the layers under them (pads, low drums). Place them in time with ``Score.music``.
 
 Every instrument is registered under the name a bible uses for it (``@instrument("tabla")``),
 and every one a score plays is recorded in ``PLAYED``: the sound gate holds a film to the band
@@ -17,7 +16,7 @@ from functools import wraps
 
 import numpy as np
 
-from .dsp import SR, bp, env_adsr, env_ar, hp, lp, noise, pan, ring_out, rng, samples, tt, tv_lp
+from .dsp import SR, bp, env_adsr, env_ar, hp, lp, noise, pan, ring_out, rng, samples, tt
 from .theory import hz
 
 PLAYED: set[str] = set()  # instruments sounded since the last Score was made (Score resets it)
@@ -193,34 +192,6 @@ def damru_roll(dur: float, rate0: float = 8, rate1: float = 22) -> np.ndarray:
     return out
 
 
-@instrument("brass")
-def brass(freqs, dur: float, g: float = 1.0, cut0: float = 400, cut1: float = 3200, a: float = 0.25) -> np.ndarray:
-    """Cinematic brass swell: detuned saws through an opening filter (stereo)."""
-    n = samples(dur)
-    t = tt(n)
-    y = np.zeros((n, 2))
-    for i, f in enumerate(freqs):
-        for v, d in enumerate([-0.07, 0.0, 0.07]):
-            fv = f * 2 ** (d / 12)
-            s = np.zeros(n)
-            for h in range(1, int(min(30, 7000 / fv)) + 1):
-                s += np.sin(2 * np.pi * fv * h * t) / h
-            y += pan(s, (v - 1) * 0.5 + (i % 2 - 0.5) * 0.3) / 3
-    fcurve = cut0 + (cut1 - cut0) * np.clip(t / (dur * 0.35), 0, 1) ** 0.7 * np.exp(-t / (dur * 1.6))
-    y = tv_lp(y, fcurve)
-    y *= env_adsr(n, a, 0.4, 0.7, dur * 0.4)[:, None]
-    return np.tanh(y / len(freqs) * 1.8) * 0.6 * g
-
-
-@instrument("strings")
-def string_note(f: float, dur: float = 0.24, cutoff: float = 900) -> np.ndarray:
-    """A quick bowed-string stab for driving ostinatos."""
-    n = samples(dur)
-    t = tt(n)
-    s = sum(np.sin(2 * np.pi * f * h * t) / h for h in range(1, 14))
-    return lp(s, cutoff) * env_ar(n, 0.01, dur * 0.5)
-
-
 @instrument("shankh")
 def conch(dur: float = 3.4, f: float = hz(0)) -> np.ndarray:
     """Shankh: a buzzy horn through mouth formants, rising slightly as it opens."""
@@ -285,26 +256,6 @@ def veena_pluck(f: float, dur: float = 2.8, bright: float = 0.6, gamaka: float =
     return y * env_ar(n, 0.002, 6) * 0.5
 
 
-@instrument("nadaswaram")
-def nadaswaram(f: float, dur: float, g: float = 1.0, glide_from: float | None = None, vib: float = 0.18) -> np.ndarray:
-    """Double-reed temple oboe: bright buzzing harmonics, strong formants, wide vibrato."""
-    n = samples(dur)
-    t = tt(n)
-    f0 = np.full(n, f)
-    if glide_from:
-        f0 = f + (glide_from - f) * np.exp(-t / 0.09)
-    vibrato = 1 + 0.006 * vib * 5 * np.sin(2 * np.pi * 5.6 * t) * np.clip(t / 0.35, 0, 1)
-    ph = 2 * np.pi * np.cumsum(f0 * vibrato) / SR
-    y = np.zeros(n)
-    for h in range(1, 24):
-        if f * h > 9500:
-            break
-        y += (1 / h**0.65) * np.sin(h * ph)
-    y = y + 0.18 * noise(n) * np.clip(1 - t / 0.08, 0, 1)
-    out = bp(y, 600, 1400, 1) * 1.2 + bp(y, 2200, 3600, 1) * 0.8 + lp(y, 500, 1) * 0.4
-    return out * env_adsr(n, 0.05, 0.1, 0.85, 0.12) * 0.22 * g
-
-
 @instrument("mridangam")
 def mridangam(stroke: str = "thom", f: float = 220.0) -> np.ndarray:
     """Mridangam strokes: thom (open bass, pitch drops), nam (ringing treble), dhin (both),
@@ -346,19 +297,6 @@ def mridangam(stroke: str = "thom", f: float = 220.0) -> np.ndarray:
     else:  # ta / ki: damped
         y = pad(treble(f, 0.05, 0.4), click(0.6))
     return y * 0.5
-
-
-@instrument("talam")
-def talam(dur: float = 1.4, damp: bool = False) -> np.ndarray:
-    """Small hand cymbals (talam / jalra): bright inharmonic ring, choked when damp."""
-    n = samples(dur)
-    t = tt(n)
-    dec = 0.07 if damp else 0.55
-    y = np.zeros(n)
-    for r, a in [(1.0, 1), (1.47, 0.7), (2.09, 0.6), (2.56, 0.5), (3.31, 0.35), (4.18, 0.25)]:
-        y += a * np.sin(2 * np.pi * 2650 * r * t + r) * np.exp(-t / (dec / r**0.3))
-    y += 0.3 * hp(noise(n), 5000, 2) * np.exp(-t / (dec * 0.4))
-    return y * 0.12
 
 
 @instrument("shruti box")
@@ -457,37 +395,6 @@ def jaltarang(f: float, dur: float = 1.8, wobble: float = 1.0) -> np.ndarray:
     return y * 0.32
 
 
-@instrument("morsing")
-def morsing(f: float, dur: float = 0.35, vowel: float = 0.5) -> np.ndarray:
-    """Jaw harp: a buzzing reed whose overtones the mouth sweeps like a vowel (vowel 0..1 sets
-    where the sweep lands): the springy boing of South Indian percussion."""
-    n = samples(dur)
-    t = tt(n)
-    ph = 2 * np.pi * f * t
-    buzz = np.sign(np.sin(ph)) * 0.5 + 0.5 * np.sin(ph)
-    fc = 700 + 1500 * vowel * (1 - np.exp(-t / 0.06)) + 200 * np.sin(2 * np.pi * 7 * t)
-    from .dsp import tv_bp
-
-    y = tv_bp(buzz, fc, q=6) * 2.2 + lp(buzz, 300, 1) * 0.3
-    return y * env_ar(n, 0.003, dur * 0.45) * 0.4
-
-
-@instrument("kanjira")
-def kanjira(stroke: str = "open") -> np.ndarray:
-    """Frame drum with one pair of jingles: open (a bending boom), slap (dry), jingle (a shake)."""
-    n = samples(0.7)
-    t = tt(n)
-    jingle = sum(np.sin(2 * np.pi * f0 * t + f0) for f0 in (3900, 5230, 6610)) * hp(noise(n), 4000) * np.exp(-t / 0.07)
-    if stroke == "open":
-        fr = 170 + 120 * np.exp(-t / 0.03) + 40 * (1 - np.exp(-t / 0.2))
-        y = np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t / 0.2) + jingle * 0.25
-    elif stroke == "slap":
-        y = bp(noise(n), 600, 3000, 2) * np.exp(-t / 0.015) * 1.2 + jingle * 0.3
-    else:
-        y = jingle * 0.7
-    return y * 0.42
-
-
 @instrument("ravanhatta")
 def ravanhatta(f: float, dur: float, glide_from: float | None = None, g: float = 1.0) -> np.ndarray:
     """Rajasthani bowed fiddle: a coarse horsehair bow on a coconut-shell body, raspy and
@@ -529,31 +436,3 @@ def dholak(stroke: str = "dha") -> np.ndarray:
         treb = np.sin(2 * np.pi * f0 * t) * np.exp(-t / (0.12 if stroke != "ta" else 0.04)) + 0.4 * np.sin(2 * np.pi * f0 * 1.73 * t) * np.exp(-t / 0.05)
         treb += hp(noise(n), 2800) * np.exp(-t / 0.006) * 0.5
     return np.tanh((bass + 0.6 * treb) * 1.2) * 0.5
-
-
-@instrument("manjira")
-def manjira(open_: bool = True) -> np.ndarray:
-    """Pair of thick brass hand cymbals: a sweet high ring (open) or a choked chik (closed)."""
-    n = samples(1.6 if open_ else 0.2)
-    t = tt(n)
-    dec = 0.6 if open_ else 0.025
-    y = sum(a * np.sin(2 * np.pi * 3520 * r * t + 2 * r) * np.exp(-t / (dec / r**0.4)) for r, a in ((1.0, 1), (1.33, 0.6), (1.79, 0.45), (2.4, 0.3)))
-    y += hp(noise(n), 6000, 2) * np.exp(-t / (dec * 0.3)) * 0.4
-    return y * 0.1
-
-
-@instrument("ghungroo")
-def ghungroo(dur: float = 0.4, density: float = 1.0) -> np.ndarray:
-    """Ankle bells shaken by a dancer's step: a cluster of tiny bright bells, each a short ring."""
-    n = samples(dur + 0.3)
-    out = np.zeros(n)
-    count = max(3, int(22 * density * dur / 0.4))
-    r = rng()
-    for _ in range(count):
-        s = samples(r.uniform(0, dur) * r.uniform(0.3, 1.0))
-        m = samples(0.18)
-        t = tt(m)
-        f0 = r.uniform(4200, 7800)
-        b = (np.sin(2 * np.pi * f0 * t) + 0.4 * np.sin(2 * np.pi * f0 * 1.51 * t)) * np.exp(-t / r.uniform(0.02, 0.06))
-        out[s : s + m] += b[: n - s] * r.uniform(0.4, 1.0)
-    return hp(out, 3000, 1) * 0.08

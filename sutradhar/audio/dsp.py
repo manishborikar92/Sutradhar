@@ -77,19 +77,6 @@ def noise(n: int, ch: int = 1) -> np.ndarray:
     return _rng.standard_normal(n) if ch == 1 else _rng.standard_normal((n, ch))
 
 
-def tv_lp(x: np.ndarray, f_curve: np.ndarray, block: int = 512) -> np.ndarray:
-    """Time-varying low-pass: a biquad per block with carried filter state."""
-    y = np.zeros_like(x)
-    zi = None
-    for i in range(0, len(x), block):
-        f = float(np.clip(f_curve[min(i, len(f_curve) - 1)], 20, SR * 0.45))
-        sos = butter(2, f, "low", fs=SR, output="sos")
-        if zi is None or zi.shape[0] != sos.shape[0]:
-            zi = np.zeros((sos.shape[0], 2) + x.shape[1:])
-        y[i : i + block], zi = sosfilt(sos, x[i : i + block], axis=0, zi=zi)
-    return y
-
-
 def tv_bp(x: np.ndarray, fc_curve: np.ndarray, q: float = 2.0, block: int = 512) -> np.ndarray:
     """Time-varying band-pass (sweeps, whooshes, wind)."""
     y = np.zeros_like(x)
@@ -102,11 +89,6 @@ def tv_bp(x: np.ndarray, fc_curve: np.ndarray, q: float = 2.0, block: int = 512)
             zi = np.zeros((sos.shape[0], 2) + x.shape[1:])
         y[i : i + block], zi = sosfilt(sos, x[i : i + block], axis=0, zi=zi)
     return y
-
-
-def curve(ts: np.ndarray, points) -> np.ndarray:
-    """Piecewise-linear automation over the time axis ts from [(sec, value), ...]."""
-    return np.interp(ts, [p[0] for p in points], [p[1] for p in points])
 
 
 def hall_ir(sec: float = 3.2, bright: float = 6000.0) -> np.ndarray:

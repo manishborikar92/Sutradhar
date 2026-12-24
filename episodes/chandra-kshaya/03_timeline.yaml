@@ -181,14 +181,6 @@ events:
   t: 18.4
   type: soul
   gain: 0.28
-- id: swing-creak-1
-  t: 22.5
-  type: creak
-  gain: 0.22
-- id: swing-creak-2
-  t: 24.4
-  type: creak
-  gain: 0.2
 - id: sisters-step-1
   t: 28.25
   type: step
@@ -246,14 +238,6 @@ events:
   t: 61.95
   type: impact
   gain: 0.32
-- id: map-unroll
-  t: 68.15
-  type: unroll
-  gain: 0.32
-- id: shore-wave
-  t: 70.3
-  type: wave
-  gain: 0.3
 - id: tapas-sits
   t: 74.8
   type: cloth
@@ -279,10 +263,6 @@ events:
   t: 88.6
   type: chime
   gain: 0.28
-- id: boon-wave
-  t: 94.79
-  type: wave
-  gain: 0.5
 - id: somnath-bell
   t: 99.0
   type: chime
@@ -291,10 +271,6 @@ events:
   line: somnath
   word: सोमनाथ
   occurrence: 1
-- id: lamps-flutter
-  t: 100.7
-  type: lamp
-  gain: 0.3
 - id: light-returns
   t: 102.95
   type: soul
