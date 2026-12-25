@@ -62,7 +62,7 @@ videos:
   youtube:
     title: Chaand kyon ghatta-badhta hai? Chandra ko Daksha ka shraap
     marker: sutradhar-r3adf1a6f4269
-    publish_at: '2026-12-27T13:00:00Z'
+    publish_at: '2026-12-28T13:00:00Z'
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: SmCQzne6qVU
     url: https://youtu.be/SmCQzne6qVU
@@ -144,6 +144,9 @@ videos:
   - at: '2026-12-25T02:39:21Z'
     status: scheduled
     why: moved from 2026-12-26T13:00:00Z to 2026-12-27T13:00:00Z
+  - at: '2026-12-25T03:28:44Z'
+    status: scheduled
+    why: moved from 2026-12-27T13:00:00Z to 2026-12-28T13:00:00Z
 - slug: ketaki-curse
   story:
     id: ketaki-curse
@@ -200,7 +203,7 @@ videos:
   youtube:
     title: Shiv par Ketaki ka phool kyon nahi chadhta? Ek jhoothi gawahi
     marker: sutradhar-r2ccd775acb52
-    publish_at: '2026-12-25T13:00:00Z'
+    publish_at: '2026-12-26T13:00:00Z'
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: OvX2IUQ1wzs
     url: https://youtu.be/OvX2IUQ1wzs
@@ -314,6 +317,9 @@ videos:
   - at: '2026-12-24T11:46:45Z'
     status: scheduled
     why: private, public at 2026-12-25T13:00:00Z
+  - at: '2026-12-25T03:28:36Z'
+    status: scheduled
+    why: moved from 2026-12-25T13:00:00Z to 2026-12-26T13:00:00Z
 - slug: dadhichi-vajra
   story:
     id: dadhichi-vajra
@@ -535,7 +541,7 @@ videos:
     canvas: 1.2.1
   youtube:
     title: Sampati ke pankh kaise jale? Jatayu ke bade bhai ki kahani
-    publish_at: '2026-12-29T13:00:00Z'
+    publish_at: '2026-12-30T13:00:00Z'
     marker: sutradhar-r8d39a5294eb8
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: 2bavdQenC6c
@@ -588,6 +594,9 @@ videos:
   - at: '2026-12-25T02:58:23Z'
     status: scheduled
     why: private, public at 2026-12-29T13:00:00Z
+  - at: '2026-12-25T03:28:51Z'
+    status: scheduled
+    why: moved from 2026-12-29T13:00:00Z to 2026-12-30T13:00:00Z
 - slug: kirata-arjuna
   story:
     id: kirata-arjuna
