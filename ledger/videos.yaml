@@ -62,7 +62,7 @@ videos:
   youtube:
     title: Chaand kyon ghatta-badhta hai? Chandra ko Daksha ka shraap
     marker: sutradhar-r3adf1a6f4269
-    publish_at: '2026-12-26T13:00:00Z'
+    publish_at: '2026-12-27T13:00:00Z'
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: SmCQzne6qVU
     url: https://youtu.be/SmCQzne6qVU
@@ -141,6 +141,9 @@ videos:
   - at: '2026-12-24T14:50:52Z'
     status: scheduled
     why: private, public at 2026-12-26T13:00:00Z
+  - at: '2026-12-25T02:39:21Z'
+    status: scheduled
+    why: moved from 2026-12-26T13:00:00Z to 2026-12-27T13:00:00Z
 - slug: ketaki-curse
   story:
     id: ketaki-curse
@@ -513,12 +516,41 @@ videos:
       is. As he says it, his wings grow back.'
     notes: One incident on the mountain, with the sun race told by Sampati himself as the memory at its heart. The
       sage Nishakara's prophecy (59-62) is folded into one line, and the leap of Hanuman that follows is left out.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261221T132237
     at: '2026-12-21T13:22:38Z'
     slug: sampati-wings
   topic: The eagle who burned his wings for his brother
+  source_commit: 39b62b3
+  approved_at: '2026-12-25T02:54:37Z'
+  sha256: 749822471f733357d7fdbcdb74ae9df5602b2038ac288a6935e5ab7be82097ab
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: Sampati ke pankh kaise jale? Jatayu ke bade bhai ki kahani
+    publish_at: '2026-12-29T13:00:00Z'
+    marker: sutradhar-r8d39a5294eb8
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: 2bavdQenC6c
+    url: https://youtu.be/2bavdQenC6c
+    privacy: private
+    uploaded_at: '2026-12-25T02:57:06Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-25T02:58:13Z'
+    captions_id: AUieDaYUJEAUnA87h3tlTgfWkpWrY0K43auO1ZoH5AE2vmhA5qgGsg
+    captions: uploaded
+    playlist: ram-hanuman
+  costs:
+    renders: 3.0
+    render_seconds: 2489.25
   history:
   - at: '2026-12-21T13:22:38Z'
     status: claimed
@@ -526,6 +558,36 @@ videos:
   - at: '2026-12-21T13:22:38Z'
     status: in_production
     why: run run-20261221T132237
+  - at: '2026-12-24T18:17:40Z'
+    status: failed
+    why: 'parked: film failed 3 fixes in run run-20261221T160116'
+  - at: '2026-12-25T01:53:27Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-25T02:12:57Z'
+    status: produced
+    why: watched again and passed its review
+  - at: '2026-12-25T02:12:59Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-25T02:39:50Z'
+    status: packaged
+    why: given 2026-12-29T13:00:00Z
+  - at: '2026-12-25T02:53:50Z'
+    status: packaged
+    why: watched again and passed its review
+  - at: '2026-12-25T02:54:37Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-25T02:54:38Z'
+    status: uploading
+    why: upload started for 2026-12-29T13:00:00Z
+  - at: '2026-12-25T02:57:06Z'
+    status: uploaded
+    why: YouTube id 2bavdQenC6c
+  - at: '2026-12-25T02:58:23Z'
+    status: scheduled
+    why: private, public at 2026-12-29T13:00:00Z
 - slug: kirata-arjuna
   story:
     id: kirata-arjuna
@@ -565,7 +627,7 @@ videos:
       offers flowers to a clay image of Shiva, the garland appears on the hunter's head. Shiva, pleased with a fighter
       who would not give up, gives him the Pashupata weapon.
     notes: One encounter. Indra's visit before it and the other gods' weapons after it are left out.
-  status: scheduled
+  status: verified
   claim:
     by: run-20261222T101314
     at: '2026-12-22T10:13:14Z'
@@ -589,7 +651,7 @@ videos:
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: 9z07WUIc808
     url: https://youtu.be/9z07WUIc808
-    privacy: private
+    privacy: public
     uploaded_at: '2026-12-23T15:21:39Z'
     upload_status: processed
     thumbnail: set
@@ -628,6 +690,9 @@ videos:
   - at: '2026-12-23T15:22:56Z'
     status: scheduled
     why: private, public at 2026-12-24T13:00:00Z
+  - at: '2026-12-24T17:49:47Z'
+    status: verified
+    why: public on the channel
 - slug: bhima-hanuman-tail
   story:
     id: bhima-hanuman-tail
