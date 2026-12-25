@@ -65,3 +65,15 @@ export function posed(rig, keys, t, x, ground, scale, { flip = false, seed = 3, 
   if (wreath != null) p.wreath = wreath; // a garland laid on the head: 0 none, 1 there
   return rig.plant(p, ground);
 }
+
+/**
+ * A creature that is not a person (a bird, a beast) put on the stage in the place's light, over its rig's own
+ * resting joints. ground: where it stands, or, `aloft`, the height its body hangs at; rot turns it. If its rig
+ * says who it is (`rig.bird`) and where its head is (`rig.look`), it is registered as seen there, as far as its body comes (`rig.ends`).
+ */
+export function creature(fr, rig, pose, { x, ground, scale = 1, flip = false, rot = 0, aloft = false, alpha = 1 }) {
+  const { ctx } = fr, p = { ...pose, j: { ...rig.rest?.j, ...pose.j }, root: { x, y: aloft ? ground : 0, scale, flip, rot } }, q = aloft ? p : rig.plant(p, ground);
+  ctx.save(); ctx.globalAlpha *= alpha; drawLit(fr, rig, q, { x, ground, scale, aloft }); ctx.restore();
+  if (rig.bird && rig.look) { const [hx, hy, r] = rig.look; fr.appear(ctx, rig.bird, ...rig.point(q, 'head', [hx, hy]), r * scale, { alpha, reach: rig.ends?.map(([part, xy]) => rig.point(q, part, xy)) }); }
+  return q;
+}

@@ -18,6 +18,8 @@ const KIN = new Map();
  * claims is one the rig really draws. They also explain a likeness: the marks two figures share.
  */
 export const MARKS = {
+  'monkey face': (c) => !!c.vanara,
+  'golden fur': (c) => { if (!c.vanara) return false; const [r, g, b] = rgb(c.skin); return r > 180 && g > 110 && b < 90; },
   'four faces': (c) => (c.heads ?? 1) >= 4,
   'four arms': (c) => (c.arms ?? 2) >= 4,
   'long beard': (c) => c.face?.beard?.style === 'long',
@@ -44,6 +46,7 @@ export const MARKS = {
   'wild hair': (c) => c.hair?.style === 'wild',
   'curled hair': (c) => c.hair?.style === 'curls',
   'veiled': (c) => c.hair?.style === 'veil',
+  'parted hair': (c) => !!c.hair?.parted,
   'braid': (c) => !!c.female && (c.hair?.style ?? 'braid') === 'braid',
   'third eye': (c) => !!c.face?.thirdEye,
   'blue throat': (c) => !!c.face?.throat,

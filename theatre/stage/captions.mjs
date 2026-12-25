@@ -13,6 +13,7 @@ const INK = [44, 35, 30];
 const FONT = 'Noto Sans Devanagari';
 const WEIGHT = 700;
 const { max_line_width: MAX_LINE_W, bottom_y: BOTTOM } = FORMAT.captions;
+const SMALLEST = 46; // px: a caption is never set smaller
 const LINE_GAP = 15;
 
 const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
@@ -55,11 +56,29 @@ function measure(c, segs, px) {
   return { w, widths, asc, desc };
 }
 
+/** A row that does not fit on one line even at the smallest size a caption is set in. */
+function tooWide(c, row) {
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); const { w } = measure(c, [{ text: row, active: false }], SMALLEST); c.restore();
+  return w > MAX_LINE_W;
+}
+
+/** The row in two, at the comma nearest its middle, or at the word nearest it. */
+function halves(row) {
+  const toks = row.split(/\s+/), mid = row.length / 2;
+  let best = null, cost = Infinity;
+  for (let i = 1; i < toks.length; i++) {
+    const left = toks.slice(0, i).join(' '), d = Math.abs(left.length - mid) - (/[,।?!]$/.test(left) ? row.length / 4 : 0);
+    if (d < cost) { cost = d; best = [left, toks.slice(i).join(' ')]; }
+  }
+  return best || [row];
+}
+
 /** Draw one caption ({ text | lines, words: [[word, t0, t1], ...] }) at opacity a, at time t. */
 export function caption(c, x, a, t = null) {
   if (a <= 0.01) return null;
-  const rows = lines(x);
+  let rows = lines(x);
   if (!rows.length) return null;
+  if (rows.length === 1 && tooWide(c, rows[0])) rows = halves(rows[0]);
   const meta = Array.isArray(x.words) ? x.words : [];
   let wi = 0;
   const segRows = rows.map((row) => {
@@ -80,7 +99,7 @@ export function caption(c, x, a, t = null) {
   let ms = segRows.map((r) => measure(c, r, px));
   let maxW = Math.max(...ms.map((m) => m.w));
   if (maxW > MAX_LINE_W) {
-    px = Math.max(46, Math.round(54 * (MAX_LINE_W / maxW)));
+    px = Math.max(SMALLEST, Math.round(54 * (MAX_LINE_W / maxW)));
     ms = segRows.map((r) => measure(c, r, px));
     maxW = Math.max(...ms.map((m) => m.w));
   }

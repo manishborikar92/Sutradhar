@@ -63,9 +63,10 @@ export class Frame {
    * Say that a character is on screen though no puppet of theirs is drawn: the moon's face is
    * Chandra, a jyotirlinga is Shiva, a shadow on the cloth is whoever casts it. (x, y, r) is
    * where, in `ctx`'s current transform; with no place the whole frame. The continuity check
-   * reads it; a thumbnail frames only puppets (key).
+   * reads it; a thumbnail frames only puppets and creatures (key): a creature gives `reach`, the points
+   * its body comes to.
    */
-  appear(ctx, id, x = null, y = null, r = 80, { alpha = 1 } = {}) {
+  appear(ctx, id, x = null, y = null, r = 80, { alpha = 1, reach = null } = {}) {
     if (!this.subjects || alpha < 0.3) return;
     if (x == null) {
       this.subjects.push({ id, box: [0, 0, W, H], headC: [W / 2, H / 2], headR: 0, alpha, key: false });
@@ -73,7 +74,12 @@ export class Frame {
     }
     const m = ctx.getTransform();
     const cx = m.a * x + m.c * y + m.e, cy = m.b * x + m.d * y + m.f, rr = r * Math.hypot(m.a, m.b);
-    this.subjects.push({ id, box: [cx - rr, cy - rr, cx + rr, cy + rr], headC: [cx, cy], headR: rr, alpha, key: false });
+    const box = [cx - rr, cy - rr, cx + rr, cy + rr];
+    for (const [px, py] of reach ?? []) {
+      const u = m.a * px + m.c * py + m.e, v = m.b * px + m.d * py + m.f;
+      box[0] = Math.min(box[0], u); box[1] = Math.min(box[1], v); box[2] = Math.max(box[2], u); box[3] = Math.max(box[3], v);
+    }
+    this.subjects.push({ id, box, headC: [cx, cy], headR: rr, alpha, key: !!reach });
   }
 
   emissive(draw) {

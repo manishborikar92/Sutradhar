@@ -18,3 +18,20 @@ export const muka = Object.freeze({
   about: 'Muka, a danava in the shape of a wild boar: black and huge, a ridge of bristles, long tusks and burning eyes.',
   prop: 'demonBoar',
 });
+
+/** Sampati, king of the vultures and elder brother of Jatayu: he lost his wings shielding him from the sun and had
+ * them back when he told the search party where Sita was (Valmiki Ramayana, Kishkindha 56-63).
+ * Drawn by sampatiStands() and sampatiFlies() in theatre/cast/flock.mjs. */
+export const sampati = Object.freeze({
+  id: 'sampati',
+  about: 'Sampati, the great old vulture of the Vindhya: dark brown and golden-winged, a cream ruff, a hooked gold beak and a small gold crown; his new wings are tawny red.',
+  prop: 'sampatiStands',
+});
+
+/** Jatayu, his younger brother, who died fighting Ravana for Sita (Valmiki Ramayana, Aranya 50-68).
+ * Drawn by jatayuStands() and jatayuFlies() in theatre/cast/flock.mjs. */
+export const jatayu = Object.freeze({
+  id: 'jatayu',
+  about: 'Jatayu, the younger of the vulture brothers: smaller, slate blue with a white ruff, a blue crest swept back from his head and no crown.',
+  prop: 'jatayuStands',
+});

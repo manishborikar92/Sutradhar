@@ -34,8 +34,8 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
   if (fr.facts && !aloft) fr.facts.shadows.push({ id: rig.identity?.id ?? '', of: caster.identity?.id ?? '', story: shadow?.story ?? null, foot: [Math.round(x), Math.round(ground)], from, lean, strength });
   if (!F) { F = canvas(W, H); FX = F.getContext('2d'); M = canvas(W, H); MX = M.getContext('2d'); B = canvas(W * SOFT, H * SOFT); BX = B.getContext('2d'); D = canvas(W * SOFT, H * SOFT); DX = D.getContext('2d'); }
   // only the part of the frame the figure and its shadow can reach is worked on
-  const px = m.a * x + m.c * ground + m.e, py = m.b * x + m.d * ground + m.f, reach = 460 * u * k;
-  const x0 = Math.floor(clamp(px - reach, 0, W)), x1 = Math.ceil(clamp(px + reach, 0, W)), y0 = Math.floor(clamp(py - 660 * u * k, 0, H)), y1 = Math.ceil(clamp(py + 260 * u * k, 0, H));
+  const px = m.a * x + m.c * ground + m.e, py = m.b * x + m.d * ground + m.f, reach = (rig.reach ?? 460) * u * k; // a rig wider than a person says so
+  const x0 = Math.floor(clamp(px - reach, 0, W)), x1 = Math.ceil(clamp(px + reach, 0, W)), y0 = Math.floor(clamp(py - Math.max(660, rig.reach ?? 0) * u * k, 0, H)), y1 = Math.ceil(clamp(py + Math.max(260, aloft ? rig.reach ?? 0 : 0) * u * k, 0, H));
   const box = [x0, y0, x1 - x0, y1 - y0];
   if (box[2] < 2 || box[3] < 2) return;
   const lay = (to, img, ox = 0, oy = 0) => to.drawImage(img, ...box, x0 + ox, y0 + oy, box[2], box[3]);
@@ -59,6 +59,12 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
   const o = 6 * scale * k;
   MX.reset(); lay(MX, F); MX.globalCompositeOperation = 'source-in'; MX.fillStyle = lit.rim; MX.fillRect(...box);
   MX.globalCompositeOperation = 'destination-out'; lay(MX, F, -from * o, o * 0.7);
+  if (rig.reach) { // wide wings cross the frame's edge, and where the frame cuts them is not an edge of theirs
+    const s = Math.ceil(o) + 1;
+    if (from > 0 && x1 === W) MX.clearRect(W - s, 0, s, H);
+    if (from < 0 && x0 === 0) MX.clearRect(0, 0, s, H);
+    if (y0 === 0) MX.clearRect(0, 0, W, s);
+  }
   soft((b) => { b.drawImage(F, ...box, x0 * SOFT, y0 * SOFT, box[2] * SOFT, box[3] * SOFT); b.globalCompositeOperation = 'source-in'; b.fillStyle = 'rgb(255,214,140)'; b.fillRect(0, 0, B.width, B.height); }, 17, 0.5);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); lay(c, F);
   c.globalCompositeOperation = 'screen'; c.globalAlpha *= 0.95; lay(c, M); c.restore();
