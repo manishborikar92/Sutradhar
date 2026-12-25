@@ -158,11 +158,13 @@ class YouTube:
             snippet["position"] = position
         self.call("POST", "/playlistItems", params={"part": "snippet"}, body={"snippet": snippet})
 
-    def hide_video(self, item: dict) -> None:
-        """Make a video private, and take any publish date off it. An update replaces the whole
-        status, so what it says now is sent back with it."""
+    def hide_video(self, item: dict, publish_at: str = "") -> None:
+        """Make a video private, and take any publish date off it, or give it `publish_at`. An
+        update replaces the whole status, so what it says now is sent back with it."""
         keep = ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia")
         status = {k: item["status"][k] for k in keep if k in item["status"]} | {"privacyStatus": "private"}
+        if publish_at:
+            status["publishAt"] = publish_at
         self.call("PUT", "/videos", params={"part": "status"}, body={"id": item["id"], "status": status})
 
     def hide_playlist(self, item: dict) -> None:

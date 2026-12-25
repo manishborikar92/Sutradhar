@@ -11,6 +11,7 @@ youtube publish <slug>       upload privately and schedule at the next free slot
 youtube verify <slug>        check scheduled settings, text, captions, playlist and the local thumbnail record
 youtube sync                 compare the records and the roadmap with the channel; correct the records
 youtube place <slug>         put a film on the channel into its playlist, at its place in the story
+youtube move <slug> --to <day> [--yes]  give a film another day (YYYY-MM-DD); shows the change first
 youtube hide <id>... [--yes] make the named videos and playlists private; shows them first
 """
 
@@ -65,13 +66,13 @@ def metadata(root: Path, slug: str) -> int:
     return 0
 
 
-def youtube(root: Path, action: str, args: list[str], *, enable: bool = False, yes: bool = False) -> int:
+def youtube(root: Path, action: str, args: list[str], *, enable: bool = False, yes: bool = False, to: str = "") -> int:
     if action == "auth":
         from .auth import authorize
 
         authorize(root)
         return 0
-    if action in ("plan", "publish", "verify", "place") and len(args) != 1:
+    if action in ("plan", "publish", "verify", "place", "move") and len(args) != 1:
         print(f"sutradhar: youtube {action} needs one episode slug")
         return 1
     if action == "plan":
@@ -105,6 +106,10 @@ def youtube(root: Path, action: str, args: list[str], *, enable: bool = False, y
         return 0 if not problems else 2
     if action == "place":
         rep = PB.place(root, args[0], yt)
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0 if not rep["problems"] else 2
+    if action == "move":
+        rep = PB.move(root, args[0], to, yt, yes=yes)
         print(json.dumps(rep, indent=2, ensure_ascii=False))
         return 0 if not rep["problems"] else 2
     if action == "hide":

@@ -29,6 +29,21 @@ def parse(s: str) -> datetime:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(UTC)
 
 
+def slot_on(day: str, slot: str, tz: str) -> str:
+    """The slot of one day (YYYY-MM-DD in the channel's zone), as UTC, RFC 3339."""
+    d = datetime.strptime(day, "%Y-%m-%d")
+    hh, mm = (int(x) for x in slot.split(":"))
+    return iso(datetime(d.year, d.month, d.day, hh, mm, tzinfo=zone(tz)))
+
+
+def is_free(at: str, tz: str, taken: list[str], lead_minutes: int, now: datetime | None = None) -> bool:
+    """No other film that day, and at least lead_minutes away."""
+    z, t = zone(tz), parse(at)
+    return t - (now or datetime.now(UTC)) >= timedelta(minutes=lead_minutes) and t.astimezone(z).date() not in {
+        parse(x).astimezone(z).date() for x in taken if x
+    }
+
+
 def next_slot(slot: str, tz: str, taken: list[str], lead_minutes: int, now: datetime | None = None) -> str:
     """The first day's slot (UTC, RFC 3339) that is free and at least lead_minutes away."""
     z = zone(tz)

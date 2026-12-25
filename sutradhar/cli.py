@@ -36,7 +36,7 @@ Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar metadata <slug>  check the release text, write episodes/<slug>/metadata.md
     python -m sutradhar package <slug>   check 04_release.yaml, build build/<slug>/release
     python -m sutradhar youtube auth | check [--enable] | plan <slug> | publish <slug> | verify <slug> | sync
-    python -m sutradhar youtube place <slug> | hide <video or playlist id>... [--yes]
+    python -m sutradhar youtube place <slug> | move <slug> --to <day> [--yes] | hide <video or playlist id>... [--yes]
 
 The roadmap (ledger/roadmap.yaml: the playlists, and the films made next)
     python -m sutradhar roadmap show
@@ -311,10 +311,11 @@ def build_parser() -> argparse.ArgumentParser:
     md = sub.add_parser("metadata", help="check the release text and write the metadata sheet")
     md.add_argument("slug")
     yt = sub.add_parser("youtube", help="sign in, check the channel, publish, sync")
-    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "verify", "sync", "place", "hide"))
+    yt.add_argument("action", choices=("auth", "check", "plan", "publish", "verify", "sync", "place", "move", "hide"))
     yt.add_argument("args", nargs="*")
     yt.add_argument("--enable", action="store_true", help="check: turn publishing on")
-    yt.add_argument("--yes", action="store_true", help="hide: make the change it showed")
+    yt.add_argument("--yes", action="store_true", help="move, hide: make the change it showed")
+    yt.add_argument("--to", default="", help="move: the day it goes public, YYYY-MM-DD")
     rm = sub.add_parser("roadmap", help="the playlists, and what is made next")
     rm.add_argument("action", choices=("show", "add", "place"))
     rm.add_argument("story", nargs="?", default="")
@@ -388,7 +389,9 @@ def main(argv=None) -> int:
 
             if a.action in ("plan", "publish") and not a.args:
                 raise ValueError(f"usage: python -m sutradhar youtube {a.action} <slug>")
-            return youtube(ROOT, a.action, a.args, enable=a.enable, yes=a.yes)
+            if a.action == "move" and not (a.args and a.to):
+                raise ValueError("usage: python -m sutradhar youtube move <slug> --to YYYY-MM-DD [--yes]")
+            return youtube(ROOT, a.action, a.args, enable=a.enable, yes=a.yes, to=a.to)
         if a.command == "roadmap":
             return roadmap_cmd(a)
         if a.command == "repro":

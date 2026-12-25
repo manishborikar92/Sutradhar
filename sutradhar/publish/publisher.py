@@ -25,7 +25,7 @@ from ..ledger import ChannelVideo, Ledger, LedgerError, now
 from ..ledger.model import OUT
 from ..ledger.roadmap import shelf_line
 from .release import release_dir, verify
-from .schedule import next_slot, parse
+from .schedule import is_free, next_slot, parse, slot_on
 from .youtube import YouTube, YouTubeError
 
 CAPTIONS_FILE = "captions.srt"
@@ -60,7 +60,10 @@ def plan(root: Path, slug: str, *, at: datetime | None = None, slot: str = "") -
     meta = json.loads((release_dir(root, slug) / "metadata.json").read_text(encoding="utf-8"))
     c = led.control
     cfg = config(root)["publish"]
-    slot = v.youtube.get("publish_at") or slot or next_slot(c.publish_slot, c.timezone, taken(led, slug), cfg["lead_minutes"], at)
+    given = v.youtube.get("publish_at", "")
+    if v.status == "packaged" and given and not is_free(given, c.timezone, taken(led, slug), cfg["lead_minutes"], at):
+        given = ""  # the day it was moved to has gone, or another film has it
+    slot = given or slot or next_slot(c.publish_slot, c.timezone, taken(led, slug), cfg["lead_minutes"], at)
     return {
         "slug": slug,
         "status": v.status,
@@ -408,6 +411,38 @@ def _follow_playlists(led: Ledger, yt: YouTube, changes: list[str], problems: li
     for s, videos in there.items():
         if not led.roadmap.in_order(s, _stories(led, videos)):
             problems.append(f"playlist {titles.get(s, s)!r} is not in the story's order")
+
+
+def move(root: Path, slug: str, day: str, yt: YouTube | None, *, yes: bool = False, at: datetime | None = None) -> dict:
+    """Give a film another day (YYYY-MM-DD) at the channel's slot: one waiting for its upload in the
+    ledger, one already scheduled on YouTube too, read back. Without `yes`, only say what would change."""
+    led = Ledger.load(root)
+    v, c = led.video(slug), led.control
+    if v is None:
+        raise PublishError(f"no production {slug} in the ledger")
+    if v.status not in ("packaged", "scheduled"):
+        raise PublishError(f"{slug} is {v.status}: only a packaged or scheduled film is moved")
+    to = slot_on(day, c.publish_slot, c.timezone)
+    if not is_free(to, c.timezone, taken(led, slug), config(root)["publish"]["lead_minutes"], at):
+        raise PublishError(f"{day} is not free: another film has it, or it is too close; nothing was changed")
+    was = v.youtube.get("publish_at", "")
+    rep = {"slug": slug, "was": was or "not set", "to": to, "moved": False, "problems": []}
+    if not yes:
+        return rep | {"next": "nothing changed yet: run it again with --yes"}
+    if v.status == "scheduled":
+        vid, ch = v.youtube["id"], yt.my_channel()
+        if ch["id"] != c.channel_id:
+            raise PublishError(f"signed in to {ch['id']}, but the ledger publishes to {c.channel_id}")
+        found = yt.videos([vid])
+        st = found[0]["status"] if found else {}
+        if st.get("privacyStatus") != "private" or not st.get("publishAt"):
+            raise PublishError(f"{vid} is not a private video with a date on the channel: run `python -m sutradhar youtube sync`; nothing was changed")
+        yt.hide_video(found[0], to)
+    v.youtube["publish_at"] = to
+    v.history.append({"at": now(), "status": v.status, "why": f"moved from {was} to {to}" if was else f"given {to}"})
+    led.save()
+    rep["problems"] = check_upload(root, slug, yt) if v.status == "scheduled" else []
+    return rep | {"moved": not rep["problems"]}
 
 
 def hide(yt: YouTube, ids: list[str], *, yes: bool = False) -> dict:

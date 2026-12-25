@@ -894,6 +894,35 @@ def test_sync_follows_a_date_moved_or_given_back_in_studio(packaged, google):
     assert v.status == "scheduled" and v.youtube["publish_at"] == "2026-12-21T13:00:00Z"
 
 
+def test_a_scheduled_film_is_moved_on_the_channel_and_read_back(packaged, google):
+    vid = published(packaged)
+    before = dict(google.videos[vid]["status"])
+    shown = PB.move(packaged, SAMPLE, "2026-12-21", yt(packaged), at=AT)
+    assert not shown["moved"] and google.videos[vid]["status"] == before
+    rep = PB.move(packaged, SAMPLE, "2026-12-21", yt(packaged), yes=True, at=AT)
+    assert rep["moved"] and rep["problems"] == []
+    st = google.videos[vid]["status"]
+    assert st["publishAt"] == "2026-12-21T13:00:00Z" and st["privacyStatus"] == "private"
+    assert st["containsSyntheticMedia"] == before["containsSyntheticMedia"] and st["selfDeclaredMadeForKids"] == before["selfDeclaredMadeForKids"]
+    v = Ledger.load(packaged).video(SAMPLE)
+    assert v.status == "scheduled" and v.youtube["publish_at"] == "2026-12-21T13:00:00Z"
+    assert PB.sync(packaged, yt(packaged), at=AT)["changes"] == []
+
+
+def test_a_film_not_uploaded_yet_keeps_the_day_it_was_given_until_that_day_has_gone(packaged):
+    PB.move(packaged, SAMPLE, "2026-12-21", None, yes=True, at=AT)
+    assert PB.plan(packaged, SAMPLE, at=AT)["publish_at"] == "2026-12-21T13:00:00Z"
+    assert PB.plan(packaged, SAMPLE, at=datetime(2026, 12, 22, 3, tzinfo=UTC))["publish_at"] == "2026-12-22T13:00:00Z"
+
+
+def test_a_film_is_not_moved_to_a_day_that_is_taken_or_gone(packaged, monkeypatch):
+    with pytest.raises(PB.PublishError, match="not free"):
+        PB.move(packaged, SAMPLE, "2020-01-01", None, yes=True, at=AT)
+    monkeypatch.setattr(PB, "taken", lambda led, slug: ["2026-12-21T13:00:00Z"])
+    with pytest.raises(PB.PublishError, match="not free"):
+        PB.move(packaged, SAMPLE, "2026-12-21", None, yes=True, at=AT)
+
+
 def test_sync_reports_a_date_that_passed_with_the_film_still_private(packaged, google):
     published(packaged)
     rep = PB.sync(packaged, yt(packaged), at=datetime(2026, 12, 14, tzinfo=UTC))

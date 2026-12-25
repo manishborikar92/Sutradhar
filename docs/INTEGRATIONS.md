@@ -205,6 +205,9 @@ It also reports what it leaves to you: a date that passed with the film still pr
 back beside its remake, a playlist out of the story's order, a Sutradhar upload the ledger does not know.
 
 - `python -m sutradhar youtube place <slug>` puts a film already on the channel into its playlist.
+- `python -m sutradhar youtube move <slug> --to <YYYY-MM-DD>` shows what giving a film another day would
+  change; with `--yes` (after the owner's yes) it does it. A scheduled film is moved on YouTube and read
+  back; one not uploaded yet keeps the day for its upload. A day another film has is refused.
 - `python -m sutradhar youtube hide <id>` shows what making a video or playlist private would change;
   with `--yes` (after the owner's yes) it does it and reads it back. Nothing is deleted.
 - `python -m sutradhar ledger remove <slug> --why "..."` shows an entry leaving the ledger, and
