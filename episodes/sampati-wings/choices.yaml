@@ -1,0 +1,5 @@
+# The advice this film goes against, and what it gains by it. A failed check marked "advice" passes
+# with a reason here, in a sentence; the owner reads these before the film is scheduled. A strict
+# check has no way round: fix the film.
+because:
+  unlike_recent_films: "the closing line is the channel's own sign-off, in the script the owner approved and already recorded, so every film ends on it"

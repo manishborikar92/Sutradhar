@@ -5,7 +5,7 @@ slug: sampati-wings
 title:
   hi: "सम्पाति के पंख"
   en: "Sampati's wings"
-duration: 143.0           # set from the recorded narration (`python -m sutradhar voice times <slug>`)
+duration: 144.3  # set from the recorded takes
 fps: 30
 seed: 20261211
 cues: {}

@@ -24,6 +24,7 @@ lines:
     who: narrator
     text: "सीता को ढूँढने निकले वानर हार चुके थे। समुद्र के पास एक पहाड़ पर वो बैठ गए, कि अब भूखे रहकर प्राण दे देंगे।"
     facts: [fast, lanka]
+    offscreen: [sita]
     direction: somber
   - id: cave
     kind: narration
@@ -42,12 +43,14 @@ lines:
     who: narrator
     text: "तभी युवराज अंगद ने कहा, धन्य था जटायु, जिसने राम के लिए प्राण दे दिए।"
     facts: [angada]
+    offscreen: [jatayu]
     direction: sorrowful
   - id: name
     kind: narration
     who: narrator
     text: "ये नाम सुनते ही गिद्ध काँप उठा, और बोला, कौन मेरे भाई जटायु की बात कर रहा है? क्या वो मारा गया?"
     facts: [whospeaks, brother]
+    offscreen: [jatayu]
     direction: shaken
   - id: slain
     kind: narration
@@ -90,6 +93,7 @@ lines:
     who: narrator
     text: "तब एक ऋषि ने कहा था, जिस दिन तुम राम के दूतों को सीता का पता दोगे, तुम्हारे पंख लौट आएँगे।"
     facts: [promise, envoys]
+    offscreen: [sita]
     direction: hopeful
   - id: sight
     kind: narration
@@ -114,6 +118,7 @@ lines:
     who: narrator
     text: "सम्पाति बोला, मेरे पंख लौटे हैं, तो भरोसा रखो, तुम सीता को ढूँढ लोगे।"
     facts: [pledge]
+    offscreen: [sita]
     direction: rousing
   - id: truly
     kind: narration

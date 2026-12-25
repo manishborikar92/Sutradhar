@@ -1,0 +1,16 @@
+# Director: the opening, which is also the turn, and the wings' return, each tried three ways before the film was drawn.
+scenes:
+  - beat: "Sampati dives and spreads both wings over his brother against the sun; his wings scorch, Jatayu falls far off, Sampati drops senseless on the Vindhya"
+    options:
+      - { id: edge-to-edge, idea: "the sun over everything and his wings from edge to edge of it, the younger limp in their shade: we see what he puts between them", file: staging/shield-a.mjs, at: [74.2, 75.6, 77.4] }
+      - { id: two-shapes, idea: "from far off, two dark shapes on a burning disc: how small they are, and how near", file: staging/shield-b.mjs, at: [74.2, 75.6, 77.4] }
+      - { id: under-him, idea: "beside the one who falls: glare on his face, then a shade comes over it", file: staging/shield-c.mjs, at: [74.2, 75.6, 77.4] }
+    pick: edge-to-edge
+    why: "one picture holds the sun, the wings and the one they cover, so it can open the film as a question and answer it at the turn. The two shapes are beautiful but nobody is in them, and they are kept for the title; the view beside the younger one is the cut that follows, when we should feel the shade."
+  - beat: "as he says it, new red wings grow before the monkeys; he tells them they will find Sita"
+    options:
+      - { id: before-everyone, idea: "the grey opens to gold and red wings rise over the whole party", file: staging/wings-a.mjs, at: [110.4, 111.7, 113.0] }
+      - { id: at-the-stubs, idea: "close at the black stubs, red feathers pushing out of them", file: staging/wings-b.mjs, at: [110.4, 111.7, 113.0] }
+      - { id: in-their-faces, idea: "the monkeys, who had given up, look up as something great rises before them", file: staging/wings-c.mjs, at: [110.4, 111.7, 113.0] }
+    pick: at-the-stubs
+    why: "we have looked at those black stubs all film, and here the change happens in them, near enough to see each feather. From far off the wings only appear. The monkeys looking up lead into it, and the view of everyone comes after, when he speaks to them."

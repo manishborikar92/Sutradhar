@@ -1,25 +1,37 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (docs/PRODUCTION.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+tone: "two lights: a sun that fills the sky and burns whoever comes near, and a grey evening by the sea where everyone has given up; when the old bird gives away what he can see, the sun comes back into the grey, gently this time"
+palette: ["#FF9A2E", "#C8381F", "#6E4428", "#3F7EA6", "#F2CF90", "#3D4A62", "#4F6886", "#E2B04A"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: sampati, identity: sampati, role: "the elder vulture, brown and gold with a small crown: his wings are black stubs on the mountain, whole in the memory, red when they come back", names: ["सम्पाति"] }
+  - { id: jatayu, identity: jatayu, role: "the younger brother, slate blue and crested, smaller; seen only in what is remembered", names: ["जटायु"] }
+  - { id: angada, identity: angada, role: "the crowned prince of the monkeys, who has given up", names: ["अंगद"] }
+  - { id: vanara, identity: "vanara(0)", role: "the monkeys of his party, who sit down to die with him", names: ["वानर", "वानरों"] }
+  - { id: sita, identity: sita, role: "in yellow silk under the ashoka trees, waiting", names: ["सीता"] }
+  - { id: nishakara, identity: nishakara, role: "the old seer of the Vindhya who promised Sampati his wings", names: ["ऋषि"] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: sky, set: sunSky, what: "the sky on the way to the sun: blue above the clouds, then fire from edge to edge" }
+  - { id: cliff, set: seaCliff, what: "a ledge of the Vindhya over the southern sea, a cave in the rock behind it; grey, then gold" }
+  - { id: peak, set: seaCliff, what: "the bare top of the same mountain, long ago, where he fell" }
+  - { id: forest, set: forest, what: "the forest where Jatayu lies after his last fight" }
+  - { id: isle, set: lankaIsle, what: "Lanka far out on the sea, golden on its three peaks" }
+  - { id: grove, set: ashokaGrove, what: "the ashoka trees inside Lanka, in flower" }
+  - { id: space, set: nearSun, what: "black space close to the sun, where a probe flies behind its shield" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, ravanhatta, bansuri, santoor, sitar, swarmandal, dholak, khol, mridangam, low drum, temple bell]
+  lead: ravanhatta
+  mode: shivaranjani
+  tonic: E
+  tempo: 76
+  meter: "8 (keherwa)"
+  form: "Shivaranjani, a raga of longing: a ravanhatta for the brother who is gone and a bansuri for the sky; a dholak runs the race and falls apart as they fall, one low stroke when the wings open; the khol creeps in with the hungry bird and stops at the name; the ravanhatta alone for the burnt wings; the swarmandal climbs, feather by feather, when they come back, and the race's dholak returns, light, for the pledge; a santoor for the probe; the bansuri closes"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - wind high above the clouds
+  - a sea breeze over a mountain ledge
+  - great wings opening, and wings that will not
+  - crickets in a flowering grove at dusk
