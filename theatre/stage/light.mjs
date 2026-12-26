@@ -23,6 +23,9 @@ const SOFT = 0.25; // what is blurred is drawn this small and enlarged: it looks
 // Shared by every figure of every frame, so each is reset() whole before it is drawn on: a copy made smaller
 // also takes in the pixels just outside the part it copies, and what an earlier frame left there would show.
 let F, FX, M, MX, B, BX, D, DX;
+function sheets() {
+  if (!F) { F = canvas(W, H); FX = F.getContext('2d'); M = canvas(W, H); MX = M.getContext('2d'); B = canvas(W * SOFT, H * SOFT); BX = B.getContext('2d'); D = canvas(W * SOFT, H * SOFT); DX = D.getContext('2d'); }
+}
 
 /** A figure in the place's light: its shadow, then itself with a shaded far side and a lit rim. Only a
  * story about the shadow itself gives it another's shape: shadow = { rig, story: 'why' }. One who is
@@ -32,7 +35,7 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
   const caster = shadow?.rig ?? rig;
   const { ctx: c, lit } = fr, m = c.getTransform(), k = Math.hypot(m.a, m.b), u = unit(rig, pose), { from, lean, strength } = castOf(x, ground, lit.at);
   if (fr.facts && !aloft) fr.facts.shadows.push({ id: rig.identity?.id ?? '', of: caster.identity?.id ?? '', story: shadow?.story ?? null, foot: [Math.round(x), Math.round(ground)], from, lean, strength });
-  if (!F) { F = canvas(W, H); FX = F.getContext('2d'); M = canvas(W, H); MX = M.getContext('2d'); B = canvas(W * SOFT, H * SOFT); BX = B.getContext('2d'); D = canvas(W * SOFT, H * SOFT); DX = D.getContext('2d'); }
+  sheets();
   // only the part of the frame the figure and its shadow can reach is worked on
   const px = m.a * x + m.c * ground + m.e, py = m.b * x + m.d * ground + m.f, reach = (rig.reach ?? 460) * u * k; // a rig wider than a person says so
   const x0 = Math.floor(clamp(px - reach, 0, W)), x1 = Math.ceil(clamp(px + reach, 0, W)), y0 = Math.floor(clamp(py - Math.max(660, rig.reach ?? 0) * u * k, 0, H)), y1 = Math.ceil(clamp(py + Math.max(260, aloft ? rig.reach ?? 0 : 0) * u * k, 0, H));
@@ -78,7 +81,7 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
  * dark, 0 the figure as it is. Its outline is the figure's own, with all it wears, so it never changes shape. */
 export function drawDark(fr, rig, pose, color, amount = 1) {
   if (amount <= 0) return;
-  const { ctx: c } = fr;
+  const { ctx: c } = fr; sheets();
   FX.reset(); FX.setTransform(c.getTransform()); rig.draw(FX, pose, {});
   FX.setTransform(1, 0, 0, 1, 0, 0); FX.globalCompositeOperation = 'source-in'; FX.fillStyle = color; FX.fillRect(0, 0, W, H);
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha *= amount; c.drawImage(F, 0, 0); c.restore();

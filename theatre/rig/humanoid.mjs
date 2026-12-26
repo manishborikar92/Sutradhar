@@ -205,6 +205,30 @@ function crownFeathers(ctx, c, opts, t) {
   dotRow(ctx, along(band), 8, 2.4, '#f2ead6', opts);
 }
 
+/** A craftsman's cloth wound round the brow, knotted behind, its two ends hanging loose. */
+function crownHeadband(ctx, c, opts, t) {
+  const col = c.color || RED;
+  for (const [a, L, k] of [[2.3, 62, 0], [1.9, 50, 1]]) { ctx.save(); ctx.translate(-48, -50); ctx.rotate(a - Math.PI / 2 + drift(11 + k, t, 0.7) * 0.16); curve(ctx, [[-6, 0], [-9, L * 0.55], [-13, L], [2, L * 0.9], [11, L], [8, L * 0.5], [6, 0]], true, 0.3); paint(ctx, k ? shade(col, -0.16) : col, opts, { width: 2.8 }); ctx.restore(); }
+  curve(ctx, [[-54, -56], [-34, -74], [0, -84], [30, -80], [34, -66], [2, -69], [-30, -58], [-50, -42]], true, 0.4); paint(ctx, col, opts, { width: 2.8 });
+  ctx.beginPath(); ctx.arc(-49, -49, 8, 0, TAU); paint(ctx, shade(col, 0.1), opts, { width: 2.4 });
+  if (!opts.mono) curve(ctx, [[-50, -52], [-31, -67], [1, -77], [31, -73]], false, 0.4), ctx.strokeStyle = c.stripe || CREAM, ctx.lineWidth = 2.6, ctx.stroke();
+}
+
+/** The Ocean's crown: branches of red coral over a gold band set with pearls, a conch at the brow. */
+function crownCoral(ctx, c, opts) {
+  const col = c.color || '#d8462e', H = c.height ?? 78;
+  const branch = (x, y, a, L, w, deep) => {
+    const X = x + Math.sin(a) * L, Y = y - Math.cos(a) * L;
+    for (const [q, k] of [[opts.mono || INK, 5], [col, 0]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + Math.sin(a) * L * 0.3, y - Math.cos(a) * L * 0.6, X, Y); ctx.strokeStyle = q; ctx.lineWidth = w + k; ctx.lineCap = 'round'; ctx.stroke(); }
+    if (deep) { branch(X, Y, a - 0.5, L * 0.62, w * 0.74, deep - 1); branch(X, Y, a + 0.42, L * 0.66, w * 0.74, deep - 1); }
+  };
+  for (const [x, a, k] of [[-34, -0.62, 0.8], [18, 0.4, 0.72], [-18, -0.24, 1], [2, 0.08, 1.12]]) branch(x, -64, a, H * 0.46 * k, 9, 2);
+  curve(ctx, [[-46, -46], [-28, -64], [2, -72], [32, -64]], false); ctx.strokeStyle = opts.mono || INK; ctx.lineWidth = 17; ctx.stroke();
+  if (opts.mono) return;
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 12.5; ctx.stroke(); dotRow(ctx, along([[-46, -46], [-28, -64], [2, -72], [32, -64]]), 9, 3.5, '#fbf4e6', opts);
+  ctx.save(); ctx.translate(20, -80); ctx.rotate(-0.25); curve(ctx, [[-13, 8], [-14, -6], [-4, -17], [3, -27], [7, -15], [14, -3], [9, 9], [-2, 13]], true, 0.4); paint(ctx, '#fbf1dc', opts, { width: 2.6 }); for (const y of [-8, 0]) line(ctx, [[-11, y], [10, y - 5]], '#c08a6a', 2.2, opts); ctx.restore();
+}
+
 /** The karanda-mukuta of the goddesses: rounds like upturned pots, each smaller than the one below. */
 function crownKaranda(ctx, c, opts) {
   const col = c.color || GOLD, n = c.tiers ?? 5, H = c.height ?? 78, h = H / n;
@@ -934,6 +958,28 @@ function headVanara(ctx, id, o, face) {
   ctx.beginPath(); ctx.moveTo(54, -18.5); ctx.quadraticCurveTo(42, -17.5, 29, -13.5 + sad - (face.smile ?? 0) * 2); ctx.strokeStyle = INK; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.stroke();
 }
 
+// a bear's: a long straight snout with a black nose, a low skull, shaggy all round
+const SNOUT = [[-20, -78], [14, -79], [28, -70], [36, -58], [44, -48], [58, -42], [71, -37], [75, -29], [71, -20], [58, -14], [44, -6], [30, 2], [18, 8], [8, 14], [0, 23.5], [-10, 26.5], [-24, 24.5], [-32, 14], [-34, -10], [-32, -40]];
+const PALE = [[44, -46], [58, -42], [71, -37], [75, -29], [71, -20], [58, -14], [44, -8], [34, -12], [31, -26], [34, -40]];
+
+/** The head of one of the bear people: a round ear standing up from a shaggy skull, a long pale snout. */
+function headRiksha(ctx, id, o, face) {
+  const f = id.face || {}, fur = id.skin, v = id.riksha, tuft = v.tuft || shade(fur, -0.2);
+  const ear = (x, y, near) => { ctx.beginPath(); ctx.arc(x, y, 17, 0, TAU); fill(ctx, near ? fur : tuft, o, { width: 2.2, light: 0 }); if (near && !o.mono) { ctx.beginPath(); ctx.arc(x + 1, y + 1, 9, 0, TAU); fill(ctx, shade(v.face, -0.25), o, { width: 1.2, light: 0 }); } };
+  ear(12, -84, false);
+  for (const [x, y, a] of [[-6, -78, -116], [-24, -76, -136], [-42, -62, -158], [-52, -42, -176], [-54, -20, 168], [-50, 0, 150], [-40, 16, 134], [-24, 26, 116], [-6, 28, 98], [10, 20, 80], [22, 10, 66]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a * DEG); curve(ctx, [[-12, -13], [12, -10], [31, 1], [10, 11], [-12, 13]], true, 0.3); fill(ctx, tuft, o, { width: 1.8, light: 0 }); ctx.restore(); }
+  curve(ctx, [[-20, -79], [-42, -72], [-56, -52], [-58, -24], [-48, 4], [-28, 20], [-6, 24], [14, 14], [24, -10], [20, -50], [10, -78]], true, 0.4); fill(ctx, fur, o, { width: 0, light: 0 });
+  curve(ctx, SNOUT, true, 0.25); fill(ctx, fur, o, { width: 0, light: 0 }); if (o.mono) { ear(-22, -76, true); return; }
+  curve(ctx, SNOUT.slice(0, 16), false, 0.25); ctx.strokeStyle = INK; ctx.lineWidth = W; ctx.lineJoin = 'round'; ctx.stroke();
+  for (let k = 0; k < 12; k++) { const x = -46 + (k % 4) * 14, y = -52 + Math.floor(k / 4) * 24 + (k % 2) * 8; line(ctx, [[x, y], [x - 7, y + 11]], rgba('#ffffff', 0.16), 1.8, o); }
+  curve(ctx, PALE, true, 0.3); fill(ctx, v.face, o, { width: 1.4, light: 0.05, y0: -46, y1: -8 });
+  ctx.beginPath(); ctx.arc(22, -53.6, 13, 0, TAU); ctx.fillStyle = rgba(v.face, 0.8); ctx.fill(); ear(-22, -76, true);
+  eye(ctx, f, o, face); brow(ctx, f, face); tilak(ctx, f, o);
+  curve(ctx, [[64, -42], [76, -38], [78, -29], [70, -27], [62, -33]], true, 0.4); fill(ctx, '#241c1a', o, { width: 1.6, light: 0 });
+  const m = Math.max(0, Math.min(1, face.mouth ?? 0)); if (m > 0.05) { ctx.beginPath(); ctx.moveTo(71, -20); ctx.quadraticCurveTo(54, -20 + m, 38, -14); ctx.quadraticCurveTo(54, -8 + m * 6, 66, -14 + m * 7); ctx.closePath(); ctx.fillStyle = '#4a1a16'; ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(72, -21); ctx.quadraticCurveTo(54, -18, 36, -14 + (face.brow === 'sad' ? 2 : 0) - (face.smile ?? 0) * 3); ctx.strokeStyle = INK; ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.stroke();
+}
+
 /** A monkey's tail from behind the hip: down, back and up in a curl, moving a little with the breath. */
 function tail(ctx, id, o, t, lie = 0) {
   const s = drift(17, t, 0.5) * 10, up = 1 - lie;
@@ -944,6 +990,7 @@ function tail(ctx, id, o, t, lie = 0) {
 
 function head(ctx, id, o, face) {
   if (id.vanara) return headVanara(ctx, id, o, face);
+  if (id.riksha) return headRiksha(ctx, id, o, face);
   const f = id.face || {};
   const sk = id.skin;
   const h = id.hair || {};
@@ -1269,6 +1316,8 @@ function crown(ctx, id, opts, pose) {
     if (c.feathers) peacock(ctx, -22, -66 - (c.height ?? 84) * 0.55, c.feathers, opts, t);
     crownJata(ctx, c, opts, pose.moon ?? c.moon ?? 1);
   } else if (c.type === 'feathers') crownFeathers(ctx, c, opts, t);
+  else if (c.type === 'headband') crownHeadband(ctx, c, opts, t);
+  else if (c.type === 'coral') crownCoral(ctx, c, opts);
   else if (c.type === 'karanda') crownKaranda(ctx, c, opts);
   else if (c.type === 'kirita') crownKirita(ctx, c, opts);
   else if (c.type === 'horns') crownHorns(ctx, c, opts);
@@ -1331,6 +1380,9 @@ function torso(ctx, id, d, o) {
     ctx.save(); shape(); ctx.clip();
     for (const [x, y, a] of [[-46, -120, 0.2], [-22, -108, -0.1], [22, -108, 0.1], [47, -122, -0.2], [-40, -78, 0.1], [-6, -66, 0], [30, -76, -0.1], [-26, -40, 0.1], [12, -34, 0], [38, -44, -0.1], [-34, -20, 0]]) bodyEye(ctx, x * c, y, a, o);
     ctx.restore();
+  }
+  if (id.riksha) { // the pale blaze a bear has across its chest
+    curve(ctx, [[-44, -128], [-34, -132], [0, -92], [36, -130], [46, -126], [6, -70], [-4, -70]], true, 0.3); fill(ctx, id.riksha.face, o, { width: 1.4, light: 0 });
   }
   if (id.armour) {
     ctx.save(); shape(); ctx.clip();
@@ -1567,13 +1619,28 @@ function foot(ctx, w, color, o) {
   fill(ctx, color, o, { y0: -5, y1: 24 });
 }
 
-/** What an archer carries slung behind the shoulders: the quiver, and the unstrung bow beside it (`bow`). */
+/** What someone carries slung behind the shoulders: an archer's quiver, alone or with the unstrung bow beside it
+ * (`bow`), or a builder's mallet and adze (`tools`). */
 function slung(ctx, kind, o) {
+  if (kind === 'tools') return builderTools(ctx, o);
   ctx.save(); ctx.translate(-26, -62); ctx.rotate(-0.42); quiver(ctx, 150, 7, { opts: o }); ctx.restore();
   if (kind !== 'bow') return;
   ctx.save(); ctx.translate(-62, -96); ctx.rotate(-0.2);
   for (const [w, col] of [[15, INK], [10, '#b07a34']]) { ctx.beginPath(); ctx.moveTo(4, -214); ctx.quadraticCurveTo(-46, -110, -6, 0); ctx.quadraticCurveTo(-46, 100, 4, 176); ctx.strokeStyle = o.mono || col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke(); }
   if (!o.mono) for (const y of [-196, -8, 8, 160]) line(ctx, [[-24 * Math.exp(-(((Math.abs(y) - 100) / 60) ** 2)) - 9, y], [12 - 24 * Math.exp(-(((Math.abs(y) - 100) / 60) ** 2)), y]], GOLD, 6, o);
+  ctx.restore();
+}
+
+/** A builder's mallet and adze, crossed behind the shoulders, their heads standing out over them. */
+function builderTools(ctx, o) {
+  const shaft = (L) => { poly(ctx, [[-5, 96], [-4.4, -L], [4.4, -L], [5, 96]]); paint(ctx, '#9a6a38', o, { width: 3.4 }); };
+  ctx.save(); ctx.translate(-22, -76); ctx.rotate(-1.12); shaft(150); // the adze: a broad iron blade bound across its handle
+  curve(ctx, [[-46, -128], [-20, -150], [14, -158], [20, -138], [2, -134], [-22, -126]], true, 0.25); paint(ctx, '#7f8c98', o, { width: 3.4 });
+  if (!o.mono) for (const y of [-132, -124, -116]) line(ctx, [[-7, y], [7, y + 4]], '#d8b060', 3.4, o);
+  ctx.restore();
+  ctx.save(); ctx.translate(-14, -76); ctx.rotate(-0.62); shaft(140); // the mallet: a barrel of hard wood
+  ctx.beginPath(); ctx.roundRect(-40, -176, 80, 50, 10); paint(ctx, '#c08a48', o, { width: 3.6 });
+  if (!o.mono) for (const x of [-26, 26]) line(ctx, [[x, -174], [x, -128]], '#7a4a24', 4.6, o);
   ctx.restore();
 }
 
@@ -1584,7 +1651,7 @@ export function humanoid(id) {
   const b = id.build || {};
   const fem = !!id.female;
   const d = { chest: (b.chest ?? 1) * (fem ? 0.9 : 1), waist: (b.waist ?? 1) * (fem ? 0.86 : 1), limb: (b.limb ?? 1) * (fem ? 0.84 : 1), arm: b.arm ?? 1, leg: b.leg ?? 1 };
-  const sk = id.skin, palm = id.vanara?.face ?? sk; // a monkey's hands and feet are bare
+  const sk = id.skin, palm = (id.vanara ?? id.riksha)?.face ?? sk; // a monkey's or a bear's hands and feet are bare
   const UA = 89 * d.arm, FA = 65 * d.arm, TH = 86 * d.leg, SH = 104 * d.leg;
   const lw = d.limb;
   const root = { B: [-6 * d.waist, 36], F: [6 * d.waist, 36] };
@@ -1644,7 +1711,7 @@ export function humanoid(id) {
       // hair hangs: it turns against the head's and the body's tilt and sways a little
       const tilt = -((pose.j && pose.j.head) || 0) * 0.5 - ((pose.j && pose.j.torso) || 0) * 0.4 + drift(7, pose.t || 0, 0.6) * 3;
       c.rotate(tilt * DEG); c.translate(20, 40);
-      if (id.vanara) return; // fur, not hair
+      if (id.vanara || id.riksha) return; // fur, not hair
       const h = id.hair || { color: '#1c1612' };
       const style = h.style || (fem ? 'braid' : 'fall');
       if (style === 'wild') hairWild(c, h, o);

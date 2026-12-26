@@ -24,6 +24,7 @@ const { heavenWar } = await import('./theatre/sets/heavenwar.mjs');
 const { forge } = await import('./theatre/sets/forge.mjs');
 const { wideSky } = await import('./theatre/sets/widesky.mjs');
 const { ghats } = await import('./theatre/sets/ghats.mjs');
+const { seaShore, underSea, dryBed, shoals } = await import('./theatre/sets/seashore.mjs');
 const SETS = {
   cliff: (fr, t) => seaCliff(fr, t, { ground: H * 0.75 }), cave: (fr, t) => seaCliff(fr, t, { ground: H * 0.75, cave: W * 0.4, gold: 1 }),
   sky: (fr, t) => sunSky(fr, t, {}), falling: (fr, t) => sunSky(fr, t, { heat: 0.4, rise: -0.4 }), fire: (fr, t) => sunSky(fr, t, { heat: 1, bank: null }),
@@ -33,6 +34,8 @@ const SETS = {
   dusk: (fr, t) => wideSky(fr, t, {}), earth: (fr, t) => wideSky(fr, t, { hour: 'dawn', ground: null, earth: H * 0.5 }),
   sea: (fr, t) => wideSky(fr, t, { hour: 'fire', ground: null, sea: H * 0.62 }),
   ghats: (fr, t) => ghats(fr, t, {}), step: (fr, t) => ghats(fr, t, { step: H * 0.8 }),
+  shore: (fr, t) => seaShore(fr, t, {}), under: (fr, t) => underSea(fr, t, {}), deep: (fr, t) => underSea(fr, t, { top: null }),
+  dry: (fr, t) => dryBed(fr, t, {}), shoals: (fr, t) => shoals(fr, t, {}),
 };
 const shot = (draw, cam = {}, t = 1) => {
   const fr = new Frame(); fr.begin(); fr.cam = { x: W / 2, y: H / 2, zoom: 1, ...cam };

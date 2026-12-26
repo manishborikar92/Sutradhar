@@ -13,7 +13,7 @@ import { starWheel } from './nightsea.mjs';
 import { earthBelow } from './sunsky.mjs';
 
 const U = H / 1920, MANY = LW / (1720 * U);
-const HOURS = {
+export const HOURS = {
   dusk: { sky: ['#0b1330', '#2a2a5c', '#8a4a5c', '#f0a45c'], stars: 0.7, glow: '#ffb060', wisp: ['#e08a6a', '#3a2a54'], far: ['#4a3a62', '#f0a878'], near: ['#7a5a78', '#ffcf9a'], sea: ['#e8a068', '#7a5668', '#2c3a5c', '#121c38'], light: { rim: '#ffbe7a', shade: [22, 14, 44], warm: 0.26 } },
   day: { sky: ['#1f5a94', '#5c9cc0', '#b4d4d0', '#f4e2b0'], stars: 0, glow: '#fff2c8', wisp: ['#ffffff', '#dfeef0'], far: ['#9ab8c8', '#ffffff'], near: ['#cfdde0', '#ffffff'], sea: ['#d8e8d8', '#5fa0b0', '#2a6c8c', '#123c5c'], light: { rim: '#fff4cc', shade: [40, 50, 84], warm: 0.12 } },
   night: { sky: ['#050818', '#0e1838', '#20325c', '#4a5c84'], stars: 1, glow: '#cfdcff', wisp: ['#5a6c9c', '#141c3c'], far: ['#2c3a62', '#aebcdc'], near: ['#46547c', '#dfe6f4'], sea: ['#6a84a4', '#28466c', '#14284a', '#0a1430'], light: { rim: '#cfdcff', shade: [8, 14, 44], warm: 0.06 } },

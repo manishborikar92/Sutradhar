@@ -2,6 +2,64 @@
 // cast the same in every film; the vulture brothers are in things.mjs and flock.mjs.
 import { character, kin } from './canon.mjs';
 
+export const rama = character({
+  id: 'rama',
+  about: "Rama on the way to Lanka, a king's son in the fourteenth year of his exile: dark as durva grass after rain, his hair wound up in the ascetic's knot, in bark cloth dyed ochre without a jewel on him, his bow in his hand and his quiver behind the shoulder (Mahabharata, Vana Parva 276-281; Valmiki Ramayana, Ayodhya 52).",
+  marks: ['high jata', 'holds a bow', 'bark cloth', 'no ornaments', 'clean-shaven', 'namam'],
+  plain: true,
+  skin: '#41728c',
+  hair: { color: '#17131a', length: 26 },
+  face: { tilak: 'namam', eye: 1.16, liner: true },
+  crown: { type: 'jata', color: '#1d1820', height: 58, moon: 0 },
+  garment: { color: '#dc8a2e', border: '#8a4420', pleat: '#a85224', length: 138, pattern: 'bark' },
+  sash: '#e8a844',
+  back: 'quiver',
+  holds: { B: 'bow' },
+  build: { chest: 1.1, waist: 0.98, limb: 1.04, arm: 1.05 },  // long-armed, as the poems have him
+});
+
+export const lakshmana = character({
+  id: 'lakshmana',
+  about: "Lakshmana, who left the palace to walk behind his brother: golden where Rama is dark, his curls tied up, an antelope skin over his shoulder, his bow slung and never far (Mahabharata, Vana Parva 276-281; Valmiki Ramayana, Ayodhya 40, 52).",
+  marks: ['bow on the back', 'antelope skin', 'curled hair', 'no ornaments', 'clean-shaven'],
+  plain: true,
+  skin: '#e2b06a',
+  hair: { color: '#3a241a', style: 'curls', topknot: true, brow: true },
+  face: { tilak: 'line', eye: 1.06 },
+  garment: { color: '#a8894e', border: '#5e4426', pleat: '#7a5a30', length: 120, pattern: 'bark' },
+  upper: { kind: 'hide', color: '#8a5a34' },
+  back: 'bow',
+  build: { chest: 1.04, waist: 0.96, limb: 1 },
+});
+
+export const nala = character({
+  id: 'nala',
+  about: "Nala, the monkey who built the bridge, son of the gods' own artificer and a skilled builder himself: a pale, dark-faced langur, a craftsman's cloth round his brow and his mallet and adze on his back (Mahabharata, Vana Parva 281; Valmiki Ramayana, Yuddha 22).",
+  marks: ['monkey face', "builder's tools on the back", 'headband'],
+  skin: '#dccfb2',
+  vanara: { face: '#7a5648', tuft: '#b8a684' },
+  face: { eye: 1.14, earJewel: '#2f8f86' },
+  crown: { type: 'headband', color: '#d8482c', stripe: '#ffe2a0' },
+  garment: { color: '#1f7a78', border: '#f0b64a', pleat: '#f0b64a', dots: '#f8e2a0', length: 96 },
+  sash: '#e0862e',
+  back: 'tools',
+  build: { chest: 1.06, waist: 1, limb: 1.06 },
+});
+
+export const samudra = character({
+  id: 'samudra',
+  about: "Samudra, the Ocean, lord of all rivers, who rose to Rama with the creatures of the water round him: the colour of deep water, in red, hung with the gems of the sea, coral for his crown, foam for his beard (Mahabharata, Vana Parva 281; Valmiki Ramayana, Yuddha 22).",
+  marks: ['coral crown', 'scales on the chest', 'white beard', 'white hair'],
+  skin: '#3fa39c',
+  hair: { color: '#e2f2ea', length: 62 },
+  face: { moustache: 2, moustacheColor: '#e2f2ea', curl: true, beard: { color: '#dff0e8', style: 'long' }, earJewel: '#fbf4e6', ear: { rim: 'dots', drop: 'bead' }, eye: 1.1 },
+  armour: '#2c7f86',
+  crown: { type: 'coral', color: '#de4a30', height: 84 },
+  garment: { color: '#b32a34', border: '#f2d68a', pleat: '#f2d68a', dots: '#fbf4e6', length: 172, flare: 1.1 },
+  jewel: '#fbf4e6',
+  build: { chest: 1.2, waist: 1.12, limb: 1.16 },
+});
+
 export const sita = character({
   id: 'sita',
   about: 'Sita as the captive of the ashoka grove: fair, her hair parted and bound in the single braid of a wife kept from her husband, one worn yellow silk, no crown and hardly a jewel (Valmiki Ramayana, Kishkindha 58, Sundara 15).',
@@ -69,6 +127,20 @@ export const vanara = kin('vanara', 4, (k) => ({
   garment: { color: CLOTH[k], border: '#e2c27a', pleat: '#e2c27a', length: [84, 104, 78, 110][k], flare: 0.94 },
   ...(k === 0 ? { upper: { kind: 'shawl', color: '#b8452e', border: '#e2c27a' } } : k === 1 ? { upper: { kind: 'shawl', color: '#c9a040', border: '#8a4a2a' } } : k === 3 ? { upper: { kind: 'shawl', color: '#5a6a4a', border: '#d8c890' } } : {}),
   build: [{ chest: 1, waist: 1 }, { chest: 0.96, waist: 0.98, limb: 0.96 }, { chest: 1.14, waist: 1.16, limb: 1.1 }, { chest: 1.02, waist: 1.08, limb: 0.98 }][k],
+}));
+
+const PELT = ['#3a302e', '#23222b', '#4c4450'];
+
+/** The bears of the army, extras who stand together: heavy, shaggy and dark, a pale blaze on the chest. */
+export const riksha = kin('riksha', 3, (k) => ({
+  id: `riksha${k}`,
+  about: 'One of the bears who marched with the monkeys to the sea (Mahabharata, Vana Parva 281).',
+  skin: PELT[k],
+  face: { eye: 0.92 },
+  riksha: { face: ['#d8b484', '#e6cba0', '#c8a884'][k] },
+  garment: { color: ['#a8482e', '#4a6a7a', '#b8862e'][k], border: '#e2c27a', pleat: '#e2c27a', length: [96, 84, 108][k], flare: 1 },
+  ...(k === 1 ? { upper: { kind: 'shawl', color: '#c8762e', border: '#f0d48a' } } : {}),
+  build: [{ chest: 1.24, waist: 1.24, limb: 1.26 }, { chest: 1.18, waist: 1.2, limb: 1.2 }, { chest: 1.28, waist: 1.3, limb: 1.22 }][k],
 }));
 
 export const nishakara = character({
