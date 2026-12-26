@@ -10,6 +10,7 @@ it exports them once and the renderer reads them:
     build/<slug>/film/storyboard/      a frame per shot and per narration line, stills.json (who is
                                        on screen in each), storyboard.jpg (the contact sheet),
                                        cast.png (the model sheet), approved.json (the sign-off)
+    build/<slug>/film/pieces/          each plate as it was last drawn, named by what it shows
     build/<slug>/output/<slug>.mp4     the rendered film, muxed with the mastered mix
 """
 
@@ -26,7 +27,7 @@ from . import captions, timing
 from .config import config, film_config, format_of
 from .documents import load_doc
 from .episode import load_episode
-from .paths import THEATRE, build_dir, episode_dir, film_dir
+from .paths import THEATRE, build_dir, episode_dir, film_dir, imported
 from .qa import contact_sheet
 
 RENDER = THEATRE / "render.mjs"
@@ -73,11 +74,12 @@ def export(root: Path, slug: str) -> Path:
     return out
 
 
-def _node(root: Path, slug: str, *args: str) -> None:
+def _node(root: Path, slug: str, *args: str) -> str:
     cmd = ["node", str(RENDER), "--episode", slug, "--dir", str(episode_dir(root, slug)), "--data", str(film_dir(root, slug) / "episode.json"), *args]
     p = subprocess.run(cmd, cwd=THEATRE.parent, capture_output=True, encoding="utf-8", errors="replace")
     if p.returncode:
         raise FilmError(f"{' '.join(args[:1])} failed:\n{(p.stderr or p.stdout)[-2000:]}")
+    return p.stdout
 
 
 def plan(root: Path, slug: str) -> dict:
@@ -189,15 +191,17 @@ def storyboard(root: Path, slug: str, shots: list[dict] | None = None) -> dict:
     return {"sheet": str(sheet), "cast": str(cast) if cast else None, "stills": seen, "shots": len(shot_t)}
 
 
-def render(root: Path, slug: str, *, workers: int = 4) -> Path:
-    """The whole film, split across workers and muxed with build/<slug>/audio/master_mix.wav."""
+def render(root: Path, slug: str, *, workers: int = 4, fresh: bool = False) -> tuple[Path, dict]:
+    """The whole film, muxed with build/<slug>/audio/master_mix.wav, and how many of its plates were
+    drawn: one that would come out as it did last time is kept, unless `fresh` asks for all of them."""
     mix = build_dir(root, slug) / "audio" / "master_mix.wav"
     if not mix.exists():
         raise FilmError("master_mix.wav is missing: make the score and master it first")
     out = build_dir(root, slug) / "output" / f"{slug}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
-    _node(root, slug, "--video", str(out), "--audio", str(mix), "--workers", str(workers))
-    return out
+    pieces = film_dir(root, slug) / "pieces"
+    said = _node(root, slug, "--video", str(out), "--audio", str(mix), "--pieces", str(pieces), "--workers", str(workers), *(["--fresh"] if fresh else []))
+    return out, json.loads(said.strip().splitlines()[-1])
 
 
 def posters(root: Path, slug: str, items: list[dict], out_dir: Path) -> list[dict]:
@@ -213,13 +217,14 @@ def posters(root: Path, slug: str, items: list[dict], out_dir: Path) -> list[dic
 
 # ---------------------------------------------------------------- the storyboard's sign-off
 def _fingerprint(root: Path, slug: str) -> str:
-    """What the storyboard shows: film.mjs and the files beside it, the documents it is timed and cast from, and the
-    theatre library."""
+    """What the storyboard shows: film.mjs and the files beside it, the documents it is timed and cast from, and
+    what of the theatre library it is drawn with."""
     h = hashlib.sha256()
     e = episode_dir(root, slug)
-    files = [*sorted(e.glob("*.mjs")), e / "02_bible.yaml", e / "03_timeline.yaml", e / "voice" / "manifest.json"]
+    drawn = sorted(e.glob("*.mjs"))
+    files = [*drawn, e / "02_bible.yaml", e / "03_timeline.yaml", e / "voice" / "manifest.json"]
     files += [e / "01_story" / "story.yaml"]
-    files += sorted(p for p in THEATRE.rglob("*.mjs") if "node_modules" not in p.parts)
+    files += sorted(imported(drawn) - set(drawn))
     for p in files:
         h.update(p.name.encode())
         h.update(p.read_bytes() if p.exists() else b"")

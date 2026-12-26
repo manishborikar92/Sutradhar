@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pytest
+import soundfile as sf
 import yaml
 from conftest import SAMPLE
 from PIL import Image
@@ -113,8 +115,12 @@ def test_a_wide_film_is_planned_drawn_and_covered_by_the_same_pipeline(wide):
 
 def test_a_wide_film_is_rendered_and_measured_in_its_own_shape(wide):
     film.plan(wide, SAMPLE)
+    data = film.film_dir(wide, SAMPLE) / "episode.json"
+    data.write_text(json.dumps(json.loads(data.read_text(encoding="utf-8")) | {"duration": 2}), encoding="utf-8")
+    wav = wide / "quiet.wav"
+    sf.write(wav, np.zeros((2 * 48000, 2)), 48000)
     mp4 = wide / "wide.mp4"
-    film._node(wide, SAMPLE, "--video", str(mp4), "--from", "2", "--to", "4", "--workers", "2")
+    film._node(wide, SAMPLE, "--video", str(mp4), "--audio", str(wav), "--pieces", str(wide / "pieces"), "--workers", "2")
     from sutradhar.qa import _ffprobe
 
     v = next(s for s in _ffprobe(mp4)["streams"] if s["codec_type"] == "video")

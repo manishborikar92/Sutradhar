@@ -307,7 +307,7 @@ def _stop(name: str, results: list[G.GateResult]) -> None:
         raise GateFailed(f"{name} failed:\n" + G.report_text(failed))
 
 
-def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, log=print) -> dict:
+def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, fresh: bool = False, log=print) -> dict:
     spec = load_episode(root, slug)
     log(f"[1/8] pre-production gates  {slug}")
     pre = check(root, slug, spec.duration)
@@ -318,8 +318,8 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     _stop("cast gate", [cast_g])
     plan_g, plan = plan_gate(root, slug)
     log(f"      {len(plan['shots'])} shots; plan gate {'PASS' if plan_g.passed else 'FAIL'}")
-    fresh = fresh_gate(root, slug)
-    _stop("plan gate", [plan_g, fresh])
+    unlike = fresh_gate(root, slug)
+    _stop("plan gate", [plan_g, unlike])
     action = action_gate(root, slug)
     log(f"      every frame's actions; action gate {'PASS' if action.passed else 'FAIL'}")
     _stop("action gate", [action])
@@ -339,13 +339,13 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
     _stop("continuity gate", [cont])
     tl = load_doc(episode_dir(root, slug), "timeline")
     captions.write(tl, build_dir(root, slug) / "output", words=film.words(root, slug, tl))
-    results = [*pre, cast_g, plan_g, fresh, action, sound, mixed, cont]
+    results = [*pre, cast_g, plan_g, unlike, action, sound, mixed, cont]
     result = {"score": sr, "master": mr, "storyboard": board["sheet"], "gates": [r.as_dict() for r in results]}
     if skip_render:
         return result
     log("[6/8] render")
-    mp4 = film.render(root, slug, workers=workers)
-    log(f"      {mp4}")
+    mp4, drew = film.render(root, slug, workers=workers, fresh=fresh)
+    log(f"      {mp4}: {drew['drawn']} of {drew['plates']} plates drawn, the rest as they were")
     log("[7/8] the film against the reference films")
     rend, measures = render_gate(root, slug, mp4)
     log(f"      motion {measures['motion_median']}, still {measures['still_share']}; render gate {'PASS' if rend.passed else 'FAIL'}")
@@ -356,6 +356,6 @@ def make(root: Path, slug: str, *, skip_render: bool = False, workers: int = 4, 
         log(f"      {'PASS' if ok else 'FAIL'}  {k}")
     rv = review(root, spec, mp4, results, measures)
     log(f"      review pack: {rv}")
-    result.update(mp4=str(mp4), qa=rep, review=str(rv), measures=measures, gates=[r.as_dict() for r in results])
+    result.update(mp4=str(mp4), plates=drew, qa=rep, review=str(rv), measures=measures, gates=[r.as_dict() for r in results])
     _stop("render gate", [rend])
     return result

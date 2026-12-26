@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 from .audio.master import measure
 from .episode import EpisodeSpec
 
-MAX_FILE_BYTES = 134_217_728  # 128 MiB: a three-minute film at the renderer's 6 Mb/s cap, well under YouTube's limit
+MAX_FILE_BYTES = 150_000_000  # a three-minute film at the cap in theatre/render.mjs is about 135 MB; more means the cap failed
 
 
 def contact_sheet(images: list[Image.Image], labels: list[str], cols: int = 6, w: int = 270) -> Image.Image:

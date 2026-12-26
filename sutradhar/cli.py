@@ -10,6 +10,7 @@ Episodes
                                          --approve signs it off once looked at
     python -m sutradhar score <slug>     make and master the sound only (after plan)
     python -m sutradhar make <slug>      the whole film: gates, plan, sound, storyboard, render, QA, review
+                                         only the plates that changed are drawn; --fresh draws them all
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
@@ -97,11 +98,11 @@ def new(slug: str) -> int:
     return 0
 
 
-def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
+def run(cmd: str, slug: str, workers: int, approve_flag: bool = False, fresh: bool = False) -> int:
     if cmd == "new":
         return new(slug)
     if cmd == "make":
-        res = P.make(ROOT, slug, workers=workers)
+        res = P.make(ROOT, slug, workers=workers, fresh=fresh)
         return 0 if res["qa"]["passed"] else 2
     if cmd == "storyboard" and approve_flag:
         print(json.dumps(film.approve_storyboard(ROOT, slug), indent=2))
@@ -288,6 +289,8 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(cmd)
         p.add_argument("slug")
         p.add_argument("--workers", type=int, default=4, help="render workers (make)")
+        if cmd == "make":
+            p.add_argument("--fresh", action="store_true", help="draw every plate again, also those that have not changed")
         if cmd == "storyboard":
             p.add_argument("--approve", action="store_true", help="sign off the storyboard before make")
     r = sub.add_parser("run", help="start the next film or carry one on")
@@ -400,7 +403,7 @@ def main(argv=None) -> int:
             from .voice.cli import main as voice_main
 
             return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words, tempo=a.tempo)
-        return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False))
+        return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False), fresh=getattr(a, "fresh", False))
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)
         return 2

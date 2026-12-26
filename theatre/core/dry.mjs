@@ -3,13 +3,13 @@
 // what drawing code reads back is kept: the transform and the opacity, through save and restore.
 import { createCanvas } from '@napi-rs/canvas';
 
-const real = createCanvas(1, 1).getContext('2d');
-const names = new Set();
+export const real = createCanvas(1, 1).getContext('2d');
+export const names = new Set();
 for (let o = real; o && o !== Object.prototype; o = Object.getPrototypeOf(o)) for (const n of Object.getOwnPropertyNames(o)) names.add(n);
 const nothing = () => {};
 const paintbox = () => ({ addColorStop: nothing, setTransform: nothing });
 
-class DryContext {
+export class DryContext {
   constructor(canvas) { this.canvas = canvas; this.reset(); }
 
   reset() { this.m = [1, 0, 0, 1, 0, 0]; this.globalAlpha = 1; this.kept = []; }

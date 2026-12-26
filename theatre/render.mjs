@@ -7,11 +7,13 @@
 //   node theatre/render.mjs --episode <slug> --stills 3,12.5 --out dir  frames, with who is on screen
 //        (--film <file> draws another film file of the episode: a staging trial)
 //   node theatre/render.mjs --episode <slug> --facts out.json          what every frame shows, painting nothing
-//   node theatre/render.mjs --episode <slug> --video out.mp4 --audio mix.wav [--workers 4]
+//   node theatre/render.mjs --episode <slug> --video out.mp4 --audio mix.wav --pieces dir [--workers 4] [--fresh]
+//        (a plate whose every frame would come out as before is taken from `dir`, not drawn again; --fresh draws all)
 //   node theatre/render.mjs --episode <slug> --posters spec.json        the thumbnail options
 //   node theatre/render.mjs --episode <slug> --cast out.json --limits <json>  the film's cast reviewed
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { spawn, fork } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setFormat } from './core/format.mjs';
@@ -30,8 +32,9 @@ const dataFile = args.data || path.join(root, 'build', slug, 'film', 'episode.js
 if (fs.existsSync(dataFile)) setFormat(JSON.parse(fs.readFileSync(dataFile, 'utf8')).format);
 const { Composer } = await import('./stage/compose.mjs');
 const { composePoster, POSTER } = await import('./stage/poster.mjs');
-const { W, H, runDry } = await import('./core/frame.mjs');
+const { W, H, runDry, runTraced } = await import('./core/frame.mjs');
 if (args.facts) runDry();
+if (args.video) runTraced(); // this process only finds out what changed; its workers draw
 const { review } = await import('./cast/review.mjs');
 
 async function load() {
@@ -40,26 +43,60 @@ async function load() {
   return { film, data };
 }
 
+// Capped so a film of a few minutes stays a phone-sized upload. Each plate is encoded alone, so the cap is
+// held over a short stretch: a film of many short plates is no larger than one encoded whole. One thread, so
+// the same frames always give the same file (with more, the cap makes the encoder's threads race).
+const ENCODE = ['-c:v', 'libx264', '-threads', '1', '-preset', 'medium', '-crf', '20', '-maxrate', '6M', '-bufsize', '2M', '-pix_fmt', 'yuv420p'];
+
 function ffmpegSink(out, fps) {
-  // capped so a film of a few minutes stays a phone-sized upload
-  return spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(fps), '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  return spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(fps), '-i', '-', ...ENCODE, out], { stdio: ['pipe', 'inherit', 'inherit'] });
 }
 
-async function renderRange(f0, f1, out) {
+/** A worker: draws the pieces it is sent, one after another, and says when each is done. */
+async function work() {
   const { film, data } = await load();
   const comp = new Composer(film, data);
   const fps = film.fps || 30;
-  const sink = ffmpegSink(out, fps);
-  const t0 = Date.now();
-  for (let fi = f0; fi < f1; fi++) {
-    const cv = comp.frame(fi / fps, fi);
-    const buf = cv.getContext('2d').getImageData(0, 0, W, H).data;
-    if (!sink.stdin.write(Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength))) await new Promise((r) => sink.stdin.once('drain', r));
-    if ((fi - f0) % 300 === 0) process.stderr.write(`[${f0}-${f1}] frame ${fi} ${((Date.now() - t0) / Math.max(1, fi - f0 + 1)).toFixed(0)} ms/frame\n`);
-  }
-  sink.stdin.end();
-  await new Promise((r) => sink.on('close', r));
+  process.on('message', async ({ from, to, file }) => {
+    const part = `${file}.part.mp4`, sink = ffmpegSink(part, fps);
+    for (let fi = from; fi < to; fi++) {
+      const buf = comp.frame(fi / fps, fi).getContext('2d').getImageData(0, 0, W, H).data;
+      if (!sink.stdin.write(Buffer.from(buf.buffer, buf.byteOffset, buf.byteLength))) await new Promise((r) => sink.stdin.once('drain', r));
+    }
+    sink.stdin.end();
+    if (await new Promise((r) => sink.on('close', r))) throw new Error(`ffmpeg failed on frames ${from} to ${to}`);
+    fs.renameSync(part, file); // whole or not there
+    process.send({ done: file });
+  });
+  process.send({ ready: true });
+}
+
+/** The film's plates as pieces of video, each named by the marks of its frames (core/trace.mjs) and by all else
+ * a picture depends on: a piece already in `dir` is the picture this film would draw. */
+function piecesOf(film, data, fps, dir) {
+  const comp = new Composer(film, data);
+  const end = Math.round((data.duration || film.duration) * fps);
+  const starts = [...new Set(comp.shots.map((s) => Math.round(s.t0 * fps)))].filter((f) => f < end);
+  const { version } = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@napi-rs/canvas/package.json'), 'utf8'));
+  const fonts = fs.readdirSync(path.join(here, 'fonts')).sort().map((f) => createHash('sha256').update(fs.readFileSync(path.join(here, 'fonts', f))).digest('hex'));
+  const same = JSON.stringify([W, H, fps, ENCODE, version, fonts]);
+  return starts.map((from, i) => {
+    const to = starts[i + 1] ?? end, h = createHash('sha256').update(same);
+    for (let fi = from; fi < to; fi++) h.update(comp.frame(fi / fps, fi).mark.join(' '));
+    return { from, to, file: path.resolve(dir, `${h.digest('hex').slice(0, 24)}.mp4`) };
+  });
+}
+
+/** Draw these pieces with `n` workers, each taking the next when it is free. */
+async function draw(pieces, n) {
+  const queue = [...pieces];
+  const argv = ['--episode', slug, '--dir', edir, '--data', dataFile, '--worker', 'yes'];
+  await Promise.all(Array.from({ length: Math.min(n, queue.length) }, () => new Promise((res, rej) => {
+    const ch = fork(fileURLToPath(import.meta.url), argv, { stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+    let left = false;
+    ch.on('message', () => { const next = queue.shift(); if (next) ch.send(next); else { left = true; ch.kill(); } });
+    ch.on('exit', (code) => (left ? res() : rej(new Error(`a worker stopped (${code})`))));
+  })));
 }
 
 /** The director's plan: every shot's start, end, place, size, angle, move and transition. */
@@ -87,11 +124,7 @@ function rigsOf(S) {
 }
 
 async function main() {
-  if (args.worker) {
-    const [f0, f1] = args.range.split(':').map(Number);
-    await renderRange(f0, f1, args.worker);
-    return;
-  }
+  if (args.worker) { await work(); return; }
   const { film, data } = await load();
   const fps = film.fps || 30;
   if (args.plan) {
@@ -157,32 +190,19 @@ async function main() {
     fs.writeFileSync(path.join(spec.dir, 'posters.json'), JSON.stringify({ posters }, null, 1));
     return;
   }
-  // the whole film, split across workers, muxed with the soundtrack
-  const t0 = Number(args.from || 0), t1 = Number(args.to || data.duration || film.duration);
-  const n = Number(args.workers || 4);
-  const F0 = Math.round(t0 * fps), F1 = Math.round(t1 * fps);
-  const video = args.video;
-  const tmp = `${video}.parts`;
-  fs.mkdirSync(tmp, { recursive: true });
-  const per = Math.ceil((F1 - F0) / n);
-  const parts = [];
-  await Promise.all(Array.from({ length: n }, (_, i) => {
-    const a = F0 + i * per, b = Math.min(F1, a + per);
-    if (a >= b) return null;
-    const part = path.join(tmp, `part${i}.mp4`);
-    parts.push(part);
-    const argv = ['--episode', slug, '--dir', edir, '--data', dataFile, '--worker', part, '--range', `${a}:${b}`];
-    const ch = fork(fileURLToPath(import.meta.url), argv, { stdio: 'inherit' });
-    return new Promise((res, rej) => ch.on('exit', (c) => (c === 0 ? res() : rej(new Error(`worker ${i} failed`)))));
-  }));
-  const list = path.join(tmp, 'list.txt');
-  fs.writeFileSync(list, parts.sort().map((p) => `file '${path.resolve(p)}'`).join('\n'));
-  const mux = ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list];
-  if (args.audio) mux.push('-ss', String(t0), '-t', String(t1 - t0), '-i', args.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k', '-shortest');
-  mux.push('-c:v', 'copy', '-movflags', '+faststart', video);
+  // the whole film: the pieces that changed, then all of them joined and muxed with the soundtrack
+  const dir = args.pieces;
+  fs.mkdirSync(dir, { recursive: true });
+  const pieces = piecesOf(film, data, fps, dir), kept = new Set(pieces.map((p) => path.basename(p.file)));
+  const todo = pieces.filter((p, i) => (args.fresh || !fs.existsSync(p.file)) && pieces.findIndex((q) => q.file === p.file) === i);
+  await draw(todo, Number(args.workers || 4));
+  for (const f of fs.readdirSync(dir)) if (!kept.has(f)) fs.rmSync(path.join(dir, f));
+  const list = `${args.video}.txt`;
+  fs.writeFileSync(list, pieces.map((p) => `file '${p.file}'`).join('\n'));
+  const mux = ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', args.audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-c:v', 'copy', '-movflags', '+faststart', args.video];
   await new Promise((res, rej) => spawn('ffmpeg', mux, { stdio: 'inherit' }).on('exit', (c) => (c === 0 ? res() : rej(new Error('mux failed')))));
-  fs.rmSync(tmp, { recursive: true, force: true });
-  console.log(video);
+  fs.rmSync(list);
+  console.log(JSON.stringify({ plates: pieces.length, drawn: todo.length }));
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
