@@ -71,11 +71,14 @@ async function work() {
   process.send({ ready: true });
 }
 
+/** How many frames cover this long: a part of a frame is a whole one, or the end of the sound is cut with the picture. */
+const framesIn = (seconds, fps) => Math.ceil(seconds * fps - 1e-6);
+
 /** The film's plates as pieces of video, each named by the marks of its frames (core/trace.mjs) and by all else
  * a picture depends on: a piece already in `dir` is the picture this film would draw. */
 function piecesOf(film, data, fps, dir) {
   const comp = new Composer(film, data);
-  const end = Math.round((data.duration || film.duration) * fps);
+  const end = framesIn(data.duration || film.duration, fps);
   const starts = [...new Set(comp.shots.map((s) => Math.round(s.t0 * fps)))].filter((f) => f < end);
   const { version } = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/@napi-rs/canvas/package.json'), 'utf8'));
   const fonts = fs.readdirSync(path.join(here, 'fonts')).sort().map((f) => createHash('sha256').update(fs.readFileSync(path.join(here, 'fonts', f))).digest('hex'));
@@ -136,7 +139,7 @@ async function main() {
   }
   if (args.facts) {
     const comp = new Composer(film, data, { dry: true });
-    const n = Math.round((data.duration || film.duration) * fps);
+    const n = framesIn(data.duration || film.duration, fps);
     const frames = Array.from({ length: n }, (_, i) => comp.facts(i / fps));
     const shots = comp.shots.map((s) => ({ t0: +s.t0.toFixed(3), t1: +s.t1.toFixed(3), place: s.spec?.place ?? null, size: s.size ?? null }));
     fs.writeFileSync(args.facts, JSON.stringify({ fps, size: [W, H], shots, frames }));

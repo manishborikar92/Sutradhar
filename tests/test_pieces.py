@@ -119,3 +119,14 @@ def test_a_change_draws_only_the_plates_it_shows_in(small):
     assert green == render("whole", "elsewhere")[1], "what was put together is what a full render makes"
     assert len(list((folder / "pieces").iterdir())) == 3, "pieces no film uses any more are gone"
     assert render("film", "pieces", "--fresh")[0]["drawn"] == 3
+
+
+def test_the_picture_lasts_as_long_as_the_sound(small):
+    """A film that ends inside a frame keeps that frame, so the end of the sound is not cut with the picture."""
+    folder, render = small
+    data = json.loads((folder / "data.json").read_text(encoding="utf-8"))
+    (folder / "data.json").write_text(json.dumps(data | {"duration": 1.512}), encoding="utf-8")
+    sf.write(folder / "quiet.wav", np.zeros((72576, 2)), 48000)
+    render()
+    cmd = ["ffmpeg", "-v", "error", "-i", str(folder / "film.mp4"), "-map", "0:a", "-ac", "2", "-f", "f32le", "-"]
+    assert len(subprocess.check_output(cmd)) / 8 >= 72576, "every sample of the sound is there"
