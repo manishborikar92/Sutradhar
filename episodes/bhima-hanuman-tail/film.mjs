@@ -1,24 +1,167 @@
-// The film: a cast from the theatre library and a chain of plates, each starting on a word of the
-// narration. Write it from the story and the bible (.claude/skills/stage/film.md);
-// the director (theatre/stage/direct.mjs) chooses every shot's size, angle, move and transition
-// from the story's scenes unless a plate fixes them.
-import { humanoid } from '../../theatre/rig/humanoid.mjs';
+// The tail that ten thousand elephants' worth of strength could not lift. The man who wants to pass is always on the
+// left, the one who bars the way always on the right, and the tail always lies between them, until the end, when it
+// does not. Shots start on the words that name them; what is done happens at the timeline's events, which the sound shares.
 import { film, chain } from '../../theatre/film.mjs';
-import { shoot } from '../../theatre/stage/direct.mjs';
-import { puppet } from '../../theatre/stage/puppet.mjs';
-import { nightStage } from '../../theatre/sets/night.mjs';
-import * as CAST from '../../theatre/cast/index.mjs';
+import { haul, embrace, curse, menace } from '../../theatre/actions/index.mjs';
+import { sideDrapes, pelmet, curtains } from '../../theatre/stage/curtain.mjs';
+import { shoot as frame } from '../../theatre/stage/direct.mjs';
+import { BH, HA, G, TAIL, EMPTY, DO, LIE, grove, home, field, heaven, isle, shore, above, old, seated, bhima, laidTail, shout, torn, bird, rope, flying, kapiFlag, warCar, rigs, plantainGrove, plantain, at, one, says, dark, seg, player, put, poseOf, walk, creature, PALM, CAST, onTail, goldenLotus, pothi, glowText, petalFall, godRays, haloRings, glowDisc, W, H, lerp, clamp, inv, smooth, drift, rgba, TAU } from './scenes.mjs';
 
 const { plates, plate } = chain();
+const LENS = [-1, 1];
+const step = (t, rate = 1.25, stride = 1, face = { brow: 'stern' }) => ({ ...walk(t * rate, { stride }), face });
 
-// plate([line id, word index, offset s] or seconds, { place, on: [x, ground, scale] | focus: [x, y], ... }, draw)
-plate(0, { place: 'night', focus: [540, 900] }, (fr, t, S, sh) => {
-  shoot(fr, sh, t);
-  nightStage(fr, t, { moon: 0.5 });
-});
+// ---- ten thousand elephants, and one tail
+plate(0, { place: 'field', focus: [505, 1130], zoom: 1.06, shot: 'wide', move: 'pull' }, field({}, (fr, t, S) => {
+  const e = S.event('elephants-pull'), won = seg(t, e, e + 2.4), dx = -110 * won, p = S.tug.at(t), h = S.Bh.point(p, 'handF', PALM), c = fr.ctx, strut = (i) => { const s = Math.sin(t * 5 + i * 2); return { uFL: -26 + 7 * s, lFL: 30, uFR: -34 - 7 * s, lFR: 24, uBL: 26 + 6 * s, lBL: -16, uBR: 34 - 6 * s, lBR: -20, body: 0, head: -8 + 3 * s }; };
+  creature(fr, S.E[1], { t, j: strut(1), curl: 0.9 }, { x: 1010 + dx, ground: 1420, scale: 0.86 }); creature(fr, S.E[2], { t, j: strut(2), curl: 0.6 }, { x: 860 + dx, ground: 1455, scale: 0.92 });
+  rope(c, h, [780 + dx, 1290], t); creature(fr, S.E[0], { t, j: strut(0), curl: 1 }, { x: 860 + dx, ground: 1510, scale: 1 }); S.tug.draw(fr, t);
+}));
+plate(['hook', 4, -0.12], { place: 'field', focus: [330, 1080], zoom: 1.7, shot: 'medium', move: 'push' }, field({}, (fr, t, S) => { const p = S.tug.at(t), h = S.Bh.point(p, 'handF', PALM); rope(fr.ctx, h, [1200, 1290], t); S.tug.draw(fr, t); }));
+plate(['hook', 8, -0.12], { place: 'grove', focus: [620, 1230], zoom: 1.24, shot: 'full', move: 'panL' }, grove({ lens: [1] }, (fr, t, S) => { old(fr, t, S, LIE.sleep, { x: 690 }); }), { kind: 'dissolve', dur: 0.3 });
+plate(['hook', 14, -0.15], { place: 'grove', focus: [470, 1230], zoom: 1.3, shot: 'full', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up); S.first.draw(fr, t); }));
+plate(['title', 0, -0.1], { place: 'grove', focus: [540, 1120], zoom: 1.06, shot: 'wide', move: 'pull' }, grove({ lens: LENS }, (fr, t, S) => { old(fr, t, S, LIE.sleep, { x: 690, flick: 0.6 + 0.4 * Math.sin(t * 2) }); }));
+
+// ---- a flower on the wind
+const breeze = (fr, t) => petalFall(fr.ctx, t, { x0: -100, x1: 1200, y0: 300, y1: 1500, n: 22, size: 17 });
+const drop = (t, a, b, from, to) => { const u = clamp(inv(a, b, t)), q = smooth(u); return [lerp(from[0], to[0], q) + Math.sin(u * 9) * 60 * (1 - u), lerp(from[1], to[1], q)]; };
+plate(['lotus', 0, -0.2], { place: 'home', focus: [560, 1080], zoom: 1.06, shot: 'wide', move: 'pull' }, home({}, (fr, t, S, sh) => {
+  breeze(fr, t); one(fr, t, S.Dr, 800, G, 0.9, { flip: true, seed: 5, keys: [[0, 'stand'], [sh.t0 + 0.9, 'lookUp']] }); bhima(fr, t, S, [[0, 'stand'], [sh.t0 + 1.1, 'lookUp']], { x: 300 });
+  const p = drop(t, sh.t0, sh.t0 + 3.6, [160, 330], [640, 900]); glowDisc(fr, fr.ctx, ...p, 260, '#ffd060', 0.8); at(fr.ctx, ...p, (d) => { d.rotate(0.2 * Math.sin(t * 2)); goldenLotus(d, 62, t); });
+}), { kind: 'dissolve', dur: 0.5 });
+plate(['lotus', 5, -0.15], { place: 'home', focus: [540, 900], zoom: 1.5, shot: 'close', move: 'drift' }, home({ home: null }, (fr, t, S) => { const e = S.event('lotus-shines'), x = 540 + 26 * Math.sin(t * 1.2), y = 880 + 20 * Math.sin(t * 1.7); godRays(fr, fr.ctx, x, y, { angle: 0, spread: TAU, n: 18, len: 900, alpha: 0.24 * seg(t, e - 0.3, e + 0.3), t }); glowDisc(fr, fr.ctx, x, y, 620, '#ffd060', 0.7); at(fr.ctx, x, y, (d) => { d.rotate(0.12 * Math.sin(t)); goldenLotus(d, 285, t); }); breeze(fr, t); }));
+const held = (fr, t, S, p, r = 58) => { const h = S.Dr.point(p, 'handF', PALM); glowDisc(fr, fr.ctx, h[0], h[1] - 34, 240, '#ffd060', 0.8); at(fr.ctx, h[0], h[1] - 34, (d) => goldenLotus(d, r, t)); };
+const HOLDS = { j: { armB: -18, foreB: -78, armF: -34, foreF: -82, head: 10, torso: 1 }, hands: { F: 'cup' }, face: { lookY: 0.7, smile: 0.35, brow: 'calm' } };
+plate(['lotus', 10, -0.15], { place: 'home', focus: [760, 1120], zoom: 1.62, shot: 'medium', move: 'push' }, home({}, (fr, t, S, sh) => { breeze(fr, t); const e = S.event('lotus-lands'); const p = one(fr, t, S.Dr, 780, G, 0.9, { flip: true, seed: 5, keys: [[sh.t0 - 0.2, { j: { armB: -26, foreB: -70, armF: -72, foreF: -44, head: -16, torso: -3 }, hands: { F: 'cup' }, face: { lookY: -0.8, brow: 'lift' } }], [e + 0.3, HOLDS]] }); const h = S.Dr.point(p, 'handF', PALM), q = drop(t, sh.t0 - 0.3, e, [h[0] - 60, h[1] - 420], [h[0], h[1] - 34]); if (t < e) { glowDisc(fr, fr.ctx, ...q, 240, '#ffd060', 0.8); at(fr.ctx, ...q, (d) => goldenLotus(d, 58, t)); } else held(fr, t, S, p); }));
+plate(['lotus', 13, -0.15], { place: 'home', focus: [540, 1080], zoom: 1.3, shot: 'full', move: 'panR', group: true }, home({}, (fr, t, S) => { breeze(fr, t); bhima(fr, t, S, [[0, DO.looksDown], [S.word('lotus', 16), DO.heart]], { x: 330 }); held(fr, t, S, one(fr, t, S.Dr, 750, G, 0.9, { flip: true, seed: 5, keys: [[0, { ...HOLDS, j: { ...HOLDS.j, head: -4, armF: -50, foreF: -60 }, face: { smile: 0.3, look: 1, brow: 'lift' } }]], speak: says(S, 'lotus', 13, 17) })); }));
+
+// ---- he goes for more
+plate(['march', 0, -0.2], { place: 'grove', focus: [540, 1130], zoom: 1.12, shot: 'wide', move: 'panR' }, grove({ lens: LENS }, (fr, t, S, sh) => { bhima(fr, t, S, [[0, step(t, 1.35, 1.15)]], { x: 170 + 105 * (t - sh.t0) }); }), { kind: 'dissolve', dur: 0.4 });
+plate(['march', 5, -0.2], { place: 'grove', focus: [520, 1060], zoom: 1.2, shot: 'full', move: 'rise' }, grove({}, (fr, t, S) => {
+  const e = S.event('tree-torn'), k = seg(t, e - 0.05, e + 0.45), c = fr.ctx; plantain(c, 590 + 20 * k, 1500 - 170 * k, 980, '#3a7a48', { seed: 4, roots: k > 0.02, turn: 0.02 + 0.16 * k + 0.01 * Math.sin(t * 30) * (1 - k), fruit: true }); S.uproots.draw(fr, t);
+  if (k > 0) for (let i = 0; i < 14; i++) { const q = Math.max(0, t - e), a = -Math.PI * (i + 0.5) / 14, x = 590 + Math.cos(a) * 300 * q, y = 1480 + Math.sin(a) * 620 * q + 1500 * q * q; if (y < 1560) { c.beginPath(); c.ellipse(x, y, 14, 9, a, 0, TAU); c.fillStyle = '#6a4a2a'; c.fill(); } }
+}));
+plate(['march', 7, -0.15], { place: 'grove', focus: [420, 1000], zoom: 1.7, shot: 'medium', move: 'push' }, grove({}, (fr, t, S) => { const e = S.event('roars'); creature(fr, S.Deer, { t, j: CAST.gallop((t - e) * 2.4).j }, { x: 620 + 900 * Math.max(0, t - e), ground: 1420, scale: 1 }); bhima(fr, t, S, [[e - 0.35, DO.proud], [e, DO.roar]], { x: 330 }); shout(fr, 430, 950, t - e); torn(fr.ctx, t - e, 700, 1000, { n: 18 }); for (let i = 0; i < 7; i++) bird(fr.ctx, 520 + i * 70 + 300 * Math.max(0, t - e), 760 - 60 * (i % 3) - 420 * Math.max(0, t - e), 0.8, t, i); }));
+
+// ---- someone is lying on the path
+plate(['monkey', 0, -0.2], { place: 'thicket', focus: [540, 1050], zoom: 1.06, shot: 'establish', move: 'push' }, grove({ lens: LENS }, (fr, t, S, sh) => { bhima(fr, t, S, [[0, step(t, 1.15, 0.9, { brow: 'calm' })]], { x: 190 + 44 * (t - sh.t0), ground: 1470, scale: 0.8 }); }));
+plate(['monkey', 6, -0.15], { place: 'thicket', focus: [720, 1250], zoom: 1.4, shot: 'full', move: 'drift' }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.sleep, { x: 690 }); }));
+plate(['monkey', 10, -0.15], { place: 'thicket', focus: [540, 1190], zoom: 1.12, shot: 'wide', move: 'pull', group: true }, grove({}, (fr, t, S, sh) => { old(fr, t, S, LIE.sleep, { x: 690 }); const k = clamp((t - sh.t0) / 0.7); bhima(fr, t, S, [[sh.t0, step(t, 1.2, 1 - k)], [sh.t0 + 0.9, DO.looksDown]], { x: 200 + (BH - 200) * smooth(k) }); }));
+plate(['wake', 0, -0.2], { place: 'thicket', focus: [400, 1030], zoom: 1.6, shot: 'medium', move: 'push' }, grove({}, (fr, t, S) => { const e = S.event('shouts'); laidTail(fr, t); bhima(fr, t, S, [[e - 0.4, DO.proud], [e, DO.roar], [e + 1.1, DO.proud]]); shout(fr, BH + 120, 940, t - e); torn(fr.ctx, t - e, 640, 1000, { n: 22 }); }));
+plate(['wake', 4, -0.15], { place: 'thicket', focus: [830, 1260], zoom: 2, shot: 'close', move: 'drift' }, grove({}, (fr, t, S) => { const e = S.event('eye-opens'); old(fr, t, S, [[e - 0.4, LIE.sleep], [e + 0.5, LIE.wakes]]); }));
+plate(['wake', 10, -0.15], { place: 'thicket', focus: [800, 1200], zoom: 1.72, shot: 'medium', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, [[0, LIE.wakes], [S.word('wake', 12), { ...LIE.wakes, face: { open: 0.5, look: 1, brow: 'sad' } }]], { speak: says(S, 'wake', 10, 13) }); }));
+plate(['gods', 0, -0.2], { place: 'heaven', focus: [540, 1030], zoom: 1.08, shot: 'wide', move: 'rise' }, heaven({}, (fr, t, S) => {
+  const c = fr.ctx, e = S.event('gods-road'), k = seg(t, e - 0.6, e + 0.3); c.save(); c.globalCompositeOperation = 'screen'; const g = c.createLinearGradient(0, 1700, 0, 860); g.addColorStop(0, `rgba(255,236,180,${0.75 * k})`); g.addColorStop(1, `rgba(255,248,220,${0.2 * k})`); c.beginPath(); c.moveTo(250, 1800); c.quadraticCurveTo(620, 1300, 520, 860); c.lineTo(560, 860); c.quadraticCurveTo(760, 1300, 830, 1800); c.closePath(); c.fillStyle = g; c.fill(); c.restore(); godRays(fr, c, 540, 860, { angle: Math.PI / 2, spread: TAU, n: 14, len: 1200, alpha: 0.16 * k, t });
+  one(fr, t, S.D[2], 210, 1560, 0.86, { aloft: true, seed: 30, keys: 'standHold', hold: { F: 'staff', B: null } }); one(fr, t, S.D[1], 870, 1560, 0.86, { aloft: true, flip: true, seed: 31, keys: 'standHold', hold: { F: 'staff', B: null } });
+}), { kind: 'dissolve', dur: 0.35 });
+plate(['gods', 6, -0.25], { place: 'thicket', focus: [760, 1200], zoom: 1.6, shot: 'medium', move: 'pull' }, grove({}, (fr, t, S) => { old(fr, t, S, [[S.word('gods', 7) - 0.3, LIE.up], [S.word('gods', 7) + 0.1, LIE.waves]], { speak: says(S, 'gods', 7, 8) }); }), { kind: 'dissolve', dur: 0.25 });
+
+// ---- make way
+plate(['demand', 0, -0.2], { place: 'thicket', focus: [360, 1010], zoom: 1.75, shot: 'medium', move: 'rise' }, grove({}, (fr, t, S) => { const e = S.event('son-of-wind'), q = seg(t, e - 0.3, e + 0.4), c = fr.ctx; for (let i = 0; i < 5; i++) { c.beginPath(); for (let k = 0; k <= 30; k++) { const a = k / 30 * 5 + i * 1.3 + t * 4, r = 210 + i * 26; c.lineTo(BH + Math.cos(a) * r, 1180 - i * 70 + Math.sin(a) * r * 0.26); } c.strokeStyle = rgba('#e8fff0', 0.4 * q); c.lineWidth = 7; c.lineCap = 'round'; c.stroke(); } bhima(fr, t, S, [[0, DO.proud], [e - 0.4, DO.proud], [e, DO.chest]], { speak: says(S, 'demand', 2, 5) }); torn(c, t - e, 120, 1200, { n: 12, w: 700 }); }));
+plate(['demand', 6, -0.2], { place: 'thicket', focus: [540, 1170], zoom: 1.2, shot: 'full', move: 'push', group: true }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up); bhima(fr, t, S, [[S.word('demand', 6) - 0.25, DO.chest], [S.word('demand', 6) + 0.1, DO.order]], { speak: says(S, 'demand', 6, 7) }); }));
+plate(['leapover', 1, -0.15], { place: 'thicket', focus: [800, 1200], zoom: 1.66, shot: 'medium', move: 'sink' }, grove({}, (fr, t, S) => { const e = S.event('sinks-back'); old(fr, t, S, [[S.word('leapover', 2) - 0.3, LIE.up], [e - 0.5, { ...LIE.up, root: { rot: 4 }, face: { open: 0.7, brow: 'sad' } }], [e, LIE.sinks]], { speak: says(S, 'leapover', 2, 6) }); }));
+plate(['leapover', 7, -0.2], { place: 'thicket', focus: [540, 1180], zoom: 1.16, shot: 'full', move: 'pull', group: true }, grove({}, (fr, t, S) => { const e = S.event('leap-over'); old(fr, t, S, [[S.word('leapover', 7) - 0.2, LIE.sinks], [S.word('leapover', 7) + 0.3, LIE.up], [e, LIE.waves]], { speak: says(S, 'leapover', 7, 13) }); bhima(fr, t, S, DO.looksDown); const u = seg(t, e - 0.2, e + 0.7), c = fr.ctx; if (u > 0) { c.save(); c.setLineDash([24, 20]); c.lineCap = 'round'; c.beginPath(); for (let i = 0; i <= 30 * u; i++) { const q = i / 30; c.lineTo(lerp(360, 1020, q), 1240 - 330 * Math.sin(q * Math.PI)); } c.strokeStyle = 'rgba(255,240,190,0.85)'; c.lineWidth = 9; c.stroke(); c.restore(); } }));
+
+// ---- one soul in every living thing, and one famous leap
+plate(['refuse', 0, -0.2], { place: 'thicket', focus: [360, 1000], zoom: 1.8, shot: 'medium', move: 'drift' }, grove({}, (fr, t, S) => { bhima(fr, t, S, [[S.word('refuse', 1), DO.looksDown], [S.word('refuse', 2), DO.no]], { speak: says(S, 'refuse', 2, 4) }); }));
+const souls = (fr, t, k, list) => { const c = fr.ctx; list.forEach(([x, y, r], i) => { const q = clamp(k * 1.6 - i * 0.12); if (q <= 0) return; glowDisc(fr, c, x, y, r * 5, '#ffe49a', 0.8 * q); haloRings(c, x, y, r * 1.7, t, { alpha: 0.6 * q }); c.beginPath(); c.arc(x, y, r * (0.8 + 0.12 * Math.sin(t * 3 + i)), 0, TAU); c.fillStyle = rgba('#fffbe8', q); c.fill(); }); };
+plate(['refuse', 5, -0.35], { place: 'thicket', focus: [540, 1150], zoom: 1.14, shot: 'wide', move: 'push', group: true }, grove({ hour: 'gold' }, (fr, t, S) => {
+  const e = S.event('one-soul'), k = seg(t, e - 0.35, e + 0.6); const d = creature(fr, S.Deer, { t, j: {} }, { x: 540, ground: 1400, scale: 1.05, flip: true }); const p = old(fr, t, S, LIE.up), b = bhima(fr, t, S, DO.looksDown); bird(fr.ctx, 590, 800, 1.1, t); bird(fr.ctx, 730, 720, 0.9, t, 2);
+  souls(fr, t, k, [[...S.O.point(p, 'torso', [0, -100]), 26], [...S.Bh.point(b, 'torso', [0, -100]), 26], [530, 1290, 18], [590, 800, 9], [730, 720, 8], [180, 640, 22], [905, 700, 22]]);
+}), { kind: 'dissolve', dur: 0.3 });
+plate(['refuse', 7, -0.2], { place: 'thicket', focus: [540, 1170], zoom: 1.3, shot: 'full', move: 'panL', group: true }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up); bhima(fr, t, S, [[S.word('refuse', 7), DO.no], [S.word('refuse', 10), DO.proud], [S.word('refuse', 12), DO.leaps]], { x: BH, speak: says(S, 'refuse', 7, 13) }); }), { kind: 'dissolve', dur: 0.25 });
+plate(['refuse', 14, -0.25], { place: 'ocean', focus: [540, 860], zoom: 1.08, shot: 'wide', move: 'panR' }, above({ ground: null, sea: 1180, hour: 'dusk', light: [1070, 700] }, (fr, t, S, sh) => { const u = clamp((t - sh.t0) / (S.word('whois', 0) - 0.1 - sh.t0 + 0.4)); flying(fr, t, S, lerp(180, 800, u), 760 - 170 * Math.sin(u * Math.PI), 0.72, { rot: lerp(40, 92, u) }); }), { kind: 'dissolve', dur: 0.3 });
+
+// ---- and who is this Hanuman?
+plate(['whois', 0, -0.2], { place: 'thicket', focus: [790, 1180], zoom: 1.6, shot: 'medium', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, [[0, LIE.up], [S.word('whois', 2), { ...LIE.up, j: { ...LIE.up.j, head: -4 } }]]); }), { kind: 'dissolve', dur: 0.25 });
+plate(['whois', 3, -0.15], { place: 'thicket', focus: [880, 1110], zoom: 2.4, shot: 'close', move: 'drift' }, grove({}, (fr, t, S) => { old(fr, t, S, [[0, { ...LIE.up, j: { ...LIE.up.j, head: 2 }, face: { open: 0.7, look: 1, brow: 'lift', smile: 0.5 } }]], { speak: says(S, 'whois', 3, 6) }); }));
+plate(['whois', 7, -0.2], { place: 'thicket', focus: [540, 1130], zoom: 1.34, shot: 'full', move: 'panR', group: true }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up, { face: { smile: 0.4 } }); bhima(fr, t, S, [[S.word('whois', 8), DO.proud], [S.event('my-brother') - 0.1, DO.heart]], { speak: says(S, 'whois', 9, 10) }); }));
+plate(['whois', 11, -0.25], { place: 'shore', focus: [500, 1080], zoom: 1.24, shot: 'full', move: 'rise' }, shore({}, (fr, t, S) => { const e = S.event('for-rama'), k = seg(t, e - 0.2, e + 0.4), c = fr.ctx; one(fr, t, S.Ha, 400, G, 1, { keys: [[e - 0.2, 'namaste'], [S.word('whois', 14) - 0.35, 'namaste'], [S.word('whois', 14), { j: { thighF: -70, shinF: 80, thighB: -26, shinB: 84, torso: 26, head: -14, armF: 40, foreF: -20, armB: 54, foreB: -20 }, face: { brow: 'stern' } }]] }); glowText(fr, c, 'राम', 690, 760, 200, { alpha: k }); glowDisc(fr, c, 690, 760, 420, '#ffd98a', 0.5 * k); }), { kind: 'dissolve', dur: 0.35 });
+plate(['whois', 15, -0.2], { place: 'lanka', focus: [540, 980], zoom: 1.06, shot: 'wide', move: 'pull' }, isle({ at: [760, 1230], s: 0.55 }, (fr, t, S, sh) => { const e = S.event('across'), u = clamp((t - sh.t0) / (e + 0.7 - sh.t0)); const c = fr.ctx; c.save(); c.globalCompositeOperation = 'screen'; c.beginPath(); for (let i = 0; i <= 30; i++) { const q = i / 30 * u; c.lineTo(lerp(-60, 700, q), 940 - 420 * Math.sin((0.15 + q * 0.75) * Math.PI)); } c.strokeStyle = 'rgba(255,210,120,0.6)'; c.lineWidth = 22; c.lineCap = 'round'; c.stroke(); c.restore(); flying(fr, t, S, lerp(-60, 700, u), 940 - 420 * Math.sin((0.15 + u * 0.75) * Math.PI), lerp(0.85, 0.36, u), { rot: lerp(38, 128, u) }); }));
+plate(['tail', 0, -0.2], { place: 'thicket', focus: [800, 1180], zoom: 1.8, shot: 'medium', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, [[0, LIE.up], [S.word('tail', 2) - 0.1, { ...LIE.up, j: { ...LIE.up.j, head: 16 }, face: { open: 0.55, look: 1, smile: 0.5, brow: 'lift' } }]], { speak: says(S, 'tail', 2, 2) }); }), { kind: 'dissolve', dur: 0.25 });
+plate(['tail', 4, -0.2], { place: 'thicket', focus: [540, 1210], zoom: 1.24, shot: 'full', move: 'panL' }, grove({}, (fr, t, S) => { const e = S.event('tail-flicks'); old(fr, t, S, LIE.offers, { flick: seg(t, e - 0.2, e + 0.2) * (1 - seg(t, e + 0.4, e + 1)), speak: says(S, 'tail', 4, 8) }); bhima(fr, t, S, DO.looksDown); }));
+
+// ---- the tail
+plate(['left', 0, -0.2], { place: 'thicket', focus: [350, 1030], zoom: 1.7, shot: 'medium', move: 'pull' }, grove({}, (fr, t, S) => { laidTail(fr, t); bhima(fr, t, S, [[S.word('left', 0), DO.looksDown], [S.word('left', 1), DO.smirk]]); }));
+plate(['left', 3, -0.2], { place: 'thicket', focus: [520, 1190], zoom: 1.2, shot: 'full', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up); S.oneHand.draw(fr, t); }));
+const strain = (fr, t, [x, y], k) => { const c = fr.ctx; for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.12 + 0.76 * i / 8), q = 0.5 + 0.5 * Math.sin(t * 21 + i * 2); c.beginPath(); c.moveTo(x + Math.cos(a) * 84, y + Math.sin(a) * 84); c.lineTo(x + Math.cos(a) * (120 + 34 * q), y + Math.sin(a) * (120 + 34 * q)); c.strokeStyle = rgba('#fff0c0', 0.8 * k); c.lineWidth = 6; c.lineCap = 'round'; c.stroke(); } };
+plate(['left', 8, -0.2], { place: 'thicket', focus: [470, 1310], zoom: 2, shot: 'close', move: 'drift' }, grove({}, (fr, t, S) => { laidTail(fr, t); S.oneHand.draw(fr, t); strain(fr, t, S.grips[0], 1); }));
+plate(['both', 0, -0.2], { place: 'thicket', focus: [540, 1190], zoom: 1.18, shot: 'full', move: 'pull', group: true }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up, { face: { smile: 0.3 } }); S.twoHands.draw(fr, t); }));
+plate(['both', 4, -0.2], { place: 'thicket', focus: [400, 1140], zoom: 2.3, shot: 'close', move: 'drift' }, grove({}, (fr, t, S) => {
+  laidTail(fr, t); S.twoHands.draw(fr, t); const p = S.twoHands.at(t), c = fr.ctx, e = S.event('sweat'); if (t > e - 0.2) for (let i = 0; i < 9; i++) { const u = ((t * 1.3 + i * 0.37) % 1), a = S.Bh.point(p, 'head', [[-6, -66], [22, -62], [30, -20], [-16, -30], [6, -10]][i % 5]), y = a[1] + 150 * u * u; c.beginPath(); c.moveTo(a[0], y - 17); c.quadraticCurveTo(a[0] + 11, y + 2, a[0], y + 8); c.quadraticCurveTo(a[0] - 11, y + 2, a[0], y - 17); c.fillStyle = `rgba(214,240,255,${0.95 * (1 - u)})`; c.fill(); c.strokeStyle = `rgba(30,60,80,${0.7 * (1 - u)})`; c.lineWidth = 2; c.stroke(); }
+}));
+plate(['both', 7, -0.2], { place: 'thicket', focus: [540, 1240], zoom: 1.24, shot: 'full', move: 'panR' }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up); S.twoHands.draw(fr, t); strain(fr, t, S.grips[1], 0.8); }));
+
+// ---- he bows
+plate(['bow', 0, -0.2], { place: 'thicket', focus: [380, 1010], zoom: 1.85, shot: 'medium', move: 'sink' }, grove({}, (fr, t, S) => { const e = S.event('head-bows'); bhima(fr, t, S, [[e - 0.7, DO.looksDown], [e + 0.2, DO.ashamed]]); }));
+plate(['bow', 5, -0.2], { place: 'thicket', focus: [540, 1190], zoom: 1.24, shot: 'full', move: 'push', group: true }, grove({}, (fr, t, S) => { const e = S.event('kneels'); old(fr, t, S, LIE.up); bhima(fr, t, S, [[e - 0.55, DO.ashamed], [e + 0.1, DO.pray]], { x: BH + 60, speak: says(S, 'bow', 8, 9) }); }));
+plate(['bow', 10, -0.25], { place: 'thicket', focus: [400, 1200], zoom: 2, shot: 'close', move: 'rise' }, grove({}, (fr, t, S) => { bhima(fr, t, S, [[S.word('bow', 10) - 0.3, DO.pray], [S.word('bow', 10) + 0.1, DO.prayUp]], { x: BH + 60, speak: says(S, 'bow', 10, 12) }); }));
+
+// ---- the elder brother
+plate(['reveal', 0, -0.15], { place: 'thicket', focus: [880, 1110], zoom: 2.2, shot: 'close', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, [[S.word('reveal', 0), LIE.up], [S.word('reveal', 1), { ...LIE.up, face: { open: 0.85, look: 1, smile: 0.6 } }]]); }));
+plate(['reveal', 2, -0.2], { place: 'thicket', focus: [760, 1180], zoom: 1.34, shot: 'full', move: 'pull' }, grove({}, (fr, t, S) => {
+  const e = S.event('is-hanuman'), k = seg(t, e - 0.35, e + 0.35), c = fr.ctx, q = Math.max(0, t - e + 0.35); godRays(fr, c, HA + 20, 1240, { angle: 0, spread: TAU, n: 22, len: 1300, alpha: 0.26 * k * Math.exp(-q * 0.8), t }); if (k < 1) old(fr, t, S, LIE.up, { alpha: 1 - k }); if (k > 0) { c.save(); c.globalAlpha = k; seated(fr, t, S, LIE.blesses, { alpha: k, speak: says(S, 'reveal', 2, 5) }); c.restore(); }
+  glowDisc(fr, c, HA + 20, 1240, 900, '#ffe0a0', 1 * Math.exp(-(((t - e) / 0.3) ** 2))); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 120 + 520 * q * (0.6 + 0.4 * Math.sin(i * 5)); if (k > 0 && q < 1.6) { c.beginPath(); c.arc(HA + 20 + Math.cos(a) * r, 1240 + Math.sin(a) * r, 6, 0, TAU); c.fillStyle = rgba('#ffe2a0', 1 - q / 1.6); c.fill(); } }
+}));
+const wind = (fr, t, k = 1) => { const c = fr.ctx; for (let i = 0; i < 7; i++) { const y = 700 + i * 120, x = ((t * 520 + i * 370) % 1900) - 400; c.beginPath(); c.moveTo(x - 260, y); c.bezierCurveTo(x, y - 60, x + 120, y + 60, x + 260, y - 10); c.bezierCurveTo(x + 330, y - 60, x + 270, y - 110, x + 230, y - 70); c.strokeStyle = rgba('#fff6dc', 0.4 * k); c.lineWidth = 6; c.lineCap = 'round'; c.stroke(); } };
+plate(['reveal', 6, -0.2], { place: 'thicket', focus: [540, 1160], zoom: 1.14, shot: 'wide', move: 'panL', group: true }, grove({ hour: 'gold' }, (fr, t, S) => { wind(fr, t); seated(fr, t, S, LIE.blesses); bhima(fr, t, S, DO.prayUp, { x: BH + 60, face: { open: 1, brow: 'lift' } }); torn(fr.ctx, (t - S.word('reveal', 6)) * 0.6, 100, 1100, { n: 16, w: 900 }); }), { kind: 'dissolve', dur: 0.4 });
+plate(['reveal', 10, -0.25], { place: 'thicket', focus: [590, 1190], zoom: 1.62, shot: 'medium', move: 'push', group: true }, grove({ hour: 'gold' }, (fr, t, S) => { const e = S.event('big-brother'); seated(fr, t, S, [[e - 0.6, LIE.blesses], [e, { ...LIE.offers, j: { ...LIE.offers.j, armF: -76, foreF: -10, torso: 10 } }]], { x: HA - 50, speak: says(S, 'reveal', 10, 12) }); bhima(fr, t, S, DO.prayUp, { x: BH + 130, face: { smile: 0.3 } }); }));
+plate(['why', 0, -0.2], { place: 'heaven', focus: [540, 1150], zoom: 1.14, shot: 'wide', move: 'push', group: true }, heaven({ light: [540, 700] }, (fr, t, S) => { S.threat.draw(fr, t); S.cursed.draw(fr, t); }), { kind: 'dissolve', dur: 0.4 });
+plate(['why', 9, -0.3], { place: 'thicket', focus: [560, 1180], zoom: 1.3, shot: 'full', move: 'pull', group: true }, grove({ hour: 'gold' }, (fr, t, S) => { seated(fr, t, S, LIE.offers); bhima(fr, t, S, DO.prayUp, { x: BH + 60, face: { smile: 0.25 } }); }), { kind: 'dissolve', dur: 0.35 });
+
+// ---- as high as a mountain
+plate(['form', 0, -0.2], { place: 'thicket', focus: [540, 1130], zoom: 1.24, shot: 'full', move: 'panR', group: true }, grove({ hour: 'gold' }, (fr, t, S) => { glowDisc(fr, fr.ctx, 760, 1180, 560, '#ffc070', 0.4); one(fr, t, S.Ha, 760, G, 1, { flip: true, seed: 11, keys: [[0, { j: { armB: 14, foreB: -20, armF: -30, foreF: -88, head: 8 }, hands: { F: 'open' }, face: { smile: 0.3, look: 1 } }]] }); bhima(fr, t, S, [[0, 'namaste'], [S.word('form', 5), DO.leaps]], { x: 300, speak: says(S, 'form', 4, 7) }); }));
+plate(['form', 8, -0.2], { place: 'thicket', focus: [740, 1010], zoom: 1.76, shot: 'medium', move: 'rise' }, grove({ hour: 'gold' }, (fr, t, S, sh) => { const k = seg(t, sh.t0 + 0.3, sh.t1); godRays(fr, fr.ctx, 760, 1080, { angle: 0, spread: TAU, n: 18, len: 1200, alpha: 0.3 * k, t }); glowDisc(fr, fr.ctx, 760, 1100, 700, '#ffc070', 0.4 + 0.5 * k); one(fr, t, S.Ha, 760, G, 1, { flip: true, seed: 11, keys: [[sh.t0 + 0.2, 'stand'], [sh.t0 + 1, { j: { armB: 40, foreB: -30, armF: -40, foreF: -20, torso: -5, head: -16 }, hands: { F: 'fist', B: 'fist' }, face: { brow: 'stern', lookY: -0.7 } }]] }); }));
+const GIANT = { j: { armB: 38, foreB: -58, armF: -52, foreF: -74, thighB: 9, thighF: -10, torso: -3, head: 4 }, hands: { F: 'fist', B: 'fist' }, face: { brow: 'stern', open: 1, lookY: 0.5 } };
+plate(['form', 12, -0.2], { place: 'thicket', focus: [540, 1050], zoom: 1.05, shot: 'establish', move: 'sink' }, grove({ hour: 'gold', path: [560, 230] }, (fr, t, S) => { const e = S.event('grows'), k = seg(t, e - 0.12, e + 0.78), s = 1 + 1.55 * k; glowDisc(fr, fr.ctx, 690, 1500 - 330 * s, 900 * s * 0.6, '#ffb050', 0.8); godRays(fr, fr.ctx, 690, 1500 - 400 * s, { angle: 0, spread: TAU, n: 20, len: 1700, alpha: 0.22, t }); one(fr, t, S.Ha, 700, 1470, s, { flip: true, vast: true, seed: 11, keys: [[0, GIANT]] }); bhima(fr, t, S, 'lookUp', { x: 210, ground: 1510, scale: 0.62, vast: true }); torn(fr.ctx, t - e, 500, 1000, { n: 26, dir: -1 }); }));
+plate(['form', 14, -0.25], { place: 'peak', focus: [540, 960], zoom: 1.04, shot: 'establish', move: 'pull' }, above({ ground: 1620, bank: 1500, light: [540, 640] }, (fr, t, S) => {
+  const c = fr.ctx; for (const [x, w, h, col] of [[110, 470, 860, '#6f6a86'], [985, 500, 960, '#635f7c'], [330, 330, 520, '#8a7f92']]) { const y = 1560; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x - w * 0.42, y - h * 0.62); c.lineTo(x - w * 0.2, y - h * 0.56); c.lineTo(x, y - h); c.lineTo(x + w * 0.26, y - h * 0.6); c.lineTo(x + w * 0.44, y - h * 0.66); c.lineTo(x + w, y); c.closePath(); c.fillStyle = col; c.fill(); c.strokeStyle = 'rgba(30,20,40,0.8)'; c.lineWidth = 4; c.stroke(); c.beginPath(); c.moveTo(x - w * 0.16, y - h * 0.7); c.lineTo(x, y - h); c.lineTo(x + w * 0.17, y - h * 0.72); c.lineTo(x + w * 0.06, y - h * 0.76); c.lineTo(x - w * 0.03, y - h * 0.68); c.closePath(); c.fillStyle = '#fdf4e4'; c.fill(); c.stroke(); }
+  godRays(fr, c, 540, 640, { angle: 0, spread: TAU, n: 26, len: 1700, alpha: 0.26, t }); glowDisc(fr, c, 540, 700, 900, '#ffb050', 0.9); haloRings(c, 540, 560, 330, t, { alpha: 0.7 }); one(fr, t, S.Ha, 545, 1640, 2, { flip: true, vast: true, aloft: true, seed: 11, keys: [[0, GIANT]] }); for (let i = 0; i < 6; i++) bird(c, ((t * 90 + i * 210) % 1300) - 100, 900 + 60 * Math.sin(i * 2) + i * 40, 0.5, t, i);
+}), { kind: 'flash', dur: 0.25 });
+plate(['form', 18, -0.25], { place: 'thicket', focus: [370, 1040], zoom: 1.75, shot: 'medium', move: 'push' }, grove({ hour: 'gold' }, (fr, t, S) => { const e = S.event('eyes-shut'), c = fr.ctx; bhima(fr, t, S, [[e - 0.7, 'lookUp'], [e, DO.dazzled]], { x: 290 }); c.save(); c.globalCompositeOperation = 'screen'; const g = c.createLinearGradient(1000, 0, 200, 0); g.addColorStop(0, 'rgba(255,190,90,0.8)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(-300, -300, W + 600, H + 600); c.restore(); }));
+
+// ---- a promise
+plate(['flag', 0, -0.25], { place: 'thicket', focus: [540, 1130], zoom: 1.5, shot: 'medium', move: 'drift', group: true }, grove({ hour: 'gold' }, (fr, t, S) => { glowDisc(fr, fr.ctx, 560, 1150, 620, '#ffc070', 0.5); S.hug.draw(fr, t); }), { kind: 'dissolve', dur: 0.35 });
+plate(['flag', 5, -0.2], { place: 'thicket', focus: [600, 1080], zoom: 1.38, shot: 'full', move: 'push', group: true }, grove({ hour: 'gold' }, (fr, t, S) => { glowDisc(fr, fr.ctx, 760, 1180, 560, '#ffc070', 0.4); one(fr, t, S.Ha, 760, G, 1, { flip: true, seed: 11, keys: [[S.word('flag', 6) - 0.3, 'stand'], [S.word('flag', 6), { j: { armB: 12, foreB: -20, armF: -46, foreF: -112, head: 2 }, hands: { F: 'open' }, face: { brow: 'stern', open: 1 } }]], speak: says(S, 'flag', 5, 7) }); bhima(fr, t, S, 'namaste', { x: 310 }); }));
+const crew = (fr, t, S, x, bow = true, o = {}) => (y, s) => { one(fr, t, S.Ar, x - 78 * s, y, 0.94 * s, { aloft: true, hold: { F: bow ? 'bow' : null, B: null }, keys: [[0, bow ? { j: { armB: 16, foreB: -50, armF: -146, foreF: -8, torso: -4, head: -10 }, hands: { F: 'fist' }, face: { brow: 'stern' } } : 'stand']], ...o }); one(fr, t, S.Kr, x + 74 * s, y + 26 * s, 0.9 * s, { aloft: true, seed: 9, keys: [[0, { j: { armF: -46, foreF: -36, armB: -36, foreB: -46, torso: 3, head: 0 }, hands: { F: 'fist', B: 'fist' }, face: { brow: 'calm', smile: 0.2 } }]] }); };
+plate(['flag', 8, -0.25], { place: 'war', focus: [500, 990], zoom: 1.05, shot: 'wide', move: 'panR' }, field({}, (fr, t, S, sh) => { warCar(fr, t, S, 430 + 26 * (t - sh.t0), 1530, 0.84, { run: 0.7, turn: t * 3, L: 420, riders: crew(fr, t, S, 430 + 26 * (t - sh.t0)) }); }), { kind: 'dissolve', dur: 0.35 });
+plate(['flag', 14, -0.25], { place: 'war', focus: [500, 860], zoom: 1.2, shot: 'close', move: 'push' }, field({ sun: [1010, 900], ground: 1900 }, (fr, t, S) => { const e = S.event('banner-roars'), k = seg(t, e - 0.3, e + 0.1), c = fr.ctx, x = 930; for (const [w, col] of [[34, '#1a1208'], [24, '#dba63a']]) { c.beginPath(); c.moveTo(x, 440); c.lineTo(x, 2200); c.strokeStyle = col; c.lineWidth = w; c.stroke(); } at(c, x, 500, (d) => kapiFlag(fr, d, S, t, 880, { roar: k })); shout(fr, 470, 700, t - e, { a0: -2.6, a1: 0.6, r: 1100 }); }));
+
+// ---- a word in the Gita
+plate(['truly', 0, -0.2], { place: 'dark', focus: [540, 900], zoom: 1.12, shot: 'full', move: 'push' }, dark((fr, t, S) => { const e = S.event('book-opens'), k = seg(t, e - 0.2, e + 0.6); godRays(fr, fr.ctx, 540, 900, { angle: 0, spread: TAU, n: 16, len: 900, alpha: 0.12 * k, t }); at(fr.ctx, 540, 900, (d) => { d.rotate(-0.04); pothi(fr, d, 760, 'गीता, अध्याय १', t, { open: k, glow: 0.6 + 0.4 * k, leaves: 6 }); }); }, { from: [540, 860], color: '#4a3020' }), { kind: 'dip', dur: 0.4 });
+plate(['truly', 8, -0.2], { place: 'war', focus: [440, 960], zoom: 1.5, shot: 'medium', move: 'rise' }, field({}, (fr, t, S) => { warCar(fr, t, S, 420, 1560, 1, { L: 420, turn: 0.4, horses: false, riders: crew(fr, t, S, 420) }); }), { kind: 'dissolve', dur: 0.35 });
+plate(['truly', 10, -0.15], { place: 'dark', focus: [540, 900], zoom: 1.3, shot: 'close', move: 'drift' }, dark((fr, t, S) => { const e = S.event('the-word'), k = seg(t, e - 0.15, e + 0.25); at(fr.ctx, 540, 900, (d) => { glowDisc(fr, d, 0, 0, 560, '#ffd27a', 0.5 * k); pothi(fr, d, 1560, 'कपिध्वजः', t, { open: 0.4, glow: 0.35 * k, leaves: 6 }); }); }, { from: [540, 860], color: '#4a3020' }));
+plate(['truly', 14, -0.2], { place: 'war', focus: [520, 930], zoom: 1.05, shot: 'wide', move: 'pull' }, field({ sun: [980, 600] }, (fr, t, S, sh) => { const x = 540; warCar(fr, t, S, x, 1560, 0.86, { L: 560, run: 0.12, turn: 1, riders: crew(fr, t, S, x, true) }); }), { kind: 'dissolve', dur: 0.35 });
+
+// ---- a bowed head finds the way
+plate(['moral', 0, -0.2], { place: 'grove', focus: [480, 1190], zoom: 1.26, shot: 'full', move: 'push' }, grove({}, (fr, t, S) => { old(fr, t, S, LIE.up); S.again.draw(fr, t); }), { kind: 'dissolve', dur: 0.4 });
+plate(['moral', 4, -0.2], { place: 'grove', focus: [370, 1130], zoom: 1.75, shot: 'medium', move: 'drift' }, grove({ hour: 'gold' }, (fr, t, S) => { glowDisc(fr, fr.ctx, 420, 1050, 420, '#ffd98a', 0.4); bhima(fr, t, S, DO.pray, { x: BH + 60 }); }), { kind: 'dissolve', dur: 0.35 });
+plate(['moral', 8, -0.2], { place: 'grove', focus: [540, 1090], zoom: 1.08, shot: 'wide', move: 'pull', group: true }, grove({ hour: 'gold', lens: LENS }, (fr, t, S, sh) => { const u = t - sh.t0, c = fr.ctx; godRays(fr, c, 560, 900, { angle: Math.PI / 2, spread: TAU, n: 14, len: 1100, alpha: 0.2, t }); seated(fr, t, S, LIE.blesses, { x: 860 }); bhima(fr, t, S, [[0, { ...walk(t * 1.1, { stride: 0.8 }), j: { ...walk(t * 1.1, { stride: 0.8 }).j, head: 14 }, face: { brow: 'calm', smile: 0.3 } }]], { x: 270 + 80 * u }); }));
+
+function call(fr, t, S, sh, close) {
+  frame(fr, sh, t); const c = fr.ctx; plantainGrove(fr, t, { ground: 1470, hour: 'gold', sun: [540, 560] }); at(c, 540, 640, (d) => goldenLotus(d, 150, t)); glowDisc(fr, c, 540, 640, 420, '#ffd060', 0.6);
+  one(fr, t, S.Kr, 210, 1500, 0.84, { keys: 'namaste', seed: 80 }); one(fr, t, S.Dr, 880, 1500, 0.8, { flip: true, keys: 'namaste', seed: 81 }); one(fr, t, S.Bh, 400, 1560, 0.94, { keys: 'namaste' }); one(fr, t, S.Ha, 680, 1560, 0.94, { flip: true, keys: 'namaste', face: { smile: 0.3 } });
+  c.setTransform(1, 0, 0, 1, 0, 0); sideDrapes(fr, c, t, { open: 0.86 }); pelmet(c, { mono: null }); if (close > 0) curtains(fr, c, close, t, { pelmetAlpha: 1 });
+}
+plate(['curtain', 0, -0.12], { place: 'stage', focus: [540, 1080], zoom: 1.04, shot: 'wide', move: 'pull', amount: 0.3 }, (fr, t, S, sh) => call(fr, t, S, sh, 0), { kind: 'dip', dur: 0.45 });
+plate(['curtain', 6], { place: 'stage', focus: [540, 1080], zoom: 1.08, shot: 'wide', move: 'push', amount: 0.3 }, (fr, t, S, sh) => call(fr, t, S, sh, smooth(inv(S.event('curtain-moves'), S.event('curtain-moves') + 1.7, t))));
 
 export default film({
-  seed: 20261211,
+  seed: 20261229,
   plates,
-  cast: () => ({ rig: {} }),
+  cast: (S) => {
+    const R = rigs(), E = S.event, me = (o = {}) => player(R.Bh, BH, G, 1, { ...EMPTY, ...o }), grips = [onTail(TAIL, 0.64, { w: 60, edge: 0.5 }), onTail(TAIL, 0.64, { w: 60, edge: 0.5 })];
+    const pull = (start, grip, end, o = {}) => haul({ by: me(), at: grips[1], both: true, low: 0.6, start, grip, end, ...o });
+    return {
+      ...R, grips,
+      tug: haul({ by: player(R.Bh, 250, 1520, 1, EMPTY), at: (t) => [430 - 24 * seg(t, 0.4, 2.6) + 5 * Math.sin(t * 5), 1230], both: true, low: 0.15, along: 0, start: -2, grip: -1.4 }),
+      first: pull(E('will-not-lift') - 2, E('will-not-lift') - 1.2, 99),
+      uproots: haul({ by: player(R.Bh, 330, G, 1, EMPTY), at: (t) => [548 + 18 * seg(t, E('tree-torn') - 0.05, E('tree-torn') + 0.45), 1210 - 60 * seg(t, E('tree-torn') - 0.05, E('tree-torn') + 0.45)], both: true, along: Math.PI / 2, low: 0.1, start: E('tree-torn') - 0.9, grip: E('tree-torn') - 0.45 }),
+      oneHand: haul({ by: me(), at: grips[0], low: 0.6, start: E('left-hand') - 0.75, grip: E('left-hand') }),
+      twoHands: pull(E('both-hands') - 0.7, E('both-hands'), 999), again: pull(E('gives-out') - 3, E('gives-out') - 2, E('gives-out')),
+      threat: menace({ by: player(R.D[0], 905, 1590, 0.86, { flip: true, aloft: true, ...EMPTY }), to: player(R.Bh, 330, 1590, 0.96, { aloft: true, ...EMPTY }), weapon: 'sword', start: E('defeat') - 0.6, up: E('defeat') }),
+      cursed: curse({ by: player(R.D[1], 760, 1560, 0.86, { flip: true, aloft: true, seed: 8, ...EMPTY }), to: player(R.Bh, 330, 1590, 0.96, { aloft: true, ...EMPTY }), start: E('cursed') - 1, strike: E('cursed'), end: E('cursed') + 2 }),
+      hug: embrace({ by: player(R.Ha, 660, G, 1, { flip: true, seed: 11, ...EMPTY }), to: me({ x: 330 }), start: E('embraced') - 0.9, close: E('embraced') }),
+    };
+  },
 });

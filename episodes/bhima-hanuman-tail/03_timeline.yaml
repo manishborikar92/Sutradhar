@@ -1,12 +1,70 @@
-# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
-# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
-# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
-# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the hand closes on the tail on the word for held, and Hanuman grows on his own name.
+bpm: 84
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
-pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: strength, t: [hook], mood: wonder, pace: mid, environment: breeze }
+  - { id: lotus, t: [lotus], mood: joy, pace: slow, environment: breeze }
+  - { id: march, t: [march], mood: joy, pace: fast, environment: "" }
+  - { id: asleep, t: [monkey], mood: calm, pace: slow, environment: crickets }
+  - { id: demand, t: [demand], mood: joy, pace: mid, environment: crickets }
+  - { id: boast, t: [refuse], mood: wonder, pace: mid, environment: breeze }
+  - { id: who, t: [whois], mood: joy, pace: mid, environment: crickets }
+  - { id: tail, t: [left], mood: tension, pace: mid, environment: crickets }
+  - { id: bows, t: [bow], mood: sorrow, pace: still, environment: crickets }
+  - { id: brother, t: [reveal], mood: divine, pace: slow, environment: breeze }
+  - { id: form, t: [form], mood: divine, pace: mid, environment: "" }
+  - { id: promise, t: [flag], mood: joy, pace: mid, environment: breeze }
+  - { id: gita, t: [truly], mood: wonder, pace: slow, environment: breeze }
+  - { id: moral, t: [moral], mood: calm, pace: slow, environment: breeze }
+  - { id: curtain, t: [curtain], mood: joy, pace: mid, environment: "" }
+cues: {}
+events:
+  - { id: elephants-pull, type: rumble, sync: word, line: hook, word: हाथियों, occurrence: 1, gain: 0.4 }
+  - { id: will-not-lift, type: thud, sync: word, line: hook, word: नहीं, occurrence: 1, gain: 0.5, priority: story }
+  - { id: lotus-shines, type: chime, sync: word, line: lotus, word: कमल, occurrence: 1, gain: 0.35, priority: story }
+  - { id: lotus-lands, type: soul, sync: word, line: lotus, word: द्रौपदी, occurrence: 1, gain: 0.35 }
+  - { id: sets-out, type: stamp, sync: word, line: march, word: भीम, occurrence: 1, gain: 0.4 }
+  - { id: tree-torn, type: rumble, sync: word, line: march, word: उखाड़ते, occurrence: 1, gain: 0.6, priority: story }
+  - { id: roars, type: whoosh, sync: word, line: march, word: दहाड़ते, occurrence: 1, gain: 0.55, priority: story }
+  - { id: birds-up, type: wing, sync: word, line: march, word: हुए, occurrence: 1, gain: 0.4 }
+  - { id: stops, type: step, sync: word, line: monkey, word: रोके, occurrence: 1, gain: 0.4 }
+  - { id: shouts, type: whoosh, sync: word, line: wake, word: हुंकार, occurrence: 1, gain: 0.55, priority: story }
+  - { id: eye-opens, type: wood, sync: word, line: wake, word: आँखों, occurrence: 1, gain: 0.25 }
+  - { id: gods-road, type: soul, sync: word, line: gods, word: देवताओं, occurrence: 1, gain: 0.35 }
+  - { id: son-of-wind, type: whoosh, sync: word, line: demand, word: पवनपुत्र, occurrence: 1, gain: 0.45 }
+  - { id: sinks-back, type: thud, sync: word, line: leapover, word: नहीं, occurrence: 1, gain: 0.3 }
+  - { id: leap-over, type: chime, sync: word, line: leapover, word: लाँघकर, occurrence: 1, gain: 0.25 }
+  - { id: one-soul, type: soul, sync: word, line: refuse, word: परमात्मा, occurrence: 1, gain: 0.45, priority: story }
+  - { id: leaps-sea, type: whoosh, sync: word, line: refuse, word: हनुमान, occurrence: 1, gain: 0.55, priority: story }
+  - { id: my-brother, type: chime, sync: word, line: whois, word: भाई, occurrence: 1, gain: 0.3 }
+  - { id: for-rama, type: soul, sync: word, line: whois, word: श्रीराम, occurrence: 1, gain: 0.4, priority: story }
+  - { id: across, type: whoosh, sync: word, line: whois, word: सागर, occurrence: 1, gain: 0.55 }
+  - { id: tail-flicks, type: cloth, sync: word, line: tail, word: पूँछ, occurrence: 1, gain: 0.4, priority: story }
+  - { id: left-hand, type: wood, sync: word, line: left, word: पकड़ी, occurrence: 1, gain: 0.4, priority: story }
+  - { id: no-move, type: thud, sync: word, line: left, word: नहीं, occurrence: 1, gain: 0.35 }
+  - { id: both-hands, type: stamp, sync: word, line: both, word: लगाए, occurrence: 1, gain: 0.5, priority: story }
+  - { id: sweat, type: chime, sync: word, line: both, word: पसीना, occurrence: 1, gain: 0.2 }
+  - { id: still-there, type: thud, sync: word, line: both, word: वहीं, occurrence: 1, gain: 0.5, priority: story }
+  - { id: head-bows, type: cloth, sync: word, line: bow, word: झुक, occurrence: 1, gain: 0.3 }
+  - { id: kneels, type: step, sync: word, line: bow, word: जोड़कर, occurrence: 1, gain: 0.45, priority: story }
+  - { id: is-hanuman, type: impact, sync: word, line: reveal, word: हनुमान, occurrence: 1, gain: 0.55, priority: story }
+  - { id: big-brother, type: soul, sync: word, line: reveal, word: भाई, occurrence: 1, gain: 0.4 }
+  - { id: defeat, type: clink, sync: word, line: why, word: हरा, occurrence: 1, gain: 0.35 }
+  - { id: cursed, type: whoosh, sync: word, line: why, word: शाप, occurrence: 1, gain: 0.4 }
+  - { id: grows, type: rumble, sync: word, line: form, word: हनुमान, occurrence: 1, gain: 0.65, priority: story }
+  - { id: eyes-shut, type: cloth, sync: word, line: form, word: मुँद, occurrence: 1, gain: 0.35 }
+  - { id: embraced, type: soul, sync: word, line: flag, word: गले, occurrence: 1, gain: 0.45, priority: story }
+  - { id: war-comes, type: step, sync: word, line: flag, word: युद्ध, occurrence: 1, gain: 0.45 }
+  - { id: banner-roars, type: impact, sync: word, line: flag, word: ध्वजा, occurrence: 1, gain: 0.6, priority: story }
+  - { id: book-opens, type: cloth, sync: word, line: truly, word: गीता, occurrence: 1, gain: 0.35 }
+  - { id: the-word, type: soul, sync: word, line: truly, word: कपिध्वज, occurrence: 1, gain: 0.45, priority: story }
+  - { id: banner-cracks, type: cloth, sync: word, line: truly, word: ध्वजा, occurrence: 1, gain: 0.4 }
+  - { id: gives-out, type: thud, sync: word, line: moral, word: हार, occurrence: 1, gain: 0.35 }
+  - { id: way-opens, type: chime, sync: word, line: moral, word: रास्ता, occurrence: 1, gain: 0.35, priority: story }
+  - { id: curtain-moves, type: cloth, t: [curtain, 6], gain: 0.35 }
+pauses:
+  - { start: [left, 11], end: [both], depth_db: 5, reason: "it did not move" }
+  - { start: [both, 11], end: [bow], depth_db: 6, reason: "nor this time" }
+bridges: []

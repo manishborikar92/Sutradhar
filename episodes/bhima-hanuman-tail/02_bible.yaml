@@ -1,25 +1,42 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "a big man in a hurry meets an old one who has all day; it is funny until it is not, and the only thing that ever gives way is his pride"
+palette: ["#3A7A48", "#C4D890", "#F0B060", "#D8602A", "#8A4A2E", "#AB9C82", "#FFD766", "#DC4A2C"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: bhima, identity: bhimaVana, role: "always on the left, looking right, the way he wants to go; loud, then straining, then on his knees, then light on his feet", names: ["भीम", "भीम ने", "पवनपुत्र"] }
+  - { id: hanuman, identity: hanuman, forms: [hanumanVriddha], role: "always on the right, across the path: a sick old monkey who is amused, then himself, red gold, then as high as a mountain, then the banner of a chariot", names: ["हनुमान", "बंदर", "भाई"] }
+  - { id: draupadi, identity: draupadiVana, role: "a golden flower comes to her on the wind, and she asks for more", names: ["द्रौपदी"] }
+  - { id: arjuna, identity: arjuna, role: "in the war, under the monkey banner", names: ["अर्जुन"] }
+  - { id: krishna, identity: krishna, role: "holds the reins of Arjuna's horses", names: [] }
+  - { id: devas, identity: "deva(0)", role: "those who guard the road beyond the grove", names: ["देवताओं"] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: field, set: battlefield, what: "a plain of dust where one man pulls against elephants" }
+  - { id: grove, set: plantainGrove, what: "the plantain forest on the mountain, green light coming through leaves as long as a man" }
+  - { id: thicket, set: plantainGrove, what: "the narrow path in the same forest, with the tail across it; the light turns gold when he says who he is" }
+  - { id: home, set: hermitage, what: "the Pandavas' hermitage by the river, in the morning" }
+  - { id: heaven, set: heavenWar, what: "the gods' road, up through the clouds to their golden city" }
+  - { id: ocean, set: wideSky, what: "the sea under a dusk sky, as Bhima tells it" }
+  - { id: shore, set: seaCliff, what: "the ledge over the sea that Hanuman leapt from" }
+  - { id: lanka, set: lankaIsle, what: "Lanka far out on the water" }
+  - { id: peak, set: wideSky, what: "above the clouds, where the mountains come up to his knees" }
+  - { id: war, set: battlefield, what: "Kurukshetra on the first morning" }
+  - { id: dark, set: film, what: "a dark cloth under one lamp: the book" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, sitar, bansuri, ravanhatta, santoor, swarmandal, shankh, temple bell, damru, low drum, dholak]
+  lead: bansuri
+  mode: khamaj
+  tonic: D
+  tempo: 84
+  meter: "8 (keherwa)"
+  form: "Khamaj, light and a little teasing: a dholak that struts with Bhima, a bansuri for the old monkey who will not be hurried; the drum stops when the tail does not move; santoor and swarmandal when he says his name; conch and drums for the mountain and the banner; the flute again, alone, on the way"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - a plantain stem torn out of wet earth
+  - a roar that sends the birds up
+  - dry leaves on a path
+  - wind through long leaves
+  - a banner cracking in the wind
