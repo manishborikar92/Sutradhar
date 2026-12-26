@@ -114,6 +114,52 @@ export function cow() {
   return new Rig(parts);
 }
 
+/**
+ * The bull Vishnu became to lift Shiva's sinking chariot (Mahabharata, Karna Parva 34): a great humped bull of his own
+ * rain-cloud blue, long gilded horns, a dewlap, a yellow cloth on his back and his kirita between the horns, so the
+ * bull is seen to be the god. It faces right and stands with its legs straight; strain with pose.j.
+ */
+export function vishnuBull() {
+  const hide = '#3f5f9f', far = shade(hide, -0.2), gold = '#e2b13a', red = '#c8322a';
+  const parts = [
+    { id: 'tail', parent: 'body', at: [-152, -40], z: 4, rest: 8, draw: (c, p, pose, o) => { limb(c, 118, 12, 7, far, o); curve(c, [[-10, 110], [10, 110], [15, 150], [0, 172], [-15, 148]], true, 0.4); paint(c, '#141a30', o, { width: 2.6 }); } },
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      curve(c, [[-158, -30], [-140, -74], [-76, -76], [-10, -64], [24, -82], [48, -136], [86, -140], [104, -96], [146, -66], [160, -6], [138, 50], [70, 66], [-20, 60], [-104, 52], [-150, 26]], true, 0.36);
+      paint(c, hide, o, { width: 3.4, grad: o.mono ? null : topLight(c, hide, -140, 66, 0.22) });
+      if (o.mono) return;
+      curve(c, [[52, -122], [68, -126], [84, -108]], false, 0.4); c.strokeStyle = rgba('#dfe8ff', 0.5); c.lineWidth = 4; c.stroke();
+      curve(c, [[-84, -76], [-40, -70], [4, -66], [10, -10], [4, 26], [-80, 24], [-94, -20]], true, 0.24); paint(c, '#f0c230', o, { width: 3 });
+      line(c, [[-84, 14], [4, 16]], red, 8, o); dots(c, [[-82, 2], [4, 4]], 13, 3, '#fff1c8', o);
+      for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(-76 + k * 15, 30, 6, 0, TAU); paint(c, k % 2 ? red : gold, o, { width: 1.8 }); }
+    } },
+    { id: 'neck', parent: 'body', at: [124, -40], z: 5.5, rest: 228, draw: (c, p, pose, o) => {
+      curve(c, [[-60, -30], [-44, 50], [-26, 112], [22, 116], [40, 70], [66, 34], [82, -10], [50, -40]], true, 0.4); paint(c, hide, o, { width: 3.2, grad: o.mono ? null : topLight(c, hide, -30, 116, 0.12) });
+      if (o.mono) return;
+      for (const [a, b] of [[[52, 40], [70, -6]], [[36, 66], [48, 14]]]) { c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(b[0] - 8, (a[1] + b[1]) / 2, ...b); c.strokeStyle = rgba(INK, 0.45); c.lineWidth = 3; c.stroke(); }
+      for (let k = 0; k <= 9; k++) { const u = k / 9; c.beginPath(); c.arc(-46 + u * 92, 60 + Math.sin(u * Math.PI) * -14, 8, 0, TAU); paint(c, k % 2 ? gold : red, o, { width: 1.8 }); }
+    } },
+    { id: 'head', parent: 'neck', at: [0, 104], z: 7, rest: -204, draw: (c, p, pose, o) => {
+      const horn = (x, s, col) => { c.beginPath(); c.moveTo(x - 10, -24); c.bezierCurveTo(x - 34, -70 * s, x - 6, -122 * s, x + 44, -138 * s); c.bezierCurveTo(x + 14, -104 * s, x + 2, -66 * s, x + 14, -24); c.closePath(); paint(c, col, o, { width: 3 }); if (!o.mono) { c.save(); c.clip(); c.fillStyle = gold; c.fillRect(x - 40, -150 * s, 100, 46 * s); c.restore(); } };
+      horn(-16, 0.94, '#b9a88a');
+      c.beginPath(); c.roundRect(-8, -92, 34, 66, 9); paint(c, gold, o, { width: 2.8 }); c.beginPath(); c.arc(9, -98, 10, 0, TAU); paint(c, gold, o, { width: 2.4 }); if (!o.mono) { for (const y of [-78, -40]) line(c, [[-8, y], [26, y]], red, 5, o); c.beginPath(); c.arc(9, -58, 7, 0, TAU); paint(c, red, o, { width: 2 }); }
+      horn(6, 1, '#e4d6b4');
+      curve(c, [[-30, 14], [-26, -26], [10, -38], [54, -20], [100, 6], [112, 26], [94, 44], [42, 38], [2, 42]], true, 0.4); paint(c, hide, o, { width: 3.2 });
+      curve(c, [[82, -4], [102, 6], [112, 26], [94, 44], [76, 40]], true, 0.4); paint(c, '#22345f', o, { width: 2.6 });
+      c.save(); c.translate(-22, -10); c.rotate(0.42); curve(c, [[0, -12], [-40, -17], [-58, 2], [-32, 15], [0, 12]], true, 0.4); paint(c, far, o, { width: 2.8 }); c.restore();
+      if (o.mono) return;
+      const open = pose.eye ?? 1; c.beginPath(); c.ellipse(33, -9, 9, 7.6 * Math.max(0.16, open), 0.2, 0, TAU); c.fillStyle = '#fff6dc'; c.fill(); c.beginPath(); c.ellipse(35, -9, 6, 6.6 * Math.max(0.16, open), 0.2, 0, TAU); c.fillStyle = INK; c.fill();
+      line(c, [[24, -20], [46, -16]], INK, 3.4, o); line(c, [[13, -34], [13, -16]], '#fff4dc', 4, o); line(c, [[23, -33], [21, -16]], '#fff4dc', 4, o); line(c, [[18, -33], [17, -15]], red, 3, o); // the namam on his brow
+      c.beginPath(); c.arc(98, 18, 3.4, 0, TAU); c.fillStyle = '#0c1226'; c.fill(); line(c, [[104, 36], [80, 32]], '#0c1226', 2.4, o);
+    } },
+  ];
+  for (const [n, x, z] of [['FL', 82, 4.4], ['FR', 108, 6.4], ['BL', -126, 4.5], ['BR', -104, 6.5]]) {
+    const col = z < 5 ? far : hide, back = n[0] === 'B';
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, 22], z, draw: (c, p, pose, o) => limb(c, 88, back ? 74 : 56, 32, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, 86], z: z + 0.05, draw: (c, p, pose, o) => { limb(c, 76, 32, 23, col, o); if (!o.mono) { line(c, [[-14, 54], [14, 54]], INK, 11, o); line(c, [[-14, 54], [14, 54]], gold, 7, o); } poly(c, [[-15, 70], [16, 70], [22, 92], [-16, 92]]); paint(c, '#141a30', o, { width: 2.4 }); }, contacts: [[0, 92]] });
+  }
+  return Object.assign(new Rig(parts), { reach: 560, who: 'vishnu', look: [30, -20, 60], ends: [['tail', [0, 170]], ['head', [110, 26]]] });
+}
+
 /** A gallop: the legs reach and gather, the body pitches. */
 export function gallop(phase) {
   const s = Math.sin(phase * TAU), c = Math.cos(phase * TAU);

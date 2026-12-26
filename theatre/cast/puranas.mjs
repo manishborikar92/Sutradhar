@@ -266,3 +266,46 @@ export const asura = kin('asura', 4, (k) => ({
   holds: { B: k === 2 ? 'mace' : 'sword' },
   build: { chest: 1.12 + (k % 2) * 0.05, waist: 1.08, limb: 1.14 },
 }));
+
+/** The three sons of Taraka, who stand together: each wears the metal of his own city, gold, silver or black iron. */
+export const tripuri = kin('tripuri', 3, (k) => ({
+  id: `tripuri${k}`,
+  about: `${['Tarakaksha', 'Kamalaksha', 'Vidyunmali'][k]}, a son of the Asura Taraka and lord of the city of ${['gold', 'silver', 'black iron'][k]}: a king, fanged and proud, dressed in his city's metal (Mahabharata, Karna Parva 33).`,
+  marks: [['tiered crown', 'curled moustache', 'fangs'], ['kirita crown', 'short beard', 'fangs'], ['horns', 'full beard', 'wild hair', 'fangs']][k],
+  skin: ['#a4552e', '#5c7088', '#54433f'][k],
+  hair: [{ color: '#2a1410' }, { color: '#d6d9e2', style: 'curls', length: 40 }, { color: '#17120f', style: 'wild' }][k],
+  face: [
+    { moustache: 2.1, curl: true, fierce: true, fangs: true, tilak: 'line', earJewel: '#c8322a' },
+    { fierce: true, fangs: true, tilak: 'dot', beard: { color: '#d6d9e2', style: 'short' }, earJewel: '#2f6fb0' },
+    { moustache: 2.2, fierce: true, fangs: true, beard: { color: '#17120f' }, earJewel: '#ff7a2e' },
+  ][k],
+  crown: [
+    { type: 'tiered', tiers: 4, color: '#f2bd3e', plume: '#c8322a', finial: 'spire', jewel: '#c8322a' },
+    { type: 'kirita', height: 84, color: '#d5dee8', jewel: '#2f6fb0' },
+    { type: 'horns', span: 0.86, horn: '#77747e', jewel: '#ff7a2e' },
+  ][k],
+  garment: [
+    { color: '#e0a02c', border: '#8a1f24', pleat: '#8a1f24', dots: '#8a1f24', length: 142 },
+    { color: '#c3cedb', border: '#2f5a92', pleat: '#2f5a92', dots: '#2f5a92', length: 142 },
+    { color: '#34333c', border: '#a8481f', pleat: '#a8481f', dots: '#a8481f', length: 122 },
+  ][k],
+  sash: ['#8a1f24', '#2f5a92', '#a8481f'][k],
+  jewel: ['#c8322a', '#2f6fb0', '#ff7a2e'][k],
+  holds: { B: ['sword', 'staff', 'mace'][k] },
+  build: [{ chest: 1.14, waist: 1.08, limb: 1.1 }, { chest: 1.08, waist: 1, limb: 1.04 }, { chest: 1.24, waist: 1.2, limb: 1.26 }][k],
+}));
+
+export const maya = character({
+  id: 'maya',
+  about: "Maya Danava, the great builder of the Asuras, who raised the three cities by the power of his penance: lean and old, green-bronze, his grey hair tied in a knot, a builder's square in his hand (Mahabharata, Karna Parva 33; Matsya Purana 129-130).",
+  marks: ['green skin', 'long beard', 'high jata', 'shawl', "holds a builder's square"],
+  skin: '#6f8f5a',
+  hair: { color: '#b9b6a8', length: 30 },
+  face: { tilak: 'dot', beard: { color: '#c9c6b8', style: 'long' }, earJewel: '#e08a2e', ear: { rim: 'dots', drop: 'point' } },
+  crown: { type: 'jata', color: '#a5a294', height: 50, moon: 0 },
+  garment: { color: '#8a3b2c', border: '#e2b13a', pleat: '#e2b13a', dots: '#e2b13a', motif: 'diamonds', length: 152 },
+  upper: { kind: 'shawl', color: '#d9a13a', border: '#8a3b2c' },
+  jewel: '#e08a2e',
+  holds: { B: 'square' },
+  build: { chest: 0.98, waist: 0.94, limb: 0.94 },
+});

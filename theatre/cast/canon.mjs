@@ -85,6 +85,7 @@ export const MARKS = {
   'holds a trishul': (c) => held(c, 'trishul'),
   'holds a hammer': (c) => held(c, 'hammer'),
   'holds a vajra': (c) => held(c, 'vajra'),
+  "holds a builder's square": (c) => held(c, 'square'),
   'yellow garment': (c) => { const [r, g, b] = rgb(c.garment?.color); return r > 200 && g > 160 && b < 90; },
 };
 

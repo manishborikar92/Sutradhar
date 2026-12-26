@@ -738,6 +738,15 @@ export function weapon(ctx, kind, opts, across = true) {
       line(ctx, [[-14, 12], [-14, 40]], '#c8322a', 2.2, opts);
       line(ctx, [[14, 12], [14, 40]], '#c8322a', 2.2, opts);
     }
+  } else if (kind === 'square') {
+    // a builder's square of brass, its long arm up, the cord of a plumb line wound on it
+    poly(ctx, [[-9, 64], [-9, -96], [9, -96], [9, 46], [84, 46], [84, 64]]);
+    paint(ctx, '#d9a43a', opts, { width: 2.8, grad: opts.mono ? null : topLight(ctx, '#d9a43a', -96, 64, 0.26) });
+    if (!opts.mono) {
+      for (let y = -84; y < 40; y += 14) line(ctx, [[-8, y], [y % 28 ? 0 : 4, y]], INK, 1.8, opts);
+      for (let x = 20; x < 80; x += 14) line(ctx, [[x, 63], [x, 56]], INK, 1.8, opts);
+      for (const y of [-2, 4, 10, 16]) line(ctx, [[-11, y], [11, y + 3]], '#c8322a', 3, opts);
+    }
   } else if (kind === 'mala') {
     // a string of rudraksha beads looped over the fingers
     for (let k = 0; k < 18; k++) {
