@@ -1,0 +1,192 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: केतकी का झूठ
+about: Brahma and Vishnu quarrel over who is the lord, and a column of fire with no end rises between them; Brahma,
+  unable to find its top, takes a falling Ketaki flower as a false witness, and when the column opens into Shiva,
+  the flower is barred from his worship for ever.
+characters:
+- {id: brahma, want: to be the lord, change: humbled, spared: null, and left without temples: null}
+- {id: vishnu, want: to be the lord, then to find the root: null, change: honest about failing, he pleads for Brahma: null}
+- {id: ketaki, want: to be beside the gods, change: barred from worship, kept in the canopy: null}
+- {id: shiva, want: the truth, change: none; he punishes and forgives}
+scenes:
+- beat: flowers on the linga, but not the Ketaki; why?
+  emotion: 0.1
+  intensity: 0.5
+  colors: ['#1A0E08', '#F2E6C8', '#E8B04A']
+  feel: {ketaki: sad}
+  moments:
+  - id: hook
+    say: शिव को हर फूल चढ़ता है... पर केतकी नहीं। क्यों? इसका जवाब शिव पुराण में है।
+    facts: [ban, ban-s]
+    direction: curious
+    hold: 0.3
+- beat: title
+  emotion: 0.2
+  intensity: 0.4
+  colors: ['#1A0E08', '#E8B04A']
+  feel: {ketaki: neutral}
+  moments:
+  - id: title
+    say: केतकी का झूठ
+    kind: telling
+    hold: 0.35
+- beat: Brahma and Vishnu quarrel and take up weapons
+  emotion: -0.6
+  intensity: 0.8
+  colors: ['#2A0E10', '#C8452E', '#3A5A9E']
+  feel: {brahma: anger, vishnu: anger}
+  moments:
+  - id: quarrel
+    say: एक बार ब्रह्मा और विष्णु में बहस छिड़ गई। दोनों कहने लगे, स्वामी मैं हूँ।
+    facts: [lord, kill]
+    direction: storytelling
+    hold: 0.25
+  - id: battle
+    say: बात युद्ध तक पहुँच गई। ब्रह्मा ने विष्णु की छाती पर पाशुपत अस्त्र तान दिया।
+    facts: [weapons, kill]
+    direction: tense
+    hold: 0.5
+- beat: a column of fire with no end rises between them
+  emotion: 0.2
+  intensity: 0.9
+  colors: ['#120806', '#FF8A2A', '#FFE6A0']
+  feel: {brahma: awe, vishnu: awe}
+  moments:
+  - id: column
+    say: तभी दोनों के बीच, आग का एक विशाल स्तंभ उठा। ना उसका आदि दिखता था, ना अंत।
+    facts: [column, middle]
+    direction: awed
+    hold: 0.35
+  - id: wonder
+    say: हथियार थम गए। दोनों हैरान थे, ये क्या है?
+    facts: [wonder, what]
+    direction: hushed
+    hold: 0.4
+- beat: the boar dives, the swan climbs; Vishnu comes back tired
+  emotion: -0.1
+  intensity: 0.7
+  colors: ['#0E0A18', '#FF8A2A', '#6A5A40']
+  feel: {vishnu: resolve, brahma: resolve}
+  moments:
+  - id: search
+    say: दोनों उसका छोर ढूँढने निकले। विष्णु वराह बनकर नीचे, जड़ की ओर। और ब्रह्मा हंस बनकर ऊपर, शिखर की ओर।
+    facts: [boar, swan]
+    direction: brisk
+    hold: 0.3
+  - id: tired
+    say: विष्णु बहुत गहरे गए, पर जड़ नहीं मिली। थककर वो लौट आए।
+    facts: [tired]
+    direction: weary
+    hold: 0.35
+- beat: high up, Brahma meets the falling Ketaki flower
+  emotion: 0.2
+  intensity: 0.5
+  colors: ['#0B1230', '#F2E6C8', '#FF8A2A']
+  feel: {brahma: curious, ketaki: neutral}
+  moments:
+  - id: flower
+    say: उधर ब्रह्मा ऊपर उड़ते रहे। तभी उन्हें गिरता हुआ एक फूल दिखा, केतकी का।
+    facts: [flower]
+    direction: curious
+    hold: 0.3
+  - id: middle
+    say: केतकी बरसों से गिर रही थी। बोली, मैं तो इस स्तंभ के बीच से गिर रही हूँ।
+    facts: [years, middle]
+    direction: gentle
+    hold: 0.35
+- beat: 'the lie: Brahma claims the top, the flower is his witness, Vishnu bows'
+  emotion: -0.3
+  intensity: 0.6
+  colors: ['#1A1430', '#F2E6C8', '#C8A040']
+  feel: {brahma: proud, ketaki: fear, vishnu: content}
+  moments:
+  - id: witness
+    say: ब्रह्मा ने केतकी को अपना गवाह बना लिया। लौटकर बोले, विष्णु, मैंने शिखर देख लिया। ये केतकी गवाह है।
+    facts: [witness, flowerlie]
+    direction: sly
+    hold: 0.25
+  - id: believed
+    say: केतकी ने भी हाँ में हाँ मिलाई। विष्णु ने सच मान लिया, और ब्रह्मा को प्रणाम किया।
+    facts: [flowerlie, believed]
+    direction: quiet
+    hold: 1.0
+- beat: the column opens; Shiva steps out in wrath, Brahma falls trembling
+  emotion: -0.9
+  intensity: 1.0
+  colors: ['#08060E', '#9FD7FF', '#FF8A2A']
+  feel: {shiva: anger, brahma: fear}
+  moments:
+  - id: shiva
+    say: पर तभी, वो आग का स्तंभ खुला। और उसमें से निकले... स्वयं शिव। वो स्तंभ शिव ही थे।
+    facts: [shiva, column]
+    direction: awed
+    hold: 0.35
+  - id: wrath
+    say: झूठ पर शिव का क्रोध भड़क उठा। ब्रह्मा पर तलवार उठ गई, और वो काँपते हुए गिर पड़े।
+    facts: [sword, shiva]
+    direction: grave
+    hold: 0.4
+- beat: Vishnu pleads; Shiva spares Brahma but leaves him no temple
+  emotion: -0.2
+  intensity: 0.7
+  colors: ['#0C1A3A', '#9FD7FF', '#3A5A9E']
+  feel: {vishnu: sorrow, shiva: stern, brahma: shame}
+  moments:
+  - id: plead
+    say: तब विष्णु शिव के चरणों में गिर पड़े, और रोते हुए ब्रह्मा के लिए क्षमा माँगी।
+    facts: [plead]
+    direction: pleading
+    hold: 0.3
+  - id: spare
+    say: शिव ने ब्रह्मा को क्षमा कर दिया। पर कहा, अब संसार में तुम्हारा न कोई मंदिर होगा, न कोई उत्सव।
+    facts: [temple]
+    direction: firm
+    hold: 0.35
+- beat: the flower is barred, weeps, and is kept in the canopy above him
+  emotion: 0.1
+  intensity: 0.6
+  colors: ['#0C1A3A', '#F2E6C8', '#E8B04A']
+  feel: {shiva: stern, ketaki: sorrow}
+  moments:
+  - id: ban
+    say: फिर केतकी से बोले, तूने झूठी गवाही दी। अब मेरी पूजा में तेरी कोई जगह नहीं।
+    facts: [ban, ban-s]
+    direction: stern
+    hold: 0.35
+  - id: plea
+    say: केतकी रोकर बोली, प्रभु, मेरा जन्म व्यर्थ मत कीजिए।
+    facts: [plea]
+    direction: tearful
+    hold: 0.35
+  - id: canopy
+    say: शिव बोले, मैं सत्य हूँ, तुझे धारण नहीं करूँगा। पर मेरे ऊपर सजे चँदोवे में, तू रहेगी।
+    facts: [truth, canopy, canopy-e]
+    direction: gentle
+    hold: 0.45
+- beat: 'and truly: no Ketaki on the linga today; a lie never reaches the top'
+  emotion: 0.5
+  intensity: 0.5
+  colors: ['#1A0E08', '#F2E6C8', '#E8B04A']
+  feel: {ketaki: sad}
+  moments:
+  - id: truly
+    say: और परंपरा आज भी यही मानती है। शिवलिंग पर केतकी नहीं चढ़ती। एक झूठी गवाही, और पूजा से हमेशा की दूरी।
+    facts: [ban, canopy]
+    direction: reflective
+    hold: 0.45
+  - id: moral
+    say: झूठ कितना भी ऊँचा उड़े, सत्य के शिखर तक नहीं पहुँचता।
+    kind: telling
+    direction: wise
+    hold: 0.4
+- beat: the curtain closes
+  emotion: 0.5
+  intensity: 0.3
+  colors: ['#1A0E08', '#E8B04A']
+  feel: {ketaki: neutral}
+  moments:
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm
+    hold: 2.3

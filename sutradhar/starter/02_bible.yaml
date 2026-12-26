@@ -5,7 +5,7 @@ tone: ""                  # the feeling of the whole film, in a sentence
 palette: []               # 3..8 colours the film's light and costumes keep to
 
 cast: []
-# - id: king               # the id the beats, the film and the puppet carry
+# - id: king               # the id the story, the film and the puppet carry
 #   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
 #   role: "a young king who walks to the sage for his blessing"
 #   names: ["राजा"]        # every form in which the narration names them

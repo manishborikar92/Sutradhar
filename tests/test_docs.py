@@ -14,7 +14,13 @@ from sutradhar.config import config
 from sutradhar.paths import ROOT
 from sutradhar.run.state import STAGES
 
-DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / ".claude" / "commands" / "new-video.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [
+    ROOT / "README.md",
+    ROOT / "AGENTS.md",
+    ROOT / ".claude" / "commands" / "new-video.md",
+    *sorted((ROOT / "docs").rglob("*.md")),
+    *sorted((ROOT / ".claude" / "skills").rglob("*.md")),
+]
 CMD = re.compile(r"python -m sutradhar ([^`\n#]*)")
 PLACEHOLDER = {"<slug>": "x", "<story>": "x", "<id>": "x", "<other>": "y", "<N>": "1", "<line>": "l1", "<file>": "f.mp3", "<idea or id>": "x"}
 PATH = re.compile(r"`((?:docs|sutradhar|theatre|episodes|ledger|research|tests|\.claude)/[\w./-]+|[\w-]+\.(?:md|yaml|toml|mjs|py))`")
@@ -66,6 +72,24 @@ def test_every_documented_path_exists():
                 continue
             missing.append(f"{doc.name}: {p}")
     assert not missing, missing
+
+
+def test_every_episode_file_the_code_and_the_starter_name_exists():
+    """A comment that sends someone to a file nobody writes any more costs them the search."""
+    made = {"01_research/topic.yaml", "01_story/reading.yaml"}  # written by the run, not copied from the starter
+    files = [
+        ROOT / "config.yaml",
+        *DOCS,
+        *(p for d in ("sutradhar", "theatre") for x in ("*.py", "*.yaml", "*.mjs") for p in (ROOT / d).rglob(x) if "node_modules" not in p.parts),
+    ]
+    starter = ROOT / "sutradhar" / "starter"
+    gone = [
+        f"{f.relative_to(ROOT)}: {n}"
+        for f in files
+        for n in re.findall(r"\b(0\d_[a-z]+(?:/\w+)?\.yaml)\b", f.read_text(encoding="utf-8"))
+        if n not in made and not (starter / n).exists()
+    ]
+    assert not gone, gone
 
 
 def test_every_documented_config_key_exists():

@@ -58,16 +58,6 @@ def test_facts_words_and_technical_faults_are_never_advice():
     assert not ADVICE & (firm | {"no_dead_air", "no_abrupt_cuts", "characters_distinct", "story_on_screen", "story_not_made_before"})
 
 
-def test_the_reason_is_read_from_the_films_own_choices(sample):
-    e = episode_dir(sample, SAMPLE)
-    beats = yaml.safe_load((e / "01_story/beats.yaml").read_text(encoding="utf-8")) | {"turn_at": 4.0}
-    (e / "01_story/beats.yaml").write_text(yaml.safe_dump(beats, allow_unicode=True), encoding="utf-8")
-    find = lambda: next(g for g in P.check(sample, SAMPLE, load_episode(sample, SAMPLE).duration) if g.stage == "story")  # noqa: E731
-    assert not find().passed
-    because(sample, turn_in_film="the king turns back in the first seconds, and the film is what it cost him")
-    assert find().passed and find().departures()[0]["check"] == "turn_in_film"
-
-
 @pytest.mark.parametrize(
     "reasons, says",
     [({"facts_quoted": WHY}, "not advice"), ({"shot_pace": "looks better"}, "say why"), ({"shot_length": WHY}, "not advice")],
@@ -78,35 +68,45 @@ def test_a_reason_that_does_not_count_is_refused(sample, reasons, says):
     assert not g.passed and says in " ".join(g.failures())
 
 
+def test_the_reason_is_read_from_the_films_own_choices(sample):
+    f = episode_dir(sample, SAMPLE) / "01_story/story.yaml"
+    said = f"say: {'राजा चला ' * 9}और ऋषि के पास चलता ही गया, kind: telling"
+    f.write_text(f.read_text(encoding="utf-8").replace("say: राजा और ऋषि, kind: caption", said), encoding="utf-8")
+    find = lambda: next(g for g in P.check(sample, SAMPLE, load_episode(sample, SAMPLE).duration) if g.stage == "story")  # noqa: E731
+    assert not find().passed
+    because(sample, first_thought_lands="the king's walk is one long breath, and the film is that walk")
+    assert find().passed and find().departures()[0]["check"] == "first_thought_lands"
+
+
 def test_a_rule_three_films_broke_is_proposed_for_dropping(sample):
     for slug in ("one", "two"):
         episode_dir(sample, slug).mkdir()
-        because(sample, slug, shot_pace=WHY, hook_in_film=WHY)
+        because(sample, slug, shot_pace=WHY, a_silence=WHY)
     assert P.worn_rules(sample) == []
     because(sample, shot_pace=WHY)
     assert P.worn_rules(sample) == ["shot_pace"]
 
 
 # ------------------------------------------------------------------ unlike the films before it
-def like(opening="राजा वन में चला।", closing="और राजा लौट आया।", place="farmland", palette=("#2A1608", "#F4E6C8", "#D69646")):
-    return {"slug": "before", "opening": opening, "closing": closing, "place": place, "palette": list(palette)}
+def like(place="farmland", palette=("#2A1608", "#F4E6C8", "#D69646")):
+    return {"slug": "before", "place": place, "palette": list(palette)}
 
 
-def test_a_film_that_repeats_the_ones_before_it_is_told_what_repeats():
+def test_a_film_that_looks_like_the_ones_before_it_is_told_what_repeats():
     here = like() | {"slug": "now"}
-    fresh = like("समुद्र के बीच एक पर्वत उठा।", "पर्वत आज भी वहीं है।", "shore", ("#0A1E3C", "#9FD7FF", "#FFE6A0"))
+    fresh = like("shore", ("#0A1E3C", "#9FD7FF", "#FFE6A0"))
     assert G.gate_fresh(here, [fresh]).passed
-    for part, value in (("opening", here["opening"]), ("closing", here["closing"]), ("place", "farmland"), ("palette", ["#2C180A", "#F0E4C6", "#D09040"])):
+    for part, value in (("place", "farmland"), ("palette", ["#2C180A", "#F0E4C6", "#D09040"])):
         g = G.gate_fresh(here, [fresh | {part: value}])
         assert not g.passed and part in g.failures()[0] and "before" in g.failures()[0]
-        g.reasons = {"unlike_recent_films": WHY}
+        g.reasons = {"unlike_recent_pictures": WHY}
         assert g.passed
     assert G.gate_fresh(here, []).passed
 
 
 def test_a_film_is_compared_with_the_written_films_of_the_channel(sample):
     look = P.look(sample, SAMPLE)
-    assert look["opening"] and look["place"] == "farmland" and len(look["palette"]) == 6
+    assert look["place"] == "farmland" and len(look["palette"]) == 6
     assert P.fresh_gate(sample, SAMPLE).passed, "nothing else is made yet"
     import shutil
 

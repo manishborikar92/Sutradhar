@@ -1,0 +1,210 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: चंद्रमा का श्राप
+about: 'The moon marries Daksha''s twenty-seven daughters but loves only Rohini; cursed by Daksha to waste away,
+  he fades night by night and the world fades with him, until at Prabhasa Shiva turns the curse into the rule we
+  still see: half a month waning, half a month waxing.'
+characters:
+- {id: chandra, want: to stay with Rohini and keep his light, change: humbled by the curse, he learns to wane and wax by the boon: null}
+- {id: rohini, want: the moon's love, change: none; she is the cause, never the villain: null}
+- {id: daksha, want: justice for his neglected daughters, change: none; his word stands, only its shape changes: null}
+- {id: shiva, want: to save the moon and the world, change: none}
+- {id: brahma, want: to show the way, change: none}
+scenes:
+- beat: the moon changes over the sea; why?
+  emotion: 0.1
+  intensity: 0.5
+  colors: ['#0B1230', '#F4E7C1', '#2A3A6E']
+  feel: {chandra: neutral}
+  moments:
+  - id: hook
+    say: हर महीने चाँद घटता है... फिर बढ़ता है। पर क्यों? ये कहानी महाभारत और शिव पुराण में मिलती है।
+    facts: [boon-s, boon]
+    direction: curious
+    offscreen: [shiva]
+    hold: 0.32
+- beat: title
+  emotion: 0.2
+  intensity: 0.4
+  colors: ['#0B1230', '#E8B04A']
+  feel: {chandra: neutral}
+  moments:
+  - id: title
+    say: चंद्रमा का श्राप
+    kind: telling
+    hold: 0.45
+- beat: Daksha's twenty-seven daughters wed the moon
+  emotion: 0.5
+  intensity: 0.5
+  colors: ['#101A44', '#E8B04A', '#F4E7C1']
+  feel: {daksha: content, chandra: joy}
+  moments:
+  - id: daughters
+    say: प्रजापति दक्ष की सत्ताईस बेटियाँ थीं। और सबका विवाह हुआ... चंद्रमा से।
+    facts: [daughters, daughters-s]
+    direction: storytelling
+    hold: 0.36
+- beat: the moon turns only to Rohini
+  emotion: 0.6
+  intensity: 0.4
+  colors: ['#101A44', '#F2A7A0', '#F4E7C1']
+  feel: {chandra: tender, rohini: content}
+  moments:
+  - id: rohini
+    say: पर चंद्रमा का मन बस एक पर था, सबसे सुंदर, रोहिणी। वो हर रात रोहिणी के पास ही रहते।
+    facts: [rohini, rohini-s, complaint]
+    direction: warm
+    hold: 0.42
+- beat: the other sisters, alone, go to their father
+  emotion: -0.5
+  intensity: 0.5
+  colors: ['#0E1530', '#7A88B8']
+  feel: {daksha: stern}
+  moments:
+  - id: sisters
+    say: बाकी छब्बीस बहनें अकेली रह गईं। वो दुखी होकर पिता के पास पहुँचीं।
+    facts: [complaint]
+    direction: soft
+    hold: 0.3
+  - id: complaint
+    say: उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।
+    facts: [complaint]
+    direction: sad
+    hold: 0.36
+- beat: Daksha asks him to be fair, and he does not listen
+  emotion: -0.3
+  intensity: 0.6
+  colors: ['#3A1C1A', '#C8784A', '#F4E7C1']
+  feel: {daksha: stern, chandra: neutral}
+  moments:
+  - id: warning
+    say: दक्ष ने चंद्रमा को समझाया, सब पत्नियों को बराबर मानो। पर वो नहीं माने।
+    facts: [asked, asked-s]
+    direction: firm
+    hold: 0.42
+- beat: Daksha curses the moon with a wasting sickness
+  emotion: -0.8
+  intensity: 0.95
+  colors: ['#2A0E10', '#C8452E', '#F4E7C1']
+  feel: {daksha: anger, chandra: fear}
+  moments:
+  - id: curse
+    say: दक्ष क्रोध से भर उठे। और उन्होंने चंद्रमा को श्राप दे दिया, क्षय रोग का।
+    facts: [curse, curse-s]
+    direction: grave
+    hold: 0.5
+- beat: the moon fades night by night, and the earth withers with him
+  emotion: -0.8
+  intensity: 0.6
+  colors: ['#0A0E1C', '#6B6A55', '#B9B39A']
+  feel: {chandra: sorrow}
+  moments:
+  - id: wane
+    say: उसी पल से चंद्रमा की रोशनी, रात दर रात, घटने लगी।
+    facts: [waste, curse-s]
+    direction: hushed
+    hold: 0.36
+  - id: world
+    say: और चाँद के साथ धरती भी मुरझाने लगी। जड़ी-बूटियाँ उगनी बंद हो गईं, और हर जीव दुबला होने लगा।
+    facts: [world]
+    direction: somber
+    hold: 0.42
+- beat: the gods plead; Daksha's word cannot be undone
+  emotion: -0.6
+  intensity: 0.7
+  colors: ['#1A1430', '#C8452E']
+  feel: {daksha: stern}
+  moments:
+  - id: gods
+    say: घबराए देवता दक्ष के पास गए, श्राप वापस लेने की विनती की।
+    facts: [gods]
+    direction: urgent
+    hold: 0.3
+  - id: word
+    say: पर दक्ष बोले, मेरा वचन अब बदला नहीं जा सकता।
+    facts: [word]
+    direction: firm
+    hold: 0.5
+- beat: Brahma points to Prabhasa; the moon's penance by the sea
+  emotion: 0.1
+  intensity: 0.5
+  colors: ['#0C2236', '#7FB3C8', '#E8B04A']
+  feel: {brahma: resolve, chandra: resolve}
+  moments:
+  - id: brahma
+    say: तब शिव पुराण के अनुसार, ब्रह्मा ने राह दिखाई। प्रभास जाओ, जहाँ सरस्वती सागर से मिलती है, और शिव की शरण
+      लो।
+    facts: [brahma, place]
+    direction: hopeful
+    offscreen: [shiva]
+    hold: 0.45
+  - id: tapas
+    say: चंद्रमा सागर के किनारे बैठ गए। छह महीने तक तप किया, और महामृत्युंजय मंत्र जपते रहे।
+    facts: [tapas, mantra]
+    direction: reverent
+    hold: 1.0
+- beat: Shiva appears and turns the curse into waning and waxing
+  emotion: 0.8
+  intensity: 1.0
+  colors: ['#0C1A3A', '#9FD7FF', '#F4E7C1']
+  feel: {shiva: content, chandra: joy}
+  moments:
+  - id: shiva
+    say: आख़िर शिव प्रकट हुए। दक्ष का वचन मिट नहीं सकता था, पर शिव ने उसे बदल दिया।
+    facts: [boon, word]
+    direction: awed
+    offscreen: [daksha]
+    hold: 0.4
+  - id: boon
+    say: एक पखवाड़ा चंद्रमा घटेंगे, और अगले पखवाड़े फिर बढ़ेंगे। तब से यही होता आया है।
+    facts: [boon, boon-s]
+    direction: calm
+    hold: 0.45
+- beat: Shiva stays as Somnath; Prabhasa named; the crescent on Shiva's head
+  emotion: 0.7
+  intensity: 0.6
+  colors: ['#0C1A3A', '#E8B04A', '#F4E7C1']
+  feel: {shiva: content}
+  moments:
+  - id: somnath
+    say: शिव वहीं सोमेश्वर बनकर बस गए। आज वही जगह सोमनाथ है, बारह ज्योतिर्लिंगों में पहला।
+    facts: [someshvara, first]
+    direction: proud
+    hold: 0.36
+  - id: prabhasa
+    say: वहीं चंद्रमा को अपनी प्रभा वापस मिली, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।
+    facts: [prabhasa]
+    direction: warm
+    hold: 0.45
+  - id: crescent
+    say: और परंपरा कहती है, उसी चाँद को शिव ने अपने माथे पर सजा लिया।
+    facts: [someshvara]
+    direction: gentle
+    hold: 0.5
+- beat: 'and truly: twenty-seven nights, twenty-seven nakshatras'
+  emotion: 0.6
+  intensity: 0.5
+  colors: ['#060A1C', '#F4E7C1', '#9FD7FF']
+  feel: {chandra: content}
+  moments:
+  - id: truly
+    say: और सच में, चाँद को तारों का एक चक्कर लगाने में करीब सत्ताईस दिन लगते हैं। हर रात एक नया नक्षत्र। सत्ताईस
+      नक्षत्र, सत्ताईस पत्नियाँ।
+    facts: [sidereal, wives]
+    direction: wonder
+    hold: 0.5
+- beat: look at tonight's moon; the curtain closes
+  emotion: 0.5
+  intensity: 0.3
+  colors: ['#060A1C', '#E8B04A']
+  feel: {chandra: content}
+  moments:
+  - id: ask
+    say: आज रात चाँद देखिए, और कमेंट में बताइए, वो घट रहा है या बढ़ रहा है?
+    facts: [boon-s]
+    direction: playful
+    hold: 0.36
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm
+    hold: 1.94

@@ -23,35 +23,35 @@ Exit code 0 means success, 2 a failed gate or QA check, 1 an error.
 
 ```
 episodes/<slug>/
-  00_brief.yaml              Producer: topic, story_id, format, duration, audience, voice: true, limits
-  01_research/dossier.yaml   Researcher: sources, quoted facts, variants, verdict
+  00_brief.yaml              Producer: topic, story_id, format, audience, voice: true, limits
+  01_research/dossier.yaml   Researcher: sources, quoted facts, the people, variants, verdict
   01_research/topic.yaml     the topic research's ranking (written by run)
-  01_story/beats.yaml        Story writer: the arc, the hook, the turn, beats with intensity, emotion and who is in them
-  01_story/script.yaml       Story writer: every line, the facts it rests on, its direction, who it names off screen
-  01_story/read_through.yaml Story editor: the script read through as a newcomer hears it
+  01_story/tellings.yaml     Story writer: three ways to tell it, and the one chosen
+  01_story/story.yaml        Story writer: scenes (intensity, emotion, who is in them) of moments, said, shown or held
+  01_story/reading.yaml      Fresh reader: what someone who had never met the story made of it (written by run)
   voice/                     the narration takes and manifest.json (committed)
   02_bible.yaml              Director: tone, palette, cast, places, music, sound world
-  03_timeline.yaml           Editor and music director: line times, sections, events, pauses, bridges
+  03_timeline.yaml           Editor and music director: sections, events, pauses, bridges
   02_staging.yaml            Director: key scenes staged two or three ways (staging/*.mjs), and the picks
   choices.yaml               the advice this film goes against, and why
   approvals.yaml             the owner's yes at the two stops (written by run)
   film.mjs                   the picture: a cast and a chain of plates, written with the theatre library
   score.py                   compose(s, cues): what is played over the steady bed, from the timeline and the plan
-  episode.yaml               title, duration, fps, seed, extra cues, the mix
+  episode.yaml               title, fps, seed, extra cues, the mix
   04_release.yaml            Hinglish title, description, tags, hashtags, thumbnail
 ```
 
 | Document | The gate checks |
 |---|---|
-| `00_brief.yaml` | the topic set and not made before (the ledger), the claimed `story_id`, a format that is switched on, a length it allows, an allowed fps |
+| `00_brief.yaml` | the topic set and not made before (the ledger), the claimed `story_id`, a format that is switched on, an allowed fps |
 | `01_research/dossier.yaml` | `research.min_sources` sources including the text or a translation, facts quoted word for word with refs, variants decided, verdict go |
-| `01_story/beats.yaml` | a chosen structure, the hook inside `story.max_hook_s`, the turn within `story.min_turn_share`..`story.max_turn_share`, one incident told whole, contiguous beats with colours, sourced facts, every beat saying who is in it |
-| `01_story/script.yaml` | `script.min_hooks` hooks weighed, no cliché opening, every line resting on quoted facts, numbers matching the sources, Devanagari, the spoken time within budget, no cliffhanger |
-| `01_story/read_through.yaml` | this very script read through, every question in `story_edit.questions` answered yes with reasons |
+| `01_story/tellings.yaml` | `story.tellings` of them, small and different; the one the fresh reader kept, or a reason |
+| `01_story/story.yaml` | every claim resting on quoted facts, every number theirs (in words or digits), nothing `kept_back` let out early, a length the format allows, Devanagari, no worn opening, no cliffhanger, every scene saying who is in it; as advice, `story.first_thought_s`, `story.silence_s` and no line said twice |
+| `01_story/reading.yaml` | this very script read by a fresh reader, who would tell it on; every point it raised changed or answered; as advice, `story.after_story_s` and a shape unlike the last films' |
 | `02_bible.yaml` | 3 to 8 colours; every character from `theatre/cast`, once each; everyone the story has is cast and named; every place a set in `theatre/sets` (or `film`); an ensemble of the instruments the channel keeps, led by its lead; a known mode and tonic; a sound world |
-| `03_timeline.yaml` | times inside the film, cues on the beat grid, readable captions without collisions, ordered sections in places the channel keeps, word-synced events on their words |
-| the takes | every spoken line has a take and a slot, no two overlap, speech ends inside the film |
-| `02_staging.yaml` | `film.staging` scenes and options, the hook and the turn among them, every option drawn, no two the same picture, a pick with its reason |
+| `03_timeline.yaml` | times inside the film, cues on the beat grid, readable captions, ordered sections in places the channel keeps, word-synced events on their words |
+| the takes | every spoken line has a take, and its place in the film |
+| `02_staging.yaml` | `film.staging` scenes and options, the opening and the turn among them, every option drawn, no two the same picture, a pick with its reason |
 | the director's plan | every plate placed in a place the bible lists, shots paced like the references (`film.shot_s`, `film.max_shot_s`), no move repeated in one place, cuts carrying the film (`film.max_transition_share`) |
 | the storyboard | everyone a beat puts on stage is seen in it; whoever the narration names is on screen while it is said (unless the line lists them `offscreen`); captions in the format's safe area and off faces |
 | the score | the sound never breaks (`sound_never_breaks`), the background stays steady, effects ring out, only sounds the channel keeps, every one of them on time, the band and tonic the bible declares |
@@ -63,7 +63,7 @@ episodes/<slug>/
 
 Most checks are strict: facts, continuity, clear narration, no gap or hard cut in the sound, a picture
 that works. Some are advice, craft rules that usually make a better film: how long a shot holds,
-how many camera moves, which colours, how the hook opens, being unlike the last films. A report marks
+how many camera moves, which colours, how soon the first thought lands, being unlike the last films. A report marks
 these `advice`. Follow them, or break one on purpose: name the check in `choices.yaml` with what the
 film gains, in a sentence. The owner reads every such choice before the film is scheduled, and a rule
 that three films have broken is put to them to drop. The list is `ADVICE` in
@@ -146,7 +146,8 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
   (`on: [x, ground, scale]`) or a point (`focus: [x, y]`), and only where it matters `shot`
   (establish, wide, full, medium, close, extreme), `angle` (low, high, dutch), `move` (push,
   pull, panL, panR, rise, sink), `group`, `time` (time passes: a dip), `divine` (a flash). A
-  fourth argument fixes the transition in (`{ kind: 'cut', dur: 0 }`). Write one plate per
+  fourth argument fixes the transition in (`{ kind: 'cut', dur: 0 }`). A moment without words starts a
+  plate by its name (`['m2']`), and the silence after a line as `['m1', 'hold', 0]`. Write one plate per
   phrase, so no shot outstays its line.
 - **The cast** builds each puppet with `humanoid(CAST.<name>)` (a kin's extra with
   `CAST.nakshatra(k)`), exactly as the library designs it, and the puppet carries the
@@ -256,14 +257,15 @@ gate refuses anything else.
 ## Narration and captions
 
 One narrator voices every spoken line with ElevenLabs `eleven_v4`
-([ElevenLabs](INTEGRATIONS.md#elevenlabs)). Each take is placed at its timeline text's `t0`, and
+([ElevenLabs](INTEGRATIONS.md#elevenlabs)). The takes are laid one after another, each followed by the silence its moment asks for (`hold`, else
+`script.breath_s`), and every time in the film follows from that (`sutradhar/timing.py`). Then
 the mix prepares the voice the way a dialogue editor would: `audio.voice_clarity` (a clean-up EQ),
 `audio.de_ess_db`, `audio.voice_rooms` (the space the voice is in), and it
 stands `sound.voice_over_background_db` over the background for the whole film. Nothing ducks under a
 line: between lines the background rises by `sound.lift_between_lines_db`, slowly, and settles again. The
 mix gate holds every line `sound.min_voice_over_bed_db` clear.
 
-Captions come from the timeline's texts and the takes' word times: phrases of at most
+Captions come from the story's lines and the takes' word times: phrases of at most
 `caption_style.max_phrase_aksharas` aksharas, split on Hindi clause, postposition and compound-verb
 boundaries, drawn bottom-centre inside the format's safe area (`formats`) with the spoken word lit;
 `output/captions.srt` carries them for YouTube.

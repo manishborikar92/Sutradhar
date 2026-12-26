@@ -13,6 +13,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from . import timing
 from .documents import load_all
 from .episode import EpisodeSpec
 from .gates import GateResult, report_text
@@ -45,7 +46,7 @@ REVIEW_ITEMS = [
     ),
     ("Sync", "strikes, steps, flashes and transitions land on their sounds and on the narration's words"),
     ("Captions", "the word-synced captions stay readable, bottom-centred, the spoken word lit, never over a face"),
-    ("Story", "each beat reads on its own without explanation, and the ending answers the opening question"),
+    ("Story", "each scene reads on its own without explanation, what was kept back stays hidden until its moment, and the film stops when the story does"),
 ]
 
 
@@ -67,8 +68,8 @@ def review(root: Path, spec: EpisodeSpec, mp4: Path, gate_results: list[GateResu
         shots = json.loads(plan.read_text(encoding="utf-8"))["shots"]
         ims = [grab((s["t0"] + s["t1"]) / 2, f"shot_{i:03d}") for i, s in enumerate(shots)]
         contact_sheet(ims, [f"{s['t0']:.1f} {s['size'] or ''}" for s in shots], cols=8, w=200).save(out / "shots.jpg", quality=86)
-    if d["story"]:
-        beats = d["story"].beats
+    beats = timing.beats(episode_dir(root, spec.slug))
+    if beats:
         ims = [grab((b.t + b.end) / 2, f"beat_{i:02d}") for i, b in enumerate(beats)]
         contact_sheet(ims, [b.beat[:10] for b in beats]).save(out / "beats.jpg", quality=88)
     ts = [t + 0.5 for t in range(0, int(spec.duration), 2)]

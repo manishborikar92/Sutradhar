@@ -57,13 +57,6 @@ proposals:
     url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226515.html
     quote: O moon, let your digit decline day by day in one fortnight and increase steadily in another.
     primary: true
-  scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 5}
-  reasons:
-    hook: a question about something everyone sees every month, answered with a story
-    curiosity: the moon phases, Shiva's crescent and Somnath are familiar; the reason is not
-    originality: rarely told in full as one incident with its cause and its cure
-    accuracy: the curse, the wasting, the remedy and the half-month rule are all in the Mahabharata
-    visual: night sky palace, 27 star-wives, a fading moon, withering fields, the sea at Prabhasa
   risks:
   - Shiva wearing the moon on his head is tradition; the Mahabharata section does not say it, so the narration attributes it
   - the retelling page first read gave ten crore mantras; Shastri's translation gives a hundred million, and the film follows the translation
@@ -98,13 +91,6 @@ proposals:
     url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc225552.html
     quote: O Hari, the top of this column has been seen by me. This Ketakī flower is my witness.
     primary: true
-  scores: {hook: 5, curiosity: 4, originality: 3, accuracy: 3, visual: 5}
-  reasons:
-    hook: a temple practice people notice and rarely know the reason for
-    curiosity: widely asked, but the column of fire is often told
-    originality: the column of fire story is common on YouTube
-    accuracy: the lie is in chapter 7; the flower's exclusion from worship was not found on the page read (chapter 8 still to read)
-    visual: a column of fire, two gods flying up and down, a falling flower
   risks:
   - the ban on the flower must be confirmed in chapter 8 before a script states it
 - story:
@@ -137,13 +123,6 @@ proposals:
     url: https://valmikiramayan.net/utf8/baala/sarga43/bala_43_prose.htm
     quote: that godly sage released Ganga from both of his ears
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: a familiar name with a surprising origin
-    curiosity: less asked about than the moon or the Ketaki flower
-    originality: usually a line inside the Ganga's descent, rarely its own film
-    accuracy: told plainly in the Ramayana
-    visual: a river flooding a yajna ground, a sage drinking it, the river leaving through his ears
   risks:
   - its passage sits at the end of the withdrawn Gangavataran film's range; a later remake of that film must leave this incident out
 rejected:

@@ -56,13 +56,6 @@ proposals:
     ref: Param Vir Chakra
     url: https://en.wikipedia.org/wiki/Savitri_Khanolkar
     quote: Savitribai thought of the sage Dadhichi – a vedic rishi who made the ultimate sacrifice to the Gods.
-  scores: {hook: 5, curiosity: 4, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: a medal every Indian has seen, and almost no one knows the weapon on it is made of a man's bones
-    curiosity: the medal's design story is widely shared; the sage's own scene rarely is
-    originality: Dadhichi is named often but seldom shown as one whole scene with Vritra's defeat
-    accuracy: the request, the consent, the bones and the vajra are told plainly in both texts
-    visual: a darkened heaven, a giant demon, a quiet hermitage, a glowing thunderbolt and one strike
   risks:
   - the texts differ on who forges the vajra (Tvashtri in the Mahabharata, Vishvakarman in the Shiva Purana); the film follows the Mahabharata
   - popular tellings add a cow licking the flesh from the bones; neither source has it, so the film leaves it out
@@ -95,13 +88,6 @@ proposals:
     url: https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226421.html
     quote: For sixteen years from birth no man will have that affliction.
     primary: true
-  scores: {hook: 4, curiosity: 4, originality: 4, accuracy: 3, visual: 3}
-  reasons:
-    hook: a belief many families hold about Shani and children
-    curiosity: often asked, but the answer is usually told from later folklore
-    originality: rarely told from the Purana itself
-    accuracy: the popular scene (Pippalada's gaze making Shani fall and limp) is not in chapter 25; the source has only the boon
-    visual: the source gives little action to show
   risks:
   - the fall and the lameness are later folklore; a faithful film would have no clash to show
 - story:
@@ -132,13 +118,6 @@ proposals:
     url: https://sacred-texts.com/hin/m03/m03104.htm
     quote: This deed we ask thee to achieve, viz., to drink up the great ocean.
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 4, visual: 4}
-  reasons:
-    hook: an impossible feat, but no everyday practice to tie it to
-    curiosity: asked about less often
-    originality: rarely told on its own
-    accuracy: section 104 holds the gods' request; section 105, with the drinking itself, still to read
-    visual: an ocean drained into one sage, demons stranded on the sea bed
   risks:
   - section 105 must be read before a script states how he drank it and what became of the sea
   - it follows straight on from Vritra's death in the Mahabharata; told after the Dadhichi film it would need its own opening

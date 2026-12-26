@@ -17,9 +17,9 @@ import numpy as np
 from PIL import Image
 from pydantic import BaseModel, Field
 
-from . import film
+from . import film, timing
 from .config import film_config
-from .documents import load_doc, read_yaml
+from .documents import read_yaml
 from .gates import MIN_REASON, GateResult
 from .paths import episode_dir, film_dir
 from .qa import contact_sheet
@@ -36,7 +36,7 @@ class Option(BaseModel):
 
 
 class Scene(BaseModel):
-    beat: str  # a beat of 01_story/beats.yaml
+    beat: str  # a beat of 01_story/story.yaml
     options: list[Option]
     pick: str = ""
     why: str = ""
@@ -57,8 +57,7 @@ def load(root: Path, slug: str) -> Staging | None:
 
 
 def beats(root: Path, slug: str) -> list:
-    story = load_doc(episode_dir(root, slug), "story")
-    return story.beats
+    return timing.beats(episode_dir(root, slug))
 
 
 def gate(root: Path, slug: str) -> GateResult:
@@ -68,7 +67,7 @@ def gate(root: Path, slug: str) -> GateResult:
     g = GateResult("staging")
     g.add("key_scenes_tried", len(s.scenes) >= cfg["scenes"], f"{len(s.scenes)} scenes: try at least {cfg['scenes']}, the hook and the turn among them")
     strange = [x.beat for x in s.scenes if x.beat not in by_beat]
-    g.add("scenes_are_beats", not strange, f"not a beat of 01_story/beats.yaml: {strange}")
+    g.add("scenes_are_beats", not strange, f"not a beat of 01_story/story.yaml: {strange}")
     lo, hi = cfg["options"]
     odd = [f"{x.beat}: {len(x.options)}" for x in s.scenes if not lo <= len(x.options) <= hi]
     g.add("two_or_three_ways", not odd, f"stage each scene {lo} to {hi} ways: {odd}")

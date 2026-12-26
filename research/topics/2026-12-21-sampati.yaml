@@ -66,13 +66,6 @@ proposals:
     ref: article
     url: https://www.nasa.gov/centers-and-facilities/goddard/cutting-edge-heat-shield-installed-on-nasas-parker-solar-probe/
     quote: the spacecraft and its instruments will be kept at a relatively comfortable temperature of about 85 degrees Fahrenheit
-  scores: {hook: 5, curiosity: 4, originality: 4, accuracy: 4, visual: 5}
-  reasons:
-    hook: a bird spreading its wings over its brother in front of the sun is a picture a viewer feels at once
-    curiosity: everyone knows Jatayu; few know he had a brother who saved him and paid with his wings
-    originality: Sampati is usually a line in the search for Sita, rarely the centre of a film
-    accuracy: the fast, the eagle, the news of Jatayu, the sun race, the sight of Lanka and the new wings are in Kishkindha 56 to 63; the tellings differ on whether they raced or followed the sun
-    visual: a mountain over the sea, a wingless old eagle, a flashback of two young eagles climbing into a blazing sun, the far island of Lanka, red new feathers
   risks:
   - the prose translation says the brothers flew competitively, Shastri's says they set out to follow the sun; the film says they raced, as most tellings do, and keeps the heat and the shielding which both share
   - the sage Nishakara's prophecy that the wings would grow back when Sampati helped Rama's messengers (59-62) is told in one line or left implied
@@ -107,13 +100,6 @@ proposals:
     url: https://www.wisdomlib.org/hinduism/book/satapatha-brahmana-english/d/doc63144.html
     quote: Rear me, I will save thee!
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 2, accuracy: 4, visual: 4}
-  reasons:
-    hook: a small creature promising to save a man is a clear opening
-    curiosity: the Matsya story is widely known
-    originality: one of the most retold stories, as the first avatar
-    accuracy: the Brahmana's telling is short and plain
-    visual: a jar, a trench, a sea, a flood and a horned fish towing a ship
   risks:
   - widely retold, so the film would add little
   - the real-world tie is loose
@@ -144,13 +130,6 @@ proposals:
     url: https://sacred-texts.com/bud/j2/j2068.htm
     quote: Oh, we will take you, if only you can keep your mouth shut, and say not a word to any body.
     primary: true
-  scores: {hook: 4, curiosity: 2, originality: 2, accuracy: 4, visual: 4}
-  reasons:
-    hook: a flying tortoise is a strong picture
-    curiosity: most viewers know the ending already
-    originality: among the best-known fables in India
-    accuracy: the Jataka telling is clear
-    visual: sky, geese, a stick, a village, a fall
   risks:
   - the fall is violent for a fable and needs care
   - nearly every viewer has heard it as a child

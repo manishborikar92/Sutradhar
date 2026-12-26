@@ -6,9 +6,10 @@
                made films, or a recorded story made again (`--story`); 01_research/topic.yaml
     claim      the story is taken in the ledger; the episode folder is scaffolded
     research   01_research/dossier.yaml passes the research gate
-    story      01_story/beats.yaml passes the story gate
-    script     01_story/script.yaml passes its gate and is read through as its editor
-    go_ahead   STOP 1: the owner approves story, script, playlist and narration cost together
+    tell       01_story: three tellings weighed by a fresh reader, then the story written as scenes,
+               passing its gate and read by someone who has never met it (reader.py)
+    go_ahead   STOP 1: the owner approves the story, what the reader made of it, its playlist and
+               the narration's cost together
     voice      a take per spoken line (ElevenLabs), cached in episodes/<slug>/voice/
     plan       the bible (cast and places from the theatre library, the music) and the timeline
                pass their gates, with the takes laid on the timeline
@@ -41,10 +42,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import pipeline as P
+from .. import reader, timing
 from ..config import config, film_config, format_of
-from ..documents import load_all
+from ..documents import load_all, script_digest
 from ..episode import load_episode
-from ..gates import report_text
+from ..gates import gate_tellings, measures, points, report_text
 from ..ledger import Ledger, LedgerError, Story, choose, load_research, next_entry, now
 from ..ledger.model import LIVE
 from ..ledger.roadmap import film_of, shelf_line
@@ -182,45 +184,62 @@ def _research(c: Ctx) -> Outcome:
     return Outcome("done", "research gate passed") if g.passed else Outcome("needs_author", "fix the dossier", [f], g.failures(), repair=True)
 
 
-def _story(c: Ctx) -> Outcome:
-    d = _docs(c)
-    f = c.rel("01_story/beats.yaml")
-    if _is_starter(c, "01_story/beats.yaml") or d.get("story") is None:
-        return Outcome("needs_author", "shape the story beat sheet first (hook <= 3s, arc, bounded turn, beats)", write=[f])
-    from ..gates import gate_story
-
-    brief = d.get("brief")
-    duration = brief.duration if brief else load_episode(c.root, c.slug).duration
-    g = P.weigh(c.root, c.slug, gate_story(d["story"], duration, c.root, format_of(c.root, c.slug).name))
-    return Outcome("done", "story beat sheet passed") if g.passed else Outcome("needs_author", "fix the story beat sheet", [f], g.failures(), repair=True)
+TELLINGS, STORY = "01_story/tellings.yaml", "01_story/story.yaml"
 
 
-def _script(c: Ctx) -> Outcome:
-    d = _docs(c)
-    f = c.rel("01_story/script.yaml")
-    brief, sc = d.get("brief"), d.get("script")
-    written = sc is not None and bool(sc.lines)
-    if not written and not (brief and brief.voice):
-        return Outcome("skipped", "no narration: the script is optional")
-    if not written:
-        return Outcome("needs_author", "write every line the film says, comparing 3+ hooks and citing dossier facts", write=[f])
-    from ..film import recorded_end
-    from ..gates import gate_script
+def _tell(c: Ctx) -> Outcome:
+    """From three tellings to a script a stranger would keep watching. Words already recorded are
+    settled: they are checked against their sources and not weighed again."""
+    try:
+        d = load_all(c.edir)
+    except ValueError as e:
+        return Outcome("needs_author", "a document cannot be read", [c.rel(str(e).split(":")[0])], [str(e)], repair=True)
+    f, brief, story = c.rel(STORY), d["brief"], d["story"]
+    written, voiced = story is not None and bool(story.scenes), bool(brief and brief.voice)
+    settled = written and P.settled(c.root, c.slug, d["script"])
+    cfg = film_config(c.root, c.slug)
+    try:
+        if voiced and not settled:
+            out = _weigh_tellings(c, d["tellings"], cfg["story"])
+            if out:
+                return out
+        if not written:
+            return Outcome("needs_author", "write the chosen telling as scenes: what is said, what is shown, what is left silent", write=[f])
+        g = P.weigh(c.root, c.slug, P.story_gate(c.root, c.slug, d))
+        if not g.passed:
+            return Outcome("needs_author", "fix the story", [f], g.failures(), repair=True)
+        slots = timing.story_slots(c.edir)
+        clock = measures(story, slots)
+        if settled or not voiced:
+            return Outcome("done", "story gate passed", outputs=clock)
+        r = reader.read_script(c.root, c.slug, story, d["research"], slots)
+    except reader.NoReader as e:
+        return _no_reader(c, e)
+    g = P.weigh(c.root, c.slug, P.reading_gate(c.root, c.slug, d))
+    if g.passed:
+        return Outcome("done", f"read by {r.by} (script {r.round}): {r.whole.verdict}", outputs=clock)
+    why = "a fresh reader has read the script; change the story where they are right, and answer the points you leave standing"
+    return Outcome("needs_author", why, [f, c.rel(reader.FILE)], g.failures())
 
-    measured = recorded_end(c.root, c.slug, sc, d.get("timeline")) if brief and brief.voice else None
-    g = P.weigh(c.root, c.slug, gate_script(sc, d.get("research"), brief, brief.duration if brief else 0, c.root, spoken_end=measured))
-    if not g.passed:
-        return Outcome("needs_author", "fix the script", [f], g.failures(), repair=True)
-    if not (brief and brief.voice):
-        return Outcome("done", "script gate passed")
-    from ..gates import gate_read_through
 
-    rt = c.rel("01_story/read_through.yaml")
-    r = gate_read_through(d.get("read_through"), sc, c.root)
-    if r.passed:
-        return Outcome("done", "script gate and read-through passed")
-    why = "read the script through as its story editor, as a newcomer would hear it, before any voice is recorded; change the script where a question reads no"
-    return Outcome("needs_author", why, [rt, f], r.failures(), repair=d.get("read_through") is not None)
+def _weigh_tellings(c: Ctx, t, cfg: dict) -> Outcome | None:
+    f = c.rel(TELLINGS)
+    if t is None or not t.tellings:
+        return Outcome("needs_author", f"write {cfg['tellings']} tellings of it, each under {cfg['pitch_words']} words, before any script", write=[f])
+    g = gate_tellings(t, cfg)
+    if g.passed:
+        k = reader.read_tellings(c.root, c.slug, t)
+        g = gate_tellings(t, cfg, k.keep)
+    return None if g.passed else Outcome("needs_author", "weigh the tellings", [f], g.failures())
+
+
+def _no_reader(c: Ctx, e: reader.NoReader) -> Outcome:
+    waiting = [str(p.relative_to(c.root)) for p in e.waiting]
+    why = (
+        "no fresh reader answered. Sign one in (config.yaml reader.with), or give each question below, alone, to a new helper that has "
+        "seen nothing of this film, and save its JSON answer beside it under the same name ending in .json. Never answer one yourself"
+    )
+    return Outcome("needs_author", why, [str(Path(p).with_suffix(".json")) for p in waiting], e.tried, outputs={"questions": waiting})
 
 
 def _needs_playlist(c: Ctx) -> Outcome | None:
@@ -248,24 +267,45 @@ def _go_ahead(c: Ctx) -> Outcome:
         cost, cap = voice["credits"], voice["film_credit_budget"]
         if cap and cost > cap:
             why = f"the takes would cost about {cost} credits, over the film's {cap}: narrow the story to one incident and cut lines, never speed them up"
-            return Outcome("needs_author", why, [c.rel("01_story/script.yaml")], [why], repair=True)
+            return Outcome("needs_author", why, [c.rel(STORY)], [why], repair=True)
     shown = A.script_shown(c.root, c.slug)
     have = A.load(c.root, c.slug).get("go_ahead")
     if have and have.shown == shown and voice.get("chars", 0) <= have.chars - have.spent:
         return Outcome("done", f"the owner said yes: {have.words}")
     show = {
-        "story": c.rel("01_story/beats.yaml"),
-        "script": c.rel("01_story/script.yaml") if sc and sc.lines else "",
-        "read_through": c.rel("01_story/read_through.yaml") if voice else "",
+        "story": c.rel(STORY),
+        "clock": measures(d["story"], timing.story_slots(c.edir)) if d.get("story") else {},
+        "reading": _reading(c, d),
         "playlist": shelf_line(Ledger.load(c.root), c.state.story_id),
         "voice": voice,
     }
-    stop = _owner(c, "go_ahead", A.digest(shown, cost), "show the owner the story, the script, the playlist and the narration's cost together", show)
+    stop = _owner(
+        c, "go_ahead", A.digest(shown, cost), "show the owner the story, what the fresh reader made of it, the playlist and the narration's cost together", show
+    )
     if stop:
         return stop
     words = _yes(c)
     A.give(c.root, c.slug, "go_ahead", shown, words, voice.get("chars", 0))
     return Outcome("done", f"the owner said yes: {words}", outputs={"credits": cost})
+
+
+def _reading(c: Ctx, d: dict) -> dict:
+    """What the fresh reader made of this script, for the owner: its verdict, its points left standing
+    with the writer's reasons, and the advice the story goes against."""
+    r = reader.load(c.root, c.slug)
+    if r is None or r.whole is None or r.script != script_digest(d["script"]):
+        return {}
+    gates = [P.weigh(c.root, c.slug, g(c.root, c.slug, d)) for g in (P.story_gate, P.reading_gate)]
+    return {
+        "by": r.by,
+        "scripts_read": r.round,
+        "verdict": r.whole.verdict,
+        "why": r.whole.why,
+        "retold": r.whole.retell,
+        "who_chooses": r.whole.chooser,
+        "left_standing": [{"point": v, "because": r.answers.get(k, "")} for k, v in points(r).items()],
+        "advice_not_taken": [x for g in gates for x in g.departures()],
+    }
 
 
 def _voice_cost(c: Ctx, sc) -> dict:
@@ -294,7 +334,7 @@ def _voice(c: Ctx) -> Outcome:
     if not (brief and brief.voice):
         return Outcome("skipped", "no narration")
     if sc is None:
-        return Outcome("needs_author", "a narrated film needs its script", write=[c.rel("01_story/script.yaml")])
+        return Outcome("needs_author", "a narrated film needs its script", write=[c.rel(STORY)])
     p = T.plan(c.root, c.slug, sc)
     if p.make:
         v = _voice_cost(c, sc)
@@ -317,7 +357,7 @@ def _voice(c: Ctx) -> Outcome:
     return Outcome("done", f"{len(takes)} takes, {speech:.1f} s of speech", outputs={"lines": len(takes), "speech_s": round(speech, 2)})
 
 
-PLAN_DOCS = ("00_brief.yaml", "01_story/beats.yaml", "02_bible.yaml", "03_timeline.yaml")
+PLAN_DOCS = ("00_brief.yaml", STORY, "02_bible.yaml", "03_timeline.yaml")
 FILM_FILES = ("film.mjs", "score.py")
 
 
@@ -541,8 +581,7 @@ STAGE_FUNCS = {
     "preflight": _preflight,
     "claim": _claim,
     "research": _research,
-    "story": _story,
-    "script": _script,
+    "tell": _tell,
     "go_ahead": _go_ahead,
     "voice": _voice,
     "plan": _plan,
@@ -565,23 +604,15 @@ def stage_inputs(c: Ctx, name: str) -> str | None:
     scene = _episode_files(c) + [*library, c.root / "config.yaml", *sorted((c.root / "sutradhar").rglob("*.py"))]
     files = {
         "research": [e / "01_research/dossier.yaml", e / "00_brief.yaml"],
-        "story": [e / "01_story/beats.yaml", e / "00_brief.yaml", e / "01_research/dossier.yaml", e / "choices.yaml"],
-        "script": [
-            e / "01_story/script.yaml",
-            e / "01_story/read_through.yaml",
-            e / "01_story/beats.yaml",
-            e / "01_research/dossier.yaml",
-            e / "00_brief.yaml",
-            e / "choices.yaml",
-        ],
-        "voice": [e / "01_story/script.yaml", e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
-        "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "choices.yaml"],
+        "tell": [e / "01_story", e / "01_research/dossier.yaml", e / "00_brief.yaml", e / "choices.yaml"],
+        "voice": [e / STORY, e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
+        "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "choices.yaml"],
         "staging": [e / "02_staging.yaml", e / "staging"],
         "film": [e / "film.mjs", e / "score.py", e / "choices.yaml", *library],
         "storyboard": scene + [build_dir(c.root, c.slug) / "film" / "storyboard" / "approved.json"],
         "make": scene,
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
-        "package": [e / "04_release.yaml", e / "01_research/dossier.yaml", e / "01_story/script.yaml", e / "00_brief.yaml", _mp4(c)],
+        "package": [e / "04_release.yaml", e / "01_research/dossier.yaml", e / STORY, e / "00_brief.yaml", _mp4(c)],
     }.get(name)
     if files is None:
         return None
@@ -773,17 +804,22 @@ def _start(root: Path, slug: str | None, story: str | None, topics: Path | None 
     record = None
     if topics:
         try:
-            chosen, ranked = choose(led, load_research(Path(topics)), pick)
+            chosen, ranked = choose(led, load_research(Path(topics)), pick, lambda able: reader.order_topics(root, Path(topics), able))
+        except reader.NoReader as e:
+            c = Ctx(root, "", RunState(slug=""))
+            out = _no_reader(c, e)
+            again = f"python -m sutradhar run --topics {topics}"
+            return _stop("ideate", out.message, out.failures) | {"status": out.status, "write": out.write, "next": again}
         except (ValueError, OSError) as e:
             return _stop("ideate", str(e))
         story = chosen.story.id
         top = next(r for r in ranked if r.id == story)
-        why, score = ("picked by the person who started the run; " if pick else "") + "; ".join(top.why), top.score
+        why, place = ("picked by the person who started the run; " if pick else "") + "; ".join(top.why), top.place
         record = {"from": str(topics), "chosen": chosen.model_dump(exclude_defaults=True), "ranking": [r.as_dict() for r in ranked]}
     elif story:
         if story not in led.stories:
             return _stop("ideate", f"no recorded story {story!r}: research topics and start with `run --topics <file>`")
-        why, score = "a recorded story, named by the person who started the run", None
+        why, place = "a recorded story, named by the person who started the run", None
     else:
         return _stop("ideate", f"episodes/{slug} names no story in its brief: start it with `run --topics <file>`")
     old = film_of(led, story)
@@ -796,7 +832,7 @@ def _start(root: Path, slug: str | None, story: str | None, topics: Path | None 
         f.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
     st = RunState(slug=slug, story_id=story, run_id=_run_id(), started_at=now())
     ide = st.stage("ideate")
-    ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "score": score}
+    ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "place": place}
     st.note("ideate", "done", f"{story}: {why}")
     return st
 

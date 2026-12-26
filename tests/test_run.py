@@ -6,6 +6,7 @@ import shutil
 from collections import Counter
 
 import pytest
+import yaml
 from conftest import SAMPLE, SAMPLE_DIR, STORIES, TOPICS, link_dir
 
 from sutradhar import cli
@@ -28,6 +29,7 @@ def root(tmp_path, monkeypatch):
     ok = GateResult("preflight")
     ok.add("all", True)
     monkeypatch.setattr(O, "preflight", lambda *a, **k: ok)
+    monkeypatch.setattr(O.reader, "order_topics", lambda root, path, able: [p.story.id for p in able])  # as they were written
     return tmp_path
 
 
@@ -61,11 +63,11 @@ def fake(monkeypatch):
         return out
 
     orig_claim = O.STAGE_FUNCS["claim"]
-    for name in ("research", "story", "go_ahead", "plan", "staging", "film", "storyboard", "review", "schedule"):
+    for name in ("research", "tell", "go_ahead", "plan", "staging", "film", "storyboard", "review", "schedule"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name))
     monkeypatch.setitem(O.STAGE_FUNCS, "make", stage("make", paid=True))
     monkeypatch.setitem(O.STAGE_FUNCS, "claim", stage("claim", real=claim_non_narrated))
-    for name in ("preflight", "script", "voice"):
+    for name in ("preflight", "voice"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name, real=O.STAGE_FUNCS[name]))
     return calls, kill
 
@@ -103,7 +105,10 @@ def test_an_episode_started_over_keeps_its_story(root, fake, monkeypatch):
 
 def test_a_picked_proposal_is_used_and_a_made_story_refused(root):
     assert O.run(root, topics=TOPICS, pick="gajendra-moksha")["slug"] == "gajendra-moksha"
-    assert O.run(root, topics=TOPICS, pick="ekalavya")["stage"] == "ideate"  # under the accuracy floor
+    bare = yaml.safe_load(TOPICS.read_text(encoding="utf-8"))
+    next(p for p in bare["proposals"] if p["story"]["id"] == "ekalavya")["sources"][0]["primary"] = False
+    (root / "bare.yaml").write_text(yaml.safe_dump(bare, allow_unicode=True), encoding="utf-8")
+    assert O.run(root, topics=root / "bare.yaml", pick="ekalavya")["stage"] == "ideate"  # its own text is not quoted
     led = Ledger.load(root)
     led.claim(STORIES["savitri-satyavan"], "savitri", by="run-a")
     led.progress("savitri", "produced", "approved")
@@ -122,14 +127,14 @@ def test_a_run_packages_a_film_once_and_never_commits(root, fake, monkeypatch):
     assert res["status"] == "done", res
     assert "commit" not in res and "push" not in res and "youtube" not in res
     st = load_state(root / "episodes" / "kaliya", "kaliya")
-    assert st.stages["script"].status == "skipped" and st.stages["voice"].status == "skipped"
+    assert st.stages["voice"].status == "skipped"
     assert Ledger.load(root).video("kaliya").costs == {"renders": 1}
     assert not (root / "episodes" / "kaliya" / LOCK_FILE).exists()
     O.run(root, "kaliya")
     assert calls["make"] == 1, "a finished film is not rendered again"
 
 
-@pytest.mark.parametrize("stage", ["claim", "research", "story", "go_ahead", "plan", "staging", "film", "storyboard", "make", "review", "schedule"])
+@pytest.mark.parametrize("stage", ["claim", "research", "tell", "go_ahead", "plan", "staging", "film", "storyboard", "make", "review", "schedule"])
 def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fake, monkeypatch, stage):
     monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
     calls, kill = fake
@@ -270,7 +275,7 @@ def test_the_film_stage_waits_for_the_film_and_the_score(tmp_path):
 
     edir = _film_episode(tmp_path)
     shutil.copytree(STARTER, edir)
-    for f in ("episode.yaml", "02_bible.yaml", "03_timeline.yaml", "01_story/beats.yaml"):
+    for f in ("episode.yaml", "02_bible.yaml", "03_timeline.yaml", "01_story/story.yaml"):
         shutil.copy(SAMPLE_DIR / f, edir / f)
     c = O.Ctx(tmp_path, SAMPLE, state=None)
     out = O._film(c)
@@ -287,18 +292,18 @@ def test_the_film_stage_waits_for_the_film_and_the_score(tmp_path):
     assert out.status == "needs_author" and "does not run" in out.message
 
 
-def test_story_runs_before_script_and_the_storyboard_is_signed_off_before_make(tmp_path, monkeypatch):
+def test_the_story_is_told_first_and_the_storyboard_is_signed_off_before_make(tmp_path, monkeypatch):
     from sutradhar import film
     from sutradhar.paths import STARTER
 
-    assert STAGES.index("story") < STAGES.index("script") < STAGES.index("film") < STAGES.index("storyboard") < STAGES.index("make")
+    assert STAGES.index("research") < STAGES.index("tell") < STAGES.index("film") < STAGES.index("storyboard") < STAGES.index("make")
     edir = _film_episode(tmp_path)
     shutil.copytree(STARTER, edir)
     shutil.copy(SAMPLE_DIR / "00_brief.yaml", edir / "00_brief.yaml")
     shutil.copy(SAMPLE_DIR / "01_research/dossier.yaml", edir / "01_research/dossier.yaml")
     c = O.Ctx(tmp_path, SAMPLE, state=load_state(edir, SAMPLE))
-    out_story = O._story(c)
-    assert out_story.status == "needs_author" and out_story.write == ["episodes/sample/01_story/beats.yaml"]
+    out_story = O._tell(c)
+    assert out_story.status == "needs_author" and out_story.write == ["episodes/sample/01_story/story.yaml"]
 
     shutil.copytree(SAMPLE_DIR, edir, dirs_exist_ok=True)
     monkeypatch.setattr(cli, "ROOT", tmp_path)
@@ -344,12 +349,12 @@ def test_the_owners_yes_is_kept_for_the_words_they_read(tmp_path):
     e = tmp_path / "episodes" / "film" / "01_story"
     e.mkdir(parents=True)
     shutil.copytree(ROOT / "ledger", tmp_path / "ledger")
-    script = "lines:\n  - {{ id: a, text: {text}, direction: {how}, facts: [f] }}\n"
-    (e / "script.yaml").write_text(script.format(text="नमस्ते", how="warmly"), encoding="utf-8")
+    story = "scenes:\n- beat: b\n  moments:\n  - {{ id: a, say: {text}, direction: {how}, facts: [f] }}\n"
+    (e / "story.yaml").write_text(story.format(text="नमस्ते", how="warmly"), encoding="utf-8")
     A.give(tmp_path, "film", "go_ahead", A.script_shown(tmp_path, "film"), "haan", 100)
     A.spend(tmp_path, "film", 30)
     assert A.chars_left(tmp_path, "film") == 70 and A.load(tmp_path, "film")["go_ahead"].words == "haan"
-    (e / "script.yaml").write_text(script.format(text="नमस्ते", how="awed"), encoding="utf-8")
+    (e / "story.yaml").write_text(story.format(text="नमस्ते", how="awed"), encoding="utf-8")
     assert A.chars_left(tmp_path, "film") == 70, "a direction is not a word they read"
-    (e / "script.yaml").write_text(script.format(text="प्रणाम", how="awed"), encoding="utf-8")
+    (e / "story.yaml").write_text(story.format(text="प्रणाम", how="awed"), encoding="utf-8")
     assert A.chars_left(tmp_path, "film") == 0

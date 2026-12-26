@@ -14,7 +14,7 @@ from PIL import Image
 from sutradhar import film, pipeline
 from sutradhar import gates as G
 from sutradhar.config import config, film_config, film_format, format_of
-from sutradhar.documents import load_all
+from sutradhar.documents import load_all, load_doc
 from sutradhar.episode import load_episode
 from sutradhar.paths import ROOT, episode_dir
 from sutradhar.publish import release as R
@@ -27,8 +27,7 @@ WIDE = {
     "captions": {"bottom_y": 660, "max_line_width": 900},
     "guide": "docs/formats/wide.md",
     "settings": {
-        "story": {"max_hook_s": 12.0, "max_tail_s": 20.0},
-        "script": {"max_speech_share": 0.8},
+        "story": {**config()["story"], "first_thought_s": 12.0},
         "elevenlabs": {"film_credit_budget": 5000},
         "film": {**config()["film"], "shot_s": [3.0, 9.0], "max_shot_s": 20.0},
         "release": {"format_hashtag": ""},
@@ -63,30 +62,27 @@ def test_a_format_not_switched_on_is_refused(sample):
     edit(episode_dir(sample, SAMPLE) / "00_brief.yaml", format="long")
     with pytest.raises(ValueError, match="no film format 'long'.*short"):
         load_episode(sample, SAMPLE)
-    g = G.gate_brief(load_all(episode_dir(sample, SAMPLE))["brief"], [], root=sample)
+    g = G.gate_brief(load_doc(episode_dir(sample, SAMPLE), "brief"), [], root=sample)
     assert not g.checks["format_known"][0]
 
 
 def test_a_format_changes_only_the_settings_it_names(wide):
     c, short = film_config(wide, SAMPLE), config(wide)
-    assert c["story"]["max_hook_s"] == 12.0 and short["story"]["max_hook_s"] == 3.0
+    assert c["story"]["first_thought_s"] == 12.0 and short["story"]["first_thought_s"] == 4.0
     assert c["elevenlabs"]["film_credit_budget"] == 5000 and c["elevenlabs"]["voice_id"] == short["elevenlabs"]["voice_id"]
-    assert c["story"]["max_turn_share"] == short["story"]["max_turn_share"] and c["film"]["cast"] == short["film"]["cast"]
+    assert c["story"]["silence_s"] == short["story"]["silence_s"] and c["film"]["cast"] == short["film"]["cast"]
     assert c["film"]["shot_s"] == [3.0, 9.0] and short["film"]["shot_s"] == [1.8, 4.5]
-    d = load_all(episode_dir(wide, SAMPLE))
-    late = d["story"].model_copy(update={"hook": {"t": 8.0, "what": "the king sets out"}})
-    assert G.gate_story(late, 24, wide, "wide").checks["hook_in_film"][0]
-    assert not G.gate_story(late, 24, wide).checks["hook_in_film"][0]
 
 
 def test_each_format_has_its_own_longest_length(sample, wide):
     e = episode_dir(wide, SAMPLE)
-    edit(e / "episode.yaml", duration=600.0)
-    edit(e / "00_brief.yaml", duration=600.0)
+    f = e / "01_story/story.yaml"
+    f.write_text(f.read_text(encoding="utf-8").replace("hold: 7.0", "hold: 583.0"), encoding="utf-8")
     assert load_episode(wide, SAMPLE).duration == 600
-    assert G.gate_brief(load_all(e)["brief"], [], root=wide).checks["length_in_format"][0]
+    fits = lambda: pipeline.story_gate(wide, SAMPLE, load_all(e)).checks["length_in_format"][0]  # noqa: E731
+    assert fits()
     edit(e / "00_brief.yaml", format="short")
-    assert not G.gate_brief(load_all(e)["brief"], [], root=wide).checks["length_in_format"][0]
+    assert not fits()
     with pytest.raises(ValueError, match="at most 180"):
         load_episode(wide, SAMPLE)
 

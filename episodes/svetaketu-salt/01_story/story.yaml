@@ -1,0 +1,138 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: पानी में छिपा नमक
+about: 'Svetaketu comes home after twelve years of study sure he knows everything; his father Uddalaka asks one
+  question he cannot answer, then has him drop a lump of salt in water overnight, and in the morning the salt he
+  cannot see salts every sip: so, the father says, the True is in you, unseen, and you are that.'
+characters:
+- {id: svetaketu, want: to be thought learned; then to learn what he lacks, change: from a proud young scholar who
+    thinks he knows everything to a son who asks his father to teach him and is told who he is}
+- {id: uddalaka, want: to teach his son what no school taught him, change: 'none; he asks, waits a night and explains'}
+scenes:
+- beat: a lump of salt sinks in a pot of water and melts away; the water is clear by morning
+  emotion: 0.2
+  intensity: 0.6
+  colors: ['#0B1A24', '#E8E2D0', '#6FB3C8']
+  feel: {svetaketu: curious}
+  moments:
+  - id: hook
+    say: पानी में नमक की एक डली डालो। सुबह तक वो दिखेगी नहीं। पर क्या वो सच में चली गई?
+    facts: [lump, notfound]
+    direction: intrigued
+- beat: title
+  emotion: 0.2
+  intensity: 0.4
+  colors: ['#0B1A24', '#E8C070']
+  feel: {svetaketu: neutral}
+  moments:
+  - id: title
+    say: पानी में छिपा नमक
+    kind: telling
+- beat: Svetaketu walks home at twenty-four after twelve years of study, proud and stiff, sure he knows everything
+  emotion: 0.3
+  intensity: 0.5
+  colors: ['#2A1A0E', '#E0A050', '#F2E6C8']
+  feel: {svetaketu: pride, uddalaka: content}
+  moments:
+  - id: home
+    say: बारह साल की उम्र में श्वेतकेतु गुरु के पास पढ़ने गया था। चौबीस का होकर लौटा, तो सारे वेद पढ़ चुका था।
+    facts: [aruneya, twelve, twentyfour]
+    direction: warmly
+  - id: proud
+    say: और उसे लगता था, अब उसे सब आता है। चाल में अकड़ थी, चेहरे पर गुरूर।
+    facts: [proud]
+    direction: wry
+- beat: his father Uddalaka asks one question; the son has no answer, falls quiet and asks his father to teach him
+  emotion: -0.2
+  intensity: 0.6
+  colors: ['#24160C', '#C9853A', '#F2E6C8']
+  feel: {uddalaka: calm, svetaketu: shame}
+  moments:
+  - id: question
+    say: पिता उद्दालक ने बस एक बात पूछी। बेटा, क्या तुमने वो सीखा, जिससे अनसुना भी सुनाई दे, और अनजाना भी जाना जाए?
+    facts: [unheard, unknown]
+    direction: gently
+  - id: silent
+    say: श्वेतकेतु चुप हो गया। फिर धीरे से बोला, मेरे गुरुओं को ये पता ही नहीं होगा। आप ही सिखाइए।
+    facts: [notknow]
+    direction: hesitant
+- beat: the father hands him a lump of salt; he drops it in a pot of water at night
+  emotion: 0.1
+  intensity: 0.4
+  colors: ['#0A1020', '#5A7ABF', '#E8E2D0']
+  feel: {uddalaka: calm, svetaketu: neutral}
+  moments:
+  - id: salt
+    say: पिता ने उसे नमक की एक डली दी, और कहा, इसे पानी में डाल दो, और सुबह मेरे पास आना।
+    facts: [placesalt, lump]
+    direction: calm
+- beat: at dawn he searches the water for the salt and finds nothing
+  emotion: -0.3
+  intensity: 0.6
+  colors: ['#1A2430', '#F2C890', '#6FB3C8']
+  feel: {svetaketu: surprise}
+  moments:
+  - id: morning
+    say: सुबह श्वेतकेतु ने पानी में नमक ढूँढा। पर वो कहीं नहीं दिखा। वो घुल चुका था।
+    facts: [notfound, dissolved]
+    direction: puzzled
+- beat: he tastes from the top, the middle and the bottom, and every time it is salt; the salt is unseen but everywhere
+  emotion: 0.5
+  intensity: 0.9
+  colors: ['#1A2430', '#F2E6C8', '#6FB3C8']
+  feel: {svetaketu: surprise, uddalaka: content}
+  moments:
+  - id: taste
+    say: पिता बोले, ऊपर से चखो। कैसा है? नमकीन। बीच से चखो। नमकीन। नीचे से चखो। नमकीन।
+    facts: [surface, middle, bottom]
+    direction: playful
+  - id: there
+    say: नमक दिख नहीं रहा था, पर पानी में हर जगह था।
+    facts: [notfound, surface, middle, bottom]
+    direction: wondering
+- beat: the father says the True is in the body like the salt in the water, and tells his son, tat tvam asi
+  emotion: 0.8
+  intensity: 0.7
+  colors: ['#1A0E08', '#FFB050', '#F2E6C8']
+  feel: {uddalaka: love, svetaketu: awe}
+  moments:
+  - id: unseen
+    say: तब पिता ने कहा, ठीक ऐसे ही, जो सत्य है, वो इस शरीर में है। तुम उसे देख नहीं पाते, पर वो है।
+    facts: [unseen, cannotsee]
+    direction: tender
+  - id: essence
+    say: वही सबसे सूक्ष्म सार, जो इस सारे जगत की आत्मा है।
+    facts: [essence, thatthouart]
+    direction: reverent
+  - id: tattvam
+    say: और श्वेतकेतु... तत्त्वमसि। वो तुम ही हो।
+    facts: [thouart]
+    direction: softly
+- beat: 'and truly: the sea holds salt no one sees, enough to bury the land five hundred feet deep'
+  emotion: 0.4
+  intensity: 0.5
+  colors: ['#05101A', '#3FA7B8', '#E8E2D0']
+  feel: {svetaketu: awe}
+  moments:
+  - id: truly
+    say: और सच में, जो दिखता नहीं, वो भी होता है। समुद्र के पानी का करीब साढ़े तीन प्रतिशत वज़न, उसमें घुला नमक
+      है।
+    facts: [sea-share]
+    direction: thoughtful
+  - id: layer
+    say: उसे निकालकर पूरी धरती की ज़मीन पर फैला दें, तो पाँच सौ फ़ुट से भी मोटी परत बन जाए।
+    facts: [sea-layer]
+    direction: curious
+- beat: the moral and the curtain
+  emotion: 0.4
+  intensity: 0.3
+  colors: ['#0B1A24', '#E8C070']
+  feel: {svetaketu: neutral}
+  moments:
+  - id: moral
+    say: जो आँखों से न दिखे, वो भी हर जगह हो सकता है।
+    kind: telling
+    direction: wise
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm

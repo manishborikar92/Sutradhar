@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .config import config
 from .documents import Timeline
-from .gates.preproduction import aksharas
+from .hindi import aksharas
 
 KINDS = ("caption", "subtitle", "title")
 

@@ -17,6 +17,13 @@ facts: []
 #    source: text
 #    ref: ""             # chapter.verse or the section as the source numbers it
 #    quote: ""           # word for word
+people: []              # who they are in the text, for the telling: what they do, not what we think of them
+#  - name: ""
+#    wants: ""
+#    fears: ""
+#    knows: ""
+#    does_not_know: ""   # what someone else in the story, or the viewer, may know before them
+#    says: []            # their words in the source, each with its ref
 variants: []
 not_in_source: []
 verdict: go             # drop if the sources do not support a film; say why

@@ -4,15 +4,16 @@ Every episode folder holds episode.yaml, film.mjs (the picture) and score.py (th
 
     00_brief.yaml               Producer            what we are making and the limits
     01_research/dossier.yaml    Researcher          sources and quoted facts the film may state
-    01_story/beats.yaml         Story Writer        logline, arc, beat sheet (intensity and feeling), facts
-    01_story/script.yaml        Story Writer        every line the narrator says, each resting on dossier facts
-    01_story/read_through.yaml  Story Editor        the script read as a newcomer hears it, before any voice
+    01_story/tellings.yaml      Story Writer        three ways to tell it, and the one chosen
+    01_story/story.yaml         Story Writer        the telling: scenes of moments, each said, shown or held
+    01_story/reading.yaml       a fresh reader      what someone who had never met the story made of it
     02_bible.yaml               Creative Director   tone, palette, the cast and places from the libraries, music
-    03_timeline.yaml            Editor              tempo grid, sections, events, texts, pauses, bridges
+    03_timeline.yaml            Editor              tempo grid, sections, events, pauses, bridges
     04_release.yaml             Publisher           titles, description, tags, thumbnail lockup
 
-The timeline is the one source of time: film.mjs anchors every plate to a word of the narration
-the timeline places, and score.py receives the same timeline.
+Nobody types when a line is spoken: timing.py lays the story's moments on the clock from the recorded
+takes and the silences the writer asked for, and the timeline is read with those times in it.
+film.mjs anchors every plate to a word or a moment, and score.py receives the same timeline.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Brief(BaseModel):
@@ -31,7 +32,6 @@ class Brief(BaseModel):
     story_id: str = ""  # the claimed story's id (ledger/videos.yaml); the duplicate check works from it
     language: str = "hi"
     format: str = ""  # the kind of film (config.yaml `formats`; `default_format` when unsaid)
-    duration: float = Field(gt=3)
     fps: int = 30
     voice: bool = True
     audience: str = ""
@@ -39,28 +39,50 @@ class Brief(BaseModel):
     limits: list[str] = []
 
 
-class Structure(BaseModel):
-    name: str
-    summary: str
+class Moment(BaseModel):
+    """The smallest piece of a telling: what is said, what the picture adds that the words leave
+    out, and how long it stays silent after the words. A moment without words is one the picture
+    carries alone, for `hold` seconds."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    say: str = ""
+    show: str = ""  # one sentence: what we see that the words do not say
+    hold: float | None = Field(None, ge=0)  # seconds of silence after the words (script.breath_s when unsaid)
+    # a claim (an event, a name, a number, a teaching) rests on dossier facts; a telling (a feeling, a
+    # gesture, an image, a question) needs none, and may not contradict them; a caption is read, not heard
+    kind: Literal["claim", "telling", "caption"] = "claim"
+    facts: list[str] = []  # dossier fact ids
+    # how it is performed, as ElevenLabs v4 audio tags without brackets, e.g. "warmly" or
+    # "whispering, awed". Voiced as leading [tags]; never shown on screen.
+    direction: str = ""
+    # cast ids the words name without showing them, on purpose: a source's title ("शिव पुराण"),
+    # reported speech, a promise of someone yet to come. Everyone else they name is on screen.
+    offscreen: list[str] = []
+
+    @model_validator(mode="after")
+    def _something(self):
+        if not self.say.strip() and not (self.show.strip() and self.hold):
+            raise ValueError(f"moment {self.id}: give it words (say), or a picture (show) and the seconds it holds (hold)")
+        if self.kind == "caption" and not self.hold:
+            raise ValueError(f"moment {self.id}: a caption is read in silence, so say how long it stays (hold)")
+        return self
 
 
-class Beat(BaseModel):
-    t: float
-    end: float
-    beat: str
+class Scene(BaseModel):
+    """One change in the story, in one breath: who is in it, what each feels, and its moments."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    beat: str  # what changes in it, in a few words
     emotion: float = Field(ge=-1, le=1, default=0.0)  # valence
     intensity: float = Field(ge=0, le=1, default=0.5)
     colors: list[str] = []
-    # who is in this beat and what each feels: {cast id: feeling}. The director frames the beat by
-    # its intensity and emotion; the continuity check sees every character named here on screen
-    # during the beat.
+    # who is in this scene and what each feels: {cast id: feeling}. The director frames the scene by
+    # its intensity and emotion; the continuity check sees every character named here on screen.
     feel: dict[str, str | list[str]] = {}
-
-
-class Fact(BaseModel):
-    claim: str
-    source: str
-    ref: str = ""  # chapter and verse, or the section of the source
+    moments: list[Moment] = Field(min_length=1)
 
 
 class Character(BaseModel):
@@ -69,29 +91,73 @@ class Character(BaseModel):
     change: str = ""
 
 
-class Arc(BaseModel):
-    """The one incident a film tells, whole: who wants what, what stands in the way, what turns
-    it, and how it ends. A film is one complete encounter, never a summary of a saga."""
+class KeptBack(BaseModel):
+    """What the viewer must not know yet: the facts, and the moment that lets them out."""
 
-    incident: str  # the single encounter the film is about, in a sentence
-    want: str  # what the hero wants in it
-    obstacle: str  # what stands in the way
-    turn: str  # the moment it changes
-    resolution: str  # how it ends, and what it leaves the viewer with
+    model_config = ConfigDict(extra="forbid")
+
+    facts: list[str] = Field(min_length=1)
+    until: str  # a moment's id
 
 
 class Story(BaseModel):
-    logline: str
-    arc: Arc
-    structures: list[Structure]
-    chosen: str
-    why: str = ""
-    hook: dict  # {t: seconds, what: text}
-    turn_at: float
-    ending_echo: str = ""
+    """01_story/story.yaml: the whole telling, in order. Words come first; every time in the film is
+    worked out from them (timing.py)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = ""
+    language: str = "hi"
+    about: str = ""  # the story in a sentence, for us
     characters: list[Character] = []
-    beats: list[Beat]
-    facts: list[Fact] = []
+    kept_back: list[KeptBack] = []
+    starts: float = Field(0.18, ge=0)  # seconds before the first word
+    breath: float | None = Field(None, ge=0)  # this film's silence between lines, where a moment asks for none
+    scenes: list[Scene] = []
+
+    @property
+    def moments(self) -> list[Moment]:
+        return [m for s in self.scenes for m in s.moments]
+
+    @property
+    def script(self) -> Script:
+        """The words alone, as the voice and the captions need them."""
+        lines = [Line(id=m.id, text=m.say, kind=m.kind, facts=m.facts, direction=m.direction, offscreen=m.offscreen) for m in self.moments if m.say.strip()]
+        return Script(language=self.language, title=self.title, lines=lines)
+
+
+class Telling(BaseModel):
+    """One way to tell the story, small enough to throw away."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    eyes: str  # whose story it is: through whose eyes we meet it
+    starts: str  # where it starts
+    keeps_back: str  # what the viewer is not told, and when they learn it
+    pitch: str  # the telling itself, as a viewer would live it, under story.pitch_words words
+
+
+class Tellings(BaseModel):
+    """01_story/tellings.yaml: the ways weighed, and the one told."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tellings: list[Telling] = []
+    chosen: str = ""
+    why: str = ""  # when it is not the one the fresh reader would keep watching
+
+
+class Beat(BaseModel):
+    """A scene with its times, as the director, the storyboard and the review use it."""
+
+    t: float
+    end: float
+    beat: str
+    emotion: float = 0.0
+    intensity: float = 0.5
+    colors: list[str] = []
+    feel: dict[str, str | list[str]] = {}
 
 
 class Music(BaseModel):
@@ -155,7 +221,7 @@ class Event(BaseModel):
     line: str = ""
     word: str = ""
     occurrence: int = Field(1, ge=1)
-    t: float
+    t: float  # left out of the file for `sync: word`: the word's own time
     type: str
     material: str = ""
     gain: float = 1.0
@@ -250,6 +316,17 @@ class Variant(BaseModel):
     choice: str  # which telling the film follows, and why
 
 
+class Person(BaseModel):
+    """Someone in the story as the sources show them: what a telling is made of besides events."""
+
+    name: str
+    wants: str = ""
+    fears: str = ""
+    knows: str = ""
+    does_not_know: str = ""
+    says: list[str] = []  # their words in the source, each with its ref
+
+
 class Dossier(BaseModel):
     """01_research/dossier.yaml: what the sources say, quoted, before a word is written."""
 
@@ -257,6 +334,7 @@ class Dossier(BaseModel):
     question: str = ""
     sources: list[Source]
     facts: list[QuotedFact]
+    people: list[Person] = []
     variants: list[Variant] = []
     not_in_source: list[str] = []  # what popular retellings add that the sources lack
     verdict: Literal["go", "drop"] = "go"
@@ -266,94 +344,70 @@ class Dossier(BaseModel):
 class Line(BaseModel):
     id: str
     text: str
-    kind: Literal["narration", "caption", "framing"] = "narration"
-    who: Literal["narrator"] = "narrator"  # one narrator tells every film; no character speaks
-    facts: list[str] = []  # dossier fact ids this line rests on; framing lines state no fact
-    t: float | None = None
-    # how a spoken line is performed, as ElevenLabs v4 audio tags without brackets, e.g.
-    # "warmly" or "whispering, awed". Voiced as leading [tags]; never shown on screen.
+    kind: Literal["claim", "telling", "caption"] = "claim"
+    facts: list[str] = []
     direction: str = ""
-    # cast ids this line names without showing them, on purpose: a source's title ("शिव पुराण"),
-    # reported speech, a promise of someone yet to come. Everyone else it names is on screen.
     offscreen: list[str] = []
 
 
 class Script(BaseModel):
-    """01_story/script.yaml: every line the film says or shows, each resting on quoted facts."""
+    """Every line the film says or shows, taken from its story (Story.script)."""
 
     language: str = "hi"
     title: str = ""
-    hooks_considered: list[str] = []  # candidate opening hooks compared before choosing lines[0]
     lines: list[Line]
-    ending: str = ""  # how the last line closes the story
-    voices: dict[str, str] = {}  # narrator -> ElevenLabs voice id, to override config elevenlabs.voice_id
 
 
 class Answer(BaseModel):
-    ok: bool | None = None  # yes, the script does this; None until the editor has answered
-    note: str = ""  # why: what in the script shows it, or what was changed so it does
-
-
-class ReadThrough(BaseModel):
-    """01_story/read_through.yaml: the story editor's read of the script before any voice is
-    recorded, as a newcomer would hear it. `script` is the digest of the script it was read
-    on (`python -m sutradhar check` prints the current one), so a changed script is read
-    again. `answers` answers each question in config.yaml story_edit.questions; a film may add
-    questions of its own."""
-
-    script: str = ""
-    reader: str = "story editor"
-    answers: dict[str, Answer] = {}
-    changes: str = ""
+    ok: bool | None = None  # yes or no; None until it is answered
+    note: str = ""  # what in the text shows it
 
 
 def script_digest(s: Script) -> str:
-    """What a read-through was done on: the words and who says them (not voice directions)."""
+    """The words and how each stands (not voice directions, silences or pictures)."""
     import hashlib
     import json
 
-    body = json.dumps([[ln.id, ln.kind, ln.who, ln.text] for ln in s.lines], ensure_ascii=False)
+    body = json.dumps([[ln.id, ln.kind, ln.text] for ln in s.lines], ensure_ascii=False)
     return hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
 
 
 FILES = {
     "brief": "00_brief.yaml",
     "research": "01_research/dossier.yaml",
-    "script": "01_story/script.yaml",
-    "story": "01_story/beats.yaml",
-    "read_through": "01_story/read_through.yaml",
+    "tellings": "01_story/tellings.yaml",
+    "story": "01_story/story.yaml",
     "bible": "02_bible.yaml",
     "timeline": "03_timeline.yaml",
 }
-MODELS = {
-    "brief": Brief,
-    "research": Dossier,
-    "script": Script,
-    "story": Story,
-    "read_through": ReadThrough,
-    "bible": Bible,
-    "timeline": Timeline,
-}
+MODELS = {"brief": Brief, "research": Dossier, "tellings": Tellings, "story": Story, "bible": Bible, "timeline": Timeline}
 
 
 def load_doc(edir: Path, name: str):
-    """Load and validate one production document; raises FileNotFoundError or ValueError."""
+    """Load and validate one production document; raises FileNotFoundError or ValueError. The timeline
+    comes with the story's times laid in it (timing.py)."""
     p = edir / FILES[name]
     if not p.exists():
         raise FileNotFoundError(f"{FILES[name]} is missing")
     data = read_yaml(p.read_text(encoding="utf-8")) or {}
     try:
+        if name == "timeline":
+            from .timing import lay
+
+            data = lay(edir, data)
         return MODELS[name](**data)
     except Exception as e:  # pydantic ValidationError -> readable ValueError
         raise ValueError(f"{FILES[name]}: {e}") from e
 
 
 def load_all(edir: Path) -> dict:
-    """Every production document that exists; missing ones are None, broken ones raise."""
+    """Every production document that exists; missing ones are None, broken ones raise. `script` is
+    the story's words alone."""
     out = {}
     for name in FILES:
         try:
             out[name] = load_doc(edir, name)
         except FileNotFoundError:
             out[name] = None
+    out["script"] = out["story"].script if out["story"] else None
     return out

@@ -7,13 +7,12 @@ voice requests <slug>             what to voice for each missing line (voice, mo
 voice make <slug>                 make the missing takes (spends characters, within what is left)
 voice import <slug> <line> <file> use a take made elsewhere for one line (--made made.json: how;
                                   --words words.json: the provider's word timings)
-voice times <slug>                a first timeline (t0, t1) for every spoken line, from its take
+voice times <slug>                when each moment starts, its words end and its silence ends, and when
+                                  every word is said
 voice restore <slug>              check every committed take; fetch a lost one from the ElevenLabs
                                   history (free), never generate
-voice retime <slug> --tempo T --gap G
-                                  set the narration's pace without voicing it again: stretch every
-                                  take from its original (pitch kept) and lay the timeline out with
-                                  G s between lines
+voice retime <slug> --tempo T     set the narration's pace without voicing it again: stretch every
+                                  take from its original (pitch kept)
 """
 
 from __future__ import annotations
@@ -25,12 +24,13 @@ from pathlib import Path
 from ..config import film_config
 from ..documents import load_doc
 from ..env import secret
+from ..film import words as film_words_of
 from ..paths import episode_dir
 from ..run import approval as A
 from ..run.state import load_state, save_state, state_path
+from ..timing import story_slots
 from . import KEY_NAME, ElevenLabs, VoiceError, status
 from . import takes as T
-from .assemble import suggest_times
 
 
 def _not_allowed(root: Path, slug: str, chars: int) -> str:
@@ -39,9 +39,9 @@ def _not_allowed(root: Path, slug: str, chars: int) -> str:
     return "" if chars <= left else f"these takes need {chars} characters and the owner has allowed {left}: `python -m sutradhar run {slug}` asks them"
 
 
-def main(root: Path, action: str, args: list[str], *, made: str | None = None, words: str | None = None, tempo: float = 1.0, gap: float = 0.4) -> int:
+def main(root: Path, action: str, args: list[str], *, made: str | None = None, words: str | None = None, tempo: float = 1.0) -> int:
     def script(slug: str):
-        return load_doc(episode_dir(root, slug), "script")
+        return load_doc(episode_dir(root, slug), "story").script
 
     def need(n: int, usage: str) -> None:
         if len(args) < n:
@@ -140,8 +140,10 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         return 2 if bad else 0
     if action == "times":
         need(1, "times <slug>")
-        out = suggest_times(script(args[0]), T.load_manifest(root, args[0]))
-        print(json.dumps(out, indent=2))
+        said = film_words_of(root, args[0])
+        for x in story_slots(episode_dir(root, args[0])):
+            words = " ".join(f"{i}:{w}@{a:.2f}" for i, (w, a, _) in enumerate(said.get(x.id, [])))
+            print(f"{x.id:14} {x.start:7.2f} {x.spoken:7.2f} {x.end:7.2f}  {words or x.moment.show}")
         return 0
     if action == "restore":
         need(1, "restore <slug>")
@@ -150,10 +152,10 @@ def main(root: Path, action: str, args: list[str], *, made: str | None = None, w
         print(json.dumps(vars(r), indent=2, ensure_ascii=False))
         return 2 if r.missing else 0
     if action == "retime":
-        need(1, "retime <slug> --tempo T --gap G")
+        need(1, "retime <slug> --tempo T")
         from .retime import retime
 
-        print(json.dumps(retime(root, args[0], tempo, gap), indent=2))
+        print(json.dumps(retime(root, args[0], tempo), indent=2))
         return 0
     raise ValueError(f"unknown voice action {action!r}")
 

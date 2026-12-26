@@ -18,10 +18,11 @@ Arguments: $ARGUMENTS
    never pick a story yourself.
 2. **Write what the run asks for.** Each call prints JSON: write or fix the files in `write`,
    using `failures` and the runbook section named in `runbook`, then run its `next` command.
-   [The production guide](../../docs/PRODUCTION.md) says how each document, the film and the
+   [The story skill](../skills/story/SKILL.md) says how a story is told,
+   [the production guide](../../docs/PRODUCTION.md) how the other documents, the film and the
    score are made, and the guide in `format_guide` what is particular to this kind of film.
 3. **Stop only where the run says `ask_owner`**, twice in a film. Show the owner everything in `show`,
-   in plain words, with the read-through's doubts or the advice you went against; ask one question
+   in plain words, with what the fresh reader made of it and the advice you went against; ask one question
    and end your turn. On their yes run `next` with their own words in `--approved`. On a no or a
    change, change the film and run it again.
 4. **Look before you sign off.** At `staging`, `storyboard` and `review`, look at every sheet and

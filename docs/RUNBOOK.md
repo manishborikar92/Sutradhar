@@ -29,8 +29,8 @@ length, pace, cover and release stands there, not here.
 ```mermaid
 flowchart TD
     A["preflight, ideate, claim"] --> B["research: dossier.yaml"]
-    B --> C["story + script, read through"]
-    C --> D{{"STOP 1, go_ahead: story, script, playlist, narration cost"}}
+    B --> C["tell: three tellings, the story, a fresh reader"]
+    C --> D{{"STOP 1, go_ahead: story, reading, playlist, narration cost"}}
     D --> E["voice: the takes"]
     E --> F["plan: bible + timeline"]
     F --> S["staging: key scenes tried as stills"]
@@ -76,25 +76,23 @@ Research goes to `research/topics/<date>-<subject>.yaml` (the model is `sutradha
 
 - `method`: where you searched and what you read.
 - At least three `proposals` (one is enough for a story the roadmap names), each with a `story` (id, titles, aliases, kind, source `anchors`,
-  `characters`, key `events`, `synopsis`), the `hook` the film opens on (a question about
-  something people see, believe or do), the `real_world` tie ("and truly ..."), `interest`
+  `characters`, key `events`, `synopsis`), the `hook` (the first moment: what we meet that has to be
+  followed), the `choice` (who in it has to choose, and what it costs them), `interest`
   (signs people want it now, each with where it was seen), `sources` (title, ref, url, a `quote`
-  copied word for word, `primary: true` for the text itself), `scores` 1..5 for `hook`,
-  `curiosity`, `originality`, `accuracy` and `visual` with `reasons`, and `risks` (disputed
-  versions, what is folklore).
+  copied word for word, `primary: true` for the text itself) and `risks` (disputed versions, what is
+  folklore). `real_world` is something of today the story meets, only where it does.
 - `rejected`: ideas looked at and set aside, and why.
 
 Check each idea first: `python -m sutradhar ledger check "<the idea in a sentence>"`. Then
-`python -m sutradhar topics <file>` ranks the proposals: the weighted mean of the scores
-(`topics.weights`), less `topics.same_source` and `topics.same_lead` for a source or lead used in
-the last `topics.recent_window` films. A proposal under `topics.min_accuracy`, with no primary
-text quoted (folk tales aside), dropped before, or not distinct from every made film is left
-out. `run --topics <file>` takes the top one and writes the ranking to `01_research/topic.yaml`.
+`python -m sutradhar topics <file>` puts the proposals in order: a [fresh reader](#tell) who found none
+of them ranks them, and `topics.same_source` and `topics.same_lead` move one down for a source or
+lead used in the last `topics.recent_window` films. A proposal with no primary text quoted (folk
+tales aside), dropped before, or not distinct from every made film is left out. `run --topics <file>` takes the top one and writes the ranking to `01_research/topic.yaml`.
 A `duplicate` is never made; a `review` needs the owner's decision, recorded with
 `python -m sutradhar ledger judge same|different <idea or id> <story> --why "..."`.
 
-Favour stories the library can stage well and a viewer can follow at the length of the format: one
-incident with a clear want, a turn and an ending that answers the opening question.
+Look for one incident in which someone has to make a hard choice and pays for it. A dark ending is no
+reason to pass one over, and a story is not better for having a festival or a fact of today beside it.
 
 A public video on the channel that no film here made is known by its title: a story whose
 characters it names comes back as `review`. Settle it with `ledger judge same|different <id> youtube:<video id> --why "..."`.
@@ -138,44 +136,46 @@ Write `episodes/<slug>/01_research/dossier.yaml` before any story document.
    verse, or the section as that source numbers it) and a `quote` of at least
    `research.min_quote_chars` characters copied exactly from the page you read, never from memory.
 4. Where tellings differ, add a `variants` entry and say which one the film follows.
-5. List in `not_in_source` what popular versions add that the sources lack.
-6. If the sources do not support a film, set `verdict: drop` and say why: the run records it and
+5. Write the `people`: what each one who matters wants, fears, knows and does not know, and the words
+   the text has them say. The telling is made of these ([the story skill](../.claude/skills/story/SKILL.md)).
+6. List in `not_in_source` what popular versions add that the sources lack.
+7. If the sources do not support a film, set `verdict: drop` and say why: the run records it and
    the story is never picked again.
 
-## story
+## tell
 
-Write `01_story/beats.yaml`: narrow the tale to one whole encounter (`arc`: incident, want,
-obstacle, turn, resolution), compare at least three `structures`, place the opening `hook`
-inside `story.max_hook_s`, place `turn_at` between `story.min_turn_share` and
-`story.max_turn_share` of the length, and cover the film with beats. Each beat has its
-`intensity` (0..1) and `emotion` (-1..1), from which the director chooses every shot, its
-`colors`, and in `feel` who is in it and what they feel. The `characters` are the ids the bible
-will cast.
+Follow [the story skill](../.claude/skills/story/SKILL.md). The run takes it a step at a time:
 
-## script
+1. `01_story/tellings.yaml`: `story.tellings` ways to tell it, each under `story.pitch_words` words. A
+   fresh reader says which it would keep watching; set `chosen`, and `why` when it is another.
+2. `01_story/story.yaml`: the telling as scenes of moments, each said (`say`), shown (`show`) or held in
+   silence (`hold`). It holds no times: they are worked out from the words, and later from the takes.
+   Hindi in Devanagari, each line under `script.max_segment_aksharas`; a `direction` of one or two
+   words for the voice; `offscreen` for someone a line names on purpose without showing them. The gate
+   checks that every claim rests on dossier facts, every number is theirs, nothing in `kept_back` gets
+   out before its moment, and the film fits its format.
+3. The fresh reader hears the script a few lines at a time and says where it would leave, then reads
+   it whole: it retells it, says when it was over, what to cut, what it missed and what stood in the
+   wrong place, and checks the teller's own lines against the sources. `01_story/reading.yaml` keeps
+   it. Change the story, or answer a point under `answers`. New words are read again; a direction, a
+   picture or a silence is not a new script. After `reader.rounds` scripts the film goes to the owner
+   with the verdict it has.
 
-Write every line the narrator says or the screen shows in `01_story/script.yaml`. Compare at least
-`script.min_hooks` opening lines in `hooks_considered`, avoid `script.cliche_openings`, and let
-each line name the dossier `facts` it rests on (only `framing` lines, a title or a question to
-the viewer, state nothing). Hindi in Devanagari, each line under `script.max_segment_aksharas`,
-the spoken time within `script.max_speech_share` of the film at
-`script.target_aksharas_per_second` (an estimate until the takes are recorded; then the film need
-only hold the takes). Give a line a short `direction` (one or two words:
-`warmly`, `awed`). Where a line names someone on purpose who is not on screen (a source's title,
-reported speech, a god yet to come), list their cast id in `offscreen`. The film ends on its own
-last line: no "part 2", no trailing question.
+**The fresh reader** is the first of `config.yaml` `reader.with` on this machine: Antigravity, else a
+clean Claude. Each question goes to it alone, in an empty folder. When neither answers, the run
+names the question files in `build/<slug>/reading/`: give each, alone, to a new helper that knows
+nothing of the film, and save its JSON beside it under the same name.
 
-Then read it through as the story editor, as a newcomer would hear it
-(`01_story/read_through.yaml`): answer every question in `story_edit.questions` yes or no with
-what shows it. A no means change the script and read again. Changing the words
-asks for a fresh read; changing a direction does not.
+Words that are already recorded are settled: they keep to their sources, and are not weighed or read
+again.
 
 ## go_ahead
 
 The first stop. Put the film in its playlist when the run asks ([the roadmap](#the-roadmap)); then it
-prints `ask_owner`. Show the owner, together: the story and its turn, every line of the script, what
-the read-through doubted, the playlist and why, and the narration: its lines, the model and the
-estimated credits. Their yes allows the narration to be recorded, up to that cost.
+prints `ask_owner`. Show the owner, together: the story and every line of it, what the fresh reader
+made of it (its verdict, how it retold the story, each point left standing and why), its length and
+silences (`clock`), the playlist and why, and the narration: its lines, the model and the estimated
+credits. Their yes allows the narration to be recorded, up to that cost.
 
 ## voice
 
@@ -188,8 +188,8 @@ free. When lines need takes the run names them:
 2. A take that fails voice QA twice stops the run with the line named: shorten or reword it. New words
    go back to `go_ahead`; a line read again beyond the agreed cost asks for that cost alone.
 
-If the narration runs slow, `python -m sutradhar voice retime <slug> --tempo 1.08 --gap 0.4`
-closes it up without buying it again. Keep within `elevenlabs.film_credit_budget` by telling one
+If the narration runs slow, `python -m sutradhar voice retime <slug> --tempo 1.08` closes it up
+without buying it again; the silences are `breath` and `hold` in the story. Keep within `elevenlabs.film_credit_budget` by telling one
 incident well, never by speeding the telling up.
 
 ## plan
@@ -201,19 +201,18 @@ Write the bible and the timeline ([the documents](PRODUCTION.md#the-episode)):
   `film` for one drawn in the film alone) and the `music` (an ensemble from
   `config.yaml` `sound.keep.instruments`, its lead, mode, tonic, tempo, meter and form). A character or
   a place the library lacks is added to the library first.
-- `03_timeline.yaml`: after the takes, from `python -m sutradhar voice times <slug>`: a text per
-  spoken line at its take's time, the sections (each with the place heard in it, `environment`, and its
-  `mood` for the lead), and the events the picture and the sound share, anchored to the words
-  (`sync: word`, `line`, `word`).
+- `03_timeline.yaml`: the sections (each with the place heard in it, `environment`, and its `mood` for
+  the lead) and the events the picture and the sound share, on their words (`sync: word`, `line`,
+  `word`). Write any other time as an anchor, so it moves with the voice: `[m1]`, `[m1, 3, -0.2]`,
+  `[m1, hold, 0.5]`. When each line is spoken, the captions and the film's length are worked out from
+  the takes (`python -m sutradhar voice times <slug>` shows them).
 
-Set the duration in the brief and `episode.yaml` from the takes: the film ends as the curtain closes,
-at most `story.max_tail_s` after its last spoken word, never on a long tail of music.
 `python -m sutradhar check <slug>` shows every failure at once.
 
 ## staging
 
 Try the key scenes before drawing the film. In `02_staging.yaml` stage at least
-`film.staging.scenes` beats, the hook and the turn among them, two or three ways each. The ways
+`film.staging.scenes` scenes of the story, the opening and the turn among them, two or three ways each. The ways
 differ in what the viewer feels (whose eyes we see through, who is large and who is small, what is
 hidden), not in small numbers. Each is a small film file of its own in `staging/`, with only that
 scene's plates. The run draws them side by side in `build/<slug>/film/staging/staging.jpg`: look, then
@@ -230,7 +229,7 @@ plate in a place the bible lists, shots paced like the reference films, the came
 repeating a move in one place, cuts carrying the film. Then the action gate checks what the characters
 do on every frame ([An action](PRODUCTION.md#an-action)): arrows, hands, faces, distances, sizes and
 shadows. Last, the film is compared with the most recent
-ones: one that repeats their opening, closing line or palette is told so. `python -m sutradhar plan <slug>` runs
+ones: one that opens in the same place or wears the same palette is told so. `python -m sutradhar plan <slug>` runs
 the same by hand.
 
 ## storyboard
@@ -267,7 +266,8 @@ Write `episodes/<slug>/04_release.yaml` (the run copies a starter with the rules
 - `title`: natural Hinglish in Roman script, 20 to 100 characters: the story's hook as a question
   or a promise, with the main name in it; three `title_options`, the pick among them.
 - `description`: two or three sentences in the same Hinglish on what the story is and where it
-  comes from (the sources and the hashtags are added for you). Everything public is written for
+  comes from (the sources and the hashtags are added for you), and the request to follow the channel,
+  which the film itself does not make. Everything public is written for
   the viewer about the story: how the film was made, its tools and our own notes stay out. AI
   narration is declared through YouTube's altered-content setting, which the upload sets.
 - `keywords` (one in the title's first 40 characters), `tags`, `hashtags` (2 to 5, the

@@ -225,12 +225,12 @@ facts:
     ref: Kishkindha 63
     quote: "This event of my regaining wings shall be the causer of credibility in you all"
   - id: shield-heat
-    claim: NASA's Parker Solar Probe flies toward the sun behind a heat shield that was built to reach nearly 2,500 degrees Fahrenheit.
+    claim: NASA's Parker Solar Probe flies toward the sun behind a heat shield that was built to reach nearly 2,500 degrees Fahrenheit (about 1,370 Celsius, so more than 1,300).
     source: nasa-shield
     ref: Cutting-Edge Heat Shield Installed on NASA's Parker Solar Probe
     quote: "temperatures on the heat shield will reach nearly 2,500 degrees Fahrenheit"
   - id: shield-cool
-    claim: Behind the shield, the spacecraft and its instruments stay at about 85 degrees Fahrenheit.
+    claim: Behind the shield, the spacecraft and its instruments stay at about 85 degrees Fahrenheit (about 30 Celsius).
     source: nasa-shield
     ref: Cutting-Edge Heat Shield Installed on NASA's Parker Solar Probe
     quote: "the spacecraft and its instruments will be kept at a relatively comfortable temperature of about 85 degrees Fahrenheit"

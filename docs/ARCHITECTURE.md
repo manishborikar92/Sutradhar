@@ -14,7 +14,10 @@ sutradhar/                  Python package: the pipeline (python -m sutradhar ..
   config.py                 config.yaml read, and the settings of one film by its format
   paths.py                  where things live (the repository, the theatre library, the starter, build folders)
   episode.py                episode.yaml (EpisodeSpec)
-  documents.py              the documents: brief, dossier, beats, script, read-through, bible, timeline
+  documents.py              the documents: brief, dossier, tellings, story, bible, timeline
+  timing.py                 when everything happens: the story's moments laid on the clock from their takes
+  reader.py, prompts/       the fresh reader: the tellings, the script and the topics read by another mind
+  hindi.py                  what is read out of Hindi text: its length, its script, the numbers it states
   library.py                what the theatre library offers: its characters and its sets
   pipeline.py               check and make: the steps in order, stopping at a failed gate
   staging.py                the staging trials: key scenes drawn two or three ways, side by side
@@ -28,7 +31,8 @@ sutradhar/                  Python package: the pipeline (python -m sutradhar ..
     action.py               what the characters do, on every frame: arrows, hands, faces, sizes, shadows
     fresh.py                the film against the most recent ones
     preproduction.py        brief, story, bible, timeline
-    research.py             dossier, script, read-through
+    research.py             the dossier
+    telling.py              the tellings, the story, and what the fresh reader made of it
     film.py                 the director's plan, the storyboard's continuity, the rendered film against the references
     sound.py                the rendered score and mix: it never breaks, its background is steady, only kept sounds, voice clarity
     continuity.py           the sound across cuts and bridges, and the encoded AAC against the master
@@ -71,8 +75,8 @@ tests/                      pytest, with a small complete sample film in tests/f
 
 `python -m sutradhar make <slug>` runs these steps and stops at the first failed gate:
 
-1. **Pre-production gates.** `documents.py` loads the documents; `gates/preproduction.py` and
-   `gates/research.py` check them, the library gate (`gates/cast.py`) checks every character in
+1. **Pre-production gates.** `documents.py` loads the documents; `gates/preproduction.py`,
+   `gates/research.py` and `gates/telling.py` check them, the library gate (`gates/cast.py`) checks every character in
    `theatre/cast`, and the voice gate checks the takes against the timeline.
 2. **The director's plan.** `export()` in `sutradhar/film.py` writes `build/<slug>/film/episode.json`: the duration,
    the caption cues with their word times, the timeline with every word-synced event placed on
@@ -115,11 +119,23 @@ one format.
 
 ## One clock
 
-A time is written once. The narration's word times (from the takes) and `03_timeline.yaml` are
-the only clock: a plate starts on a word, an event is anchored to a word, and `film.mjs` and
+No one types when a line is spoken. `timing.py` lays the story's moments end to end: each line's
+recorded take (an estimate until there is one), then the silence it asks for. The captions, the scenes,
+the length of the film and every anchor in `03_timeline.yaml` follow from that, so a changed line or a
+new tempo moves everything with it. From there on there is one clock: a plate starts on a word, an event is anchored to a word, and `film.mjs` and
 `score.py` both read the same exported times (`S.event(id)` and `s.timeline`), so picture and
 sound cannot drift apart. The director's plan goes the other way, from the picture to the score,
 so every transition is heard where it is seen.
+
+## Who judges a story
+
+Code checks what has one right answer (`gates/telling.py`): a claim has its quote, a number is the
+source's, what is kept back does not leak. Whether anyone would keep watching is asked of a fresh reader
+(`reader.py`), because a writer who marks its own work passes it. The reader is another program with
+nothing in its context but the question; it never sees the bible, the writer's reasons or an earlier
+script. Every question and its answer is a file, so a read can stop and carry on, and what it said is
+kept for the exact words it was said of. It has no score to raise: it says where it would leave, retells
+the story, and names what to cut, and the writer changes the story or answers.
 
 ## What the picture reports
 

@@ -3,13 +3,12 @@ anything is drawn or scored. One gate per role, in the order they work."""
 
 from __future__ import annotations
 
-import math
-import unicodedata
 from itertools import pairwise
 from pathlib import Path
 
 from ..config import config, film_format
 from ..documents import Bible, Brief, Story, Timeline
+from ..hindi import aksharas
 from ..paths import ROOT
 from .common import FRAME, GateResult
 
@@ -26,9 +25,8 @@ def gate_brief(b: Brief, registry: list[dict], ledger=None, root: Path | None = 
     g.add("topic_set", bool(b.topic.strip()), "topic is empty")
     g.add("fps_allowed", b.fps in (24, 25, 30, 60), f"fps {b.fps}")
     try:
-        fmt = film_format(root or ROOT, b.format)
+        film_format(root or ROOT, b.format)
         g.add("format_known", True)
-        g.add("length_in_format", b.duration <= fmt.max_duration_s, f"{b.duration:g} s: a {fmt.name} film is at most {fmt.max_duration_s:g} s")
     except ValueError as e:
         g.add("format_known", False, str(e))
     made = [e for e in registry if _norm(e.get("topic", "")) == _norm(b.topic) and e.get("slug") != b.slug]
@@ -64,43 +62,7 @@ def _matches(v) -> str:
     return ", ".join(f"{m.other} ({m.verdict}, {'; '.join(m.reasons)[:90]})" for m in v.matches if m.verdict != "distinct")[:400] or "-"
 
 
-# ---------------------------------------------------------------- 1 story writer
-def gate_story(s: Story, duration: float, root: Path | None = None, fmt: str = "") -> GateResult:
-    cfg = config(root or ROOT, fmt)["story"]
-    g = GateResult("story")
-    names = [x.name for x in s.structures]
-    g.add("chosen_is_one_of_them", bool(s.chosen.strip()) and s.chosen in names, f"{s.chosen!r} not in {names}")
-    hook_t = s.hook.get("t")
-    max_hook = float(cfg.get("max_hook_s", 3.0))
-    hook_ok = isinstance(hook_t, (int, float)) and 0 <= hook_t < duration and hook_t <= max_hook and bool(str(s.hook.get("what") or "").strip())
-    g.add("hook_in_film", hook_ok, f"place a non-empty opening hook within 0..{min(max_hook, duration):.1f}s (got {hook_t})")
-    lo = duration * float(cfg.get("min_turn_share", 0.35))
-    hi = duration * float(cfg.get("max_turn_share", 0.85))
-    g.add("turn_in_film", lo - 1e-6 <= s.turn_at <= hi + 1e-6, f"turn at {s.turn_at}s of {duration}s (want {lo:.1f}..{hi:.1f}s)")
-    beats = sorted(s.beats, key=lambda b: b.t)
-    gaps = [round(b.t - a.end, 2) for a, b in pairwise(beats) if abs(b.t - a.end) > 0.05]
-    cover = bool(beats) and abs(beats[0].t) <= 0.05 and abs(beats[-1].end - duration) <= 0.25
-    g.add("beats_cover_film", cover and not gaps, f"gaps/overlaps {gaps}; first {beats[0].t if beats else '-'}, last end {beats[-1].end if beats else '-'}")
-    invalid = [b.beat for b in beats if not (0 <= b.t < b.end <= duration and b.beat.strip())]
-    g.add("beat_intervals", not invalid, f"empty or out-of-bounds beats: {invalid}")
-    a = s.arc
-    g.add(
-        "one_incident_told_whole",
-        all(x.strip() for x in (a.incident, a.want, a.obstacle, a.turn, a.resolution)),
-        "name the incident, the want, the obstacle, the turn and the resolution in a sentence each",
-    )
-    g.add("facts_sourced", all(f.source.strip() for f in s.facts), "every fact needs a source")
-    g.add("beats_have_colors", all(b.colors for b in beats), "each beat needs colors for the color script")
-    # who is in each beat is planned with the story, by the characters' ids
-    if s.characters:
-        ids = {c.id for c in s.characters}
-        bare = [b.beat for b in beats if not b.feel]
-        bad = [f"{b.beat}: {who}" for b in beats for who in b.feel if who not in ids]
-        g.add("beats_declare_who", not bare and not bad, f"beats without feel {bare[:4]}; characters not in the story {bad[:4]}")
-    return g
-
-
-# ---------------------------------------------------------------- 2 creative director
+# ---------------------------------------------------------------- creative director
 def not_in_library(cast, known) -> list[str]:
     """The looks a film casts, each character's own and any it is disguised in, that the library lacks."""
     from .. import library as L
@@ -123,7 +85,7 @@ def gate_bible(b: Bible, story: Story | None = None, root: Path | None = None) -
     ids = [c.id for c in b.cast]
     g.add("cast_ids_distinct", len(ids) == len(set(ids)), f"duplicate cast ids {ids}")
     if story is not None:
-        need = {c.id for c in story.characters} | {who for x in story.beats for who in x.feel}
+        need = {c.id for c in story.characters} | {who for x in story.scenes for who in x.feel}
         uncast = sorted(need - set(ids))
         g.add("story_cast", not uncast, f"the story's characters missing from the cast: {uncast}")
         named = {c.id for c in story.characters}
@@ -142,28 +104,7 @@ def gate_bible(b: Bible, story: Story | None = None, root: Path | None = None) -
     return g
 
 
-# ---------------------------------------------------------------- 5 music director / editor
-def aksharas(text: str) -> int:
-    """Readable units: Devanagari aksharas (conjuncts count once) plus Latin words."""
-    n, prev_virama, latin = 0, False, 0
-    for ch in text:
-        cat = unicodedata.category(ch)
-        if "ऀ" <= ch <= "ॿ":
-            if ch == "्":
-                prev_virama = True
-                continue
-            if cat in ("Mn", "Mc"):
-                continue
-            if cat == "Lo" and not prev_virama:
-                n += 1
-            prev_virama = False
-        elif ch.isalpha():
-            latin += 1
-        elif ch.isdigit():
-            n += 1
-    return n + math.ceil(latin / 3)
-
-
+# ---------------------------------------------------------------- music director / editor
 def read_time_needed(t) -> float:
     a = aksharas(t.text)
     if t.kind == "title":
@@ -178,7 +119,7 @@ def _grid_err(t: float, tl: Timeline, half: bool = False) -> float:
     return abs(round(k) - k) * step
 
 
-def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, root: Path | None = None, fmt: str = "") -> GateResult:
+def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, root: Path | None = None) -> GateResult:
     g = GateResult("timeline")
     outside = [k for k, v in tl.cues.items() if not 0 <= v <= duration] + [f"event@{e.t}" for e in tl.events if not 0 <= e.t <= duration]
     outside += [f"pause@{p.start}" for p in tl.pauses if p.end > duration or p.start < 0]
@@ -222,15 +163,6 @@ def gate_timeline(tl: Timeline, duration: float, *, words: dict | None = None, r
     places = config(root or ROOT)["sound"]["keep"]["places"]
     unknown = sorted({s.environment for s in tl.sections if s.environment} - set(places))
     g.add("places_are_kept", not unknown, f"a section's environment is one of {places}, or empty for the bed alone: {unknown}")
-    # a narrated film ends as its curtain closes, not on a long tail of music after the last word
-    spoken = [w[2] for line in (words or {}).values() for w in line]
-    max_tail = float(config(root or ROOT, fmt)["story"]["max_tail_s"])
-    tail = duration - max(spoken) if spoken else 0.0
-    g.add(
-        "ending_not_drawn_out",
-        tail <= max_tail + 1e-6,
-        f"the film runs {tail:.1f}s past its last spoken word (at most {max_tail:.1f}s): end it as the curtain closes, not on a long music tail",
-    )
     ids = [e.id or f"{e.type}-{i}" for i, e in enumerate(tl.events)]
     g.add("distinct_cues", len(ids) == len(set(ids)) and all(e.gain > 0 for e in tl.events), "duplicate cue ID or zero gain")
     return g

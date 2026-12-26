@@ -1,0 +1,209 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: अर्जुन और वो शिकारी
+about: Arjuna, the finest archer, quarrels with a mountain hunter over a boar and loses everything he fights with,
+  until a garland shows him whom he has been fighting.
+characters:
+- {id: arjuna, want: a divine weapon; then to win the quarrel, change: from proud archer to a beaten man who bows}
+- {id: shiva, want: to grant what Arjuna desires, change: from hunter to the Lord in his own form}
+- {id: parvati, want: to stand beside Shiva, change: none; she walks with him as a huntress}
+- {id: muka, want: to kill Arjuna, change: dies as the boar}
+scenes:
+- beat: arrows fly at a mountain hunter who does not move
+  emotion: 0.0
+  intensity: 0.8
+  colors: ['#0A1426', '#C9D8E8', '#E8A040']
+  feel: {arjuna: [anger, surprise], shiva: content}
+  moments:
+  - id: hook
+    say: अर्जुन तीर पर तीर चला रहा था, और सामने खड़ा एक शिकारी, ज़रा भी नहीं हिल रहा था। आख़िर कौन था वो?
+    facts: [unhurt]
+    direction: intrigued
+    hold: 0.22
+- beat: title
+  emotion: 0.2
+  intensity: 0.3
+  colors: ['#0A1426', '#E8C070']
+  feel: {shiva: calm}
+  moments:
+  - id: title
+    say: अर्जुन और वो शिकारी
+    kind: telling
+    hold: 0.14
+- beat: Arjuna stands in hard penance on the snowy mountain, living on air
+  emotion: -0.1
+  intensity: 0.3
+  colors: ['#14243A', '#8FA8C0', '#E8E2D0']
+  feel: {arjuna: [resolve, calm]}
+  moments:
+  - id: why
+    say: युद्ध होना था, और अर्जुन को चाहिए थे दिव्य अस्त्र। वो हिमालय पर महादेव की तपस्या करने लगा।
+    facts: [war, boon]
+    direction: earnest
+    hold: 0.18
+  - id: penance
+    say: इतनी कठिन तपस्या, कि आख़िर में बस हवा पर जीता रहा।
+    facts: [penance]
+    direction: hushed
+    hold: 0.36
+- beat: Shiva takes the form of a hunter; Parvati walks beside as a huntress
+  emotion: 0.3
+  intensity: 0.4
+  colors: ['#14243A', '#8A5A2A', '#E8C070']
+  feel: {shiva: content, parvati: content}
+  moments:
+  - id: guise
+    say: तब महादेव ने एक किरात, यानी पहाड़ी शिकारी का रूप लिया। और देवी पार्वती, शिकारिन बनकर साथ चलीं।
+    facts: [guise, uma]
+    direction: mysterious
+    hold: 0.32
+- beat: a great boar charges; Arjuna draws, the hunter calls him to stop
+  emotion: -0.4
+  intensity: 0.8
+  colors: ['#10141C', '#C24A2A', '#C9D8E8']
+  feel: {arjuna: resolve, shiva: stern, muka: anger}
+  moments:
+  - id: boar
+    say: उसी समय, मूक नाम का एक दानव, सूअर बनकर अर्जुन को मारने झपटा।
+    facts: [boar]
+    direction: urgent
+    hold: 0.38
+  - id: stop
+    say: अर्जुन ने धनुष तान लिया। तभी शिकारी बोला, रुको! इस पर पहले मैंने निशाना साधा है।
+    facts: [stop]
+    direction: sharp
+    hold: 0.24
+- beat: two arrows strike together, the boar falls, and the two quarrel over the kill
+  emotion: -0.4
+  intensity: 0.6
+  colors: ['#10141C', '#C24A2A', '#E8D8B0']
+  feel: {arjuna: [pride, anger], shiva: content, muka: neutral}
+  moments:
+  - id: both
+    say: पर अर्जुन नहीं रुका। दोनों के तीर एक ही पल लगे, और सूअर वहीं ढेर हो गया।
+    facts: [both]
+    direction: tense
+    hold: 0.24
+  - id: claim
+    say: अर्जुन बोला, ये शिकार मेरा था! शिकारी ने कहा, मेरा था। दम है, तो मुझ पर तीर चलाओ।
+    facts: [claim]
+    direction: fiery
+    hold: 0.3
+- beat: a rain of arrows leaves the hunter unmoved; the quivers that never empty are empty
+  emotion: -0.5
+  intensity: 0.8
+  colors: ['#0A1426', '#E8A040', '#C9D8E8']
+  feel: {arjuna: [surprise, fear], shiva: calm}
+  moments:
+  - id: unhurt
+    say: अर्जुन ने बाणों की झड़ी लगा दी। पर शिकारी पहाड़ की तरह खड़ा रहा, एक घाव तक नहीं।
+    facts: [unhurt]
+    direction: awed
+    hold: 0.32
+  - id: quiver
+    say: अग्निदेव के दिए तरकश, जिनके तीर कभी ख़त्म नहीं होते थे, ख़ाली हो गए।
+    facts: [quiver, empty]
+    direction: shaken
+    hold: 0.26
+- beat: the bow is snatched, the sword breaks, trees and stones fail
+  emotion: -0.6
+  intensity: 0.9
+  colors: ['#1A0A04', '#D2442A', '#C9A46A']
+  feel: {arjuna: [anger, fear], shiva: calm}
+  moments:
+  - id: gandiva
+    say: अर्जुन ने अपने धनुष, गांडीव से ही वार किया। शिकारी ने वो धनुष भी छीन लिया।
+    facts: [gandiva]
+    direction: breathless
+    hold: 0.34
+  - id: sword
+    say: तलवार चलाई, तो वो शिकारी के सिर से टकराकर टूट गई। पेड़ और पत्थर भी बेकार गए।
+    facts: [sword, trees]
+    direction: desperate
+    hold: 0.24
+- beat: they grapple and Arjuna falls senseless
+  emotion: -0.8
+  intensity: 1.0
+  colors: ['#1A0A04', '#7A2A1A', '#C9A46A']
+  feel: {arjuna: sorrow, shiva: stern}
+  moments:
+  - id: fall
+    say: आख़िर हाथापाई हुई, और शिकारी ने ऐसा दबाया, कि अर्जुन बेहोश होकर गिर पड़ा।
+    facts: [down]
+    direction: heavy
+    hold: 0.24
+- beat: he rises, shapes a clay Shiva and lays a garland on it
+  emotion: -0.2
+  intensity: 0.4
+  colors: ['#14182A', '#E8A040', '#F2E6C8']
+  feel: {arjuna: [sorrow, calm]}
+  moments:
+  - id: clay
+    say: होश आया, तो उसने महादेव को याद किया। मिट्टी के शिव बनाए, और माला चढ़ा दी।
+    facts: [wake, clay]
+    direction: devout
+    hold: 0.26
+- beat: the same garland rests on the hunter's head
+  emotion: 0.5
+  intensity: 1.0
+  colors: ['#14182A', '#FFD27A', '#FF9A2E']
+  feel: {arjuna: [surprise, awe], shiva: content}
+  moments:
+  - id: garland
+    say: फिर उसने नज़र उठाई। वही माला, उस शिकारी के सिर पर सजी थी!
+    facts: [garland]
+    direction: astonished
+    hold: 0.32
+- beat: Arjuna falls at his feet; Shiva, shown in his own form with Parvati, forgives and embraces him
+  emotion: 0.8
+  intensity: 0.8
+  colors: ['#0A1A2A', '#3FA7B8', '#FFD27A']
+  feel: {arjuna: [shame, love], shiva: tender, parvati: content}
+  moments:
+  - id: feet
+    say: अर्जुन समझ गया, और पैरों में गिर पड़ा। महादेव, अनजाने में आपसे लड़ा, क्षमा करें।
+    facts: [feet, pardon]
+    direction: humble
+    hold: 0.22
+  - id: courage
+    say: शिव मुस्कुराए, उसे गले लगाया, और बोले, तुम्हारे साहस और धीरज से मैं प्रसन्न हूँ।
+    facts: [embrace, courage]
+    direction: warmly
+    hold: 0.3
+- beat: Shiva gives the Pashupata weapon with a warning
+  emotion: 0.6
+  intensity: 0.7
+  colors: ['#05080F', '#8FD0FF', '#FFF0C0']
+  feel: {arjuna: awe, shiva: stern}
+  moments:
+  - id: pashupat
+    say: फिर अपना पाशुपत अस्त्र दिया, और चेताया, बिना बड़े कारण इसे कभी मत चलाना।
+    facts: [pashupat, warning]
+    direction: solemn
+    hold: 0.28
+- beat: a poet writes the meeting into a great poem, eighteen cantos of palm leaves
+  emotion: 0.4
+  intensity: 0.4
+  colors: ['#1A1208', '#C9A46A', '#E8E2D0']
+  feel: {arjuna: calm}
+  moments:
+  - id: truly
+    say: और सच में, इसी भिड़ंत पर महाकवि भारवि ने पूरा महाकाव्य रच दिया, किरातार्जुनीय। अठारह अध्याय!
+    facts: [kavya12, kavya18]
+    direction: thoughtful
+    hold: 0.26
+- beat: the beaten archer stands again before Mahadeva; curtain
+  emotion: 0.6
+  intensity: 0.3
+  colors: ['#1A0A04', '#E8C070']
+  feel: {arjuna: content, shiva: content}
+  moments:
+  - id: moral
+    say: अर्जुन वो लड़ाई हार गया था। पर हिम्मत नहीं हारा। और महादेव ने वही देखा।
+    facts: [down, courage]
+    direction: wise
+    hold: 0.18
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm
+    hold: 2.74

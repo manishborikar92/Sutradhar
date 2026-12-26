@@ -3,7 +3,6 @@ slug: kakudmi-revati
 story_id: kakudmi-revati              # set by `run` from the topic research it chose (research/topics/)
 topic: "The king who waited out one song and lost the ages"                 # one line in plain words; checked against every film already made
 language: hi
-duration: 120.0  # estimate from the script; set from the recorded takes
 fps: 30
 voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
 audience: "Hindi-speaking Shorts viewers, families and young adults, who know Balarama and have heard that the Puranas speak of vast ages, but not the story of the king who waited in Brahma's hall"

@@ -24,12 +24,12 @@ Runs (docs/RUNBOOK.md)
                                          a film named by the owner: carry it on, start it from topic
                                          research, or make a recorded story again
     python -m sutradhar preflight [--voice-left N] [--voice-chars N]
-    python -m sutradhar topics <file>    check topic research and rank its proposals
+    python -m sutradhar topics <file>    check topic research and rank its proposals as a fresh reader does
 
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
     python -m sutradhar voice status | plan <slug> | make <slug>
     python -m sutradhar voice requests <slug> | import <slug> <line> <file> [--made made.json] [--words words.json]
-    python -m sutradhar voice times <slug> | restore <slug>
+    python -m sutradhar voice times <slug> | restore <slug> | retime <slug> --tempo T
 
 Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar thumbnail <slug> draw the three thumbnail options and check them
@@ -79,6 +79,7 @@ from .ledger import Candidate, Ledger, LedgerError, check, load_research, resolv
 from .ledger.model import LIVE
 from .paths import ROOT, STARTER, build_dir, episode_dir
 from .qa import qa
+from .reader import order_topics
 
 COMMANDS = ("new", "status", "check", "plan", "storyboard", "score", "make", "qa")
 
@@ -332,7 +333,6 @@ def build_parser() -> argparse.ArgumentParser:
     vc.add_argument("--made", help="import: a JSON file saying how the take was made (voice_id, model_id, settings, seed, history_item_id, note)")
     vc.add_argument("--words", help="import: a JSON file of the take's word timings from the provider")
     vc.add_argument("--tempo", type=float, default=1.0, help="retime: narration speed against the recording (1.08 = 8%% quicker)")
-    vc.add_argument("--gap", type=float, default=0.4, help="retime: seconds between one line's last word and the next line's first")
     rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
     rp.add_argument("action", choices=("check", "compare", "tools"))
     rp.add_argument("args", nargs="*")
@@ -367,7 +367,7 @@ def main(argv=None) -> int:
         if a.command == "ledger":
             return ledger_cmd(a)
         if a.command == "topics":
-            picks = select(Ledger.load(ROOT), load_research(Path(a.file)))
+            picks = select(Ledger.load(ROOT), load_research(Path(a.file)), lambda able: order_topics(ROOT, Path(a.file), able))
             print(json.dumps([p.as_dict() for p in picks], indent=2, ensure_ascii=False))
             return 0 if any(p.ok for p in picks) else 2
         if a.command == "run":
@@ -399,7 +399,7 @@ def main(argv=None) -> int:
         if a.command == "voice":
             from .voice.cli import main as voice_main
 
-            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words, tempo=a.tempo, gap=a.gap)
+            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words, tempo=a.tempo)
         return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False))
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)

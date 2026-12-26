@@ -16,16 +16,10 @@ dedupe:
   text_review: 0.40
 
 topics:                       # choosing a story from fresh topic research (research/topics/)
-  weights:                    # how much each 1..5 score counts
-    hook: 3                   # how strong the opening question is
-    curiosity: 3              # how much people want to know it now (the research's evidence)
-    originality: 2            # how rarely it is told well
-    accuracy: 2               # how firmly the sources support it
-    visual: 2                 # how well it can be shown in our animation
-  min_accuracy: 3             # under this a proposal is never made
   recent_window: 6            # how many recent films count as "recent" for variety
-  same_source: 0.5            # off the score per recent film from the same source text
-  same_lead: 0.75             # off the score per main character seen in a recent film
+  # a fresh reader puts the proposals in order (reader.py); variety moves one down that order:
+  same_source: 0.5            # places per recent film from the same source text
+  same_lead: 1.0              # places per main character seen in a recent film
 
 claims:
   ttl_hours: 48               # a claim with no progress for this long is released
@@ -49,10 +43,10 @@ formats:
     captions: { bottom_y: 1506, max_line_width: 760 }
     settings:
       story:
-        max_hook_s: 3.0             # the viewer-stopping hook lands inside the first 3 seconds
-        max_tail_s: 3.0             # the film ends at most this long after its last spoken word (the curtain closes, no long music tail)
-      script:
-        max_speech_share: 0.92      # estimated speech with its breaths may use at most this share of the film (the references narrate nearly wall to wall)
+        # signs of a story that holds, all advice; measured from the words and the takes
+        first_thought_s: 4.0        # the first whole thought has ended about here (the first ten films took 6 to 10 s)
+        silence_s: 1.0              # somewhere the picture carries the story alone for at least this long
+        after_story_s: 6.0          # the film runs at most this long after the reader felt the story was over
       elevenlabs:
         film_credit_budget: 1200    # most a film may spend on voice, retakes included, until the channel earns
       # The reference films were measured with sutradhar.gates.film.measure (2026-12-20): a 179 s and a
@@ -78,14 +72,27 @@ voice:
   margin: 1.2                 # credits needed = billable characters of the script x margin
 
 story:
-  min_turn_share: 0.35        # earliest share of the film where the main turn may land
-  max_turn_share: 0.85        # latest share of the film where the main turn may land
+  tellings: 3                 # ways to tell it, weighed before a script is written
+  pitch_words: 80             # the longest a telling may be: an idea is cheap while it is small
+
+# The fresh reader (sutradhar/reader.py): the tellings, the script and the choice between topics are read
+# by someone with nothing in its context but the text. The first of these on the machine answers; a
+# command gets the question where it says {prompt}, or on its standard input.
+reader:
+  with:
+    - name: Antigravity       # another maker's model, so it does not favour the writer's own style
+      command: [agy, -p, "{prompt}", --print-timeout, 5m, --output-format, json]
+    - name: a clean Claude
+      command: [claude, -p, --output-format, json, --tools, "", --strict-mcp-config, --setting-sources, "", --no-session-persistence]
+  timeout_s: 330
+  stops: 4                    # places in the script where it is asked whether it would stay
+  rounds: 3                   # scripts it may turn down before the owner decides with its verdict in hand
 
 script:
   max_segment_aksharas: 140   # one voice generation per segment; longer lines are split
   min_devanagari_share: 0.85  # narration letters that must be Devanagari
-  min_hooks: 3                # opening hook candidates compared in 01_story/script.yaml (hooks_considered)
-  target_aksharas_per_second: 6.0  # the reference films' narration pace (measured), used to estimate spoken duration
+  target_aksharas_per_second: 6.0  # the narration's pace, used to time a line until its take is recorded
+  breath_s: 0.35              # the silence after a line that asks for none of its own (`hold`)
   cliche_openings:
     - "एक बार की बात है"
     - "बहुत समय पहले"
@@ -100,24 +107,6 @@ script:
     - "in this video"
     - "welcome back"
 
-# The story editor's read-through (01_story/read_through.yaml), before any voice is recorded.
-# Each question is answered yes or no with a note saying why, then set approved: true once the
-# owner has signed off on the story and script; a no fails the gate until the script is fixed.
-story_edit:
-  min_note_chars: 20          # a tick without a reason is not a read
-  questions:
-    hook: Does the opening give this audience a reason to keep watching, through words, action or sound?
-    curiosity_gap: Does the opening make the viewer need to see what happens next?
-    names: Is every person, place and word a newcomer may not know made clear the first time it is heard?
-    followable: Can a newcomer follow the story, including what the picture or sound will convey?
-    spoken_naturalness: Do the Hindi words and dialogue sound effortless when spoken aloud?
-    show_over_tell: Are emotions, actions and turns shown in picture and sound rather than over-explained?
-    turns: Do the changes in action, feeling or understanding make sense to the viewer?
-    one_incident: Is it one incident told whole (beginning, middle, end) without rushing to fit the length?
-    who_speaks: Is it always clear who is speaking?
-    ending: Does the ending resolve the story through words, image or sound?
-    earned_payoff: Does the climax resolve the opening question and leave the viewer satisfied?
-
 research:
   min_sources: 2
   min_quote_chars: 40         # a passage must quote enough of the text to be checked
@@ -130,7 +119,6 @@ elevenlabs:
   model_id: eleven_v4
   voice_id: uuyFQegRan8rpIQCGu9K   # "Viraj - Calm Devotional Narrator", the channel's narrator (Manish's pick, 2026-12-12)
   voice_name: Viraj
-  # Assign recurring character voices in 01_story/script.yaml under voices (who -> voice id).
   credits_per_char: 0.50           # what a take costs per prompt char, direction tags included (measured on two recorded films; 1.0 list ceiling)
   output_format: mp3_44100_128
   settings: { stability: 0.55, similarity_boost: 0.80, style: 0.10, use_speaker_boost: true }
@@ -143,7 +131,6 @@ voice_qa:
   max_lead_silence_s: 0.6
   max_tail_silence_s: 0.9
   max_peak_dbfs: -0.3              # clipping
-  fit_tolerance: 1.35              # a take may run at most this many times the script's estimate
   retakes: 1                       # at most one paid retake per line, only when QA fails
 
 # ---------------------------------------------------------------- the picture

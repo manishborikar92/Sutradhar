@@ -70,17 +70,17 @@ def keys(d: dict, at: str = "") -> set[str]:
 def test_a_number_that_depends_on_the_format_stands_only_in_the_format():
     general = keys(yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8")) | {"formats": {}})
     own = keys(film_format().settings)
-    assert {"story.max_hook_s", "film.shot_s", "film.reference.motion_median", "elevenlabs.film_credit_budget"} <= own
+    assert {"film.shot_s", "film.reference.motion_median", "elevenlabs.film_credit_budget"} <= own
     assert not own & general, f"written twice: {sorted(own & general)}"
 
 
 def test_a_format_that_leaves_a_number_out_is_told_which(tmp_path):
     base = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))["formats"]
-    long = {k: v for k, v in base["short"].items() if k != "settings"} | {"settings": {"story": {"max_hook_s": 9.0}}}
+    long = {k: v for k, v in base["short"].items() if k != "settings"} | {"settings": {"film": {"shot_s": [2.0, 9.0]}}}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump({"formats": base | {"long": long}}), encoding="utf-8")
-    with pytest.raises(ValueError, match="format 'long' must say .*story.max_tail_s"):
+    with pytest.raises(ValueError, match="format 'long' must say .*elevenlabs.film_credit_budget"):
         config(tmp_path, "long")
-    assert config(tmp_path)["story"]["max_hook_s"] == 3.0
+    assert config(tmp_path)["film"]["shot_s"] == base["short"]["settings"]["film"]["shot_s"]
 
 
 def test_tools_that_draw_no_film_use_the_default_formats_frame():
@@ -95,6 +95,6 @@ def test_every_general_setting_is_read_by_the_code():
     code = "\n".join(p.read_text(encoding="utf-8") for d, x in (("sutradhar", "*.py"), ("theatre", "*.mjs")) for p in (ROOT / d).rglob(x))
     data = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
     # their entries are walked as a list, sent as they stand, or shown to the reader
-    walked = ("story_edit.questions.", "release.read_questions.", "elevenlabs.settings.", "elevenlabs.voice_name", "formats.")
+    walked = ("release.read_questions.", "elevenlabs.settings.", "elevenlabs.voice_name", "formats.")
     unread = {k for k in keys(data) if not k.startswith(walked) and not re.search(rf"[\"'.]{re.escape(k.rsplit('.', 1)[-1])}\b", code)}
     assert not unread, sorted(unread)

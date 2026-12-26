@@ -29,11 +29,11 @@ import numpy as np
 
 from ..config import config
 from ..documents import Script
-from ..gates import aksharas
+from ..hindi import aksharas
 from ..paths import episode_dir
 from .eleven import ElevenLabs, VoiceError, VoiceQuotaError
 
-SPOKEN = ("narration", "framing")  # captions are read on screen, never spoken
+SPOKEN = ("claim", "telling")  # captions are read on screen, never spoken
 SR = 48000
 SILENCE_DB = -45.0
 
@@ -144,27 +144,20 @@ def requests(script: Script, root: Path) -> list[Request]:
     """One request per spoken line, in order, each with its neighbours for natural joins."""
     cfg = config(root)["elevenlabs"]
     lines = [ln for ln in script.lines if ln.kind in SPOKEN]
-    voices = getattr(script, "voices", {}) or {}
     out = []
-    vids = [voices.get(ln.who) or voices.get("narrator") or cfg["voice_id"] for ln in lines]
     for i, ln in enumerate(lines):
-        vid = vids[i]
-
-        def same(j: int, vid: str = vid) -> bool:
-            return 0 <= j < len(lines) and vids[j] == vid
-
         out.append(
             Request(
                 id=ln.id,
                 text=spoken_text(ln.text),
-                voice_id=vid,
+                voice_id=cfg["voice_id"],
                 model_id=cfg["model_id"],
                 settings=dict(cfg["settings"]),
                 seed=int(cfg["seed"]),
                 output_format=cfg["output_format"],
                 language=script.language or "hi",
-                previous_text=spoken_text(lines[i - 1].text) if cfg["stitch"] and same(i - 1) else "",
-                next_text=spoken_text(lines[i + 1].text) if cfg["stitch"] and same(i + 1) else "",
+                previous_text=spoken_text(lines[i - 1].text) if cfg["stitch"] and i else "",
+                next_text=spoken_text(lines[i + 1].text) if cfg["stitch"] and i + 1 < len(lines) else "",
                 direction=getattr(ln, "direction", "") or "",
             )
         )

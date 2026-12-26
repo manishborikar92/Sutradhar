@@ -1,11 +1,10 @@
-# A Sutradhar episode: its length, frame rate, seed and mix. Every time the picture and the
+# A Sutradhar episode: its frame rate, seed and mix (its length is the story's). Every time the picture and the
 # sound share lives in 03_timeline.yaml (sections, events anchored to the narration's words);
 # cues here are extra named times both read. docs/PRODUCTION.md walks through the folder.
 slug: tripura-one-arrow
 title:
   hi: "तीन शहर, एक तीर"
   en: "Three cities and one arrow"
-duration: 132.0           # set from the recorded narration (`python -m sutradhar voice times tripura-one-arrow`)
 fps: 30
 seed: 20261211
 cues: {}

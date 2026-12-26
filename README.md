@@ -51,9 +51,9 @@ Create a new video.
 
 In Claude Code the same is `/new-video`. It makes the next film on the roadmap
 (`python -m sutradhar roadmap show`); name a subject to make another one (`/new-video <subject>`). The agent follows [AGENTS.md](AGENTS.md) and [the runbook](docs/RUNBOOK.md): it reads the
-channel, claims the story, writes the research, the beats and the script, and stops for you twice:
+channel, claims the story, writes the research and the story, has it read by someone who has never met it, and stops for you twice:
 
-1. **Before anything is spent.** It shows you the story, the script, the playlist it chose and what
+1. **Before anything is spent.** It shows you the story, what the fresh reader made of it, the playlist it chose and what
    the narration costs. One yes covers all four.
 2. **Before anything leaves the machine.** It shows you the finished film, its title and when it goes
    public. Your yes uploads it, private and scheduled.

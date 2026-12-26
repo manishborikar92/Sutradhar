@@ -46,11 +46,11 @@ def digest(*parts: object) -> str:
 
 
 def script_shown(root: Path, slug: str) -> str:
-    """The words and who says them (or, with no script, the story's arc), and the playlist. Not the
-    voice directions or the beats' times, which settle once the takes are recorded."""
+    """The words (or, with none, what each moment shows) and the playlist. Not the voice directions or
+    the silences, which settle once the takes are recorded."""
     d = load_all(episode_dir(root, slug))
     sc, story = d["script"], d["story"]
-    told = script_digest(sc) if sc and sc.lines else digest(story.arc.model_dump() if story else "")
+    told = script_digest(sc) if sc and sc.lines else digest(*(m.show for m in story.moments) if story else "")
     led = Ledger.load(root)
     v = led.video(slug)
     p = led.roadmap.playlist_of(v.story_id) if v else None

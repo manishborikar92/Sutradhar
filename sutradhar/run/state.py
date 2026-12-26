@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from ..ledger import now
 
 STAGES = (
-    *("preflight", "ideate", "claim", "research", "story", "script", "go_ahead", "voice", "plan", "staging"),
+    *("preflight", "ideate", "claim", "research", "tell", "go_ahead", "voice", "plan", "staging"),
     *("film", "storyboard", "make", "review", "package", "schedule"),
 )
 StageStatus = Literal["pending", "done", "skipped", "needs_author", "ask_owner", "blocked", "failed"]

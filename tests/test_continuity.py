@@ -17,7 +17,7 @@ from sutradhar.gates.common import GateResult
 from sutradhar.gates.continuity import alignment, bridge_errors, check_mix, check_score
 from sutradhar.gates.preproduction import gate_timeline
 from sutradhar.gates.sound import stops_while_ringing
-from sutradhar.voice.assemble import spoken_words, word_anchor
+from sutradhar.voice.assemble import spoken_words
 
 
 def timeline(**kw):
@@ -98,17 +98,6 @@ def test_shared_audio_files_invalidate_make(tmp_path: Path):
     first = stage_inputs(c, "make")
     p.write_text("b")
     assert stage_inputs(c, "make") != first
-
-
-def test_word_accent_follows_the_take():
-    event = timeline(events=[dict(t=1.005, type="chime", sync="word", line="offer", word="सोना")]).events[0]
-    times = {"offer": [["सोना।", 1.0, 1.4], ["सोना", 3.0, 3.4]]}
-    assert word_anchor(event, times) == 1
-    event.t = 3
-    with pytest.raises(ValueError):
-        word_anchor(event, times)
-    event.occurrence = 2
-    assert word_anchor(event, times) == 3
 
 
 def test_quiet_words_get_bounded_lift():

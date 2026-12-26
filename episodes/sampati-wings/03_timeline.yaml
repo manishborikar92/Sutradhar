@@ -187,7 +187,6 @@ sections:
 cues: {}
 events:
 - id: climb
-  t: 1.08
   type: wing
   sync: word
   line: hook
@@ -195,7 +194,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: wings-open
-  t: 4.72
   type: whoosh
   sync: word
   line: hook
@@ -204,7 +202,6 @@ events:
   gain: 0.7
   priority: story
 - id: ash
-  t: 6.6
   type: soul
   sync: word
   line: hook
@@ -212,7 +209,6 @@ events:
   occurrence: 1
   gain: 0.25
 - id: heads-fall
-  t: 11.5
   type: cloth
   sync: word
   line: fast
@@ -220,7 +216,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: sit-down
-  t: 15.3
   type: cloth
   sync: word
   line: fast
@@ -228,7 +223,6 @@ events:
   occurrence: 1
   gain: 0.45
 - id: drags-out
-  t: 21.64
   type: step
   sync: word
   line: cave
@@ -236,7 +230,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: stubs-seen
-  t: 23.48
   type: rumble
   sync: word
   line: cave
@@ -244,7 +237,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: sees-food
-  t: 26.0
   type: wing
   sync: word
   line: food
@@ -252,7 +244,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: steps-closer
-  t: 30.48
   type: step
   sync: word
   line: food
@@ -260,7 +251,6 @@ events:
   occurrence: 1
   gain: 0.45
 - id: beak-snaps
-  t: 33.64
   type: wood
   sync: word
   line: food
@@ -268,7 +258,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: he-says
-  t: 35.8
   type: cloth
   sync: word
   line: angada
@@ -276,7 +265,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: shudder
-  t: 42.52
   type: wing
   sync: word
   line: name
@@ -284,7 +272,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: cries-out
-  t: 44.52
   type: thud
   sync: word
   line: name
@@ -292,7 +279,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: lies-fallen
-  t: 51.22
   type: soul
   sync: word
   line: slain
@@ -300,7 +286,6 @@ events:
   occurrence: 1
   gain: 0.25
 - id: named
-  t: 53.78
   type: rumble
   sync: word
   line: slain
@@ -308,7 +293,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: race-on
-  t: 58.78
   type: wing
   sync: word
   line: race
@@ -316,7 +300,6 @@ events:
   occurrence: 1
   gain: 0.55
 - id: past-him
-  t: 60.78
   type: whoosh
   sync: word
   line: race
@@ -324,7 +307,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: sun-fills
-  t: 66.16
   type: rumble
   sync: word
   line: height
@@ -332,7 +314,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: dizzy
-  t: 68.28
   type: soul
   sync: word
   line: fall
@@ -340,7 +321,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: drops
-  t: 72.52
   type: whoosh
   sync: word
   line: fall
@@ -348,7 +328,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: dives
-  t: 73.88
   type: whoosh
   sync: word
   line: shield
@@ -356,7 +335,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: spreads
-  t: 76.24
   type: impact
   sync: word
   line: shield
@@ -365,7 +343,6 @@ events:
   gain: 0.7
   priority: story
 - id: scorch
-  t: 80.02
   type: rumble
   sync: word
   line: burnt
@@ -374,7 +351,6 @@ events:
   gain: 0.6
   priority: story
 - id: far-below
-  t: 82.02
   type: whoosh
   sync: word
   line: burnt
@@ -382,7 +358,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: strikes-rock
-  t: 86.46
   type: thud
   sync: word
   line: burnt
@@ -391,7 +366,6 @@ events:
   gain: 0.8
   priority: story
 - id: seer-speaks
-  t: 87.84
   type: chime
   sync: word
   line: promise
@@ -399,7 +373,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: will-return
-  t: 93.08
   type: chime
   sync: word
   line: promise
@@ -407,7 +380,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: looks-out
-  t: 95.66
   type: soul
   sync: word
   line: sight
@@ -415,7 +387,6 @@ events:
   occurrence: 1
   gain: 0.25
 - id: lanka-seen
-  t: 103.2
   type: chime
   sync: word
   line: lanka
@@ -423,7 +394,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: feathers
-  t: 111.7
   type: wing
   sync: word
   line: regrow
@@ -432,7 +402,6 @@ events:
   gain: 0.8
   priority: story
 - id: monkeys-rise
-  t: 109.14
   type: cloth
   sync: word
   line: regrow
@@ -440,7 +409,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: takes-off
-  t: 116.18
   type: wing
   sync: word
   line: pledge
@@ -448,7 +416,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: shield-meets
-  t: 123.82
   type: soul
   sync: word
   line: truly
@@ -456,7 +423,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: glows
-  t: 128.66
   type: rumble
   sync: word
   line: heat
@@ -464,7 +430,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: cool-behind
-  t: 131.74
   type: chime
   sync: word
   line: heat
@@ -472,7 +437,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: last-spread
-  t: 135.34
   type: wing
   sync: word
   line: moral
@@ -480,123 +444,11 @@ events:
   occurrence: 1
   gain: 0.45
 - id: curtain-moves
-  t: 140.9
   type: cloth
   sync: word
   line: curtain
   word: सूत्रधार
   occurrence: 1
   gain: 0.35
-texts:
-- id: hook
-  t0: 0.06
-  t1: 7.62
-  text: सूरज की ओर उड़ते हुए, एक पक्षी ने अपने छोटे भाई पर पंख फैला दिए। फिर उन पंखों का क्या हुआ?
-  kind: caption
-- id: title
-  t0: 7.68
-  t1: 9.28
-  text: सम्पाति के पंख
-  kind: caption
-- id: fast
-  t0: 9.34
-  t1: 18.56
-  text: सीता को ढूँढने निकले वानर हार चुके थे। समुद्र के पास एक पहाड़ पर वो बैठ गए, कि अब भूखे रहकर प्राण दे देंगे।
-  kind: caption
-- id: cave
-  t0: 18.62
-  t1: 24.38
-  text: तभी पास की गुफा से एक विशाल गिद्ध निकला, जिसके पंख जले हुए थे।
-  kind: caption
-- id: food
-  t0: 24.44
-  t1: 34.34
-  text: वानरों को देखकर वो खुश हुआ। सोचा, किस्मत ने भोजन भेजा है। ये मरते जाएँगे, और मैं एक एक करके खाऊँगा।
-  kind: caption
-- id: angada
-  t0: 34.4
-  t1: 40.74
-  text: तभी युवराज अंगद ने कहा, धन्य था जटायु, जिसने राम के लिए प्राण दे दिए।
-  kind: caption
-- id: name
-  t0: 40.8
-  t1: 47.9
-  text: ये नाम सुनते ही गिद्ध काँप उठा, और बोला, कौन मेरे भाई जटायु की बात कर रहा है? क्या वो मारा गया?
-  kind: caption
-- id: slain
-  t0: 47.96
-  t1: 56.2
-  text: वानरों ने बताया, हाँ, रावण ने उसे युद्ध में मार डाला। और ये गिद्ध था सम्पाति, जटायु का बड़ा भाई।
-  kind: caption
-- id: race
-  t0: 56.26
-  t1: 62.56
-  text: बहुत पहले, दोनों भाइयों ने होड़ लगाई थी, कि कौन सूरज के ज़्यादा पास उड़ता है।
-  kind: caption
-- id: height
-  t0: 62.62
-  t1: 67.1
-  text: वो इतने ऊपर पहुँचे, कि सूरज धरती जितना बड़ा दिखने लगा।
-  kind: caption
-- id: fall
-  t0: 67.16
-  t1: 73.18
-  text: तपिश से दोनों को चक्कर आने लगे। और जटायु, बिना कुछ कहे, नीचे गिरने लगा।
-  kind: caption
-- id: shield
-  t0: 73.24
-  t1: 78.54
-  text: सम्पाति झपटकर नीचे आया, और अपने दोनों पंख फैलाकर, भाई को सूरज से ढक लिया।
-  kind: caption
-- id: burnt
-  t0: 78.6
-  t1: 87.0
-  text: पर उसके अपने पंख झुलस गए। जटायु दूर जा गिरा, और सम्पाति बेसुध होकर विंध्य पर्वत पर आ गिरा।
-  kind: caption
-- id: promise
-  t0: 87.06
-  t1: 93.94
-  text: तब एक ऋषि ने कहा था, जिस दिन तुम राम के दूतों को सीता का पता दोगे, तुम्हारे पंख लौट आएँगे।
-  kind: caption
-- id: sight
-  t0: 94.0
-  t1: 100.16
-  text: सम्पाति ने समुद्र की ओर देखा। उसके कुल के पक्षी सौ योजन दूर तक देख लेते हैं।
-  kind: caption
-- id: lanka
-  t0: 100.22
-  t1: 106.74
-  text: वो बोला, समुद्र के पार एक द्वीप पर लंका है। वहाँ सीता बैठी हैं, उदास।
-  kind: caption
-- id: regrow
-  t0: 106.8
-  t1: 113.0
-  text: और ये कहते ही, वानरों की आँखों के सामने, सम्पाति के नए लाल पंख उग आए।
-  kind: caption
-- id: pledge
-  t0: 113.06
-  t1: 119.0
-  text: सम्पाति बोला, मेरे पंख लौटे हैं, तो भरोसा रखो, तुम सीता को ढूँढ लोगे।
-  kind: caption
-- id: truly
-  t0: 119.06
-  t1: 126.64
-  text: और सच में, आज नासा का यान, पार्कर सोलर प्रोब भी, एक ढाल के पीछे छिपकर ही सूरज के पास उड़ता है।
-  kind: caption
-- id: heat
-  t0: 126.7
-  t1: 133.4
-  text: ढाल तेरह सौ डिग्री से ज़्यादा तपती है, पर उसके पीछे के यंत्र, बस तीस डिग्री के आसपास रहते हैं।
-  kind: caption
-- id: moral
-  t0: 133.46
-  t1: 138.72
-  text: जो दूसरों के लिए अपने पंख फैलाता है, उसके पंख लौट ही आते हैं।
-  kind: caption
-- id: curtain
-  t0: 138.78
-  t1: 143.5
-  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
-  kind: caption
 pauses: []
 bridges: []

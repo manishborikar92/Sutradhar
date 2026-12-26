@@ -11,6 +11,7 @@ from conftest import SAMPLE
 from PIL import Image
 
 from sutradhar import staging as ST
+from sutradhar import timing
 from sutradhar.paths import episode_dir
 
 ONE = """import {{ humanoid }} from '../../../theatre/rig/humanoid.mjs';
@@ -44,7 +45,7 @@ def tried(sample):
     d.mkdir()
     for name, x, k in (("far", 300, 0.5), ("near", 540, 1.1), ("left", 200, 0.9), ("right", 800, 0.9)):
         (d / f"{name}.mjs").write_text(ONE.format(x=x, k=k), encoding="utf-8")
-    beats = ST.beats(sample, SAMPLE)
+    beats = timing.beats(episode_dir(sample, SAMPLE))
     a, b = beats[0], beats[-1]
     plan(sample, [
         {"beat": a.beat, "options": [option("far", "he is tiny under the sky, so the road ahead looks endless"),

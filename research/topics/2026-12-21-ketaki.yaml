@@ -59,13 +59,6 @@ proposals:
     url: https://vedapath.app/en/shiva-purana/vidyeshvara/8
     quote: मदीयास्त्वां धरिष्यंति जन्म ते सफलं ततः । त्वं वै वितानव्याजेन ममोपरि भविष्यसि
     primary: true
-  scores: {hook: 5, curiosity: 4, originality: 3, accuracy: 5, visual: 5}
-  reasons:
-    hook: a temple practice everyone can see and few can explain
-    curiosity: widely asked; the answer hides inside the better known column of fire
-    originality: the column of fire is often told, but rarely as the flower's story with its ending
-    accuracy: the lie, the witness, the ban and the canopy are all in chapters 7 and 8
-    visual: two gods in battle, an endless pillar of flame, a boar diving and a swan climbing, one flower falling
   risks:
   - Bhairava, born from Shiva's brow, is the one who seizes Brahma; the film shows Shiva's wrath and names him only if the library can draw him well
   - the cutting of Brahma's fifth head is a later telling; in this chapter the sword is raised and Shiva stops it
@@ -99,13 +92,6 @@ proposals:
     url: https://valmikiramayan.net/utf8/baala/sarga43/bala_43_prose.htm
     quote: that godly sage released Ganga from both of his ears
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: a familiar name with a surprising origin
-    curiosity: less asked about than the Ketaki flower
-    originality: usually a line inside the Ganga's descent, rarely its own film
-    accuracy: told plainly in the Ramayana
-    visual: a river flooding a yajna ground, a sage drinking it, the river leaving through his ears
   risks:
   - its passage sits at the end of the withdrawn Gangavataran film's range; a later remake of that film must leave this incident out
 - story:
@@ -136,13 +122,6 @@ proposals:
     url: https://sacred-texts.com/hin/m03/m03104.htm
     quote: This deed we ask thee to achieve, viz., to drink up the great ocean.
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 4, visual: 4}
-  reasons:
-    hook: an impossible feat, but no everyday practice to tie it to
-    curiosity: asked about less often than the Ketaki flower
-    originality: rarely told on its own
-    accuracy: section 104 holds the gods' request; section 105, with the drinking itself, still to read
-    visual: an ocean drained into one sage, demons stranded on the sea bed
   risks:
   - section 105 must be read before a script states how he drank it and what became of the sea
 rejected:

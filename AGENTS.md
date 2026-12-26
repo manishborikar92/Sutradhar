@@ -6,7 +6,8 @@ They hold in every task. The how-to lives in one place each:
 | To | Read |
 |---|---|
 | make a video, stage by stage | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
-| write an episode's documents, its film and its score | [docs/PRODUCTION.md](docs/PRODUCTION.md) |
+| tell a story: research for people, tellings, scenes, the fresh reader | [.claude/skills/story/SKILL.md](.claude/skills/story/SKILL.md) |
+| write an episode's other documents, its film and its score | [docs/PRODUCTION.md](docs/PRODUCTION.md) |
 | touch narration or YouTube | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) |
 | know what is particular to a kind of film | its guide in [docs/formats/](docs/formats/) |
 | change the pipeline, the gates or the theatre library | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -34,11 +35,16 @@ They hold in every task. The how-to lives in one place each:
   reused free. No take is bought before the owner has said yes to the script and its cost; if
   they say no, pause, and never drop the narration. A film stays within
   `elevenlabs.film_credit_budget`.
-- **A film stops for the owner twice.** At `go_ahead` they approve the story, the script, the
+- **A film stops for the owner twice.** At `go_ahead` they approve the story, the
   playlist and what the narration costs, together; at `schedule` the finished film, its title and
   its time. Show everything in the run's `show`, ask, and wait. Pass `--approved` only with the
   owner's own words from this conversation, for this film and this stop: never write a yes for
   them, never carry one over. Between the stops you decide, and you do not ask.
+- **You never judge your own story.** The tellings and the script are read by a fresh reader
+  (`config.yaml` `reader`), who sees nothing but the text. Never answer its questions yourself, tell it
+  what you hope to hear, or write its verdict by hand.
+- **True and free.** Events, names, numbers, outcomes and teachings are the sources', each quoted in
+  the dossier. Feeling, gesture, silence and natural speech are the teller's own.
 - **Deterministic frames.** Every frame is a pure function of time: no `Math.random()` or
   `Date.now()` in the theatre library or a film; use `prng(seed)` from `theatre/core/math.mjs`.
   Audio generators stay seeded.

@@ -3,7 +3,6 @@ slug: tripura-one-arrow
 story_id: tripura-one-arrow              # set by `run` from the topic research it chose (research/topics/)
 topic: "Three cities and one arrow"                 # one line in plain words; checked against every film already made
 language: hi
-duration: 132.0  # from the recorded takes
 fps: 30
 voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
 audience: "Hindi-speaking Shorts viewers, families and young adults, who know the name Mahadeva but may not know the tale of the one arrow"

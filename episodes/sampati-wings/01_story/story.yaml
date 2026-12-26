@@ -1,0 +1,208 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: सम्पाति के पंख
+about: The monkeys who failed to find Sita sit down by the sea to die, and a hungry, wingless bird crawls out to
+  eat them, until he hears them speak of Jatayu. He is Sampati, Jatayu's elder brother, who long ago spread his
+  wings over him in front of the sun and burned them; now his far sight finds Sita across the sea, and as he says
+  it his wings grow back.
+characters:
+- {id: sampati, want: food; then the truth about his brother; then to help the monkeys his brother died for, change: 'from
+    a hungry, wingless bird who sees the monkeys as food to the brother who once shielded Jatayu, who gives the
+    monkeys Sita and gets his wings back'}
+- {id: jatayu, want: to fly closer to the sun than his brother, change: 'none on screen; he is seen only in the
+    memory, falling and shielded'}
+- {id: angada, want: 'to die with honour, like Jatayu, rather than go back without Sita', change: from despair to
+    hope when Sampati names Lanka and his wings return}
+- {id: sita, want: to be found, change: 'none; she is seen far away, sad, in Lanka'}
+starts: 0.06
+scenes:
+- beat: two birds climb into a huge blazing sun; the larger spreads its wings over the smaller as it falls
+  emotion: 0.1
+  intensity: 0.8
+  colors: ['#1A0A04', '#FF8A1E', '#FFD27A']
+  feel: {sampati: fear, jatayu: fear}
+  moments:
+  - id: hook
+    say: सूरज की ओर उड़ते हुए, एक पक्षी ने अपने छोटे भाई पर पंख फैला दिए। फिर उन पंखों का क्या हुआ?
+    facts: [covered, hid, slain]
+    direction: intrigued
+    hold: 0.24
+- beat: title
+  emotion: 0.2
+  intensity: 0.4
+  colors: ['#1A0A04', '#E8C070']
+  feel: {sampati: neutral}
+  moments:
+  - id: title
+    say: सम्पाति के पंख
+    kind: telling
+    hold: 0.24
+- beat: the monkeys who failed to find Sita sit on a mountain over the sea to fast until death; a great bird with
+    burnt wings drags itself out of a cave
+  emotion: -0.6
+  intensity: 0.4
+  colors: ['#141C24', '#5A6A78', '#C9A46A']
+  feel: {angada: sorrow, sampati: calm}
+  moments:
+  - id: fast
+    say: सीता को ढूँढने निकले वानर हार चुके थे। समुद्र के पास एक पहाड़ पर वो बैठ गए, कि अब भूखे रहकर प्राण दे देंगे।
+    facts: [fast, lanka]
+    direction: somber
+    offscreen: [sita]
+    hold: 0.26
+  - id: cave
+    say: तभी पास की गुफा से एक विशाल गिद्ध निकला, जिसके पंख जले हुए थे।
+    facts: [cave, noforce]
+    direction: ominous
+    hold: 0.18
+- beat: the bird eyes the monkeys as food sent by fate; Angada sighs that Jatayu was blessed to die for Rama
+  emotion: -0.4
+  intensity: 0.6
+  colors: ['#141C24', '#8A3A22', '#C9A46A']
+  feel: {sampati: content, angada: sorrow}
+  moments:
+  - id: food
+    say: वानरों को देखकर वो खुश हुआ। सोचा, किस्मत ने भोजन भेजा है। ये मरते जाएँगे, और मैं एक एक करके खाऊँगा।
+    facts: [food, oneby]
+    direction: sly
+    hold: 0.24
+  - id: angada
+    say: तभी युवराज अंगद ने कहा, धन्य था जटायु, जिसने राम के लिए प्राण दे दिए।
+    facts: [angada]
+    direction: sorrowful
+    offscreen: [jatayu]
+    hold: 0.14
+- beat: at the name the bird shakes and asks who speaks of his brother; told Jatayu was killed by Ravana, he is
+    named, Sampati, Jatayu's elder brother
+  emotion: -0.7
+  intensity: 0.8
+  colors: ['#10141C', '#C24A2A', '#E8D8B0']
+  feel: {sampati: [surprise, sorrow], angada: surprise}
+  moments:
+  - id: name
+    say: ये नाम सुनते ही गिद्ध काँप उठा, और बोला, कौन मेरे भाई जटायु की बात कर रहा है? क्या वो मारा गया?
+    facts: [whospeaks, brother]
+    direction: shaken
+    offscreen: [jatayu]
+    hold: 0.38
+  - id: slain
+    say: वानरों ने बताया, हाँ, रावण ने उसे युद्ध में मार डाला। और ये गिद्ध था सम्पाति, जटायु का बड़ा भाई।
+    facts: [slain]
+    direction: heavy
+    hold: 0.3
+- beat: 'memory: two young brothers race toward the sun until it fills the sky; the heat dazes them and Jatayu falls
+    without a word'
+  emotion: -0.2
+  intensity: 0.8
+  colors: ['#2A0E04', '#FF9A2E', '#FFF0C0']
+  feel: {sampati: pride, jatayu: [pride, fear]}
+  moments:
+  - id: race
+    say: बहुत पहले, दोनों भाइयों ने होड़ लगाई थी, कि कौन सूरज के ज़्यादा पास उड़ता है।
+    facts: [flewup, follow]
+    direction: wistful
+    hold: 0.22
+  - id: height
+    say: वो इतने ऊपर पहुँचे, कि सूरज धरती जितना बड़ा दिखने लगा।
+    facts: [height, bigsun]
+    direction: awed
+    hold: 0.22
+  - id: fall
+    say: तपिश से दोनों को चक्कर आने लगे। और जटायु, बिना कुछ कहे, नीचे गिरने लगा।
+    facts: [stupor, jatfall]
+    direction: tense
+    hold: 0.18
+- beat: Sampati dives and spreads both wings over his brother against the sun; his wings scorch, Jatayu falls far
+    off, Sampati drops senseless on the Vindhya
+  emotion: -0.5
+  intensity: 1.0
+  colors: ['#2A0602', '#FF5A12', '#FFE0A0']
+  feel: {sampati: [resolve, fear], jatayu: fear}
+  moments:
+  - id: shield
+    say: सम्पाति झपटकर नीचे आया, और अपने दोनों पंख फैलाकर, भाई को सूरज से ढक लिया।
+    facts: [covered, hid]
+    direction: urgent
+    hold: 0.22
+  - id: burnt
+    say: पर उसके अपने पंख झुलस गए। जटायु दूर जा गिरा, और सम्पाति बेसुध होकर विंध्य पर्वत पर आ गिरा।
+    facts: [scathed, vindhya, janasthana]
+    direction: grieving
+    hold: 0.32
+- beat: 'a sage''s promise, remembered: when you tell Rama''s messengers where Sita is, your wings will return'
+  emotion: 0.3
+  intensity: 0.4
+  colors: ['#141C24', '#E8C070', '#F2E6C8']
+  feel: {sampati: calm}
+  moments:
+  - id: promise
+    say: तब एक ऋषि ने कहा था, जिस दिन तुम राम के दूतों को सीता का पता दोगे, तुम्हारे पंख लौट आएँगे।
+    facts: [promise, envoys]
+    direction: hopeful
+    offscreen: [sita]
+    hold: 0.28
+- beat: Sampati looks across the sea; far off on an island lies Lanka, and in it Sita, sad
+  emotion: 0.4
+  intensity: 0.7
+  colors: ['#0A1A2A', '#3FA7B8', '#E8C070']
+  feel: {sampati: resolve, sita: sorrow, angada: awe}
+  moments:
+  - id: sight
+    say: सम्पाति ने समुद्र की ओर देखा। उसके कुल के पक्षी सौ योजन दूर तक देख लेते हैं।
+    facts: [farsight, seeing]
+    direction: focused
+    hold: 0.34
+  - id: lanka
+    say: वो बोला, समुद्र के पार एक द्वीप पर लंका है। वहाँ सीता बैठी हैं, उदास।
+    facts: [lanka, sita, seeing]
+    direction: certain
+    hold: 0.14
+- beat: as he says it, new red wings grow before the monkeys; he tells them they will find Sita
+  emotion: 0.9
+  intensity: 0.9
+  colors: ['#141C24', '#D2442A', '#FFD27A']
+  feel: {sampati: joy, angada: joy}
+  moments:
+  - id: regrow
+    say: और ये कहते ही, वानरों की आँखों के सामने, सम्पाति के नए लाल पंख उग आए।
+    facts: [regrow, reddish, tawny]
+    direction: joyful
+    hold: 0.28
+  - id: pledge
+    say: सम्पाति बोला, मेरे पंख लौटे हैं, तो भरोसा रखो, तुम सीता को ढूँढ लोगे।
+    facts: [pledge]
+    direction: rousing
+    offscreen: [sita]
+    hold: 0.28
+- beat: 'and truly: NASA''s Parker Solar Probe nears the sun behind a shield that burns past 1,300 degrees while
+    the instruments behind it stay near 30'
+  emotion: 0.5
+  intensity: 0.6
+  colors: ['#05080F', '#FF8A1E', '#E8E2D0']
+  feel: {sampati: awe}
+  moments:
+  - id: truly
+    say: और सच में, आज नासा का यान, पार्कर सोलर प्रोब भी, एक ढाल के पीछे छिपकर ही सूरज के पास उड़ता है।
+    facts: [probe-close, shield-heat]
+    direction: thoughtful
+    hold: 0.28
+  - id: heat
+    say: ढाल तेरह सौ डिग्री से ज़्यादा तपती है, पर उसके पीछे के यंत्र, बस तीस डिग्री के आसपास रहते हैं।
+    facts: [shield-heat, shield-cool]
+    direction: curious
+    hold: 0.24
+- beat: the moral and the curtain
+  emotion: 0.5
+  intensity: 0.3
+  colors: ['#1A0A04', '#E8C070']
+  feel: {sampati: content}
+  moments:
+  - id: moral
+    say: जो दूसरों के लिए अपने पंख फैलाता है, उसके पंख लौट ही आते हैं।
+    kind: telling
+    direction: wise
+    hold: 0.24
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm
+    hold: 2.02

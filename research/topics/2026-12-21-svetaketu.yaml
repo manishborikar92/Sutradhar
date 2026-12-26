@@ -65,13 +65,6 @@ proposals:
     ref: FAQ
     url: https://www.usgs.gov/faqs/why-ocean-salty
     quote: about 3.5% of the weight of seawater comes from the dissolved salts
-  scores: {hook: 5, curiosity: 4, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: something everyone has done at a kitchen tap, salt that disappears, asked as a riddle in one line
-    curiosity: people know the words tat tvam asi but rarely the picture that gave them meaning
-    originality: told as a quotation far more often than as a scene between a proud son and his father
-    accuracy: the return, the question, the salt, the three tastes and the closing words are plain in Chandogya 6.1 and 6.13
-    visual: an ashram at night, a clay bowl, a lump of salt melting, a son tasting at three depths, the sea at the end
   risks:
   - the film follows 6.1 for the return and 6.13 for the lesson; the khandas between (6.2 to 6.12) hold other teachings and are left out, and the film says so by showing only these two scenes
   - the closing words are rendered thou art it (Max Müller) and thou art that (common usage); the film keeps the Sanskrit tat tvam asi with a plain Hindi gloss
@@ -112,13 +105,6 @@ proposals:
     url: https://www.wisdomlib.org/hinduism/book/chandogya-upanishad-english/d/doc239070.html
     quote: Revered mother, I would like to live with a teacher as a celibate student. What is my lineage?
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 4, accuracy: 4, visual: 3}
-  reasons:
-    hook: a question about birth that the boy answers with a plain truth
-    curiosity: known to readers of the Upanishads, less to the wider audience
-    originality: rarely told as a scene
-    accuracy: 4.4 tells the first half plainly; the teachings of the bull, fire and birds (4.5-4.8) are long and abstract
-    visual: a hut, a mother, a forest school, a herd that grows; the teachers are animals that speak
   risks:
   - the mother's past is a sensitive subject and must be told with care
   - the second half (talking animals teaching Brahman) is hard to make followable in under three minutes
@@ -151,13 +137,6 @@ proposals:
     url: https://sacred-texts.com/hin/sbe15/sbe15069.htm
     quote: "O Gârgî, Do not ask too much, lest thy head should fall off."
     primary: true
-  scores: {hook: 4, curiosity: 4, originality: 3, accuracy: 5, visual: 3}
-  reasons:
-    hook: a sage who has to tell a woman to stop asking
-    curiosity: Gargi is a known name, the debate less so
-    originality: often cited, sometimes told
-    accuracy: 3.6 and 3.8 are plain
-    visual: a court and two people talking; the questions themselves are abstract
   risks:
   - the questions (woven on water, air, sky, worlds of gods) are abstract and hard to stage
   - the threat of a falling head reads harsher than the text intends and needs care

@@ -56,7 +56,7 @@ instead of long clauses, and fit a smaller incident rather than speeding up spee
 
 ### Performance
 
-A spoken line can carry a `direction` in `01_story/script.yaml`: ElevenLabs v4 audio tags without the
+A spoken line can carry a `direction` in `01_story/story.yaml`: ElevenLabs v4 audio tags without the
 brackets, such as `warmly` or `whispering, awed`. It is voiced ahead of the words, counts
 toward the take's key, and is never shown on screen.
 
@@ -69,7 +69,7 @@ instead of spending unlicenced credits or silently disabling narration.
 
 ### How narration is made
 
-- `01_story/script.yaml` holds every spoken line. `python -m sutradhar voice plan <slug>`
+- `01_story/story.yaml` holds every spoken line. `python -m sutradhar voice plan <slug>`
   shows which lines need a take and how many characters they cost.
 - Each take is cached in `episodes/<slug>/voice/` under a key made from its text, voice,
   model, settings and seed. A take is never bought twice, and editing one line buys only
@@ -84,9 +84,8 @@ instead of spending unlicenced credits or silently disabling narration.
   speech) and retaken once with the next seed if it fails. Judge the speaking rate in context
   when you watch the film at review.
 - The API returns each character's timing. Those times place the lines on the timeline
-  (`python -m sutradhar voice times <slug>` suggests start times), drive the captions and
-  the plates' timing, and the voice gate checks that no line overlaps another or runs past
-  the film.
+  (`python -m sutradhar voice times <slug>` shows them), drive the captions and
+  the plates' timing, and `timing.py` lays the lines end to end, so none overlaps another.
 - A take made elsewhere (the ElevenLabs website, for example) can be brought in with
   `python -m sutradhar voice import <slug> <line> <file>`; it is checked the same way.
   `--made made.json` records how it was made: `voice_id`, `model_id`, `settings`, `seed`,

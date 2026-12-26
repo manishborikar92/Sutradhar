@@ -1,0 +1,157 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: एक गीत, सत्ताईस युग
+about: King Kakudmi takes his daughter Revati to Brahma to ask whom she should marry, waits politely until the singers
+  in Brahma's hall finish, and learns that while he waited twenty-seven cycles of the four ages have passed on earth;
+  he comes home to a changed world and gives her to Balarama.
+characters:
+- {id: kakudmi, want: the most worthy husband for his daughter, change: from a proud father with a list of suitors
+    to a man who has outlived his age and lets the world go}
+- {id: revati, want: none of her own in the text; she goes where her father takes her, change: from a princess of
+    a lost age to Balarama's bride}
+- {id: brahma, want: to answer the king truly, change: 'none; he laughs, explains and points the way'}
+- {id: balarama, want: none; he is the answer, change: none; he receives Revati}
+scenes:
+- beat: a king waits out one song in a heavenly hall; below, ages roll past on earth
+  emotion: 0.2
+  intensity: 0.6
+  colors: ['#0E0A1E', '#E8C070', '#6A8ACF']
+  feel: {kakudmi: calm}
+  moments:
+  - id: hook
+    say: एक राजा, बस एक गीत ख़त्म होने तक रुका। पर जब वो धरती पर लौटा, तो वहाँ युग बीत चुके थे।
+    facts: [waited, whilst, yugas]
+    direction: intrigued
+- beat: title
+  emotion: 0.2
+  intensity: 0.4
+  colors: ['#0E0A1E', '#E8C070']
+  feel: {kakudmi: neutral}
+  moments:
+  - id: title
+    say: एक गीत, सत्ताईस युग
+    kind: telling
+- beat: the king of Kushasthali in the sea and his daughter Revati rise to Brahma's world to ask who should marry
+    her
+  emotion: 0.5
+  intensity: 0.5
+  colors: ['#0A2A3A', '#3FA7B8', '#F2D7A0']
+  feel: {kakudmi: content, revati: calm}
+  moments:
+  - id: king
+    say: समुद्र के बीच बसे राज्य, कुशस्थली के राजा थे ककुद्मी। और उनकी एक बेटी थी, रेवती।
+    facts: [kushasthali, eldest, went, gave]
+    direction: warmly
+  - id: journey
+    say: रेवती के लिए सबसे योग्य वर कौन होगा, ये पूछने राजा उसे लेकर ख़ुद ब्रह्मा जी के पास, ब्रह्मलोक चल पड़े।
+    facts: [went, asked]
+    direction: hopeful
+- beat: Brahma listens to the Gandharvas' music; the king and Revati sit and wait in silence until it ends
+  emotion: 0.3
+  intensity: 0.3
+  colors: ['#1A1430', '#E8C070', '#B07AD0']
+  feel: {brahma: calm, kakudmi: calm, revati: calm}
+  moments:
+  - id: music
+    say: पर वहाँ ब्रह्मा जी गंधर्वों का संगीत सुन रहे थे। राजा से बात करने का, एक पल भी नहीं था।
+    facts: [music, singers]
+    direction: gently
+  - id: wait
+    say: तो राजा, बेटी के साथ चुपचाप बैठे रहे... जब तक संगीत ख़त्म नहीं हुआ।
+    facts: [waited]
+    direction: patient
+- beat: the king bows and names his suitors; Brahma bursts out laughing
+  emotion: 0.4
+  intensity: 0.6
+  colors: ['#1A1430', '#F2E6C8', '#E8C070']
+  feel: {kakudmi: content, brahma: content}
+  moments:
+  - id: names
+    say: फिर उन्होंने प्रणाम किया, और उन राजकुमारों के नाम गिनाए, जिन्हें वो अपना दामाद बनाना चाहते थे।
+    facts: [waited, suitors, generations]
+    direction: eager
+  - id: laugh
+    say: ये सुनते ही, ब्रह्मा जी ज़ोर से हँस पड़े।
+    facts: [laughed]
+    direction: amused
+- beat: every suitor and his whole line is long gone; twenty-seven cycles of the four ages passed on earth while
+    he listened
+  emotion: -0.5
+  intensity: 0.9
+  colors: ['#08060E', '#6A8ACF', '#E8C070']
+  feel: {kakudmi: fear, brahma: stern, revati: sorrow}
+  moments:
+  - id: gone
+    say: बोले, राजन, जिन्हें तुमने मन में चुना था, वो सब तो कब के जा चुके। उनके बेटे, पोते, पूरा वंश भी।
+    facts: [suitors, lineage, generations]
+    direction: gentle
+- beat: Brahma tells him to give Revati to the mighty Balarama, who is on earth now
+  emotion: 0.2
+  intensity: 0.5
+  colors: ['#1A1430', '#F2E6C8', '#5A7ABF']
+  feel: {brahma: calm, kakudmi: awe}
+  moments:
+  - id: yugas
+    say: जितनी देर तुम यहाँ संगीत सुनते रहे, उतनी देर में धरती पर, सत्ताईस बार चारों युग बीत गए।
+    facts: [yugas, whilst]
+    direction: grave
+  - id: balarama
+    say: अब जाओ, अपनी बेटी बलराम को सौंप दो। वो महाबली हैं, और इस समय धरती पर ही हैं।
+    facts: [baladeva, vishnu]
+    direction: kind
+- beat: the king comes home to an empty palace; people have grown smaller and weaker
+  emotion: -0.6
+  intensity: 0.6
+  colors: ['#101820', '#7A8A9A', '#C9B07A']
+  feel: {kakudmi: sorrow, revati: sorrow}
+  moments:
+  - id: return
+    say: राजा प्रणाम करके धरती पर लौटे। पर उनका महल सूना पड़ा था। भाई, परिवार, सब जा चुके थे।
+    facts: [returned, vacant]
+    direction: hushed
+  - id: people
+    say: लोग भी बदल गए थे। पहले से छोटे, और कमज़ोर।
+    facts: [dwindled]
+    direction: wondering
+- beat: Revati is wed to Balarama, and the king walks away to do penance at Badari
+  emotion: 0.5
+  intensity: 0.5
+  colors: ['#1A0E08', '#FFB050', '#F2E6C8']
+  feel: {balarama: content, revati: content, kakudmi: calm}
+  moments:
+  - id: wedding
+    say: तब राजा ने रेवती का विवाह बलराम से कर दिया, और ख़ुद तप करने, बदरिकाश्रम चले गए।
+    facts: [gave, badari]
+    direction: peaceful
+- beat: 'and truly: clocks on satellites in orbit run fast, so they are slowed before launch'
+  emotion: 0.4
+  intensity: 0.5
+  colors: ['#05070F', '#9FD7FF', '#E8C070']
+  feel: {kakudmi: neutral}
+  moments:
+  - id: truly
+    say: और सच में, समय हर जगह एक सी रफ़्तार से नहीं चलता।
+    facts: [gps-fast]
+    direction: thoughtful
+  - id: gps
+    say: अंतरिक्ष में घूमते जीपीएस उपग्रहों की घड़ियाँ, धरती की घड़ियों से रोज़ करीब अड़तीस माइक्रोसेकंड आगे निकल
+      जाती हैं।
+    facts: [gps-fast]
+    direction: curious
+  - id: slowed
+    say: इसीलिए उन्हें भेजने से पहले ही, थोड़ा धीमा कर दिया जाता है।
+    facts: [gps-set]
+    direction: matter-of-fact
+- beat: the curtain closes
+  emotion: 0.4
+  intensity: 0.3
+  colors: ['#0E0A1E', '#E8C070']
+  feel: {kakudmi: neutral}
+  moments:
+  - id: moral
+    say: समय सबके लिए एक जैसा नहीं चलता। पर रुकता किसी के लिए नहीं।
+    kind: telling
+    direction: wise
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm

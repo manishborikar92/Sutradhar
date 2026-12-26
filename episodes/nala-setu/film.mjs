@@ -1,7 +1,7 @@
 // The film: a cast from the theatre library and a chain of plates, each starting on a word of the
-// narration. Write it from the beats, the script and the bible (docs/PRODUCTION.md, "The film");
+// narration. Write it from the story and the bible (docs/PRODUCTION.md, "The film");
 // the director (theatre/stage/direct.mjs) chooses every shot's size, angle, move and transition
-// from the story's beats unless a plate fixes them.
+// from the story's scenes unless a plate fixes them.
 import { humanoid } from '../../theatre/rig/humanoid.mjs';
 import { film, chain } from '../../theatre/film.mjs';
 import { shoot } from '../../theatre/stage/direct.mjs';
