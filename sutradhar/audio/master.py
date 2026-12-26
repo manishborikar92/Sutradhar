@@ -40,22 +40,38 @@ def _measure_chain(src: Path, chain: str) -> float:
     return float(m.group(1))
 
 
+def delivered(path: Path) -> float:
+    """The true peak of a track once it is the AAC the film carries (theatre/render.mjs): the encoder rounds
+    waves off, and a sharp one can come back higher than it went in."""
+    aac = path.with_suffix(".delivered.m4a")
+    try:
+        p = _ff(["-y", "-i", str(path), "-c:a", "aac", "-b:a", "256k", str(aac)])
+        if p.returncode:
+            raise RuntimeError("encoding failed: " + p.stderr[-400:])
+        return measure(aac)["true_peak_dbtp"]
+    finally:
+        aac.unlink(missing_ok=True)
+
+
 def master(src: Path, out: Path, lufs: float = -14.0, true_peak: float = -1.5) -> dict:
-    """Master src to out at the target loudness; returns the measured result."""
-    lim = round(10 ** ((true_peak - 0.5) / 20), 3)
-    limiter = LIMIT.format(lim=lim)
-    gain = 0.0
+    """Master src to out at the target loudness; returns the measured result. The peak is held as the
+    viewer gets it: where the encoder overshoots, the limiter comes down by as much."""
+    ceiling, gain = true_peak - 0.5, 0.0
     for _ in range(4):
-        got = _measure_chain(src, f"volume={gain}dB,{limiter}")
-        if abs(got - lufs) < 0.15:
+        limiter = LIMIT.format(lim=round(10 ** (ceiling / 20), 3))
+        for _ in range(4):
+            got = _measure_chain(src, f"volume={gain}dB,{limiter}")
+            if abs(got - lufs) < 0.15:
+                break
+            gain = round(gain + (lufs - got), 2)
+        p = _ff(["-y", "-i", str(src), "-af", f"volume={gain}dB,{limiter}", "-ar", "48000", "-c:a", "pcm_s16le", str(out)])
+        if p.returncode:
+            raise RuntimeError("mastering failed: " + p.stderr[-400:])
+        over = (peak := delivered(out)) - true_peak
+        if over <= 0:
             break
-        gain = round(gain + (lufs - got), 2)
-    p = _ff(["-y", "-i", str(src), "-af", f"volume={gain}dB,{limiter}", "-ar", "48000", "-c:a", "pcm_s16le", str(out)])
-    if p.returncode:
-        raise RuntimeError("mastering failed: " + p.stderr[-400:])
-    res = measure(out)
-    res["gain_db"] = gain
-    return res
+        ceiling -= over + 0.1
+    return {**measure(out), "gain_db": gain, "delivered_peak_dbtp": peak}
 
 
 if __name__ == "__main__":  # pragma: no cover
