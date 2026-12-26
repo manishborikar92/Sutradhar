@@ -177,7 +177,8 @@ def gate_action(facts: dict) -> GateResult:
                     bad.add("hands_hold", t, f"{act['by']}'s {kind} does not reach {act['to'] or 'its mark'}")
             if not (by and to):
                 continue
-            gap = abs(by["x"] - to["x"]) / ((by["tall"] + to["tall"]) / 2)
+            vast = by.get("vast") or to.get("vast")  # one who fills the sky: the other's height is the measure
+            gap = abs(by["x"] - to["x"]) / (min(by["tall"], to["tall"]) if vast else (by["tall"] + to["tall"]) / 2)
             if gap < APART.get(kind, 0):
                 bad.add("room_to_act", t, f"{by['id']} and {to['id']} stand too close: {APART[kind]} body heights or more to {kind}")
             for q, o in ((by, to), (to, by)):
@@ -185,7 +186,7 @@ def gate_action(facts: dict) -> GateResult:
                     bad.add("face_each_other", t, f"{q['id']} is turned away from {o['id']}")
             if abs(by["ground"] - to["ground"]) > ONE_GROUND * to["tall"] and not (by["aloft"] or to["aloft"]):
                 bad.add("one_ground", t, f"{by['id']} and {to['id']} do not stand on the same ground")
-            if not 1 - SAME_SIZE <= by["u"] / to["u"] <= 1 + SAME_SIZE:
+            if not vast and not 1 - SAME_SIZE <= by["u"] / to["u"] <= 1 + SAME_SIZE:
                 bad.add("size_holds", t, f"{max(by, to, key=lambda q: q['u'])['id']} is drawn too big beside {min(by, to, key=lambda q: q['u'])['id']}")
             for q in (by, to):
                 if not _in_frame(q, size):
@@ -265,11 +266,12 @@ def _shadow(bad: _Faults, t: float, q: dict, mine: list[dict], light) -> None:
 
 
 def _sizes(bad: _Faults, frames: list[dict]) -> None:
-    """Two who stand on the same ground keep the same size beside each other all through the film."""
+    """Two who stand on the same ground keep the same size beside each other all through the film; one who is `vast` has none to keep."""
     seen: dict[tuple, list[tuple[float, float]]] = defaultdict(list)
     for f in frames:
-        for i, a in enumerate(f["figures"]):
-            for b in f["figures"][i + 1 :]:
+        figures = [q for q in f["figures"] if not q.get("vast")]
+        for i, a in enumerate(figures):
+            for b in figures[i + 1 :]:
                 if a["id"] and b["id"] and a["id"] != b["id"] and abs(a["ground"] - b["ground"]) <= ONE_GROUND * b["tall"]:
                     p, q = sorted((a, b), key=lambda x: x["id"])
                     seen[p["id"], q["id"]].append((f["t"], p["u"] / q["u"]))

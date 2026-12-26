@@ -27,7 +27,7 @@ export function figure(fr, rig, pose, { ground, alpha = 1, posed = null, aloft =
   fr.facts.figures.push({
     id, x: round(x), ground: round(ground), u: Math.round(u * 1000) / 1000, tall: round(ground - crown[1]), dir: pose.root.flip ? -1 : 1,
     head: pt(head), r: round(r), chest: pt(at('torso', [32, -110])), hands: { F: pt(at('handF', PALM)), B: pt(at('handB', PALM)) },
-    holds: { F: hold('F'), B: hold('B') }, pose: posed, aloft,
+    holds: { F: hold('F'), B: hold('B') }, pose: posed, aloft, ...(rig.identity?.vast ? { vast: true } : {}),
     seen: { head: pt(px(m, head)), r: round(r * k), box: [round(feet[0] - 80 * u * k), round(top[1]), round(feet[0] + 80 * u * k), round(feet[1])] },
   });
 }

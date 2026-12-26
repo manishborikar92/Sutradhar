@@ -34,6 +34,8 @@ export const MARKS = {
   'kirita crown': (c) => c.crown?.type === 'kirita',
   'jata-mukuta': (c) => c.crown?.type === 'jatamukuta',
   'jata with the crescent': (c) => c.crown?.type === 'jata' && (c.crown.moon ?? 1) > 0,
+  'high jata': (c) => c.crown?.type === 'jata' && !(c.crown.moon ?? 1) && !c.crown.feathers,
+  'horns': (c) => c.crown?.type === 'horns',
   'karanda crown': (c) => c.crown?.type === 'karanda',
   'peacock feathers': (c) => (c.crown?.feathers ?? 0) > 0,
   'flame crown': (c) => c.crown?.type === 'flame',
@@ -81,6 +83,7 @@ export const MARKS = {
   'holds a discus': (c) => held(c, 'chakra'),
   'holds a sword': (c) => held(c, 'sword'),
   'holds a trishul': (c) => held(c, 'trishul'),
+  'holds a hammer': (c) => held(c, 'hammer'),
   'holds a vajra': (c) => held(c, 'vajra'),
   'yellow garment': (c) => { const [r, g, b] = rgb(c.garment?.color); return r > 200 && g > 160 && b < 90; },
 };

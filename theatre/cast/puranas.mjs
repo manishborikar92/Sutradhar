@@ -206,3 +206,63 @@ export const shani = character({
   sash: '#454c5a',
   holds: { B: 'bow' },
 });
+
+export const dadhichi = character({
+  id: 'dadhichi',
+  about: "Dadhichi (Dadhicha), the high-souled rishi across the Saraswati whose bones became Indra's vajra: a lean, upright ascetic and a worshipper of Shiva, his matted locks bound up high, ash on his brow, in bark cloth and no ornament but a mala (Mahabharata, Vana Parva 100; Shiva Purana, Shatarudra Samhita 24).",
+  marks: ['high jata', 'long beard', 'white beard', 'tripundra', 'bark cloth', 'no ornaments', 'holds a mala'],
+  plain: true,
+  skin: '#c08a5c',
+  hair: { color: '#8d7f70', style: 'mane', length: 62 },
+  face: { tilak: 'lines', beard: { color: '#dcd5c6', style: 'long' }, calm: true, eye: 1.08 },
+  crown: { type: 'jata', color: '#8d7f70', height: 58, moon: 0 },
+  garment: { color: '#c9803c', pattern: 'bark', motif: 'none', border: '#7a4a22', pleat: '#a8652c', length: 150 },
+  thread: '#fff4dc',
+  holds: { B: 'mala' },
+  build: { chest: 1.0, waist: 0.9, limb: 0.92 },  // worn thin by penance, and straight
+});
+
+export const tvashtri = character({
+  id: 'tvashtri',
+  about: "Tvashtri, the craftsman of the gods, who shaped the vajra from the sage's bones with great care: copper-skinned, thick in the arm, his beard trimmed for the fire, a hammer in his hand (Mahabharata, Vana Parva 100).",
+  marks: ['holds a hammer', 'karanda crown', 'full beard', 'dark beard', 'heavy build', 'curled hair'],
+  skin: '#b8683e',
+  hair: { color: '#3a2318', style: 'curls', length: 14 },
+  face: { moustache: 1.5, tilak: 'dot', beard: { color: '#4a2c1c' }, earJewel: '#2f8f86', ear: { rim: 'dots', drop: 'bead' } },
+  crown: { type: 'karanda', tiers: 3, height: 48, jewel: '#2f8f86' },
+  garment: { color: '#22606a', border: '#e2b13a', pleat: '#e08a3a', dots: '#e2b13a', motif: 'diamonds', length: 118 },
+  sash: '#e08a3a',
+  holds: { B: 'hammer' },
+  build: { chest: 1.16, waist: 1.12, limb: 1.24 },
+});
+
+export const vritra = character({
+  id: 'vritra',
+  about: 'Vritra, lord of the asuras who beat the gods: vast enough to fill the earth and the sky, dark, decked in gold (Mahabharata, Vana Parva 100-101; Shiva Purana, Shatarudra Samhita 24).',
+  marks: ['horns', 'fangs', 'wild hair', 'dark skin', 'heavy build', 'heavy moustache', 'full beard', 'holds a mace'],
+  skin: '#5b3f63',
+  vast: true,
+  headScale: 1.18,
+  build: { chest: 1.36, waist: 1.2, limb: 1.4, arm: 1.08, leg: 1.02 },
+  hair: { color: '#24161f', style: 'wild' },
+  face: { moustache: 2.4, curl: true, fierce: true, fangs: true, beard: { color: '#24161f' }, earJewel: '#e0482c', ear: { rim: 'petals', drop: 'point' } },
+  crown: { type: 'horns', horn: '#dcc49a', jewel: '#e0482c' },
+  garment: { color: '#7d1f26', border: '#e7b53c', pleat: '#e7b53c', dots: '#e7b53c', flare: 1.1, length: 124 },
+  sash: '#e7b53c',
+  jewel: '#e0482c',
+  holds: { B: 'mace' },
+});
+
+/** Vritra's host, extras who stand together: small horns, bared teeth, one cut in four colourings. */
+export const asura = kin('asura', 4, (k) => ({
+  id: `asura${k}`,
+  about: "A soldier of Vritra's host: horned and fierce, gold at the throat, armed for the assault on heaven (Mahabharata, Vana Parva 100).",
+  skin: ['#7a4038', '#4f6070', '#6c6a38', '#77706e'][k],
+  thread: '#3a2418',
+  hair: { color: ['#1c1416', '#5a1f18', '#1f1a14', '#2a1826'][k], style: k % 2 ? 'curls' : 'mane', length: 26 },
+  face: { moustache: 1.6 + (k % 2) * 0.5, fierce: true, fangs: true, earJewel: '#c8402c' },
+  crown: { type: 'horns', span: 0.56, horn: ['#cbb488', '#e0d2ae', '#a8906a', '#d8bf94'][k], jewel: ['#2f8f86', '#c8402c', '#7a3f8f', '#e07b2c'][k] },
+  garment: { color: ['#2c3440', '#6a1f24', '#3a2440', '#28402f'][k], border: '#c99a34', pleat: '#c99a34', pattern: k % 2 ? 'tiger' : undefined, length: 104 },
+  holds: { B: k === 2 ? 'mace' : 'sword' },
+  build: { chest: 1.12 + (k % 2) * 0.05, waist: 1.08, limb: 1.14 },
+}));

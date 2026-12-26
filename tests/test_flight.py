@@ -19,10 +19,15 @@ const { seaCliff } = await import('./theatre/sets/seacliff.mjs');
 const { sunSky } = await import('./theatre/sets/sunsky.mjs');
 const { lankaIsle, ashokaGrove } = await import('./theatre/sets/lanka.mjs');
 const { nearSun } = await import('./theatre/sets/nearsun.mjs');
+const { hermitage } = await import('./theatre/sets/hermitage.mjs');
+const { heavenWar } = await import('./theatre/sets/heavenwar.mjs');
+const { forge } = await import('./theatre/sets/forge.mjs');
 const SETS = {
   cliff: (fr, t) => seaCliff(fr, t, { ground: H * 0.75 }), cave: (fr, t) => seaCliff(fr, t, { ground: H * 0.75, cave: W * 0.4, gold: 1 }),
   sky: (fr, t) => sunSky(fr, t, {}), falling: (fr, t) => sunSky(fr, t, { heat: 0.4, rise: -0.4 }), fire: (fr, t) => sunSky(fr, t, { heat: 1, bank: null }),
   isle: (fr, t) => lankaIsle(fr, t, {}), grove: (fr, t) => ashokaGrove(fr, t, { ground: H * 0.75 }), sun: (fr, t) => nearSun(fr, t, {}),
+  hermitage: (fr, t) => hermitage(fr, t, {}), river: (fr, t) => hermitage(fr, t, { hour: 'evening', home: null }), war: (fr, t) => heavenWar(fr, t, {}),
+  heaven: (fr, t) => heavenWar(fr, t, { mood: 'peace', ground: null }), forge: (fr, t) => forge(fr, t, {}),
 };
 const shot = (draw, cam = {}, t = 1) => {
   const fr = new Frame(); fr.begin(); fr.cam = { x: W / 2, y: H / 2, zoom: 1, ...cam };

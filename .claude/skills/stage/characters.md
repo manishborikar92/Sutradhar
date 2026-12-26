@@ -30,9 +30,9 @@ export const name = character({
 - The rig's vocabulary is wide on purpose: hair (`fall`, `cap`, `curls`, `mane`, `wild`, `braid`,
   `veil`, a `streak` of grey), beards (`full`, `long`, `short`), moustaches (with a `curl`),
   crowns (`tiered`, with its own `tiers`, `plume` and `finial` when a design needs them, `kirita`,
-  `jatamukuta`, `jata`, `flame`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
+  `jatamukuta`, `jata`, `flame`, `horns`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
   `upper` cloth (`shawl` or the sacrificer's `hide`), a star `tikka`, and what each hand
-  `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow, vajra). Someone who has given up the
+  `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow, vajra, hammer). Someone who has given up the
   world is `plain` (no gold at all, a cord for a belt) in a `bark` garment, a bare head's hair grown to the
   `brow`. A character the vocabulary
   cannot tell apart is a reason to add to it in `theatre/rig/humanoid.mjs`, never to settle for a

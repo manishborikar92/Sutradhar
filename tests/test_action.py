@@ -134,6 +134,14 @@ PLANTED = [
 ]
 
 
+def test_one_who_fills_the_sky_has_no_size_to_keep(said):
+    facts = copy.deepcopy(said)
+    for f in facts["frames"]:
+        if f["shot"] == GIFT:
+            on("daksha", lambda q: (grow(q), q.update(vast=True)))(f)
+    assert "size_holds" not in failed(facts)
+
+
 @pytest.mark.parametrize(("shot", "fault", "check"), [p[1:] for p in PLANTED], ids=[p[0] for p in PLANTED])
 def test_a_planted_mistake_is_caught(said, shot, fault, check):
     facts = copy.deepcopy(said)

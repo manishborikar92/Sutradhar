@@ -13,7 +13,7 @@
 // 'stern' | 'lift'), the mouth's opening 0..1 and a smile -1..1.
 import { Rig } from './rig.mjs';
 import { paint as basePaint, topLight, dots, poly, curve, line } from './paint.mjs';
-import { prng, shade, rgba, drift, DEG, TAU } from '../core/math.mjs';
+import { prng, shade, rgba, drift, clamp, DEG, TAU } from '../core/math.mjs';
 import { marigolds } from '../props/flora.mjs';
 import { check } from '../cast/canon.mjs';
 
@@ -239,6 +239,24 @@ function crownFlame(ctx, c, opts) {
     for (let x = -26; x <= 28; x += 9) { ctx.beginPath(); ctx.arc(x, -66, 3.4, 0, TAU); ctx.fillStyle = c.jewel || '#c03a24'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * LW; ctx.stroke(); }
     ctx.beginPath(); ctx.arc(2, -88, 8, 0, TAU); paint(ctx, CREAM, opts, { width: 2 });
   }
+}
+
+/** An asura's horns, sweeping back and up from a studded band at the brow: `span` how far they reach. */
+function crownHorns(ctx, c, opts) {
+  const horn = c.horn || '#d8c7a0', k = c.span ?? 1;
+  for (const [x, lean, s, dark] of [[20, 0.5, 0.86, -0.22], [-18, -0.12, 1, 0]]) { // the far one first
+    ctx.save(); ctx.translate(x, -70); ctx.rotate(lean); ctx.scale(s * k, s * k);
+    const edge = () => { ctx.beginPath(); ctx.moveTo(-13, 6); ctx.bezierCurveTo(-34, -24, -46, -66, -18, -108); ctx.bezierCurveTo(-22, -70, -2, -40, 13, 4); ctx.closePath(); };
+    edge(); paint(ctx, shade(horn, dark), opts, { width: 3 / (s * k), grad: opts.mono ? null : topLight(ctx, shade(horn, dark), -108, 6, 0.3) });
+    if (!opts.mono) { ctx.save(); edge(); ctx.clip(); for (let i = 0; i < 6; i++) { const y = -4 - i * 13; ctx.beginPath(); ctx.moveTo(-50, y - 6); ctx.quadraticCurveTo(-20, y + 8, 16, y); ctx.strokeStyle = rgba(INK, 0.4); ctx.lineWidth = 2; ctx.stroke(); } ctx.restore(); }
+    ctx.restore();
+  }
+  const col = c.color || GOLD;
+  poly(ctx, [[-32, -56], [-30, -76], [-12, -80], [4, -92], [18, -80], [34, -76], [36, -56]]);
+  paint(ctx, col, opts, { grad: opts.mono ? null : topLight(ctx, col, -92, -56, 0.2) });
+  if (opts.mono) return;
+  for (let x = -25; x <= 30; x += 9) { ctx.beginPath(); ctx.arc(x, -64, 3, 0, TAU); ctx.fillStyle = CREAM; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = LW; ctx.stroke(); }
+  ctx.beginPath(); ctx.arc(4, -78, 5.6, 0, TAU); paint(ctx, c.jewel || RED, opts, { width: 1.8 });
 }
 
 /** A kirita: a king's tall crown, a jewelled cylinder rising from a band, ribbed and banded in
@@ -819,6 +837,14 @@ export function weapon(ctx, kind, opts, across = true) {
       paint(ctx, GOLD, opts, { width: 2.2, grad: opts.mono ? null : topLight(ctx, GOLD, -160, -118, 0.3) });
       ctx.beginPath(); ctx.arc(0, -140, 4.4, 0, TAU); paint(ctx, RED, opts, { width: 1.4 });
     }
+  } else if (kind === 'hammer') {
+    // a smith's hammer, its head above the fist
+    ctx.save(); ctx.translate(0, 16); ctx.rotate(Math.PI);
+    ctx.beginPath(); ctx.roundRect(-5, -34, 10, 150, 4); paint(ctx, '#8a5a2b', opts, { width: 2.4 });
+    poly(ctx, [[-34, 98], [22, 94], [34, 104], [34, 130], [22, 140], [-34, 136]]);
+    paint(ctx, '#8f98a6', opts, { width: 2.6, grad: opts.mono ? null : topLight(ctx, '#8f98a6', 94, 140, 0.3) });
+    for (const x of [-22, 12]) { ctx.beginPath(); ctx.rect(x, 96, 6, 42); paint(ctx, GOLD, opts, { width: 1.6 }); }
+    ctx.restore();
   } else if (kind === 'vajra') {
     // the thunderbolt gripped at its middle: at each end three prongs that close on a point
     for (const e of [-1, 1]) {
@@ -1232,6 +1258,7 @@ function crown(ctx, id, opts, pose) {
   } else if (c.type === 'feathers') crownFeathers(ctx, c, opts, t);
   else if (c.type === 'karanda') crownKaranda(ctx, c, opts);
   else if (c.type === 'kirita') crownKirita(ctx, c, opts);
+  else if (c.type === 'horns') crownHorns(ctx, c, opts);
   else if (c.type === 'jatamukuta') crownJataMukuta(ctx, c, opts);
 }
 
@@ -1387,6 +1414,27 @@ function frayed(ctx, run, color, o, seed = 5) {
 
 // ------------------------------------------------------------------ the dhoti
 
+/** The cloth of one who sits with the legs crossed: one piece over both knees, the near shin a fold across it, the fall laid in the lap. */
+function lapCloth(ctx, g, d, o, L) {
+  const w = d.waist, k = 0.9 + 0.1 * L, color = g.color;
+  const pts = [[-57 * w, 4], [-72 * w, 30], [-96, 62], [-88, 88 * k], [-40, 99 * k], [30, 101 * k], [98, 97 * k], [134, 80 * k], [128, 56], [96, 36], [57 * w, 4]];
+  const hem = [[-88, 86 * k], [-40, 94 * k], [30, 96 * k], [98, 92 * k], [131, 78 * k]];
+  if (g.pattern === 'bark' && !o.mono) frayed(ctx, hem, shade(color, -0.1), o, 7);
+  curve(ctx, pts, true, 0.24); fill(ctx, color, o, { y0: 0, y1: 104 * k });
+  if (o.mono) return;
+  ctx.save(); curve(ctx, pts, true, 0.24); ctx.clip();
+  if (g.pattern === 'bark') barkGrain(ctx, -100, 136, 6, 104 * k, o);
+  else if ((g.motif ?? 'rosettes') !== 'none') for (let y = 26; y < 90; y += 20) for (let x = -92; x < 130; x += 20) { ctx.beginPath(); ctx.arc(x + (Math.round(y / 20) % 2 ? 10 : 0), y, 2.2, 0, TAU); ctx.fillStyle = rgba(g.dots || CREAM, 0.6); ctx.fill(); }
+  ctx.beginPath(); ctx.moveTo(-90, 84 * k); ctx.bezierCurveTo(-30, 52, 60, 48, 132, 66); ctx.lineTo(140, 120); ctx.lineTo(-100, 120); ctx.closePath(); ctx.fillStyle = rgba(INK, 0.13); ctx.fill();
+  if (g.pattern !== 'bark') { curve(ctx, hem, false, 0.3); ctx.strokeStyle = INK; ctx.lineWidth = 16.5; ctx.stroke(); ctx.strokeStyle = g.border || GOLD; ctx.lineWidth = 13; ctx.stroke(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-86, 82 * k); ctx.bezierCurveTo(-30, 52, 60, 48, 128, 64); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.stroke(); // the near shin
+  for (const [x0, x1, y1] of [[-30, -54, 58], [22, 52, 46], [40, 86, 46]]) line(ctx, [[x0, 10], [(x0 + x1) / 2, 26], [x1, y1]], rgba(INK, 0.4), 1.6, o);
+  const pc = typeof g.pleat === 'object' ? g.pleat.color : g.pleat || g.border || GOLD;
+  poly(ctx, [[-3, 6], [4, 6], [16, 50], [10, 56], [4, 51], [-2, 58], [-8, 52], [-13, 55]]); fill(ctx, pc, o, { width: 1.8, y0: 6, y1: 58 });
+  curve(ctx, pts, true, 0.24); ctx.strokeStyle = INK; ctx.lineWidth = W; ctx.stroke();
+}
+
 /**
  * The dhoti: two panels from the belt to the knee (or lower, by `length`), split at the front over
  * the legs, each hem edged by `border` and rising to the split; a pleated fall hangs in the split.
@@ -1398,6 +1446,7 @@ function dhoti(ctx, id, d, o, pose, dims) {
   const j = pose.j || {};
   const L = (g.length ?? 112) / 112;           // how far down the leg the cloth falls
   const wx = d.waist * (g.flare ?? 1);
+  if (Math.max(j.thighF || 0, j.thighB || 0) < -60) return lapCloth(ctx, g, d, o, L);
   const fit = ([x, y]) => [x * (y > 10 ? wx : d.waist), y > 8 ? 8 + (y - 8) * L : y];
   const hemAt = (side, sx) => {
     const a = ((j['thigh' + side] || 0) - dims.rest[side]) * 0.6;
