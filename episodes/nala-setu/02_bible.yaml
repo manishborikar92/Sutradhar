@@ -1,25 +1,46 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "an army with all the strength in the world stands before water, and the answer has been sitting in its own ranks the whole time, with a mallet on his back"
+palette: ["#14243A", "#41728C", "#DC8A2E", "#3FA39C", "#DE4A30", "#DCCFB2", "#FFD27A", "#A08E78"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: rama, identity: rama, role: "on the left, looking right, the way to Lanka; he asks before he commands, and he is the first to see what a builder is worth", names: ["राम", "श्रीराम"] }
+  - { id: ocean, identity: samudra, role: "on the right, up out of the water: silent, then humble, then the one who points", names: ["सागर देवता"] }
+  - { id: nala, identity: nala, role: "one pale monkey in every crowd, his tools on his back, whom nobody notices until he is named", names: ["नल"] }
+  - { id: monkeys, identity: "vanara(0)", role: "loud, brave and in a hurry", names: ["वानर", "वानरों"] }
+  - { id: lakshmana, identity: lakshmana, role: "always a step behind his brother", names: [] }
+  - { id: bears, identity: "riksha(0)", role: "the heavy half of the army, no swimmers", names: ["भालुओं"] }
+  - { id: sita, identity: sita, role: "far away across the water, waiting", names: ["सीता"] }
+  - { id: vishwakarma, identity: tvashtri, role: "the craftsman of the gods, seen in a round of light over his son", names: ["विश्वकर्मा"] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: bridge, set: openSea, what: "the bridge running out over a dusk sea to the horizon" }
+  - { id: grove, set: ashokaGrove, what: "the ashoka grove in Lanka" }
+  - { id: coast, set: seaShore, what: "the beach the army marches along, the sea beside it" }
+  - { id: far, set: lankaIsle, what: "the sea with Lanka small on its edge" }
+  - { id: shore, set: seaShore, what: "the same beach at the water's edge, where the talking is done" }
+  - { id: trade, set: openSea, what: "the merchants' road over a bright sea" }
+  - { id: night, set: seaShore, what: "the shore under the moon, where Rama lies down and the Ocean stands up" }
+  - { id: burnt, set: dryBed, what: "the floor of the sea if the arrows had flown" }
+  - { id: camp, set: seaShore, what: "the sleeping army a little way along the beach" }
+  - { id: deep, set: underSea, what: "under the water, where he holds up whatever is laid on it" }
+  - { id: morning, set: seaShore, what: "the beach at first light" }
+  - { id: works, set: openSea, what: "the bridge from its side, growing stone by stone" }
+  - { id: strait, set: shoals, what: "the shoals between Rameswaram and Mannar today, from high above" }
+  - { id: dark, set: film, what: "a dark cloth under one lamp: the book" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, veena, jaltarang, bansuri, ravanhatta, santoor, swarmandal, shankh, temple bell, dholak, low drum, damru]
+  lead: veena
+  mode: yaman
+  tonic: C
+  tempo: 88
+  meter: "8 (keherwa)"
+  form: "Yaman, open like the horizon: a veena walks with the army and stops at the water; a single flute through the fast; bowls of water struck for the Ocean, with a conch when he rises; a dholak that begins as mallets on stone and becomes the march across; veena and water together for the name"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - stones splashing into deep water
+  - the slow wash of a night sea
+  - a mallet on rock
+  - a thousand feet on a causeway

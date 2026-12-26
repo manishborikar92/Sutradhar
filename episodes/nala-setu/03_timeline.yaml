@@ -1,12 +1,69 @@
-# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
-# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
-# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
-# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: wood, grass and stone each strike the water on their own word, and the light finds Nala on his.
+bpm: 88
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
-pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: riddle, t: [hook], mood: wonder, pace: slow, environment: breeze }
+  - { id: march, t: [army], mood: sorrow, pace: mid, environment: breeze }
+  - { id: water, t: [ask], mood: sorrow, pace: slow, environment: breeze }
+  - { id: boast, t: [boast], mood: joy, pace: mid, environment: breeze }
+  - { id: boats, t: [boats], mood: calm, pace: mid, environment: breeze }
+  - { id: fast, t: [fast], mood: calm, pace: still, environment: crickets }
+  - { id: ocean, t: [vision], mood: divine, pace: slow, environment: "" }
+  - { id: arrows, t: [demand], mood: tension, pace: mid, environment: "" }
+  - { id: hands, t: [hands], mood: sorrow, pace: slow, environment: breeze }
+  - { id: named, t: [nala], mood: wonder, pace: slow, environment: crickets }
+  - { id: float, t: [float], mood: divine, pace: slow, environment: "" }
+  - { id: trust, t: [trust], mood: joy, pace: slow, environment: breeze }
+  - { id: build, t: [bridge], mood: joy, pace: fast, environment: "" }
+  - { id: name, t: [name], mood: wonder, pace: slow, environment: breeze }
+  - { id: shoals, t: [truly], mood: calm, pace: slow, environment: breeze }
+  - { id: moral, t: [moral], mood: joy, pace: mid, environment: breeze }
+  - { id: curtain, t: [curtain], mood: joy, pace: mid, environment: "" }
+cues: {}
+events:
+  - { id: bridge-seen, type: rumble, sync: word, line: hook, word: पुल, occurrence: 1, gain: 0.35 }
+  - { id: book-opens, type: cloth, sync: word, line: hook, word: महाभारत, occurrence: 1, gain: 0.35 }
+  - { id: whose, type: chime, sync: word, line: hook, word: किसके, occurrence: 1, gain: 0.35, priority: story }
+  - { id: sita-waits, type: soul, sync: word, line: army, word: सीता, occurrence: 1, gain: 0.3 }
+  - { id: army-comes, type: stamp, sync: word, line: army, word: वानरों, occurrence: 1, gain: 0.45, priority: story }
+  - { id: halts, type: step, sync: word, line: army, word: तट, occurrence: 1, gain: 0.5 }
+  - { id: only-water, type: splash, sync: word, line: ask, word: पानी, occurrence: 1, gain: 0.4, priority: story }
+  - { id: leap, type: whoosh, sync: word, line: boast, word: पार, occurrence: 1, gain: 0.45, priority: story }
+  - { id: cannot, type: thud, sync: word, line: boast, word: नहीं, occurrence: 1, gain: 0.3 }
+  - { id: boat-sinks, type: splash, sync: word, line: boats, word: नावें, occurrence: 1, gain: 0.5, priority: story }
+  - { id: ships-pass, type: cloth, sync: word, line: boats, word: व्यापारियों, occurrence: 1, gain: 0.35 }
+  - { id: no-food, type: clink, sync: word, line: fast, word: छोड़, occurrence: 1, gain: 0.25 }
+  - { id: lies-down, type: cloth, sync: word, line: fast, word: लेट, occurrence: 1, gain: 0.3 }
+  - { id: sea-stirs, type: rumble, sync: word, line: vision, word: सागर, occurrence: 1, gain: 0.55 }
+  - { id: ocean-rises, type: impact, sync: word, line: vision, word: दर्शन, occurrence: 1, gain: 0.6, priority: story }
+  - { id: asks-way, type: step, sync: word, line: demand, word: रास्ता, occurrence: 1, gain: 0.3 }
+  - { id: bow-drawn, type: bow, sync: word, line: demand, word: बाणों, occurrence: 1, gain: 0.5, priority: story }
+  - { id: sea-burnt, type: impact, sync: word, line: demand, word: सुखा, occurrence: 1, gain: 0.55, priority: story }
+  - { id: folds-hands, type: splash, sync: word, line: hands, word: हाथ, occurrence: 1, gain: 0.3 }
+  - { id: bow-lowered, type: wood, sync: word, line: hands, word: नहीं, occurrence: 1, gain: 0.3 }
+  - { id: sea-parts, type: whoosh, sync: word, line: hands, word: हट, occurrence: 1, gain: 0.55, priority: story }
+  - { id: every-bow, type: bow, sync: word, line: hands, word: धनुष, occurrence: 1, gain: 0.5, priority: story }
+  - { id: light-falls, type: soul, sync: word, line: nala, word: नल, occurrence: 1, gain: 0.5, priority: story }
+  - { id: craftsman, type: clink, sync: word, line: nala, word: विश्वकर्मा, occurrence: 1, gain: 0.45 }
+  - { id: wood-falls, type: splash, sync: word, line: float, word: लकड़ी, occurrence: 1, gain: 0.45, priority: story }
+  - { id: grass-falls, type: splash, sync: word, line: float, word: घास, occurrence: 1, gain: 0.3 }
+  - { id: stone-falls, type: splash, sync: word, line: float, word: पत्थर, occurrence: 1, gain: 0.6, priority: story }
+  - { id: caught, type: soul, sync: word, line: float, word: थामे, occurrence: 1, gain: 0.45, priority: story }
+  - { id: called, type: step, sync: word, line: trust, word: बुलाया, occurrence: 1, gain: 0.35 }
+  - { id: on-shoulder, type: soul, sync: word, line: trust, word: भरोसा, occurrence: 1, gain: 0.4, priority: story }
+  - { id: takes-mallet, type: wood, sync: word, line: trust, word: सकते, occurrence: 1, gain: 0.45 }
+  - { id: stones-pour, type: rumble, sync: word, line: bridge, word: पुल, occurrence: 1, gain: 0.6, priority: story }
+  - { id: reaches, type: chime, sync: word, line: bridge, word: लंबा, occurrence: 1, gain: 0.35 }
+  - { id: all-across, type: stamp, sync: word, line: bridge, word: सेना, occurrence: 1, gain: 0.5, priority: story }
+  - { id: book-again, type: cloth, sync: word, line: name, word: महाभारत, occurrence: 1, gain: 0.35 }
+  - { id: it-is-nala, type: impact, sync: word, line: name, word: नल, occurrence: 1, gain: 0.5, priority: story }
+  - { id: shoals-lit, type: soul, sync: word, line: truly, word: कतार, occurrence: 1, gain: 0.35 }
+  - { id: ram-setu, type: chime, sync: word, line: truly, word: राम, occurrence: 1, gain: 0.3 }
+  - { id: nal-setu, type: chime, sync: word, line: truly, word: नल, occurrence: 1, gain: 0.35, priority: story }
+  - { id: moves-on, type: stamp, sync: word, line: moral, word: आगे, occurrence: 1, gain: 0.4 }
+  - { id: stone-laid, type: thud, sync: word, line: moral, word: हाथ, occurrence: 1, gain: 0.45, priority: story }
+  - { id: curtain-moves, type: cloth, t: [curtain, 6], gain: 0.35 }
+pauses: []
+bridges: []
