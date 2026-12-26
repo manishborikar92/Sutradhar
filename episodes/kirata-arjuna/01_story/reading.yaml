@@ -1,0 +1,50 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+script: 1c9bd2bccc68
+round: 1
+by: a clean helper
+stops: []
+whole:
+  retell: 'Arjuna is doing penance in the Himalayas to win divine weapons when he and a mountain hunter both shoot
+    the same boar and fight over whose kill it is. The hunter shrugs off every weapon and knocks him out, and when
+    Arjuna wakes and garlands a clay Shiva, the garland turns up on the hunter''s head: he was fighting Shiva himself.
+    Shiva, pleased with his courage, gives him the Pashupata weapon.'
+  chooser: 'no one: Arjuna refuses to give up the boar and keeps attacking out of pride, but he never weighs one
+    thing against another, and the defeat costs him nothing because he is rewarded at once'
+  over_at: pashupat
+  cut:
+  - line: penance
+    why: The penance is already stated in line 3, and living on air never matters again.
+  - line: truly
+    why: A literary fact about Bharavi's epic stops the film just after its payoff and adds nothing to Arjuna's
+      story.
+  - line: moral
+    why: It preaches what line 18 has already said in Shiva's own words, that courage and patience won him over.
+  confusing:
+  - line: why
+    why: It says a war was coming but not which war, against whom, or what Arjuna loses without the weapons, so
+      a newcomer has no stakes.
+  - line: boar
+    why: The demon Mook arrives with no reason for wanting Arjuna dead, so he feels like a device to start the quarrel.
+  out_of_place:
+  - line: guise
+    why: It reveals that the hunter is Mahadev right after line 1 asks who he is, so the garland reveal in line
+      16 surprises only Arjuna and not the viewer.
+  - line: truly
+    why: '''And truly'' confirms something nobody claimed or doubted, and it wedges a book fact between Shiva''s
+      gift and the closing thought about Arjuna.'
+  missing:
+  - Why Shiva comes in disguise and fights him instead of simply granting the weapon.
+  - What Arjuna stands to lose if he fails, so that the fight matters.
+  - 'What Arjuna feels as each weapon fails: fear, shame or doubt, and a moment where he could give up and decides
+    not to.'
+  - What Parvati is there for, since she is introduced and never seen again.
+  shape:
+    opening: action
+    turn: reveal
+    ending: request
+  verdict: rewrite
+  why: The film asks who the hunter is and answers it itself in line 5, so the long fight becomes a list of failing
+    weapons with no mystery, no choice and no real stake, and the fine garland image is wasted.
+invented: []
+answers: {}

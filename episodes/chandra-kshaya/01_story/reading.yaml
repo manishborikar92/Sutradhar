@@ -1,0 +1,50 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+script: 3c9f32d1a092
+round: 1
+by: a clean helper
+stops: []
+whole:
+  retell: 'The Moon married 27 sisters but only ever stayed with Rohini, so their father Daksha cursed him to waste
+    away. As he faded the earth withered too, so he prayed to Shiva for six months, and Shiva softened the curse:
+    he shrinks for a fortnight, then grows back for a fortnight.'
+  chooser: 'no one: the Moon refuses to treat his wives equally without knowing the price, and then is simply told
+    where to go and is rescued; he never has to give up Rohini or anything else.'
+  over_at: boon
+  cut:
+  - line: complaint
+    why: The sisters only repeat to their father what lines 4 and 5 have just told us.
+  - line: somnath
+    why: It is temple information after the opening question has already been answered.
+  - line: prabhasa
+    why: It is a place-name explanation that repeats the recovery already given in line 16.
+  - line: crescent
+    why: It is one more add-on legend that changes nothing in the story.
+  - line: curtain
+    why: It is a second request to the viewer straight after the one in line 21.
+  confusing:
+  - line: shiva
+    why: It says the word cannot be undone and then that Shiva changed it, right after Daksha said it cannot be
+      changed, so the rule that makes the ending clever is blurred.
+  - line: truly
+    why: The 27-day circuit of the stars is a different matter from the waxing and waning the film set out to explain,
+      so it seems to prove something it does not.
+  out_of_place:
+  - line: prabhasa
+    why: The Moon gets his light back here, after line 16 has settled his fate and line 17 has already jumped to
+      today's temple; it belongs beside lines 15 and 16.
+  missing:
+  - 'What the Moon feels as he fades: fear, shame or regret, in a single scene of his own.'
+  - Rohini herself, who never speaks or acts though everything happens because of her.
+  - Whether he changes and goes back to the other 26 wives, since the wrong that started the story is never put
+    right.
+  - A hard choice or price that earns Shiva's mercy, beyond six months of prayer passed over in one line.
+  shape:
+    opening: question
+    turn: rescue
+    ending: request
+  verdict: rewrite
+  why: It is a summary in which the Moon does wrong, is punished and is rescued without choosing or learning anything,
+    so I do not care what happens to him, and the last quarter is only information and requests.
+invented: []
+answers: {}

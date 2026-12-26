@@ -1,0 +1,56 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+script: 18210ec5537e
+round: 1
+by: a clean helper
+stops: []
+whole:
+  retell: A hungry old vulture with burnt wings is about to feast on some despairing monkeys when he hears them
+    name his dead brother Jatayu. Long ago he burnt those wings shielding that brother from the sun, and when he
+    tells the monkeys where Sita is, his wings grow back as a sage had promised.
+  chooser: Sampati, in the flashback, chooses to spread his wings over his falling brother and loses them; in the
+    present he chooses nothing hard, because telling the monkeys about Sita costs him nothing and earns him his
+    wings.
+  over_at: regrow
+  cut:
+  - line: pledge
+    why: It turns the image of the new wings into a pep talk that adds no event or feeling.
+  - line: truly
+    why: A NASA probe has nothing to do with whether Sampati is healed or Sita is found.
+  - line: heat
+    why: Temperature figures continue the science lesson after the story has ended.
+  - line: moral
+    why: It preaches what line 17 has already shown.
+  - line: curtain
+    why: It is only a request to follow the channel.
+  confusing:
+  - line: name
+    why: He asks whether Jatayu was killed right after Angad has said that Jatayu gave his life.
+  - line: race
+    why: The jump from the news of the death to an old race has no link, since nobody asked about the wings and
+      he has not reacted to the loss.
+  - line: burnt
+    why: It says Jatayu fell far away but not whether Sampati knew he had survived or ever saw him again, which
+      is the heart of the brothers' story.
+  out_of_place:
+  - line: promise
+    why: A sage nobody has met appears from nowhere and announces the ending three lines before it happens, so the
+      wings growing back is no surprise.
+  - line: truly
+    why: '"And truly" claims to confirm something, but nothing before it was about a shield for a spacecraft, so
+      it breaks the ending.'
+  missing:
+  - 'Sampati''s grief: he learns his brother is dead and the script goes straight to backstory.'
+  - What becomes of his plan to eat the monkeys, a threat that is raised in line 5 and silently dropped.
+  - What the years without wings cost him, and whether he ever regretted shielding his brother.
+  - A hard choice in the present, so that helping the monkeys is more than collecting a promised reward.
+  shape:
+    opening: question
+    turn: reveal
+    ending: request
+  verdict: rewrite
+  why: The one strong act, the brother's shielding wings, is given away in line 1 and the healing is given away
+    in line 14, so nothing is left to discover, the grief is skipped, and the last quarter is a science fact, a
+    moral and a plug.
+invented: []
+answers: {}
