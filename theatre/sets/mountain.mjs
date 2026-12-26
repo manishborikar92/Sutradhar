@@ -1,6 +1,6 @@
-// A snow ledge high on the Himalaya at night: a great peak in the moonlight, ridges below it with cloud
+// A snow ledge high on the Himalaya, by the moon or by day: a great peak, ridges below it with cloud
 // between them, and a shelf of snow and black rock to stand on. Built in layers of depth like the
-// forest and sized by the picture; the moon lights every puppet that stands on it.
+// forest and sized by the picture; the moon or the sun lights every puppet that stands on it.
 import { W, H, LIGHT_SCALE } from '../core/frame.mjs';
 import { prng, drift, rgba, shade } from '../core/math.mjs';
 import { INK } from '../rig/paint.mjs';
@@ -50,14 +50,33 @@ function cloudSea(c, y, color, seed) {
   }
 }
 
-function floor(c, { ground, warm }) {
+// The hours of the mountain: by the moon, under a grey sky, or with the sun low and gold.
+const HOURS = {
+  moon: { far: ['#a9c0d2', '#9db6ca'], snow: '#dfe9ee', rock: '#33455c', dark: '#2b3850', ridge: '#7d97ae', ridgeRock: '#1b2a3e', mist: ['#7f9bb4', '#a9bccb'], floor: ['#c3d2de', '#8ea6bb', '#26384e'], glow: ['#ffe0a0', 0.5], warm: 0.4, light: { rim: '#fff0cc', shade: [14, 24, 52], warm: 0.18 } },
+  grey: { sky: ['#3d4c5c', '#66798a', '#9dabb2', '#c3cac9'], disc: '#e3e7e4', far: ['#a3b2bd', '#98a8b4'], snow: '#dce4e8', rock: '#55636f', dark: '#46535f', ridge: '#8798a4', ridgeRock: '#3a4752', mist: ['#93a3ae', '#b9c5cb'], floor: ['#e4eaed', '#b4c3cd', '#4c5e6e'], glow: ['#dfe8ea', 0.22], warm: 0, light: { rim: '#eef4f4', shade: [30, 42, 58], warm: 0 } },
+  gold: { sky: ['#3a3462', '#8f5168', '#e58d4c', '#fbd38a'], disc: '#fff3cf', far: ['#d9a58e', '#cf9a8c'], snow: '#fbe7c6', rock: '#8a5a5a', dark: '#74485a', ridge: '#b87f7a', ridgeRock: '#5a3a52', mist: ['#e0a078', '#f6c792'], floor: ['#fdebc9', '#dcb39c', '#57405c'], glow: ['#ffd58a', 0.8], warm: 0.3, light: { rim: '#ffe9b4', shade: [58, 28, 62], warm: 0.26 } },
+};
+
+/** The sky by day: a wash of cloud, and the sun in it, veiled or whole. */
+function daySky(c, [mx, my], h) {
+  c.fillStyle = fall(c, 0, H * 0.78, h.sky.map((v, i) => [[0, 0.4, 0.75, 1][i], v])); c.fillRect(-PAD, -PAD, LW, H + PAD * 2);
+  glowAt(c, mx, my, 820 * U, h.glow[0], 0.75);
+  const r = prng(23);
+  for (let i = 0; i < 26 * MANY; i++) { // long torn clouds
+    const x = -PAD + r() * LW, y = (140 + r() * 1050) * U, w = (200 + r() * 420) * U, q = (9 + r() * 24) * U;
+    c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x - w * 0.2, y - q * 2, x + w, y - q * 0.4); c.quadraticCurveTo(x + w * 0.1, y + q, x - w, y); c.fillStyle = rgba(i % 3 ? shade(h.sky[3], 0.1) : h.sky[1], 0.2); c.fill();
+  }
+  c.beginPath(); c.arc(mx, my, 118 * U, 0, Math.PI * 2); c.fillStyle = h.disc; c.fill();
+}
+
+function floor(c, { ground, warm, h }) {
   const edge = (x) => ground - (92 + Math.sin(x / (210 * U)) * 16 + Math.sin(x / (77 * U)) * 7) * U;
   c.beginPath(); c.moveTo(-PAD, H + PAD);
   for (let x = -PAD; x <= W + PAD; x += 24 * U) c.lineTo(x, edge(x));
   c.lineTo(W + PAD, H + PAD); c.closePath();
-  c.fillStyle = fall(c, ground - 110 * U, H + 60 * U, [[0, '#c3d2de'], [0.3, '#8ea6bb'], [1, '#26384e']]); c.fill();
+  c.fillStyle = fall(c, ground - 110 * U, H + 60 * U, [[0, h.floor[0]], [0.3, h.floor[1]], [1, h.floor[2]]]); c.fill();
   c.strokeStyle = 'rgba(14,24,40,0.9)'; c.lineWidth = 4.5 * U; c.stroke();
-  c.save(); c.translate(...warm); c.scale(1, 0.26); c.globalCompositeOperation = 'screen'; glowAt(c, 0, 0, 560 * U, '#ffc27a', 0.4); c.restore();
+  c.save(); c.translate(...warm); c.scale(1, 0.26); c.globalCompositeOperation = 'screen'; glowAt(c, 0, 0, 560 * U, '#ffc27a', h.warm); c.restore();
   const r = prng(131);
   for (let i = 0; i < 46 * MANY; i++) { // drifts: a lit crest over a blue hollow
     const x = -PAD + r() * LW, y = ground + (-60 + r() * 460) * U, w = (60 + r() * 150) * U;
@@ -75,24 +94,28 @@ function floor(c, { ground, warm }) {
 
 /**
  * The ledge. ground: where the snow lies (stand the puppets a little below it). moon: where the light
- * comes from. peak: where the great peak stands. warm: where the snow is warmed.
+ * comes from (the sun, by day). peak: where the great peak stands. warm: where the snow is warmed.
+ * hour: 'moon', 'grey' (a sunless day) or 'gold' (the sun low). shape: which
+ * peak stands there (0: none, only sky over the ridges).
  */
-export function mountain(fr, t, { ground = H * 0.78, moon = [W * 0.71, H * 0.2], peak = W * 0.42, warm = [W / 2, ground] } = {}) {
+export function mountain(fr, t, { ground = H * 0.78, moon = [W * 0.71, H * 0.2], peak = W * 0.42, warm = [W / 2, ground], hour = 'moon', shape = 4 } = {}) {
+  const h = HOURS[hour];
   fr.cam ??= { x: W / 2, y: H / 2, zoom: 1 };
-  lay(fr, DEPTH.sky, painted(`mountain sky ${moon}`, (c) => moonSky(c, moon)));
-  fr.emissive((c) => { c.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, 0, 0); glowAt(c, ...moon, 420 * U, '#ffe0a0', 0.5); });
-  lay(fr, DEPTH.peak, painted(`mountain peak ${peak}`, (c) => {
-    massif(c, { x: peak + 620 * U, top: 800 * U, foot: 1500 * U, half: 560 * U, seed: 12, snow: '#a9c0d2', dark: '#33455c', bands: 16 });
-    massif(c, { x: peak - 640 * U, top: 860 * U, foot: 1500 * U, half: 520 * U, seed: 17, snow: '#9db6ca', dark: '#33455c', bands: 16 });
-    massif(c, { x: peak, top: 470 * U, foot: 1520 * U, half: 720 * U, seed: 4, snow: '#dfe9ee', dark: '#2b3850', bands: 34 });
+  lay(fr, DEPTH.sky, painted(`mountain sky ${hour} ${moon}`, (c) => (h.sky ? daySky(c, moon, h) : moonSky(c, moon))));
+  fr.emissive((c) => { c.setTransform(LIGHT_SCALE, 0, 0, LIGHT_SCALE, 0, 0); glowAt(c, ...moon, 420 * U, ...h.glow); });
+  lay(fr, DEPTH.peak, painted(`mountain peak ${hour} ${peak} ${shape}`, (c) => {
+    if (!shape) return; // looking out over the ridges, with nothing but sky above them
+    massif(c, { x: peak + 620 * U, top: 800 * U, foot: 1500 * U, half: 560 * U, seed: 8 + shape, snow: h.far[0], dark: h.rock, bands: 16 });
+    massif(c, { x: peak - 640 * U, top: 860 * U, foot: 1500 * U, half: 520 * U, seed: 13 + shape, snow: h.far[1], dark: h.rock, bands: 16 });
+    massif(c, { x: peak, top: (shape === 4 ? 470 : 430 + (shape * 61) % 260) * U, foot: 1520 * U, half: (shape === 4 ? 720 : 560 + (shape * 97) % 300) * U, seed: shape, snow: h.snow, dark: h.dark, bands: 34 });
   }));
-  lay(fr, DEPTH.ridges, painted('mountain ridges', (c) => {
-    cloudSea(c, 1210 * U, '#7f9bb4', 9);
-    for (let i = -1; i < 5 * MANY; i++) massif(c, { x: (i * 330 + 60) * U, top: (1230 + (i % 3) * 46) * U, foot: 1640 * U, half: 330 * U, seed: 40 + i, snow: '#7d97ae', dark: '#1b2a3e', bands: 9 });
-    cloudSea(c, 1470 * U, '#a9bccb', 14);
+  lay(fr, DEPTH.ridges, painted(`mountain ridges ${hour}`, (c) => {
+    cloudSea(c, 1210 * U, h.mist[0], 9);
+    for (let i = -1; i < 5 * MANY; i++) massif(c, { x: (i * 330 + 60) * U, top: (1230 + (i % 3) * 46) * U, foot: 1640 * U, half: 330 * U, seed: 40 + i, snow: h.ridge, dark: h.ridgeRock, bands: 9 });
+    cloudSea(c, 1470 * U, h.mist[1], 14);
   }), drift(19, t, 0.06) * 10);
-  lay(fr, DEPTH.floor, painted(`mountain floor ${ground} ${warm}`, (c) => floor(c, { ground, warm })));
-  moonlight(fr, moon, { rim: '#fff0cc', shade: [14, 24, 52], warm: 0.18 });
+  lay(fr, DEPTH.floor, painted(`mountain floor ${hour} ${ground} ${warm}`, (c) => floor(c, { ground, warm, h })));
+  moonlight(fr, moon, h.light);
 }
 
 /** Snow on the wind, near and far. wind: how hard it blows across (0 falls straight, 1 a gale). Drawn after the puppets. */

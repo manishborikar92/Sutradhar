@@ -13,7 +13,7 @@
 // 'stern' | 'lift'), the mouth's opening 0..1 and a smile -1..1.
 import { Rig } from './rig.mjs';
 import { paint as basePaint, topLight, dots, poly, curve, line } from './paint.mjs';
-import { shade, rgba, drift, DEG, TAU } from '../core/math.mjs';
+import { prng, shade, rgba, drift, DEG, TAU } from '../core/math.mjs';
 import { marigolds } from '../props/flora.mjs';
 import { check } from '../cast/canon.mjs';
 
@@ -24,6 +24,7 @@ const GOLD = '#cbac47';
 const GOLD_D = '#a07c22';
 const RED = '#b8322a';
 const CREAM = '#f1e9cf';
+const CORD = '#a8895a';  // a rope of bark fibre
 const SCALE = 1.2;   // the pieces are cut at 1/1.2 of the figure's size on the stage
 
 /** The older ornaments paint through this: the same ink, at the figure's line weight. */
@@ -385,7 +386,7 @@ function hairWild(ctx, h, opts) {
 }
 
 function topknot(ctx, h, opts) {
-  ctx.beginPath(); ctx.ellipse(-12, -86, 20, 16, -0.3, 0, TAU);
+  ctx.beginPath(); ctx.ellipse(-12, h.brow ? -103 : -86, 20, 16, -0.3, 0, TAU);
   paint(ctx, h.color, opts, { width: 3 });
 }
 
@@ -664,8 +665,10 @@ function skirt(ctx, id, d, opts, pose, dims) {
     const hx = h0[0] + (h1[0] - h0[0]) * f, hy = h0[1] + (h1[1] - h0[1]) * f;
     line(ctx, [[-20 + 40 * f, 4], [hx, hy]], rgba(INK, 0.2), 2, opts);
   }
-  hemBorder(ctx, shape, g.border || GOLD, 40);
+  if (g.pattern === 'bark') barkGrain(ctx, -96, 96, 6, Math.max(...ys), opts);
+  else hemBorder(ctx, shape, g.border || GOLD, 40);
   ctx.restore();
+  if (id.plain) return cord(ctx, 38, opts);
   poly(ctx, [[-38, -9], [38, -9], [37, 7], [-37, 7]]);
   paint(ctx, GOLD, opts, { width: 2.6 });
 }
@@ -816,6 +819,20 @@ export function weapon(ctx, kind, opts, across = true) {
       paint(ctx, GOLD, opts, { width: 2.2, grad: opts.mono ? null : topLight(ctx, GOLD, -160, -118, 0.3) });
       ctx.beginPath(); ctx.arc(0, -140, 4.4, 0, TAU); paint(ctx, RED, opts, { width: 1.4 });
     }
+  } else if (kind === 'vajra') {
+    // the thunderbolt gripped at its middle: at each end three prongs that close on a point
+    for (const e of [-1, 1]) {
+      ctx.save(); ctx.scale(1, e);
+      for (const sx of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(sx * 5, 28); ctx.bezierCurveTo(sx * 34, 34, sx * 30, 74, sx * 5, 92); ctx.bezierCurveTo(sx * 17, 72, sx * 18, 50, sx * 3, 42); ctx.closePath();
+        paint(ctx, GOLD, opts, { width: 2.4, grad: opts.mono ? null : topLight(ctx, GOLD, 28, 92, 0.24) });
+      }
+      poly(ctx, [[-5.5, 30], [-7, 58], [0, 108], [7, 58], [5.5, 30]]);
+      paint(ctx, '#f0d98a', opts, { width: 2.4 });
+      ctx.beginPath(); ctx.ellipse(0, 30, 13, 6.5, 0, 0, TAU); paint(ctx, GOLD, opts, { width: 2.2 });
+      ctx.beginPath(); ctx.rect(-6, 0, 12, 26); paint(ctx, GOLD, opts, { width: 2 });
+      ctx.restore();
+    }
   } else if (kind === 'lotus') {
     ctx.save(); ctx.translate(4, 12);
     for (let k = -2; k <= 2; k++) {
@@ -914,6 +931,7 @@ function head(ctx, id, o, face) {
     curve(ctx, CAP.slice(0, 5), false, 0.4); ctx.strokeStyle = id.garment?.border || GOLD; ctx.lineWidth = 4; ctx.stroke();
   }
   if (h.streak) for (const dx of [-48, -40, -32]) line(ctx, [[dx + 4, -64], [dx, style === 'fall' ? 26 : -14]], rgba(h.streak, 0.5), 2, o);
+  if (h.brow) browHair(ctx, id, h, style, o);
   // the jaw's line, back from under the chin to the hair
   curve(ctx, [[22, 4.5], [14, 6], [7, 6.5], [0, 5], [-8, 3], [-14, -0.5], [-20, -3], [-25, -5]], false, 0.5);
   ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
@@ -923,7 +941,7 @@ function head(ctx, id, o, face) {
   tilak(ctx, f, o);
   mouth(ctx, id, f, o, face);
   if (f.moustache) moustache(ctx, f, hair, o);
-  earOrnament(ctx, f, o);
+  if (!id.plain) earOrnament(ctx, f, o);
   if (f.noseRing) { ctx.beginPath(); ctx.arc(37.5, -24.5, 4, -0.6, 4.4); ctx.strokeStyle = GOLD; ctx.lineWidth = 1.8; ctx.stroke(); }
   if (f.beard) beard(ctx, f.beard, o);
 }
@@ -1006,6 +1024,28 @@ function tilak(ctx, f, o) {
   }
 }
 
+/** The hair of a bare head, over the top of the skull to the brow: in curls, or combed back; a woman's
+ * loose hair (`mane`) also falls in front of her shoulder. */
+function browHair(ctx, id, h, style, o) {
+  if (id.female && style === 'mane') {
+    curve(ctx, [[-12, -62], [-14, -30], [-20, 0], [-22, 44], [-30, 96], [-44, 70], [-46, 20], [-40, -30], [-30, -62]], true, 0.35);
+    fill(ctx, h.color, o, { width: 2, light: 0 });
+    for (const x of [-24, -32]) line(ctx, [[x + 6, -48], [x + 2, 6], [x - 4, 66]], rgba('#ffffff', 0.12), 1.6, o);
+  }
+  const rise = style === 'mane' && !id.female ? 5 : 0;
+  curve(ctx, [[-22, -50], [-34, -66], [-26, -86 - rise], [-6, -96 - rise], [16, -95 - rise], [31, -87], [34, -76], [24, -78], [10, -75], [-4, -67], [-10, -54]], true, 0.36);
+  fill(ctx, h.color, o, { width: 2, light: 0 });
+  if (style === 'curls') {
+    for (const [x, y] of [[29, -83], [18, -90], [6, -93], [-7, -92], [-19, -86], [-29, -76], [-35, -64], [-20, -70], [-6, -79], [8, -82]]) {
+      ctx.beginPath(); ctx.arc(x, y, 7.6, 0, TAU); fill(ctx, h.color, o, { width: 1.7, light: 0 });
+      ctx.beginPath(); ctx.arc(x + 0.6, y + 0.4, 3.6, -0.6, 3.6); ctx.strokeStyle = rgba('#fff0d0', 0.3); ctx.lineWidth = 1.4; ctx.stroke();
+    }
+  } else for (const k of [0, 1, 2]) {
+    ctx.beginPath(); ctx.moveTo(28 - k * 8, -81 - k * 4); ctx.quadraticCurveTo(4 - k * 6, -88 - k * 3 - rise, -18 - k * 4, -66 - k * 6);
+    ctx.strokeStyle = h.streak ? rgba(h.streak, 0.6) : rgba(h.color > '#8' ? INK : '#ffffff', 0.16); ctx.lineWidth = 1.7; ctx.stroke();
+  }
+}
+
 function mouth(ctx, id, f, o, face) {
   const m = Math.max(0, Math.min(1, face.mouth ?? 0));
   const s = face.smile ?? 0;
@@ -1026,10 +1066,17 @@ function mouth(ctx, id, f, o, face) {
 }
 
 /** The moustache: a thick stroke from under the nose's tip along the cheek, hooked up at its end;
- * `moustache` sets its weight, `curl` twirls the hook higher. */
+ * `moustache` sets its weight, `curl` twirls the hook higher, `droop` lets it fall. */
 function moustache(ctx, f, hair, o) {
   const k = Math.max(0.4, Math.min(2.8, f.moustache));
   const t = k ** 0.7;                         // the stroke's weight
+  if (f.droop) {
+    // an old man's: it falls past the corner of the mouth into the beard
+    ctx.beginPath(); ctx.moveTo(39.5, -25.6); ctx.bezierCurveTo(32, -26.5 - t, 23, -25 - t, 17, -18); ctx.quadraticCurveTo(13, -12, 13, -5);
+    ctx.quadraticCurveTo(18, -9, 21, -13); ctx.bezierCurveTo(25, -19.5 + t, 32, -21.5 + t, 39.5, -24.2); ctx.closePath();
+    ctx.fillStyle = f.moustacheColor || hair; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke();
+    return;
+  }
   const hook = (f.curl ? 4.5 : 0) + (k - 1) * 2;
   const top = -22.8 - 2 * t, bot = -22.8 + 2 * t;
   ctx.beginPath(); ctx.moveTo(39.5, -25.6);
@@ -1222,14 +1269,14 @@ function torso(ctx, id, d, o) {
   const shape = () => curve(ctx, P, true, 0.3);
   shape();
   fill(ctx, sk, o, { y0: -160, y1: 0 });
-  if (o.mono) return fem ? null : belt(ctx, d, o);
+  if (o.mono) return fem ? null : belt(ctx, d, o, null, id.plain);
   const c = d.chest;
   if (fem) {
     // the blouse, short, with a gold edge under the bust
     ctx.save(); shape(); ctx.clip();
     curve(ctx, [[-60, -150], [-12, -160], [30, -156], [62, -142], [60, -92], [10, -84], [-56, -92]], true, 0.3);
     fill(ctx, id.blouse || RED, o, { y0: -160, y1: -84 });
-    ctx.beginPath(); ctx.moveTo(-56, -93); ctx.quadraticCurveTo(4, -80, 60, -93); ctx.strokeStyle = GOLD; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-56, -93); ctx.quadraticCurveTo(4, -80, 60, -93); ctx.strokeStyle = id.plain ? CORD : GOLD; ctx.lineWidth = 4; ctx.stroke();
     ctx.restore();
     shape(); ctx.strokeStyle = INK; ctx.lineWidth = W; ctx.stroke();
     ctx.beginPath(); ctx.arc(4, -40, 1.8, 0, TAU); ctx.fillStyle = rgba(INK, 0.5); ctx.fill();
@@ -1238,6 +1285,12 @@ function torso(ctx, id, d, o) {
     ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-51 * c, -91); ctx.quadraticCurveTo(-26 * c, -74, -6, -86); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(4, -88.5); ctx.quadraticCurveTo(27 * c, -70, 56.5 * c, -87.5); ctx.stroke();
+  }
+  if (id.eyes) {
+    // the eyes that opened over Indra's body
+    ctx.save(); shape(); ctx.clip();
+    for (const [x, y, a] of [[-46, -120, 0.2], [-22, -108, -0.1], [22, -108, 0.1], [47, -122, -0.2], [-40, -78, 0.1], [-6, -66, 0], [30, -76, -0.1], [-26, -40, 0.1], [12, -34, 0], [38, -44, -0.1], [-34, -20, 0]]) bodyEye(ctx, x * c, y, a, o);
+    ctx.restore();
   }
   if (id.armour) {
     ctx.save(); shape(); ctx.clip();
@@ -1267,8 +1320,18 @@ function torso(ctx, id, d, o) {
   }
   if (id.upper) upperCloth(ctx, id.upper, c, d, o);
   if (id.serpent) serpentCoil(ctx, id.serpent, c, o);
-  else collar(ctx, id, o);
-  if (!fem) belt(ctx, d, o, id.jewel);
+  else if (!id.plain) collar(ctx, id, o);
+  if (!fem) belt(ctx, d, o, id.jewel, id.plain);
+}
+
+/** One small open eye on the skin. */
+function bodyEye(ctx, x, y, a, o, k = 1) {
+  if (o.mono) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
+  ctx.beginPath(); ctx.moveTo(-8, 0); ctx.quadraticCurveTo(0, -7.4, 8, 0); ctx.quadraticCurveTo(0, 5.6, -8, 0); fill(ctx, CREAM, o, { width: 1.3, light: 0 });
+  ctx.beginPath(); ctx.arc(0, -0.5, 2.7, 0, TAU); ctx.fillStyle = IRIS; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -0.5, 1.2, 0, TAU); ctx.fillStyle = PUPIL; ctx.fill();
+  ctx.restore();
 }
 
 /** The collar: a gold band round the base of the neck, dotted along its middle, with a pendant
@@ -1287,8 +1350,9 @@ function collar(ctx, id, o) {
 }
 
 /** The belt at the waist, over the top of the dhoti, with a jewelled clasp when there is a jewel. */
-function belt(ctx, d, o, jewel = null) {
+function belt(ctx, d, o, jewel = null, plain = false) {
   const w = 57 * d.waist;
+  if (plain) return cord(ctx, w, o);
   poly(ctx, [[-w, -9.5], [w, -9.5], [w, 9], [-w, 9]]);
   fill(ctx, GOLD, o, { light: 0.05, y0: -9.5, y1: 9 });
   if (o.mono) return;
@@ -1297,6 +1361,28 @@ function belt(ctx, d, o, jewel = null) {
     poly(ctx, [[0, -13], [12, 0], [0, 13], [-12, 0]]); fill(ctx, GOLD, o, { width: 1.6, light: 0 });
     ctx.beginPath(); ctx.arc(0, 0, 4.4, 0, TAU); ctx.fillStyle = jewel; ctx.fill(); ctx.strokeStyle = rgba(INK, 0.7); ctx.lineWidth = 1; ctx.stroke();
   }
+}
+
+/** What ties a plain cloth at the waist: a twisted cord of bark fibre, its ends hanging in front. */
+function cord(ctx, w, o, y = 0) {
+  if (!o.mono) for (const [x0, x1, y1] of [[6, 13, 34], [3, -3, 40]]) { line(ctx, [[x0, y], [x1, y + y1]], INK, 5.4, o); line(ctx, [[x0, y], [x1, y + y1]], CORD, 3, o); }
+  ctx.beginPath(); ctx.roundRect(-w, y - 5, w * 2, 10, 5); fill(ctx, CORD, o, { width: 1.8, light: 0 });
+  if (!o.mono) for (let x = -w + 5; x < w - 3; x += 8) line(ctx, [[x, y + 4], [x + 5, y - 4]], rgba(INK, 0.45), 1.2, o);
+}
+
+/** Cloth beaten from bark, on the clipped cloth between two edges: long uneven fibres down it, and slubs. */
+function barkGrain(ctx, x0, x1, y0, y1, o, seed = 7) {
+  const r = prng(seed);
+  for (let x = x0; x < x1; x += 5 + r() * 6) {
+    const a = y0 + r() * (y1 - y0) * 0.5, b = a + (y1 - y0) * (0.25 + r() * 0.6), lean = (r() - 0.5) * 6 + x * 0.12;
+    line(ctx, [[x, a], [x + lean * 0.5 + 1.5, (a + b) / 2], [x + lean, b]], r() < 0.7 ? rgba(INK, 0.32) : rgba(CREAM, 0.3), 1 + r() * 1.2, o);
+  }
+}
+
+/** The torn edge of a bark cloth: tufts of fibre hanging past the hem `run`. */
+function frayed(ctx, run, color, o, seed = 5) {
+  const r = prng(seed), q = along(run, 8);
+  for (const [x, y] of q) { const l = 5 + r() * 9, dx = (r() - 0.5) * 5; line(ctx, [[x, y - 3], [x + dx, y + l]], INK, 3.4, o); line(ctx, [[x, y - 3], [x + dx, y + l - 1]], color, 1.8, o); }
 }
 
 // ------------------------------------------------------------------ the dhoti
@@ -1326,6 +1412,7 @@ function dhoti(ctx, id, d, o, pose, dims) {
   const top = 57 * d.waist;
   for (const pan of [B, F]) {
     const pts = pan === B ? [[-1, 4], [-top, 4], ...pan.side, ...pan.hem, [-1, 36]] : [[top, 4], ...pan.side, ...pan.hem, [1, 36], [1, 4]];
+    if (g.pattern === 'bark' && !o.mono) frayed(ctx, pan.hem, shade(g.color, -0.1), o, pan === B ? 5 : 9);
     curve(ctx, pts, true, 0.22);
     fill(ctx, g.color, o, { y0: 0, y1: 120 * L });
     if (o.mono) continue;
@@ -1337,6 +1424,8 @@ function dhoti(ctx, id, d, o, pose, dims) {
         ctx.beginPath(); ctx.moveTo(-10, 0); ctx.quadraticCurveTo(0, -6.5, 10, 0); ctx.quadraticCurveTo(0, -1.8, -10, 0); ctx.fill();
         ctx.restore();
       }
+    } else if (g.pattern === 'bark') {
+      barkGrain(ctx, -76, 76, 6, 118 * L, o);
     } else if ((g.motif ?? 'rosettes') === 'rosettes') {
       for (let y = 22; y < 100 * L; y += 20) {
         for (let x = -66; x < 70; x += 20) {
@@ -1346,9 +1435,11 @@ function dhoti(ctx, id, d, o, pose, dims) {
       }
     }
     // the hem's border
-    curve(ctx, pan.hem, false, 0.3);
-    ctx.strokeStyle = INK; ctx.lineWidth = 16.5; ctx.lineCap = 'round'; ctx.stroke();
-    ctx.strokeStyle = g.border || GOLD; ctx.lineWidth = 13; ctx.stroke();
+    if (g.pattern !== 'bark') {
+      curve(ctx, pan.hem, false, 0.3);
+      ctx.strokeStyle = INK; ctx.lineWidth = 16.5; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.strokeStyle = g.border || GOLD; ctx.lineWidth = 13; ctx.stroke();
+    }
     ctx.restore();
     curve(ctx, pts, true, 0.22); ctx.strokeStyle = INK; ctx.lineWidth = W; ctx.stroke();
   }
@@ -1435,14 +1526,15 @@ export function humanoid(id) {
   const face = (pose) => ({ open: id.face?.calm ? 0.62 : 1, look: 0.4, brow: 'calm', mouth: 0, smile: 0, ...(pose.face || {}) });
   const upper = (c, o, k = 1) => {
     c.save(); c.translate(0, 2.5); tube(c, UA * k - 2.5, 30 * lw, 27 * lw, sk, o); c.restore();
-    goldBand(c, UA * k * 0.53, 29 * lw, 6.5, o); stud(c, 0, 0, o);
+    if (id.eyes) for (const y of [24, 68]) bodyEye(c, 0, y * k, 0, o, 0.85);
+    if (!id.plain) goldBand(c, UA * k * 0.53, 29 * lw, 6.5, o); stud(c, 0, 0, o);
   };
   const fore = (c, o, k = 1) => {
     c.save(); c.translate(0, 9); tube(c, FA * k - 9, 26 * lw, 23 * lw, sk, o); c.restore();
-    goldBand(c, FA * k - 2, 24 * lw, 6.5, o); stud(c, 0, 0, o);
+    if (!id.plain) goldBand(c, FA * k - 2, 24 * lw, 6.5, o); stud(c, 0, 0, o);
   };
   const thigh = (c, o) => covered ? null : tube(c, TH, 44 * lw, 40 * lw, sk, o);
-  const shin = (c, o) => { if (covered) return; shinPiece(c, SH, lw, sk, o); goldBand(c, SH - 14.5, 31 * lw, 7, o); };
+  const shin = (c, o) => { if (covered) return; shinPiece(c, SH, lw, sk, o); if (!id.plain) goldBand(c, SH - 14.5, 31 * lw, 7, o); };
   // a hand holds what the pose gives it, or else the attribute the identity always carries
   // (pose.hold.X = null frees the hand); a holding hand closes round its handle
   const held = (c, side, pose, o) => {

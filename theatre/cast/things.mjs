@@ -35,3 +35,11 @@ export const jatayu = Object.freeze({
   about: 'Jatayu, the younger of the vulture brothers: smaller, slate blue with a white ruff, a blue crest swept back from his head and no crown.',
   prop: 'jatayuStands',
 });
+
+/** The dog that followed the Pandavas on their last journey and stayed when everyone else had fallen; he was Dharma
+ * (Mahabharata, Mahaprasthanika Parva 1-3). Drawn by dog() in theatre/cast/animals.mjs. */
+export const villageDog = Object.freeze({
+  id: 'villageDog',
+  about: 'A lean tan village dog, short-coated and prick-eared, cream on the throat and paws, the tail curled over the back.',
+  prop: 'dog',
+});

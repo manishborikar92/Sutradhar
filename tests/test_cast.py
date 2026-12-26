@@ -172,3 +172,20 @@ def test_shivas_serpent_hood_shows_in_every_pose():
     )
     out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [], "the serpent's hood is hidden in these poses"
+
+
+@NODE
+def test_the_dog_stands_on_its_paws_standing_sitting_and_trotting():
+    # a pose whose near paws are not on one ground makes the animal float when it is planted
+    code = """
+import { dog, DOG, trot } from './theatre/cast/index.mjs';
+const rig = dog(), paws = ['FL', 'FR', 'BL', 'BR'];
+console.log(JSON.stringify([DOG.stand, DOG.sit, trot(0), trot(0.5)].map((p) => {
+  const q = rig.plant({ ...p, root: { ...(p.root || {}), x: 0, y: 0, scale: 1 } }, 0);
+  return paws.map((n) => rig.point(q, `l${n}`, [n[0] === 'B' ? -10 : 1, 75])[1]);
+})));
+"""
+    out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    for ys in json.loads(out):
+        front, back = max(ys[:2]), max(ys[2:])
+        assert abs(front - back) < 16, ys

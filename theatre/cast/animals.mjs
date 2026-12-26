@@ -296,3 +296,143 @@ export function flap(phase) {
   const s = Math.sin(phase * TAU);
   return { j: { wingF: -40 * s - 10, wingB: -34 * s - 16, neck: 200 + 6 * s, head: -200 }, bob: 18 * s };
 }
+
+/**
+ * An Indian village dog: lean, short-coated and tan, prick-eared, the tail curled over the back.
+ * pose.eye: 0 shut .. 1 open; pose.pant: 0..1, the mouth open and the tongue out; pose.breath: 0..1, its side filling.
+ */
+export function dog() {
+  const coat = '#c48a4a', pale = '#ead2a4', far = shade(coat, -0.18);
+  const parts = [
+    { id: 'tail', parent: 'body', at: [-92, -22], z: 4.8, rest: 0, draw: (c, p, pose, o) => {
+      const path = () => { c.beginPath(); c.moveTo(4, 4); c.bezierCurveTo(-34, -8, -42, -62, -8, -72); c.bezierCurveTo(16, -78, 24, -52, 6, -46); };
+      c.lineCap = 'round'; path(); c.strokeStyle = o.mono || INK; c.lineWidth = 20; c.stroke(); if (o.mono) return;
+      path(); c.strokeStyle = coat; c.lineWidth = 14.5; c.stroke();
+      c.beginPath(); c.moveTo(-6, -70); c.bezierCurveTo(14, -76, 22, -54, 8, -48); c.strokeStyle = pale; c.lineWidth = 7; c.stroke();
+    } },
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      const deep = 1 + 0.09 * (pose.breath ?? 0);
+      const back = [[-100, -8], [-92, -30], [-56, -38], [0, -32], [50, -42], [86, -34], [100, -6], [88, 28], [56, 40], [10, 28], [-40, 12], [-72, 18], [-96, 14]].map(([x, y]) => [x, y > 0 && x > -60 && x < 84 ? y * deep : y * (1 + (deep - 1) * 0.3)]);
+      curve(c, back, true, 0.4);
+      paint(c, coat, o, { width: 3, grad: o.mono ? null : topLight(c, coat, -42, 40, 0.16) });
+      if (o.mono) return;
+      c.save(); curve(c, back, true, 0.4); c.clip();
+      curve(c, [[108, -8], [84, 8], [58, 26], [10, 20], [-34, 6], [-40, 22], [20, 50], [100, 50]], true, 0.4); c.fillStyle = pale; c.fill();
+      c.restore();
+      for (let k = 0; k < 4; k++) line(c, [[34 - k * 15, -10], [29 - k * 15, 4], [34 - k * 15, 16]], rgba(INK, 0.28), 1.8, o); // the ribs of a dog that has walked far
+      curve(c, back, true, 0.4); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+    } },
+    { id: 'neck', parent: 'body', at: [76, -12], z: 6.6, rest: 212, draw: (c, p, pose, o) => {
+      const s = [[-30, -4], [-25, 34], [-18, 62], [16, 62], [22, 30], [30, 2], [14, -20], [-16, -20]];
+      curve(c, s, true, 0.4); paint(c, coat, o, { width: 0, noLine: true });
+      if (o.mono) return;
+      c.save(); curve(c, s, true, 0.4); c.clip(); curve(c, [[-34, -26], [-15, 0], [-13, 40], [-8, 70], [-34, 70]], true, 0.4); c.fillStyle = pale; c.fill(); c.restore();
+      c.strokeStyle = INK; c.lineWidth = 3; c.lineCap = 'round';
+      curve(c, [[-32, 4], [-25, 34], [-18, 62]], false, 0.4); c.stroke(); curve(c, [[32, 6], [22, 30], [16, 62]], false, 0.4); c.stroke();
+    } },
+    { id: 'head', parent: 'neck', at: [0, 58], z: 7, rest: -212, draw: (c, p, pose, o) => {
+      const ear = (x, col) => { poly(c, [[x - 13, -14], [x - 7, -54], [x + 12, -20]]); paint(c, col, o, { width: 2.8 }); if (!o.mono) { poly(c, [[x - 6, -20], [x - 5, -43], [x + 6, -21]]); c.fillStyle = '#b06a4a'; c.fill(); } };
+      ear(10, far);
+      const pant = pose.pant ?? 0;
+      if (pant > 0.05) {
+        curve(c, [[16, 10], [44, 13 + 8 * pant], [62, 14 + 11 * pant], [52, 24 + 11 * pant], [18, 24]], true, 0.4); paint(c, pale, o, { width: 2.6 });
+        curve(c, [[36, 12], [58, 14], [58, 28 + 16 * pant], [48, 34 + 16 * pant], [43, 20]], true, 0.4); paint(c, '#d8707a', o, { width: 2 });
+      }
+      const skull = [[-26, 6], [-24, -14], [-6, -27], [18, -23], [34, -9], [66, -4], [75, 3], [70, 15], [42, 20], [10, 25], [-14, 22]];
+      curve(c, skull, true, 0.4); paint(c, coat, o, { width: 3 });
+      if (!o.mono) {
+        c.save(); curve(c, skull, true, 0.4); c.clip(); curve(c, [[80, 2], [52, 3], [30, 6], [10, 10], [-8, 26], [40, 36], [84, 24]], true, 0.4); c.fillStyle = pale; c.fill(); c.restore();
+        curve(c, skull, true, 0.4); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+        c.beginPath(); c.moveTo(70, 11); c.quadraticCurveTo(50, 13, 32, 9); c.lineWidth = 1.8; c.stroke();
+        c.beginPath(); c.ellipse(72, 0, 7, 5.6, 0.3, 0, TAU); c.fillStyle = INK; c.fill();
+        const open = pose.eye ?? 1;
+        if (open < 0.15) { c.beginPath(); c.moveTo(13, -6); c.quadraticCurveTo(20, -2, 28, -5); c.lineWidth = 2.4; c.stroke(); }
+        else {
+          c.beginPath(); c.moveTo(11, -5); c.quadraticCurveTo(19, -15 * open - 1, 30, -4); c.quadraticCurveTo(20, 0, 11, -5); c.fillStyle = '#f3e4bd'; c.fill(); c.lineWidth = 2; c.stroke();
+          c.beginPath(); c.arc(21 + (pose.look ?? 0) * 3, -6, 4.2 * Math.min(1, open + 0.2), 0, TAU); c.fillStyle = '#4a2712'; c.fill();
+          c.beginPath(); c.arc(22.4 + (pose.look ?? 0) * 3, -7.4, 1.3, 0, TAU); c.fillStyle = '#fff6dc'; c.fill();
+        }
+        c.beginPath(); c.moveTo(12, -17); c.quadraticCurveTo(20, -21, 28, -15); c.strokeStyle = pale; c.lineWidth = 3; c.stroke();
+      }
+      ear(-10, coat);
+    } },
+  ];
+  for (const [n, x, z] of [['FL', 58, 4.4], ['FR', 72, 6.4], ['BL', -80, 4.5], ['BR', -66, 6.5]]) {
+    const col = z < 5 ? far : coat, back = n[0] === 'B';
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, back ? 0 : 8], z, rest: back ? -10 : 6, draw: (c, p, pose, o) => limb(c, back ? 58 : 56, back ? 52 : 34, back ? 22 : 18, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, back ? 58 : 56], z: z + 0.05, rest: back ? 10 : -6, draw: (c, p, pose, o) => {
+      // a hind leg bends back to the hock before it comes down to the paw
+      const leg = back ? [[-11, -4], [-15, 20], [-27, 38], [-19, 66], [-3, 66], [-10, 40], [4, 22], [11, 0]] : [[-9, -2], [-8, 30], [-7, 64], [7, 64], [8, 30], [9, -2]];
+      curve(c, leg, true, 0.3); paint(c, col, o, { width: 2.8 });
+      const px = back ? -10 : 1; curve(c, [[px - 10, 62], [px - 9, 74], [px + 16, 75], [px + 18, 67], [px + 6, 59]], true, 0.4); paint(c, z < 5 ? shade(pale, -0.18) : pale, o, { width: 2.4 });
+      if (!o.mono) for (const k of [6, 11]) line(c, [[px + k, 68], [px + k + 1, 74]], rgba(INK, 0.7), 1.6, o);
+    }, contacts: [[back ? -10 : 1, 75]] });
+  }
+  const rig = new Rig(parts);
+  return Object.assign(rig, { who: 'villageDog', look: [24, -4, 52], ends: [['tail', [0, -40]], ['uBL', [0, 50]], ['uFR', [0, 50]]] });
+}
+
+/** How the dog holds itself: standing (as it rests) or sitting up on its haunches. */
+export const DOG = {
+  stand: { j: {} },
+  sit: { root: { rot: -36 }, j: { uFL: 40, lFL: -4, uFR: 36, lFR: 0, uBL: -57, lBL: 108, uBR: -53, lBR: 104, neck: 236, head: -204, tail: -64 } },
+};
+
+/** A trot: the legs in crossed pairs, the body riding a little up and down. */
+export function trot(phase, { stride = 1 } = {}) {
+  const s = Math.sin(phase * TAU) * stride, c = Math.cos(phase * TAU) * stride, up = (v) => Math.max(0, v);
+  return {
+    j: { uFR: -24 * s + 4, lFR: up(c) * 46 - 4, uBL: -22 * s - 8, lBL: up(c) * 28 + 8, uFL: 24 * s + 4, lFL: up(-c) * 46 - 4, uBR: 22 * s - 8, lBR: up(-c) * 28 + 8, neck: 214 + 2 * c, head: -212, tail: 5 * s },
+    bob: -Math.abs(s) * 7,
+  };
+}
+
+/**
+ * A horse of the gods' chariots, facing right: cream, its mane and tail tawny, in gold harness with a plume.
+ * Its legs move with canter(phase); at rest it stands. pose.eye: 0 shut .. 1 open.
+ */
+export function horse({ coat = '#f1e6cf', mane = '#b8702c', cloth = '#a3284e' } = {}) {
+  const far = shade(coat, -0.16), gold = '#dba63a';
+  const parts = [
+    { id: 'tail', parent: 'body', at: [-150, -36], z: 4, rest: 18, draw: (c, p, pose, o) => { curve(c, [[-10, -8], [-40, 40], [-46, 110], [-30, 176], [-12, 120], [4, 60], [14, 6]], true, 0.4); paint(c, mane, o, { width: 3 }); for (const x of [-24, -10]) line(c, [[x * 0.4, 6], [x - 8, 70], [x - 6, 140]], rgba(INK, 0.3), 2, o); } },
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      const s = [[-156, -10], [-146, -56], [-96, -74], [-20, -58], [60, -70], [124, -58], [150, -14], [130, 42], [70, 58], [-10, 60], [-84, 40], [-136, 34]];
+      curve(c, s, true, 0.4); paint(c, coat, o, { width: 3.2, grad: o.mono ? null : topLight(c, coat, -74, 60, 0.16) });
+      if (o.mono) return;
+      curve(c, [[-54, -68], [-8, -62], [38, -70], [44, -8], [34, 26], [-50, 22], [-60, -12]], true, 0.25); paint(c, cloth, o, { width: 2.6 });
+      line(c, [[-50, 14], [34, 18]], gold, 6, o); dots(c, [[-46, -2], [36, 0]], 13, 3, '#f6e3a8', o);
+      line(c, [[42, -30], [146, -4]], INK, 13, o); line(c, [[42, -30], [146, -4]], gold, 8, o); dots(c, [[52, -28], [142, -6]], 15, 2.6, cloth, o);
+    } },
+    { id: 'neck', parent: 'body', at: [116, -34], z: 6, rest: 212, draw: (c, p, pose, o) => {
+      curve(c, [[30, -34], [48, 40], [46, 100], [28, 152], [2, 146], [-6, 90], [2, 30], [14, -26]], true, 0.4); paint(c, mane, o, { width: 2.8 }); // the mane down the back of the neck
+      curve(c, [[-52, -8], [-34, 60], [-20, 132], [22, 136], [30, 70], [40, 4], [24, -40], [-30, -38]], true, 0.4); paint(c, coat, o, { width: 3 });
+      if (!o.mono) { line(c, [[-46, 18], [38, 8]], INK, 12, o); line(c, [[-46, 18], [38, 8]], gold, 7, o); }
+    } },
+    { id: 'head', parent: 'neck', at: [0, 128], z: 7, rest: -188, draw: (c, p, pose, o) => {
+      for (const [x, col] of [[2, far], [-10, coat]]) { poly(c, [[x - 11, -26], [x - 3, -62], [x + 11, -26]]); paint(c, col, o, { width: 2.6 }); }
+      const s = [[-28, 8], [-24, -24], [4, -34], [40, -22], [84, 14], [104, 34], [98, 54], [72, 54], [34, 34], [2, 36], [-20, 28]];
+      curve(c, s, true, 0.38); paint(c, coat, o, { width: 3 }); if (o.mono) return;
+      curve(c, [[76, 10], [104, 34], [98, 54], [74, 54], [68, 30]], true, 0.4); c.fillStyle = shade(coat, -0.2); c.fill();
+      c.beginPath(); c.ellipse(93, 34, 4.4, 3, 0.7, 0, TAU); c.fillStyle = INK; c.fill(); line(c, [[98, 47], [78, 44]], INK, 2, o);
+      const open = pose.eye ?? 1; c.beginPath(); c.ellipse(20, -8, 6.4, 5.4 * Math.max(0.14, open), 0.3, 0, TAU); c.fillStyle = '#2a1a12'; c.fill(); c.beginPath(); c.arc(22, -10, 1.6, 0, TAU); c.fillStyle = '#fff6dc'; c.fill();
+      for (const q of [[[-20, -20], [58, 34]], [[52, -12], [44, 38]], [[-18, 20], [44, 38]]]) { line(c, q, INK, 7, o); line(c, q, gold, 4, o); }
+      for (let k = -1; k <= 1; k++) { c.save(); c.translate(-2, -36); c.rotate(k * 0.42); curve(c, [[-6, 0], [-9, -26], [0, -52], [9, -26], [6, 0]], true, 0.4); paint(c, k ? cloth : '#e8b84a', o, { width: 2.2 }); c.restore(); }
+    } },
+  ];
+  for (const [n, x, z] of [['FL', 82, 4.4], ['FR', 104, 6.4], ['BL', -122, 4.5], ['BR', -100, 6.5]]) {
+    const col = z < 5 ? far : coat, back = n[0] === 'B';
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, 22], z, draw: (c, p, pose, o) => limb(c, 104, back ? 74 : 52, 28, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, 104], z: z + 0.05, draw: (c, p, pose, o) => {
+      limb(c, 104, 27, 19, col, o); if (!o.mono) { line(c, [[-12, 84], [12, 84]], INK, 10, o); line(c, [[-12, 84], [12, 84]], gold, 6, o); }
+      poly(c, [[-13, 100], [13, 100], [20, 124], [-14, 124]]); paint(c, '#5a4030', o, { width: 2.4 });
+    }, contacts: [[0, 124]] });
+  }
+  return Object.assign(new Rig(parts), { reach: 620 });
+}
+
+/** A canter for the horse: the forelegs reach and fold, the hind legs drive. */
+export function canter(phase, amt = 1) {
+  const j = {}, q = (o) => Math.sin((phase + o) * TAU), up = (o) => Math.max(0, Math.cos((phase + o) * TAU));
+  for (const [n, o] of [['FL', 0], ['FR', 0.12], ['BL', 0.45], ['BR', 0.57]]) { const back = n[0] === 'B'; j['u' + n] = amt * (-32 * q(o) + (back ? 4 : -12)); j['l' + n] = amt * (back ? 46 : 78) * up(o); }
+  return { ...j, neck: 212 + 5 * amt * q(0.2), head: -188 - 3 * amt * q(0.2), tail: 18 + amt * (26 + 8 * q(0.3)) };
+}

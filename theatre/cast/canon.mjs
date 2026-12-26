@@ -52,6 +52,9 @@ export const MARKS = {
   'blue throat': (c) => !!c.face?.throat,
   'serpent': (c) => !!c.serpent,
   'tiger skin': (c) => c.garment?.pattern === 'tiger',
+  'bark cloth': (c) => c.garment?.pattern === 'bark',
+  'no ornaments': (c) => !!c.plain,
+  'eyes over his body': (c) => !!c.eyes,
   'antelope skin': (c) => c.upper?.kind === 'hide',
   'shawl': (c) => !!c.upper && c.upper.kind !== 'hide',
   'fangs': (c) => !!c.face?.fangs,
@@ -78,6 +81,7 @@ export const MARKS = {
   'holds a discus': (c) => held(c, 'chakra'),
   'holds a sword': (c) => held(c, 'sword'),
   'holds a trishul': (c) => held(c, 'trishul'),
+  'holds a vajra': (c) => held(c, 'vajra'),
   'yellow garment': (c) => { const [r, g, b] = rgb(c.garment?.color); return r > 200 && g > 160 && b < 90; },
 };
 

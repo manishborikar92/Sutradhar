@@ -304,7 +304,9 @@ export const name = character({
   crowns (`tiered`, with its own `tiers`, `plume` and `finial` when a design needs them, `kirita`,
   `jatamukuta`, `jata`, `flame`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
   `upper` cloth (`shawl` or the sacrificer's `hide`), a star `tikka`, and what each hand
-  `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow). A character the vocabulary
+  `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow, vajra). Someone who has given up the
+  world is `plain` (no gold at all, a cord for a belt) in a `bark` garment, a bare head's hair grown to the
+  `brow`. A character the vocabulary
   cannot tell apart is a reason to add to it in `theatre/rig/humanoid.mjs`, never to settle for a
   recolour.
 - Extras who stand together are a kin, `kin(name, size, make)`: the nakshatras, a court of

@@ -10,7 +10,7 @@ export const villager = character({
   skin: '#b98a5a',
   hair: { color: '#1d1611' },
   face: { moustache: 1 },
-  garment: { color: '#c9b48a', border: '#8a6a3a', pleat: '#8a6a3a' },
+  garment: { color: '#93a07c', border: '#6a4a2a', pleat: '#6a4a2a' },
 });
 
 export const bharavi = character({

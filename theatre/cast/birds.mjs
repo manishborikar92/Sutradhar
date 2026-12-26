@@ -114,7 +114,7 @@ function ruff(c, P, pose, o, n = 11) {
 const talons = (c, P, o, s = 1) => { for (const [x, y] of [[36, 6], [22, 11], [-18, 8]]) { curve(c, [[-3 * s, -6], [x * 0.6 * s, -5 + y * 0.3], [x * s, y], [x * 0.92 * s, y + 7], [x * 0.4 * s, y * 0.6 + 4], [-3 * s, 5]], true, 0.4); paint(c, P.leg, o, { width: 2.2 }); poly(c, [[x * 0.92 * s, y - 2], [x * 1.3 * s, y + 9], [x * 0.86 * s, y + 7]]); paint(c, '#2b2420', o, { width: 1.4 }); } };
 
 /** ends: the points its body comes to, crown to claws, wings aside. */
-const finish = (parts, P, id, rest, look, ends, reach = 760) => { const rig = new Rig(parts); rig.rest = { j: rest }; rig.bird = id; rig.look = look; rig.ends = ends; rig.reach = reach; return rig; };
+const finish = (parts, P, id, rest, look, ends, reach = 760) => { const rig = new Rig(parts); rig.rest = { j: rest }; rig.who = id; rig.look = look; rig.ends = ends; rig.reach = reach; return rig; };
 
 /** A great bird standing in profile, facing +x: about 560 units from its feet to its brow. The hip is the origin. */
 export function raptor(id, P) {
