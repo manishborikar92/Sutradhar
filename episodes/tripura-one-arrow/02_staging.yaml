@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: "three cities turn against a dusk sky; one arrow waits on a drawn bow"
+    options:
+      - { id: the-cities, idea: "the three cities by themselves, turning: the impossible thing first, before anyone who could do it", file: staging/open-a.mjs, at: [0.8, 3.2] }
+      - { id: the-archer, idea: "Shiva with the bow already drawn, the cities small beyond the arrow", file: staging/open-b.mjs, at: [0.8, 3.2] }
+      - { id: the-arrow, idea: "one arrow filling the picture, and what it is for only after", file: staging/open-c.mjs, at: [0.8, 3.2] }
+    pick: the-cities
+    why: "the line counts three and then one, so the picture has to count the same way. Three cities of three metals are seen nowhere else and pose the question without a word; the arrow and then the archer follow on their own words, a cut each."
+  - beat: "Shiva stands with the drawn bow, unmoving, while the cities circle apart"
+    options:
+      - { id: the-bird, idea: "close on the drawn bow, and a sparrow settles on the arrow as if it were a branch", file: staging/wait-a.mjs, at: [89.0, 91.0] }
+      - { id: the-sky-turns, idea: "the archer small under stars that wheel and cities that go round and round", file: staging/wait-b.mjs, at: [89.0, 91.0] }
+    pick: the-bird
+    why: "a thousand years cannot be shown by waiting, only by what stops being afraid of him. The turning sky says how long; the bird says how still, and when it flies the wait is over without a word. The far view is kept for the years just before it."

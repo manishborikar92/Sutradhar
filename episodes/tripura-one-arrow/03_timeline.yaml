@@ -1,12 +1,67 @@
-# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
-# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
-# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
-# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the bow is drawn on the word for drawn, and nothing in the film is loosed until the word for it.
+bpm: 76
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
-pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: cities-first, t: [hook], mood: wonder, pace: slow, environment: breeze }
+  - { id: boon, t: [boon], mood: tension, pace: slow, environment: "" }
+  - { id: built, t: [cities], mood: wonder, pace: mid, environment: "" }
+  - { id: havoc, t: [havoc], mood: tension, pace: fast, environment: "" }
+  - { id: refuge, t: [plea], mood: sorrow, pace: slow, environment: breeze }
+  - { id: given, t: [give], mood: divine, pace: slow, environment: breeze }
+  - { id: chariot, t: [earth], mood: wonder, pace: mid, environment: "" }
+  - { id: reins, t: [driver], mood: joy, pace: mid, environment: "" }
+  - { id: sinks, t: [sink], mood: tension, pace: mid, environment: "" }
+  - { id: waits, t: [wait], mood: calm, pace: still, environment: breeze }
+  - { id: meets, t: [meet], mood: tension, pace: mid, environment: "" }
+  - { id: falls, t: [shot], mood: tension, pace: fast, environment: "" }
+  - { id: quenched, t: [quench], mood: divine, pace: still, environment: breeze }
+  - { id: lamps, t: [truly], mood: joy, pace: slow, environment: breeze }
+  - { id: moral, t: [moral], mood: calm, pace: slow, environment: breeze }
+  - { id: curtain, t: [curtain], mood: joy, pace: mid, environment: "" }
+cues: {}
+events:
+  - { id: arrow-gleams, type: chime, sync: word, line: hook, word: तीर, occurrence: 1, gain: 0.3 }
+  - { id: boon-given, type: soul, sync: word, line: boon, word: वर, occurrence: 1, gain: 0.35, priority: story }
+  - { id: made-one, type: wood, sync: word, line: boon, word: एक, occurrence: 1, gain: 0.35 }
+  - { id: pierced-plan, type: whoosh, sync: word, line: boon, word: भेदे, occurrence: 1, gain: 0.4, priority: story }
+  - { id: plan-lit, type: chime, sync: word, line: cities, word: मय, occurrence: 1, gain: 0.3 }
+  - { id: cities-rise, type: rumble, sync: word, line: cities, word: बनाए, occurrence: 1, gain: 0.45, priority: story }
+  - { id: march, type: stamp, sync: word, line: havoc, word: तीनों, occurrence: 1, gain: 0.45 }
+  - { id: hurled, type: whoosh, sync: word, line: havoc, word: इंद्र, occurrence: 1, gain: 0.45 }
+  - { id: vajra-breaks, type: vajra, sync: word, line: havoc, word: वज्र, occurrence: 1, gain: 0.6, priority: story }
+  - { id: shown-one, type: chime, sync: word, line: plea, word: एक, occurrence: 1, gain: 0.25 }
+  - { id: at-his-feet, type: cloth, sync: word, line: plea, word: पहुँचे, occurrence: 1, gain: 0.35 }
+  - { id: held-out, type: soul, sync: word, line: offer, word: आधा, occurrence: 1, gain: 0.4, priority: story }
+  - { id: too-heavy, type: thud, sync: word, line: offer, word: नहीं, occurrence: 1, gain: 0.45, priority: story }
+  - { id: light-leaves, type: soul, sync: word, line: name, word: बल, occurrence: 1, gain: 0.45, priority: story }
+  - { id: book-opens, type: cloth, sync: word, line: name, word: महाभारत, occurrence: 1, gain: 0.3 }
+  - { id: named, type: impact, sync: word, line: name, word: महादेव, occurrence: 1, gain: 0.5, priority: story }
+  - { id: earth-stirs, type: rumble, sync: word, line: earth, word: पहाड़ों-जंगलों, occurrence: 1, gain: 0.45 }
+  - { id: earth-is-car, type: impact, sync: word, line: earth, word: रथ, occurrence: 2, gain: 0.5, priority: story }
+  - { id: wheels-on, type: wood, sync: word, line: parts, word: पहिए, occurrence: 1, gain: 0.5, priority: story }
+  - { id: horses-come, type: step, sync: word, line: parts, word: घोड़े, occurrence: 1, gain: 0.4 }
+  - { id: vishnu-enters, type: soul, sync: word, line: parts, word: विष्णु, occurrence: 1, gain: 0.35 }
+  - { id: agni-enters, type: whoosh, sync: word, line: parts, word: अग्निदेव, occurrence: 1, gain: 0.35 }
+  - { id: reins-taken, type: cloth, sync: word, line: driver, word: लगाम, occurrence: 1, gain: 0.4, priority: story }
+  - { id: wheels-sink, type: rumble, sync: word, line: sink, word: धँसने, occurrence: 1, gain: 0.5, priority: story }
+  - { id: comes-out, type: soul, sync: word, line: sink, word: निकलकर, occurrence: 1, gain: 0.4 }
+  - { id: bull-stands, type: stamp, sync: word, line: sink, word: बैल, occurrence: 1, gain: 0.5 }
+  - { id: lifted, type: impact, sync: word, line: sink, word: उठाया, occurrence: 1, gain: 0.5, priority: story }
+  - { id: bow-drawn, type: bow, sync: word, line: wait, word: ताना, occurrence: 1, gain: 0.4, priority: story }
+  - { id: bird-lands, type: wing, sync: word, line: wait, word: हिले, occurrence: 1, gain: 0.25 }
+  - { id: bird-goes, type: wing, sync: word, line: meet, word: घड़ी, occurrence: 1, gain: 0.35, priority: story }
+  - { id: they-meet, type: impact, sync: word, line: meet, word: एक, occurrence: 1, gain: 0.6, priority: story }
+  - { id: loosed, type: bow, sync: word, line: shot, word: छूटा, occurrence: 1, gain: 0.7, priority: story }
+  - { id: pierced, type: impact, sync: word, line: shot, word: तीनों, occurrence: 1, gain: 0.8, priority: story }
+  - { id: in-the-sea, type: splash, sync: word, line: shot, word: गिरे, occurrence: 1, gain: 0.6, priority: story }
+  - { id: fire-put-out, type: soul, sync: word, line: quench, word: बुझाई, occurrence: 1, gain: 0.45, priority: story }
+  - { id: lamp-set-down, type: splash, sync: word, line: truly, word: पूर्णिमा, occurrence: 2, gain: 0.2 }
+  - { id: lamps-lit, type: chime, sync: word, line: truly, word: दीये, occurrence: 1, gain: 0.35, priority: story }
+  - { id: flies-again, type: whoosh, sync: word, line: moral, word: छूटा, occurrence: 1, gain: 0.45 }
+  - { id: curtain-moves, type: cloth, t: [curtain, 6], gain: 0.35 }
+pauses:
+  - { start: [wait, 6, 0.2], end: [wait, 7], depth_db: 5, reason: "he has drawn the bow, and stops" }
+  - { start: [wait, 16], end: [meet], depth_db: 5, reason: "a thousand years" }
+bridges: []

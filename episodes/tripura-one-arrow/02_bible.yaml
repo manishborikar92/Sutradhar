@@ -1,25 +1,41 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "three bright cities turning above everyone's reach, and under them one archer who gathers the whole world behind him and then does not move; the noise is theirs, the stillness is his"
+palette: ["#E8B04A", "#C3CEDB", "#4A4852", "#F0A45C", "#2A2A5C", "#3F5F9F", "#5F8A3E", "#FF8A3C"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: shiva, identity: shiva, role: "always on the left, looking right and up at the cities; he asks for little, and stands still longer than anyone could", names: ["शिव", "महादेव", "त्रिपुरारी"] }
+  - { id: brahma, identity: brahma, role: "the creator on his lotus who gave the boon, then the one who holds the reins", names: ["ब्रह्माजी"] }
+  - { id: vishnu, identity: vishnu, forms: [vrishabha], role: "the power in the arrow, and the bull who lifts the chariot", names: ["विष्णु"] }
+  - { id: agni, identity: agni, role: "the fire at the arrow's point", names: ["अग्निदेव"] }
+  - { id: indra, identity: indra, role: "king of the gods: his thunderbolt breaks on the walls", names: ["इंद्र"] }
+  - { id: deva, identity: "deva(0)", role: "the gods: driven out, afraid, then giving half of what they are", names: ["देवता", "देवताओं"] }
+  - { id: asuras, identity: "tripuri(0)", role: "the three sons of Taraka, in gold, silver and black iron", names: ["बेटों", "भाइयों"] }
+  - { id: maya, identity: maya, role: "the old builder who raises the cities out of a drawing", names: ["मय"] }
+  - { id: woman, identity: villagerWoman, role: "someone at Kashi on the night of the lamps", names: [] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: sky, set: wideSky, what: "the sky between heaven and earth at dusk, where the cities turn and the chariot stands on the cloud" }
+  - { id: brahmaloka, set: openSky, what: "the still, starred sky where Brahma sits" }
+  - { id: dark, set: film, what: "a dark cloth under one lamp: the plan of the cities, the arrow, the book" }
+  - { id: heaven, set: heavenWar, what: "the gods' golden city, burning" }
+  - { id: kailas, set: mountain, what: "Kailasa in moonlight, where Shiva sits in the snow" }
+  - { id: world, set: wideSky, what: "the round green earth seen from the morning sky, and the chariot it becomes" }
+  - { id: sea, set: wideSky, what: "the western sea under a sky lit by the burning cities" }
+  - { id: kashi, set: ghats, what: "the ghats of Kashi on the night of the lamps" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, sitar, bansuri, ravanhatta, santoor, swarmandal, shankh, temple bell, damru, low drum, dholak, mridangam]
+  lead: ravanhatta
+  mode: marwa
+  tonic: C
+  tempo: 76
+  meter: "8 (keherwa)"
+  form: "Marwa, the raga of the hour when the sun goes down and nothing is settled: a ravanhatta for the turning cities; drums when heaven falls; a bansuri on Kailasa; the santoor climbs as the world becomes a chariot; then the long wait on one held note and a damru, until the arrow; bells over the river"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - wind high up between clouds
+  - a thunderbolt breaking on a wall
+  - wheels that begin to sink
+  - one bowstring, and then nothing
