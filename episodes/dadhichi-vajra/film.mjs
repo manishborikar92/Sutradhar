@@ -2,13 +2,12 @@
 // something comes in from the left; the sage sits on the right and does not move until he is asked. Shots start on the
 // words that name them; what is done happens at the timeline's events, which the sound shares.
 import { film, chain } from '../../theatre/film.mjs';
-import { lips } from '../../theatre/stage/actor.mjs';
+import { says } from '../../theatre/stage/scene.mjs';
 import { give, bowTo, strike, hurl } from '../../theatre/actions/index.mjs';
 import { sideDrapes, pelmet, curtains } from '../../theatre/stage/curtain.mjs';
 import { at, war, peace, sky, grove, dusk, shop, dark, one, gods, horde, sage, seat, SIT, MALA, onLotus, worlds, vajraAt, drawing, ridge, soldier, chest, grazing, rigs, frame, seg, player, walk, drawHeld, anvil, sparks, bolt, pvcMedal, spine, wrapped, stoneLinga, petalFall, godRays, haloRings, glowDisc, motes, overFeet, heavenWar, poseOf, lerp, inv, smooth, TAU } from './scenes.mjs';
 
 const { plates, plate } = chain();
-const says = (S, line, i, j) => lips(Array.from({ length: j - i + 1 }, (_, k) => { const a = S.word(line, i + k); let b = a + 0.4; try { b = S.word(line, i + k + 1); } catch { /* the last word */ } return { start: a, end: Math.min(b, a + 0.55) }; }));
 const VAJRA = { hold: { F: null, B: 'vajra' } }, IN_HAND = { hold: { F: 'vajra', B: null } };
 const RED = { ground: 1520, light: [600, 620] }, STARS = { ground: 1500, from: [980, 640], light: 0.8 }, MORNING = { ground: 1478 }, BANK = { ground: 1478, sun: [300, 560] };
 const DOWN = { j: { head: 22, torso: 7, armF: -8, foreF: -14, armB: 8, foreB: -10 }, face: { open: 0.5, lookY: 0.8, brow: 'sad' } };
