@@ -115,6 +115,19 @@ def test_a_mark_the_rig_does_not_draw_is_caught():
 
 
 @NODE
+def test_only_forms_of_one_person_and_extras_of_one_kin_may_resemble():
+    code = (
+        "import { mayResemble } from './theatre/cast/likeness.mjs';"
+        "const c = (id, kin) => ({ id, ...(kin ? { kin, crowd: true } : {}) });"
+        "console.log(JSON.stringify([[c('bhima'), c('bhimaVana')], [c('bhimaVana'), c('bhimaLast')], [c('vanara0', 'vanara'), c('vanara1', 'vanara')],"
+        "[c('villager'), c('villager-woman')], [c('nala'), c('nakula')],"
+        "[c('vanara0', 'vanara'), c('riksha0', 'riksha')]].map(([a, b]) => mayResemble(a, b))));"
+    )
+    out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, True, True, False, False, False]
+
+
+@NODE
 def test_the_canon_refuses_two_designs_under_one_id():
     code = (
         "import { character } from './theatre/cast/canon.mjs';"

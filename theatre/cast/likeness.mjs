@@ -125,9 +125,12 @@ export function measurer(reference) {
   };
 }
 
-/** Two designs may look alike only when both are extras of one kin. */
+/** Whose design it is: the forms of one person carry their name and then the form's (bhima, bhimaVana, bhimaLast). */
+const person = (d) => /^[a-z]+(?=[A-Z]|$)/.exec(d.id)?.[0] ?? d.id;
+
+/** Two designs may look alike only when both are extras of one kin, or forms of one person: nobody is taken for another. */
 export function mayResemble(a, b) {
-  return !!(a.crowd && b.crowd && a.kin && a.kin === b.kin);
+  return person(a) === person(b) || !!(a.crowd && b.crowd && a.kin && a.kin === b.kin);
 }
 
 /**

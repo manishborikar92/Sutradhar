@@ -39,6 +39,8 @@ export const name = character({
   recolour.
 - Extras who stand together are a kin, `kin(name, size, make)`: the nakshatras, a court of
   devas. They may resemble each other, never a named character, and no two are the same picture.
+- One person in two forms or two ages is two designs under one name, the form's after it (`bhima`,
+  `bhimaVana`), and those two may resemble each other: it is the same person.
 - No two characters look alike. `python -m sutradhar cast` draws every figure alone and compares
   the head (face, hair, crown, beard) and the whole figure picture to picture, against
   `config.yaml` `film.cast` (`likeness`, `head`); a pair too close is named with the marks they
