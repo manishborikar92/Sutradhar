@@ -389,6 +389,7 @@ LEADS = {
     "bansuri": lambda f, du, gl=None, kan=None: lp(I.bansuri(f, du, glide_from=gl, kan=kan), 4200, 1),
     "ravanhatta": lambda f, du, gl=None, kan=None: lp(I.ravanhatta(f, du, glide_from=gl), 3200, 1),
     "santoor": lambda f, du, gl=None, kan=None: I.santoor(f, 3.2),
+    "jaltarang": lambda f, du, gl=None, kan=None: I.jaltarang(f, 2.6),
     "veena": lambda f, du, gl=None, kan=None: I.veena_pluck(f, max(2.4, du * 1.5)),
     "sitar": lambda f, du, gl=None, kan=None: I.sitar_pluck(f, max(2.4, du * 1.5)),
 }
