@@ -1,25 +1,39 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "three lights: heaven red with smoke, a quiet green morning by a river, and a furnace in the dark; between them one old man who sits still while everyone else has come to ask"
+palette: ["#A8713C", "#5E2A70", "#C8542E", "#6B9A5C", "#F3DC9C", "#C9803C", "#FF8A3C", "#9FD7FF"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: dadhichi, identity: dadhichi, role: "the sage across the river: lean, straight-backed, in bark cloth, a mala in his hand; he sits, and it is the gods who stand", names: ["दधीचि", "ऋषि"] }
+  - { id: indra, identity: indra, role: "king of the gods, empty-handed until the vajra is made", names: ["इंद्र"] }
+  - { id: vritra, identity: vritra, role: "lord of the asuras: only a shape behind the clouds at first, then taller than the sky", names: ["वृत्र"] }
+  - { id: brahma, identity: brahma, role: "the creator on his lotus, who knows what it will cost", names: ["ब्रह्मा"] }
+  - { id: tvashtri, identity: tvashtri, role: "the craftsman of the gods, at his furnace", names: ["शिल्पी"] }
+  - { id: deva, identity: "deva(0)", role: "the gods of Indra's court, beaten, then ashamed, then glad", names: ["देवता"] }
+  - { id: asura, identity: "asura(0)", role: "Vritra's soldiers", names: [] }
+  - { id: shiva, identity: shiva, role: "the one Dadhichi turns his mind to: here as the stone linga by the river", names: ["शिव"] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: dark, set: film, what: "a dark cloth under one lamp, where the medal, the vajra and the bones are shown" }
+  - { id: heaven, set: heavenWar, what: "the golden city behind the clouds, burning; at the end the same clouds in gold" }
+  - { id: brahmaloka, set: openSky, what: "the still, starred sky above the clouds where Brahma sits" }
+  - { id: hermitage, set: hermitage, what: "Dadhichi's hermitage across the Saraswati, thick with trees and creepers; a seat of earth before a hut of leaves" }
+  - { id: river, set: hermitage, what: "the bank of the same river at evening, a stone linga beside the seat" }
+  - { id: forge, set: forge, what: "the hall of the gods' craftsman, lit by its furnace" }
+  - { id: today, set: film, what: "a sheet of drawing paper under a lamp, and soldiers on a snow ridge at dawn" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, sitar, bansuri, ravanhatta, santoor, swarmandal, shankh, temple bell, damru, low drum, dholak, mridangam]
+  lead: sitar
+  mode: kafi
+  tonic: D
+  tempo: 72
+  meter: "8 (keherwa)"
+  form: "Kafi, tender and never quite bright: a sitar over the medal; low drum and conch for the attack; a bansuri by the river, and one long held note while Indra asks; the damru, soft, when the sage thinks of Shiva, then only the tanpura; the hammer falls on the beat and the sitar comes back with it; dholak and conch for the last fight; the bansuri alone when we think of who paid for it"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - thunder far off behind cloud
+  - a slow river and early birds, felt more than heard
+  - a hammer on an anvil
+  - wind on a snow ridge

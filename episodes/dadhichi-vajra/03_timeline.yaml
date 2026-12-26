@@ -1,12 +1,57 @@
-# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
-# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
-# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
-# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the mala stops on the word for bones, the hammer falls on the spine, the vajra leaves the hand
+# on "hurled" and lands on the next line's first word.
+bpm: 72
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
-pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: medal-first, t: [hook], mood: wonder, pace: slow, environment: "" }
+  - { id: attack, t: [vritra], mood: tension, pace: fast, environment: "" }
+  - { id: brahma, t: [brahma], mood: sorrow, pace: slow, environment: "" }
+  - { id: hermitage, t: [hermitage], mood: calm, pace: slow, environment: breeze }
+  - { id: asked, t: [asked], mood: tension, pace: still, environment: breeze }
+  - { id: agree, t: [agree], mood: hope, pace: slow, environment: breeze }
+  - { id: renounce, t: [renounce], mood: divine, pace: still, environment: breeze }
+  - { id: smith, t: [smith], mood: wonder, pace: mid, environment: "" }
+  - { id: vajra, t: [vajra], mood: divine, pace: mid, environment: "" }
+  - { id: strike, t: [strike], mood: tension, pace: fast, environment: "" }
+  - { id: victory, t: [fell, 10, -0.1], mood: joy, pace: mid, environment: "" }
+  - { id: truly, t: [truly], mood: sorrow, pace: slow, environment: breeze }
+  - { id: today, t: [medal], mood: hope, pace: slow, environment: breeze }
+  - { id: curtain, t: [curtain], mood: joy, pace: mid, environment: "" }
+cues: {}
+events:
+  - { id: medal-gleams, type: chime, sync: word, line: hook, word: वीरता, occurrence: 1, gain: 0.3 }
+  - { id: vajra-lights, type: vajra, sync: word, line: hook, word: वज्र, occurrence: 1, gain: 0.35 }
+  - { id: bones-seen, type: soul, sync: word, line: hook, word: हड्डियों, occurrence: 1, gain: 0.35, priority: story }
+  - { id: vritra-rises, type: rumble, sync: word, line: vritra, word: असुर, occurrence: 1, gain: 0.5, priority: story }
+  - { id: blow, type: impact, sync: word, line: vritra, word: बोल, occurrence: 1, gain: 0.5 }
+  - { id: indra-falls, type: thud, sync: word, line: vritra, word: हार, occurrence: 1, gain: 0.6, priority: story }
+  - { id: brahma-points, type: chime, sync: word, line: brahma, word: जाओ, occurrence: 1, gain: 0.3 }
+  - { id: bones-asked, type: soul, sync: word, line: bones, word: हड्डियाँ, occurrence: 1, gain: 0.3 }
+  - { id: weapon-shown, type: vajra, sync: word, line: bones, word: हथियार, occurrence: 1, gain: 0.35 }
+  - { id: bows, type: cloth, sync: word, line: asked, word: झुकाकर, occurrence: 1, gain: 0.35 }
+  - { id: mala-stops, type: wood, sync: word, line: asked, word: हड्डियाँ, occurrence: 1, gain: 0.3, priority: story }
+  - { id: rises, type: cloth, sync: word, line: agree, word: बोले, occurrence: 1, gain: 0.3 }
+  - { id: life-leaves, type: soul, sync: word, line: renounce, word: प्राण, occurrence: 1, gain: 0.45, priority: story }
+  - { id: mala-falls, type: wood, sync: word, line: renounce, word: दिए, occurrence: 1, gain: 0.35 }
+  - { id: given-over, type: cloth, sync: word, line: smith, word: पास, occurrence: 1, gain: 0.3 }
+  - { id: hammer-1, type: clink, sync: word, line: smith, word: रीढ़, occurrence: 1, gain: 0.5 }
+  - { id: hammer-2, type: clink, sync: word, line: smith, word: भयंकर, occurrence: 1, gain: 0.55 }
+  - { id: hammer-3, type: clink, sync: word, line: smith, word: गढ़ा, occurrence: 1, gain: 0.6, priority: story }
+  - { id: vajra-made, type: vajra, sync: word, line: vajra, word: वज्र, occurrence: 1, gain: 0.5, priority: story }
+  - { id: vajra-taken, type: chime, sync: word, line: vajra, word: खुशी, occurrence: 1, gain: 0.3 }
+  - { id: vritra-looms, type: rumble, sync: word, line: strike, word: धरती, occurrence: 1, gain: 0.5 }
+  - { id: hurled, type: whoosh, sync: word, line: strike, word: चला, occurrence: 1, gain: 0.6, priority: story }
+  - { id: lands, type: impact, sync: word, line: fell, word: वज्र, occurrence: 1, gain: 0.8, priority: story }
+  - { id: vritra-falls, type: thud, sync: word, line: fell, word: गिर, occurrence: 1, gain: 0.8, priority: story }
+  - { id: joy, type: chime, sync: word, line: fell, word: जय, occurrence: 1, gain: 0.35 }
+  - { id: remembered, type: soul, sync: word, line: truly, word: त्याग, occurrence: 1, gain: 0.3 }
+  - { id: salute, type: cloth, sync: word, line: medal, word: वीरों, occurrence: 1, gain: 0.3 }
+  - { id: medal-shines, type: chime, sync: word, line: medal, word: चमकता, occurrence: 1, gain: 0.4 }
+  - { id: not-force, type: soul, sync: word, line: moral, word: नहीं, occurrence: 1, gain: 0.3 }
+  - { id: curtain-moves, type: cloth, t: [curtain, 6], gain: 0.35 }
+pauses:
+  - { start: [asked, hold], end: [weight], depth_db: 4, reason: "it has been said, and he has not answered" }
+  - { start: [renounce, 11, 0.2], end: [smith], depth_db: 5, reason: "his hand is empty" }
+bridges: []
