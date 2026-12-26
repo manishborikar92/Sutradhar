@@ -17,10 +17,11 @@ export function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed 
 }
 
 /** A posed and planted figure put on the stage: drawn in the place's light when it has one, else on its
- * lamp-lit stand, and said to be there. `aloft` is for one who is meant to stand off the ground. */
-export function show(fr, rig, p, { x, ground, scale, flip = false, halo = 0.45, haloColor = '#ffcf7a', board = true, alpha = 1, aloft = false, posed = null, shadow = null }) {
+ * lamp-lit stand, and said to be there. `aloft` is for one who is meant to stand off the ground, `vast` for one
+ * who has grown past the size they keep beside others. */
+export function show(fr, rig, p, { x, ground, scale, flip = false, halo = 0.45, haloColor = '#ffcf7a', board = true, alpha = 1, aloft = false, posed = null, shadow = null, vast = false }) {
   const { ctx } = fr;
-  figure(fr, rig, p, { ground, alpha, posed, aloft });
+  figure(fr, rig, p, { ground, alpha, posed, aloft, vast });
   if (fr.lit) {
     ctx.save();
     ctx.globalAlpha *= alpha;

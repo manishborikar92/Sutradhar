@@ -15,6 +15,7 @@ import { Rig } from './rig.mjs';
 import { paint as basePaint, topLight, dots, poly, curve, line } from './paint.mjs';
 import { prng, shade, rgba, drift, clamp, DEG, TAU } from '../core/math.mjs';
 import { marigolds } from '../props/flora.mjs';
+import { quiver } from '../props/arms.mjs';
 import { check } from '../cast/canon.mjs';
 
 const INK = '#2e2010';
@@ -907,6 +908,9 @@ const MASK = [[13, -66], [24, -68], [35, -63], [36, -57], [32.5, -52], [35, -45]
 /** The head of one of the monkey people: a furred skull, a bare face with its muzzle, a round ear, whiskers of fur along the jaw. */
 function headVanara(ctx, id, o, face) {
   const f = id.face || {}, fur = id.skin, v = id.vanara, tuft = v.tuft || shade(fur, -0.16);
+  if (v.beard) for (const [x, y, a, L] of [[-34, -4, 128, 1.3], [-18, 8, 112, 1.7], [0, 12, 98, 2], [16, 8, 88, 1.8], [28, 2, 76, 1.4]]) { // an old one's whiskers hang
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a * DEG); curve(ctx, [[-12, -11], [12 * L, -9], [30 * L, 2], [10 * L, 9], [-12, 11]], true, 0.35); fill(ctx, v.beard, o, { width: 1.8, light: 0 }); ctx.restore();
+  }
   // the fur stands out behind the head and under the jaw
   const locks = [...(id.crown ? [] : [[26, -74, -62], [11, -79, -92]]), [-6, -78, -118], [-24, -76, -136], [-40, -64, -160], [-49, -46, -178], [-50, -26, 166], [-44, -8, 148], [-32, 6, 128], [-16, 14, 108], [0, 14, 92], [14, 10, 78]];
   for (const [x, y, a] of locks) {
@@ -1563,6 +1567,16 @@ function foot(ctx, w, color, o) {
   fill(ctx, color, o, { y0: -5, y1: 24 });
 }
 
+/** What an archer carries slung behind the shoulders: the quiver, and the unstrung bow beside it (`bow`). */
+function slung(ctx, kind, o) {
+  ctx.save(); ctx.translate(-26, -62); ctx.rotate(-0.42); quiver(ctx, 150, 7, { opts: o }); ctx.restore();
+  if (kind !== 'bow') return;
+  ctx.save(); ctx.translate(-62, -96); ctx.rotate(-0.2);
+  for (const [w, col] of [[15, INK], [10, '#b07a34']]) { ctx.beginPath(); ctx.moveTo(4, -214); ctx.quadraticCurveTo(-46, -110, -6, 0); ctx.quadraticCurveTo(-46, 100, 4, 176); ctx.strokeStyle = o.mono || col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke(); }
+  if (!o.mono) for (const y of [-196, -8, 8, 160]) line(ctx, [[-24 * Math.exp(-(((Math.abs(y) - 100) / 60) ** 2)) - 9, y], [12 - 24 * Math.exp(-(((Math.abs(y) - 100) / 60) ** 2)), y]], GOLD, 6, o);
+  ctx.restore();
+}
+
 // ------------------------------------------------------------------ the rig
 
 /** Build a figure rig for an identity (see cast/). */
@@ -1604,13 +1618,14 @@ export function humanoid(id) {
   };
   const parts = [
     { id: 'pelvis', parent: null, at: [0, 0], z: 0, scale: SCALE, contacts: [[0, 50]] },
-    ...(id.vanara ? [{ id: 'tail', parent: 'pelvis', at: [0, 0], z: 0.5, draw: (c, p, pose, o) => tail(c, id, o, pose.t || 0, pose.tail ?? 0) }] : []),
+    ...(id.vanara && id.vanara.tail !== 'laid' ? [{ id: 'tail', parent: 'pelvis', at: [0, 0], z: 0.5, draw: (c, p, pose, o) => tail(c, id, o, pose.t || 0, pose.tail ?? 0) }] : []),
     { id: 'thighB', parent: 'pelvis', at: root.B, z: 1, draw: (c, p, pose, o) => thigh(c, o), contacts: [[0, TH + 8]] },
     { id: 'shinB', parent: 'thighB', at: [0, TH], z: 1.1, draw: (c, p, pose, o) => shin(c, o) },
     { id: 'footB', parent: 'shinB', at: [0, SH], z: 1.2, draw: (c, p, pose, o) => foot(c, lw, palm, o), contacts: [[-18, 24], [30, 24]] },
     { id: 'thighF', parent: 'pelvis', at: root.F, z: 2, draw: (c, p, pose, o) => thigh(c, o), contacts: [[0, TH + 8]] },
     { id: 'shinF', parent: 'thighF', at: [0, TH], z: 2.1, draw: (c, p, pose, o) => shin(c, o) },
     { id: 'footF', parent: 'shinF', at: [0, SH], z: 2.2, draw: (c, p, pose, o) => foot(c, lw, palm, o), contacts: [[-18, 24], [30, 24]] },
+    ...(id.back ? [{ id: 'back', parent: 'torso', at: [0, 0], z: 2.7, draw: (c, p, pose, o) => slung(c, id.back, o) }] : []),
     { id: 'armB', parent: 'torso', at: [-58.5 * d.chest, -131], z: 3, draw: (c, p, pose, o) => upper(c, o) },
     { id: 'foreB', parent: 'armB', at: [0, UA], z: 3.1, draw: (c, p, pose, o) => fore(c, o) },
     { id: 'handB', parent: 'foreB', at: [0, FA + 2], z: 3.2, draw: (c, p, pose, o) => held(c, 'B', pose, o) },

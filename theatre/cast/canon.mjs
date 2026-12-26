@@ -20,6 +20,8 @@ const KIN = new Map();
 export const MARKS = {
   'monkey face': (c) => !!c.vanara,
   'golden fur': (c) => { if (!c.vanara) return false; const [r, g, b] = rgb(c.skin); return r > 180 && g > 110 && b < 90; },
+  'white whiskers': (c) => light(c.vanara?.beard),
+  'bow on the back': (c) => c.back === 'bow',
   'four faces': (c) => (c.heads ?? 1) >= 4,
   'four arms': (c) => (c.arms ?? 2) >= 4,
   'long beard': (c) => c.face?.beard?.style === 'long',

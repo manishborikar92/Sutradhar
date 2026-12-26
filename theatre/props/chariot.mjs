@@ -30,15 +30,21 @@ function post(c, x, y0, y1) {
   for (let y = y1 + 40; y < y0 - 20; y += 74) { c.beginPath(); c.ellipse(x, y, 13, 7, 0, 0, TAU); paint(c, RED, {}, { width: 2.2 }); }
 }
 
-/** What is behind whoever rides: the far wheel, the floor, the back rail, the far posts and the canopy with its banner. */
-export function chariotBack(c, t, { turn = 0 } = {}) {
+/** Indra's banner, blue, the thunderbolt on it. */
+function indraFlag(c, top, w) {
+  curve(c, [[-150, top - 146], [-230, top - 150 + w(3)], [-318, top - 118 + w(5)], [-392, top - 96 + w(7)], [-318, top - 78 + w(5)], [-232, top - 82 + w(3)], [-150, top - 66]], true, 0.35); paint(c, BLUE, {}, { width: 3 });
+  c.save(); c.translate(-226, top - 116 + w(3)); // the thunderbolt on it
+  for (const e of [-1, 1]) { curve(c, [[e * 4, 0], [e * 26, -15], [e * 46, 0], [e * 26, 15]], true, 0.4); paint(c, CREAM, {}, { width: 2 }); } c.restore();
+}
+
+/** What is behind whoever rides: the far wheel, the floor, the back rail, the far posts and the canopy with its banner.
+ * flag: (c) => draws another banner than Indra's, from the top of its staff. */
+export function chariotBack(c, t, { turn = 0, flag = null } = {}) {
   wheel(c, 34, turn, false);
   // the banner, behind everything, on its own staff
   const top = -1130, w = (k) => drift(k, t, 0.8) * 16;
   line(c, [[-150, -DECK], [-150, top - 150]], INK, 11, {}); line(c, [[-150, -DECK], [-150, top - 150]], GOLD, 7, {});
-  curve(c, [[-150, top - 146], [-230, top - 150 + w(3)], [-318, top - 118 + w(5)], [-392, top - 96 + w(7)], [-318, top - 78 + w(5)], [-232, top - 82 + w(3)], [-150, top - 66]], true, 0.35); paint(c, BLUE, {}, { width: 3 });
-  c.save(); c.translate(-226, top - 116 + w(3)); // the thunderbolt on it
-  for (const e of [-1, 1]) { curve(c, [[e * 4, 0], [e * 26, -15], [e * 46, 0], [e * 26, 15]], true, 0.4); paint(c, CREAM, {}, { width: 2 }); } c.restore();
+  if (flag) { c.save(); c.translate(-150, top - 146); flag(c); c.restore(); } else indraFlag(c, top, w);
   post(c, -112, -DECK, ROOF); post(c, 104, -DECK, ROOF);
   // the back of the car
   curve(c, [[-158, -DECK + 10], [-172, -300], [-146, -384], [-90, -350], [40, -342], [120, -330], [140, -DECK + 10]], true, 0.2); paint(c, shade(DEEP, -0.18), {}, { width: 3 });

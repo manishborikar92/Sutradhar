@@ -179,6 +179,44 @@ export const draupadiLast = character({
   sash: '#c09a68',
 });
 
+export const bhimaVana = character({
+  id: 'bhimaVana',
+  about: 'Bhima in the years of exile: huge, dark and heavily moustached as ever, his hair tied up without a crown, in green cloth and an antelope skin, gone out with his bow and quiver on his back (Mahabharata, Vana Parva 145-150).',
+  marks: ['bow on the back', 'heavy build', 'heavy moustache', 'dark skin', 'antelope skin'],
+  skin: '#8a4a2e',
+  build: { chest: 1.22, waist: 1.18, limb: 1.25, arm: 1.04, leg: 1 },
+  hair: { brow: true, color: '#18110c', style: 'curls', topknot: true },
+  face: { moustache: 2.4, curl: true, tilak: 'line' },
+  garment: { color: '#3f7a4a', border: '#e2b13a', pleat: '#e2b13a', length: 128 },
+  upper: { kind: 'hide' },
+  back: 'bow',
+});
+
+export const draupadiVana = character({
+  id: 'draupadiVana',
+  about: 'Draupadi (Krishnaa, Yajnaseni) in the years of exile: dark-skinned and lotus-eyed, her hair parted and plaited, in a plain red cloth with a gold edge (Mahabharata, Vana Parva 145; Adi Parva on her birth).',
+  marks: ['dark skin', 'parted hair', 'braid', 'nose ring', 'star jewel'],
+  female: true,
+  skin: '#84563f',
+  hair: { color: '#17110f', parted: true, length: 210 },
+  face: { tilak: 'dot', liner: true, eye: 1.2, noseRing: true, tikka: true },
+  garment: { color: '#b8382e', border: '#e8bc4a', dots: '#f0cf6a' },
+  blouse: '#2f6a5a',
+  sash: '#e8bc4a',
+});
+
+export const krishna = character({
+  id: 'krishna',
+  about: "Krishna, Arjuna's charioteer in the war: dark as a rain cloud, in yellow silk, peacock feathers in his hair, without a weapon (Mahabharata, Udyoga Parva 7, Bhishma Parva 25).",
+  marks: ['blue skin', 'peacock feathers', 'yellow garment', 'clean-shaven'],
+  skin: '#3c5c94',
+  hair: { color: '#12101a', style: 'curls' },
+  face: { tilak: 'namam', eye: 1.12 },
+  crown: { type: 'feathers', feathers: 3, color: '#e2b13a' },
+  garment: { color: '#eec23a', border: '#b8322a', pleat: '#b8322a' },
+  sash: '#b8322a',
+});
+
 export const indra = character({
   id: 'indra',
   about: 'Indra (Shakra), king of the gods: golden-skinned, crowned with the kirita, the vajra in his hand, eyes open over his body, for he is the thousand-eyed; he came on his chariot to take Yudhishthira to heaven alive (Mahabharata, Mahaprasthanika Parva 3; Matsya Purana on his image).',

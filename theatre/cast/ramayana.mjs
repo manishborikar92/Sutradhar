@@ -28,6 +28,32 @@ export const angada = character({
   build: { chest: 1.08, waist: 0.98, limb: 1.04 },
 });
 
+export const hanuman = character({
+  id: 'hanuman',
+  about: 'Hanuman, son of the wind, who crossed the sea for Rama: red-gold like the rising sun, crowned and in red silk, his tail raised behind him like a banner (Valmiki Ramayana, Sundara Kanda 1; Mahabharata, Vana Parva 145-150).',
+  marks: ['monkey face', 'tiered crown', 'namam'],
+  skin: '#d8602a',
+  vanara: { face: '#f6c094', tuft: '#a83c1c' },
+  face: { earJewel: '#2f8f86', tilak: 'namam', eye: 1.08 },
+  crown: { type: 'tiered', tiers: 4, color: '#e8bc42', spire: 34 },
+  garment: { color: '#a81e30', border: '#f2d070', pleat: '#f2d070', length: 104, dots: '#f8e2a0' },
+  sash: '#e8a83a',
+  thread: '#fff4dc',
+  build: { chest: 1.2, waist: 1.02, limb: 1.16 },
+});
+
+export const hanumanVriddha = character({
+  id: 'hanumanVriddha',
+  about: "Hanuman as Bhima found him, a sick old monkey asleep on a narrow path: ash-grey fur, white whiskers, a rag of cloth, and a tail that lies wherever he has let it fall (Mahabharata, Vana Parva 145-146). The tail is the scene's to lay (theatre/props/tail.mjs).",
+  marks: ['monkey face', 'white whiskers', 'no ornaments', 'bare head'],
+  plain: true,
+  skin: '#ab9c82',
+  vanara: { face: '#d8a88a', tuft: '#ddd6c8', beard: '#f2eee4', tail: 'laid' },
+  face: { eye: 0.96 },
+  garment: { color: '#a8763a', border: '#7a4a26', pleat: '#7a4a26', length: 92, flare: 0.9 },
+  build: { chest: 0.98, waist: 1, limb: 0.92 },
+});
+
 const FUR = ['#8a5a34', '#b88a58', '#5e4638', '#8c8478'];
 const FACES = ['#e6b48c', '#f0c8a0', '#caa088', '#d8b8a4'];
 const CLOTH = ['#5a7a4a', '#7a4a6a', '#c98a3a', '#3f6484'];

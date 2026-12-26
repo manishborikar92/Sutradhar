@@ -17,7 +17,7 @@ export function unit(rig, pose) { const m = rig.solve(pose).torso; return m ? Ma
 export const PALM = [0, 12];
 
 /** A figure drawn: `held` names what its hands hold, `posed` the named pose it is in. */
-export function figure(fr, rig, pose, { ground, alpha = 1, posed = null, aloft = false } = {}) {
+export function figure(fr, rig, pose, { ground, alpha = 1, posed = null, aloft = false, vast = false } = {}) {
   if (!fr.facts || alpha <= 0.3 || !rig.byId.head || !rig.byId.handF) return;
   const m = fr.ctx.getTransform(), k = Math.hypot(m.a, m.b), u = unit(rig, pose), id = rig.identity?.id ?? '';
   const at = (part, xy) => rig.point(pose, part, xy);
@@ -27,7 +27,7 @@ export function figure(fr, rig, pose, { ground, alpha = 1, posed = null, aloft =
   fr.facts.figures.push({
     id, x: round(x), ground: round(ground), u: Math.round(u * 1000) / 1000, tall: round(ground - crown[1]), dir: pose.root.flip ? -1 : 1,
     head: pt(head), r: round(r), chest: pt(at('torso', [32, -110])), hands: { F: pt(at('handF', PALM)), B: pt(at('handB', PALM)) },
-    holds: { F: hold('F'), B: hold('B') }, pose: posed, aloft, ...(rig.identity?.vast ? { vast: true } : {}),
+    holds: { F: hold('F'), B: hold('B') }, pose: posed, aloft, ...(vast || rig.identity?.vast ? { vast: true } : {}),
     seen: { head: pt(px(m, head)), r: round(r * k), box: [round(feet[0] - 80 * u * k), round(top[1]), round(feet[0] + 80 * u * k), round(feet[1])] },
   });
 }

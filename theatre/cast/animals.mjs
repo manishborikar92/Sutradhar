@@ -482,3 +482,32 @@ export function canter(phase, amt = 1) {
   for (const [n, o] of [['FL', 0], ['FR', 0.12], ['BL', 0.45], ['BR', 0.57]]) { const back = n[0] === 'B'; j['u' + n] = amt * (-32 * q(o) + (back ? 4 : -12)); j['l' + n] = amt * (back ? 46 : 78) * up(o); }
   return { ...j, neck: 212 + 5 * amt * q(0.2), head: -188 - 3 * amt * q(0.2), tail: 18 + amt * (26 + 8 * q(0.3)) };
 }
+
+/** A war elephant, grey, with short tusks and a red cloth edged in gold. It faces right; the trunk hangs, and curls with pose.curl. */
+export function elephant({ hide = '#7a7488', cloth = '#a8283c' } = {}) {
+  const far = shade(hide, -0.2), gold = '#e2b13a';
+  const parts = [
+    { id: 'tail', parent: 'body', at: [-176, -60], z: 4, rest: 10, draw: (c, p, pose, o) => { limb(c, 120, 12, 6, far, o); curve(c, [[-9, 112], [9, 112], [10, 146], [0, 158], [-10, 144]], true, 0.4); paint(c, '#2a2430', o, { width: 2.4 }); } },
+    { id: 'body', parent: null, at: [0, 0], z: 5, draw: (c, p, pose, o) => {
+      curve(c, [[-182, -20], [-170, -92], [-110, -138], [-20, -150], [70, -136], [140, -104], [170, -30], [140, 56], [40, 84], [-90, 78], [-166, 46]], true, 0.36); paint(c, hide, o, { width: 3.6, grad: o.mono ? null : topLight(c, hide, -150, 84, 0.2) });
+      if (o.mono) return;
+      curve(c, [[-110, -137], [-20, -149], [62, -137], [74, -30], [66, 34], [-104, 36], [-122, -40]], true, 0.24); paint(c, cloth, o, { width: 3 }); line(c, [[-106, 22], [66, 20]], gold, 11, o); dots(c, [[-96, -4], [62, -6]], 16, 4, '#fff1c8', o);
+      for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(-98 + k * 20, 44, 7, 0, TAU); paint(c, gold, o, { width: 1.8 }); }
+    } },
+    { id: 'head', parent: 'body', at: [150, -86], z: 7, draw: (c, p, pose, o) => {
+      const k = pose.curl ?? 0; c.save(); c.lineCap = 'round'; // the trunk, tapering
+      for (const [grow, col] of [[7, INK], [0, hide]]) for (let i = 0; i <= 30; i++) { const u = i / 30, x = 84 + 44 * u + 74 * k * Math.sin(u * 2.6), y = 18 + 200 * u * (1 - 0.72 * k * u), q = 34 - 22 * u + grow / 2; c.beginPath(); c.arc(x, y, q, 0, TAU); c.fillStyle = o.mono || col; c.fill(); }
+      c.restore();
+      curve(c, [[-34, -52], [20, -84], [74, -66], [108, -10], [104, 44], [62, 70], [0, 56], [-36, 20]], true, 0.4); paint(c, hide, o, { width: 3.4, grad: o.mono ? null : topLight(c, hide, -84, 70, 0.2) });
+      curve(c, [[72, 44], [112, 70], [150, 62], [118, 88], [70, 70]], true, 0.4); paint(c, '#f6ecd4', o, { width: 2.6 });
+      if (!o.mono) { curve(c, [[28, -80], [70, -64], [98, -22], [70, -14], [40, -34]], true, 0.3); paint(c, gold, o, { width: 2.4 }); c.beginPath(); c.arc(66, -40, 8, 0, TAU); paint(c, cloth, o, { width: 1.8 }); c.beginPath(); c.ellipse(74, 8, 8, 6, 0.2, 0, TAU); c.fillStyle = '#fff6e0'; c.fill(); c.beginPath(); c.arc(77, 8, 4.4, 0, TAU); c.fillStyle = INK; c.fill(); }
+    } },
+    { id: 'ear', parent: 'head', at: [6, -34], z: 8, rest: 6, draw: (c, p, pose, o) => { curve(c, [[-6, -20], [26, 0], [22, 58], [-8, 110], [-58, 92], [-74, 34], [-52, -14]], true, 0.4); paint(c, shade(hide, -0.07), o, { width: 3.2 }); if (!o.mono) { curve(c, [[-10, 4], [8, 40], [-14, 84], [-46, 60], [-44, 16]], true, 0.4); c.fillStyle = rgba('#d8a0a0', 0.4); c.fill(); } } },
+  ];
+  for (const [n, x, z] of [['FL', 84, 4.4], ['FR', 112, 6.4], ['BL', -132, 4.5], ['BR', -106, 6.5]]) {
+    const col = z < 5 ? far : hide;
+    parts.push({ id: 'u' + n, parent: 'body', at: [x, 34], z, draw: (c, p, pose, o) => limb(c, 92, 74, 58, col, o) });
+    parts.push({ id: 'l' + n, parent: 'u' + n, at: [0, 90], z: z + 0.05, draw: (c, p, pose, o) => { limb(c, 74, 58, 60, col, o); if (o.mono) return; for (const q of [-18, 0, 18]) { c.beginPath(); c.arc(q + 4, 92, 9, Math.PI, 0); c.fillStyle = '#efe4d0'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); } }, contacts: [[0, 100]] });
+  }
+  const rig = new Rig(parts); rig.reach = 640; return rig;
+}
