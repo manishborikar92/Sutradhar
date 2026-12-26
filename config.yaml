@@ -111,6 +111,7 @@ script:
 research:
   min_sources: 2
   min_quote_chars: 40         # a passage must quote enough of the text to be checked
+  quote_match: 0.9            # share of a quote's words that must stand on the page it cites, in order
 
 # ---------------------------------------------------------------- voice
 # Best-available model (eleven_v4) locked for expressive storytelling; never downgrade to save credits.

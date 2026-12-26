@@ -76,7 +76,7 @@ def test_every_documented_path_exists():
 
 def test_every_episode_file_the_code_and_the_starter_name_exists():
     """A comment that sends someone to a file nobody writes any more costs them the search."""
-    made = {"01_research/topic.yaml", "01_story/reading.yaml"}  # written by the run, not copied from the starter
+    made = {"01_research/topic.yaml", "01_research/quotes.yaml", "01_story/reading.yaml"}  # written by the run, not copied from the starter
     files = [
         ROOT / "config.yaml",
         *DOCS,

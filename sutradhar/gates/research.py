@@ -7,7 +7,8 @@ from ..documents import Brief, Dossier
 from .common import GateResult
 
 
-def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
+def gate_research(d: Dossier, brief: Brief | None, root=None, looked: dict[str, dict] | None = None) -> GateResult:
+    """`looked`: what was found when each quote was looked for on its page (quotes.py)."""
     cfg = config(root)["research"] if root else config()["research"]
     g = GateResult("research")
     want = brief.story_id if brief else ""
@@ -32,6 +33,8 @@ def gate_research(d: Dossier, brief: Brief | None, root=None) -> GateResult:
     g.add("claims_in_own_words", not same, f"the claim repeats the quote: {same}")
     quotes = [" ".join(f.quote.split()).lower() for f in d.facts]
     g.add("quotes_distinct", len(quotes) == len(set(quotes)), "two facts give the same quote")
+    absent = [f.id for f in d.facts if (looked or {}).get(f.id, {}).get("quote") == "missing"]
+    g.add("quotes_on_their_page", not absent, f"not on the page they cite; open it and copy the words again, or drop the fact: {absent}")
     cited = {f.source for f in d.facts if f.source in ids}
     g.add("cross_checked", len(cited) >= min(2, cfg["min_sources"]), f"facts rest on {len(cited)} source(s); check them against a second")
     open_v = [v.what[:40] for v in d.variants if not v.choice.strip()]

@@ -29,7 +29,7 @@ from pathlib import Path
 import soundfile as sf
 import yaml
 
-from . import captions, film, reader, timing
+from . import captions, film, quotes, reader, timing
 from . import gates as G
 from .audio.dsp import SR
 from .audio.layered import layered_mix
@@ -68,7 +68,8 @@ def check(root: Path, slug: str, duration: float) -> list[G.GateResult]:
     b = d["brief"]
     out = [G.gate_brief(b, reg, led, root) if b else missing("brief", "00_brief.yaml")]
     if d["research"] or (b and b.story_id):  # a claimed story is researched before it is written
-        out.append(G.gate_research(d["research"], b, root) if d["research"] else missing("research", "01_research/dossier.yaml"))
+        looked = quotes.looked_up(d["research"], quotes.load(root, slug)) if d["research"] else {}
+        out.append(G.gate_research(d["research"], b, root, looked) if d["research"] else missing("research", "01_research/dossier.yaml"))
     written = d["story"] is not None and bool(d["story"].scenes)  # the untouched starter is no story
     out.append(story_gate(root, slug, d) if written else missing("story", "01_story/story.yaml"))
     if written and b and b.voice and not settled(root, slug, d["script"]):

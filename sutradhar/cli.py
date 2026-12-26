@@ -27,6 +27,9 @@ Runs (docs/RUNBOOK.md)
     python -m sutradhar preflight [--voice-left N] [--voice-chars N]
     python -m sutradhar topics <file>    check topic research and rank its proposals as a fresh reader does
 
+    python -m sutradhar quotes [<slug>...]
+                                         look for each dossier's quotes on the pages they cite (every film when none is named)
+
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
     python -m sutradhar voice status | plan <slug> | make <slug>
     python -m sutradhar voice requests <slug> | import <slug> <line> <file> [--made made.json] [--words words.json]
@@ -72,8 +75,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import film
+from . import film, quotes
 from . import pipeline as P
+from .documents import load_all
 from .episode import load_episode
 from .gates import report_text
 from .ledger import Candidate, Ledger, LedgerError, check, load_research, resolve, select
@@ -308,6 +312,8 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
     i = sub.add_parser("topics", help="check topic research and rank its proposals")
     i.add_argument("file")
+    qt = sub.add_parser("quotes", help="look for each dossier's quotes on the pages they cite")
+    qt.add_argument("slugs", nargs="*")
     pk = sub.add_parser("package", help="check the release text and build the release folder")
     pk.add_argument("slug")
     tn = sub.add_parser("thumbnail", help="draw the thumbnail options from the built film and check them")
@@ -351,6 +357,23 @@ def build_parser() -> argparse.ArgumentParser:
     return ap
 
 
+def quotes_cmd(slugs: list[str]) -> int:
+    missing = 0
+    for slug in slugs or sorted(p.parent.parent.name for p in (ROOT / "episodes").glob("*/01_research/dossier.yaml")):
+        d = load_all(episode_dir(ROOT, slug))["research"]
+        if d is None:
+            raise FileNotFoundError(f"{slug} has no 01_research/dossier.yaml")
+        got = quotes.look_up(ROOT, slug, d)
+        absent = [k for k, v in got.items() if v["quote"] == "missing"]
+        missing += len(absent)
+        print(f"{slug}: {sum(v['quote'] == 'found' for v in got.values())} of {len(got)} found on their page")
+        for k in absent:
+            print(f"  not on its page: {k}")
+        for line in quotes.unread(d, got):
+            print(f"  not read: {line}")
+    return 2 if missing else 0
+
+
 def cast_cmd(a) -> int:
     if a.lock:
         print(film.lock_library(ROOT))
@@ -379,6 +402,8 @@ def main(argv=None) -> int:
             return preflight_cmd(a)
         if a.command == "cast":
             return cast_cmd(a)
+        if a.command == "quotes":
+            return quotes_cmd(a.slugs)
         if a.command == "package":
             from .publish.cli import package
 
