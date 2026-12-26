@@ -42,7 +42,8 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
   breathes, blinks and sways it, plants the feet, and registers who is on screen.
 - **An action** comes from `theatre/actions/index.mjs`, never by hand: `shoot` (archery), `give`,
   `strike`, `hurl` (a thrown weapon), `bowTo` (joined palms, or touching the feet), `snatch`, `grapple`,
-  `embrace`, `offer` (laying something down before someone), `menace` (a weapon raised over someone, and held) and `curse` (words that strike). Make it once in
+  `embrace`, `offer` (laying something down before someone), `menace` (a weapon raised over someone, and held), `haul`
+  (pulling at a rope, a tree, a tail) and `curse` (words that strike). Make it once in
   the film's `cast` from two `player`s and the times the story gives, and draw it in the plate; both
   bodies, what passes between them and the shadows are then exact ([an example](#an-action)).
 - **The light** is the place's: `moonlight(fr, [x, y])` (`theatre/stage/light.mjs`) after the set is
@@ -63,7 +64,7 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
 - **What most plates share** is in `theatre/stage/scene.mjs`: `place(set)` (a plate in a set, camera first), `one` (one figure),
   `says` (words on the lips), `lampDark` (a dark cloth for a thing seen alone), `lotusThrone`. A film names its own places with them, in a file its plates and its staging trials share.
 - **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `mountain`, `courtyard`, `pillar`, `nightSea`,
-  `starTerrace`, `openSky`, `wideSky`, `heavenWar`, `hermitage`, `forge`, `ghats`, `sacrificeHall`, `farmland`, `cloth` and more), `theatre/props/` the things in them (sky
+  `starTerrace`, `openSky`, `wideSky`, `heavenWar`, `hermitage`, `plantainGrove`, `battlefield`, `forge`, `ghats`, `sacrificeHall`, `farmland`, `cloth` and more), `theatre/props/` the things in them (sky
   bodies on threads, the moon and its phases, leaves and lotuses, lamps, temples, effects such as `glowText`, `mantra`, `shatter`),
   `theatre/stage/` the camera, plates, curtains, captions and posters. Look at a figure with
   `node theatre/tools/castsheet.mjs arjuna,bhima out.png`.
@@ -96,6 +97,7 @@ S.duel.draw(fr, t);
 | `embrace({ by, to, start, close })` | arms closed at `close` | within arm's reach |
 | `offer({ by, at, what, start, lay, end, both })` | it is laid down at `lay` | the spot within reach of the hand |
 | `menace({ by, to, weapon, start, up, lower, end })` | raised at `up`; it comes down unused from `lower`, or stays | near enough that it could fall |
+| `haul({ by, at, both, low, start, grip, end })` | the hands close on it at `grip`, and strain until `end` | `at` within reach of someone stooped by `low` (0 to 1) |
 | `curse({ by, to, start, strike, end })` | the light lands at `strike` | room for it to cross, 0.7 of a body height or more |
 
 `shoot`'s `drawn` is when the bow is first drawn, for a string held taut before the release. `volley({ by, to, start,

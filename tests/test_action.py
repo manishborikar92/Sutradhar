@@ -39,7 +39,7 @@ def test_the_library_does_every_action_right(said):
     g = G.gate_action(said)
     assert all(ok for ok, _ in g.checks.values()), {k: d for k, (ok, d) in g.checks.items() if not ok}
     assert {a["kind"] for f in said["frames"] for a in f["acts"]} == {
-        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace", "curse",
+        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace", "curse", "haul",
     }  # fmt: skip
     assert {a["where"] for f in said["frames"] for a in f["things"] if a["kind"] == "arrow"} == {"hand", "air"}
 
