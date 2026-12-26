@@ -26,8 +26,16 @@ def compose(s, cues):
 
     # the line that carries each section, each starting where the last one ended
     last = None
-    voices = {"road": "bansuri", "falls": "ravanhatta", "bhima": "ravanhatta", "alone": "ravanhatta",
-              "refusal": "ravanhatta", "alive": "ravanhatta", "ascent": "bansuri", "prints": "bansuri"}
+    voices = {
+        "road": "bansuri",
+        "falls": "ravanhatta",
+        "bhima": "ravanhatta",
+        "alone": "ravanhatta",
+        "refusal": "ravanhatta",
+        "alive": "ravanhatta",
+        "ascent": "bansuri",
+        "prints": "bansuri",
+    }
     for n, x in enumerate(parts):
         z = parts[n + 1]["t"] + 0.45 if n + 1 < len(parts) else end - 0.8
         last = s.lead(x["t"] + 0.05, z, x["mood"], deg, seed=41 + n, start=last, instrument=voices.get(x["id"], ""))

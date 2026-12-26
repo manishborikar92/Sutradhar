@@ -100,12 +100,14 @@ python -m sutradhar --help                everything else
 
 - [AGENTS.md](AGENTS.md): the rules every agent follows here.
 - [docs/RUNBOOK.md](docs/RUNBOOK.md): making a video, stage by stage.
-- [docs/PRODUCTION.md](docs/PRODUCTION.md): how the documents, the film and the score are made, and what they are held to.
+- [story](.claude/skills/story/SKILL.md), [stage](.claude/skills/stage/SKILL.md), [sound](.claude/skills/sound/SKILL.md) and [release](.claude/skills/release/SKILL.md): how each part of a film is made well.
 - [docs/formats/](docs/formats/): what is particular to each kind of film, one guide each (`formats` in `config.yaml` lists those switched on).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code fits together.
 - [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md): ElevenLabs and YouTube.
 
 ## Tests
+
+They run on GitHub at every push (`.github/workflows/tests.yml`), and here with:
 
 ```
 pytest

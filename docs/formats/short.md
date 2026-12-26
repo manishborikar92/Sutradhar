@@ -1,7 +1,6 @@
 # The Short
 
-What is different about a Short, and only that. Everything a film of any kind needs is in
-[the production guide](../PRODUCTION.md); every number named here is in `config.yaml` under
+What is different about a Short, and only that. What every film needs is in the skills; every number named here is in `config.yaml` under
 `formats.short`, with its reason beside it.
 
 - **The frame** is upright, 9:16. The upper sky is the cover's, the lower third the captions'. YouTube

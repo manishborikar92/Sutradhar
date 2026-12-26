@@ -165,7 +165,7 @@ its own caption timing and changes the hash-based marker tag.
   `ledger/control.yaml` `playlists`. A film with no playlist is not uploaded.
 - The release's `captions.srt` goes up as a published Hindi track (`publish.captions`).
 
-The run's last step uploads the film the owner approved ([schedule](RUNBOOK.md#schedule)), with
+The run's last step uploads the film the owner approved ([release](RUNBOOK.md#release)), with
 `publishing: on`. `python -m sutradhar youtube publish <slug>` does the same by hand and refuses a film
 they have not approved:
 

@@ -344,7 +344,7 @@ def test_a_wrong_action_stops_the_run_and_the_render(tmp_path, monkeypatch):
     text = f.read_text(encoding="utf-8")
     assert text.count(right) == 1
     f.write_text(text.replace(right, "puppet(fr, S.king, 'shoot', t, 380, 1560, 1.0, { seed: 1, hold: { F: 'bow' } }"), encoding="utf-8")
-    out = O._film(O.Ctx(root, SAMPLE, state=None))
+    out = O._picture(O.Ctx(root, SAMPLE, state=None))
     assert out.status == "needs_author" and out.repair and any("no arrow" in x for x in out.failures)
     monkeypatch.setattr(P, "check", lambda *a, **k: [])
     monkeypatch.setattr(F, "render", lambda *a, **k: pytest.fail("a film with a wrong action was rendered"))

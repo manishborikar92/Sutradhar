@@ -1,5 +1,5 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
 tone: "a long grey walk on which everyone falls and nobody turns round; then gold light, a chariot, and one old man with his hand on a dog"
 palette: ["#8798A4", "#DCE4E8", "#E58D4C", "#FBD38A", "#A3284E", "#9A7446", "#C48A4A", "#3F4A6A"]
 

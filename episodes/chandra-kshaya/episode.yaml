@@ -1,6 +1,6 @@
 # A Sutradhar episode: its frame rate, seed and mix (its length is the story's). Every time the picture and the
 # sound share lives in 03_timeline.yaml (sections, events anchored to the narration's words);
-# cues here are extra named times both read. docs/PRODUCTION.md walks through the folder.
+# cues here are extra named times both read. docs/ARCHITECTURE.md walks through the folder.
 slug: chandra-kshaya
 title:
   hi: चंद्रमा का श्राप

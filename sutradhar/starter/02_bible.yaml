@@ -1,6 +1,6 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
 # Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (docs/PRODUCTION.md).
+# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
 tone: ""                  # the feeling of the whole film, in a sentence
 palette: []               # 3..8 colours the film's light and costumes keep to
 

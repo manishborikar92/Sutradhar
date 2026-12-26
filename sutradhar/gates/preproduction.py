@@ -81,7 +81,7 @@ def gate_bible(b: Bible, story: Story | None = None, root: Path | None = None) -
     g.add("palette_size", 3 <= len(b.palette) <= 8, f"{len(b.palette)} colours")
     known = L.characters(root)
     missing = not_in_library(b.cast, known)
-    g.add("cast_in_library", bool(b.cast) and not missing, f"add these characters to theatre/cast first (docs/PRODUCTION.md): {missing}")
+    g.add("cast_in_library", bool(b.cast) and not missing, f"add these characters to theatre/cast first (.claude/skills/stage/characters.md): {missing}")
     ids = [c.id for c in b.cast]
     g.add("cast_ids_distinct", len(ids) == len(set(ids)), f"duplicate cast ids {ids}")
     if story is not None:

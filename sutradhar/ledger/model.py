@@ -120,6 +120,7 @@ class Video(BaseModel):
     youtube: dict = {}  # id, url, privacy, publish_at, playlist
     earlier: list[dict] = []  # the youtube records of this film's withdrawn uploads, before it was made again
     costs: dict = {}  # voice_chars, ... per run
+    effort: dict = {}  # {stage: {tries, minutes}}
     notes: str = ""
     history: list[dict] = []  # status changes: {at, status, why}
 

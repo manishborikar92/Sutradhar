@@ -1,7 +1,7 @@
 """Topic research: the stories proposed for the roadmap, and the sources of the next one on it.
 
 An agent researches a story before its film and writes what it found to research/topics/<file>.yaml
-(docs/RUNBOOK.md#ideate): at least three proposals when the choice is open (one is enough for a
+(docs/RUNBOOK.md#choosing-the-story): at least three proposals when the choice is open (one is enough for a
 story the roadmap already names), each a story with its sources quoted, its first moment, who in it
 has to choose and what it costs them, and why an audience would care now (searches, festivals, news,
 questions people ask, each with where it was seen). `select` then:

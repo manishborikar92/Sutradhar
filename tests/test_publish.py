@@ -1007,8 +1007,8 @@ def scheduling(root, words=""):
 
     st = load_state(root / "episodes" / SAMPLE, SAMPLE)
     c = O.Ctx(root, SAMPLE, st, approved=words)
-    out = O.STAGE_FUNCS["schedule"](c)
-    st.stage("schedule").outputs = out.outputs  # as the run keeps them
+    out = O._schedule(c)
+    st.stage("release").outputs = out.outputs  # as the run keeps them
     O.save_state(root / "episodes" / SAMPLE, st)
     return out
 

@@ -14,7 +14,7 @@ Episodes
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
-Characters (theatre/cast; docs/PRODUCTION.md, Characters)
+Characters (theatre/cast; .claude/skills/stage/characters.md)
     python -m sutradhar cast             review the cast library: described, marked, locked, no look-alikes
     python -m sutradhar cast --try F     measure designs in F (a JSON list) against the library first
     python -m sutradhar cast --lock      lock the library's designs after a deliberate redesign

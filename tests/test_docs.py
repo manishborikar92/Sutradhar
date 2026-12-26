@@ -128,6 +128,19 @@ def test_every_stage_has_a_runbook_section_and_integrations_anchors_exist():
     assert re.search(r"^## ElevenLabs$", integ, re.M) and re.search(r"^## YouTube$", integ, re.M)
 
 
+def test_the_run_names_skills_that_exist_and_every_one_is_named():
+    from sutradhar.run.orchestrator import skills
+
+    named = {k for stage in STAGES for k in skills(stage)}
+    assert named == {str(p.relative_to(ROOT)) for p in (ROOT / ".claude" / "skills").glob("*/SKILL.md")}
+
+
+def test_little_is_read_before_the_first_word_of_a_story():
+    """The rules, the command, the story skill and the format's guide, at about four letters a token."""
+    first = ["AGENTS.md", ".claude/commands/new-video.md", ".claude/skills/story/SKILL.md", config()["formats"]["short"]["guide"]]
+    assert sum(len((ROOT / f).read_text(encoding="utf-8")) for f in first) / 4 < 5000
+
+
 def test_the_docs_match_the_approved_decisions():
     """Section 7 of the plan: 6:30 PM IST, not for kids, main branch only, no schedule for production."""
     assert yaml.safe_load((ROOT / "ledger" / "control.yaml").read_text(encoding="utf-8"))["publish_slot"] == "18:30"

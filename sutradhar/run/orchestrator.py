@@ -1,11 +1,10 @@
 """`python -m sutradhar run`: one film from idea to a scheduled upload, stage by stage.
 
-    preflight  tools, disk, ledger, kill switch, main branch
-    ideate     the roadmap's next film (nothing named), after reading the channel; or a story
-               named by the owner: a proposal in topic research (`--topics`), checked against
-               made films, or a recorded story made again (`--story`); 01_research/topic.yaml
-    claim      the story is taken in the ledger; the episode folder is scaffolded
-    research   01_research/dossier.yaml passes the research gate
+    start      tools, disk, ledger, kill switch, main branch; the roadmap's next film (nothing named),
+               after reading the channel, or a story named by the owner: a proposal in topic research
+               (`--topics`), checked against made films, or a recorded story made again (`--story`);
+               the story is taken in the ledger and the episode folder is scaffolded
+    research   01_research/dossier.yaml passes the research gate, each quote looked up on its page
     tell       01_story: three tellings weighed by a fresh reader, then the story written as scenes,
                passing its gate and read by someone who has never met it (reader.py)
     go_ahead   STOP 1: the owner approves the story, what the reader made of it, its playlist and
@@ -13,15 +12,15 @@
     voice      a take per spoken line (ElevenLabs), cached in episodes/<slug>/voice/
     plan       the bible (cast and places from the theatre library, the music) and the timeline
                pass their gates, with the takes laid on the timeline
-    staging    02_staging.yaml: the key scenes tried two or three ways as stills, one picked
-    film       film.mjs (the picture, written with the theatre library) and score.py are written,
+    film       02_staging.yaml: the key scenes tried two or three ways as stills, one picked; then
+               film.mjs (the picture, written with the theatre library) and score.py are written,
                the director's plan passes its gate and the film does not repeat the last ones
-    storyboard a frame per shot, the cast sheet and the continuity gate; signed off with
+    look       a frame per shot, the cast sheet and the continuity gate; signed off with
                `python -m sutradhar storyboard <slug> --approve` once looked at
     make       gates, sound, picture, render, the film against the references, QA, review pack
     review     every line of review/REVIEW.md ticked by whoever watched the film
-    package    04_release.yaml passes the release gate; build/<slug>/release is built
-    schedule   STOP 2: the owner approves the film, its title and its time; then it is uploaded
+    release    04_release.yaml passes the release gate and build/<slug>/release is built; then
+               STOP 2: the owner approves the film, its title and its time, and it is uploaded
                private, scheduled, put in its playlist and read back, and the run ends
 
 Stages that need writing (the dossier, the script, the film) do not write themselves: the run
@@ -42,7 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import pipeline as P
-from .. import reader, timing
+from .. import quotes, reader, timing
 from ..config import config, film_config, format_of
 from ..documents import load_all, script_digest
 from ..episode import load_episode
@@ -50,7 +49,7 @@ from ..gates import gate_tellings, measures, points, report_text
 from ..ledger import Ledger, LedgerError, Story, choose, load_research, next_entry, now
 from ..ledger.model import LIVE
 from ..ledger.roadmap import film_of, shelf_line
-from ..paths import STARTER, build_dir, episode_dir
+from ..paths import STARTER, build_dir, episode_dir, imported
 from ..review import ReviewError, record_review, sign_off
 from . import approval as A
 from .preflight import preflight
@@ -123,6 +122,15 @@ def _chosen_story(c: Ctx, led: Ledger) -> Story | None:
     return led.stories.get(c.state.story_id)
 
 
+def _begin(c: Ctx) -> Outcome:
+    """Every call checks that the machine and the channel are ready; the first takes the story."""
+    ready, start = _preflight(c), c.state.stage("start")
+    if ready.status != "done" or start.outputs.get("claimed"):
+        return ready if ready.status != "done" else Outcome("done", start.detail, outputs=start.outputs)
+    save_state(c.edir, c.state)  # so a run killed while it takes the story is found again
+    return _claim(c)
+
+
 def _claim(c: Ctx) -> Outcome:
     led = Ledger.load(c.root)
     v = led.video(c.slug)
@@ -139,7 +147,7 @@ def _claim(c: Ctx) -> Outcome:
         led.progress(c.slug, "in_production", f"run {c.state.run_id}")
     led.save()
     _scaffold(c, story.title_en)
-    return Outcome("done", f"{c.state.story_id} claimed as {c.slug}", outputs={"story": c.state.story_id})
+    return Outcome("done", f"{c.state.story_id} claimed as {c.slug}", outputs=c.state.stage("start").outputs | {"claimed": c.state.story_id})
 
 
 def _scaffold(c: Ctx, title: str) -> None:
@@ -180,8 +188,11 @@ def _research(c: Ctx) -> Outcome:
         return Outcome("failed", f"research dropped {c.state.story_id}: {dos.why}")
     from ..gates import gate_research
 
-    g = gate_research(dos, d.get("brief"), c.root)
-    return Outcome("done", "research gate passed") if g.passed else Outcome("needs_author", "fix the dossier", [f], g.failures(), repair=True)
+    looked = quotes.look_up(c.root, c.slug, dos)
+    g = gate_research(dos, d.get("brief"), c.root, looked)
+    if not g.passed:
+        return Outcome("needs_author", "fix the dossier", [f], g.failures(), repair=True)
+    return Outcome("done", "research gate passed", outputs={"quotes_unread": quotes.unread(dos, looked)})
 
 
 TELLINGS, STORY = "01_story/tellings.yaml", "01_story/story.yaml"
@@ -276,6 +287,7 @@ def _go_ahead(c: Ctx) -> Outcome:
         "story": c.rel(STORY),
         "clock": measures(d["story"], timing.story_slots(c.edir)) if d.get("story") else {},
         "reading": _reading(c, d),
+        "quotes_unread": c.state.stage("research").outputs.get("quotes_unread", []),
         "playlist": shelf_line(Ledger.load(c.root), c.state.story_id),
         "voice": voice,
     }
@@ -397,6 +409,12 @@ def _staging(c: Ctx) -> Outcome:
 
 
 def _film(c: Ctx) -> Outcome:
+    """The key scenes tried as stills, then the film built from the picks."""
+    tried = _staging(c)
+    return tried if tried.status != "done" else _picture(c)
+
+
+def _picture(c: Ctx) -> Outcome:
     todo = [n for n in FILM_FILES if _is_starter(c, n)]
     if todo:
         return Outcome("needs_author", "write the film (film.mjs with the theatre library) and its score (score.py)", write=[c.rel(n) for n in todo])
@@ -409,7 +427,7 @@ def _film(c: Ctx) -> Outcome:
     if not cg.passed:
         return Outcome(
             "needs_author",
-            "cast every puppet from its character in theatre/cast, and make the look-alikes distinct there (docs/PRODUCTION.md, Characters)",
+            "cast every puppet from its character in theatre/cast, and make the look-alikes distinct there (the stage skill, characters.md)",
             [c.rel("film.mjs"), "theatre/cast/"],
             cg.failures(),
             repair=True,
@@ -425,7 +443,7 @@ def _film(c: Ctx) -> Outcome:
     return Outcome("done", f"film and score written; {len(plan['shots'])} shots planned", outputs={"shots": len(plan["shots"])})
 
 
-def _storyboard(c: Ctx) -> Outcome:
+def _look(c: Ctx) -> Outcome:
     from .. import film
 
     if film.storyboard_approved(c.root, c.slug):
@@ -441,7 +459,7 @@ def _storyboard(c: Ctx) -> Outcome:
     cast = str(Path(board["cast"]).relative_to(c.root)) if board["cast"] else ""
     return Outcome(
         "needs_author",
-        f"look at {sheet} (every shot) and {cast or 'the cast sheet'} against docs/PRODUCTION.md's picture standard, fix film.mjs where a "
+        f"look at {sheet} (every shot) and {cast or 'the cast sheet'} against the stage skill's picture standard, fix film.mjs where a "
         f"frame falls short, then run `python -m sutradhar storyboard {c.slug} --approve`",
         outputs={"storyboard": sheet, "cast": cast},
     )
@@ -454,6 +472,7 @@ def _make(c: Ctx) -> Outcome:
     except P.GateFailed as e:
         return Outcome("needs_author", "a production gate failed", [c.rel("film.mjs"), c.rel("score.py")], str(e).splitlines()[1:], repair=True)
     c.state.add_cost("renders", 1)
+    c.state.add_cost("plates_drawn", res["plates"]["drawn"])
     c.state.add_cost("render_seconds", time.monotonic() - t0)
     qa = res.get("qa", {})
     if not qa.get("passed"):
@@ -475,6 +494,15 @@ def _review(c: Ctx) -> Outcome:
         )
     entry = record_review(c.root, c.slug, rec)
     return Outcome("done", "watched, passed and recorded in the ledger", outputs={"sha256": rec["sha256"], "ledger": entry})
+
+
+def _release(c: Ctx) -> Outcome:
+    """The release folder, then the owner's yes and the upload."""
+    v = Ledger.load(c.root).video(c.slug)
+    if v is not None and v.status in ("scheduled", "published", "verified"):
+        return Outcome("done", f"{v.status}: {v.youtube.get('url', '')}")
+    built = _package(c)
+    return built if built.status != "done" else _schedule(c)
 
 
 def _package(c: Ctx) -> Outcome:
@@ -517,8 +545,6 @@ def _schedule(c: Ctx) -> Outcome:
 
     led = Ledger.load(c.root)
     v = led.video(c.slug)
-    if v.status in ("scheduled", "published", "verified"):
-        return Outcome("done", f"{v.status}: {v.youtube.get('url', '')}")
     try:
         p = PB.plan(c.root, c.slug, slot=_slot_asked(c))
     except (PB.PublishError, ReleaseError) as e:
@@ -536,6 +562,7 @@ def _schedule(c: Ctx) -> Outcome:
             "advice_not_taken": _departures(c),
             "rules_to_drop": P.worn_rules(c.root),
             "costs": c.state.costs,
+            "effort": c.state.effort(),
         }
         stop = _owner(c, "schedule", shown, "show the owner the finished film, its title and when it goes public", show)
         if stop:
@@ -560,7 +587,7 @@ def _slot_asked(c: Ctx) -> str:
     from ..publish.publisher import taken
     from ..publish.schedule import parse
 
-    at = c.state.stage("schedule").outputs.get("publish_at", "")
+    at = c.state.stage("release").outputs.get("publish_at", "")
     lead = config(c.root)["publish"]["lead_minutes"] * 60
     free = at not in taken(Ledger.load(c.root), c.slug)
     return at if at and free and (parse(at) - parse(now())).total_seconds() > lead else ""
@@ -578,41 +605,38 @@ def _departures(c: Ctx) -> list[dict]:
 
 
 STAGE_FUNCS = {
-    "preflight": _preflight,
-    "claim": _claim,
+    "start": _begin,
     "research": _research,
     "tell": _tell,
     "go_ahead": _go_ahead,
     "voice": _voice,
     "plan": _plan,
-    "staging": _staging,
     "film": _film,
-    "storyboard": _storyboard,
+    "look": _look,
     "make": _make,
     "review": _review,
-    "package": _package,
-    "schedule": _schedule,
+    "release": _release,
 }
 
 
 # ------------------------------------------------------------------ inputs
 def stage_inputs(c: Ctx, name: str) -> str | None:
-    """The hash a done stage is kept for; None for stages that run once (ideate, claim) or
-    every time (preflight)."""
+    """The hash a done stage is kept for; None for the start, which is checked on
+    every call, and for the owner's yes, which is kept with what they were shown (approval.py)."""
     e = c.edir
-    library = sorted(p for p in (c.root / "theatre").rglob("*.mjs") if "node_modules" not in p.parts)
-    scene = _episode_files(c) + [*library, c.root / "config.yaml", *sorted((c.root / "sutradhar").rglob("*.py"))]
+    drawn = [e / "film.mjs", *sorted((e / "staging").glob("*.mjs"))]
+    library = sorted(imported(drawn) - set(drawn))  # the theatre's files this film is drawn with, and no others
+    scene = _episode_files(c) + [*library, c.root / "config.yaml", *sorted(imported([c.root / "sutradhar/pipeline.py"]))]
     files = {
         "research": [e / "01_research/dossier.yaml", e / "00_brief.yaml"],
         "tell": [e / "01_story", e / "01_research/dossier.yaml", e / "00_brief.yaml", e / "choices.yaml"],
         "voice": [e / STORY, e / "episode.yaml", e / "00_brief.yaml", e / "voice"],
         "plan": [e / f for f in PLAN_DOCS] + [e / "01_research/dossier.yaml", e / "choices.yaml"],
-        "staging": [e / "02_staging.yaml", e / "staging"],
-        "film": [e / "film.mjs", e / "score.py", e / "choices.yaml", *library],
-        "storyboard": scene + [build_dir(c.root, c.slug) / "film" / "storyboard" / "approved.json"],
+        "film": [e / "02_staging.yaml", e / "staging", e / "film.mjs", e / "score.py", e / "choices.yaml", *library],
+        "look": scene + [build_dir(c.root, c.slug) / "film" / "storyboard" / "approved.json"],
         "make": scene,
         "review": [_mp4(c), build_dir(c.root, c.slug) / "review" / "REVIEW.md"],
-        "package": [e / "04_release.yaml", e / "01_research/dossier.yaml", e / STORY, e / "00_brief.yaml", _mp4(c)],
+        "release": [e / "04_release.yaml", e / "01_research/dossier.yaml", e / STORY, e / "00_brief.yaml", _mp4(c)],
     }.get(name)
     if files is None:
         return None
@@ -677,6 +701,15 @@ def _format_guide(c: Ctx) -> str:
         return ""
 
 
+SKILLS = {"research": ("story",), "tell": ("story",), "plan": ("stage", "sound"), "film": ("stage", "sound"), "look": ("stage",)}
+SKILLS |= {"make": ("stage", "sound"), "review": ("stage", "sound"), "release": ("release",)}
+
+
+def skills(stage: str) -> list[str]:
+    """The craft a stage needs, and nothing else of it."""
+    return [f".claude/skills/{k}/SKILL.md" for k in SKILLS.get(stage, ())]
+
+
 def _result(c: Ctx, stage: str, out: Outcome) -> dict:
     st = c.state.stages.get(stage)
     nxt = f"python -m sutradhar run {c.slug}" + (' --approved "<their words>"' if out.status == "ask_owner" else "")
@@ -691,6 +724,7 @@ def _result(c: Ctx, stage: str, out: Outcome) -> dict:
         "failures": out.failures,
         "show": out.show,
         "attempts": st.attempts if st else 0,
+        "skills": skills(stage),
         "runbook": f"docs/RUNBOOK.md#{stage}",
         "format_guide": _format_guide(c),
         "costs": c.state.costs,
@@ -759,9 +793,9 @@ def _next(root: Path) -> dict:
         led = Ledger.load(root)
         e = next_entry(led)
     except LedgerError as err:
-        return _stop("ideate", str(err)) | say
+        return _stop("start", str(err)) | say
     except RuntimeError as err:  # no sign-in or no connection
-        return _stop("ideate", f"the channel could not be read, so the next film is not chosen: {err}")
+        return _stop("start", f"the channel could not be read, so the next film is not chosen: {err}")
     say["roadmap"] = f"{e.story}: {shelf_line(led, e.story) or 'no playlist chosen yet'}"
     v = film_of(led, e.story)
     if v is not None:
@@ -775,17 +809,17 @@ def _next(root: Path) -> dict:
     f = f"research/topics/{now()[:10]}-{e.story}.yaml"
     what = f"{e.story} ({e.tells})" if e.tells else e.story
     why = f"the roadmap's next film is {what}: research that story and write it as a proposal with the id {e.story}"
-    return _stop("ideate", why) | {"status": "needs_author", "write": [f], "next": f"python -m sutradhar run --topics {f} --pick {e.story}"} | say
+    return _stop("start", why) | {"status": "needs_author", "write": [f], "next": f"python -m sutradhar run --topics {f} --pick {e.story}"} | say
 
 
 def _made_again(root: Path, slug: str, st: RunState) -> None:
     """A film taken off the channel is made again in its own folder: its research, script and
     recorded voice stand, and everything from the plan on is done anew."""
     v = Ledger.load(root).video(slug)
-    if v is not None and v.status == "withdrawn" and st.stage("claim").status == "done":
-        st.stage("claim").status, st.run_id = "pending", _run_id()
+    if v is not None and v.status == "withdrawn" and st.stage("start").outputs.pop("claimed", ""):
+        st.run_id = _run_id()
         st.reset_after("voice")
-        st.note("claim", "pending", "withdrawn from the channel: made again")
+        st.note("start", "pending", "withdrawn from the channel: made again")
 
 
 def _run_id() -> str:
@@ -799,7 +833,7 @@ def _stop(stage: str, message: str, failures: list[str] | None = None) -> dict:
 def _start(root: Path, slug: str | None, story: str | None, topics: Path | None = None, pick: str | None = None) -> RunState | dict:
     pf = preflight(root)
     if not pf.passed:
-        return _stop("preflight", "pre-flight checks failed", pf.failures())
+        return _stop("start", "pre-flight checks failed", pf.failures())
     led = Ledger.load(root)
     record = None
     if topics:
@@ -809,19 +843,19 @@ def _start(root: Path, slug: str | None, story: str | None, topics: Path | None 
             c = Ctx(root, "", RunState(slug=""))
             out = _no_reader(c, e)
             again = f"python -m sutradhar run --topics {topics}"
-            return _stop("ideate", out.message, out.failures) | {"status": out.status, "write": out.write, "next": again}
+            return _stop("start", out.message, out.failures) | {"status": out.status, "write": out.write, "next": again}
         except (ValueError, OSError) as e:
-            return _stop("ideate", str(e))
+            return _stop("start", str(e))
         story = chosen.story.id
         top = next(r for r in ranked if r.id == story)
         why, place = ("picked by the person who started the run; " if pick else "") + "; ".join(top.why), top.place
         record = {"from": str(topics), "chosen": chosen.model_dump(exclude_defaults=True), "ranking": [r.as_dict() for r in ranked]}
     elif story:
         if story not in led.stories:
-            return _stop("ideate", f"no recorded story {story!r}: research topics and start with `run --topics <file>`")
+            return _stop("start", f"no recorded story {story!r}: research topics and start with `run --topics <file>`")
         why, place = "a recorded story, named by the person who started the run", None
     else:
-        return _stop("ideate", f"episodes/{slug} names no story in its brief: start it with `run --topics <file>`")
+        return _stop("start", f"episodes/{slug} names no story in its brief: start it with `run --topics <file>`")
     old = film_of(led, story)
     slug = slug or (old.slug if old is not None and old.status == "withdrawn" else _free_slug(led, story, root))
     if record:
@@ -831,9 +865,8 @@ def _start(root: Path, slug: str | None, story: str | None, topics: Path | None 
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(yaml.safe_dump(record, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
     st = RunState(slug=slug, story_id=story, run_id=_run_id(), started_at=now())
-    ide = st.stage("ideate")
-    ide.status, ide.at, ide.detail, ide.outputs = "done", now(), why, {"story": story, "place": place}
-    st.note("ideate", "done", f"{story}: {why}")
+    st.stage("start").outputs = {"story": story, "place": place}
+    st.note("start", "pending", f"{story}: {why}")
     return st
 
 
@@ -842,14 +875,15 @@ def _loop(c: Ctx) -> dict:
     out = Outcome("done", "the film is finished")
     for name in STAGES:
         s = st.stage(name)
-        if name == "ideate":
-            continue
         before = stage_inputs(c, name)
-        if name != "preflight" and s.status in ("done", "skipped") and (before is None or s.inputs == before):
+        if name != "start" and s.status in ("done", "skipped") and (before is None or s.inputs == before):
             continue
         rerun = s.status in ("done", "skipped") and before is not None  # its inputs changed since it was done
+        fresh = name != "start" or s.status != "done"
         out = STAGE_FUNCS[name](c)
         st.note(name, out.status, out.message)
+        if fresh:
+            _spent(c, s)
         if out.status in ("done", "skipped"):
             if rerun:
                 st.reset_after(name)
@@ -857,15 +891,30 @@ def _loop(c: Ctx) -> dict:
             s.inputs = stage_inputs(c, name) or ""
             save_state(c.edir, st)
             continue
-        if out.repair:
-            s.attempts += 1
+        if out.repair:  # a new fault is a step forward; the same one again and again is not
+            s.attempts = s.attempts + 1 if s.detail == out.message else 1
         if s.attempts > max_repairs:
             out = Outcome("failed", f"{name} still fails after {max_repairs} fixes; the episode is parked", out.write, out.failures)
             _park(c, name)
-        s.status, s.at, s.detail = out.status, now(), out.message
+        s.status, s.at, s.detail, s.outputs = out.status, now(), out.message, s.outputs | out.outputs
         save_state(c.edir, st)
         return _result(c, name, out)
-    return _result(c, "schedule", Outcome("done", st.stage("schedule").detail))
+    return _result(c, "release", Outcome("done", st.stage("release").detail))
+
+
+def _seconds(at: str) -> float:
+    from ..publish.schedule import parse
+
+    return parse(at).timestamp()
+
+
+def _spent(c: Ctx, s) -> None:
+    """Count this try and the time since the last one, unless the owner was thinking or the agent was away."""
+    at, last = _seconds(now()), c.state.seen_at
+    gap = at - _seconds(last) if last and s.status != "ask_owner" else 0.0
+    s.tries += 1
+    s.minutes += gap / 60 if gap <= config(c.root)["run"]["break_minutes"] * 60 else 0.0
+    c.state.seen_at = now()
 
 
 def _park(c: Ctx, stage: str) -> None:
@@ -879,9 +928,9 @@ def _park(c: Ctx, stage: str) -> None:
 
 
 def _finish(c: Ctx) -> None:
-    """Copy the run's costs into the ledger entry."""
+    """Copy what the run spent and what each stage took into the ledger entry."""
     led = Ledger.load(c.root)
     v = led.video(c.slug)
-    if v is not None and v.costs != c.state.costs:
-        v.costs = dict(c.state.costs)
+    if v is not None and (v.costs, v.effort) != (c.state.costs, c.state.effort()):
+        v.costs, v.effort = dict(c.state.costs), c.state.effort()
         led.save()

@@ -19,10 +19,7 @@ from pydantic import BaseModel
 
 from ..ledger import now
 
-STAGES = (
-    *("preflight", "ideate", "claim", "research", "tell", "go_ahead", "voice", "plan", "staging"),
-    *("film", "storyboard", "make", "review", "package", "schedule"),
-)
+STAGES = ("start", "research", "tell", "go_ahead", "voice", "plan", "film", "look", "make", "review", "release")
 StageStatus = Literal["pending", "done", "skipped", "needs_author", "ask_owner", "blocked", "failed"]
 STATE_FILE = "state.json"
 LOCK_FILE = ".run.lock"
@@ -30,7 +27,9 @@ LOCK_FILE = ".run.lock"
 
 class StageState(BaseModel):
     status: StageStatus = "pending"
-    attempts: int = 0  # gate failures repaired so far
+    attempts: int = 0  # fixes of the fault it last failed on
+    tries: int = 0  # how many times the run has worked on it
+    minutes: float = 0  # how long it took, the owner's answers and long breaks aside
     inputs: str = ""  # hash of the input files when the stage was done
     at: str = ""
     detail: str = ""
@@ -46,6 +45,7 @@ class RunState(BaseModel):
     stages: dict[str, StageState] = {}
     costs: dict[str, float] = {}  # voice_chars, renders, render_seconds, ...
     asked: dict[str, str] = {}  # {stage: digest of what the owner was last shown there}, until they say yes
+    seen_at: str = ""  # when a call last ended
     log: list[dict] = []  # {at, stage, status, detail}
 
     def stage(self, name: str) -> StageState:
@@ -63,6 +63,10 @@ class RunState(BaseModel):
                 out.append(later)
                 st.status, st.inputs = "pending", ""
         return out
+
+    def effort(self) -> dict[str, dict]:
+        """What each stage took: how many tries, how many minutes."""
+        return {k: {"tries": s.tries, "minutes": round(s.minutes, 1)} for k in STAGES if (s := self.stages.get(k)) and s.tries}
 
     def note(self, stage: str, status: str, detail: str) -> None:
         self.log.append({"at": now(), "stage": stage, "status": status, "detail": detail[:300]})

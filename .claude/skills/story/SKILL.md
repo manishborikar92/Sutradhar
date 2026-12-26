@@ -15,9 +15,17 @@ turned on a god's gift and ended on a lesson, that is a reason to do something e
 
 ## 1. Read for people
 
-In `01_research/dossier.yaml` the facts keep the film true. `people` make it worth watching. For each
-one who matters write what they want, what they fear, what they know, what they do not know yet, and
-the words the source has them say. Look for the moment someone could still walk away.
+`01_research/dossier.yaml` comes before any story document. Find the story where the topic research's `anchors`
+put it and read the text itself or a translation, not only retellings.
+
+The facts keep the film true. Each is a `claim` in your own words with its `ref` and a `quote` copied from the open
+page, never from memory: the run opens the page and looks for it. Name `research.min_sources` sources or more with
+their url or edition. Where tellings differ, `variants` says which one the film follows; `not_in_source` lists
+what popular versions add. If the sources hold no film, `verdict: drop` and why.
+
+`people` make it worth watching. For each one who matters write what they want, what they fear, what they
+know, what they do not know yet, and the words the source has them say. Look for the moment someone could still
+walk away.
 
 ## 2. Three tellings
 
@@ -49,6 +57,9 @@ Write `01_story/story.yaml`. A scene is one change. Each of its moments has up t
 - `show`: one sentence on what we see that the words leave out. If it only repeats `say`, cut one.
 - `hold`: seconds of silence after the words. Use it where something lands: a name, a loss, a look. A
   moment with no `say` at all is often the best one in the film.
+
+The file holds no times; they come from the words. Hindi in Devanagari, a `direction` of one or two words for the
+voice, and `offscreen` for someone a line names on purpose without showing them.
 
 Join moments with "but" or "so". Where only "and then" fits, something is missing or should go.
 

@@ -64,7 +64,7 @@ class Author:
             text = (SAMPLE_DIR / n).read_text(encoding="utf-8")
             (self.e / n).write_text(text.replace("slug: sample", f"slug: {SLUG}"), encoding="utf-8")
 
-    def ideate(self, res):
+    def start(self, res):
         t = yaml.safe_load((ROOT / "tests/fixtures/topics.yaml").read_text(encoding="utf-8"))
         t["proposals"] = [t["proposals"][0] | {"story": SAMPLE_STORY.model_dump(exclude_defaults=True)}]
         f = self.root / res["write"][0]
@@ -88,7 +88,13 @@ class Author:
     def plan(self, res):
         self.copy("02_bible.yaml", "03_timeline.yaml")
 
-    def staging(self, res):
+    def film(self, res):
+        if any(f.endswith("02_staging.yaml") for f in res["write"]):
+            self.staging()
+        else:
+            self.copy("film.mjs", "score.py")
+
+    def staging(self):
         d = self.e / "staging"
         if d.exists():
             s = yaml.safe_load((self.e / "02_staging.yaml").read_text(encoding="utf-8"))
@@ -106,17 +112,14 @@ class Author:
             ]}  # fmt: skip
         (self.e / "02_staging.yaml").write_text(yaml.safe_dump(s, allow_unicode=True), encoding="utf-8")
 
-    def film(self, res):
-        self.copy("film.mjs", "score.py")
-
-    def storyboard(self, res):
+    def look(self, res):
         assert cli.main(["storyboard", SLUG, "--approve"]) == 0
 
     def review(self, res):
         f = self.root / res["write"][0]
         f.write_text(f.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
 
-    def package(self, res):
+    def release(self, res):
         self.copy("04_release.yaml")
         f = self.e / "04_release.yaml"
         r = yaml.safe_load(f.read_text(encoding="utf-8"))
@@ -137,7 +140,7 @@ def quick_make(root, slug, **_):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", pattern, "-pix_fmt", "yuv420p", str(mp4)], check=True)
     (mp4.parent / "qa_report.json").write_text('{"passed": true}', encoding="utf-8")
     review(root, spec, mp4, gates)
-    return {"qa": {"passed": True}}
+    return {"qa": {"passed": True}, "plates": {"plates": 1, "drawn": 1}}
 
 
 @pytest.mark.parametrize("how", ["quick", pytest.param("full", marks=pytest.mark.slow)])
@@ -166,9 +169,9 @@ def test_one_command_two_stops_and_the_end(studio, capsys, monkeypatch, how):
         asked.append(res["stage"])
         getattr(author, res["stage"])(res)
         res = run(SLUG) if res.get("slug") else run()
-    assert res["status"] == "done" and res["stage"] == "schedule", (res, asked)
+    assert res["status"] == "done" and res["stage"] == "release", (res, asked)
 
-    assert [s["stage"] for s in stops] == ["go_ahead", "schedule"], "the owner is asked twice, at these two points"
+    assert [s["stage"] for s in stops] == ["go_ahead", "release"], "the owner is asked twice, at these two points"
     first, second = (s["show"] for s in stops)
     assert first["story"].endswith("story.yaml") and "राजा · Kings and Sages" in first["playlist"]
     assert second["title"].startswith("Raja ne rishi") and second["goes_public"].endswith("Z") and second["film"].endswith(".mp4")

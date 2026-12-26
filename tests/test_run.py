@@ -55,25 +55,25 @@ def fake(monkeypatch):
 
         return f
 
-    def claim_non_narrated(c):
-        out = orig_claim(c)
+    def start_silent(c):
+        out = begin(c)
         bf = c.edir / "00_brief.yaml"
         if bf.exists():
             bf.write_text(bf.read_text(encoding="utf-8").replace("voice: true", "voice: false"), encoding="utf-8")
         return out
 
-    orig_claim = O.STAGE_FUNCS["claim"]
-    for name in ("research", "tell", "go_ahead", "plan", "staging", "film", "storyboard", "review", "schedule"):
+    begin = O.STAGE_FUNCS["start"]
+    for name in ("research", "tell", "go_ahead", "plan", "film", "look", "review"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name))
     monkeypatch.setitem(O.STAGE_FUNCS, "make", stage("make", paid=True))
-    monkeypatch.setitem(O.STAGE_FUNCS, "claim", stage("claim", real=claim_non_narrated))
-    for name in ("preflight", "voice"):
+    monkeypatch.setitem(O.STAGE_FUNCS, "start", stage("start", real=start_silent))
+    for name in ("voice", "release"):
         monkeypatch.setitem(O.STAGE_FUNCS, name, stage(name, real=O.STAGE_FUNCS[name]))
     return calls, kill
 
 
 def test_a_run_needs_topic_research_to_start(root):
-    assert O.run(root, story="never-researched")["stage"] == "ideate"
+    assert O.run(root, story="never-researched")["stage"] == "start"
     assert O.run(root, "no-such-episode")["status"] == "blocked"
     assert not list((root / "episodes").iterdir())
 
@@ -96,7 +96,7 @@ def test_a_new_run_claims_the_top_researched_story_and_waits_for_research(root):
 
 
 def test_an_episode_started_over_keeps_its_story(root, fake, monkeypatch):
-    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    monkeypatch.setitem(O.STAGE_FUNCS, "release", lambda c: O.Outcome("done", "scheduled"))
     O.run(root, topics=TOPICS)
     (root / "episodes" / "kaliya" / "state.json").unlink()
     res = O.run(root, "kaliya")
@@ -108,21 +108,21 @@ def test_a_picked_proposal_is_used_and_a_made_story_refused(root):
     bare = yaml.safe_load(TOPICS.read_text(encoding="utf-8"))
     next(p for p in bare["proposals"] if p["story"]["id"] == "ekalavya")["sources"][0]["primary"] = False
     (root / "bare.yaml").write_text(yaml.safe_dump(bare, allow_unicode=True), encoding="utf-8")
-    assert O.run(root, topics=root / "bare.yaml", pick="ekalavya")["stage"] == "ideate"  # its own text is not quoted
+    assert O.run(root, topics=root / "bare.yaml", pick="ekalavya")["stage"] == "start"  # its own text is not quoted
     led = Ledger.load(root)
     led.claim(STORIES["savitri-satyavan"], "savitri", by="run-a")
     led.progress("savitri", "produced", "approved")
     led.save()
     res = O.run(root, story="savitri-satyavan")
-    assert res["status"] == "blocked" and res["stage"] == "claim"
+    assert res["status"] == "blocked" and res["stage"] == "start"
 
 
 def test_a_run_packages_a_film_once_and_never_commits(root, fake, monkeypatch):
     calls, _ = fake
     res = O.run(root, topics=TOPICS)
-    assert res["status"] == "needs_author" and res["stage"] == "package"
+    assert res["status"] == "needs_author" and res["stage"] == "release"
     assert res["write"] == ["episodes/kaliya/04_release.yaml"] and (root / "episodes/kaliya/04_release.yaml").exists()
-    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    monkeypatch.setitem(O.STAGE_FUNCS, "release", lambda c: O.Outcome("done", "scheduled"))
     res = O.run(root, "kaliya")
     assert res["status"] == "done", res
     assert "commit" not in res and "push" not in res and "youtube" not in res
@@ -134,9 +134,9 @@ def test_a_run_packages_a_film_once_and_never_commits(root, fake, monkeypatch):
     assert calls["make"] == 1, "a finished film is not rendered again"
 
 
-@pytest.mark.parametrize("stage", ["claim", "research", "tell", "go_ahead", "plan", "staging", "film", "storyboard", "make", "review", "schedule"])
+@pytest.mark.parametrize("stage", ["start", "research", "tell", "go_ahead", "plan", "film", "look", "make", "review"])
 def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fake, monkeypatch, stage):
-    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    monkeypatch.setitem(O.STAGE_FUNCS, "release", lambda c: O.Outcome("done", "scheduled"))
     calls, kill = fake
     kill["at"] = stage
     with pytest.raises(KeyboardInterrupt):
@@ -146,7 +146,7 @@ def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fak
     res = O.run(root, "kaliya") if (edir / "state.json").exists() else O.run(root, topics=TOPICS)
     assert res["status"] == "done", res
     assert calls["make"] == 1 + (stage == "make"), "the render is paid for once (twice only if killed during it)"
-    before = STAGES[STAGES.index("claim") : STAGES.index(stage)]
+    before = STAGES[1 : STAGES.index(stage)]  # the start checks the machine on every call
     for name in before:
         if name in first:
             assert calls[name] == first[name], f"{name} ran again after the kill at {stage}"
@@ -154,18 +154,18 @@ def test_a_run_killed_at_any_stage_resumes_without_repeating_paid_work(root, fak
 
 
 def test_a_changed_input_reruns_only_from_that_stage(root, fake, monkeypatch):
-    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    monkeypatch.setitem(O.STAGE_FUNCS, "release", lambda c: O.Outcome("done", "scheduled"))
     calls, _ = fake
     O.run(root, topics=TOPICS)
     picture = root / "episodes" / "kaliya" / "film.mjs"
     picture.write_text(picture.read_text(encoding="utf-8") + "\n// tightened the leap\n", encoding="utf-8")
     O.run(root, "kaliya")
     assert calls["research"] == 1 and calls["plan"] == 1
-    assert calls["film"] == 2 and calls["storyboard"] == 2 and calls["make"] == 2 and calls["review"] == 2
+    assert calls["film"] == 2 and calls["look"] == 2 and calls["make"] == 2 and calls["review"] == 2
 
 
 def test_a_stale_lock_is_taken_over_and_a_live_one_refused(root, fake, monkeypatch):
-    monkeypatch.setitem(O.STAGE_FUNCS, "package", lambda c: O.Outcome("done", "release folder built"))
+    monkeypatch.setitem(O.STAGE_FUNCS, "release", lambda c: O.Outcome("done", "scheduled"))
     O.run(root, topics=TOPICS)
     lock = root / "episodes" / "kaliya" / LOCK_FILE
     lock.write_text(json.dumps({"pid": 999999999}), encoding="utf-8")
@@ -187,6 +187,30 @@ def test_a_stage_that_keeps_failing_parks_the_episode(root, monkeypatch):
     assert led.video("kaliya").status == "failed" and "kaliya" not in {s.id for s in led.made()}
 
 
+def test_a_stage_that_gets_further_each_time_is_not_parked(root, monkeypatch):
+    faults = iter(["name a second source", "quote the text", "say which telling it follows", "copy the quote again", "give a reference"])
+    monkeypatch.setitem(O.STAGE_FUNCS, "research", lambda c: O.Outcome("needs_author", next(faults), repair=True))
+    O.run(root, topics=TOPICS)
+    assert [O.run(root, "kaliya")["status"] for _ in range(4)] == ["needs_author"] * 4
+
+
+def test_the_run_keeps_how_many_tries_and_minutes_a_stage_took(root, monkeypatch):
+    clock = {"at": 0}
+
+    def now():
+        return f"2026-12-26T{clock['at'] // 60:02d}:{clock['at'] % 60:02d}:00Z"
+
+    monkeypatch.setattr(O, "now", now)
+    said = iter([("needs_author", 0), ("needs_author", 10), ("ask_owner", 5), ("needs_author", 40), ("needs_author", 300), ("done", 2)])
+    monkeypatch.setitem(O.STAGE_FUNCS, "research", lambda c: O.Outcome(step[0], "x"))
+    monkeypatch.setitem(O.STAGE_FUNCS, "tell", lambda c: O.Outcome("needs_author", "write it"))
+    for n, step in enumerate(said):
+        clock["at"] += step[1]
+        res = O.run(root, "kaliya") if n else O.run(root, topics=TOPICS)
+    got = load_state(root / "episodes" / "kaliya", "kaliya").effort()
+    assert res["stage"] == "tell" and got["research"] == {"tries": 6, "minutes": 17}, "not the owner's 40 minutes, nor the 5 hours away"
+
+
 def test_a_dropped_story_is_recorded(root):
     res = O.run(root, topics=TOPICS)
     p = root / "episodes" / "kaliya" / "01_research" / "dossier.yaml"
@@ -206,6 +230,7 @@ def test_the_run_command_prints_the_next_step(root, monkeypatch, capsys):
     assert cli.main(["run", "--topics", str(TOPICS)]) == 3
     out = json.loads(capsys.readouterr().out)
     assert out["next"] == "python -m sutradhar run kaliya" and out["runbook"] == "docs/RUNBOOK.md#research"
+    assert out["skills"] == [".claude/skills/story/SKILL.md"], "a stage names the craft it needs, and only that"
 
 
 def test_cli_drops_mode_commit_and_spend_flags(tmp_path):
@@ -278,17 +303,17 @@ def test_the_film_stage_waits_for_the_film_and_the_score(tmp_path):
     for f in ("episode.yaml", "02_bible.yaml", "03_timeline.yaml", "01_story/story.yaml"):
         shutil.copy(SAMPLE_DIR / f, edir / f)
     c = O.Ctx(tmp_path, SAMPLE, state=None)
-    out = O._film(c)
+    out = O._picture(c)
     assert out.status == "needs_author" and out.write == ["episodes/sample/film.mjs", "episodes/sample/score.py"]
     shutil.copy(SAMPLE_DIR / "film.mjs", edir / "film.mjs")
     shutil.copy(SAMPLE_DIR / "score.py", edir / "score.py")
-    assert O._film(c).status == "done"
+    assert O._picture(c).status == "done"
     f = edir / "film.mjs"
     f.write_text(f.read_text(encoding="utf-8").replace("place: 'hut'", "place: 'palace'"), encoding="utf-8")
-    out = O._film(c)
+    out = O._picture(c)
     assert out.status == "needs_author" and out.repair and any("places_in_bible" in x for x in out.failures)
     f.write_text("export default {};\n// not a film\n", encoding="utf-8")
-    out = O._film(c)
+    out = O._picture(c)
     assert out.status == "needs_author" and "does not run" in out.message
 
 
@@ -296,7 +321,7 @@ def test_the_story_is_told_first_and_the_storyboard_is_signed_off_before_make(tm
     from sutradhar import film
     from sutradhar.paths import STARTER
 
-    assert STAGES.index("research") < STAGES.index("tell") < STAGES.index("film") < STAGES.index("storyboard") < STAGES.index("make")
+    assert STAGES.index("research") < STAGES.index("tell") < STAGES.index("film") < STAGES.index("look") < STAGES.index("make")
     edir = _film_episode(tmp_path)
     shutil.copytree(STARTER, edir)
     shutil.copy(SAMPLE_DIR / "00_brief.yaml", edir / "00_brief.yaml")
@@ -307,11 +332,11 @@ def test_the_story_is_told_first_and_the_storyboard_is_signed_off_before_make(tm
 
     shutil.copytree(SAMPLE_DIR, edir, dirs_exist_ok=True)
     monkeypatch.setattr(cli, "ROOT", tmp_path)
-    out = O._storyboard(c)
+    out = O._look(c)
     assert out.status == "needs_author" and not out.repair and "--approve" in out.message
     assert out.outputs["storyboard"].endswith("storyboard.jpg")
     assert cli.main(["storyboard", SAMPLE, "--approve"]) == 0
-    assert film.storyboard_approved(tmp_path, SAMPLE) and O._storyboard(c).status == "done"
+    assert film.storyboard_approved(tmp_path, SAMPLE) and O._look(c).status == "done"
     tl = edir / "03_timeline.yaml"
     tl.write_text(tl.read_text(encoding="utf-8") + "\n# retimed\n", encoding="utf-8")
     assert not film.storyboard_approved(tmp_path, SAMPLE), "a retimed film is looked at again"

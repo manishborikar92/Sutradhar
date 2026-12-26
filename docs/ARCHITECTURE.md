@@ -15,6 +15,7 @@ sutradhar/                  Python package: the pipeline (python -m sutradhar ..
   paths.py                  where things live (the repository, the theatre library, the starter, build folders)
   episode.py                episode.yaml (EpisodeSpec)
   documents.py              the documents: brief, dossier, tellings, story, bible, timeline
+  quotes.py                 is each quote in the dossier on the page it cites
   timing.py                 when everything happens: the story's moments laid on the clock from their takes
   reader.py, prompts/       the fresh reader: the tellings, the script and the topics read by another mind
   hindi.py                  what is read out of Hindi text: its length, its script, the numbers it states
@@ -53,7 +54,7 @@ sutradhar/                  Python package: the pipeline (python -m sutradhar ..
 theatre/                    the animation library and renderer (Node)
   render.mjs                the renderer: a plan, stills, posters or the whole film in parallel workers
   film.mjs                  film(): a cast and a chain of plates become what the renderer plays
-  core/                     the frame and its light layer, seeded maths, the finish (bloom, grade, grain, vignette), fonts
+  core/                     the frame and its light layer, a canvas that paints nothing (dry) and one that knows what changed (trace), seeded maths, the finish (bloom, grade, grain, vignette), fonts
   rig/                      the pin rig, the humanoid every character shares, poses, how a piece is painted
   cast/                     the characters, by source (Puranas, Mahabharata, people, animals); canon.mjs keeps one
                             design per character with its marks, likeness.mjs measures how alike two look,
@@ -70,6 +71,50 @@ ledger/                     videos.yaml, roadmap.yaml, research.yaml, channel.ya
 research/topics/            topic research, one file per search
 tests/                      pytest, with a small complete sample film in tests/fixtures/sample/
 ```
+
+## The episode
+
+```
+episodes/<slug>/
+  00_brief.yaml              Producer: topic, story_id, format, audience, voice: true, limits
+  01_research/dossier.yaml   Researcher: sources, quoted facts, the people, variants, verdict
+  01_research/quotes.yaml    each quote looked for on its page (written by run)
+  01_research/topic.yaml     the topic research's ranking (written by run)
+  01_story/tellings.yaml     Story writer: three ways to tell it, and the one chosen
+  01_story/story.yaml        Story writer: scenes (intensity, emotion, who is in them) of moments, said, shown or held
+  01_story/reading.yaml      Fresh reader: what someone who had never met the story made of it (written by run)
+  voice/                     the narration takes and manifest.json (committed)
+  02_bible.yaml              Director: tone, palette, cast, places, music, sound world
+  03_timeline.yaml           Editor and music director: sections, events, pauses, bridges
+  02_staging.yaml            Director: key scenes staged two or three ways (staging/*.mjs), and the picks
+  choices.yaml               the advice this film goes against, and why
+  approvals.yaml             the owner's yes at the two stops (written by run)
+  film.mjs                   the picture: a cast and a chain of plates, written with the theatre library
+  score.py                   compose(s, cues): what is played over the steady bed, from the timeline and the plan
+  episode.yaml               title, fps, seed, extra cues, the mix
+  04_release.yaml            Hinglish title, description, tags, hashtags, thumbnail
+```
+
+| Document | The gate checks |
+|---|---|
+| `00_brief.yaml` | the topic set and not made before (the ledger), the claimed `story_id`, a format that is switched on, an allowed fps |
+| `01_research/dossier.yaml` | `research.min_sources` sources including the text or a translation, facts quoted word for word with refs, variants decided, verdict go |
+| `01_story/tellings.yaml` | `story.tellings` of them, small and different; the one the fresh reader kept, or a reason |
+| `01_story/story.yaml` | every claim resting on quoted facts, every number theirs (in words or digits), nothing `kept_back` let out early, a length the format allows, Devanagari, no worn opening, no cliffhanger, every scene saying who is in it; as advice, `story.first_thought_s`, `story.silence_s` and no line said twice |
+| `01_story/reading.yaml` | this very script read by a fresh reader, who would tell it on; every point it raised changed or answered; as advice, `story.after_story_s` and a shape unlike the last films' |
+| `02_bible.yaml` | 3 to 8 colours; every character from `theatre/cast`, once each; everyone the story has is cast and named; every place a set in `theatre/sets` (or `film`); an ensemble of the instruments the channel keeps, led by its lead; a known mode and tonic; a sound world |
+| `03_timeline.yaml` | times inside the film, cues on the beat grid, readable captions, ordered sections in places the channel keeps, word-synced events on their words |
+| the takes | every spoken line has a take, and its place in the film |
+| `02_staging.yaml` | `film.staging` scenes and options, the opening and the turn among them, every option drawn, no two the same picture, a pick with its reason |
+| the director's plan | every plate placed in a place the bible lists, shots paced like the references (`film.shot_s`, `film.max_shot_s`), no move repeated in one place, cuts carrying the film (`film.max_transition_share`) |
+| the storyboard | everyone a beat puts on stage is seen in it; whoever the narration names is on screen while it is said (unless the line lists them `offscreen`); captions in the format's safe area and off faces |
+| the score | the sound never breaks (`sound_never_breaks`), the background stays steady, effects ring out, only sounds the channel keeps, every one of them on time, the band and tonic the bible declares |
+| the mix | the finished mix with the narration: it never breaks, its background stays steady, every line is clear of the bed |
+| the render | the film measured against the reference films (`film.reference`): it moves as much, holds still as rarely, is never boxed in by walls, and its sound never breaks |
+| QA | format, length, loudness, true peak, size, no frozen or black stretch |
+
+`tests/fixtures/sample/` is a small complete episode the tests check (a king, his guard and a sage, 24 s,
+captions only).
 
 ## How a film is made
 
@@ -94,8 +139,12 @@ tests/                      pytest, with a small complete sample film in tests/f
 5. **Storyboard.** `--stills` draws a frame from every shot and every narration line and reports
    who is on screen in each, where the captions are and how long the frame took to draw.
    `gate_continuity` checks it; a face outside the frame is not on screen.
-6. **Render.** The renderer splits the film across workers, each drawing its frames and piping
-   them to FFmpeg, then joins the parts and muxes the master.
+6. **Render.** The renderer first runs the film on a canvas that paints nothing and folds every drawing call
+   into a mark (`theatre/core/trace.mjs`): two frames with one mark are one picture, whatever code drew them. A
+   plate is a piece of video named by the marks of its frames, the canvas library, the fonts and the
+   encoder's settings, kept in `build/<slug>/film/pieces/`. Workers draw only the pieces that are not there;
+   then all are joined and muxed with the master. No list of what depends on what is kept, so none
+   can be wrong; `make --fresh` draws everything all the same.
 7. **The film against the references.** `gates/film.py` `measure()` reads the encoded film the
    way a viewer feels it (motion, stillness, walls at the frame's sides, the music bed) and
    `gate_render` holds it to the reference films' range (`film.reference`).
@@ -116,6 +165,21 @@ Four levels, and each thing stands on one of them:
 Code asks for a film's own settings (`film_config`, `format_of`), and a format that leaves out a setting
 another gives is refused. `tests/test_shared.py` fails when a shared file names a film or is written for
 one format.
+
+A film names its `format` in the brief; one that names none gets `default_format`. What a format changes stands in two places only: its numbers in `config.yaml` `formats` (the
+picture's size, the longest length, the safe area captions stay in, and every other setting that depends on it),
+and how such a film is told in its own guide in [docs/formats/](formats/). The run names
+the guide with every step (`format_guide`): read it before the story. Never
+write a frame size, a length limit or a safe area anywhere else: in Python ask `film_config` and
+`format_of` (`sutradhar/config.py`), in the theatre library use `W` and `H` from
+`theatre/core/frame.mjs`. New places and props are drawn to fill `W` by `H`, so they serve a wide
+picture too. Switching on another format is the owner's decision.
+
+## Where an instruction lives
+
+A fact the code needs is a setting in `config.yaml`. A step with one right answer is code. A judgement is
+in a skill (`.claude/skills/`: story, stage, sound, release), read only at the stages that need it. How to
+run or recover is in the runbook. Each thing is said in one place.
 
 ## One clock
 
@@ -186,6 +250,6 @@ differ. A film made again is checked against the original with `python -m sutrad
 ## Outputs
 
 Build products go to `build/<slug>/` (ignored by git): `film/` (episode.json, plan.json,
-storyboard/), `audio/` (pre-mix, stems, master, reports), `output/` (`<slug>.mp4`, captions,
+storyboard/, pieces/), `audio/` (pre-mix, stems, master, reports), `output/` (`<slug>.mp4`, captions,
 `qa_report.json`, `contact_sheet.jpg`), `review/`, `thumbnails/` and `release/`. The metadata
 sheets live beside the episode's sources.

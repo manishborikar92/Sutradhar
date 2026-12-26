@@ -27,6 +27,7 @@ claims:
 run:
   max_repairs: 3              # failed gate attempts on one authored stage before the run parks the episode
   min_free_gb: 5              # free disk needed to render
+  break_minutes: 60           # a longer gap between two calls is a break, not time a stage took
 
 # ---------------------------------------------------------------- the kinds of film
 # Everything outside this block is true of every film. What depends on the kind of film stands here,
