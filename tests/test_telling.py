@@ -347,8 +347,9 @@ def test_a_shape_the_channel_keeps_making_is_named():
     old = {"opening": "question", "turn": "reveal", "ending": "fact"}
     films = [{"slug": f"f{i}", "shape": old} for i in range(4)]
     assert not repeated_shape({"opening": "image", "turn": "choice", "ending": "speech"}, films)
-    said = repeated_shape({"opening": "question", "turn": "choice", "ending": "speech"}, films)
-    assert len(said) == 1 and "opening" in said[0] and "4 of 4" in said[0]
+    said = repeated_shape({"opening": "image", "turn": "reveal", "ending": "speech"}, films)
+    assert len(said) == 1 and "turn" in said[0] and "4 of 4" in said[0]
+    assert not repeated_shape({"opening": "question", "turn": "choice", "ending": "speech"}, films), "a question may open every film"
     assert "whole shape" in repeated_shape(old, films[:1])[0]
     assert not repeated_shape(old | {"turn": "loss"}, films[:2]), "two films are no habit"
 

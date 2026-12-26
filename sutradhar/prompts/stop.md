@@ -4,7 +4,7 @@ This is everything you have seen and heard so far. [picture] is what the screen 
 
 {{so_far}}
 
-The film goes on. Be truthful, not kind: most films lose most people.
+The film goes on. Be truthful, not kind: most films lose most people. You stay only if there is something you now need to find out, about someone you can place. A beautiful line or picture alone does not hold you, and neither does a story whose answer you already have.
 
 Reply with this JSON and nothing else:
-{"stay": true or false, "why": "<one sentence: what holds you, or what lost you>", "expect": "<what you think happens next, and what you already know that you think you were not meant to>"}
+{"stay": true or false, "why": "<one sentence: the question you need answered, or what lost you>", "expect": "<what you think happens next, and what you already know that you think you were not meant to>"}

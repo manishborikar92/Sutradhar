@@ -133,7 +133,7 @@ class Telling(BaseModel):
 
     id: str
     eyes: str  # whose story it is: through whose eyes we meet it
-    starts: str  # where it starts
+    starts: str  # its opening: the first words the viewer hears, as they would be said
     keeps_back: str  # what the viewer is not told, and when they learn it
     pitch: str  # the telling itself, as a viewer would live it, under story.pitch_words words
 

@@ -146,15 +146,16 @@ Write `episodes/<slug>/01_research/dossier.yaml` before any story document.
 
 Follow [the story skill](../.claude/skills/story/SKILL.md). The run takes it a step at a time:
 
-1. `01_story/tellings.yaml`: `story.tellings` ways to tell it, each under `story.pitch_words` words. A
-   fresh reader says which it would keep watching; set `chosen`, and `why` when it is another.
+1. `01_story/tellings.yaml`: `story.tellings` ways to tell it, each under `story.pitch_words` words
+   and each with its opening as the viewer would hear it (`starts`). A fresh reader says which it would
+   keep watching; set `chosen`, and `why` when it is another.
 2. `01_story/story.yaml`: the telling as scenes of moments, each said (`say`), shown (`show`) or held in
    silence (`hold`). It holds no times: they are worked out from the words, and later from the takes.
    Hindi in Devanagari, each line under `script.max_segment_aksharas`; a `direction` of one or two
    words for the voice; `offscreen` for someone a line names on purpose without showing them. The gate
    checks that every claim rests on dossier facts, every number is theirs, nothing in `kept_back` gets
    out before its moment, and the film fits its format.
-3. The fresh reader hears the script a few lines at a time and says where it would leave, then reads
+3. The fresh reader hears the opening alone, then a few lines more at a time, and says where it would leave, then reads
    it whole: it retells it, says when it was over, what to cut, what it missed and what stood in the
    wrong place, and checks the teller's own lines against the sources. `01_story/reading.yaml` keeps
    it. Change the story, or answer a point under `answers`. New words are read again; a direction, a

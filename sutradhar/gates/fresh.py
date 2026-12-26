@@ -13,7 +13,7 @@ from .common import GateResult
 SAME_LINE = 0.85  # two lines this alike (0..1) are heard as the same line
 NEAR_COLOUR = 32.0  # RGB distance under which two colours read as one
 SAME_PALETTE = 0.75  # this share of a film's colours found in another film's is its palette
-WORN = 0.5  # a kind of opening, turn or ending in more than this share of the recent films is a habit
+WORN = 0.5  # a kind of turn or ending in more than this share of the recent films is a habit
 FEWEST = 3  # fewer recent films than this show no habit
 
 
@@ -27,14 +27,15 @@ def repeated_lines(opening: str, closing: str, recent: list[dict]) -> list[str]:
 
 
 def repeated_shape(shape: dict[str, str], recent: list[dict]) -> list[str]:
-    """shape: the kind of opening, turn and ending, as a reader named them; so has each recent film."""
+    """shape: the kind of opening, turn and ending, as a reader named them; so has each recent film.
+    An opening is no habit to break by itself: what matters there is that it works, in its own words."""
     known, out = [r for r in recent if r.get("shape")], []
     whole = [r["slug"] for r in known if all(r["shape"].get(k) == v for k, v in shape.items())]
     if whole:
         out.append(f"the whole shape of {', '.join(whole)} ({', '.join(shape.values())})")
     for part, kind in shape.items():
         n = sum(r["shape"].get(part) == kind for r in known)
-        if len(known) >= FEWEST and n / len(known) > WORN:
+        if part != "opening" and len(known) >= FEWEST and n / len(known) > WORN:
             out.append(f"the {part} most recent films have ({kind}, {n} of {len(known)})")
     return out
 

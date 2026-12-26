@@ -10,8 +10,8 @@ facts and good Hindi do not make up for that. You write; you do not judge your o
 has seen nothing but the text does that, and it is right about what it felt even when it is wrong
 about why.
 
-There is no structure to follow, no ending you must have, no length to reach. If the last films opened
-with a question, turned on a god's gift and ended on a lesson, that is a reason to do something else.
+There is no structure to follow, no ending you must have, no length to reach. If the last films all
+turned on a god's gift and ended on a lesson, that is a reason to do something else.
 
 ## 1. Read for people
 
@@ -22,7 +22,9 @@ the words the source has them say. Look for the moment someone could still walk 
 ## 2. Three tellings
 
 Write three in `01_story/tellings.yaml`, each under `story.pitch_words` words. Change what matters:
-whose eyes we use, where it starts, what is kept back. Three openings of one telling are one telling.
+whose eyes we use, where it starts, what is kept back. `starts` is the opening itself, the first words
+as Viraj would say them, because the opening is all most viewers ever hear. Three openings of one
+telling are one telling.
 A telling is small on purpose: throw it away without regret.
 
 Ask of each:
@@ -40,18 +42,27 @@ what yours has that it lacks.
 
 Write `01_story/story.yaml`. A scene is one change. Each of its moments has up to three parts:
 
-- `say`: what Viraj says. He is the only voice, so when two people clash let him be them: short, bare
-  lines in their words ("दम है, तो चलाओ तीर।"), not a chain of "he said, she said".
+- `say`: what Viraj says. He is the only voice and he is telling someone a story: whole sentences that
+  lead into each other, so it is always clear who speaks and why. When two people clash give him their
+  words, and name the speaker ("इंद्र बोले, इसे छोड़ दो।"). Clipped fragments read well and are hard to
+  follow by ear.
 - `show`: one sentence on what we see that the words leave out. If it only repeats `say`, cut one.
 - `hold`: seconds of silence after the words. Use it where something lands: a name, a loss, a look. A
   moment with no `say` at all is often the best one in the film.
 
 Join moments with "but" or "so". Where only "and then" fits, something is missing or should go.
 
-Start inside the trouble. The first whole thought is over in a few seconds, and it is about someone,
-not about the text it comes from. End when the story ends: a fact of today, a lesson or a request to
-the viewer goes in only when it is the point of the film. The follow request lives in the description
-and the pinned comment.
+**The opening** makes the viewer need one thing answered. In its first breath they can say who it is
+about, what is strange or at stake, and what they do not know yet; the film is the answer, and gives it
+late. Look for it in the story's own contradiction, the thing that does not fit until you know why, and
+say that plainly, even if it lies at the far end of the story: then go back and tell it in order. A
+handsome picture of a stranger is not an opening, nor is a fall or a stone in a hand before we know why
+it matters. Nor is an opening that gives its own answer away. Asking the viewer the question outright
+works well here: the owner, shown pairs without labels, kept choosing the openings that did. If a friend
+who heard only this would not want the answer, write another.
+
+End when the story ends: a fact of today, a lesson or a request to the viewer goes in only when it is
+the point of the film. The follow request lives in the description and the pinned comment.
 
 Say each thing as you would across a table: short sentences, everyday Hindi, a name explained by what
 its owner does. Numbers only when the number is the shock.
@@ -66,8 +77,10 @@ out. Then look at what gives it away without saying it: a title, a name, a face 
 
 ## 4. Cut
 
-Take a line out and read what is left. If nothing is lost, it stays out. Do this until every line is
-missed. The length is what remains.
+Tell it whole first, then take a line out and read what is left. If nothing is lost, it stays out. Do
+this until every line is missed. Cut lines, not the words that join them: what goes is the side trip, the
+exchange that changes nothing, the thing said twice, the fact that only shows we did the research. What
+stays is still told in full. The length is what remains.
 
 ## 5. What the reader said
 

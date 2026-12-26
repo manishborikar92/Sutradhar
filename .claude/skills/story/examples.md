@@ -4,17 +4,22 @@ Made-up scenes, to show the difference. Take the way of thinking, never the line
 
 ## An opening
 
-**Weak.** It asks about the story instead of beginning it, and tells the viewer how it will feel.
+**Weak.** The gift is all told in one line, and the rest names the theme: nothing is left to find out.
 
 ```yaml
 - {id: m1, say: "एक राजा ने अपना सब कुछ एक भिखारी को दे दिया। पर क्यों? ये कहानी है त्याग की।", facts: [f1]}
 ```
 
-**Strong.** Someone is in trouble before we know who he is, and the picture knows more than the words.
+**Weak too.** A fine picture, and nothing to wait for: who is he, and why should it matter?
 
 ```yaml
-- {id: m1, say: "राजा ने मुकुट उतारकर रख दिया।", facts: [f1], show: the beggar is already sitting on the throne, hold: 1.6}
-- {id: m2, say: "भिखारी बोला, अभी कुछ बाक़ी है।", facts: [f2]}
+- {id: m1, say: "एक आदमी ने अपना मुकुट उतारकर रख दिया।", facts: [f1], show: snow falls on the empty steps, hold: 1.6}
+```
+
+**Strong.** Who, what does not fit, and what we are not told. The film owes the viewer one answer.
+
+```yaml
+- {id: m1, say: "राजा ने अपना पूरा राज्य एक भिखारी को दे दिया। और भिखारी बोला, ये तो कम है। अब राजा के पास देने को बचा क्या था?", facts: [f1, f2], show: the beggar is already sitting on the throne, hold: 1.2}
 ```
 
 ## A choice

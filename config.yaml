@@ -85,7 +85,8 @@ reader:
     - name: a clean Claude
       command: [claude, -p, --output-format, json, --tools, "", --strict-mcp-config, --setting-sources, "", --no-session-persistence]
   timeout_s: 330
-  stops: 4                    # places in the script where it is asked whether it would stay
+  opening_s: 10               # what has begun by here is the opening, and is judged on its own
+  stops: 4                    # places in the script where it is asked whether it would stay, the opening first
   rounds: 3                   # scripts it may turn down before the owner decides with its verdict in hand
 
 script:

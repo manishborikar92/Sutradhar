@@ -10,7 +10,7 @@ What is different about a Short, and only that. Everything a film of any kind ne
   minutes: one encounter, two or three who matter, one place or a few. A story that needs more
   is a longer film, not a faster Short.
 - **The opening.** A Short is met while scrolling, without a title read or a cover seen: the first
-  picture moves, and someone is already in trouble. Its first whole thought is over by about
+  picture moves, and the first words leave the viewer needing one answer. Its first whole thought is over by about
   `story.first_thought_s`. No title card, no greeting, no setting of the scene before it.
 - **The telling** breathes. Shots change every 2 to 4 s (`film.shot_s`) and cuts carry the film, and
   somewhere the picture is left alone with the viewer for `story.silence_s` or more.

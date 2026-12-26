@@ -267,11 +267,12 @@ def folder(root: Path, slug: str) -> Path:
 def read_tellings(root: Path, slug: str, t: Tellings) -> Choice:
     """Which telling a stranger would keep watching, shown unlabelled and out of order."""
     r = load(root, slug) or Reading()
-    of = _digest(*(x.pitch for x in t.tellings))
+    told = {x.id: f"First words: {x.starts.strip()}\n{x.pitch.strip()}" for x in t.tellings}
+    of = _digest(*told.values())
     if r.tellings and r.tellings.of == of:
         return r.tellings
-    names, by_id = _letters([x.id for x in t.tellings], of), {x.id: x for x in t.tellings}
-    shown = "\n\n".join(f"{a}.\n{by_id[i].pitch.strip()}" for a, i in names.items())
+    names = _letters(list(told), of)
+    shown = "\n\n".join(f"{a}.\n{told[i]}" for a, i in names.items())
     (c,), by = ask(root, folder(root, slug), [Question("tellings", _prompt("tellings", count=str(len(names)), tellings=shown), _Choice)])
     keep = names.get(c.keep.strip().strip(".")[:1].upper(), "")
     if not keep:
@@ -296,14 +297,17 @@ def _shown(slots: list, *, numbered: bool = True, own: bool = False) -> list[str
     return out
 
 
-def _stops(n: int, stops: int) -> list[int]:
-    """How many moments the reader has met at each stop, spread over the film and never its end."""
-    return sorted({max(1, round(n * (k + 1) / (stops + 1))) for k in range(stops)} - {n})
+def _stops(slots: list, cfg: dict) -> list[int]:
+    """How many moments the reader has met at each stop: the opening alone, where most viewers leave,
+    then spread over the film and never its end."""
+    n, stops = len(slots), cfg["stops"]
+    opening = sum(x.start < cfg["opening_s"] for x in slots)
+    return sorted({max(1, opening), *(max(1, round(n * k / stops)) for k in range(1, stops))} - {n})
 
 
 def script_questions(root: Path, story: Story, dossier: Dossier | None, slots: list) -> list[Question]:
     so_far = _shown(slots, numbered=False)
-    qs = [Question(f"stop-{k}", _prompt("stop", so_far="\n".join(so_far[:k])), _Stop) for k in _stops(len(slots), config(root)["reader"]["stops"])]
+    qs = [Question(f"stop-{k}", _prompt("stop", so_far="\n".join(so_far[:k])), _Stop) for k in _stops(slots, config(root)["reader"])]
     qs.append(Question("script", _prompt("script", script="\n".join(_shown(slots)), length=f"{slots[-1].end:.0f}"), _Whole))
     if dossier and any(m.kind == "telling" and m.say.strip() for m in story.moments):
         facts = "\n".join(f'- {f.claim} ({f.ref}: "{f.quote.strip()}")' for f in dossier.facts)
