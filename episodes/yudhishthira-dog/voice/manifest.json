@@ -1,0 +1,1650 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-98e9c79a2bb6.mp3",
+   "key": "98e9c79a2bb65015cfdb7fbc1aa74d6e63215e1544d5ab74239125641c772167",
+   "text": "स्वर्ग का रथ सामने खड़ा था। बस एक शर्त थी, इस कुत्ते को यहीं छोड़ दो। युधिष्ठिर ने क्या चुना?",
+   "chars": 93,
+   "duration": 8.32,
+   "lead": 0.1,
+   "tail": 0.22,
+   "peak_dbfs": -2.57,
+   "rate": 4.5,
+   "words": [
+    [
+     "स्वर्ग",
+     0.32,
+     0.64
+    ],
+    [
+     "का",
+     0.72,
+     0.8
+    ],
+    [
+     "रथ",
+     0.88,
+     1.12
+    ],
+    [
+     "सामने",
+     1.2,
+     1.6
+    ],
+    [
+     "खड़ा",
+     1.64,
+     1.82
+    ],
+    [
+     "था",
+     1.84,
+     2.56
+    ],
+    [
+     "बस",
+     2.64,
+     3.04
+    ],
+    [
+     "एक",
+     3.12,
+     3.28
+    ],
+    [
+     "शर्त",
+     3.36,
+     3.6
+    ],
+    [
+     "थी",
+     3.68,
+     4.32
+    ],
+    [
+     "इस",
+     4.36,
+     4.56
+    ],
+    [
+     "कुत्ते",
+     4.587,
+     4.88
+    ],
+    [
+     "को",
+     4.96,
+     5.28
+    ],
+    [
+     "यहीं",
+     5.36,
+     5.56
+    ],
+    [
+     "छोड़",
+     5.6,
+     5.82
+    ],
+    [
+     "दो",
+     5.84,
+     6.56
+    ],
+    [
+     "युधिष्ठिर",
+     6.64,
+     7.12
+    ],
+    [
+     "ने",
+     7.16,
+     7.36
+    ],
+    [
+     "क्या",
+     7.6,
+     7.72
+    ],
+    [
+     "चुना",
+     7.76,
+     8.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "YDFC9iT0E1R6z2Myspsz",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "67e0f0963a1c4847ecbc097cafbff9d6b10dd15c9fb96e134f8a7c99c0dc32c1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation rm62406K5RJv0Q2kf28c, default settings, one take, 52 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-d289b19810c5.mp3",
+   "key": "d289b19810c550b655563abc0624e658abc343ce42d6d322f2edcc6badbf6df6",
+   "text": "राजपाट छोड़कर, राजा युधिष्ठिर अपने भाइयों और द्रौपदी के साथ, आख़िरी यात्रा पर निकले थे। और उनके पीछे पीछे, एक कुत्ता भी चल पड़ा।",
+   "chars": 128,
+   "duration": 10.32,
+   "lead": 0.02,
+   "tail": 0.3,
+   "peak_dbfs": -2.31,
+   "rate": 5.7,
+   "words": [
+    [
+     "राजपाट",
+     0.0,
+     0.64
+    ],
+    [
+     "छोड़कर",
+     0.72,
+     1.6
+    ],
+    [
+     "राजा",
+     1.68,
+     1.92
+    ],
+    [
+     "युधिष्ठिर",
+     1.96,
+     2.56
+    ],
+    [
+     "अपने",
+     2.64,
+     2.88
+    ],
+    [
+     "भाइयों",
+     2.96,
+     3.52
+    ],
+    [
+     "और",
+     3.6,
+     3.72
+    ],
+    [
+     "द्रौपदी",
+     3.76,
+     4.24
+    ],
+    [
+     "के",
+     4.28,
+     4.4
+    ],
+    [
+     "साथ",
+     4.48,
+     5.04
+    ],
+    [
+     "आख़िरी",
+     5.12,
+     5.52
+    ],
+    [
+     "यात्रा",
+     5.56,
+     5.84
+    ],
+    [
+     "पर",
+     5.92,
+     6.0
+    ],
+    [
+     "निकले",
+     6.08,
+     6.32
+    ],
+    [
+     "थे",
+     6.36,
+     6.88
+    ],
+    [
+     "और",
+     7.2,
+     7.32
+    ],
+    [
+     "उनके",
+     7.36,
+     7.68
+    ],
+    [
+     "पीछे",
+     7.733,
+     8.0
+    ],
+    [
+     "पीछे",
+     8.08,
+     8.8
+    ],
+    [
+     "एक",
+     8.84,
+     9.04
+    ],
+    [
+     "कुत्ता",
+     9.08,
+     9.4
+    ],
+    [
+     "भी",
+     9.44,
+     9.56
+    ],
+    [
+     "चल",
+     9.6,
+     9.76
+    ],
+    [
+     "पड़ा",
+     9.8,
+     10.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "5wEGHcMSf15Scf72ktiP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "28cabbfd8e3344a505bd480545ca2132f5779134610f92bd6a3f9813ae0fc489",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation N4knyiDrrKRRLRL5G2Nh, default settings, one take, 64 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-218c6bf9bdbb.mp3",
+   "key": "218c6bf9bdbb182ac56d5a8da5bf0a2342cc44b92bb1b00916ee9a4669a22b33",
+   "text": "हिमालय के पार, सबसे पहले द्रौपदी गिरीं, और फिर नहीं उठीं। फिर सहदेव। फिर नकुल। फिर अर्जुन।",
+   "chars": 90,
+   "duration": 8.88,
+   "lead": 0.08,
+   "tail": 0.22,
+   "peak_dbfs": -3.42,
+   "rate": 4.9,
+   "words": [
+    [
+     "हिमालय",
+     0.08,
+     0.48
+    ],
+    [
+     "के",
+     0.56,
+     0.64
+    ],
+    [
+     "पार",
+     0.72,
+     1.32
+    ],
+    [
+     "सबसे",
+     1.6,
+     2.0
+    ],
+    [
+     "पहले",
+     2.04,
+     2.32
+    ],
+    [
+     "द्रौपदी",
+     2.4,
+     2.88
+    ],
+    [
+     "गिरीं",
+     2.92,
+     3.48
+    ],
+    [
+     "और",
+     3.76,
+     3.88
+    ],
+    [
+     "फिर",
+     3.92,
+     4.08
+    ],
+    [
+     "नहीं",
+     4.16,
+     4.4
+    ],
+    [
+     "उठीं",
+     4.48,
+     5.12
+    ],
+    [
+     "फिर",
+     5.44,
+     5.6
+    ],
+    [
+     "सहदेव",
+     5.68,
+     6.52
+    ],
+    [
+     "फिर",
+     6.8,
+     6.96
+    ],
+    [
+     "नकुल",
+     7.04,
+     7.72
+    ],
+    [
+     "फिर",
+     8.0,
+     8.16
+    ],
+    [
+     "अर्जुन",
+     8.32,
+     8.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "kpr1XmdIH45Km86t2pYh",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b78f21ee4316cabd865b5b57e25e5e6b22132de5d1c39478152ee832fb163129",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation b3BR79mCDDnVX9sz5L8n, default settings, one take, 49 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-c6307eb63ee5.mp3",
+   "key": "c6307eb63ee568a0c77a1d473ee19956dfd6508367e0de5de3d8cab0e8614275",
+   "text": "आख़िर में भीम गिरे, और पुकारा, भैया, मैं क्यों गिरा?",
+   "chars": 52,
+   "duration": 5.44,
+   "lead": 0.12,
+   "tail": 0.34,
+   "peak_dbfs": -3.54,
+   "rate": 3.82,
+   "words": [
+    [
+     "आख़िर",
+     0.16,
+     0.64
+    ],
+    [
+     "में",
+     0.72,
+     0.88
+    ],
+    [
+     "भीम",
+     0.96,
+     1.28
+    ],
+    [
+     "गिरे",
+     1.36,
+     1.96
+    ],
+    [
+     "और",
+     2.24,
+     2.32
+    ],
+    [
+     "पुकारा",
+     2.4,
+     3.08
+    ],
+    [
+     "भैया",
+     3.36,
+     4.0
+    ],
+    [
+     "मैं",
+     4.24,
+     4.4
+    ],
+    [
+     "क्यों",
+     4.48,
+     4.68
+    ],
+    [
+     "गिरा",
+     4.72,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "pcKMZ7w7xLOFf0t5rQqR",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1578be4abc17311fb1efd5917ddd8d5896f65f4d79320236bb5505d5503e0b60",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation 1qGtLDN06qZaAUvsZ8Zw, default settings, one take, 30.5 credits",
+   "direction": "pained",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-cd0e726a84f5.mp3",
+   "key": "cd0e726a84f50afa7acac492f4f92b5fb671245551d28a4c4ed58d650fa11e3b",
+   "text": "युधिष्ठिर बोले, तुम्हें अपने बल का घमंड था। और बिना पीछे देखे, आगे बढ़ गए।",
+   "chars": 74,
+   "duration": 6.56,
+   "lead": 0.16,
+   "tail": 0.28,
+   "peak_dbfs": -3.6,
+   "rate": 5.23,
+   "words": [
+    [
+     "युधिष्ठिर",
+     0.16,
+     0.6
+    ],
+    [
+     "बोले",
+     0.64,
+     1.24
+    ],
+    [
+     "तुम्हें",
+     1.52,
+     1.8
+    ],
+    [
+     "अपने",
+     1.84,
+     2.08
+    ],
+    [
+     "बल",
+     2.24,
+     2.4
+    ],
+    [
+     "का",
+     2.48,
+     2.64
+    ],
+    [
+     "घमंड",
+     2.72,
+     3.04
+    ],
+    [
+     "था",
+     3.12,
+     3.64
+    ],
+    [
+     "और",
+     3.92,
+     4.08
+    ],
+    [
+     "बिना",
+     4.16,
+     4.4
+    ],
+    [
+     "पीछे",
+     4.48,
+     4.8
+    ],
+    [
+     "देखे",
+     4.84,
+     5.4
+    ],
+    [
+     "आगे",
+     5.6,
+     5.84
+    ],
+    [
+     "बढ़",
+     5.92,
+     6.053
+    ],
+    [
+     "गए",
+     6.08,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "madmgjvsl6RsGW5B8DJM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c7afbce2efe29640b9c1a912a179e1bfbd9003071642461252ca627fa2157711",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation Ibras3HzkEMR6hEeaurW, default settings, one take, 40.5 credits",
+   "direction": "cold",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-4dc8da49316c.mp3",
+   "key": "4dc8da49316cfe96a2767d158e2822a7a6bdd0b19ddce0a8cd39ca49a48e4649",
+   "text": "अब उनके साथ बस एक ही था। वो कुत्ता।",
+   "chars": 35,
+   "duration": 3.76,
+   "lead": 0.08,
+   "tail": 0.34,
+   "peak_dbfs": -9.28,
+   "rate": 4.79,
+   "words": [
+    [
+     "अब",
+     0.08,
+     0.24
+    ],
+    [
+     "उनके",
+     0.28,
+     0.56
+    ],
+    [
+     "साथ",
+     0.64,
+     0.96
+    ],
+    [
+     "बस",
+     1.28,
+     1.52
+    ],
+    [
+     "एक",
+     1.6,
+     1.84
+    ],
+    [
+     "ही",
+     1.867,
+     1.92
+    ],
+    [
+     "था",
+     2.0,
+     2.52
+    ],
+    [
+     "वो",
+     2.8,
+     2.88
+    ],
+    [
+     "कुत्ता",
+     2.96,
+     3.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AcBRu17fLVHSKZU9PjoX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1635e4a476d487a379e8a61f5d9a8cbdec04242e5ce879888601dcdf7b7d91db",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation cojdDui3Rd1NaRpkqSDk, default settings, one take, 21.5 credits",
+   "direction": "quiet",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-4e92924d9471.mp3",
+   "key": "4e92924d9471022a5215cfe159143c7f39c5e42dac6e8734403c1fc4a550711f",
+   "text": "तभी देवताओं के राजा इंद्र, अपना रथ लेकर आए। बोले, आओ, जीते जी स्वर्ग चलो।",
+   "chars": 73,
+   "duration": 7.36,
+   "lead": 0.08,
+   "tail": 0.34,
+   "peak_dbfs": -1.61,
+   "rate": 4.61,
+   "words": [
+    [
+     "तभी",
+     0.08,
+     0.4
+    ],
+    [
+     "देवताओं",
+     0.44,
+     0.96
+    ],
+    [
+     "के",
+     1.04,
+     1.12
+    ],
+    [
+     "राजा",
+     1.16,
+     1.52
+    ],
+    [
+     "इंद्र",
+     1.6,
+     2.16
+    ],
+    [
+     "अपना",
+     2.32,
+     2.64
+    ],
+    [
+     "रथ",
+     2.72,
+     2.96
+    ],
+    [
+     "लेकर",
+     3.0,
+     3.28
+    ],
+    [
+     "आए",
+     3.32,
+     3.76
+    ],
+    [
+     "बोले",
+     4.0,
+     4.32
+    ],
+    [
+     "आओ",
+     4.8,
+     5.2
+    ],
+    [
+     "जीते",
+     5.6,
+     6.0
+    ],
+    [
+     "जी",
+     6.08,
+     6.24
+    ],
+    [
+     "स्वर्ग",
+     6.4,
+     6.72
+    ],
+    [
+     "चलो",
+     6.8,
+     7.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "JQ04Qr4iL0exDmYM3DIr",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "06557ca75b96072451c0b9af75b49df676e80d1e8c4e1425348e66bf35e305f6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation M2P7kgtLqSdeZBMuotV1, default settings, one take, 41 credits",
+   "direction": "grand",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-9d9c2c464f9e.mp3",
+   "key": "9d9c2c464f9eb30cf59a5888f2cd1da1c122522a778bee9d6cee625b0b62a581",
+   "text": "युधिष्ठिर बोले, ये कुत्ता भी चलेगा। इसने मेरा साथ नहीं छोड़ा।",
+   "chars": 61,
+   "duration": 4.8,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -3.79,
+   "rate": 5.38,
+   "words": [
+    [
+     "युधिष्ठिर",
+     0.0,
+     0.48
+    ],
+    [
+     "बोले",
+     0.52,
+     1.08
+    ],
+    [
+     "ये",
+     1.36,
+     1.52
+    ],
+    [
+     "कुत्ता",
+     1.6,
+     1.92
+    ],
+    [
+     "भी",
+     1.96,
+     2.08
+    ],
+    [
+     "चलेगा",
+     2.12,
+     2.8
+    ],
+    [
+     "इसने",
+     3.04,
+     3.36
+    ],
+    [
+     "मेरा",
+     3.44,
+     3.68
+    ],
+    [
+     "साथ",
+     3.76,
+     3.92
+    ],
+    [
+     "नहीं",
+     4.0,
+     4.16
+    ],
+    [
+     "छोड़ा",
+     4.2,
+     4.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "oIrukTtmrHFdKOg0MgTy",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "acedaf2215d0c0b4f7daf753f89bb72903eb7a270876a7b492bf52b19ed350bd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation X5TPra14Xu0ADOJGLhtk, default settings, one take, 30.5 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-9ab73e1608d1.mp3",
+   "key": "9ab73e1608d11b680e7eff8786b24a6a71d966b6c51379a3c988a27717b72f53",
+   "text": "इंद्र बोले, कुत्ते वालों के लिए, स्वर्ग में जगह नहीं है। इसे छोड़ दो।",
+   "chars": 69,
+   "duration": 5.28,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -2.28,
+   "rate": 5.14,
+   "words": [
+    [
+     "इंद्र",
+     0.08,
+     0.32
+    ],
+    [
+     "बोले",
+     0.4,
+     0.72
+    ],
+    [
+     "कुत्ते",
+     1.2,
+     1.52
+    ],
+    [
+     "वालों",
+     1.6,
+     1.84
+    ],
+    [
+     "के",
+     1.92,
+     1.973
+    ],
+    [
+     "लिए",
+     2.0,
+     2.48
+    ],
+    [
+     "स्वर्ग",
+     2.64,
+     2.96
+    ],
+    [
+     "में",
+     3.0,
+     3.12
+    ],
+    [
+     "जगह",
+     3.2,
+     3.44
+    ],
+    [
+     "नहीं",
+     3.48,
+     3.72
+    ],
+    [
+     "है",
+     3.76,
+     3.92
+    ],
+    [
+     "इसे",
+     4.32,
+     4.56
+    ],
+    [
+     "छोड़",
+     4.6,
+     4.78
+    ],
+    [
+     "दो",
+     4.8,
+     5.36
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ZNbpeW14vxhdXhNbwkDJ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c39a697dfc2b6bbdadfcc78a819577faed81ed49e53ffea7e242562ea4a8d46f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation YfUWX25xhfO3Eo2bNDMm, default settings, one take, 38 credits",
+   "direction": "firm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-9f09df74d115.mp3",
+   "key": "9f09df74d115f6516a233129ca57b27256cbecfa16287f7241632455b0b6bc5e",
+   "text": "युधिष्ठिर बोले, जो मेरे भरोसे है, उसे छोड़ना पाप है। ऐसा स्वर्ग मुझे नहीं चाहिए।",
+   "chars": 80,
+   "duration": 7.12,
+   "lead": 0.12,
+   "tail": 0.3,
+   "peak_dbfs": -3.07,
+   "rate": 4.78,
+   "words": [
+    [
+     "युधिष्ठिर",
+     0.16,
+     0.6
+    ],
+    [
+     "बोले",
+     0.64,
+     1.28
+    ],
+    [
+     "जो",
+     1.6,
+     1.76
+    ],
+    [
+     "मेरे",
+     1.8,
+     2.0
+    ],
+    [
+     "भरोसे",
+     2.08,
+     2.56
+    ],
+    [
+     "है",
+     2.6,
+     3.0
+    ],
+    [
+     "उसे",
+     3.2,
+     3.44
+    ],
+    [
+     "छोड़ना",
+     3.52,
+     3.92
+    ],
+    [
+     "पाप",
+     4.08,
+     4.32
+    ],
+    [
+     "है",
+     4.4,
+     4.88
+    ],
+    [
+     "ऐसा",
+     5.2,
+     5.52
+    ],
+    [
+     "स्वर्ग",
+     5.6,
+     5.92
+    ],
+    [
+     "मुझे",
+     5.96,
+     6.16
+    ],
+    [
+     "नहीं",
+     6.24,
+     6.4
+    ],
+    [
+     "चाहिए",
+     6.48,
+     7.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "CQEQCK0uR5TczIgLs2Uj",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "59641badfe6e6e181fe335d3c1d4e1c0cdd092241218e53c439893061a7bcf9e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation TCIYSACib2AJwiCUwqj1, default settings, one take, 43.5 credits",
+   "direction": "calm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-c26fad553595.mp3",
+   "key": "c26fad55359566ec5d4880e377f553e788c219e6e56d75f15c20f3b38901a265",
+   "text": "तब इंद्र ने पूछा, भाइयों को छोड़ आए, द्रौपदी को भी छोड़ आए। फिर एक कुत्ते को क्यों नहीं?",
+   "chars": 88,
+   "duration": 6.08,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -1.3,
+   "rate": 6.01,
+   "words": [
+    [
+     "तब",
+     0.08,
+     0.24
+    ],
+    [
+     "इंद्र",
+     0.32,
+     0.56
+    ],
+    [
+     "ने",
+     0.6,
+     0.72
+    ],
+    [
+     "पूछा",
+     0.76,
+     1.52
+    ],
+    [
+     "भाइयों",
+     1.68,
+     2.04
+    ],
+    [
+     "को",
+     2.08,
+     2.187
+    ],
+    [
+     "छोड़",
+     2.24,
+     2.453
+    ],
+    [
+     "आए",
+     2.48,
+     2.96
+    ],
+    [
+     "द्रौपदी",
+     3.04,
+     3.44
+    ],
+    [
+     "को",
+     3.48,
+     3.56
+    ],
+    [
+     "भी",
+     3.6,
+     3.68
+    ],
+    [
+     "छोड़",
+     3.76,
+     3.96
+    ],
+    [
+     "आए",
+     3.98,
+     4.48
+    ],
+    [
+     "फिर",
+     4.52,
+     4.64
+    ],
+    [
+     "एक",
+     4.693,
+     4.8
+    ],
+    [
+     "कुत्ते",
+     4.88,
+     5.16
+    ],
+    [
+     "को",
+     5.2,
+     5.32
+    ],
+    [
+     "क्यों",
+     5.36,
+     5.493
+    ],
+    [
+     "नहीं",
+     5.52,
+     6.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zkMGaobPdm5kX5RAtu0S",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "54a451f0700583f9d63b5176ff48c99f7d50ebbfb70c75e806fded1c47672ba7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation hu0gJ5N4UwyRi2791fDq, default settings, one take, 48 credits",
+   "direction": "sharp",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-dbdd41ab95cf.mp3",
+   "key": "dbdd41ab95cfe65863b81bfeb203eb4eeaff913cbd657434e85a961e8f85d64e",
+   "text": "युधिष्ठिर बोले, वो मर चुके थे। मैं उन्हें लौटा नहीं सकता था। जब तक ज़िंदा थे, मैंने किसी को नहीं छोड़ा।",
+   "chars": 103,
+   "duration": 8.0,
+   "lead": 0.08,
+   "tail": 0.32,
+   "peak_dbfs": -1.9,
+   "rate": 5.13,
+   "words": [
+    [
+     "युधिष्ठिर",
+     0.08,
+     0.52
+    ],
+    [
+     "बोले",
+     0.56,
+     1.2
+    ],
+    [
+     "वो",
+     1.52,
+     1.68
+    ],
+    [
+     "मर",
+     1.76,
+     1.92
+    ],
+    [
+     "चुके",
+     1.96,
+     2.16
+    ],
+    [
+     "थे",
+     2.24,
+     2.88
+    ],
+    [
+     "मैं",
+     2.96,
+     3.08
+    ],
+    [
+     "उन्हें",
+     3.12,
+     3.36
+    ],
+    [
+     "लौटा",
+     3.4,
+     3.68
+    ],
+    [
+     "नहीं",
+     3.76,
+     3.92
+    ],
+    [
+     "सकता",
+     3.96,
+     4.24
+    ],
+    [
+     "था",
+     4.32,
+     4.88
+    ],
+    [
+     "जब",
+     4.96,
+     5.12
+    ],
+    [
+     "तक",
+     5.2,
+     5.36
+    ],
+    [
+     "ज़िंदा",
+     5.38,
+     5.68
+    ],
+    [
+     "थे",
+     5.76,
+     6.32
+    ],
+    [
+     "मैंने",
+     6.4,
+     6.64
+    ],
+    [
+     "किसी",
+     6.68,
+     6.92
+    ],
+    [
+     "को",
+     6.96,
+     7.08
+    ],
+    [
+     "नहीं",
+     7.12,
+     7.28
+    ],
+    [
+     "छोड़ा",
+     7.36,
+     7.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8PYTiiHJKBEaNEKbVzr0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6a403e6375b419dd966600b32d17854cd382ee33e259422a59128462562856f6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation sTXg9TUT60DwyPF3w6Mw, default settings, one take, 56 credits",
+   "direction": "steady",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-b74a5aa5808c.mp3",
+   "key": "b74a5aa5808cc9436186fd0050f15159738db067e8b4b634afcdc68c3cf3339e",
+   "text": "और ये, अभी ज़िंदा है।",
+   "chars": 21,
+   "duration": 2.4,
+   "lead": 0.14,
+   "tail": 0.16,
+   "peak_dbfs": -6.49,
+   "rate": 3.81,
+   "words": [
+    [
+     "और",
+     0.16,
+     0.32
+    ],
+    [
+     "ये",
+     0.4,
+     0.96
+    ],
+    [
+     "अभी",
+     1.28,
+     1.52
+    ],
+    [
+     "ज़िंदा",
+     1.6,
+     2.0
+    ],
+    [
+     "है",
+     2.04,
+     2.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zbBxlV0meVobrPCQpmr7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "21de11d05eaf8c321b404136bd11ea9717541d86c0d5f8ca12fa85fd6fc8a2ba",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation OECaNNBsedVa93jtQNTJ, default settings, one take, 15 credits",
+   "direction": "tender",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-1f68acd368a8.mp3",
+   "key": "1f68acd368a8da84fcd18d693e5cf02df8e885abde721a191ca22e4b3032bf26",
+   "text": "तभी, वो कुत्ता बदलने लगा। और उसकी जगह खड़े थे, स्वयं धर्म देवता। युधिष्ठिर के पिता!",
+   "chars": 83,
+   "duration": 7.76,
+   "lead": 0.12,
+   "tail": 0.2,
+   "peak_dbfs": -2.65,
+   "rate": 4.84,
+   "words": [
+    [
+     "तभी",
+     0.08,
+     0.72
+    ],
+    [
+     "वो",
+     0.96,
+     1.12
+    ],
+    [
+     "कुत्ता",
+     1.2,
+     1.52
+    ],
+    [
+     "बदलने",
+     1.68,
+     2.08
+    ],
+    [
+     "लगा",
+     2.12,
+     2.64
+    ],
+    [
+     "और",
+     2.88,
+     3.0
+    ],
+    [
+     "उसकी",
+     3.04,
+     3.28
+    ],
+    [
+     "जगह",
+     3.36,
+     3.6
+    ],
+    [
+     "खड़े",
+     3.68,
+     3.92
+    ],
+    [
+     "थे",
+     3.96,
+     4.36
+    ],
+    [
+     "स्वयं",
+     4.56,
+     4.96
+    ],
+    [
+     "धर्म",
+     5.12,
+     5.36
+    ],
+    [
+     "देवता",
+     5.44,
+     6.16
+    ],
+    [
+     "युधिष्ठिर",
+     6.4,
+     6.92
+    ],
+    [
+     "के",
+     6.96,
+     7.12
+    ],
+    [
+     "पिता",
+     7.2,
+     7.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "AFimSZYUxeoQlV07FyO9",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3623d968ecf044e36a2bf723fb40417b4fb861b7e4f02c34516ac051f765bec4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation VTf6e6pou3s05osbnAHQ, default settings, one take, 45 credits",
+   "direction": "awed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-07829a59ee08.mp3",
+   "key": "07829a59ee081c61a8dd87f88956592e5ea9c6ca82e7c5113f8f35190a559aeb",
+   "text": "और युधिष्ठिर उसी रथ पर चढ़कर, जीते जी स्वर्ग गए।",
+   "chars": 48,
+   "duration": 4.56,
+   "lead": 0.04,
+   "tail": 0.26,
+   "peak_dbfs": -3.49,
+   "rate": 5.4,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.187
+    ],
+    [
+     "युधिष्ठिर",
+     0.213,
+     0.8
+    ],
+    [
+     "उसी",
+     1.04,
+     1.28
+    ],
+    [
+     "रथ",
+     1.36,
+     1.52
+    ],
+    [
+     "पर",
+     1.6,
+     1.76
+    ],
+    [
+     "चढ़कर",
+     1.84,
+     2.72
+    ],
+    [
+     "जीते",
+     2.8,
+     3.2
+    ],
+    [
+     "जी",
+     3.28,
+     3.44
+    ],
+    [
+     "स्वर्ग",
+     3.6,
+     3.92
+    ],
+    [
+     "गए",
+     4.0,
+     4.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "HQA8QBcdAPkvCBNE4TZY",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7b1d69a54883f0fc0a71734f1f93fe41cfec76cfa3953eb17e0416a843385cb5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation fW3bbaFjvtGgSqWKTp4w, default settings, one take, 24 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-15fa9dc2a4f7.mp3",
+   "key": "15fa9dc2a4f7e5442eae4eb7f1803f1a1fefb226e17bc83cc04144263d9f35f7",
+   "text": "जिसे उन्होंने स्वर्ग के लिए भी नहीं छोड़ा, वही तो धर्म था।",
+   "chars": 58,
+   "duration": 4.4,
+   "lead": 0.18,
+   "tail": 0.24,
+   "peak_dbfs": -4.94,
+   "rate": 5.28,
+   "words": [
+    [
+     "जिसे",
+     0.16,
+     0.44
+    ],
+    [
+     "उन्होंने",
+     0.48,
+     0.88
+    ],
+    [
+     "स्वर्ग",
+     0.96,
+     1.28
+    ],
+    [
+     "के",
+     1.36,
+     1.44
+    ],
+    [
+     "लिए",
+     1.48,
+     1.6
+    ],
+    [
+     "भी",
+     1.68,
+     1.76
+    ],
+    [
+     "नहीं",
+     1.8,
+     2.0
+    ],
+    [
+     "छोड़ा",
+     2.08,
+     2.76
+    ],
+    [
+     "वही",
+     3.12,
+     3.36
+    ],
+    [
+     "तो",
+     3.44,
+     3.52
+    ],
+    [
+     "धर्म",
+     3.6,
+     3.84
+    ],
+    [
+     "था",
+     3.92,
+     4.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "tVV19GjTkVxz2nv0YgxO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "47021acb558ff56d9619ceb0bef6008a6a789d1a83f15a75f6297ace53951f74",
+   "note": "ElevenLabs connector (creative_generate_speech), flow BIyVGnocuFbVKiquqm7N, generation ySHXu0gVPuWKkEawRKf3, default settings, one take, 33.5 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

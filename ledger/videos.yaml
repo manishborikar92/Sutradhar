@@ -850,3 +850,59 @@ videos:
   - at: '2026-12-22T12:34:19Z'
     status: in_production
     why: run run-20261222T123419
+- slug: yudhishthira-dog
+  story:
+    id: yudhishthira-dog
+    title_en: The dog at the gate of heaven
+    title_hi: स्वर्ग और कुत्ता
+    aliases:
+    - Mahaprasthana
+    - Mahaprasthanika Parva
+    - the great journey
+    - Yudhishthira's dog
+    - Svargarohana
+    - महाप्रस्थान
+    - स्वर्गारोहण
+    - युधिष्ठिर और कुत्ता
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '17.1'
+      end: '17.3'
+      edition: Ganguli translation, Mahaprasthanika Parva section numbering
+    characters:
+    - Yudhishthira|युधिष्ठिर
+    - Indra|इंद्र
+    - Dharma|the dog|धर्म
+    - Bhima|भीम
+    - Draupadi|द्रौपदी
+    - Arjuna|अर्जुन
+    - Nakula|नकुल
+    - Sahadeva|सहदेव
+    events:
+    - the five brothers, Draupadi and a dog leave the kingdom on their last journey
+    - Draupadi, Sahadeva, Nakula, Arjuna and Bhima fall one after another
+    - Yudhishthira goes on without looking back, and only the dog is left with him
+    - Indra comes on his chariot to take him to heaven alive, without the dog
+    - he refuses heaven, for he abandons no one who is alive and devoted to him
+    - the dog becomes the god Dharma, his father
+    - he goes up to heaven on the chariot
+    synopsis: 'On their last journey Yudhishthira''s wife and brothers fall one by one, until only a dog that followed
+      them is left. Indra brings a chariot to take him alive to heaven, if he leaves the dog. He refuses: the dead
+      he could not bring back, but the dog is alive and trusts him. The dog turns into Dharma, his own father, and
+      he goes up.'
+    notes: One incident, from the last journey to the chariot (17.1 to 17.3). What he finds in heaven (book 18)
+      is another story.
+  status: in_production
+  claim:
+    by: run-20261226T051837
+    at: '2026-12-26T05:18:38Z'
+    slug: yudhishthira-dog
+  topic: The dog at the gate of heaven
+  history:
+  - at: '2026-12-26T05:18:38Z'
+    status: claimed
+    why: claimed by run-20261226T051837
+  - at: '2026-12-26T05:18:38Z'
+    status: in_production
+    why: run run-20261226T051837

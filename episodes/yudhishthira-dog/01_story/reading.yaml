@@ -1,0 +1,85 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 49c35816fc7c
+  by: a clean helper
+  keep: noback
+  why: 'In four short lines I know who it is about and what is strange: a man refuses heaven for a dog, yet he never
+    looked back at his own falling brothers. I need to know how both can be true of one man.'
+  expects:
+    noback: We watch him walk on as his family falls, judge him cold, and then he stops for the dog and gives a
+      reason that makes us rethink him.
+    gate: He will choose the dog, that is easy to guess from the question; I would stay mainly for the god's harder
+      question about his brothers and for what the dog turns out to be.
+    dog: The walkers drop away one by one until one man and the dog are left, but I am not told who they are or
+      why they left, so I care less and might swipe.
+script: 69a128453901
+round: 1
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I want to know what Yudhishthira chose at the chariot and why one dog could matter against heaven, and how
+    he came to be standing there with only the dog when he set out with his whole family.
+  expect: The brothers and Draupadi will be lost along the way until only he and the dog reach the chariot. I already
+    guess that he refuses to leave the dog, since the question would not be asked otherwise, so it is the reason
+    and the cost that hold me, not the choice.
+- after: m4
+  stay: true
+  why: Bhima, dying, asks his own brother why he fell, and I need to hear what Yudhishthira answers and whether
+    he stops for him.
+  expect: He gives Bhima some hard reason, a fault of his, and walks on without stopping, leaving only the dog with
+    him; then the chariot comes. I already guess that he will refuse to leave the dog, and the list of falls told
+    me early that everyone but him would go.
+- after: m8
+  stay: true
+  why: A man who walked past his own dying brother without a look is now holding up heaven for a dog, and I need
+    to know how he can justify that and what it costs him.
+  expect: Indra says no dogs in heaven, leave it here, and perhaps throws the brothers in his face; Yudhishthira
+    refuses. The opening already gave me Indra's condition, and I am fairly sure he will not give the dog up and
+    that he will be rewarded for it, so only his reason is still open.
+- after: m12
+  stay: true
+  why: 'He has turned heaven down and answered the hardest question, so I need to see what it costs him: whether
+    the chariot leaves without him, and what becomes of the man and the dog.'
+  expect: 'It turns out to be a test and he is let into heaven, dog and all; the dog may be more than a dog, since
+    it alone kept up through all that snow. One thing bothers me: he says he left no one while they were alive,
+    but I heard Bhima call out to him and saw him walk on without looking back, so his answer does not quite ring
+    true.'
+whole:
+  retell: Yudhishthira walks into the Himalayas on his last journey, and his wife and brothers fall dead one by
+    one while he goes on without looking back, until only a dog is with him. Indra offers him heaven alive if he
+    leaves the dog; he refuses, and when Indra asks why he left his brothers but not a dog, he says they were dead
+    and this one is alive. The dog turns out to be Dharma, his own father, and he goes to heaven.
+  chooser: Yudhishthira chooses to stay with the dog, at the cost of entering heaven alive, and has to answer for
+    the family he walked away from.
+  over_at: m15
+  cut:
+  - line: m16
+    why: The spoken line explains the double meaning of dharma that line 14 already gave; the two sets of footprints
+      ending together would close the film without it.
+  confusing:
+  - line: m12
+    why: He says he left no one while they lived, but in lines 4 and 5 Bhima is alive enough to call out and he
+      walks on without looking back, so his key answer sounds untrue.
+  - line: m14
+    why: That the god is Yudhishthira's father arrives with no preparation, so a viewer who does not know the family
+      stops to work it out at the moment of the reveal.
+  out_of_place: []
+  missing:
+  - A sign that Bhima was dead before Yudhishthira walked on, so that line 12 holds.
+  - A glimpse of what leaving his family cost him; I see him look back once but never learn that it hurt.
+  shape:
+    opening: question
+    turn: choice
+    ending: moral
+  verdict: tell
+  why: Indra's question in line 11 is the one I had been holding against him myself, and the answer, that this one
+    is still alive, lands in a few plain words; the Bhima slip needs a small fix, not a new telling.
+invented: []
+answers:
+  cut-m16: 'The owner chose this script with its last line: it gives the dog''s name, dharma, its second meaning.'
+  confusing-m12: 'The picture answers it: Bhima''s hand falls still before Yudhishthira turns to go (m5).'
+  confusing-m14: The surprise is the point, and the silence after the words gives it time to land.
+  missing-1: 'Shown at m5: Bhima lies still before his brother walks on.'
+  missing-2: 'Shown at m11: when Indra accuses him he looks back down the line of snow for the first time.'

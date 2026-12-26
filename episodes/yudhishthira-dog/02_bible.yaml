@@ -1,0 +1,37 @@
+# The film's bible: what it looks and sounds like, who is in it and where it happens.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+tone: "a long grey walk on which everyone falls and nobody turns round; then gold light, a chariot, and one old man with his hand on a dog"
+palette: ["#8798A4", "#DCE4E8", "#E58D4C", "#FBD38A", "#A3284E", "#9A7446", "#C48A4A", "#3F4A6A"]
+
+cast:
+  - { id: yudhishthira, identity: yudhishthiraLast, role: "the old king in bark, who walks first and has not once looked back", names: ["युधिष्ठिर"] }
+  - { id: dog, identity: villageDog, role: "the village dog that follows them out of the city and is still there when no one else is", names: ["कुत्ता", "कुत्ते"] }
+  - { id: draupadi, identity: draupadiLast, role: "who walks last of the six and falls first", names: ["द्रौपदी"] }
+  - { id: sahadeva, identity: sahadevaLast, role: "the youngest, who falls next", names: ["सहदेव"] }
+  - { id: nakula, identity: nakulaLast, role: "his twin", names: ["नकुल"] }
+  - { id: arjuna, identity: arjunaLast, role: "the archer without his bow", names: ["अर्जुन"] }
+  - { id: bhima, identity: bhimaLast, role: "the strongest, who falls last and asks why", names: ["भीम"] }
+  - { id: indra, identity: indra, role: "king of the gods, come with his chariot to fetch one man", names: ["इंद्र"] }
+  - { id: dharma, identity: dharma, forms: [villageDog], role: "the god who walked behind them as a dog, and Yudhishthira's father", names: ["धर्म"] }
+
+places:
+  - { id: gate, set: cityGate, what: "the gate of the city at first light, and the road out of it" }
+  - { id: pass, set: mountain, what: "the snow beyond the Himalaya on a sunless day" }
+  - { id: height, set: mountain, what: "higher on the same snow, where only Bhima, the king and the dog are left" }
+  - { id: summit, set: mountain, what: "the last snow under a low gold sun, where the chariot stands" }
+  - { id: ascent, set: mountain, what: "the same snow from the other side, the way the chariot goes up" }
+
+music:
+  ensemble: [tanpura, shruti box, synth pad, ravanhatta, bansuri, santoor, swarmandal, shankh, temple bell, low drum, mridangam]
+  lead: bansuri
+  mode: bhairavi
+  tonic: D
+  tempo: 66
+  meter: "8 (keherwa)"
+  form: "Bhairavi, sung at the end of a night's music: a bansuri for the road out of the city; a ravanhatta alone on the snow, with one low stroke for each who falls; a conch and a santoor when the chariot comes; the argument over one held note; a heartbeat on the low drum when his hand is on the dog; the swarmandal climbs when it changes; the bansuri of the road comes back over the two lines of prints"
+
+sound_world:
+  - wind over open snow
+  - paws and bare feet in snow
+  - the bells of a chariot from far off
+  - a dog's breathing, felt more than heard

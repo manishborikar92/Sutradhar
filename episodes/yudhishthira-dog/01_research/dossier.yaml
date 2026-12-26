@@ -1,0 +1,203 @@
+story_id: yudhishthira-dog
+question: What did Yudhishthira do when he was told he could enter heaven only without the dog that had followed
+  him?
+sources:
+- id: mp1
+  title: The Mahabharata, Book 17, Mahaprasthanika Parva, Section 1
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m17/m17001.htm
+  accessed: '2026-12-26'
+- id: mp2
+  title: The Mahabharata, Book 17, Mahaprasthanika Parva, Section 2
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m17/m17002.htm
+  accessed: '2026-12-26'
+- id: mp3
+  title: The Mahabharata, Book 17, Mahaprasthanika Parva, Section 3
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m17/m17003.htm
+  accessed: '2026-12-26'
+- id: wp
+  title: Mahaprasthanika Parva (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Mahaprasthanika_Parva
+  accessed: '2026-12-26'
+facts:
+- id: setout
+  claim: The five brothers, Draupadi and a dog, seven in all, set out on their last journey.
+  source: mp1
+  ref: Mahaprasthanika Parva 1
+  quote: The five brothers, with Draupadi forming the sixth, and a dog forming the seventh, set out on their journey.
+- id: bark
+  claim: 'King Yudhishthira had taken off his ornaments and wore bark: he had given up the kingdom.'
+  source: mp1
+  ref: Mahaprasthanika Parva 1
+  quote: Then Dharma’s son, Yudhishthira, the king of the Kurus, casting off his ornaments, wore barks of trees.
+- id: follows
+  claim: A dog followed the Pandavas.
+  source: mp1
+  ref: Mahaprasthanika Parva 1
+  quote: While the Pandavas set out for the forest, a dog followed them.
+- id: himavat
+  claim: They came to the great Himalaya, and crossed it.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: beheld Himavat, that very large mountain
+- id: draupadi
+  claim: Draupadi (Yajnaseni) fell first.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: Yajnaseni, falling of from Yoga, dropped down on the Earth
+- id: sahadeva
+  claim: Then Sahadeva fell.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: Then Sahadeva of great learning fell down on the Earth.
+- id: nakula
+  claim: Then Nakula fell.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: Nakula, whose love for kinsmen was very great, fell down himself.
+- id: arjuna
+  claim: Then Arjuna fell.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: Arjuna of white steeds, that slayer of hostile heroes, fell down in great grief of heart
+- id: bhima
+  claim: Bhima fell, and as he fell asked the king why he had fallen.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: O king, behold, I who am thy darling have fallen down. For what reason have I dropped down?
+- id: boast
+  claim: Yudhishthira told him he had been a great eater and used to boast of his strength.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: Thou wert a great eater, and thou didst use to boast of thy strength.
+- id: noback
+  claim: Yudhishthira went on without looking back.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: Yudhishthira proceeded on, without looking back.
+- id: onlydog
+  claim: His one companion now was the dog.
+  source: mp2
+  ref: Mahaprasthanika Parva 2
+  quote: He had only one companion, the dog of which I have repeatedly spoken to thee
+- id: car
+  claim: Indra came to him on a chariot and asked him to get in.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: came to the son of Pritha on a car and asked him to ascend it.
+- id: must
+  claim: Yudhishthira said his brothers had fallen there and must go with him.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: My brothers have all dropped down here. They must go with me.
+- id: body
+  claim: Indra said he would go to heaven in this very body.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: it is ordained that thou shalt go thither in this very body of thine.
+- id: devoted
+  claim: Yudhishthira said the dog was devoted to him and should go with him.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: This dog, O lord of the Past and the Present, is exceedingly devoted to me.
+- id: castoff
+  claim: Indra told him to leave the dog; there would be no cruelty in it.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: Do thou cast off this dog. In this there will be no cruelty.
+- id: nodesire
+  claim: Yudhishthira said he did not want a good fortune for which he must cast off one devoted to him.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: for which I shall have to cast off one that is devoted to me.
+- id: noplace
+  claim: Indra said there is no place in heaven for people with dogs.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: There is no place in Heaven for persons with dogs.
+- id: sinful
+  claim: Yudhishthira said to abandon one who is devoted is a sin without end.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: the abandonment of one that is devoted is infinitely sinful.
+- id: vow
+  claim: He said he never gives up one who is terrified or devoted to him.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: I never give up a person that is terrified, nor one that is devoted to me
+- id: whynot
+  claim: 'Indra said: you left your brothers and Draupadi; why do you not leave this dog?'
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: Why then dost thou not renounce this dog?
+- id: dead
+  claim: Yudhishthira said that when they died he could not bring them back.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: When my brothers and Krishna died, I was unable to revive them.
+- id: alive
+  claim: He had not left them as long as they were alive.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: I did not, however, abandon them as long as they were alive.
+- id: dharma
+  claim: The dog changed into the god of righteousness, Dharma, whose son Yudhishthira is.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: (the dog became transformed into) the deity of Righteousness
+- id: gaveup
+  claim: Dharma said he had given up the chariot of the gods for a dog he thought devoted to him.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: thinking the dog to be devoted to thee, thou hast renounced the very car of the celestials
+- id: equal
+  claim: Dharma said no one in heaven was his equal.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: there is no one in Heaven that is equal to thee.
+- id: ascend
+  claim: Then he rose on that chariot.
+  source: mp3
+  ref: Mahaprasthanika Parva 3
+  quote: King Yudhishthira, that perpetuator of Kuru’s race, riding on that car, ascended quickly
+- id: wpdharma
+  claim: The dog showed its true form, the god Dharma.
+  source: wp
+  ref: Contents
+  quote: manifests in his true form as the deity Dharma.
+people:
+- name: Yudhishthira
+  wants: to finish the last journey without leaving anyone who is with him
+  fears: abandoning one who trusts him
+  knows: why each of them fell; that the dead cannot be called back
+  does_not_know: who the dog is
+  says:
+  - My brothers have all dropped down here. They must go with me. (17.3)
+  - I did not, however, abandon them as long as they were alive. (17.3)
+- name: Indra
+  wants: to take him up, alone
+  knows: that his brothers are already there
+  says:
+  - There is no place in Heaven for persons with dogs. (17.3)
+  - Why then dost thou not renounce this dog? (17.3)
+- name: the dog (Dharma)
+  wants: to see whether he will be left
+  knows: everything
+variants:
+- what: Who the dog is. All tellings read agree it is Dharma, who had tested him once before in the Dwaita woods.
+  sources:
+  - mp3
+  - wp
+  choice: The dog is Dharma; the earlier test is another story and stays out.
+not_in_source:
+- that the dog was cold, hurt or hungry
+- that Yudhishthira wept as they fell
+verdict: go
+why: One hard choice with a real price, argued by both sides, and a turn the viewer can see.
