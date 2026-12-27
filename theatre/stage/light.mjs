@@ -36,9 +36,9 @@ export function drawLit(fr, rig, pose, { x, ground, scale, shadow = null, aloft 
   const { ctx: c, lit } = fr, m = c.getTransform(), k = Math.hypot(m.a, m.b), u = unit(rig, pose), { from, lean, strength } = castOf(x, ground, lit.at);
   if (fr.facts && !aloft) fr.facts.shadows.push({ id: rig.identity?.id ?? '', of: caster.identity?.id ?? '', story: shadow?.story ?? null, foot: [Math.round(x), Math.round(ground)], from, lean, strength });
   sheets();
-  // only the part of the frame the figure and its shadow can reach is worked on
+  // only the part of the frame the figure and its shadow can reach is worked on: what is held over the head too
   const px = m.a * x + m.c * ground + m.e, py = m.b * x + m.d * ground + m.f, reach = (rig.reach ?? 460) * u * k; // a rig wider than a person says so
-  const x0 = Math.floor(clamp(px - reach, 0, W)), x1 = Math.ceil(clamp(px + reach, 0, W)), y0 = Math.floor(clamp(py - Math.max(660, rig.reach ?? 0) * u * k, 0, H)), y1 = Math.ceil(clamp(py + Math.max(260, aloft ? rig.reach ?? 0 : 0) * u * k, 0, H));
+  const x0 = Math.floor(clamp(px - reach, 0, W)), x1 = Math.ceil(clamp(px + reach, 0, W)), y0 = Math.floor(clamp(py - Math.max(940, rig.reach ?? 0) * u * k, 0, H)), y1 = Math.ceil(clamp(py + Math.max(260, aloft ? rig.reach ?? 0 : 0) * u * k, 0, H));
   const box = [x0, y0, x1 - x0, y1 - y0];
   if (box[2] < 2 || box[3] < 2) return;
   const lay = (to, img, ox = 0, oy = 0) => to.drawImage(img, ...box, x0 + ox, y0 + oy, box[2], box[3]);
