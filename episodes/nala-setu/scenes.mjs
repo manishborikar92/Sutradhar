@@ -6,10 +6,8 @@ import { drift, lerp, clamp, smooth, inv, rgba, TAU } from '../../theatre/core/m
 import { humanoid } from '../../theatre/rig/humanoid.mjs';
 import { reach } from '../../theatre/rig/reach.mjs';
 import { INK } from '../../theatre/rig/paint.mjs';
-import { walk } from '../../theatre/rig/poses.mjs';
 import { player, put, poseOf, seg, PALM } from '../../theatre/actions/common.mjs';
-import { at, place, one, says, lampDark as dark } from '../../theatre/stage/scene.mjs';
-import { drawDark } from '../../theatre/stage/light.mjs';
+import { at, place, one, says, step, shape, lampDark as dark } from '../../theatre/stage/scene.mjs';
 import { seaShore, openSea, nearWater, underSea, dryBed, shoals } from '../../theatre/sets/seashore.mjs';
 import { lankaIsle, ashokaGrove } from '../../theatre/sets/lanka.mjs';
 import { courses, setuSide, setuAway, setuAt, piece } from '../../theatre/props/setu.mjs';
@@ -63,8 +61,6 @@ export const DO = {
   proud: pose({ armB: 20, foreB: -34, armF: 46, foreF: -96, torso: -4, head: -8, thighB: 7, thighF: -9 }, { brow: 'calm', smile: 0.3 }),
   dozes: pose({ thighF: -122, shinF: 128, thighB: -90, shinB: 160, footB: -60, torso: 14, head: 28, armB: -6, foreB: -40, armF: -46, foreF: -36 }, { open: 0 }),
 };
-/** One step of a walk, `ph` out of time with the next one. */
-export const step = (t, ph = 0, rate = 1.15, stride = 0.95, face = { brow: 'calm' }) => ({ ...walk(t * rate + ph, { stride }), face });
 
 export const BOW = { hold: { F: null, B: 'bow' } };
 export const rama = (fr, t, S, keys = 'stand', o = {}) => one(fr, t, S.R, o.x ?? RA, o.y ?? G, o.s ?? M, { seed: 3, keys, ...BOW, ...o });
@@ -117,11 +113,9 @@ export function parted(c, t, k, { horizon = 1026, foot = 1392, x = 540 } = {}) {
 }
 /** A shaft of light on someone from above. */
 export function beam(fr, x, y, k, w = 190) { if (k <= 0) return; const c = fr.ctx, g = c.createLinearGradient(0, y - 1500, 0, y); g.addColorStop(0, rgba('#fff0c0', 0.05 * k)); g.addColorStop(1, rgba('#ffdf96', 0.6 * k)); c.save(); c.globalCompositeOperation = 'screen'; c.beginPath(); c.moveTo(x - w * 0.3, y - 1500); c.lineTo(x + w * 0.3, y - 1500); c.lineTo(x + w, y); c.ellipse(x, y, w, w * 0.2, 0, 0, Math.PI); c.closePath(); c.fillStyle = g; c.fill(); c.restore(); glowDisc(fr, c, x, y - 330, 420, '#ffe0a0', 0.6 * k); }
-/** Someone against the light, no more than a shape. */
-export function shape(fr, t, rig, x, y, s, keys, o = {}, amt = 1, col = '#150c1c') { const p = player(rig, x, y, s, { ...EMPTY, ...o, keys: keys?.j ? [[0, keys]] : keys }), q = poseOf(p, t); drawDark(fr, rig, q, col, amt); fr.emissive((l) => { l.save(); l.globalCompositeOperation = 'destination-out'; l.globalAlpha *= amt; rig.draw(l, q, { mono: '#000000' }); l.restore(); }); return q; }
 /** The bridge from its side, its deck at y: laid once, so every shot of it shows the same stones. */
 export const DECK = 1330;
 export const SPAN = courses({ x0: -260, x1: 1420, y: DECK, h: 220, size: 128 });
 
 export const rigs = () => ({ R: humanoid(CAST.rama), L: humanoid(CAST.lakshmana), N: humanoid(CAST.nala), O: humanoid(CAST.samudra), Si: humanoid(CAST.sita), Vk: humanoid(CAST.tvashtri), A: humanoid(CAST.villager), V: [0, 1, 2, 3].map((k) => humanoid(CAST.vanara(k))), K: [0, 1, 2].map((k) => humanoid(CAST.riksha(k))) });
-export { at, one, says, dark, seg, player, put, poseOf, reach, PALM, setuSide, setuAway, setuAt, piece, fish, turtle, makara, breaker, ship, pothi, arrow, vision, glowText, godRays, haloRings, glowDisc, seaShore, W, H, lerp, clamp, inv, smooth, drift, rgba, TAU, CAST, INK };
+export { at, one, says, step, shape, dark, seg, player, put, poseOf, reach, PALM, setuSide, setuAway, setuAt, piece, fish, turtle, makara, breaker, ship, pothi, arrow, vision, glowText, godRays, haloRings, glowDisc, seaShore, W, H, lerp, clamp, inv, smooth, drift, rgba, TAU, CAST, INK };

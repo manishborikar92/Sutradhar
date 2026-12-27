@@ -8,6 +8,8 @@ import { lotusFlower } from '../props/flora.mjs';
 import { glowDisc, motes } from '../props/sky.mjs';
 import { lips } from './actor.mjs';
 import { shoot as frame } from './direct.mjs';
+import { drawDark } from './light.mjs';
+import { walk } from '../rig/poses.mjs';
 
 export const at = (c, x, y, fn) => { c.save(); c.translate(x, y); fn(c); c.restore(); };
 const opt = (o, t, S, sh) => (typeof o === 'function' ? o(t, S, sh) : o);
@@ -24,6 +26,12 @@ export const lampDark = (draw, { from = [540, 760], color = '#3a2130' } = {}) =>
 
 /** Someone of the cast on their own, their hands empty unless `hold` fills them. */
 export const one = (fr, t, rig, x, ground, scale, o = {}) => { const p = player(rig, x, ground, scale, { hold: { F: null, B: null }, ...o, keys: o.keys?.j ? [[0, o.keys]] : o.keys ?? 'stand' }); return put(fr, p, poseOf(p, t)); };
+
+/** One step of a walk, `ph` out of time with the next one. */
+export const step = (t, ph = 0, rate = 1.15, stride = 0.95, face = { brow: 'calm' }) => ({ ...walk(t * rate + ph, { stride }), face });
+
+/** Someone against the light, no more than a shape. amt: 1 dark .. 0 seen. */
+export function shape(fr, t, rig, x, y, s, keys, o = {}, amt = 1, col = '#150c1c') { const p = player(rig, x, y, s, { hold: { F: null, B: null }, ...o, keys: keys?.j ? [[0, keys]] : keys }), q = poseOf(p, t); drawDark(fr, rig, q, col, amt); fr.emissive((l) => { l.save(); l.globalCompositeOperation = 'destination-out'; l.globalAlpha *= amt; rig.draw(l, q, { mono: '#000000' }); l.restore(); }); return q; }
 
 /** Words i to j of a line of the narration on someone's lips (one()'s `speak`). */
 export const says = (S, line, i, j) => lips(Array.from({ length: j - i + 1 }, (_, k) => { const a = S.word(line, i + k); let b = a + 0.4; try { b = S.word(line, i + k + 1); } catch { /* the last word */ } return { start: a, end: Math.min(b, a + 0.55) }; }));
