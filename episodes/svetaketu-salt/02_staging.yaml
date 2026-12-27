@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: "a lump of salt sinks in a pot of water and melts away; the water is clear by morning"
+    options:
+      - { id: cut-open, idea: "the pot cut open like a drawing in an old book: the lump falls, sinks, and wears away to nothing while we look", file: staging/open-a.mjs, at: [0.9, 2.9] }
+      - { id: closed-pot, idea: "the son drops it into a closed pot at night; we see what he sees", file: staging/open-b.mjs, at: [0.9, 2.9] }
+      - { id: lump-alone, idea: "only the lump, large, turning in the dark and wearing away", file: staging/open-c.mjs, at: [0.9, 2.9] }
+    pick: cut-open
+    why: "the riddle is about water that looks empty, so the viewer has to look into the water and find nothing there. The closed pot hides the very thing the question asks, and the lump alone could be melting anywhere."
+  - beat: "he tastes from the top, the middle and the bottom, and every time it is salt; the salt is unseen but everywhere"
+    options:
+      - { id: depth-by-depth, idea: "inside the water: the grains of each depth come to light once it has been tasted, and stay", file: staging/turn-a.mjs, at: [58.6, 62.8] }
+      - { id: on-his-face, idea: "stay outside with the two of them; only his face changes", file: staging/turn-b.mjs, at: [58.6, 62.8] }
+    pick: depth-by-depth
+    why: "tasting is how he sees, so the picture may show the salt only after his tongue has found it: top, then middle, then bottom, till the whole pot is full of light. His face is cut in on each word, but his face alone cannot show that it is everywhere."
