@@ -1,27 +1,28 @@
-# Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
-# with the English a viewer would use), for the viewer and about the story, never clickbait.
-# How the film was made stays out: AI narration is declared through YouTube's own setting. The
-# sources and the hashtags line are added to the description for you. `python -m sutradhar run`
-# checks it, draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
-title: ""                 # 20-100 characters: the pick from title_options
-title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
-keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
+# Publisher: how the film appears on YouTube. Written in natural Hinglish for the viewer, about the
+# story. The sources and the hashtags line are added to the description; AI narration is declared
+# through YouTube's own setting. `python -m sutradhar run` checks it, draws the thumbnails and
+# writes episodes/<slug>/metadata.md (everything ready to copy).
+title: "Raja Kakudmi ek geet sunne ruke, aur dharti par 27 chaturyug beet gaye"
+title_options:
+  - "Raja Kakudmi ek geet sunne ruke, aur dharti par 27 chaturyug beet gaye"
+  - "Revati ke liye var dhoondhne raja Brahmalok gaya, lauta to sab badal chuka tha"
+  - "Balram ki patni Revati kis yug ki thi? Kakudmi ki kahani"
+keywords: ["Kakudmi", "Revati", "Balram", "Brahma", "Brahmalok", "Kushasthali", "chaturyug"]
 description: |
-
-# ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
-#   before "more". Then two or three sentences on what the story is.
-pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
-tags: []                  # a few search phrases: the story, its characters, its text
-hashtags: []              # 2-5, one word each; the format's own first (config.yaml release.format_hashtag)
-thumbnail:                # a Hinglish lockup in the upper sky, in the film's own shape, drawn captions off (`python -m sutradhar thumbnail <slug>`)
-  eyebrow: ""             # optional short Hinglish story tag for the gold top pill, such as the text it comes from
-  headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
-  kicker: ""              # optional short Hinglish context pill below the headline, such as who faces whom
-  options:                # three frames, at least a second apart: hero shot, two-shot/confrontation, payoff
-    - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), eyebrow/headline/kicker overrides
-    - {t: 1.0}
-    - {t: 2.0}
-  pick: 1                 # which option becomes the cover.jpg
+  Raja Kakudmi beti Revati ke liye sabse yogya var poochhne khud Brahmalok gaye, aur bas ek geet khatm hone tak ruke.
+  Jab unhone apni pasand ke rajkumaron ke naam ginaye, Brahma ji zor se hans pade: utni der mein dharti par sattaees baar chaaron yug beet chuke the. Phir Revati ka vivah kisse hua, aur ghar lautkar raja ne kya dekha? Aur sach mein bhi, antariksh mein GPS upgrahon ki ghadiyan dharti ki ghadiyon se alag chalti hain.
+pinned_comment: "Agar aap Kakudmi hote, to sangeet beech mein rok kar Brahma ji se sawaal poochh lete, ya chupchaap intezaar karte?"
+tags: ["Kakudmi aur Revati ki kahani", "Balram aur Revati", "Brahmalok mein samay", "Bhagavat Puran ki kahani", "chaturyug kya hai", "Vishnu Puran", "Raja Raivata"]
+hashtags: ["#Shorts", "#Revati", "#Balram", "#BhagavatPuran"]
+thumbnail:
+  eyebrow: "Bhagavat Puran"
+  headline: "Ek Geet, 27 Yug!"
+  kicker: "Raja Kakudmi Aur Revati"
+  options:
+    - {t: 35.7}
+    - {t: 51.3, headline: "Brahma Kyun Hanse?", kicker: "Raja Kakudmi Ka Sawaal"}
+    - {t: 78.2, headline: "Ghar Khaali Tha", kicker: "Brahmalok Se Wapsi"}
+  pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
   digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
   answers: {}             # question: {ok: true|false, note: what in the text shows it}

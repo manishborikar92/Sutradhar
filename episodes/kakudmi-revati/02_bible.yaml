@@ -1,25 +1,47 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "good manners cost a king everything he knew: he sits quite still, listening, and under his feet the days go by like sparks"
+palette: ["#120A34", "#7A3A86", "#F0A878", "#23808A", "#E0663A", "#F3EAD6", "#FFD27A", "#2A4DB0"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: kakudmi, identity: kakudmi, forms: [kakudmi, kakudmiVana], role: "on the left, looking up; proud of his list, then a man out of his time, then one who can let it go", names: ["राजा", "ककुद्मी", "राजन"] }
+  - { id: revati, identity: revati, role: "beside her father, a step behind; she says nothing and sees everything", names: ["रेवती", "बेटी"] }
+  - { id: brahma, identity: brahma, role: "on the right, on his lotus, eyes closed to everything but the song; the light in the hall is his", names: ["ब्रह्मा"] }
+  - { id: balarama, identity: balarama, role: "white as the moon with a plough in his hand: the answer, already on earth", names: ["बलराम", "महाबली"] }
+  - { id: singers, identity: "gandharva(0)", role: "the three who play, lost in it", names: ["गंधर्वों"] }
+  - { id: suitors, identity: "rajkumar(0)", role: "the princes on his list, seen over his head; then their sons, a line of lamps; and once his own brothers", names: ["राजकुमारों"] }
+  - { id: folk, identity: villager, role: "the people of a later age, half his height, looking up at him", names: ["लोग"] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: edge, set: brahmaEdge, what: "the rim of Brahma's hall, the earth far below, its days running" }
+  - { id: ruin, set: seaPalace, what: "the king's own hall, when nobody has lived there for ages" }
+  - { id: land, set: ageLand, what: "one hill by one river, through the four ages" }
+  - { id: dark, set: film, what: "a dark cloth under one lamp: the wheel of the ages, the line of lamps, the workbench" }
+  - { id: city, set: seaCity, what: "Kushasthali, standing in the sea" }
+  - { id: palace, set: seaPalace, what: "the hall of its king, open to the water" }
+  - { id: porch, set: seaPalace, what: "the way out to the water steps" }
+  - { id: sky, set: seaCity, what: "a stair of light going up from the sea at dusk" }
+  - { id: hall, set: brahmaHall, what: "Brahma's hall, the inside of a lotus" }
+  - { id: field, set: farmland, what: "the ploughed earth where Balarama stands" }
+  - { id: descent, set: seaCity, what: "the same stair, going down to a dark city" }
+  - { id: beach, set: seaShore, what: "the shore by day, where the people of now come to look" }
+  - { id: canopy, set: seaShore, what: "a wedding canopy of plantain by the sea at dusk" }
+  - { id: farewell, set: seaShore, what: "the shore at first light, a turban left on a rock" }
+  - { id: peak, set: mountain, what: "the snows of Badari" }
+  - { id: orbit, set: wideSky, what: "above the earth at night, where the satellites go" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, sitar, veena, mridangam, santoor, swarmandal, bansuri, ravanhatta, temple bell, shankh, low drum]
+  lead: sitar
+  mode: khamaj
+  tonic: D
+  tempo: 84
+  meter: "8 (adi talam, halved)"
+  form: "Khamaj, easy and lovely. There is one tune in the film, the Gandharvas' own, for veena, mridangam and small bells: it is heard under the first line, played in full in the hall, and stops when the narrator says it is over. After that the film has everything but the tune: a sitar alone, a bowed string in the empty palace. It comes back at the end, unchanged, because in that hall it never stopped"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - small bells keeping time
+  - lamps going out
+  - the sea against an empty wall
+  - a clock being set

@@ -1,12 +1,64 @@
-# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
-# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
-# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
-# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the song stops on the word that says so, and each row of lamps goes out on its own.
+bpm: 84
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
-pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: riddle, t: [hook], mood: wonder, pace: slow, environment: "" }
+  - { id: home, t: [king], mood: joy, pace: mid, environment: breeze }
+  - { id: climb, t: [journey, 13], mood: wonder, pace: mid, environment: breeze }
+  - { id: song, t: [music, 2], mood: divine, pace: slow, environment: "" }
+  - { id: names, t: [names], mood: joy, pace: mid, environment: "" }
+  - { id: laugh, t: [laugh], mood: joy, pace: mid, environment: "" }
+  - { id: gone, t: [gone], mood: sorrow, pace: slow, environment: "" }
+  - { id: ages, t: [yugas], mood: tension, pace: fast, environment: "" }
+  - { id: answer, t: [balarama], mood: divine, pace: slow, environment: breeze }
+  - { id: ruin, t: [return], mood: sorrow, pace: still, environment: crickets }
+  - { id: people, t: [people], mood: calm, pace: slow, environment: breeze }
+  - { id: wedding, t: [wedding], mood: joy, pace: mid, environment: breeze }
+  - { id: clocks, t: [truly], mood: wonder, pace: mid, environment: "" }
+  - { id: moral, t: [moral], mood: divine, pace: slow, environment: "" }
+  - { id: curtain, t: [curtain], mood: joy, pace: mid, environment: "" }
+cues: {}
+events:
+  - { id: days-run, type: whoosh, sync: word, line: hook, word: ख़त्म, occurrence: 1, gain: 0.35 }
+  - { id: comes-home, type: step, sync: word, line: hook, word: लौटा, occurrence: 1, gain: 0.45 }
+  - { id: ages-roll, type: rumble, sync: word, line: hook, word: युग, occurrence: 1, gain: 0.55, priority: story }
+  - { id: city-seen, type: splash, sync: word, line: king, word: समुद्र, occurrence: 1, gain: 0.35 }
+  - { id: daughter, type: chime, sync: word, line: king, word: रेवती, occurrence: 1, gain: 0.4, priority: story }
+  - { id: who, type: soul, sync: word, line: journey, word: योग्य, occurrence: 1, gain: 0.3 }
+  - { id: set-out, type: step, sync: word, line: journey, word: लेकर, occurrence: 1, gain: 0.4 }
+  - { id: stair-lit, type: soul, sync: word, line: journey, word: ब्रह्मा, occurrence: 1, gain: 0.45, priority: story }
+  - { id: song-heard, type: chime, sync: word, line: music, word: वहाँ, occurrence: 1, gain: 0.3 }
+  - { id: holds-back, type: cloth, sync: word, line: music, word: करने, occurrence: 1, gain: 0.3 }
+  - { id: sits-down, type: cloth, sync: word, line: wait, word: बेटी, occurrence: 1, gain: 0.35, priority: story }
+  - { id: days-again, type: whoosh, sync: word, line: wait, word: बैठे, occurrence: 1, gain: 0.35 }
+  - { id: song-ends, type: chime, sync: word, line: wait, word: ख़त्म, occurrence: 1, gain: 0.45, priority: story }
+  - { id: bows, type: cloth, sync: word, line: names, word: प्रणाम, occurrence: 1, gain: 0.35 }
+  - { id: laughs, type: impact, sync: word, line: laugh, word: हँस, occurrence: 1, gain: 0.45, priority: story }
+  - { id: princes-go, type: whoosh, sync: word, line: gone, word: सब, occurrence: 1, gain: 0.5, priority: story }
+  - { id: sons-go, type: cloth, sync: word, line: gone, word: बेटे, occurrence: 1, gain: 0.45, priority: story }
+  - { id: grandsons-go, type: cloth, sync: word, line: gone, word: पोते, occurrence: 1, gain: 0.45, priority: story }
+  - { id: line-goes, type: thud, sync: word, line: gone, word: वंश, occurrence: 1, gain: 0.45, priority: story }
+  - { id: earth-turns, type: rumble, sync: word, line: yugas, word: धरती, occurrence: 1, gain: 0.4 }
+  - { id: twenty-seven, type: impact, sync: word, line: yugas, word: सत्ताईस, occurrence: 1, gain: 0.6, priority: story }
+  - { id: ages-gone, type: thud, sync: word, line: yugas, word: बीत, occurrence: 1, gain: 0.5 }
+  - { id: sent, type: soul, sync: word, line: balarama, word: जाओ, occurrence: 1, gain: 0.3 }
+  - { id: balarama-seen, type: soul, sync: word, line: balarama, word: बलराम, occurrence: 1, gain: 0.5, priority: story }
+  - { id: mighty, type: thud, sync: word, line: balarama, word: महाबली, occurrence: 1, gain: 0.5, priority: story }
+  - { id: takes-leave, type: cloth, sync: word, line: return, word: प्रणाम, occurrence: 1, gain: 0.3 }
+  - { id: lands, type: splash, sync: word, line: return, word: लौटे, occurrence: 1, gain: 0.35 }
+  - { id: empty, type: step, sync: word, line: return, word: सूना, occurrence: 1, gain: 0.5, priority: story }
+  - { id: kin-seen, type: soul, sync: word, line: return, word: भाई, occurrence: 1, gain: 0.35 }
+  - { id: kin-gone, type: whoosh, sync: word, line: return, word: सब, occurrence: 1, gain: 0.45, priority: story }
+  - { id: weak, type: wood, sync: word, line: people, word: कमज़ोर, occurrence: 1, gain: 0.4 }
+  - { id: garland, type: chime, sync: word, line: wedding, word: बलराम, occurrence: 1, gain: 0.45, priority: story }
+  - { id: walks-away, type: step, sync: word, line: wedding, word: तप, occurrence: 1, gain: 0.45 }
+  - { id: two-clocks, type: clink, sync: word, line: truly, word: हर, occurrence: 1, gain: 0.35 }
+  - { id: satellite, type: whoosh, sync: word, line: gps, word: घूमते, occurrence: 1, gain: 0.35 }
+  - { id: thirty-eight, type: chime, sync: word, line: gps, word: अड़तीस, occurrence: 1, gain: 0.4, priority: story }
+  - { id: set-slow, type: clink, sync: word, line: slowed, word: धीमा, occurrence: 1, gain: 0.5, priority: story }
+  - { id: wheel-goes, type: rumble, sync: word, line: moral, word: रुकता, occurrence: 1, gain: 0.45, priority: story }
+  - { id: curtain-moves, type: cloth, t: [curtain, 6], gain: 0.35 }
+pauses: []
+bridges: []
