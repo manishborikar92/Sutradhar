@@ -30,6 +30,7 @@ export const MARKS = {
   'flowers in the hair': (c) => c.crown?.type === 'wreath',
   'strings of pearl': (c) => c.crown?.type === 'pearls',
   'hair in a knot': (c) => c.hair?.style === 'bun',
+  'shikha': (c) => c.hair?.style === 'shikha',
   'garland': (c) => !!c.garland,
   'blue garment': (c) => { const [r, , b] = rgb(c.garment?.color); return b > r + 50 && b > 120; },
   'scales on the chest': (c) => !!c.armour,

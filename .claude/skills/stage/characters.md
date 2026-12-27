@@ -28,7 +28,7 @@ export const name = character({
   viewer knows them by, from `MARKS` in `theatre/cast/canon.mjs`. Each mark is tested against the
   design, so a mark claimed is a mark drawn.
 - The rig's vocabulary is wide on purpose: hair (`fall`, `cap`, `curls`, `mane`, `wild`, `braid`,
-  `veil`, a `streak` of grey), beards (`full`, `long`, `short`), moustaches (with a `curl`),
+  `veil`, `bun`, a student's `shikha`, a `streak` of grey), beards (`full`, `long`, `short`), moustaches (with a `curl`),
   crowns (`tiered`, with its own `tiers`, `plume` and `finial` when a design needs them, `kirita`,
   `jatamukuta`, `jata`, `flame`, `horns`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
   `upper` cloth (`shawl` or the sacrificer's `hide`), a star `tikka`, and what each hand

@@ -19,6 +19,8 @@ const fall = (c, y0, y1, stops) => gradient(c, 0, y0, 0, y1, stops);
 const HOURS = {
   morning: { sky: ['#5f9aa0', '#a8c8a4', '#f3dc9c', '#f7c987'], hill: '#7fa48a', far: '#6b9a5c', near: '#3f6b3c', earth: ['#a98a4e', '#7d6a3a', '#2f2a18'], water: ['#dfe6c4', '#7fb0a8', '#3f7a80'], sun: '#fff0b8', rim: '#ffeab0', shade: [30, 40, 34], warm: 0.2 },
   evening: { sky: ['#1d2a4e', '#4a4a78', '#b8728a', '#f0a878'], hill: '#4c5478', far: '#3c5560', near: '#223a3c', earth: ['#6a5a50', '#463e40', '#17161c'], water: ['#f0b890', '#7a6a90', '#2c3558'], sun: '#ffd6a0', rim: '#ffd2a0', shade: [18, 18, 44], warm: 0.34 },
+  night: { sky: ['#070c22', '#14224c', '#2c4474', '#5a7098'], hill: '#1c2a4a', far: '#1f3d50', near: '#122834', earth: ['#3e4458', '#262a40', '#0a0d1a'], water: ['#a8bce0', '#3c5484', '#141f42'], sun: '#e8eeff', rim: '#cfdcff', shade: [10, 14, 44], warm: 0.1 },
+  dawn: { sky: ['#27406e', '#7a86b0', '#f0b0a0', '#ffe2a8'], hill: '#6e7a9c', far: '#5c8078', near: '#345450', earth: ['#a08a6e', '#6a5c58', '#25202c'], water: ['#ffe0b8', '#a898a8', '#4a6286'], sun: '#fff0c0', rim: '#ffe6b8', shade: [40, 32, 66], warm: 0.2 },
 };
 
 function sky(c, P, [sx, sy]) {
@@ -109,7 +111,7 @@ function floor(c, P, ground, seed) {
 
 /**
  * The hermitage. ground: where the floor lies. sun: where the light comes from. trees: [[x, width], ...] the old
- * trunks near by. home: where the hut stands, [x, size], or null when it is out of the picture. hour: morning | evening.
+ * trunks near by. home: where the hut stands, [x, size], or null when it is out of the picture. hour: morning | evening | night | dawn.
  */
 export function hermitage(fr, t, { ground = H * 0.77, sun = [W * 0.66, H * 0.27], trees = [[W * 0.06, 74]], home = [W * 0.8, 0.8], hour = 'morning' } = {}) {
   fr.cam ??= { x: W / 2, y: H / 2, zoom: 1 };

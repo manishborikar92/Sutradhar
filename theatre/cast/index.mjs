@@ -2,6 +2,7 @@
 // humanoid(CAST.<name>); a new character is added to the file of its source (or a new one) with
 // character() from canon.mjs, and exported here, so the next film that needs it finds it.
 export * from './puranas.mjs';
+export * from './upanishads.mjs';
 export * from './mahabharata.mjs';
 export * from './ramayana.mjs';
 export * from './people.mjs';

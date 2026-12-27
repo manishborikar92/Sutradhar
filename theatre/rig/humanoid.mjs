@@ -467,6 +467,14 @@ function topknot(ctx, h, opts) {
   paint(ctx, h.color, opts, { width: 3 });
 }
 
+/** A student's shikha: the head shaved but for one long lock at the crown, knotted once and let fall behind. */
+function shikha(ctx, h, opts) {
+  const L = h.length ?? 74;
+  curve(ctx, [[-30, -86], [-52, -84], [-70, -58], [-74, -18], [-68, L * 0.6], [-60, L], [-54, L * 0.55], [-55, -14], [-48, -50], [-30, -68]], true, 0.4); paint(ctx, h.color, opts, { width: 3 });
+  ctx.beginPath(); ctx.ellipse(-46, -78, 15, 13, -0.5, 0, TAU); paint(ctx, h.color, opts, { width: 2.8 });
+  if (!opts.mono) line(ctx, [[-62, -62], [-67, -18], [-62, L * 0.7]], 'rgba(255,236,206,0.2)', 2, opts);
+}
+
 /** A face turned to the viewer, for the heads beyond the first (Brahma's four faces): an oval
  * face with two eyes, the nose and mouth down its middle, the same tilak, moustache and beard. */
 function headFront(ctx, id, opts, face) {
@@ -1049,7 +1057,7 @@ function head(ctx, id, o, face) {
     ctx.restore();
   }
   // the hair over the back of the skull (a veil's cloth instead, for a veiled woman)
-  const capCol = style === 'veil' ? (id.garment?.color || hair) : hair;
+  const capCol = style === 'veil' ? (id.garment?.color || hair) : style === 'shikha' ? shade(sk, -0.16) : hair;
   const len = style === 'fall' && h.length ? h.length / 44 : 1;
   curve(ctx, style === 'fall' ? FALL.map(([x, y]) => [x, y > 0 ? y * len : y]) : CAP, true, 0.4);
   if (h.parted) partedHair(ctx, h, o); else fill(ctx, capCol, o, { y0: -82, y1: 32 });
@@ -1763,6 +1771,7 @@ export function humanoid(id) {
       else if (style === 'mane') mane(c, h, o);
       else if (style === 'braid') braid(c, h, o);
       else if (style === 'bun') bun(c, h, o);
+      else if (style === 'shikha') shikha(c, h, o);
       else if (style === 'curls') curls(c, h, o);
       else if (style === 'veil') veil(c, { cloth: id.garment?.color, border: id.garment?.border, ...h }, o);
       if (h.topknot) topknot(c, h, o);

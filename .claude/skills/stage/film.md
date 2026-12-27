@@ -65,7 +65,7 @@ export default film({ seed: 20261220, plates, cast: () => ({ king: humanoid(CAST
   `step` (a walk), `shape` (someone against the light), `says` (words on the lips), `lampDark` (a dark cloth for a thing seen alone), `lotusThrone`. A film names its own places with them, in a file its plates and its staging trials share.
 - **The library**: `theatre/sets/` draws places (`nightStage`, `forest`, `mountain`, `courtyard`, `pillar`, `nightSea`,
   `starTerrace`, `openSky`, `wideSky`, `heavenWar`, `hermitage`, `plantainGrove`, `seaShore`, `openSea`, `underSea`, `seaCity`, `seaPalace`, `brahmaHall`, `brahmaEdge`, `ageLand`, `battlefield`, `forge`, `ghats`, `sacrificeHall`, `farmland`, `cloth` and more), `theatre/props/` the things in them (sky
-  bodies on threads, the moon and its phases, leaves and lotuses, lamps, temples, effects such as `glowText`, `mantra`, `shatter`),
+  bodies on threads, the moon and its phases, leaves and lotuses, lamps, temples, effects such as `glowText`, `mantra`, `shatter`, a pot cut open to its water (`waterPot`), grains of light inside anything (`within`), the turning earth (`globe`)),
   `theatre/stage/` the camera, plates, curtains, captions and posters. Look at a figure with
   `node theatre/tools/castsheet.mjs arjuna,bhima out.png`.
 
