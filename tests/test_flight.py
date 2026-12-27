@@ -25,6 +25,9 @@ const { forge } = await import('./theatre/sets/forge.mjs');
 const { wideSky } = await import('./theatre/sets/widesky.mjs');
 const { ghats } = await import('./theatre/sets/ghats.mjs');
 const { seaShore, underSea, dryBed, shoals } = await import('./theatre/sets/seashore.mjs');
+const { seaCity, seaPalace } = await import('./theatre/sets/seacity.mjs');
+const { brahmaHall, brahmaEdge } = await import('./theatre/sets/brahmaloka.mjs');
+const { ageLand } = await import('./theatre/sets/ageland.mjs');
 const SETS = {
   cliff: (fr, t) => seaCliff(fr, t, { ground: H * 0.75 }), cave: (fr, t) => seaCliff(fr, t, { ground: H * 0.75, cave: W * 0.4, gold: 1 }),
   sky: (fr, t) => sunSky(fr, t, {}), falling: (fr, t) => sunSky(fr, t, { heat: 0.4, rise: -0.4 }), fire: (fr, t) => sunSky(fr, t, { heat: 1, bank: null }),
@@ -35,6 +38,10 @@ const SETS = {
   sea: (fr, t) => wideSky(fr, t, { hour: 'fire', ground: null, sea: H * 0.62 }),
   ghats: (fr, t) => ghats(fr, t, {}), step: (fr, t) => ghats(fr, t, { step: H * 0.8 }),
   shore: (fr, t) => seaShore(fr, t, {}), under: (fr, t) => underSea(fr, t, {}), deep: (fr, t) => underSea(fr, t, { top: null }),
+  city: (fr, t) => seaCity(fr, t, {}), drowned: (fr, t) => seaCity(fr, t, { hour: 'night', lost: true }),
+  palace: (fr, t) => seaPalace(fr, t, {}), ruin: (fr, t) => seaPalace(fr, t, { hour: 'night', lost: true }),
+  lotus: (fr, t) => brahmaHall(fr, t, {}), rim: (fr, t) => brahmaEdge(fr, t, { days: 0.3 }),
+  krita: (fr, t) => ageLand(fr, t, { age: 0.5 }), kali: (fr, t) => ageLand(fr, t, { age: 3.5 }), turning: (fr, t) => ageLand(fr, t, { age: 1.95 }),
   dry: (fr, t) => dryBed(fr, t, {}), shoals: (fr, t) => shoals(fr, t, {}),
 };
 const shot = (draw, cam = {}, t = 1) => {

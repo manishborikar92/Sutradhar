@@ -309,3 +309,83 @@ export const maya = character({
   holds: { B: 'square' },
   build: { chest: 0.98, waist: 0.94, limb: 0.94 },
 });
+
+export const kakudmi = character({
+  id: 'kakudmi',
+  about: "Kakudmi (Raivata), king of Kushasthali in the sea, eldest of Revata's hundred sons and father of Revati: a proud king past his middle years, his beard going grey, in a turban wound in the colours of the sea (Bhagavata Purana 9.3.28-36; Vishnu Purana 4.1; no text describes his face, so this one is imagined).",
+  marks: ['turban', 'curled moustache', 'full beard', 'shawl'],
+  skin: '#bd8250',
+  hair: { color: '#5e564e', style: 'curls', length: 16 },
+  face: { moustache: 2, curl: true, tilak: 'line', beard: { color: '#7d746a' }, earJewel: '#d8502e' },
+  crown: { type: 'turban', color: '#23808a', band: '#f0c65a', plume: '#fbf1dc', jewel: '#d8402c' },
+  garment: { color: '#1f6f7c', border: '#f0c65a', pleat: '#e0663a', dots: '#f6dc96', length: 160 },
+  upper: { kind: 'shawl', color: '#e0663a', border: '#f6dc96' },
+  jewel: '#d8402c',
+  build: { chest: 1.08, waist: 1.12 },
+});
+
+export const kakudmiVana = character({
+  id: 'kakudmiVana',
+  about: 'Kakudmi when he has given his daughter away and let the world go: no turban, no gold, bark cloth, grey hair to the brow, on his way to Badarikashrama (Bhagavata Purana 9.3.36).',
+  marks: ['bare head', 'bark cloth', 'no ornaments', 'full beard'],
+  plain: true,
+  skin: '#bd8250',
+  hair: { color: '#6a6259', style: 'curls', length: 22, brow: true },
+  face: { moustache: 1.8, tilak: 'line', beard: { color: '#8a8176' } },
+  garment: { color: '#8a6a42', border: '#6a4c2c', pattern: 'bark', motif: 'none', length: 150 },
+  build: { chest: 1.08, waist: 1.12 },
+});
+
+export const revati = character({
+  id: 'revati',
+  about: "Revati, Kakudmi's only daughter, a princess of an earlier age and at last Balarama's bride: her hair in a great knot wound with jasmine, pearls of the sea over it (Bhagavata Purana 9.3.29-36; Vishnu Purana 4.1).",
+  marks: ['strings of pearl', 'hair in a knot', 'parted hair', 'nose ring'],
+  female: true,
+  skin: '#e3b488',
+  hair: { color: '#1c1518', style: 'bun', parted: true },
+  face: { tilak: 'dot', liner: true, eye: 1.16, noseRing: true, earJewel: '#2f9a94' },
+  crown: { type: 'pearls', jewel: '#d8402c' },
+  garment: { color: '#8a3f86', border: '#f0c65a', pleat: '#f0c65a', dots: '#f6dcb0' },
+  blouse: '#2a8f8c',
+  sash: '#f3a98a',
+});
+
+export const balarama = character({
+  id: 'balarama',
+  about: "Balarama (Baladeva, Haladhara), Krishna's elder brother and the strongest of men: white as the moon, clothed in blue, a garland of forest flowers to the waist, his plough in his hand (Bhagavata Purana 10.38.29-33; Vishnudharmottara 3.85).",
+  marks: ['moon-pale skin', 'blue garment', 'garland', 'holds a plough', 'heavy build', 'clean-shaven'],
+  skin: '#e9ebec',
+  hair: { color: '#17131c', style: 'mane', length: 58 },
+  face: { tilak: 'namam', earJewel: '#2f5fc0', eye: 1.12, liner: true },
+  crown: { type: 'kirita', height: 58, jewel: '#2f5fc0' },
+  garment: { color: '#2a4db0', border: '#f0c65a', pleat: '#f0c65a', dots: '#dfe8ff', length: 156, flare: 1.06 },
+  garland: true,
+  holds: { B: 'plough' },
+  build: { chest: 1.18, waist: 1.08, limb: 1.2 },
+});
+
+/** The Gandharvas, the singers of heaven: one with the veena, one with the drum, one who sings and keeps time. */
+export const gandharva = kin('gandharva', 3, (k) => ({
+  id: `gandharva${k}`,
+  about: `A Gandharva, one of the singers of heaven who play before Brahma (Haha and Huhu are the best known): young and beautiful, flowers in his hair, ${['the veena across him', 'the drum in his lap', 'singing, small cymbals in his hands'][k]} (Bhagavata Purana 9.3.30; Vishnu Purana 4.1).`,
+  marks: [['flowers in the hair', 'long mane'], ['flowers in the hair', 'curled hair'], ['flowers in the hair', 'long hair']][k],
+  skin: ['#eebf7c', '#c98d62', '#e8a892'][k],
+  hair: [{ color: '#241620', style: 'mane', length: 74 }, { color: '#1c1412', style: 'curls', length: 30 }, { color: '#5a2c1c', length: 58 }][k],
+  face: [{ tilak: 'dot', liner: true, eye: 1.12, earJewel: '#8a4ac0' }, { tilak: 'line', liner: true, moustache: 0.8, earJewel: '#2f9a6a' }, { tilak: 'dot', liner: true, eye: 1.12, earJewel: '#2f6fc0' }][k],
+  crown: { type: 'wreath', color: ['#f2a6b4', '#fbf1dc', '#b8a0e8'][k] },
+  garment: [{ color: '#b04a8a', border: '#f6dc96', pleat: '#f6dc96', dots: '#ffe6c8' }, { color: '#3f8a5a', border: '#f6dc96', pleat: '#f6dc96', dots: '#f0f0c0' }, { color: '#4a56b0', border: '#f6dc96', pleat: '#f6dc96', dots: '#dfe0ff' }][k],
+  sash: ['#7ac0c0', '#e88a4a', '#f0c65a'][k],
+}));
+
+/** Princes of an age long gone: the suitors a king had in mind, and their sons and grandsons after them. */
+export const rajkumar = kin('rajkumar', 4, (k) => ({
+  id: `rajkumar${k}`,
+  about: 'A prince of an earlier age, one of the men King Kakudmi had in his heart for his daughter (Bhagavata Purana 9.3.31-32; no text names them).',
+  marks: [['turban', 'long hair'], ['kirita crown', 'curled moustache'], ['headband', 'curled hair'], ['flame crown', 'short beard']][k],
+  skin: ['#dba671', '#b57a48', '#e6b888', '#a96c44'][k],
+  hair: [{ color: '#1e1612' }, { color: '#241a14' }, { color: '#2c1c14', style: 'curls' }, { color: '#17120f', length: 40 }][k],
+  face: [{ tilak: 'line', moustache: 0.7 }, { tilak: 'dot', moustache: 1.6, curl: true }, { tilak: 'line' }, { tilak: 'dot', moustache: 1, beard: { style: 'short', color: '#17120f' } }][k],
+  crown: [{ type: 'turban', color: '#d8788a', band: '#fbf1dc', plume: '#7ac0c0', jewel: '#2f9a6a' }, { type: 'kirita', height: 44, jewel: '#2f9a6a' }, { type: 'headband', color: '#c8452e' }, { type: 'flame', color: '#dca63a', jewel: '#2f5fc0' }][k],
+  garment: [{ color: '#c8583a', border: '#f6dc96', pleat: '#f6dc96' }, { color: '#4a8a5a', border: '#f0c65a', pleat: '#f0c65a' }, { color: '#e8d8b0', border: '#c8452e', pleat: '#c8452e' }, { color: '#6a4a94', border: '#f0c65a', pleat: '#f0c65a' }][k],
+  sash: ['#2f7f86', '#d8a03a', '#4a6ab0', '#e0905a'][k],
+}));

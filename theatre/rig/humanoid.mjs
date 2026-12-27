@@ -229,6 +229,33 @@ function crownCoral(ctx, c, opts) {
   ctx.save(); ctx.translate(20, -80); ctx.rotate(-0.25); curve(ctx, [[-13, 8], [-14, -6], [-4, -17], [3, -27], [7, -15], [14, -3], [9, 9], [-2, 13]], true, 0.4); paint(ctx, '#fbf1dc', opts, { width: 2.6 }); for (const y of [-8, 0]) line(ctx, [[-11, y], [10, y - 5]], '#c08a6a', 2.2, opts); ctx.restore();
 }
 
+/** A king's turban (ushnisha): long cloth wound round and round, heaped higher at the back, one end let down behind, a jewel and a plume at the brow. */
+export function crownTurban(ctx, c, opts = {}, t = 0) {
+  const col = c.color || '#2f7f86', band = c.band || GOLD, wrap = () => curve(ctx, [[-52, -50], [-62, -76], [-54, -108], [-26, -126], [8, -120], [32, -100], [40, -76], [34, -62], [2, -70], [-28, -62]], true, 0.4);
+  ctx.save(); ctx.translate(-50, -58); ctx.rotate(0.32 + drift(13, t, 0.6) * 0.08); curve(ctx, [[-10, -6], [-18, 40], [-22, 92], [-2, 98], [10, 90], [8, 40], [8, -4]], true, 0.3); paint(ctx, shade(col, -0.12), opts, { width: 2.8 }); if (!opts.mono) line(ctx, [[-20, 82], [9, 80]], band, 6, opts); ctx.restore();
+  wrap(); paint(ctx, col, opts, { width: 3, grad: opts.mono ? null : topLight(ctx, col, -126, -56, 0.2) });
+  if (!opts.mono) {
+    ctx.save(); wrap(); ctx.clip();
+    for (const [a, b, q, w] of [[[-66, -66], [36, -108], [-22, -76], 0], [[-66, -84], [24, -122], [-26, -92], 0], [[-62, -100], [0, -132], [-32, -108], 1], [[-40, -56], [44, -84], [6, -74], 1]]) { ctx.beginPath(); ctx.moveTo(...a); ctx.quadraticCurveTo(...q, ...b); ctx.strokeStyle = w ? band : rgba(INK, 0.55); ctx.lineWidth = w ? 5 : 2; ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.save(); ctx.translate(22, -90); // the plume rises from behind the jewel
+  for (const [a, L] of [[-0.5, 46], [-0.16, 58], [0.2, 48]]) { ctx.save(); ctx.rotate(a + drift(17, t, 0.7) * 0.05); curve(ctx, [[0, 0], [-7, -L * 0.6], [-1, -L], [8, -L * 0.55]], true, 0.4); paint(ctx, c.plume || CREAM, opts, { width: 2 }); ctx.restore(); }
+  ctx.beginPath(); ctx.ellipse(0, 2, 12, 15, 0, 0, TAU); paint(ctx, GOLD, opts, { width: 2.4 }); ctx.beginPath(); ctx.arc(0, 2, 6, 0, TAU); paint(ctx, c.jewel || RED, opts, { width: 1.6 }); ctx.restore();
+}
+
+/** Flowers worn in the hair by the singers of heaven: a thick wreath, a lotus set in it over the brow. */
+function crownWreath(ctx, c, opts) {
+  marigolds(ctx, [[-54, -40], [-48, -62], [-28, -78], [4, -84], [36, -72]], 12, opts);
+  ctx.save(); ctx.translate(10, -84); ctx.rotate(0.12); for (const k of [-2, 2, -1, 1, 0]) { ctx.save(); ctx.rotate(k * 0.44); curve(ctx, [[0, 4], [-10, -16], [0, -40 + Math.abs(k) * 5], [10, -16]], true, 0.4); paint(ctx, k % 2 ? shade(c.color || '#f2a6b4', 0.12) : c.color || '#f2a6b4', opts, { width: 2 }); ctx.restore(); } ctx.restore();
+}
+
+/** A princess's strings of pearl over the parted hair, with a drop on the brow. */
+function crownPearls(ctx, c, opts) {
+  for (const pts of [[[-58, -30], [-42, -56], [-10, -70], [28, -66]], [[-50, -66], [-26, -84], [4, -86], [30, -72]]]) { const q = along(pts); ctx.beginPath(); q.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.strokeStyle = opts.mono || INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.stroke(); dotRow(ctx, q, 7.4, 3.6, '#fbf4e6', opts); }
+  ctx.beginPath(); ctx.arc(30, -62, 8, 0, TAU); paint(ctx, GOLD, opts, { width: 2 }); ctx.beginPath(); ctx.arc(30, -62, 4, 0, TAU); paint(ctx, c.jewel || RED, opts, { width: 1.2 }); ctx.beginPath(); ctx.arc(31, -50, 4.4, 0, TAU); paint(ctx, '#fbf4e6', opts, { width: 1.6 });
+}
+
 /** The karanda-mukuta of the goddesses: rounds like upturned pots, each smaller than the one below. */
 function crownKaranda(ctx, c, opts) {
   const col = c.color || GOLD, n = c.tiers ?? 5, H = c.height ?? 78, h = H / n;
@@ -389,6 +416,13 @@ function braid(ctx, h, opts) {
     ctx.beginPath(); ctx.arc(x - 9, y, 4.4, 0, TAU); ctx.fillStyle = '#fbf6ea'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2 * LW; ctx.stroke();
   }
   ctx.beginPath(); ctx.moveTo(-40, len); ctx.lineTo(-46, len + 26); ctx.lineTo(-34, len + 26); ctx.closePath(); ctx.fillStyle = RED; ctx.fill();
+}
+
+/** A woman's hair coiled in a great knot at the back of the head, jasmine wound round it. */
+function bun(ctx, h, opts) {
+  ctx.beginPath(); ctx.ellipse(-68, -34, 33, 35, -0.2, 0, TAU); paint(ctx, h.color, opts, { width: 3 });
+  if (!opts.mono) for (const r of [22, 11]) { ctx.beginPath(); ctx.arc(-68, -34, r, 0.6, 5.2); ctx.strokeStyle = 'rgba(255,236,206,0.2)'; ctx.lineWidth = 2; ctx.stroke(); }
+  for (let k = 0; k < 13; k++) { const a = 1.0 + (k / 12) * 4.3; ctx.beginPath(); ctx.arc(-68 + Math.cos(a) * 33, -34 + Math.sin(a) * 35, 6.6, 0, TAU); paint(ctx, k % 4 === 2 ? '#f09a5a' : '#fbf6ea', opts, { width: 1.6 }); }
 }
 
 /** The hair of a woman who wears no crown: drawn back over the whole head from a parting, down behind the ear to the nape. */
@@ -871,6 +905,13 @@ export function weapon(ctx, kind, opts, across = true) {
       paint(ctx, GOLD, opts, { width: 2.2, grad: opts.mono ? null : topLight(ctx, GOLD, -160, -118, 0.3) });
       ctx.beginPath(); ctx.arc(0, -140, 4.4, 0, TAU); paint(ctx, RED, opts, { width: 1.4 });
     }
+  } else if (kind === 'plough') {
+    // the hala held upright, a farmer's plough as a weapon: a long beam, the share at its head curving forward, the grip below
+    ctx.save(); ctx.translate(0, 14); ctx.rotate(-0.16);
+    ctx.beginPath(); ctx.roundRect(-6, -250, 12, 374, 5); paint(ctx, '#8a5a2b', opts, { width: 2.8 });
+    ctx.save(); ctx.translate(0, -74); curve(ctx, [[-14, -158], [-12, -196], [16, -226], [66, -230], [104, -204], [68, -206], [34, -198], [16, -172], [12, -154]], true, 0.35); paint(ctx, '#aeb8c4', opts, { width: 3, grad: opts.mono ? null : topLight(ctx, '#aeb8c4', -230, -154, 0.32) }); ctx.restore();
+    for (const y of [-232, -150, 96]) { ctx.beginPath(); ctx.rect(-10, y, 20, 11); paint(ctx, GOLD, opts, { width: 2 }); }
+    curve(ctx, [[-6, 116], [-34, 118], [-42, 106], [-32, 104], [6, 104]], true, 0.3); paint(ctx, '#8a5a2b', opts, { width: 2.6 }); ctx.restore();
   } else if (kind === 'hammer') {
     // a smith's hammer, its head above the fist
     ctx.save(); ctx.translate(0, 16); ctx.rotate(Math.PI);
@@ -1318,6 +1359,9 @@ function crown(ctx, id, opts, pose) {
   } else if (c.type === 'feathers') crownFeathers(ctx, c, opts, t);
   else if (c.type === 'headband') crownHeadband(ctx, c, opts, t);
   else if (c.type === 'coral') crownCoral(ctx, c, opts);
+  else if (c.type === 'turban') crownTurban(ctx, c, opts, t);
+  else if (c.type === 'wreath') crownWreath(ctx, c, opts);
+  else if (c.type === 'pearls') crownPearls(ctx, c, opts);
   else if (c.type === 'karanda') crownKaranda(ctx, c, opts);
   else if (c.type === 'kirita') crownKirita(ctx, c, opts);
   else if (c.type === 'horns') crownHorns(ctx, c, opts);
@@ -1414,6 +1458,7 @@ function torso(ctx, id, d, o) {
   if (id.serpent) serpentCoil(ctx, id.serpent, c, o);
   else if (!id.plain) collar(ctx, id, o);
   if (!fem) belt(ctx, d, o, id.jewel, id.plain);
+  if (id.garland) marigolds(ctx, along([[-44 * c, -146], [-46 * c, -90], [-34, -30], [-4, 8], [30, -24], [48 * c, -86], [46 * c, -146]], 6), 8.6, o); // forest flowers, to the waist and below
 }
 
 /** One small open eye on the skin. */
@@ -1717,6 +1762,7 @@ export function humanoid(id) {
       if (style === 'wild') hairWild(c, h, o);
       else if (style === 'mane') mane(c, h, o);
       else if (style === 'braid') braid(c, h, o);
+      else if (style === 'bun') bun(c, h, o);
       else if (style === 'curls') curls(c, h, o);
       else if (style === 'veil') veil(c, { cloth: id.garment?.color, border: id.garment?.border, ...h }, o);
       if (h.topknot) topknot(c, h, o);
