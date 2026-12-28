@@ -1,0 +1,28 @@
+tellings:
+- id: why
+  eyes: the family round the fallen Arjuna, who all want to know why she did it
+  starts: अर्जुन को उनके अपने बेटे ने मार गिराया। और बेटे को भड़काया था, अर्जुन की ही पत्नी ने। क्यों?
+  keeps_back: why Ulupi did it, and that Arjuna wakes
+  pitch: Arjuna, whom nobody beats, is brought down by his own son, and his own wife set the boy on. We go back. The
+    son came with gifts; the father wanted a warrior. The other wife rose out of the earth and said, fight him. One arrow
+    makes the father proud. The next goes into his chest. Everyone turns on her, and she says nothing. Only when he wakes
+    and asks do we learn what she had carried alone.
+- id: son
+  eyes: the son
+  starts: एक बेटा, अपने पिता के स्वागत में उपहार लेकर निकला था। और थोड़ी देर बाद, वही पिता उसके तीर से गिरे पड़े थे।
+    ऐसा क्या हुआ?
+  keeps_back: that the father is Arjuna, until he answers the boy's welcome; why she pushed him
+  pitch: A young king hears that his father has come. He runs out with gifts, and is told that he is no warrior. All
+    he wants is one word of praise. A woman he has never seen says, fight him, and he will love you for it. He gets his
+    praise, with his first arrow. He should have stopped there. We sit with him beside the body until she tells him what
+    his arrow was for.
+- id: silent
+  eyes: Ulupi, who takes the blame
+  starts: सबने कहा, अर्जुन को इसी औरत ने मरवाया है। उसने न हाँ कहा, न ना। वो चुप क्यों थी?
+  keeps_back: what she knows about the curse, though we see that she knows something
+  pitch: 'A woman stands on a battlefield and is called a murderer by the other wife and by the boy she calls son. She
+    lets them. She had come up out of the ground that morning knowing how it must go: he must fall, by this hand, today.
+    We watch her bring it about, step by step, and pay for it, and wait to hear what could be worth this.'
+chosen: why
+why: 'It gives a stranger the most in one breath: a name they know, the last person who should have brought him down,
+  and a wife who wanted it. The other two need a minute before the viewer knows whose story it is.'

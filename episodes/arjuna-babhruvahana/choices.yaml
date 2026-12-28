@@ -1,0 +1,11 @@
+# The advice this film goes against, and what it gains by it. A failed check marked "advice" passes
+# with a reason here, in a sentence; the owner reads these before the film is scheduled. A strict
+# check has no way round: fix the film.
+#
+# because:
+#   shot_pace: "the chase plays as one unbroken look, so the viewer runs with him"
+because:
+  ends_with_the_story: the last line turns the woman accused in the first line into the one who saved him, which is
+    why someone would send this film on
+  unlike_recent_stories: the story is a reveal by nature, the reason a wife had her husband felled; its people, place
+    and ending are like no recent film's

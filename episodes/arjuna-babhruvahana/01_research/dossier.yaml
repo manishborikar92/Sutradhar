@@ -1,0 +1,336 @@
+story_id: arjuna-babhruvahana
+question: Why did Arjuna's own wife urge his son to fight him, and what became of Arjuna when the son's arrow brought
+  him down?
+sources:
+- id: av79
+  title: The Mahabharata, Book 14, Ashvamedhika Parva, Section 79
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m14/m14079.htm
+  accessed: '2026-12-28'
+- id: av80
+  title: The Mahabharata, Book 14, Ashvamedhika Parva, Section 80
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m14/m14080.htm
+  accessed: '2026-12-28'
+- id: av81
+  title: The Mahabharata, Book 14, Ashvamedhika Parva, Section 81
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m14/m14081.htm
+  accessed: '2026-12-28'
+- id: wp
+  title: Babhruvahana (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Babhruvahana
+  accessed: '2026-12-28'
+- id: wpa
+  title: Ashvamedhika Parva (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Ashvamedhika_Parva
+  accessed: '2026-12-28'
+facts:
+- id: horse
+  claim: Arjuna came to Manipura guarding the horse of Yudhishthira's sacrifice.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: I have come here as the protector of Yudhishthira's sacrificial horse.
+- id: gifts
+  claim: The son, hearing his father had come, went out to him humbly, with Brahmanas and treasure.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: went out with humility, with a number of Brahmanas and some treasure in his van.
+- id: ruler
+  claim: Babhruvahana, the ruler of Manipura, is Arjuna's son.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: The ruler of Manipura, Vabhruvahana, hearing that his sire Arjuna had arrived within his dominions
+- id: rebuke
+  claim: Arjuna told him his conduct was unworthy and that he had fallen from a warrior's duties.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: This conduct of thine is not becoming. Thou hast certainly fallen away from Kshatriya duties.
+- id: arms
+  claim: Arjuna said such a welcome would be right only if he had come without his weapons.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: if I had come to thee, leaving aside my arms, then would this behaviour of thine have been fit
+- id: earth
+  claim: Ulupi came up through the earth to that spot.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: pierced through the Earth and came up to that spot
+- id: mother
+  claim: Ulupi told the boy she too was his mother, the daughter of a snake.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: Know that I am thy mother Ulupi that am the daughter of a snake.
+- id: fight
+  claim: Ulupi told him to fight his father.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: Fight thy father, this foremost one of Kuru's race, this hero that is irresistible in battle.
+- id: gratified
+  claim: She said his father would be pleased with him for it.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: Without doubt, he will then be gratified with thee.
+- id: armour
+  claim: The prince put on golden armour and mounted his chariot.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: Putting on his armour of bright gold and his effulgent head-gear, he ascended an excellent car
+- id: shoulder
+  claim: The son's arrow struck Arjuna in the shoulder.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: pierced the diadem-decked Arjuna, that foremost of men, in the shoulder with a straight shaft.
+- id: praise
+  claim: 'Arjuna praised him: excellent, son of Chitrangada.'
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: Excellent, Excellent, O mighty-armed one, O son of Chitrangada!
+- id: pleased
+  claim: Arjuna said he was highly pleased with his son's feat.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: O son, beholding this feat, so worthy of thee, I am highly gratified with thee.
+- id: chest
+  claim: In boyish spirit the son shot his father in the chest.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: From a spirit of boyishness he then vigorously pierced his father in the breast with a whetted shaft
+- id: fell
+  claim: Arjuna, deeply pierced, fell senseless to the ground.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: then fell down in a swoon on the Earth, O king.
+- id: faint
+  claim: The son fainted too.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: the son of Chitrangada also became deprived of his senses
+- id: sheslain
+  claim: His mother came to the field and saw her husband slain.
+  source: av79
+  ref: Ashvamedhika Parva 79
+  quote: the mother of the ruler of Manipura saw her slain husband.
+- id: still
+  claim: Arjuna lay still on the ground.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: Why then dost thou lie still on the Earth?
+- id: blame
+  claim: The boy's mother told Ulupi that their husband had been slain through her, by the young son's hand.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: our ever-victorious husband slain in battle, through thee, by my son of tender years.
+- id: revive
+  claim: She demanded that Ulupi revive him that day, or she would die too.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: If, having slain thy husband through my son, thou dost not revive him today before my eyes,
+- id: slainby
+  claim: The son cried that his father lay slain by his own son.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: behold my heroic sire lying prostrate on the Earth, on a hero's bed, slain by his son.
+- id: starve
+  claim: The son said that if his father did not rise he would waste his body away there on the field.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: does not rise up, I shall emaciate my own body, sitting on the field of battle.
+- id: vow
+  claim: He vowed to starve himself to death. The text records no answer from Ulupi to the reproaches; next she thinks
+    of the gem.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: touched water and became silent, vowing to starve himself to death.
+- id: gem
+  claim: Ulupi thought of the gem that can revive the dead.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: Ulupi then thought of the gem that has the virtue of reviving a dead man.
+- id: snakes
+  claim: The gem brings snakes back to life whenever they die.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: It always revives the snakes as often as they die.
+- id: notbeaten
+  claim: 'Ulupi told the son not to grieve: he had not vanquished Arjuna.'
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: Rise up, O son. Do not grieve. Jishnu has not been vanquished by thee.
+- id: illusion
+  claim: Ulupi said it was an illusion she had shown, for Arjuna's good.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: I have exhibited this illusion, deceiving your senses, for the benefit of this foremost of men
+- id: place
+  claim: She told him to lay the gem on his father's chest.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: O puissant king, do thou place this gem on the breast of thy sire.
+- id: placed
+  claim: The son laid the gem on Arjuna's chest.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: then placed that gem on the breast of Pritha's son of immeasurable energy
+- id: woke
+  claim: Arjuna opened his eyes and rose like one who had slept long.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: Opening his red eyes he rose up like one who had slept long.
+- id: embrace
+  claim: Arjuna embraced his son.
+  source: av80
+  ref: Ashvamedhika Parva 80
+  quote: The mighty-armed Dhananjaya, rising up and well-comforted, embraced Vabhruvahana and smelled his head.
+- id: hurt
+  claim: Arjuna asked Ulupi whether he had wronged her without knowing it.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: O beautiful lady, done any injury to thee unconsciously?
+- id: forgood
+  claim: Ulupi said she had done all of it for Arjuna's good.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: O thou of Kuru's race, all this has been done by me for thy good, O puissant one.
+- id: bhishma
+  claim: In the great war Arjuna had killed Bhishma, the son of Shantanu, by unrighteous means.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: thou hadst slain the royal son of Santanu by unrighteous ways.
+- id: shikhandi
+  claim: He had brought Bhishma down relying on another man, Shikhandi.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: Relying on him as thy help, thou didst compass the overthrow of Santanu's son.
+- id: hell
+  claim: Without expiation he would have fallen into hell for it.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: into Hell in consequence of that sinful act of thine.
+- id: expiation
+  claim: What he got from his son is the expiation of that sin.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: Even this which thou hast got from thy son is the expiation of that sin.
+- id: curse
+  claim: The Vasus, a group of gods, declared a curse on Arjuna for this.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: For this fault we shall today denounce a curse on Dhananjaya.
+- id: sonwill
+  claim: The Vasus said Arjuna's son would bring him down on the battlefield.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: He will, standing on the field of battle, cast Dhananjaya down on the Earth.
+- id: freed
+  claim: When that happened Arjuna would be freed from the curse.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: When this will happen, O prince of snakes, Arjuna will be freed from our curse.
+- id: ifreed
+  claim: Ulupi knew all this beforehand, and freed him from the curse in this way.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: Having learnt all this, O hero, I have freed thee from the curse of the Vasus even in this way.
+- id: agreeable
+  claim: Arjuna said that all she had done pleased him.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: All this that thou hast done, O goddess, is highly agreeable to me.
+- id: wives
+  claim: He took leave of both his wives and went on after the horse.
+  source: av81
+  ref: Ashvamedhika Parva 81
+  quote: obtaining the permission of his two wives, left the spot and proceeded on his way.
+- id: wpdead
+  claim: The Wikipedia summary has Arjuna fall dead and the son faint at having, as it seemed, killed his father.
+  source: wp
+  ref: Synopsis
+  quote: Arjuna falls dead, and Babhruvahana faints from the shock of his apparent parricide.
+- id: wpcampaign
+  claim: After the great war Arjuna followed the sacrificial horse to assert his brother Yudhishthira's rule.
+  source: wp
+  ref: Synopsis
+  quote: Arjuna follows a sacrificial horse to assert his elder brother Yudhishthira's sovereignty after the Kurukshetra
+    war
+- id: wpstep
+  claim: Ulupi, a Naga princess, is the son's stepmother.
+  source: wp
+  ref: Synopsis
+  quote: Ulupi, a princess of mythical Naga clan and Babhruvahana's stepmother
+- id: wpchallenge
+  claim: The horse and those with it challenged every ruler who objected to its passing.
+  source: wpa
+  ref: Synopsis
+  quote: whose mission is to challenge any ruler who objects the free movement of the horse.
+- id: wpcurse
+  claim: The Vasus cursed Arjuna over Bhishma, with the consent of Ganga, Bhishma's mother.
+  source: wp
+  ref: Synopsis
+  quote: For this, the Vasus (a class of deities) were going to curse him, with the approval of Ganga (Bhishma's mother).
+people:
+- name: Babhruvahana, the son
+  wants: to honour the father who has come to his kingdom
+  fears: that he has killed him
+  knows: that the man before him is his father
+  does_not_know: that his arrow is what frees his father from a curse
+  says:
+  - Behold, O daughter of the foremost of snakes, thy husband slain by me. (14.80)
+- name: Ulupi
+  wants: to free Arjuna from the curse, whatever it makes her look like
+  fears: that he will fall into hell for the way Bhishma died
+  knows: the curse, and the one thing that ends it; she has the gem
+  says:
+  - Fight thy father. (14.79)
+  - All this has been done by me for thy good. (14.81)
+- name: Arjuna
+  wants: to be met as a warrior meets a warrior
+  knows: that he is fighting his own son
+  does_not_know: that he is cursed
+  says:
+  - Thou hast certainly fallen away from Kshatriya duties. (14.79)
+  - O beautiful lady, done any injury to thee unconsciously? (14.81)
+- name: Chitrangada, the son's mother
+  wants: her husband back
+  knows: only that Ulupi set her son on his father
+  does_not_know: why
+  says:
+  - If thou dost not revive him today before my eyes, I shall then cast off my life-breaths. (14.80)
+variants:
+- what: Whether Arjuna truly died. The section calls him slain, and revived by the gem; it also says he fell in a swoon,
+    and Ulupi says it was an illusion and that he was not vanquished.
+  sources:
+  - av79
+  - av80
+  - wp
+  choice: The film says he fell and his breath stopped, keeps Ulupi's word that he was not beaten, and never says he
+    died or came back from the dead.
+- what: The Jaimini telling, and television after it, has Arjuna beheaded, his head stolen, and a war in the serpent
+    world with an army of mongooses.
+  sources:
+  - wp
+  choice: The Mahabharata's own telling; none of this is used.
+- what: Who spoke the curse. In the Mahabharata the Vasus declare it and Ganga agrees; popular tellings give it to Ganga.
+  sources:
+  - av81
+  - wp
+  choice: The gods cursed him; the Vasus are not named by ear, and Ganga is left out.
+- what: Arjuna's insult in the text is that the boy acts like a woman.
+  sources:
+  - av79
+  choice: The film uses his other charge, that the boy has forgotten a warrior's duty.
+not_in_source:
+- that the son did not know Arjuna was his father
+- that the beheading, the stolen head or the mongoose army belong to this text
+- 'that Ulupi answered her accusers before she brought the gem: the text records no reply'
+- that Ulupi acted out of jealousy
+verdict: go
+why: 'A son who comes to honour his father brings him down, and the woman everyone blames is the one who saved him: one
+  question, held to the end.'

@@ -1,0 +1,156 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: arjuna-babhruvahana
+    title_en: The Son Who Killed Arjuna
+    title_hi: अर्जुन को उसके बेटे ने मारा
+    aliases:
+    - बभ्रुवाहन
+    - बब्रुवाहन
+    - Babruvahana
+    - Babhruvahana
+    - Arjun Babruvahan yudh
+    - अर्जुन वध
+    - उलूपी
+    - Ulupi
+    anchors:
+    - text: mahabharata
+      start: '14.79'
+      end: '14.81'
+      edition: Ganguli translation
+    characters:
+    - Arjuna|अर्जुन
+    - Babhruvahana|बभ्रुवाहन
+    - Ulupi|उलूपी
+    - Chitrangada|चित्रांगदा
+    events:
+    - After the great war Arjuna follows the sacrificial horse into Manipura, where his own son is king
+    - The son comes out with gifts and folded hands, and Arjuna shames him for not fighting
+    - Ulupi, Arjuna's serpent wife, rises from the earth and urges the boy to fight his father
+    - The son shoots Arjuna through the chest, sees him fall, and faints
+    - Chitrangada finds her husband slain by her son, and mother and son both vow to starve beside the body
+    - Ulupi brings the serpents' gem of life and has the son lay it on his father's chest
+    - Arjuna wakes as if from sleep and asks why everyone is weeping
+    - Ulupi explains that the Vasus had cursed him for how Bhishma fell, and only defeat by his son could free him
+    synopsis: After the great war Arjuna reaches Manipura, the kingdom of the son he hardly knows. Babhruvahana
+      greets him with gifts, and Arjuna shames him for not fighting. Pushed by his stepmother Ulupi, the boy fights
+      and strikes his father down. He and his mother vow to die beside the body. Then Ulupi brings a serpent gem
+      that wakes Arjuna, and tells why she did it. He was cursed for the unfair killing of Bhishma, and only his
+      own son's arrow could clear the debt.
+    notes: Begin on the son with gifts and Arjuna's insult; hold Ulupi's reason back to the end; stop when Arjuna
+      wakes and learns the debt is paid. Leave out his refusal to enter the city.
+  hook: जिस अर्जुन को भीष्म और कर्ण नहीं मार पाए, उसे अपने ही बेटे ने मार गिराया। और बेटे को उकसाया अर्जुन की पत्नी
+    ने। क्यों?
+  choice: Babhruvahana chooses to fight the father he came to honour, and pays by believing he has killed him; Ulupi
+    chooses to be hated by the whole family rather than let Arjuna carry the curse.
+  interest:
+  - signal: B. R. Chopra Mahabharat EP 137 "The Death of Arjuna" shows 19M views; EP 139 (his rebirth) 18M; EP 138
+      16M; EP 135 (face-off) 9.9M, all on Pen Bhakti
+    source: YouTube search "अर्जुन बभ्रुवाहन युद्ध", seen 2026-12-28
+  - signal: Films were made of it in Telugu (1942, 1964), Hindi (1951) and Kannada (1977)
+    source: https://en.wikipedia.org/wiki/Babhruvahana
+  sources:
+  - title: Mahabharata, Ashvamedhika Parva, section 79 (Ganguli)
+    ref: '14.79'
+    url: https://sacred-texts.com/hin/m14/m14079.htm
+    quote: In thus receiving me peacefully thou actest like a woman.
+    primary: true
+  - title: Mahabharata, Ashvamedhika Parva, section 80 (Ganguli)
+    ref: '14.80'
+    url: https://sacred-texts.com/hin/m14/m14080.htm
+    quote: Opening his red eyes he rose up like one who had slept long.
+    primary: true
+  - title: Mahabharata, Ashvamedhika Parva, section 81 (Ganguli)
+    ref: '14.81'
+    url: https://sacred-texts.com/hin/m14/m14081.htm
+    quote: Even this which thou hast got from thy son is the expiation of that sin.
+    primary: true
+  risks:
+  - The text calls Arjuna slain and revived, but Ulupi also says it was an illusion she made and that no man can
+    defeat him. Say "गिर पड़ा, साँस थम गई" and keep her line, or be ready for comments.
+  - The beheading, the stolen head, Krishna's rescue, the mongoose army and the killing of Vrishaketu belong to
+    the Jaimini version and to television, not to this text.
+  - In Jaimini the goddess Jvala stirs Ganga to curse Arjuna; here the Vasus speak the curse and Ganga agrees.
+  - Arjuna's insult is that the boy acts "like a woman"; put it as "क्षत्रिय होकर लड़ने से डरते हो".
+  - The boy does know who his father is. "He did not know it was his father" is false.
+  - A second Arjuna film after Kirata, and again one in which he falls and rises.
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 4
+  ok: true
+  why:
+  - place 4 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 4.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 5
+  ok: true
+  why:
+  - place 5 for a fresh reader
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 5.0
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 6.0
+  ok: true
+  why:
+  - place 3 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 7.0
+  ok: true
+  why:
+  - place 6 for a fresh reader
+  - '+1: lead(s) [''siv''] in a recent film'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 9
+  ok: true
+  why:
+  - place 9 for a fresh reader
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 10.0
+  ok: true
+  why:
+  - place 7 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 12.0
+  ok: true
+  why:
+  - place 8 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+  - '+1: lead(s) [''yudistir''] in a recent film'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'

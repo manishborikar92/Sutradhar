@@ -1,0 +1,7 @@
+# The owner's yes at each of the film's two stops, written by `run <slug> --approved`. Never by hand.
+go_ahead:
+  shown: 5c08eed85a1d
+  at: '2026-12-28T06:45:09Z'
+  words: Approved and continue.
+  chars: 1074
+  spent: 1074
