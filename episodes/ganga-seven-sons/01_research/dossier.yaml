@@ -1,0 +1,308 @@
+story_id: ganga-seven-sons
+question: Why did Ganga give her newborn sons to the river, why did King Shantanu say nothing until the eighth,
+  and what became of that child?
+sources:
+- id: ap96
+  title: The Mahabharata, Book 1, Adi Parva, Section 96
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01097.htm
+  accessed: '2026-12-28'
+- id: ap97
+  title: The Mahabharata, Book 1, Adi Parva, Section 97
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01098.htm
+  accessed: '2026-12-28'
+- id: ap98
+  title: The Mahabharata, Book 1, Adi Parva, Section 98
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01099.htm
+  accessed: '2026-12-28'
+- id: ap99
+  title: The Mahabharata, Book 1, Adi Parva, Section 99
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01100.htm
+  accessed: '2026-12-28'
+- id: ap100
+  title: The Mahabharata, Book 1, Adi Parva, Section 100
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01101.htm
+  accessed: '2026-12-28'
+- id: ap103
+  title: The Mahabharata, Book 1, Adi Parva, Section 103
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01104.htm
+  accessed: '2026-12-28'
+- id: wpb
+  title: Bhishma (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Bhishma
+  accessed: '2026-12-28'
+- id: wps
+  title: Shantanu (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Shantanu
+  accessed: '2026-12-28'
+facts:
+- id: bank
+  claim: Shantanu was wandering on the bank of the river Ganga when he came to the place where he met her.
+  source: ap97
+  ref: Adi Parva 97
+  quote: as he was wandering along the bank of the Ganges, he came upon a region
+- id: maiden
+  claim: There he saw a woman of blazing beauty.
+  source: ap97
+  ref: Adi Parva 97
+  quote: there he saw a lovely maiden of blazing beauty
+- id: propose
+  claim: At that first meeting he asked her to be his wife.
+  source: ap97
+  ref: Adi Parva 97
+  quote: O thou of celestial beauty, I solicit thee to be my wife!
+- id: nointerfere
+  claim: 'Her condition: he must not stop her in anything she does, pleasant to him or not.'
+  source: ap98
+  ref: Adi Parva 98
+  quote: thou must not interfere with me in anything I do
+- id: leave
+  claim: The moment he stops her, or speaks harshly, she will leave him.
+  source: ap98
+  ref: Adi Parva 98
+  quote: I shall certainly leave thee the moment thou interferest with me
+- id: agreed
+  claim: The king agreed at once.
+  source: ap98
+  ref: Adi Parva 98
+  quote: The king answered, 'Be it so.' And thereupon the damsel obtaining that excellent monarch
+- id: asknothing
+  claim: He kept his promise and asked her nothing.
+  source: ap98
+  ref: Adi Parva 98
+  quote: And adhering to his promise, he refrained from asking her anything.
+- id: years
+  claim: He was so happy with her that years went by without his noticing.
+  source: ap98
+  ref: Adi Parva 98
+  quote: months, seasons, and years rolled on without his being conscious of them
+- id: eight
+  claim: Eight children were born to him.
+  source: ap98
+  ref: Adi Parva 98
+  quote: And the king, while thus enjoying himself with his wife, had eight children born unto him
+- id: river
+  claim: She gave the children to the river one after another, each as soon as it was born.
+  source: ap98
+  ref: Adi Parva 98
+  quote: those children, one after another, as soon as they were born, were thrown into the river by Ganga
+- id: forgood
+  claim: Each time she said to the child that this was for its good; none came back.
+  source: ap98
+  ref: Adi Parva 98
+  quote: '''This is for thy good.'' And the children sank to rise no more.'
+- id: displeased
+  claim: The king was not at all pleased with it.
+  source: ap98
+  ref: Adi Parva 98
+  quote: The king, however, could not be pleased with such conduct.
+- id: silent
+  claim: He said not a word, for fear that his wife would leave him.
+  source: ap98
+  ref: Adi Parva 98
+  quote: But he spoke not a word about it lest his wife should leave him.
+- id: seven
+  claim: Seven sons went this way while Shantanu, bound by his word, said nothing.
+  source: wpb
+  ref: article text
+  quote: One by one, seven sons were born and drowned, while Shantanu remained silent because of his commitment.
+- id: sevenfreed
+  claim: By giving the seven to the river she freed them from human life.
+  source: wps
+  ref: article text
+  quote: So, she liberated the seven of them from human life by drowning them all.
+- id: smiling
+  claim: With the eighth she was about to do as before, smiling.
+  source: ap98
+  ref: Adi Parva 98
+  quote: when his wife as before was about to throw it smilingly into the river
+- id: cry
+  claim: 'The king broke his silence: stop, who are you, why do you do this to your own children?'
+  source: ap98
+  ref: Adi Parva 98
+  quote: Kill it not! Who art thou and whose? Why dost thou kill thy own children?
+- id: spare
+  claim: She answered that she would let this child live.
+  source: ap98
+  ref: Adi Parva 98
+  quote: I shall not destroy this child of thine. But according to our agreement
+- id: over
+  claim: By their agreement her time with him was now over.
+  source: ap98
+  ref: Adi Parva 98
+  quote: the period of my stay with thee is at an end
+- id: ganga
+  claim: 'She told him who she was: Ganga.'
+  source: ap98
+  ref: Adi Parva 98
+  quote: I am Ganga, the daughter of Jahnu. I am ever worshipped by the great sages
+- id: iamriver
+  claim: 'Ganga is herself the river: the Vasus speak to her as the river.'
+  source: ap96
+  ref: Adi Parva 96
+  quote: Therefore, O river, thyself becoming a human female make us the Vasus, thy children.
+- id: celestials
+  claim: The Vasus were gods of heaven.
+  source: ap96
+  ref: Adi Parva 96
+  quote: she saw those dwellers in heaven, the Vasus, also pursuing the same path.
+- id: cursed
+  claim: The eight Vasus had to be born as humans by the curse of the sage Vasishtha.
+  source: ap98
+  ref: Adi Parva 98
+  quote: The eight illustrious Vasus endued with great energy had, from Vasishtha's curse, to assume human forms.
+- id: begged
+  claim: The Vasus themselves asked her to give them to the water after birth.
+  source: ap96
+  ref: Adi Parva 96
+  quote: It behoveth thee to throw thy children after birth, into the water,
+- id: soon
+  claim: They asked it so that they need not live long on earth.
+  source: ap96
+  ref: Adi Parva 96
+  quote: we may be rescued soon without having to live on earth for any length of time
+- id: asborn
+  claim: The boon they begged of her was to be given to the water as soon as they were born.
+  source: ap99
+  ref: Adi Parva 99
+  quote: that as soon as they would be born, I should throw them into the water
+- id: freeing
+  claim: She did as they wished, to free them from life on earth.
+  source: ap99
+  ref: Adi Parva 99
+  quote: I did as they desired, in order to free them from their earthly life
+- id: promised
+  claim: It was a promise between her and the Vasus.
+  source: ap98
+  ref: Adi Parva 98
+  quote: It was also agreed between myself and the Vasus that I should free them from their human forms
+- id: eighthstays
+  claim: Only this one, the Vasu Dyu, has to live on earth.
+  source: ap99
+  ref: Adi Parva 99
+  quote: from the Rishi's curse, this one only, viz., Dyu, himself, is to live on earth for some time.
+- id: takes
+  claim: She went away and took the child with her.
+  source: ap99
+  ref: Adi Parva 99
+  quote: And taking with her the child, she went away to the region she chose.
+- id: alone
+  claim: Shantanu went back to his capital in grief.
+  source: ap99
+  ref: Adi Parva 99
+  quote: Santanu, after the disappearance of his wife, returned to his capital with a sorrowful heart
+- id: returns
+  claim: Later Ganga showed him the boy, grown, and gave him back.
+  source: ap100
+  ref: Adi Parva 100
+  quote: that eighth son whom thou hadst some time before begat upon me is this
+- id: forfather
+  claim: The son himself went to ask for a new bride for his father.
+  source: ap100
+  ref: Adi Parva 100
+  quote: begged of him his daughter on behalf of the king
+- id: throne
+  claim: For that marriage he gave up his right to the throne.
+  source: ap100
+  ref: Adi Parva 100
+  quote: I have already relinquished my right to the throne, I shall now settle the matter of my children
+- id: vow
+  claim: And he vowed never to marry.
+  source: ap100
+  ref: Adi Parva 100
+  quote: O fisherman, from this day I adopt the vow of Brahmacharya (study and meditation in celibacy).
+- id: wpfather
+  claim: It was for his father's marriage that he took the vow of lifelong celibacy.
+  source: wpb
+  ref: article text
+  quote: took a vow of lifelong celibacy to facilitate his father's marriage to Satyavati.
+- id: bhishma
+  claim: For this he was called Bhishma, the terrible.
+  source: ap100
+  ref: Adi Parva 100
+  quote: applauded his extraordinary act and said, 'He is really Bhishma (the terrible)!'
+- id: askedbreak
+  claim: After his father and brothers were dead he was asked to take the throne after all.
+  source: ap103
+  ref: Adi Parva 103
+  quote: Install thyself on the throne and rule the kingdom of the Bharatas.
+- id: kept
+  claim: 'He would not: he would give up anything rather than his word.'
+  source: ap103
+  ref: Adi Parva 103
+  quote: anything that may be greater than that, but truth I would never renounce
+people:
+- name: Shantanu
+  wants: to keep the wife he loves, and to keep his children
+  fears: that one question will make her leave
+  knows: only that she says it is for the child's good; he has never asked who she is
+  does_not_know: that she is the river, and that the children had begged her for it
+  says:
+  - Be it so. (1.98)
+  - Kill it not! Who art thou and whose? (1.98)
+- name: Ganga
+  wants: to keep her promise to the Vasus and free each of them at birth
+  fears: nothing; but she may not explain unless the king breaks his word
+  knows: who the children are, and that the eighth must stay on earth
+  says:
+  - This is for thy good. (1.98)
+  - I shall not destroy this child of thine. (1.98)
+  - I am Ganga, the daughter of Jahnu. (1.98)
+- name: the eighth son (Devavrata, later Bhishma)
+  wants: as a grown man, to see his father married and happy again
+  does_not_know: in 1.100 the text does not say what he knows of his birth
+  says:
+  - from this day I adopt the vow of Brahmacharya (1.100)
+  - truth I would never renounce (1.103)
+variants:
+- what: How many went to the river. 1.98 says eight children were born, each given to the river, and that the king
+    spoke when his wife was about to do the same with the eighth; it never prints the word seven. Both secondary
+    pages count seven.
+  sources:
+  - ap98
+  - wpb
+  - wps
+  choice: Seven went to the river, the eighth was spared.
+- what: Who raised the eighth. In 1.98 she asks the king to bring him up; in 1.99 she goes away with the child;
+    in 1.100 she gives him back grown.
+  sources:
+  - ap98
+  - ap99
+  - ap100
+  choice: She takes him with her and he comes back years later, as 1.99 and 1.100 tell it.
+- what: Why the Vasus were cursed. In 1.96 they passed the sage Vasishtha without seeing him at his evening prayer;
+    in 1.99 they stole his cow for the wife of one of them.
+  sources:
+  - ap96
+  - ap99
+  choice: Only that a sage's curse made them be born as humans; the cause stays out.
+- what: What the king knew. In 1.97 his father had told him not to ask her who she was; 1.98 has him ask nothing
+    after his promise.
+  sources:
+  - ap97
+  - ap98
+  choice: He never asked who she was; the father's advice stays out.
+not_in_source:
+- a curse on the couple from Brahma's court as the reason for the king's loss (it stands in 1.96 but explains nothing
+  the film asks; it stays out)
+- that the queen wept or was cruel; the text has her smile and say it is for the child's good
+- that the king followed her or tried to stop her before the eighth
+- how many years passed before the son came back
+verdict: go
+why: A man who must choose each time between his wife and his child, a question everyone asks, and an answer that
+  turns the horror over.

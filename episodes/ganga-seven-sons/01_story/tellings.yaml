@@ -1,0 +1,28 @@
+tellings:
+- id: mother
+  eyes: King Shantanu, who watches and may not ask
+  starts: रानी ने अपना नवजात बेटा नदी में बहा दिया। एक नहीं, सात बार। एक माँ ऐसा क्यों करेगी?
+  keeps_back: who she is, who the children were, and who the eighth became
+  pitch: 'Seven times a queen carries her newborn to the river and comes back with empty arms. The king has given his
+    word never to stop her; one question and she is gone. He keeps quiet through seven. At the eighth he cries out.
+    Then she tells him who she is and who they were, and his horror turns over. It costs him his wife and the boy.
+    Years later that boy gives his own word, and never breaks it.'
+- id: promise
+  eyes: a man in love who makes a careless promise
+  starts: राजा ने एक ही वचन दिया था, मैं तुमसे कभी कुछ नहीं पूछूँगा। फिर उनकी रानी, उनके पहले बेटे को लेकर, नदी की ओर चल
+    दी। अब राजा क्या करते?
+  keeps_back: what she does at the river the first time, and why
+  pitch: 'A king falls in love by a river and agrees to anything. For years it costs nothing. Then their first son is
+    born, she lifts him and walks to the water, and the king understands what he has agreed to. We stay inside his
+    silence, son after son, and ask ourselves when we would have spoken. He speaks at the eighth, and only then learns
+    what he was silent about.'
+- id: eighth
+  eyes: the eighth child, the only one who lived
+  starts: उसके सात बड़े भाई थे। सातों, जन्म के दिन ही, नदी में खो गए। फिर वो अकेला कैसे बच गया?
+  keeps_back: that the brothers had asked for the river, and that he is Bhishma
+  pitch: 'A boy had seven brothers and never met one. Each was given to the river on the day he was born, by their own
+    mother. On his day she lifted him too, smiling, and his father cried out. He was saved, and it broke the house he
+    was born in. But the brothers had asked for the river. He was the one who had to stay, and we know his name.'
+chosen: mother
+why: It opens on the plainest form of the question everyone asks, a mother and seven sons, in one breath; the answer comes
+  only when she says who she is, and the king's promise still drives every scene in between.
