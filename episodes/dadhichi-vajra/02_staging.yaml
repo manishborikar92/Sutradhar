@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: "the Param Vir Chakra, its vajra lit; it was made of a sage's bones"
+    options:
+      - { id: medal-alone, idea: "the medal by itself on a dark cloth: nothing to look at but the four thunderbolts taking light", file: staging/open-a.mjs, at: [0.8, 3.2] }
+      - { id: on-the-chest, idea: "the uniform that wears it, so the soldier comes first and the thunderbolt is a detail", file: staging/open-b.mjs, at: [0.8, 3.2] }
+      - { id: in-the-myth, idea: "Indra and the lightning at once, and the medal only after", file: staging/open-c.mjs, at: [0.8, 3.2] }
+    pick: medal-alone
+    why: "the first line asks a question about one small thing on a medal, and it has to be seen before it is explained. On the chest the medal is a third of the picture; in the myth nobody knows yet why they are being shown a god. The chest is kept for the end, when we know what the thing on it cost."
+  - beat: "Indra bows and asks the sage for his bones; the weight of it"
+    options:
+      - { id: the-hand-stops, idea: "close on the hand that turns the mala: on the word for bones it stops, and his eyes are still closed", file: staging/ask-a.mjs, at: [48.2, 49.4] }
+      - { id: side-by-side, idea: "both of them from the side, the king bent low and the sage upright", file: staging/ask-b.mjs, at: [48.2, 49.4] }
+    pick: the-hand-stops
+    why: "the words are already terrible, so the picture should show him hearing them. From the side we watch Indra ask; close to him we wait for the answer. The side view is kept for the bow just before it."

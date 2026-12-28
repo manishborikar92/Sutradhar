@@ -1,25 +1,39 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (docs/PRODUCTION.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "a clever son is taught by the plainest thing in the house: nothing is explained until he has tasted it, and then nothing needs to be"
+palette: ["#0B1A24", "#5FA8B8", "#B5613A", "#F3EAD2", "#D8702A", "#2F6A50", "#FFE6A8", "#F0B0A0"]
 
-cast: []
-# - id: king               # the id the beats, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: svetaketu, identity: svetaketu, forms: [svetaketu, svetaketuBala], role: "on the left, looking right; his chin is up until the question, down after it, and up again, differently, at the end", names: ["श्वेतकेतु", "बेटा"] }
+  - { id: uddalaka, identity: uddalaka, role: "on the right, by his own door; he never hurries and never scolds", names: ["पिता", "उद्दालक"] }
+  - { id: folk, identity: villager, role: "one of the many the same thing is in", names: ["जगत"] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: dark, set: film, what: "a dark cloth under one lamp: the pot cut open, and what is in it" }
+  - { id: leaving, set: hermitage, what: "Uddalaka's home by the river, the morning the boy goes" }
+  - { id: road, set: hermitage, what: "the way along the river, old trees, on the morning he goes" }
+  - { id: road-back, set: hermitage, what: "the same way on the evening he comes back" }
+  - { id: yard, set: hermitage, what: "the same home on the evening the son comes back" }
+  - { id: night, set: hermitage, what: "the yard at night, a pot of water on a stone" }
+  - { id: dawn, set: hermitage, what: "the yard at first light, the pot where he left it" }
+  - { id: world, set: wideSky, what: "the curve of the earth at night and whatever lives on it" }
+  - { id: sea, set: openSea, what: "the open sea by day" }
+  - { id: under, set: underSea, what: "under the sea" }
+  - { id: space, set: wideSky, what: "the whole earth, seen from far off" }
+  - { id: town, set: film, what: "a town drawn to scale, and the salt of the sea lying on it" }
+  - { id: stage, set: film, what: "the curtain call" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, jaltarang, bansuri, veena, santoor, swarmandal, tabla, temple bell, shankh, low drum]
+  lead: bansuri
+  mode: bhairav
+  tonic: C#
+  tempo: 72
+  meter: "8 (keherwa, slow)"
+  form: "Bhairav, the raag of first light. The water has its own voice, the jaltarang, which is bowls of water struck: one note for the lump, falling notes as it melts, and at each taste the same note answers from the top, the middle and the bottom of its range. When the father speaks the last words those three notes sound together for the first time"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - a stone dropped in water
+  - footsteps, sure and then not
+  - crickets by a river
+  - the sea

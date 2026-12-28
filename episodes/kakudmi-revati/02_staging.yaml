@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: "a king waits out one song in a heavenly hall; below, ages roll past on earth"
+    options:
+      - { id: on-the-rim, idea: "he sits on the rim of heaven, still; the days race over the earth under him and he does not look down", file: staging/open-a.mjs, at: [0.9, 3.0] }
+      - { id: in-the-hall, idea: "the hall as he sees it: Brahma, the singers, himself small at the side", file: staging/open-b.mjs, at: [0.9, 3.0] }
+      - { id: the-hill, idea: "no king at all: the hill going through its ages while the song plays", file: staging/open-c.mjs, at: [0.9, 3.0] }
+    pick: on-the-rim
+    why: "both halves of the riddle are in one picture, the stillness and the speed, and the viewer sees what he does not. The hall alone is only a pretty concert, and the hill alone has nobody to lose anything."
+  - beat: "every suitor and his whole line is long gone; twenty-seven cycles of the four ages passed on earth while he listened"
+    options:
+      - { id: line-of-lamps, idea: "sons and grandsons as rows of lamps going back into the dark, put out row by row on their own words", file: staging/turn-a.mjs, at: [56.6, 57.7] }
+      - { id: over-his-head, idea: "stay with the king while the princes over his head blow away", file: staging/turn-b.mjs, at: [55.2, 56.1] }
+    pick: line-of-lamps
+    why: "the princes do blow away over his head, on their own line; but the words then go on, sons, grandsons, everyone, and only depth can show how far down that goes. The lamps answer each word with a dark."

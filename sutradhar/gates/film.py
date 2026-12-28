@@ -88,7 +88,7 @@ def _seen(member, ids: set[str]) -> bool:
 
 
 def gate_continuity(
-    stills: list[dict], story, bible, script_lines: list[tuple[str, float, float, list[str]]], shape: Format | None = None, max_ms: int | None = None
+    stills: list[dict], beats, bible, script_lines: list[tuple[str, float, float, list[str]]], shape: Format | None = None, max_ms: int | None = None
 ) -> GateResult:
     """stills: the storyboard (a frame per shot and per line, with who is on screen); script_lines:
     (text, start, end, offscreen) of each narration line in film time, offscreen being the cast
@@ -98,7 +98,7 @@ def gate_continuity(
     g, shape = GateResult("continuity"), shape or film_format()
     cast = {c.id: c for c in bible.cast}
     missing = []
-    for b in story.beats:
+    for b in beats:
         seen = _on_screen(stills, b.t, b.end, shape.size)
         missing += [f"{who} in '{b.beat}'" for who in b.feel if who in cast and not _seen(cast[who], seen)]
     g.add("story_on_screen", not missing, f"a beat's characters are not on screen during it: {missing[:6]}")

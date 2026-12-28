@@ -28,7 +28,7 @@ sutradhar = "sutradhar.cli:main"
 packages = ["sutradhar", "sutradhar.audio", "sutradhar.gates", "sutradhar.ledger", "sutradhar.publish", "sutradhar.run", "sutradhar.voice"]
 
 [tool.setuptools.package-data]
-sutradhar = ["starter/*", "starter/01_story/*", "starter/01_research/*"]
+sutradhar = ["prompts/*", "starter/*", "starter/01_story/*", "starter/01_research/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

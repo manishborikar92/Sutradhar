@@ -43,52 +43,33 @@ def dialogue_track(root, spec, script, tl, adir):
     rows, missing = place(script, tl, takes)
     if missing:
         raise ValueError(str(missing))
-    who = {line.id: line.who for line in script.lines}
     n = samples(spec.duration)
     mono = np.zeros(n)
-    speaker_dir = adir / "speakers"
-    speaker_dir.mkdir(exist_ok=True)
     report = []
-    for i, speaker in enumerate(sorted({who[p.take.id] for p in rows})):
-        track = np.zeros(n)
-        for p in rows:
-            k = p.take
-            if who[k.id] != speaker:
-                continue
-            path = voice_dir(root, spec.slug) / k.file
-            if k.sha256 and hashlib.sha256(path.read_bytes()).hexdigest() != k.sha256:
-                raise ValueError(f"changed take: {k.id}")
-            x = clarity(decode(path).astype(float), a.voice_clarity)
-            x, _ = de_ess(x, a.de_ess_db)
-            level = level_take(x)
-            if level < -65:
-                raise ValueError(f"empty speech: {k.id}")
-            # Partial correction retains whispered and emphatic performances.
-            trim = np.clip((-19 - level) * 0.63, -4, 5) + a.speaker_trim_db.get(speaker, 0) + a.line_trim_db.get(k.id, 0)
-            trim = float(np.clip(trim, -6, 8))
-            x = lift_quiet_words(x, level) * db(trim)
-            f = min(len(x) // 2, samples(0.008))
-            if f:
-                x[:f] *= np.linspace(0, 1, f)
-                x[-f:] *= np.linspace(1, 0, f)
-            start = samples(p.start)
-            if start < 0 or p.end > spec.duration:
-                raise ValueError(f"voice out of bounds: {k.id}")
-            track[start : start + len(x)] += x[: n - start]
-            report.append(
-                dict(
-                    id=k.id,
-                    speaker=speaker,
-                    start=p.speak,
-                    end=p.end,
-                    active_db=round(level, 2),
-                    gain_db=round(trim, 2),
-                    adjusted_db=round(level + trim, 2),
-                    track=i,
-                )
-            )
-        sf.write(speaker_dir / f"{i:02}.wav", track, SR, subtype="FLOAT")
-        mono += track
+    for p in rows:
+        k = p.take
+        path = voice_dir(root, spec.slug) / k.file
+        if k.sha256 and hashlib.sha256(path.read_bytes()).hexdigest() != k.sha256:
+            raise ValueError(f"changed take: {k.id}")
+        x = clarity(decode(path).astype(float), a.voice_clarity)
+        x, _ = de_ess(x, a.de_ess_db)
+        level = level_take(x)
+        if level < -65:
+            raise ValueError(f"empty speech: {k.id}")
+        # Partial correction retains whispered and emphatic performances.
+        trim = float(np.clip(np.clip((-19 - level) * 0.63, -4, 5) + a.line_trim_db.get(k.id, 0), -6, 8))
+        x = lift_quiet_words(x, level) * db(trim)
+        f = min(len(x) // 2, samples(0.008))
+        if f:
+            x[:f] *= np.linspace(0, 1, f)
+            x[-f:] *= np.linspace(1, 0, f)
+        start = samples(p.start)
+        if start < 0 or p.end > spec.duration:
+            raise ValueError(f"voice out of bounds: {k.id}")
+        mono[start : start + len(x)] += x[: n - start]
+        report.append(
+            dict(id=k.id, start=p.speak, end=p.end, active_db=round(level, 2), gain_db=round(trim, 2), adjusted_db=round(level + trim, 2)),
+        )
     sf.write(adir / "voice.wav", mono, SR, subtype="FLOAT")
     seed(spec.seed + 17)
     keys = room_keys(a.voice_rooms, tl.cues)

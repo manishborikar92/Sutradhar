@@ -10,6 +10,7 @@ it exports them once and the renderer reads them:
     build/<slug>/film/storyboard/      a frame per shot and per narration line, stills.json (who is
                                        on screen in each), storyboard.jpg (the contact sheet),
                                        cast.png (the model sheet), approved.json (the sign-off)
+    build/<slug>/film/pieces/          each plate as it was last drawn, named by what it shows
     build/<slug>/output/<slug>.mp4     the rendered film, muxed with the mastered mix
 """
 
@@ -22,11 +23,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import captions
+from . import captions, timing
 from .config import config, film_config, format_of
 from .documents import load_doc
 from .episode import load_episode
-from .paths import THEATRE, build_dir, episode_dir, film_dir
+from .paths import THEATRE, build_dir, episode_dir, film_dir, imported
 from .qa import contact_sheet
 
 RENDER = THEATRE / "render.mjs"
@@ -40,40 +41,13 @@ def words(root: Path, slug: str, tl=None) -> dict[str, list]:
     """{line id: [[word, start, end], ...]} in film time, from the narration takes (empty when the
     film has no takes yet)."""
     edir = episode_dir(root, slug)
-    if not (edir / "voice" / "manifest.json").exists() or not (edir / "01_story" / "script.yaml").exists():
+    if not (edir / "voice" / "manifest.json").exists() or not (edir / "01_story" / "story.yaml").exists():
         return {}
     from .voice.assemble import film_words
     from .voice.takes import load_manifest
 
     tl = tl if tl is not None else load_doc(edir, "timeline")
-    return film_words(load_doc(edir, "script"), tl, load_manifest(root, slug))
-
-
-def recorded_end(root: Path, slug: str, script, tl=None) -> float | None:
-    """When the narration's last word ends, from its takes: where the timeline places them, or laid end
-    to end before it does. None while a line still has to be recorded and nothing is placed."""
-    from .voice.assemble import place, suggest_times
-    from .voice.takes import load_manifest, plan
-
-    takes = load_manifest(root, slug)
-    placed = place(script, tl, takes)[0] if tl else []
-    if placed:
-        return max(p.end for p in placed)
-    if plan(root, slug, script).make:
-        return None
-    return max((end for _, end in suggest_times(script, takes).values()), default=None)
-
-
-def anchored_timeline(root: Path, slug: str, w: dict | None = None):
-    """The timeline with every word-synced event placed at its word."""
-    from .voice.assemble import word_anchor
-
-    tl = load_doc(episode_dir(root, slug), "timeline")
-    w = words(root, slug, tl) if w is None else w
-    for event in tl.events:
-        if event.sync == "word" and w:
-            event.t = word_anchor(event, w)
-    return tl
+    return film_words(load_doc(edir, "story").script, tl, load_manifest(root, slug))
 
 
 def export(root: Path, slug: str) -> Path:
@@ -81,8 +55,7 @@ def export(root: Path, slug: str) -> Path:
     spec, fmt = load_episode(root, slug), format_of(root, slug)
     edir = episode_dir(root, slug)
     w = words(root, slug)
-    tl = anchored_timeline(root, slug, w)
-    story = load_doc(edir, "story")
+    tl = load_doc(edir, "timeline")
     data = {
         "slug": slug,
         "format": {"name": fmt.name, "size": fmt.size, "captions": fmt.captions},
@@ -91,7 +64,9 @@ def export(root: Path, slug: str) -> Path:
         "cues": captions.rich_cues(tl, words=w),
         "words": w,
         "timeline": tl.model_dump(),
-        "beats": [b.model_dump() for b in story.beats] if story else [],
+        "beats": [b.model_dump() for b in timing.beats(edir)],
+        # a moment's first word (or its picture) and where its silence starts and ends
+        "moments": {x.id: [x.start, x.spoken, x.end] for x in timing.story_slots(edir)},
     }
     out = film_dir(root, slug) / "episode.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -99,11 +74,12 @@ def export(root: Path, slug: str) -> Path:
     return out
 
 
-def _node(root: Path, slug: str, *args: str) -> None:
+def _node(root: Path, slug: str, *args: str) -> str:
     cmd = ["node", str(RENDER), "--episode", slug, "--dir", str(episode_dir(root, slug)), "--data", str(film_dir(root, slug) / "episode.json"), *args]
     p = subprocess.run(cmd, cwd=THEATRE.parent, capture_output=True, encoding="utf-8", errors="replace")
     if p.returncode:
         raise FilmError(f"{' '.join(args[:1])} failed:\n{(p.stderr or p.stdout)[-2000:]}")
+    return p.stdout
 
 
 def plan(root: Path, slug: str) -> dict:
@@ -175,7 +151,7 @@ def script_lines(root: Path, slug: str, w: dict | None = None) -> list[tuple[str
     when the film is recorded, else from the timeline's texts."""
     edir = episode_dir(root, slug)
     w = words(root, slug) if w is None else w
-    script = load_doc(edir, "script")
+    script = load_doc(edir, "story").script
     if w and script:
         return [(ln.text, w[ln.id][0][1], w[ln.id][-1][2], ln.offscreen) for ln in script.lines if w.get(ln.id)]
     tl = load_doc(edir, "timeline")
@@ -215,15 +191,17 @@ def storyboard(root: Path, slug: str, shots: list[dict] | None = None) -> dict:
     return {"sheet": str(sheet), "cast": str(cast) if cast else None, "stills": seen, "shots": len(shot_t)}
 
 
-def render(root: Path, slug: str, *, workers: int = 4) -> Path:
-    """The whole film, split across workers and muxed with build/<slug>/audio/master_mix.wav."""
+def render(root: Path, slug: str, *, workers: int = 4, fresh: bool = False) -> tuple[Path, dict]:
+    """The whole film, muxed with build/<slug>/audio/master_mix.wav, and how many of its plates were
+    drawn: one that would come out as it did last time is kept, unless `fresh` asks for all of them."""
     mix = build_dir(root, slug) / "audio" / "master_mix.wav"
     if not mix.exists():
         raise FilmError("master_mix.wav is missing: make the score and master it first")
     out = build_dir(root, slug) / "output" / f"{slug}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
-    _node(root, slug, "--video", str(out), "--audio", str(mix), "--workers", str(workers))
-    return out
+    pieces = film_dir(root, slug) / "pieces"
+    said = _node(root, slug, "--video", str(out), "--audio", str(mix), "--pieces", str(pieces), "--workers", str(workers), *(["--fresh"] if fresh else []))
+    return out, json.loads(said.strip().splitlines()[-1])
 
 
 def posters(root: Path, slug: str, items: list[dict], out_dir: Path) -> list[dict]:
@@ -239,13 +217,14 @@ def posters(root: Path, slug: str, items: list[dict], out_dir: Path) -> list[dic
 
 # ---------------------------------------------------------------- the storyboard's sign-off
 def _fingerprint(root: Path, slug: str) -> str:
-    """What the storyboard shows: film.mjs and the files beside it, the documents it is timed and cast from, and the
-    theatre library."""
+    """What the storyboard shows: film.mjs and the files beside it, the documents it is timed and cast from, and
+    what of the theatre library it is drawn with."""
     h = hashlib.sha256()
     e = episode_dir(root, slug)
-    files = [*sorted(e.glob("*.mjs")), e / "02_bible.yaml", e / "03_timeline.yaml", e / "voice" / "manifest.json"]
-    files += [e / "01_story" / "beats.yaml", e / "01_story" / "script.yaml"]
-    files += sorted(p for p in THEATRE.rglob("*.mjs") if "node_modules" not in p.parts)
+    drawn = sorted(e.glob("*.mjs"))
+    files = [*drawn, e / "02_bible.yaml", e / "03_timeline.yaml", e / "voice" / "manifest.json"]
+    files += [e / "01_story" / "story.yaml"]
+    files += sorted(imported(drawn) - set(drawn))
     for p in files:
         h.update(p.name.encode())
         h.update(p.read_bytes() if p.exists() else b"")

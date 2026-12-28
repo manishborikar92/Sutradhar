@@ -1,0 +1,195 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: तीन शहर, एक तीर
+about: Three Asura cities can fall only to a single arrow when they become one, and Shiva takes the strength of
+  all the gods, a chariot made of the world and a long wait to make that one shot.
+characters:
+- {id: shiva, want: to end the three cities for the gods, change: 'from the lord the gods come to, to Mahadeva who
+    carries all their strength'}
+- {id: brahma, want: to see his boon answered, change: 'gives the boon, then holds the reins that end it'}
+- {id: indra, want: to break the cities, change: from failed attacker to one who gives his strength}
+- {id: asuras, want: to be beyond death, change: their three safe cities become one target}
+- {id: maya, want: to build what the three ask, change: none; he only builds}
+scenes:
+- beat: three cities turn against a dusk sky; one arrow waits on a drawn bow
+  emotion: 0.0
+  intensity: 0.8
+  colors: ['#0A1426', '#E8C070', '#C24A2A']
+  feel: {shiva: stern}
+  moments:
+  - id: hook
+    say: तीन घूमते नगर, और तीर सिर्फ़ एक। शिव ने ऐसा निशाना साधा कैसे?
+    facts: [boon, circle, shot]
+    direction: curious
+- beat: title
+  emotion: 0.2
+  intensity: 0.3
+  colors: ['#0A1426', '#E8C070']
+  feel: {shiva: calm}
+  moments:
+  - id: title
+    say: तीन शहर, एक तीर
+    kind: telling
+- beat: Taraka's three sons stand before Brahma and win their boon
+  emotion: -0.3
+  intensity: 0.5
+  colors: ['#14182A', '#8A2A2A', '#E8D8B0']
+  feel: {asuras: pride, brahma: calm}
+  moments:
+  - id: boon
+    say: असुर तारक के तीन बेटों ने ब्रह्माजी से वर लिया, हज़ार साल बाद हमारे तीनों नगर एक हों, और जो उन्हें एक तीर
+      से भेदे, वही हमें मार सके।
+    facts: [brothers, boon, thousand]
+    direction: ominous
+- beat: Maya raises a city of gold, one of silver and one of iron
+  emotion: 0.0
+  intensity: 0.5
+  colors: ['#1A1208', '#FFD27A', '#C9D8E8']
+  feel: {maya: content, asuras: pride}
+  moments:
+  - id: cities
+    say: कारीगर मय ने तीन नगर बनाए। सोने का स्वर्ग में, चाँदी का आकाश में, लोहे का धरती पर।
+    facts: [maya, circle]
+    direction: vivid
+- beat: the gods are driven out; Indra's thunderbolt breaks on the walls
+  emotion: -0.7
+  intensity: 0.8
+  colors: ['#1A0A04', '#D2442A', '#8FD0FF']
+  feel: {indra: [anger, fear]}
+  moments:
+  - id: havoc
+    say: फिर तीनों भाइयों ने देवताओं को खदेड़ा। इंद्र का वज्र भी हार गया।
+    facts: [havoc, indra]
+    direction: urgent
+- beat: Brahma sends the gods to Shiva
+  emotion: -0.2
+  intensity: 0.4
+  colors: ['#14243A', '#8FA8C0', '#E8E2D0']
+  feel: {brahma: calm, indra: sorrow, shiva: calm}
+  moments:
+  - id: plea
+    say: ब्रह्माजी बोले, एक तीर का ये काम, बस शिव कर सकते हैं। देवता शरण में पहुँचे।
+    facts: [onlyshiva]
+    direction: earnest
+- beat: Shiva offers half his strength; the gods cannot bear it
+  emotion: -0.1
+  intensity: 0.5
+  colors: ['#14243A', '#3FA7B8', '#E8E2D0']
+  feel: {shiva: tender, indra: fear}
+  moments:
+  - id: offer
+    say: शिव बोले, मेरा आधा बल लो, और लड़ो। देवता बोले, प्रभु, हमसे नहीं सँभलेगा।
+    facts: [half]
+    direction: timid
+- beat: 'half of every god''s light flows into him: Mahadeva'
+  emotion: 0.5
+  intensity: 0.8
+  colors: ['#0A1A2A', '#FFD27A', '#3FA7B8']
+  feel: {shiva: calm, indra: awe}
+  moments:
+  - id: give
+    say: शिव बोले, तो अपना आधा बल मुझे दे दो।
+    facts: [half]
+    direction: calm
+  - id: name
+    say: सबका आधा बल उनमें समाया, और महाभारत कहता है, तभी से वो कहलाए, महादेव।
+    facts: [name]
+    direction: devout
+- beat: the earth becomes a chariot, sun and moon its wheels, the Vedas its horses, Vishnu and Agni in the arrow
+  emotion: 0.6
+  intensity: 0.9
+  colors: ['#10202A', '#3F8A5A', '#FFD27A']
+  feel: {shiva: content, indra: awe}
+  moments:
+  - id: earth
+    say: अब रथ चाहिए था। पहाड़ों-जंगलों समेत, पूरी धरती रथ बनी।
+    facts: [earth]
+    direction: grand
+  - id: parts
+    say: सूरज और चाँद बने पहिए, चारों वेद घोड़े। और तीर में समाए विष्णु और अग्निदेव।
+    facts: [wheels, vedas, arrow]
+    direction: awed
+- beat: Brahma takes the reins
+  emotion: 0.5
+  intensity: 0.5
+  colors: ['#10202A', '#E8C070', '#F2E6C8']
+  feel: {shiva: content, brahma: content}
+  moments:
+  - id: driver
+    say: महादेव मुस्कुराए, मेरा सारथी कौन? तब ख़ुद ब्रह्माजी ने लगाम थामी।
+    facts: [smile, driver]
+    direction: playful
+- beat: the chariot sinks; Vishnu as a bull lifts it
+  emotion: -0.2
+  intensity: 0.8
+  colors: ['#1A1208', '#C9A46A', '#D2442A']
+  feel: {shiva: stern, indra: fear}
+  moments:
+  - id: sink
+    say: पर सबके भार से रथ धँसने लगा। तब विष्णु ने तीर से निकलकर, बैल बनकर रथ उठाया।
+    facts: [sink, lift]
+    direction: tense
+- beat: Shiva stands with the drawn bow, unmoving, while the cities circle apart
+  emotion: 0.0
+  intensity: 0.3
+  colors: ['#05080F', '#8FA8C0', '#E8E2D0']
+  feel: {shiva: resolve}
+  moments:
+  - id: wait
+    say: महादेव ने धनुष ताना, और रुक गए। नगर अभी अलग थे। महादेव हज़ार साल हिले तक नहीं।
+    facts: [wait, still, thousand]
+    direction: hushed
+- beat: the three cities come together into one
+  emotion: 0.3
+  intensity: 0.9
+  colors: ['#05080F', '#FFD27A', '#C9D8E8']
+  feel: {asuras: fear, shiva: resolve}
+  moments:
+  - id: meet
+    say: फिर वो घड़ी आई। घूमते-घूमते, तीनों नगर एक हो गए।
+    facts: [united, circle]
+    direction: excited
+- beat: one arrow; the burning cities fall into the western sea
+  emotion: 0.2
+  intensity: 1.0
+  colors: ['#1A0A04', '#FF9A2E', '#1A3A5A']
+  feel: {shiva: stern, asuras: fear}
+  moments:
+  - id: shot
+    say: तीर छूटा! तीनों नगर जलते हुए, पश्चिम के सागर में जा गिरे।
+    facts: [shot, sea]
+    direction: fierce
+- beat: Shiva quenches the fire of his own anger
+  emotion: 0.6
+  intensity: 0.4
+  colors: ['#0A1A2A', '#3FA7B8', '#E8E2D0']
+  feel: {shiva: tender}
+  moments:
+  - id: quench
+    say: फिर महादेव ने क्रोध की आग ख़ुद बुझाई, कि तीनों लोक न जल जाएँ।
+    facts: [quench]
+    direction: tenderly
+- beat: rows of lamps light the ghats at Kashi under a full moon
+  emotion: 0.8
+  intensity: 0.4
+  colors: ['#0A1426', '#FFB347', '#FFF0C0']
+  feel: {shiva: content}
+  moments:
+  - id: truly
+    say: और सच में, कार्तिक पूर्णिमा को त्रिपुरारी पूर्णिमा भी कहते हैं। त्रिपुरारी, यानी इन्हीं तीन नगरों के शत्रु।
+      मान्यता है, काशी में उस रात इसी जीत के दीये जलते हैं।
+    facts: [tripurari, united]
+    direction: soft
+- beat: the one arrow and the long stillness again; curtain
+  emotion: 0.6
+  intensity: 0.3
+  colors: ['#1A0A04', '#E8C070']
+  feel: {shiva: calm}
+  moments:
+  - id: moral
+    say: तीर एक पल में छूटा था। पर उसके पीछे था सबका साथ, और लंबा सब्र।
+    kind: telling
+    direction: wise
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm

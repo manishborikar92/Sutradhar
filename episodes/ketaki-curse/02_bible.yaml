@@ -1,5 +1,5 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
 tone: "a dark first night with one fire standing in it: two proud gods made small, a lie told in its light, and a flower that pays for it"
 palette: ["#0B1030", "#2A2350", "#FF8A2A", "#FFE6A0", "#C8401C", "#3D5C9E", "#F3E7B6", "#5A4A3A"]
 

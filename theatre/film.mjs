@@ -10,8 +10,8 @@
 //   ...
 //   export default film({ seed: 20261220, cast: () => ({ king: humanoid(CAST.yudhishthira) }), plates });
 //
-// A plate starts on [line id, word index, offset s] of the timeline's spoken texts (or at a time in
-// seconds), says what it shows in its spec (stage/direct.mjs: place, who to look at, and only
+// A plate starts on [line id, word index, offset s] of the narration, on a moment that has no words
+// ([moment id]), on the silence after a line ([line id, 'hold', offset s]) or at a time in seconds; it says what it shows in its spec (stage/direct.mjs: place, who to look at, and only
 // where it matters a size, angle, move or transition) and draws itself. The director plans every
 // shot from the story's beats; the narration's word timings place the captions; the timeline's
 // events give the times the sound and the picture share (S.event(id)).
@@ -52,6 +52,11 @@ export function film({ seed, plates, cast = () => ({}), finish = null, fps = 30 
       const at = (a) => {
         if (typeof a === 'number') return a;
         const [line, w, dt = -0.12] = a;
+        if (w === undefined || w === 'hold') { // the moment itself, or the silence after its words
+          const m = data?.moments?.[line];
+          if (!m) throw new Error(`no moment ${line} in the story`);
+          return m[w ? 1 : 0] + (w ? a[2] ?? 0 : 0);
+        }
         const ws = words[line];
         if (!ws || !ws[w]) throw new Error(`no word ${w} in line ${line}`);
         return ws[w][1] + dt;

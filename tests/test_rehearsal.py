@@ -16,7 +16,7 @@ from conftest import SAMPLE_DIR, SAMPLE_STORY, SHELF, fresh_ledger, link_dir
 from test_publish import FakeGoogle, turn_on, yt
 from test_staging import ONE, option
 
-from sutradhar import captions, cli, film, net
+from sutradhar import captions, cli, film, net, timing
 from sutradhar import pipeline as P
 from sutradhar.config import config
 from sutradhar.documents import load_all
@@ -64,7 +64,7 @@ class Author:
             text = (SAMPLE_DIR / n).read_text(encoding="utf-8")
             (self.e / n).write_text(text.replace("slug: sample", f"slug: {SLUG}"), encoding="utf-8")
 
-    def ideate(self, res):
+    def start(self, res):
         t = yaml.safe_load((ROOT / "tests/fixtures/topics.yaml").read_text(encoding="utf-8"))
         t["proposals"] = [t["proposals"][0] | {"story": SAMPLE_STORY.model_dump(exclude_defaults=True)}]
         f = self.root / res["write"][0]
@@ -74,11 +74,12 @@ class Author:
     def research(self, res):
         self.copy("00_brief.yaml", "episode.yaml", "01_research/dossier.yaml")
 
-    def story(self, res):
-        self.copy("01_story/beats.yaml", "01_story/script.yaml")
-        f = self.e / "01_story/beats.yaml"
-        f.write_text(yaml.safe_dump(yaml.safe_load(f.read_text(encoding="utf-8")) | {"turn_at": 4.0}, allow_unicode=True), encoding="utf-8")
-        (self.e / "choices.yaml").write_text(yaml.safe_dump({"because": {"turn_in_film": WHY}}), encoding="utf-8")
+    def tell(self, res):
+        self.copy("01_story/story.yaml")
+        f = self.e / "01_story/story.yaml"
+        spoken = f.read_text(encoding="utf-8").replace("say: आशीर्वाद,", "say: राजा और ऋषि,")
+        f.write_text(spoken, encoding="utf-8")
+        (self.e / "choices.yaml").write_text(yaml.safe_dump({"because": {"no_line_said_twice": WHY}}), encoding="utf-8")
 
     def go_ahead(self, res):
         assert "choose the playlist" in res["message"]
@@ -87,7 +88,13 @@ class Author:
     def plan(self, res):
         self.copy("02_bible.yaml", "03_timeline.yaml")
 
-    def staging(self, res):
+    def film(self, res):
+        if any(f.endswith("02_staging.yaml") for f in res["write"]):
+            self.staging()
+        else:
+            self.copy("film.mjs", "score.py")
+
+    def staging(self):
         d = self.e / "staging"
         if d.exists():
             s = yaml.safe_load((self.e / "02_staging.yaml").read_text(encoding="utf-8"))
@@ -95,7 +102,7 @@ class Author:
                 x["pick"], x["why"] = x["options"][1]["id"], "his face can be read on a phone, and the other's cannot"
         else:
             d.mkdir()
-            beats = load_all(self.e)["story"].beats
+            beats = timing.beats(self.e)
             for name, x, k in (("far", 300, 0.5), ("near", 540, 1.1), ("left", 200, 0.9), ("right", 800, 0.9)):
                 (d / f"{name}.mjs").write_text(ONE.format(x=x, k=k), encoding="utf-8")
             say = "what the viewer feels when the king stands"
@@ -105,17 +112,14 @@ class Author:
             ]}  # fmt: skip
         (self.e / "02_staging.yaml").write_text(yaml.safe_dump(s, allow_unicode=True), encoding="utf-8")
 
-    def film(self, res):
-        self.copy("film.mjs", "score.py")
-
-    def storyboard(self, res):
+    def look(self, res):
         assert cli.main(["storyboard", SLUG, "--approve"]) == 0
 
     def review(self, res):
         f = self.root / res["write"][0]
         f.write_text(f.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
 
-    def package(self, res):
+    def release(self, res):
         self.copy("04_release.yaml")
         f = self.e / "04_release.yaml"
         r = yaml.safe_load(f.read_text(encoding="utf-8"))
@@ -130,13 +134,13 @@ def quick_make(root, slug, **_):
     gates = P.check(root, slug, spec.duration)
     P._stop("pre-production gates", gates)
     mp4 = build_dir(root, slug) / "output" / f"{slug}.mp4"
-    tl = film.anchored_timeline(root, slug)
+    tl = load_all(root / "episodes" / slug)["timeline"]
     captions.write(tl, mp4.parent, words=film.words(root, slug, tl))
     pattern = f"testsrc2=s=180x320:r={spec.fps}:d={spec.duration}"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", pattern, "-pix_fmt", "yuv420p", str(mp4)], check=True)
     (mp4.parent / "qa_report.json").write_text('{"passed": true}', encoding="utf-8")
     review(root, spec, mp4, gates)
-    return {"qa": {"passed": True}}
+    return {"qa": {"passed": True}, "plates": {"plates": 1, "drawn": 1}}
 
 
 @pytest.mark.parametrize("how", ["quick", pytest.param("full", marks=pytest.mark.slow)])
@@ -165,13 +169,13 @@ def test_one_command_two_stops_and_the_end(studio, capsys, monkeypatch, how):
         asked.append(res["stage"])
         getattr(author, res["stage"])(res)
         res = run(SLUG) if res.get("slug") else run()
-    assert res["status"] == "done" and res["stage"] == "schedule", (res, asked)
+    assert res["status"] == "done" and res["stage"] == "release", (res, asked)
 
-    assert [s["stage"] for s in stops] == ["go_ahead", "schedule"], "the owner is asked twice, at these two points"
+    assert [s["stage"] for s in stops] == ["go_ahead", "release"], "the owner is asked twice, at these two points"
     first, second = (s["show"] for s in stops)
-    assert first["script"].endswith("script.yaml") and "राजा · Kings and Sages" in first["playlist"]
+    assert first["story"].endswith("story.yaml") and "राजा · Kings and Sages" in first["playlist"]
     assert second["title"].startswith("Raja ne rishi") and second["goes_public"].endswith("Z") and second["film"].endswith(".mp4")
-    assert [(x["check"], x["because"]) for x in second["advice_not_taken"]] == [("turn_in_film", WHY)]
+    assert [(x["check"], x["because"]) for x in second["advice_not_taken"]] == [("no_line_said_twice", WHY)]
 
     ((vid, v),) = google.videos.items()
     assert v["status"]["privacyStatus"] == "private" and v["status"]["publishAt"] == second["goes_public"]

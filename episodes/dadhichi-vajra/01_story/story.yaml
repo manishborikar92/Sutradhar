@@ -1,0 +1,145 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: दधीचि का दान
+about: Beaten by the demon Vritra, the gods are told that only a weapon made from a living sage's bones can save
+  them; the sage Dadhichi gives up his body for them, his spine becomes Indra's vajra, and Vritra falls.
+characters:
+- {id: dadhichi, want: to do what is good for others, change: from living sage to the gift itself}
+- {id: indra, want: heaven back and a weapon to kill Vritra, change: 'from beaten and ashamed to victorious, owing
+    it to the sage'}
+- {id: vritra, want: to rule over the gods, change: from towering to fallen}
+- {id: brahma, want: to save the gods, change: none; he points the way}
+- {id: tvashtri, want: to make the weapon well, change: none; he shapes the vajra}
+scenes:
+- beat: the Param Vir Chakra, its vajra lit; it was made of a sage's bones
+  emotion: 0.3
+  intensity: 0.6
+  colors: ['#120C08', '#C9A24A', '#7A1E1E']
+  feel: {dadhichi: neutral}
+  moments:
+  - id: hook
+    say: परमवीर चक्र, भारत का सबसे बड़ा वीरता पदक। इस पर इंद्र का वज्र बना है। और वो वज्र... एक ऋषि की हड्डियों
+      से बना था।
+    facts: [medal, medal-why, spine]
+    direction: intrigued
+  - id: title
+    say: दधीचि का दान
+    kind: telling
+- beat: Vritra's army storms heaven; Indra and the gods are beaten
+  emotion: -0.8
+  intensity: 0.9
+  colors: ['#14080C', '#6A2A6A', '#E04A2A']
+  feel: {vritra: anger, indra: fear}
+  moments:
+  - id: vritra
+    say: वृत्र नाम के असुर की सेना ने देवताओं पर धावा बोल दिया। इंद्र समेत सारे देवता हार गए।
+    facts: [pursued, defeated]
+    direction: ominous
+- beat: the gods go to Brahma, who sends them to the sage Dadhichi for his bones
+  emotion: -0.4
+  intensity: 0.5
+  colors: ['#1A1430', '#E8C070', '#3A5A9E']
+  feel: {indra: sorrow, brahma: stern}
+  moments:
+  - id: brahma
+    say: हारकर देवता, इंद्र के साथ ब्रह्मा के पास पहुँचे। ब्रह्मा बोले, एक महान ऋषि हैं, दधीचि। उनके पास जाओ।
+    facts: [tobrahma, dadhicha]
+    direction: grave
+  - id: bones
+    say: तीनों लोकों की भलाई के लिए, उनसे उनकी हड्डियाँ माँगो। उन्हीं से बने हथियार से, इंद्र वृत्र को मारेंगे।
+    facts: [bones, weapon]
+    direction: solemn
+- beat: across the Saraswati, the quiet hermitage among trees and creepers
+  emotion: 0.3
+  intensity: 0.3
+  colors: ['#10241A', '#7FB070', '#E8D8A0']
+  feel: {dadhichi: calm}
+  moments:
+  - id: hermitage
+    say: देवता सरस्वती नदी के पार, दधीचि के आश्रम पहुँचे। पेड़ों और बेलों से घिरा, एक शांत आश्रम।
+    facts: [hermitage]
+    direction: calm
+- beat: Indra bows and asks the sage for his bones; the weight of it
+  emotion: -0.3
+  intensity: 0.6
+  colors: ['#10241A', '#E8D8A0', '#3A5A9E']
+  feel: {indra: shame, dadhichi: calm}
+  moments:
+  - id: asked
+    say: इंद्र ने सिर झुकाकर कहा, हे ऋषि, हमें अपनी हड्डियाँ दे दीजिए। उनसे मैं अपना वज्र बनाऊँगा।
+    facts: [asked]
+    direction: hesitant
+  - id: weight
+    say: एक जीते जागते ऋषि से, उनका शरीर माँगा जा रहा था।
+    facts: [asked, bones]
+    direction: hushed
+- beat: Dadhichi agrees, turns his mind to Shiva and gives up his life
+  emotion: 0.1
+  intensity: 0.9
+  colors: ['#0C1428', '#F2E6C8', '#9FD7FF']
+  feel: {dadhichi: content, indra: sorrow}
+  moments:
+  - id: agree
+    say: दधीचि बोले, जिसमें तुम्हारा भला हो, वही करूँगा। ये शरीर मैं ख़ुद त्याग दूँगा।
+    facts: [agree]
+    direction: serene
+  - id: renounce
+    say: उन्होंने शिव का ध्यान किया... और उसी पल, अपने प्राण त्याग दिए।
+    facts: [meditate, renounce]
+    direction: hushed
+- beat: the craftsman shapes the spine into the vajra; Indra takes it with joy and respect
+  emotion: 0.4
+  intensity: 0.7
+  colors: ['#1A0E08', '#FF9A3A', '#FFE6A0']
+  feel: {tvashtri: resolve, indra: awe}
+  moments:
+  - id: smith
+    say: देवता उनकी हड्डियाँ लेकर, देवताओं के शिल्पी के पास गए। उसने बड़े जतन से, रीढ़ की हड्डी से एक भयंकर हथियार
+      गढ़ा।
+    facts: [smith, vajra, spine]
+    direction: reverent
+  - id: vajra
+    say: यही था वज्र। इंद्र ने उसे खुशी और आदर से थाम लिया।
+    facts: [vajra, took]
+    direction: proud
+- beat: Vritra fills earth and sky; Indra hurls the vajra and the demon falls; the gods rejoice
+  emotion: 0.6
+  intensity: 1.0
+  colors: ['#08060E', '#9FD7FF', '#E04A2A']
+  feel: {indra: resolve, vritra: fear}
+  moments:
+  - id: strike
+    say: वृत्र धरती से आकाश तक फैला खड़ा था। इंद्र ने पूरी ताक़त से, उस पर वज्र चला दिया।
+    facts: [huge, hurled]
+    direction: rising
+  - id: fell
+    say: वज्र लगते ही, वो विशाल असुर औंधे मुँह गिर पड़ा। देवता खुशी से इंद्र की जय जयकार करने लगे।
+    facts: [fell, head, joy]
+    direction: triumphant
+- beat: 'and truly: the victory was the sage''s, and the medal carries his vajra'
+  emotion: 0.6
+  intensity: 0.5
+  colors: ['#120C08', '#C9A24A', '#F2E6C8']
+  feel: {dadhichi: content, indra: awe}
+  moments:
+  - id: truly
+    say: पर ये जीत, एक ऋषि के त्याग से मिली थी। इसीलिए परमवीर चक्र की रचना करते समय, दधीचि को याद किया गया।
+    facts: [designer, medal-why]
+    direction: reflective
+  - id: medal
+    say: आज भी, देश के सबसे बड़े वीरों के सीने पर, उसी त्याग का निशान चमकता है।
+    facts: [medal, medal-why]
+    direction: proud
+- beat: the curtain closes
+  emotion: 0.5
+  intensity: 0.3
+  colors: ['#120C08', '#C9A24A']
+  feel: {dadhichi: neutral}
+  moments:
+  - id: moral
+    say: सबसे बड़ा हथियार ताक़त से नहीं, त्याग से बनता है।
+    kind: telling
+    direction: wise
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm

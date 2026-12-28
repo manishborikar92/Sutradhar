@@ -3,25 +3,27 @@
 # How the film was made stays out: AI narration is declared through YouTube's own setting. The
 # sources and the hashtags line are added to the description for you. `python -m sutradhar run`
 # checks it, draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
-title: ""                 # 20-100 characters: the pick from title_options
-title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
-keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
+title: "Shvetaketu aur namak: pita ne paani se samjhaya tat tvam asi"
+title_options:
+  - "Shvetaketu aur namak: pita ne paani se samjhaya tat tvam asi"
+  - "Saare Ved padhkar lauta beta, Uddalaka ke ek sawaal par chup ho gaya"
+  - "Tat tvam asi ka matlab: Uddalaka, Shvetaketu aur namak ki ek dali"
+keywords: ["Shvetaketu", "Uddalaka", "tat tvam asi", "tattvamasi", "Chandogya Upanishad", "namak", "Upanishad"]
 description: |
-
-# ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
-#   before "more". Then two or three sentences on what the story is.
-pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
-tags: []                  # a few search phrases: the story, its characters, its text
-hashtags: []              # 2-5, one word each; the format's own first (config.yaml release.format_hashtag)
-thumbnail:                # a Hinglish lockup in the upper sky, in the film's own shape, drawn captions off (`python -m sutradhar thumbnail <slug>`)
-  eyebrow: ""             # optional short Hinglish story tag for the gold top pill, such as the text it comes from
-  headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
-  kicker: ""              # optional short Hinglish context pill below the headline, such as who faces whom
-  options:                # three frames, at least a second apart: hero shot, two-shot/confrontation, payoff
-    - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), eyebrow/headline/kicker overrides
-    - {t: 1.0}
-    - {t: 2.0}
-  pick: 1                 # which option becomes the cover.jpg
+  Shvetaketu barah saal padhkar lauta, use laga ab sab aata hai, aur pita Uddalaka ne bas ek sawaal poochha.
+  Jawab kisi Ved mein nahi mila. Pita ne namak ki ek dali di aur kaha, ise paani mein daal do, subah aana. Subah namak kahin nahi tha, par upar se, beech se, neeche se, har ghoont namkeen thi. Usi paani se bete ne jaana tat tvam asi ka matlab. Aur samudra mein ghula namak agar poori zameen par bichha dein, to parat paanch sau foot se bhi moti hogi.
+pinned_comment: "Pita seedhe jawab de sakte the, par unhone raat bhar ruk kar namak chakhwaya. Aapko koi baat kisne aise hi karke sikhayi thi?"
+tags: ["Shvetaketu ki kahani", "Uddalaka aur Shvetaketu", "tat tvam asi ka matlab", "Chandogya Upanishad ki kahani", "namak aur paani ki kahani", "Upanishad ki kahaniyan", "samudra mein namak"]
+hashtags: ["#Shorts", "#Upanishad", "#TatTvamAsi", "#Shvetaketu"]
+thumbnail:
+  eyebrow: "Chandogya Upanishad"
+  headline: "Namak Kahan Gaya?"
+  kicker: "Shvetaketu Aur Uddalaka"
+  options:
+    - {t: 2.3}
+    - {t: 58.2, headline: "Dikha Nahi, Par Tha!", kicker: "Shvetaketu Aur Namak"}
+    - {t: 26.4, headline: "Bas Ek Sawaal", kicker: "Uddalaka Aur Shvetaketu"}
+  pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
   digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
   answers: {}             # question: {ok: true|false, note: what in the text shows it}

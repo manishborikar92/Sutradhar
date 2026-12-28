@@ -1,11 +1,12 @@
-# The one source of time for the picture and the sound. Write it after the narration is recorded:
-# `python -m sutradhar voice times <slug>` lists every word's time.
+# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
+# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
+# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
+# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
 bpm: 66
 beats_per_bar: 4
 offset: 0.0
 sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
 cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, t, type: strike, material: wood, priority: story, sync: word, line: <id>, word: <token> }
-texts: []         # - { id: <script line id>, t0, t1, text, kind: subtitle|title|caption }
-pauses: []        # - { start, end, depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
+events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
+pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
 bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }

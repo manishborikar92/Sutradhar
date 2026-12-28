@@ -183,12 +183,16 @@ def test_withdrawing_a_film_frees_its_story(led):
 
 
 # ------------------------------------------------------------------ topic research
-def test_topic_research_ranks_by_score_and_drops_made_and_weak_stories(made):
+def test_topic_research_follows_the_reader_and_drops_made_and_unsourced_stories(made):
     research = load_research(TOPICS)
+    next(p for p in research.proposals if p.story.id == "ekalavya").sources[0].primary = False
     picks = select(made, research)
     assert [p.id for p in picks] == ["kaliya", "gajendra-moksha", "ekalavya"]
-    assert picks[0].ok and picks[1].ok and not picks[2].ok  # ekalavya's accuracy is under the floor
-    assert any("accuracy" in w for w in picks[2].why)
+    assert picks[0].ok and picks[1].ok and not picks[2].ok  # no primary text is quoted for it
+    assert any("primary text" in w for w in picks[2].why)
+    asked = []
+    turned = lambda able: asked.extend(p.story.id for p in able) or ["gajendra-moksha", "kaliya"]  # noqa: E731
+    assert choose(made, research, order=turned)[0].story.id == "gajendra-moksha" and "ekalavya" not in asked
     chosen, _ = choose(made, research)
     assert chosen.story.id == "kaliya"
     assert choose(made, research, pick="gajendra-moksha")[0].story.id == "gajendra-moksha"
@@ -198,23 +202,18 @@ def test_topic_research_ranks_by_score_and_drops_made_and_weak_stories(made):
     assert choose(made, research)[0].story.id == "gajendra-moksha"  # kaliya is now made
 
 
-def test_a_recent_lead_or_source_lowers_a_proposal(led):
+def test_a_recent_lead_or_source_moves_a_proposal_down(led):
     research = load_research(TOPICS)
-    before = {p.id: p.score for p in select(led, research)}
+    before = {p.id: p.place for p in select(led, research)}
     make(led, "dhruva")  # a recent film whose first source is the Bhagavata Purana
-    after = {p.id: p.score for p in select(led, research)}
-    assert after["gajendra-moksha"] < before["gajendra-moksha"] and after["ekalavya"] == before["ekalavya"]
+    after = {p.id: p.place for p in select(led, research)}
+    assert after["gajendra-moksha"] > before["gajendra-moksha"] and after["ekalavya"] == before["ekalavya"]
 
 
-def test_topic_research_must_quote_its_sources_and_score_every_measure(tmp_path):
+def test_topic_research_must_quote_its_sources(tmp_path):
     data = yaml.safe_load(TOPICS.read_text(encoding="utf-8"))
     data["proposals"][0]["sources"][0]["quote"] = ""
     bad = tmp_path / "t.yaml"
-    bad.write_text(yaml.safe_dump(data), encoding="utf-8")
-    with pytest.raises(ValueError):
-        load_research(bad)
-    data = yaml.safe_load(TOPICS.read_text(encoding="utf-8"))
-    del data["proposals"][0]["scores"]["hook"]
     bad.write_text(yaml.safe_dump(data), encoding="utf-8")
     with pytest.raises(ValueError):
         load_research(bad)
@@ -233,6 +232,7 @@ def test_ledger_commands(monkeypatch, root, capsys):
     assert cli.main(["ledger", "pause", "--why", "holiday week, nothing goes out"]) == 0
     assert Ledger.load(root).control.paused
     assert cli.main(["ledger", "resume"]) == 0
+    monkeypatch.setattr(cli, "order_topics", lambda root, path, able: [p.story.id for p in able])
     assert cli.main(["topics", str(TOPICS)]) == 0
     capsys.readouterr()
 

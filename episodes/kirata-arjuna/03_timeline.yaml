@@ -223,37 +223,31 @@ events:
   type: chop
   gain: 0.45
 - id: hunter-comes
-  t: 23.78
   type: soul
   sync: word
   line: guise
   word: किरात
 - id: huntress-comes
-  t: 29.02
   type: soul
   sync: word
   line: guise
   word: शिकारिन
 - id: demon
-  t: 32.58
   type: rumble
   sync: word
   line: boar
   word: दानव
 - id: boar-springs
-  t: 34.94
   type: stamp
   sync: word
   line: boar
   word: झपटा
 - id: bow-drawn
-  t: 36.5
   type: cloth
   sync: word
   line: stop
   word: तान
 - id: hunter-calls
-  t: 38.78
   type: step
   sync: word
   line: stop
@@ -262,20 +256,17 @@ events:
   t: 44.52
   type: bow
 - id: both-hit
-  t: 44.94
   type: impact
   priority: story
   sync: word
   line: both
   word: लगे
 - id: boar-falls
-  t: 46.74
   type: thud
   sync: word
   line: both
   word: ढेर
 - id: mine
-  t: 49.54
   type: step
   sync: word
   line: claim
@@ -310,25 +301,21 @@ events:
   type: chop
   gain: 0.4
 - id: quiver-empty
-  t: 66.58
   type: wood
   sync: word
   line: quiver
   word: ख़ाली
 - id: bow-blow
-  t: 70.74
   type: impact
   sync: word
   line: gandiva
   word: वार
 - id: bow-snatched
-  t: 73.14
   type: whoosh
   sync: word
   line: gandiva
   word: छीन
 - id: sword-breaks
-  t: 76.38
   type: clink
   priority: story
   sync: word
@@ -338,86 +325,72 @@ events:
   t: 78.34
   type: chop
 - id: stone-breaks
-  t: 78.94
   type: rumble
   sync: word
   line: sword
   word: बेकार
 - id: grapple
-  t: 80.26
   type: thud
   sync: word
   line: fall
   word: हाथापाई
 - id: crushed
-  t: 82.94
   type: rumble
   sync: word
   line: fall
   word: दबाया
 - id: faints
-  t: 85.14
   type: thud
   sync: word
   line: fall
   word: गिर
 - id: clay-made
-  t: 90.42
   type: step
   sync: word
   line: clay
   word: बनाए
 - id: garland-laid
-  t: 91.7
   type: cloth
   sync: word
   line: clay
   word: चढ़ा
 - id: garland-seen
-  t: 96.0
   type: chime
   priority: story
   sync: word
   line: garland
   word: सिर
 - id: at-his-feet
-  t: 99.36
   type: step
   sync: word
   line: feet
   word: गिर
 - id: revealed
-  t: 100.44
   type: soul
   sync: word
   line: feet
   word: महादेव
 - id: embrace
-  t: 105.8
   type: cloth
   sync: word
   line: courage
   word: गले
 - id: astra-comes
-  t: 111.94
   type: soul
   sync: word
   line: pashupat
   word: पाशुपत
 - id: astra-given
-  t: 112.82
   type: chime
   sync: word
   line: pashupat
   word: दिया
 - id: poem
-  t: 123.18
   type: chime
   sync: word
   line: truly
   word: किरातार्जुनीय
 - id: stands-again
-  t: 129.32
   type: step
   sync: word
   line: moral
@@ -425,117 +398,6 @@ events:
 - id: curtain-moves
   t: 136.4
   type: cloth
-texts:
-- id: hook
-  t0: 0.18
-  t1: 8.32
-  text: अर्जुन तीर पर तीर चला रहा था, और सामने खड़ा एक शिकारी, ज़रा भी नहीं हिल रहा था। आख़िर कौन था वो?
-  kind: caption
-- id: title
-  t0: 8.54
-  t1: 10.14
-  text: अर्जुन और वो शिकारी
-  kind: caption
-- id: why
-  t0: 10.28
-  t1: 17.02
-  text: युद्ध होना था, और अर्जुन को चाहिए थे दिव्य अस्त्र। वो हिमालय पर महादेव की तपस्या करने लगा।
-  kind: caption
-- id: penance
-  t0: 17.2
-  t1: 21.62
-  text: इतनी कठिन तपस्या, कि आख़िर में बस हवा पर जीता रहा।
-  kind: caption
-- id: guise
-  t0: 21.98
-  t1: 30.54
-  text: तब महादेव ने एक किरात, यानी पहाड़ी शिकारी का रूप लिया। और देवी पार्वती, शिकारिन बनकर साथ चलीं।
-  kind: caption
-- id: boar
-  t0: 30.86
-  t1: 35.24
-  text: उसी समय, मूक नाम का एक दानव, सूअर बनकर अर्जुन को मारने झपटा।
-  kind: caption
-- id: stop
-  t0: 35.62
-  t1: 41.5
-  text: अर्जुन ने धनुष तान लिया। तभी शिकारी बोला, रुको! इस पर पहले मैंने निशाना साधा है।
-  kind: caption
-- id: both
-  t0: 41.74
-  t1: 47.38
-  text: पर अर्जुन नहीं रुका। दोनों के तीर एक ही पल लगे, और सूअर वहीं ढेर हो गया।
-  kind: caption
-- id: claim
-  t0: 47.62
-  t1: 55.08
-  text: अर्जुन बोला, ये शिकार मेरा था! शिकारी ने कहा, मेरा था। दम है, तो मुझ पर तीर चलाओ।
-  kind: caption
-- id: unhurt
-  t0: 55.38
-  t1: 61.5
-  text: अर्जुन ने बाणों की झड़ी लगा दी। पर शिकारी पहाड़ की तरह खड़ा रहा, एक घाव तक नहीं।
-  kind: caption
-- id: quiver
-  t0: 61.82
-  t1: 67.28
-  text: अग्निदेव के दिए तरकश, जिनके तीर कभी ख़त्म नहीं होते थे, ख़ाली हो गए।
-  kind: caption
-- id: gandiva
-  t0: 67.54
-  t1: 73.6
-  text: अर्जुन ने अपने धनुष, गांडीव से ही वार किया। शिकारी ने वो धनुष भी छीन लिया।
-  kind: caption
-- id: sword
-  t0: 73.94
-  t1: 79.46
-  text: तलवार चलाई, तो वो शिकारी के सिर से टकराकर टूट गई। पेड़ और पत्थर भी बेकार गए।
-  kind: caption
-- id: fall
-  t0: 79.7
-  t1: 85.62
-  text: आख़िर हाथापाई हुई, और शिकारी ने ऐसा दबाया, कि अर्जुन बेहोश होकर गिर पड़ा।
-  kind: caption
-- id: clay
-  t0: 85.86
-  t1: 92.16
-  text: होश आया, तो उसने महादेव को याद किया। मिट्टी के शिव बनाए, और माला चढ़ा दी।
-  kind: caption
-- id: garland
-  t0: 92.42
-  t1: 96.8
-  text: फिर उसने नज़र उठाई। वही माला, उस शिकारी के सिर पर सजी थी!
-  kind: caption
-- id: feet
-  t0: 97.12
-  t1: 103.82
-  text: अर्जुन समझ गया, और पैरों में गिर पड़ा। महादेव, अनजाने में आपसे लड़ा, क्षमा करें।
-  kind: caption
-- id: courage
-  t0: 104.04
-  t1: 111.1
-  text: शिव मुस्कुराए, उसे गले लगाया, और बोले, तुम्हारे साहस और धीरज से मैं प्रसन्न हूँ।
-  kind: caption
-- id: pashupat
-  t0: 111.4
-  t1: 117.18
-  text: फिर अपना पाशुपत अस्त्र दिया, और चेताया, बिना बड़े कारण इसे कभी मत चलाना।
-  kind: caption
-- id: truly
-  t0: 117.46
-  t1: 125.88
-  text: और सच में, इसी भिड़ंत पर महाकवि भारवि ने पूरा महाकाव्य रच दिया, किरातार्जुनीय। अठारह अध्याय!
-  kind: caption
-- id: moral
-  t0: 126.14
-  t1: 132.74
-  text: अर्जुन वो लड़ाई हार गया था। पर हिम्मत नहीं हारा। और महादेव ने वही देखा।
-  kind: caption
-- id: curtain
-  t0: 132.92
-  t1: 136.26
-  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
-  kind: caption
 pauses:
 - start: 6.95
   end: 7.4

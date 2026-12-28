@@ -19,10 +19,31 @@ const { seaCliff } = await import('./theatre/sets/seacliff.mjs');
 const { sunSky } = await import('./theatre/sets/sunsky.mjs');
 const { lankaIsle, ashokaGrove } = await import('./theatre/sets/lanka.mjs');
 const { nearSun } = await import('./theatre/sets/nearsun.mjs');
+const { hermitage } = await import('./theatre/sets/hermitage.mjs');
+const { heavenWar } = await import('./theatre/sets/heavenwar.mjs');
+const { forge } = await import('./theatre/sets/forge.mjs');
+const { wideSky } = await import('./theatre/sets/widesky.mjs');
+const { ghats } = await import('./theatre/sets/ghats.mjs');
+const { seaShore, underSea, dryBed, shoals } = await import('./theatre/sets/seashore.mjs');
+const { seaCity, seaPalace } = await import('./theatre/sets/seacity.mjs');
+const { brahmaHall, brahmaEdge } = await import('./theatre/sets/brahmaloka.mjs');
+const { ageLand } = await import('./theatre/sets/ageland.mjs');
 const SETS = {
   cliff: (fr, t) => seaCliff(fr, t, { ground: H * 0.75 }), cave: (fr, t) => seaCliff(fr, t, { ground: H * 0.75, cave: W * 0.4, gold: 1 }),
   sky: (fr, t) => sunSky(fr, t, {}), falling: (fr, t) => sunSky(fr, t, { heat: 0.4, rise: -0.4 }), fire: (fr, t) => sunSky(fr, t, { heat: 1, bank: null }),
   isle: (fr, t) => lankaIsle(fr, t, {}), grove: (fr, t) => ashokaGrove(fr, t, { ground: H * 0.75 }), sun: (fr, t) => nearSun(fr, t, {}),
+  hermitage: (fr, t) => hermitage(fr, t, {}), river: (fr, t) => hermitage(fr, t, { hour: 'evening', home: null }),
+  waiting: (fr, t) => hermitage(fr, t, { hour: 'night' }), firstlight: (fr, t) => hermitage(fr, t, { hour: 'dawn' }), war: (fr, t) => heavenWar(fr, t, {}),
+  heaven: (fr, t) => heavenWar(fr, t, { mood: 'peace', ground: null }), forge: (fr, t) => forge(fr, t, {}),
+  dusk: (fr, t) => wideSky(fr, t, {}), earth: (fr, t) => wideSky(fr, t, { hour: 'dawn', ground: null, earth: H * 0.5 }),
+  sea: (fr, t) => wideSky(fr, t, { hour: 'fire', ground: null, sea: H * 0.62 }),
+  ghats: (fr, t) => ghats(fr, t, {}), step: (fr, t) => ghats(fr, t, { step: H * 0.8 }),
+  shore: (fr, t) => seaShore(fr, t, {}), under: (fr, t) => underSea(fr, t, {}), deep: (fr, t) => underSea(fr, t, { top: null }),
+  city: (fr, t) => seaCity(fr, t, {}), drowned: (fr, t) => seaCity(fr, t, { hour: 'night', lost: true }),
+  palace: (fr, t) => seaPalace(fr, t, {}), ruin: (fr, t) => seaPalace(fr, t, { hour: 'night', lost: true }),
+  lotus: (fr, t) => brahmaHall(fr, t, {}), rim: (fr, t) => brahmaEdge(fr, t, { days: 0.3 }),
+  krita: (fr, t) => ageLand(fr, t, { age: 0.5 }), kali: (fr, t) => ageLand(fr, t, { age: 3.5 }), turning: (fr, t) => ageLand(fr, t, { age: 1.95 }),
+  dry: (fr, t) => dryBed(fr, t, {}), shoals: (fr, t) => shoals(fr, t, {}),
 };
 const shot = (draw, cam = {}, t = 1) => {
   const fr = new Frame(); fr.begin(); fr.cam = { x: W / 2, y: H / 2, zoom: 1, ...cam };
@@ -110,3 +131,27 @@ def test_a_bird_is_a_subject_a_thumbnail_can_frame():
         assert b["key"] and x0 < b["headC"][0] < x1 and y0 < b["headC"][1] - b["headR"]
         assert 380 < y1 - y0 < 800, b
     assert abs(birds[0]["box"][3] - 1400) < 40, "a standing bird reaches the ground"
+
+
+def test_the_bull_is_seen_to_be_vishnu_and_the_three_cities_can_become_one():
+    """The bull says whose shape it is, all of it in the frame; joined, the cities stand on one another, each lord on his own."""
+    seen = node(
+        [1080, 1920],
+        """
+      const { creature } = await import('./theatre/stage/puppet.mjs');
+      const { vishnuBull } = await import('./theatre/cast/index.mjs');
+      const { threeAsOne, round } = await import('./theatre/props/cities.mjs');
+      const fr = shot((f) => { wideSky(f, 1, {}); creature(f, vishnuBull(), { t: 0 }, { x: 460, ground: 1500, scale: 1.4 }); });
+      const at = (join) => { const y = {}; shot((f) => {
+          f.ctx.setTransform(1, 0, 0, 1, 540, 1200);
+          const from = round(0.1, { at: [0, 0], rx: 200, ry: 100, s: 0.4 });
+          const lords = (k) => { const m = f.ctx.getTransform(); y[k] = [Math.round(m.e), Math.round(m.f)]; };
+          threeAsOne(f, f.ctx, 0.8, 1, { join, from, lords });
+        });
+        return y; };
+      console.log(JSON.stringify({ who: fr.subjects.map((q) => q.id), apart: at(0), one: at(1) }));""",
+    )
+    assert seen["who"] == ["vishnu"]
+    apart, one = (list(seen[k].values()) for k in ("apart", "one"))
+    assert len({x for x, _ in one}) == 1 and one[0][1] < one[1][1] < one[2][1], "gold over silver over iron, in one line"
+    assert len({x for x, _ in apart}) == 3

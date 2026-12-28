@@ -1,0 +1,9 @@
+# The advice this film goes against, and what it gains by it. A failed check marked "advice" passes
+# with a reason here, in a sentence; the owner reads these before the film is scheduled. A strict
+# check has no way round: fix the film.
+#
+# because:
+#   shot_pace: "the chase plays as one unbroken look, so the viewer runs with him"
+because:
+  ends_with_the_story: "the last line gives dharma, the name of the dog, its second meaning; the owner chose the script with it"
+  everyone_placed_is_seen: "for a breath only his hand and the dog's side fill the picture, so the viewer feels what he feels: it is alive"

@@ -1,0 +1,28 @@
+# Publisher: how the film appears on YouTube. Written in natural Hinglish for the viewer, about the
+# story. The sources and the hashtags line are added to the description; AI narration is declared
+# through YouTube's own setting. `python -m sutradhar run` checks it, draws the thumbnails and
+# writes episodes/<slug>/metadata.md (everything ready to copy).
+title: "Yudhishthira ne ek kutte ke liye swarg kyon thukraya?"
+title_options:
+  - "Yudhishthira ne ek kutte ke liye swarg kyon thukraya?"
+  - "Yudhishthira aur kutta: Mahabharat ki aakhiri yatra"
+  - "Swarg ka rath saamne tha, par Yudhishthira ruk gaye"
+keywords: ["Yudhishthira", "Mahabharat", "Pandav", "Indra", "Swarg", "Dharma"]
+description: |
+  Swarg ka rath saamne khada tha, bas ek shart thi: Yudhishthira is kutte ko yahin chhod dein.
+  Mahabharat ke ant mein Pandav aur Draupadi raajpaat chhodkar aakhiri yatra par nikalte hain, aur ek kutta unke peeche chal padta hai. Himalaya ke paar ek ek karke sab gir jaate hain. Jab Indra akele Yudhishthira ko lene aate hain, tab unke saath bas wahi kutta bacha hota hai.
+pinned_comment: "Agar swarg ka darwaza khula ho aur shart ho ki apne sabse wafadaar saathi ko bahar chhodna padega, to aap kya karte?"
+tags: ["Yudhishthira aur kutta", "Pandavon ki aakhiri yatra", "Mahaprasthanik Parva", "Mahabharat ki kahani", "Yudhishthira swarg", "Pandav swarg yatra", "Dharmaraj Yudhishthira"]
+hashtags: ["#Shorts", "#Mahabharat", "#Yudhishthira", "#Dharma"]
+thumbnail:
+  eyebrow: "Mahabharat"
+  headline: "Swarg Ya Kutta?"
+  kicker: "Yudhishthira Ka Faisla"
+  options:
+    - {t: 2.4}
+    - {t: 87.3, headline: "Ye Abhi Zinda Hai", kicker: "Yudhishthira Aur Kutta"}
+    - {t: 60.8, headline: "Kutta Nahi Chalega!", kicker: "Indra Ki Shart"}
+  pick: 2
+read:
+  digest: ""
+  answers: {}

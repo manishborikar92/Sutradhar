@@ -1,11 +1,10 @@
-"""Research and script gates: a line with no quoted fact behind it, or an ending that leaves
-the story open, fails."""
+"""The research gate: a film rests on facts copied word for word from its sources."""
 
 import pytest
 from conftest import SAMPLE_DIR
 
-from sutradhar.documents import Brief, Dossier, Script, load_all
-from sutradhar.gates import gate_research, gate_script
+from sutradhar.documents import Brief, Dossier, load_all
+from sutradhar.gates import gate_research
 
 SONS = "Your sire, O auspicious lady, shall obtain a hundred illustrious sons,"
 YEAR = "Satyavan was destined to die one year from that day"
@@ -41,20 +40,7 @@ def dossier(**kw) -> Dossier:
 
 
 def brief(**kw) -> Brief:
-    return Brief(**({"slug": "savitri", "topic": "Savitri", "story_id": "savitri-satyavan", "duration": 30} | kw))
-
-
-def script(lines, **kw) -> Script:
-    hooks = kw.pop("hooks_considered", ["क्या कोई मृत्यु से जीत सकता है?", "यमराज के द्वार पर सावित्री", "सत्यवान के प्राणों की लड़ाई"])
-    return Script(**({"lines": lines, "hooks_considered": hooks, "ending": "she walks home beside him at dawn"} | kw))
-
-
-GOOD = [
-    {"id": "l1", "kind": "framing", "text": "क्या कोई मृत्यु से जीत सकता है"},
-    {"id": "l2", "text": "सावित्री ने कहा, जहाँ मेरे पति जाएँगे, मैं भी वहीं जाऊँगी।", "facts": ["follow"]},
-    {"id": "l3", "text": "नारद ने कहा था, एक वर्ष में सत्यवान की मृत्यु होगी।", "facts": ["year"]},
-    {"id": "l4", "text": "यम ने सौ पुत्रों का वरदान दिया, और सत्यवान लौट आए।", "facts": ["sons"]},
-]
+    return Brief(**({"slug": "savitri", "topic": "Savitri", "story_id": "savitri-satyavan"} | kw))
 
 
 def test_a_sourced_dossier_passes():
@@ -86,76 +72,10 @@ def test_only_retellings_fail():
     assert not gate_research(d, brief()).checks["has_primary_text"][0]
 
 
-def test_a_script_resting_on_quoted_facts_passes():
-    g = gate_script(script(GOOD), dossier(), brief(), 30)
-    assert g.passed, g.failures()
-
-
-def test_a_line_with_no_quoted_fact_fails():
-    bad = [*GOOD[:3], {"id": "l4", "text": "यम ने हार मान ली और सत्यवान लौट आए।"}]
-    g = gate_script(script(bad), dossier(), brief(), 30)
-    assert not g.checks["every_fact_quoted"][0]
-
-
-def test_an_unknown_fact_id_fails():
-    bad = [*GOOD[:3], {"id": "l4", "text": "सत्यवान लौट आए।", "facts": ["made-up"]}]
-    assert not gate_script(script(bad), dossier(), brief(), 30).checks["facts_exist_in_dossier"][0]
-
-
-def test_a_number_no_fact_contains_fails():
-    bad = [*GOOD[:3], {"id": "l4", "text": "यम ने 7 वरदान दिए।", "facts": ["sons"]}]
-    assert not gate_script(script(bad), dossier(), brief(), 30).checks["numbers_from_sources"][0]
-
-
-@pytest.mark.parametrize(
-    "last",
-    ["आगे क्या हुआ, जानिए अगले भाग में।", "क्या यम मान जाएँगे?", "और फिर…", "To be continued in part 2"],
-)
-def test_a_cliffhanger_fails(last):
-    lines = [*GOOD[:3], {"id": "l4", "text": last, "facts": ["sons"]}]
-    g = gate_script(script(lines), dossier(), brief(), 30)
-    assert not g.passed
-    assert not (g.checks["no_cliffhanger"][0] and g.checks["ending_resolves"][0])
-
-
-def test_a_script_without_a_dossier_fails():
-    assert not gate_script(script(GOOD), None, brief(), 30).checks["dossier_exists"][0]
-
-
-def test_sparse_narration_is_valid_but_voice_requires_spoken_lines():
-    sc = script(GOOD)
-    assert gate_script(sc, dossier(), brief(voice=True), 90).passed
-    for line in sc.lines:
-        line.kind = "caption"
-    assert not gate_script(sc, dossier(), brief(voice=True), 90).checks["has_spoken_lines"][0]
-
-
-def test_the_sample_film_s_dossier_and_script_pass():
+def test_the_sample_film_s_dossier_passes():
     d = load_all(SAMPLE_DIR)
     g = gate_research(d["research"], d["brief"])
     assert g.passed, g.failures()
     assert len({f.source for f in d["research"].facts}) >= 2
     tale = " ".join((SAMPLE_DIR / "01_research" / "source.md").read_text(encoding="utf-8").split())
     assert all(" ".join(f.quote.split()) in tale for f in d["research"].facts), "every quote is word for word"
-    assert gate_script(d["script"], d["research"], d["brief"], d["brief"].duration).passed
-
-
-def test_retention_script_gates_reject_weak_hooks_cliches_and_overstuffed_lines():
-    few_hooks = gate_script(script(GOOD, hooks_considered=["only one"]), dossier(), brief(), 30)
-    assert not few_hooks.checks["hooks_considered"][0]
-
-    cliche_lines = [{"id": "l1", "text": "एक बार की बात है, सावित्री जंगल गईं।", "facts": ["follow"]}, *GOOD[1:]]
-    cliche = gate_script(script(cliche_lines), dossier(), brief(), 30)
-    assert not cliche.checks["no_cliche_opening"][0]
-
-    crowded = gate_script(script(GOOD), dossier(), brief(duration=10), 10)
-    assert not crowded.checks["spoken_duration_fits"][0]
-
-
-def test_recorded_takes_replace_the_spoken_estimate():
-    # an estimate keeps a script from outgrowing its film before recording; once recorded, the film
-    # need only hold the takes, so its length can end close behind the last line
-    crowded = script(GOOD)
-    assert not gate_script(crowded, dossier(), brief(duration=10), 10).checks["spoken_duration_fits"][0]
-    assert gate_script(crowded, dossier(), brief(duration=10), 10, spoken_end=8.2).checks["spoken_duration_fits"][0]
-    assert not gate_script(crowded, dossier(), brief(duration=10), 10, spoken_end=10.6).checks["spoken_duration_fits"][0]

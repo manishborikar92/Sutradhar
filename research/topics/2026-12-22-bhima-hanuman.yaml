@@ -55,13 +55,6 @@ proposals:
     ref: page
     url: https://myoksha.com/hanuman-chatti/
     quote: ''
-  scores: {hook: 5, curiosity: 4, originality: 3, accuracy: 5, visual: 5}
-  reasons:
-    hook: the strongest man of his age beaten by an old monkey's tail
-    curiosity: how can a tail not be lifted, and who is the monkey
-    originality: known and loved, but less often told whole, with the ocean leap Bhima boasts of to Hanuman's face
-    accuracy: the whole meeting is told at length in Vana Parva 146-150
-    visual: a golden lotus, a crashing forest, a tail that will not move, a monkey growing to a mountain, a flag
   risks:
   - popular tellings have Bhima carry a mace and add more talk; the text gives him a bow here
   - that Hanuman Chatti is the place is local belief, told as belief
@@ -91,13 +84,6 @@ proposals:
     url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
     quote: Then Hanuman placed on Sugriva's neck a garland of flowers.
     primary: true
-  scores: {hook: 4, curiosity: 4, originality: 3, accuracy: 5, visual: 4}
-  reasons:
-    hook: an archer who cannot shoot because two men look alike
-    curiosity: what will tell them apart
-    originality: known to Ramayana viewers
-    accuracy: told plainly in the Ramopakhyana
-    visual: a duel with trees, a garland, one arrow
   risks:
   - a killing from hiding that many argue about; hard to close in under three minutes
   - no firm real-world tie
@@ -127,13 +113,6 @@ proposals:
     url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
     quote: it is better to die at the hands of one that
     primary: true
-  scores: {hook: 4, curiosity: 4, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: a villain who knows he is walking to his death
-    curiosity: why go
-    originality: his side of the story is seldom told
-    accuracy: told in the Ramopakhyana
-    visual: a golden deer, a forest chase
   risks:
   - ends in Sita's abduction, a dark close for a short
 rejected:

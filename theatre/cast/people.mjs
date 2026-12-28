@@ -10,7 +10,7 @@ export const villager = character({
   skin: '#b98a5a',
   hair: { color: '#1d1611' },
   face: { moustache: 1 },
-  garment: { color: '#c9b48a', border: '#8a6a3a', pleat: '#8a6a3a' },
+  garment: { color: '#93a07c', border: '#6a4a2a', pleat: '#6a4a2a' },
 });
 
 export const bharavi = character({
@@ -34,4 +34,17 @@ export const villagerWoman = character({
   hair: { color: '#1d1611', style: 'veil', length: 170 },
   face: { noseRing: true },
   garment: { color: '#8a5a3a', border: '#c9a25a', pleat: '#c9a25a' },
+});
+
+export const villagerElder = character({
+  id: 'villager-elder',
+  about: 'An old man of a village, bent on his staff.',
+  kin: 'people',
+  crowd: true,
+  skin: '#a87a52',
+  hair: { color: '#d8d0c2', style: 'curls', length: 6, brow: true },
+  face: { moustache: 0.8, beard: { color: '#e2dacb', style: 'short' } },
+  garment: { color: '#c8b48a', border: '#8a4a3a', pleat: '#8a4a3a' },
+  holds: { B: 'staff' },
+  build: { chest: 0.92, waist: 0.94, limb: 0.88 },
 });

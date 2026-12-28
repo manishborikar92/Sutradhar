@@ -44,9 +44,11 @@ function sea(c, y) {
 }
 
 const edgeAt = (x, ground) => ground - (120 + Math.sin(x / (260 * U)) * 18 + Math.sin(x / (97 * U)) * 6) * U;
-function sand(c, ground) {
+const NIGHT_SAND = ['#5f7488', '#8a8478', '#7a6a5c', '#241e30'];
+/** The beach, wet along the water's edge and paler above it. tones: from the wet sand down to the nearest. */
+export function sand(c, ground, tones = NIGHT_SAND) {
   c.beginPath(); c.moveTo(-PAD, H + PAD); for (let x = -PAD; x <= W + PAD; x += 20) c.lineTo(x, edgeAt(x, ground)); c.lineTo(W + PAD, H + PAD); c.closePath();
-  c.fillStyle = fall(c, ground - 130 * U, H + 60 * U, [[0, '#5f7488'], [0.12, '#8a8478'], [0.36, '#7a6a5c'], [1, '#241e30']]); c.fill();
+  c.fillStyle = fall(c, ground - 130 * U, H + 60 * U, [[0, tones[0]], [0.12, tones[1]], [0.36, tones[2]], [1, tones[3]]]); c.fill();
   const r = prng(19);
   for (let i = 0; i < 70 * MANY; i++) { // ripples the wind has left
     const q = r(), y = ground + (-70 + q * 460) * U, x = -PAD + r() * LW, w = (60 + r() * 150) * U * (0.6 + q);
@@ -67,14 +69,14 @@ export function starWheel(c, turn, at = [W * 0.5, H * 0.3]) {
   c.restore();
 }
 
-/** The long wash of the sea up the sand and back. */
-function surf(fr, t, ground, light) {
+/** The long wash of the sea up the sand and back. foam: its edge, over water of the colour `water`. */
+export function surf(fr, t, ground, light, { foam = tint('#7088a8', '#f4f2e4', light), water = '#3a6484' } = {}) {
   const c = fr.ctx, wash = Math.sin(t * 0.9) * 0.5 + 0.5;
   for (const [d, a, s] of [[0, 0.75, 0], [-30, 0.4, 1.7]]) {
     c.beginPath();
     for (let x = -120; x <= W + 120; x += 18) { const y = edgeAt(x, ground) + (d + 6 + wash * 34 + Math.sin(x / 61 + t * 0.7 + s) * 7 + Math.sin(x / 23 + s * 3) * 4) * U; if (x === -120) c.moveTo(x, y); else c.lineTo(x, y); }
-    c.strokeStyle = rgba(tint('#7088a8', '#f4f2e4', light), a); c.lineWidth = (d ? 4 : 8) * U; c.lineJoin = 'round'; c.stroke();
-    if (!d) { c.lineTo(W + 120, ground - 190 * U); c.lineTo(-120, ground - 190 * U); c.closePath(); c.fillStyle = rgba('#3a6484', 0.32); c.fill(); }
+    c.strokeStyle = rgba(foam, a); c.lineWidth = (d ? 4 : 8) * U; c.lineJoin = 'round'; c.stroke();
+    if (!d) { c.lineTo(W + 120, ground - 190 * U); c.lineTo(-120, ground - 190 * U); c.closePath(); c.fillStyle = rgba(water, 0.32); c.fill(); }
   }
 }
 

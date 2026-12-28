@@ -123,7 +123,7 @@ def test_the_next_film_not_yet_researched_asks_for_its_research_only(root, led):
     led.roadmap = road([{"story": "never-seen", "tells": "Nala hears of Damayanti"}])
     led.save()
     res = O.run(root)
-    assert res["status"] == "needs_author" and res["stage"] == "ideate" and "Nala hears of Damayanti" in res["message"]
+    assert res["status"] == "needs_author" and res["stage"] == "start" and "Nala hears of Damayanti" in res["message"]
     assert "--pick never-seen" in res["next"] and not Ledger.load(root).videos
 
 
@@ -174,14 +174,14 @@ def test_a_withdrawn_film_is_made_again_in_its_own_folder(root, led):
     led.progress(slug, "withdrawn", "made private")
     led.save()
     st = O.load_state(root / "episodes" / slug, slug)
-    for s in ("voice", "make", "package"):
+    for s in ("voice", "make", "release"):
         st.stage(s).status = "done"
     O.save_state(root / "episodes" / slug, st)
     res = O.run(root)
     v = Ledger.load(root).video(slug)
     assert res["slug"] == slug and v.status == "in_production" and v.earlier == [{"id": "old"}] and "id" not in v.youtube
     st = O.load_state(root / "episodes" / slug, slug)
-    assert st.stage("voice").status == "done" and st.stage("make").status == st.stage("package").status == "pending"
+    assert st.stage("voice").status == "done" and st.stage("make").status == st.stage("release").status == "pending"
 
 
 # ------------------------------------------------------------------ the owner chooses the films, the agent their playlist

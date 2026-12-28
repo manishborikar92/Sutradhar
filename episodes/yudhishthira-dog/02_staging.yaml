@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: the offer
+    options:
+      - { id: one-line, idea: "from the side: the old man, the dog behind him and heaven's chariot on one line of snow, so we see at once what stands between whom", file: staging/offer-a.mjs, at: [1.2, 2.6] }
+      - { id: behind-the-dog, idea: "from behind the dog, large and near, with heaven small beyond it: we are the one who may be left", file: staging/offer-b.mjs, at: [1.2, 2.6] }
+      - { id: from-the-car, idea: "Indra fills the frame and we do not see whom he speaks to", file: staging/offer-c.mjs, at: [1.2, 2.6] }
+    pick: one-line
+    why: "the question needs three things seen at once: the king, the dog and the chariot. Behind the dog it is touching, but the king is lost; from the car nobody knows who is asked. The dog alone is the third shot, on the words that would leave it behind."
+  - beat: who the dog was
+    options:
+      - { id: under-his-hand, idea: "beside him: the light comes up under his hand, and then the hand rests on nothing", file: staging/change-a.mjs, at: [90.2, 91.8, 92.6] }
+      - { id: far-off, idea: "from far off: a light on the snow, small under the mountain, and two where there was one", file: staging/change-b.mjs, at: [90.2, 91.8, 92.6] }
+    pick: under-his-hand
+    why: "the shot before this one is his hand on a living dog, and the change has to happen to that hand. From far off it is a spectacle, and we would watch it instead of feeling it."

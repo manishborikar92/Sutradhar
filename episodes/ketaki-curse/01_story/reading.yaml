@@ -1,0 +1,52 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+script: 4ec2a35e10ff
+round: 1
+by: a clean helper
+stops: []
+whole:
+  retell: Brahma and Vishnu are fighting over who is supreme when an endless pillar of fire rises between them,
+    and they race to find its ends. Vishnu fails and comes back, but Brahma gets a falling ketaki flower to swear
+    that he saw the top. The pillar turns out to be Shiva, who strips Brahma of temples and bans the flower from
+    his worship.
+  chooser: Brahma chooses to lie rather than admit he failed, and it costs him his temples and festivals; the ketaki
+    chooses to back him and loses its place in Shiva's worship, but neither is shown finding the choice hard.
+  over_at: ban
+  cut:
+  - line: wonder
+    why: It only says they were amazed and asked what it was, which the pillar and their setting out already show.
+  - line: truly
+    why: It repeats the ban from line 17 and the hook from line 1, then sums up the story I have just watched.
+  - line: moral
+    why: It preaches a moral that the punishment has already made plain.
+  - line: curtain
+    why: It is a request to follow the channel and has nothing to do with the story.
+  confusing:
+  - line: search
+    why: Nobody says that whoever finds an end wins the quarrel, so the race and Vishnu's later bow have no stated
+      stakes.
+  - line: witness
+    why: The flower has just told the truth, and Brahma makes it his witness without asking, persuading or offering
+      anything.
+  - line: wrath
+    why: The sword rises with no clear hand on it, and Brahma falls, so I cannot tell whether he was struck or only
+      frightened.
+  - line: canopy
+    why: Shiva bans the flower and at once gives it a place in the canopy above him, which blurs the punishment
+      with no reason beyond its tears.
+  out_of_place: []
+  missing:
+  - 'Why the ketaki agrees to lie: what it wanted, feared or was promised.'
+  - A moment where Brahma sees he cannot reach the top and has to decide between admitting it and lying.
+  - What winning the search would mean, said before they set out.
+  - What Vishnu feels when he bows to a lie, and why he then weeps for the one who cheated him.
+  - A last image of the ketaki living with its loss, in place of a summary and a moral.
+  shape:
+    opening: question
+    turn: reveal
+    ending: request
+  verdict: rewrite
+  why: The film is about the ketaki's lie, yet the flower agrees to it in half a line with no motive or hesitation,
+    so its punishment does not move me and the last quarter only explains it.
+invented: []
+answers: {}

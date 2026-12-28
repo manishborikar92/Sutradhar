@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: "a bridge stretches over a dusk sea; its name is hidden"
+    options:
+      - { id: from-the-deck, idea: "standing on it: the stones run away from under our feet to the horizon", file: staging/open-a.mjs, at: [0.8, 2.6] }
+      - { id: from-the-side, idea: "the whole of it across the frame, low on the water, one man on it", file: staging/open-b.mjs, at: [0.8, 2.6] }
+      - { id: the-stranger, idea: "only a shape against the light, someone with tools on his back", file: staging/open-c.mjs, at: [0.8, 2.6] }
+    pick: from-the-deck
+    why: "the first line says the bridge was built for Rama, so the viewer should be on it, behind him, and feel how far it goes. The shape against the light is kept for five seconds later, when the question is asked, because it is the answer in plain sight."
+  - beat: "a light falls on one monkey in the ranks: Nala"
+    options:
+      - { id: found-in-the-crowd, idea: "the sleeping army, and a light coming down on one of them we have walked past since the start", file: staging/turn-a.mjs, at: [60.8, 61.6] }
+      - { id: pointed-out, idea: "the Ocean pointing at him over Rama's shoulder", file: staging/turn-b.mjs, at: [60.8, 61.6] }
+    pick: found-in-the-crowd
+    why: "the story is about a skill nobody had noticed, so the picture has to let us miss him first: he is one of ten, awake over his own work while they sleep, until the light picks him. A pointing hand would do the finding for us."

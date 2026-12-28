@@ -14,15 +14,17 @@ FRAME = 1 / 30
 
 ADVICE = frozenset({
     # how the story is laid out
-    "hook_in_film", "turn_in_film", "hooks_considered", "beats_have_colors",
+    "first_thought_lands", "a_silence", "no_line_said_twice", "ends_with_the_story", "scenes_have_colors",
     # how it is shot
     "shot_pace", "no_long_holds", "cuts_lead", "camera_moves_vary", "named_on_screen",
     "always_moving", "rarely_still", "frame_never_walled", "no_half_faces", "everyone_placed_is_seen",
     # how it looks and sounds
     "palette_size", "sound_world", "lead_in_ensemble", "cue_sync_within_one_frame",
     # how it sits beside the others
-    "unlike_recent_films",
+    "unlike_recent_stories", "unlike_recent_pictures",
 })  # fmt: skip
+# advice on how it is told, which has nothing more to say once the owner's script is recorded
+OF_THE_TELLING = ("first_thought_lands", "a_silence", "no_line_said_twice")
 MIN_REASON = 30  # characters: a reason says what the choice gives this film
 
 

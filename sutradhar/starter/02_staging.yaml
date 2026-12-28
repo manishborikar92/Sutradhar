@@ -4,7 +4,7 @@
 # The run draws them side by side; then set each scene's pick, and why it is the better picture.
 #
 # scenes:
-#   - beat: The arrow strikes            # a beat of 01_story/beats.yaml
+#   - beat: The arrow strikes            # a scene of 01_story/story.yaml, by its beat
 #     options:
 #       - { id: over-shoulder, idea: "we stand behind the archer and see what he sees", file: staging/strike-a.mjs, at: [21.4, 22.0] }
 #       - { id: from-the-boar, idea: "the arrow comes straight at us, the archer tiny behind it", file: staging/strike-b.mjs, at: [21.4, 22.0] }

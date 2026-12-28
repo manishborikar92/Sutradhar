@@ -42,13 +42,6 @@ proposals:
     ref: '1.1'
     quote: test quote
     primary: true
-  scores:
-    hook: 5
-    curiosity: 5
-    originality: 4
-    accuracy: 4
-    visual: 5
-  reasons: {}
 - story:
     id: gajendra-moksha
     title_en: Gajendra, the elephant saved by Vishnu
@@ -88,13 +81,6 @@ proposals:
     ref: '1.1'
     quote: test quote
     primary: true
-  scores:
-    hook: 4
-    curiosity: 4
-    originality: 4
-    accuracy: 4
-    visual: 4
-  reasons: {}
 - story:
     id: ekalavya
     title_en: Ekalavya's thumb
@@ -132,13 +118,6 @@ proposals:
     ref: '1.1'
     quote: test quote
     primary: true
-  scores:
-    hook: 4
-    curiosity: 3
-    originality: 3
-    accuracy: 2
-    visual: 3
-  reasons: {}
 rejected:
 - title: a tale with no written source
   why: no text could be found for it

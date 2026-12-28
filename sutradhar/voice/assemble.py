@@ -1,5 +1,5 @@
 """Lay the takes on the film's timeline: each spoken line starts speaking at its timeline
-text's t0 (the text with the same id as the script line). `audio/layered.py` mixes the takes by
+text's t0, which timing.py worked out from the takes. `audio/layered.py` mixes the takes by
 this placement, and the captions and the film's plates are timed to its word times.
 """
 
@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from ..config import config
 from ..documents import Script, Timeline
 from ..gates.common import GateResult
 from .takes import SPOKEN, TakeInfo
@@ -40,57 +39,16 @@ def place(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> tuple[lis
     return placed, missing
 
 
-def word_anchor(event, aligned):
-    matches = [a for w, a, _ in aligned.get(event.line, []) if w.strip(" ।,!?…:;.-") == event.word]
-    if len(matches) < event.occurrence or abs(matches[event.occurrence - 1] - event.t) > 0.015:
-        raise ValueError(f"{event.line}/{event.word} at {event.t}, found {matches}")
-    return matches[event.occurrence - 1]
-
-
-def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], duration: float, root=None) -> GateResult:
-    """Every spoken line has a take and a timeline slot it fits: no two lines talk over each
-    other, none runs past the film, and each caption stays up about as long as its line."""
-    tol = config(root)["voice_qa"]["fit_tolerance"] if root else config()["voice_qa"]["fit_tolerance"]
+def gate_voice_fit(script: Script, tl: Timeline, takes: dict[str, TakeInfo], duration: float) -> GateResult:
+    """Every spoken line has a take and a place in the film (timing.py lays them end to end)."""
     g = GateResult("voice")
     placed, missing = place(script, tl, takes)
     g.add("every_line_has_take_and_slot", not missing, "; ".join(missing))
-    aligned = film_words(script, tl, takes)
-    bad = []
-    for event in tl.events:
-        if event.sync != "word":
-            continue
-        try:
-            word_anchor(event, aligned)
-        except ValueError as error:
-            bad.append(str(error))
-    g.add("spoken_cue_alignment", not bad, str(bad))
-    over = [f"{a.take.id}->{b.take.id} by {a.end - b.speak:.2f} s" for a, b in zip(placed, placed[1:], strict=False) if a.end > b.speak + 1e-6]
-    g.add("lines_do_not_overlap", not over, f"move the later line or shorten the earlier: {over}")
-    early_off = [p.take.id for p in placed if p.caption[1] < p.end - 1 / 30]
-    g.add("caption_through_speech", not early_off, f"captions end before their spoken lines {early_off}")
     late = [f"{p.take.id} ends {p.end:.2f} s" for p in placed if p.end > duration + 1e-6]
     g.add("speech_inside_film", not late, f"film is {duration:.1f} s: {late}")
     early = [p.take.id for p in placed if p.start < 0]
     g.add("speech_after_start", not early, f"lines starting before 0 s: {early}")
-    long_ = [
-        f"{p.take.id}: speaks {p.end - p.speak:.2f} s, caption {p.caption[1] - p.caption[0]:.2f} s"
-        for p in placed
-        if (p.end - p.speak) > (p.caption[1] - p.caption[0]) * tol
-    ]
-    g.add("captions_cover_speech", not long_, f"lengthen these captions (t1) to the line: {long_}")
     return g
-
-
-def suggest_times(script: Script, takes: dict[str, TakeInfo], start: float = 0.0, gap: float | None = None) -> dict[str, tuple[float, float]]:
-    """Draft slots from the recordings. The editor chooses the final spacing."""
-    out, t = {}, start
-    for ln in script.lines:
-        tk = takes.get(ln.id)
-        if ln.kind in SPOKEN and tk is not None:
-            t = max(t, tk.lead)
-            out[ln.id] = (round(t, 3), round(t + tk.speech, 3))
-            t += tk.speech + (tk.tail if gap is None else gap)
-    return out
 
 
 def spoken_words(words):
@@ -109,5 +67,11 @@ def film_words(script: Script, tl: Timeline, takes: dict[str, TakeInfo]) -> dict
     aligned = {}
     for p in placed:
         if p.take.words:
-            aligned[p.take.id] = [[w, round(p.start + a, 3), round(p.start + b, 3)] for w, a, b in spoken_words(p.take.words)]
+            aligned[p.take.id] = words_of(p.take, p.speak)
     return aligned
+
+
+def words_of(take: TakeInfo, speak: float) -> list[list]:
+    """[[word, start, end], ...] in film time, for a take whose first word sounds at `speak`."""
+    start = speak - take.lead
+    return [[w, round(start + a, 3), round(start + b, 3)] for w, a, b in spoken_words(take.words)]

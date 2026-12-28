@@ -1,0 +1,183 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: बूढ़े बंदर की पूँछ
+about: Bhima, out to fetch a flower for Draupadi, cannot lift the tail of an old monkey lying on his path, and learns
+  it is his brother Hanuman, whom he had just boasted of.
+characters:
+- {id: bhima, want: the flowers; then to get past, change: from boasting strength to bowed head}
+- {id: hanuman, want: to keep his brother from harm on that path, change: from sick old monkey to his own great
+    form}
+- {id: draupadi, want: more of the lotus, change: none; she sends him on his way}
+- {id: arjuna, want: to win the war, change: none; seen with the monkey banner}
+scenes:
+- beat: a huge man strains at a monkey tail that lies across a forest path
+  emotion: 0.0
+  intensity: 0.8
+  colors: ['#0E2418', '#E8A040', '#F2E6C8']
+  feel: {bhima: [anger, surprise], hanuman: content}
+  moments:
+  - id: hook
+    say: दस हज़ार हाथियों जितना बल था भीम में। पर एक बूढ़े बंदर की पूँछ तक, उनसे नहीं उठी।
+    facts: [strength, both]
+    direction: intrigued
+- beat: title
+  emotion: 0.2
+  intensity: 0.3
+  colors: ['#0E2418', '#E8C070']
+  feel: {hanuman: calm}
+  moments:
+  - id: title
+    say: बूढ़े बंदर की पूँछ
+    kind: telling
+- beat: a golden thousand-petalled lotus drifts down; Draupadi asks for more
+  emotion: 0.5
+  intensity: 0.3
+  colors: ['#2A1A30', '#E8B0C0', '#FFD27A']
+  feel: {draupadi: love, bhima: [love, content]}
+  moments:
+  - id: lotus
+    say: पांडवों के वनवास में, हवा हज़ार पंखुड़ियों वाला कमल उड़ा लाई। द्रौपदी बोलीं, ऐसे और फूल ला दो।
+    facts: [lotus, ask]
+    direction: softly
+- beat: Bhima strides up the mountain forest, trees fall and birds fly
+  emotion: 0.1
+  intensity: 0.8
+  colors: ['#0E2418', '#3F7A3A', '#C9A46A']
+  feel: {bhima: [pride, resolve]}
+  moments:
+  - id: march
+    say: फूल खोजते भीम चल पड़े। पेड़ उखाड़ते, दहाड़ते हुए।
+    facts: [march]
+    direction: rousing
+- beat: the path through the plantain grove is barred by a lying monkey, who wakes and warns him
+  emotion: 0.0
+  intensity: 0.4
+  colors: ['#12301C', '#B8862E', '#E8E2D0']
+  feel: {bhima: [pride, surprise], hanuman: calm}
+  moments:
+  - id: monkey
+    say: आगे केले के घने वन में, एक बंदर लेटा था। पूरा रास्ता रोके।
+    facts: [lies]
+    direction: hushed
+  - id: wake
+    say: भीम ने हुंकार भरी। बंदर ने अधखुली आँखों से देखा, बीमार हूँ, क्यों जगाया?
+    facts: [shout, woke]
+    direction: drowsy
+  - id: gods
+    say: और आगे तो देवताओं का रास्ता है। लौट जाओ।
+    facts: [gods]
+    direction: calm
+- beat: Bhima orders him up, and will not step over him
+  emotion: -0.3
+  intensity: 0.6
+  colors: ['#1A1A0A', '#C24A2A', '#E8C070']
+  feel: {bhima: [pride, anger], hanuman: content}
+  moments:
+  - id: demand
+    say: भीम बोले, मैं पवनपुत्र भीम हूँ। रास्ता दो!
+    facts: [who, demand]
+    direction: proudly
+  - id: leapover
+    say: बंदर बोला, उठने की ताक़त नहीं है। जाना ही है, तो लाँघकर चले जाओ।
+    facts: [leapover]
+    direction: wearily
+  - id: refuse
+    say: भीम बोले, हर जीव में परमात्मा है, लाँघ नहीं सकता। वरना ऐसे लाँघ जाता, जैसे हनुमान ने समुद्र लाँघा था!
+    facts: [soul, boast]
+    direction: boastful
+- beat: asked who Hanuman is, Bhima praises his brother to his face; the monkey offers his tail
+  emotion: 0.1
+  intensity: 0.4
+  colors: ['#14243A', '#E8A040', '#8FA8C0']
+  feel: {bhima: pride, hanuman: content}
+  moments:
+  - id: whois
+    say: बंदर ने पूछा, ये हनुमान कौन है? भीम बोले, मेरे भाई! श्रीराम के लिए, एक छलाँग में सागर पार कर गए।
+    facts: [whoisit, brother]
+    direction: playful
+  - id: tail
+    say: बंदर बोला, अच्छा। तो मेरी पूँछ हटाकर निकल जाओ।
+    facts: [tail]
+    direction: sly
+- beat: one hand, then two; the tail does not move
+  emotion: -0.5
+  intensity: 0.9
+  colors: ['#1A0A04', '#D2442A', '#C9A46A']
+  feel: {bhima: [surprise, fear], hanuman: calm}
+  moments:
+  - id: left
+    say: भीम मुस्कुराए, और बाएँ हाथ से पूँछ पकड़ी। वो हिली तक नहीं।
+    facts: [left]
+    direction: surprised
+  - id: both
+    say: फिर दोनों हाथ लगाए। पसीना बह चला, पर पूँछ वहीं की वहीं।
+    facts: [both, sweat]
+    direction: straining
+- beat: Bhima lowers his head and joins his hands
+  emotion: -0.3
+  intensity: 0.5
+  colors: ['#14182A', '#C9A46A', '#F2E6C8']
+  feel: {bhima: shame, hanuman: tender}
+  moments:
+  - id: bow
+    say: भीम का सिर झुक गया। हाथ जोड़कर बोले, क्षमा कीजिए। आप कौन हैं?
+    facts: [bow]
+    direction: humble
+- beat: the old monkey is Hanuman, his elder brother, who barred the way to keep him safe
+  emotion: 0.8
+  intensity: 0.8
+  colors: ['#1A0A04', '#FF9A2E', '#FFD27A']
+  feel: {bhima: [surprise, love], hanuman: tender}
+  moments:
+  - id: reveal
+    say: बंदर मुस्कुराया, मैं ही हनुमान हूँ, पवन का पुत्र। यानी, तुम्हारा बड़ा भाई।
+    facts: [name, elder]
+    direction: warmly
+  - id: why
+    say: आगे कोई तुम्हें हरा न दे, शाप न दे, इसीलिए रास्ता रोका था।
+    facts: [why]
+    direction: tenderly
+- beat: Hanuman rises as high as a mountain and Bhima shuts his eyes
+  emotion: 0.6
+  intensity: 1.0
+  colors: ['#05080F', '#FF9A2E', '#FFF0C0']
+  feel: {bhima: awe, hanuman: stern}
+  moments:
+  - id: form
+    say: भीम ने ज़िद की, अपना वो रूप दिखाइए, जिससे समुद्र लाँघा था। हनुमान पर्वत जितने ऊँचे हो गए, भीम की आँखें
+      मुँद गईं।
+    facts: [askform, grow, shut]
+    direction: awed
+- beat: the brothers embrace; Hanuman promises to roar from Arjuna's flag
+  emotion: 0.8
+  intensity: 0.7
+  colors: ['#14243A', '#E8A040', '#F2E6C8']
+  feel: {bhima: love, hanuman: [tender, stern], arjuna: resolve}
+  moments:
+  - id: flag
+    say: फिर भाई को गले लगाया, और वचन दिया, युद्ध में अर्जुन के रथ की ध्वजा से गरजूँगा।
+    facts: [hug, flag]
+    direction: resolute
+- beat: the war chariot with the monkey banner, and the word as a page of the Gita has it
+  emotion: 0.4
+  intensity: 0.4
+  colors: ['#1A1208', '#C9A46A', '#E8E2D0']
+  feel: {arjuna: calm}
+  moments:
+  - id: truly
+    say: और सच में, गीता के पहले अध्याय में अर्जुन को कपिध्वज कहा गया है। यानी, वानर की ध्वजा वाले।
+    facts: [kapidhvaja, flag]
+    direction: thoughtful
+- beat: Bhima walks on with bowed head and light step, the way open; curtain
+  emotion: 0.6
+  intensity: 0.3
+  colors: ['#1A0A04', '#E8C070']
+  feel: {bhima: content, hanuman: content}
+  moments:
+  - id: moral
+    say: जहाँ ताक़त हार जाए, वहाँ झुका हुआ सिर रास्ता पा लेता है।
+    kind: telling
+    direction: wise
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm

@@ -35,3 +35,19 @@ export const jatayu = Object.freeze({
   about: 'Jatayu, the younger of the vulture brothers: smaller, slate blue with a white ruff, a blue crest swept back from his head and no crown.',
   prop: 'jatayuStands',
 });
+
+/** The dog that followed the Pandavas on their last journey and stayed when everyone else had fallen; he was Dharma
+ * (Mahabharata, Mahaprasthanika Parva 1-3). Drawn by dog() in theatre/cast/animals.mjs. */
+export const villageDog = Object.freeze({
+  id: 'villageDog',
+  about: 'A lean tan village dog, short-coated and prick-eared, cream on the throat and paws, the tail curled over the back.',
+  prop: 'dog',
+});
+
+/** The bull Vishnu became to raise Shiva's chariot when it sank under the weight of the gods (Mahabharata, Karna Parva 34).
+ * Drawn by vishnuBull() in theatre/cast/animals.mjs. */
+export const vrishabha = Object.freeze({
+  id: 'vrishabha',
+  about: 'Vishnu as a great humped bull: rain-cloud blue, gilded horns, a yellow cloth on his back and his kirita between the horns.',
+  prop: 'vishnuBull',
+});

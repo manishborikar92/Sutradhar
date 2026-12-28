@@ -1,0 +1,17 @@
+# The telling: scenes of moments, in order (.claude/skills/story/SKILL.md). A moment is said, shown,
+# held, or all three. No times: they are worked out from the recorded voice and the holds.
+title: ""
+language: hi
+about: ""                # the story in a sentence, for us
+characters: []           # - {id, want, change}
+kept_back: []            # - {facts: [f3], until: m7}: what the viewer must not know before that moment
+scenes: []
+#  - beat: he learns whose tail it is          # what changes in it
+#    emotion: -0.3                             # -1..1
+#    intensity: 0.6                            # 0..1
+#    colors: ["#2A1608", "#D69646"]
+#    feel: {king: [pride, fear]}               # who is in it, and what each feels
+#    moments:
+#    - {id: m1, say: "...", facts: [f1], direction: hushed}
+#    - {id: m2, show: his hand stops halfway, hold: 1.8}
+#    - {id: m3, say: "...", kind: telling, hold: 1.2}

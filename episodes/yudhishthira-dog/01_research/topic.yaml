@@ -1,0 +1,71 @@
+from: research/topics/2026-12-26-yudhishthira-dog.yaml
+chosen:
+  story:
+    id: yudhishthira-dog
+    title_en: The dog at the gate of heaven
+    title_hi: स्वर्ग और कुत्ता
+    aliases:
+    - Mahaprasthana
+    - Mahaprasthanika Parva
+    - the great journey
+    - Yudhishthira's dog
+    - Svargarohana
+    - महाप्रस्थान
+    - स्वर्गारोहण
+    - युधिष्ठिर और कुत्ता
+    kind: scripture
+    anchors:
+    - text: mahabharata
+      start: '17.1'
+      end: '17.3'
+      edition: Ganguli translation, Mahaprasthanika Parva section numbering
+    characters:
+    - Yudhishthira|युधिष्ठिर
+    - Indra|इंद्र
+    - Dharma|the dog|धर्म
+    - Bhima|भीम
+    - Draupadi|द्रौपदी
+    - Arjuna|अर्जुन
+    - Nakula|नकुल
+    - Sahadeva|सहदेव
+    events:
+    - the five brothers, Draupadi and a dog leave the kingdom on their last journey
+    - Draupadi, Sahadeva, Nakula, Arjuna and Bhima fall one after another
+    - Yudhishthira goes on without looking back, and only the dog is left with him
+    - Indra comes on his chariot to take him to heaven alive, without the dog
+    - he refuses heaven, for he abandons no one who is alive and devoted to him
+    - the dog becomes the god Dharma, his father
+    - he goes up to heaven on the chariot
+    synopsis: 'On their last journey Yudhishthira''s wife and brothers fall one by one, until only a dog that followed
+      them is left. Indra brings a chariot to take him alive to heaven, if he leaves the dog. He refuses: the dead
+      he could not bring back, but the dog is alive and trusts him. The dog turns into Dharma, his own father, and
+      he goes up.'
+    notes: One incident, from the last journey to the chariot (17.1 to 17.3). What he finds in heaven (book 18)
+      is another story.
+  hook: स्वर्ग का रथ सामने खड़ा था। बस एक शर्त थी, इस कुत्ते को यहीं छोड़ दो। युधिष्ठिर ने क्या चुना?
+  choice: Yudhishthira chooses the dog that trusted him over heaven, and over the family waiting there.
+  interest:
+  - signal: the owner chose this telling over two others when shown them unlabelled
+    source: script comparison, 2026-12-26
+  sources:
+  - title: The Mahabharata, Book 17, Section 3 (Kisari Mohan Ganguli, sacred-texts.com)
+    ref: '17.3'
+    url: https://sacred-texts.com/hin/m17/m17003.htm
+    quote: There is no place in Heaven for persons with dogs.
+    primary: true
+  - title: The Mahabharata, Book 17, Section 1 (Kisari Mohan Ganguli, sacred-texts.com)
+    ref: '17.1'
+    url: https://sacred-texts.com/hin/m17/m17001.htm
+    quote: The five brothers, with Draupadi forming the sixth, and a dog forming the seventh, set out on their journey.
+    primary: true
+  risks:
+  - Yudhishthira gives a fault for each one who falls; the film keeps only Bhima's, which he asks for himself
+  - the dog's suffering and Yudhishthira's tears are later additions and are not said
+ranking:
+- id: yudhishthira-dog
+  title: The dog at the gate of heaven
+  place: 3.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+2: mahabharata used in 4 recent film(s)'

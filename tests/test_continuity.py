@@ -17,7 +17,7 @@ from sutradhar.gates.common import GateResult
 from sutradhar.gates.continuity import alignment, bridge_errors, check_mix, check_score
 from sutradhar.gates.preproduction import gate_timeline
 from sutradhar.gates.sound import stops_while_ringing
-from sutradhar.voice.assemble import spoken_words, word_anchor
+from sutradhar.voice.assemble import spoken_words
 
 
 def timeline(**kw):
@@ -87,28 +87,30 @@ def test_cues_are_distinct_and_heard():
     assert not g.checks["distinct_cues"][0]
 
 
-def test_shared_audio_files_invalidate_make(tmp_path: Path):
+def test_only_what_a_film_is_made_with_makes_it_again(tmp_path: Path):
     from sutradhar.run.orchestrator import stage_inputs
 
+    def put(name, text):
+        p = tmp_path / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
     c = SimpleNamespace(root=tmp_path, edir=tmp_path / "episodes/test", slug="test")
-    c.edir.mkdir(parents=True)
-    p = tmp_path / "sutradhar/audio/score.py"
-    p.parent.mkdir(parents=True)
-    p.write_text("a")
+    put("sutradhar/pipeline.py", "from .audio.score import Score\n")
+    put("sutradhar/audio/score.py", "a = 1\n")
+    put("sutradhar/publish/youtube.py", "a = 1\n")
+    put("theatre/sets/hut.mjs", "import { sky } from '../props/sky.mjs';\n")
+    put("theatre/props/sky.mjs", "export const sky = 1;\n")
+    put("theatre/sets/sea.mjs", "export const sea = 1;\n")
+    put("episodes/test/film.mjs", "import { hut } from '../../theatre/sets/hut.mjs';\n")
     first = stage_inputs(c, "make")
-    p.write_text("b")
-    assert stage_inputs(c, "make") != first
-
-
-def test_word_accent_follows_the_take():
-    event = timeline(events=[dict(t=1.005, type="chime", sync="word", line="offer", word="सोना")]).events[0]
-    times = {"offer": [["सोना।", 1.0, 1.4], ["सोना", 3.0, 3.4]]}
-    assert word_anchor(event, times) == 1
-    event.t = 3
-    with pytest.raises(ValueError):
-        word_anchor(event, times)
-    event.occurrence = 2
-    assert word_anchor(event, times) == 3
+    put("sutradhar/publish/youtube.py", "a = 2\n")
+    put("theatre/sets/sea.mjs", "export const sea = 2;\n")
+    assert stage_inputs(c, "make") == first, "another film's sea and the upload have no part in this one"
+    put("sutradhar/audio/score.py", "a = 2\n")
+    second = stage_inputs(c, "make")
+    put("theatre/props/sky.mjs", "export const sky = 2;\n")
+    assert len({first, second, stage_inputs(c, "make")}) == 3
 
 
 def test_quiet_words_get_bounded_lift():

@@ -191,7 +191,6 @@ sections:
 cues: {}
 events:
 - id: flower-laid
-  t: 1.59
   type: cloth
   sync: word
   line: hook
@@ -199,7 +198,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: hand-stops
-  t: 3.16
   type: chime
   sync: word
   line: hook
@@ -207,7 +205,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: mace-raised
-  t: 14.69
   type: clink
   sync: word
   line: battle
@@ -215,7 +212,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: astra-burns
-  t: 17.96
   type: vajra
   sync: word
   line: battle
@@ -223,7 +219,6 @@ events:
   occurrence: 1
   gain: 0.55
 - id: column-rises
-  t: 22.76
   type: impact
   sync: word
   line: column
@@ -236,7 +231,6 @@ events:
   type: rumble
   gain: 0.7
 - id: weapons-fall
-  t: 27.23
   type: thud
   sync: word
   line: wonder
@@ -244,7 +238,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: they-change
-  t: 31.86
   type: soul
   sync: word
   line: search
@@ -252,7 +245,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: boar-dives
-  t: 32.92
   type: thud
   sync: word
   line: search
@@ -260,7 +252,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: swan-flies
-  t: 35.9
   type: wing
   sync: word
   line: search
@@ -268,7 +259,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: boar-digs
-  t: 39.11
   type: thud
   sync: word
   line: tired
@@ -276,7 +266,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: boar-returns
-  t: 42.53
   type: step
   sync: word
   line: tired
@@ -284,7 +273,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: flower-seen
-  t: 46.84
   type: chime
   sync: word
   line: flower
@@ -292,7 +280,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: flower-speaks
-  t: 50.88
   type: soul
   sync: word
   line: middle
@@ -300,7 +287,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: flower-taken
-  t: 56.06
   type: cloth
   sync: word
   line: witness
@@ -308,7 +294,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: nod-1
-  t: 63.14
   type: chime
   sync: word
   line: believed
@@ -316,7 +301,6 @@ events:
   occurrence: 1
   gain: 0.25
 - id: nod-2
-  t: 63.51
   type: chime
   sync: word
   line: believed
@@ -324,7 +308,6 @@ events:
   occurrence: 2
   gain: 0.3
 - id: vishnu-bows
-  t: 66.92
   type: cloth
   sync: word
   line: believed
@@ -332,7 +315,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: column-opens
-  t: 70.81
   type: vajra
   sync: word
   line: shiva
@@ -341,7 +323,6 @@ events:
   gain: 0.8
   priority: story
 - id: shiva-comes
-  t: 73.5
   type: soul
   sync: word
   line: shiva
@@ -349,7 +330,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: wrath-flares
-  t: 77.51
   type: rumble
   sync: word
   line: wrath
@@ -357,7 +337,6 @@ events:
   occurrence: 1
   gain: 0.7
 - id: sword-raised
-  t: 79.58
   type: clink
   sync: word
   line: wrath
@@ -366,7 +345,6 @@ events:
   gain: 0.55
   priority: story
 - id: brahma-falls
-  t: 81.61
   type: thud
   sync: word
   line: wrath
@@ -374,7 +352,6 @@ events:
   occurrence: 1
   gain: 0.55
 - id: vishnu-kneels
-  t: 83.93
   type: cloth
   sync: word
   line: plead
@@ -382,7 +359,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: forgiven
-  t: 88.33
   type: chime
   sync: word
   line: spare
@@ -390,7 +366,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: lamps-out
-  t: 91.86
   type: whoosh
   sync: word
   line: spare
@@ -398,7 +373,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: flags-fall
-  t: 93.17
   type: cloth
   sync: word
   line: spare
@@ -406,7 +380,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: barred
-  t: 98.36
   type: stamp
   sync: word
   line: ban
@@ -414,7 +387,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: flower-rises
-  t: 108.05
   type: soul
   sync: word
   line: canopy
@@ -422,7 +394,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: canopy-hung
-  t: 108.67
   type: chime
   sync: word
   line: canopy
@@ -430,7 +401,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: garland-today
-  t: 112.52
   type: cloth
   sync: word
   line: truly
@@ -438,7 +408,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: swan-fails
-  t: 120.11
   type: wing
   sync: word
   line: moral
@@ -446,124 +415,12 @@ events:
   occurrence: 1
   gain: 0.4
 - id: curtain-moves
-  t: 124.99
   type: cloth
   sync: word
   line: curtain
   word: सूत्रधार
   occurrence: 1
   gain: 0.5
-texts:
-- id: hook
-  t0: 0.18
-  t1: 7.0
-  text: शिव को हर फूल चढ़ता है... पर केतकी नहीं। क्यों? इसका जवाब शिव पुराण में है।
-  kind: caption
-- id: title
-  t0: 7.06
-  t1: 8.55
-  text: केतकी का झूठ
-  kind: caption
-- id: quarrel
-  t0: 8.61
-  t1: 14.08
-  text: एक बार ब्रह्मा और विष्णु में बहस छिड़ गई। दोनों कहने लगे, स्वामी मैं हूँ।
-  kind: caption
-- id: battle
-  t0: 14.14
-  t1: 19.72
-  text: बात युद्ध तक पहुँच गई। ब्रह्मा ने विष्णु की छाती पर पाशुपत अस्त्र तान दिया।
-  kind: caption
-- id: column
-  t0: 19.78
-  t1: 26.63
-  text: तभी दोनों के बीच, आग का एक विशाल स्तंभ उठा। ना उसका आदि दिखता था, ना अंत।
-  kind: caption
-- id: wonder
-  t0: 26.69
-  t1: 30.55
-  text: हथियार थम गए। दोनों हैरान थे, ये क्या है?
-  kind: caption
-- id: search
-  t0: 30.61
-  t1: 38.03
-  text: दोनों उसका छोर ढूँढने निकले। विष्णु वराह बनकर नीचे, जड़ की ओर। और ब्रह्मा हंस बनकर ऊपर, शिखर की ओर।
-  kind: caption
-- id: tired
-  t0: 38.09
-  t1: 43.28
-  text: विष्णु बहुत गहरे गए, पर जड़ नहीं मिली। थककर वो लौट आए।
-  kind: caption
-- id: flower
-  t0: 43.34
-  t1: 48.52
-  text: उधर ब्रह्मा ऊपर उड़ते रहे। तभी उन्हें गिरता हुआ एक फूल दिखा, केतकी का।
-  kind: caption
-- id: middle
-  t0: 48.58
-  t1: 54.23
-  text: केतकी बरसों से गिर रही थी। बोली, मैं तो इस स्तंभ के बीच से गिर रही हूँ।
-  kind: caption
-- id: witness
-  t0: 54.29
-  t1: 62.04
-  text: ब्रह्मा ने केतकी को अपना गवाह बना लिया। लौटकर बोले, विष्णु, मैंने शिखर देख लिया। ये केतकी गवाह है।
-  kind: caption
-- id: believed
-  t0: 62.1
-  t1: 68.03
-  text: केतकी ने भी हाँ में हाँ मिलाई। विष्णु ने सच मान लिया, और ब्रह्मा को प्रणाम किया।
-  kind: caption
-- id: shiva
-  t0: 68.58
-  t1: 76.01
-  text: पर तभी, वो आग का स्तंभ खुला। और उसमें से निकले... स्वयं शिव। वो स्तंभ शिव ही थे।
-  kind: caption
-- id: wrath
-  t0: 76.07
-  t1: 82.35
-  text: झूठ पर शिव का क्रोध भड़क उठा। ब्रह्मा पर तलवार उठ गई, और वो काँपते हुए गिर पड़े।
-  kind: caption
-- id: plead
-  t0: 82.41
-  t1: 87.17
-  text: तब विष्णु शिव के चरणों में गिर पड़े, और रोते हुए ब्रह्मा के लिए क्षमा माँगी।
-  kind: caption
-- id: spare
-  t0: 87.23
-  t1: 93.78
-  text: शिव ने ब्रह्मा को क्षमा कर दिया। पर कहा, अब संसार में तुम्हारा न कोई मंदिर होगा, न कोई उत्सव।
-  kind: caption
-- id: ban
-  t0: 93.84
-  t1: 99.05
-  text: फिर केतकी से बोले, तूने झूठी गवाही दी। अब मेरी पूजा में तेरी कोई जगह नहीं।
-  kind: caption
-- id: plea
-  t0: 99.11
-  t1: 103.46
-  text: केतकी रोकर बोली, प्रभु, मेरा जन्म व्यर्थ मत कीजिए।
-  kind: caption
-- id: canopy
-  t0: 103.52
-  t1: 110.61
-  text: शिव बोले, मैं सत्य हूँ, तुझे धारण नहीं करूँगा। पर मेरे ऊपर सजे चँदोवे में, तू रहेगी।
-  kind: caption
-- id: truly
-  t0: 110.67
-  t1: 118.6
-  text: और परंपरा आज भी यही मानती है। शिवलिंग पर केतकी नहीं चढ़ती। एक झूठी गवाही, और पूजा से हमेशा की दूरी।
-  kind: caption
-- id: moral
-  t0: 118.66
-  t1: 123.06
-  text: झूठ कितना भी ऊँचा उड़े, सत्य के शिखर तक नहीं पहुँचता।
-  kind: caption
-- id: curtain
-  t0: 123.12
-  t1: 126.65
-  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
-  kind: caption
 pauses:
 - start: 3.56
   end: 4.24

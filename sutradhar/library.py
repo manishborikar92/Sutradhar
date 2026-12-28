@@ -1,6 +1,6 @@
 """What the animation library (theatre/) offers, read from its source: the characters of the
 cast library and the sets that draw places. The bible casts and places from here; a film that
-needs a character or a place the library lacks adds it there first (docs/PRODUCTION.md)."""
+needs a character or a place the library lacks adds it there first (.claude/skills/stage/characters.md)."""
 
 from __future__ import annotations
 

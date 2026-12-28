@@ -38,6 +38,22 @@ export function lotusFlower(ctx, s, open = 1, opts = {}) {
   }
 }
 
+/** A lotus of a thousand petals, gold as the sun (the saugandhika of the Mahabharata), seen a little from above. r: its half width. */
+export function goldenLotus(c, r, t = 0, opts = {}) {
+  c.save(); c.scale(1, 0.72);
+  for (let ring = 6; ring >= 0; ring--) {
+    const n = 15 + ring * 2, d = r * (0.2 + ring * 0.115), L = r * (0.2 + ring * 0.022), lift = -r * (6 - ring) * 0.035;
+    for (let k = 0; k < n; k++) {
+      const a = (k + (ring % 2) / 2) / n * TAU + Math.sin(t * 0.7 + ring) * 0.02; c.save(); c.translate(0, lift); c.rotate(a);
+      c.beginPath(); c.moveTo(d - L * 0.9, 0); c.quadraticCurveTo(d, -L * 0.42, d + L * 0.8, 0); c.quadraticCurveTo(d, L * 0.42, d - L * 0.9, 0); c.closePath();
+      paint(c, ['#fff0b0', '#ffe48a', '#ffd766', '#fbc548', '#f4b13a', '#ea9a34', '#de8434'][ring], opts, { width: Math.max(1.4, r * 0.011) }); c.restore();
+    }
+  }
+  c.beginPath(); c.arc(0, -r * 0.22, r * 0.13, 0, TAU); paint(c, '#c8782a', opts, { width: Math.max(1.6, r * 0.014) });
+  for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; c.beginPath(); c.arc(Math.cos(a) * r * 0.075, -r * 0.22 + Math.sin(a) * r * 0.075, r * 0.014, 0, TAU); c.fillStyle = '#fff4c8'; c.fill(); }
+  c.restore();
+}
+
 /** A garland along a line of points: marigolds threaded close, a white jasmine between every few. */
 export function marigolds(ctx, pts, r = 11, opts = {}) {
   let left = 0, k = 0;

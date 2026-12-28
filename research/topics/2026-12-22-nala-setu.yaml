@@ -47,13 +47,6 @@ proposals:
     ref: page
     url: https://vedicfeed.com/ram-setu/
     quote: ''
-  scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 5}
-  reasons:
-    hook: everyone calls it Rama's bridge, yet the Mahabharata gives it another name
-    curiosity: whose name, and why him
-    originality: the bridge is famous; the Ocean's reason and Nala's name are seldom told
-    accuracy: told plainly in Vana Parva 281
-    visual: an endless sea, a vast army, the Ocean rising with gems, wood and stone floating, the bridge
   risks:
   - popular tellings have stones with Rama's name, a squirrel and Nila; this text has none of them
   - the shoals must be described as they are seen, with no claim about who made them
@@ -81,13 +74,6 @@ proposals:
     url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
     quote: it is better to die at the hands of one that
     primary: true
-  scores: {hook: 4, curiosity: 4, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: a villain who knows he is walking to his death
-    curiosity: why go
-    originality: his side is seldom told
-    accuracy: told in the Ramopakhyana
-    visual: a golden deer and a forest chase
   risks:
   - ends in Sita's abduction, a dark close
 - story:
@@ -114,13 +100,6 @@ proposals:
     url: https://github.com/aasi-archive/mbh/blob/main/txt/maha03.txt
     quote: Then Hanuman placed on Sugriva's neck a garland of flowers.
     primary: true
-  scores: {hook: 4, curiosity: 4, originality: 3, accuracy: 5, visual: 4}
-  reasons:
-    hook: an archer who cannot shoot
-    curiosity: what will tell them apart
-    originality: known to Ramayana viewers
-    accuracy: told in the Ramopakhyana
-    visual: a duel, a garland, one arrow
   risks:
   - a killing from hiding, hard to close in under three minutes
 rejected:

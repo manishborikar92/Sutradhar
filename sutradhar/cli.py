@@ -10,10 +10,11 @@ Episodes
                                          --approve signs it off once looked at
     python -m sutradhar score <slug>     make and master the sound only (after plan)
     python -m sutradhar make <slug>      the whole film: gates, plan, sound, storyboard, render, QA, review
+                                         only the plates that changed are drawn; --fresh draws them all
     python -m sutradhar qa <slug>        re-run QA on build/<slug>/output/<slug>.mp4
     python -m sutradhar approve <slug>   sign off once every line of review/REVIEW.md is ticked
 
-Characters (theatre/cast; docs/PRODUCTION.md, Characters)
+Characters (theatre/cast; .claude/skills/stage/characters.md)
     python -m sutradhar cast             review the cast library: described, marked, locked, no look-alikes
     python -m sutradhar cast --try F     measure designs in F (a JSON list) against the library first
     python -m sutradhar cast --lock      lock the library's designs after a deliberate redesign
@@ -24,12 +25,15 @@ Runs (docs/RUNBOOK.md)
                                          a film named by the owner: carry it on, start it from topic
                                          research, or make a recorded story again
     python -m sutradhar preflight [--voice-left N] [--voice-chars N]
-    python -m sutradhar topics <file>    check topic research and rank its proposals
+    python -m sutradhar topics <file>    check topic research and rank its proposals as a fresh reader does
+
+    python -m sutradhar quotes [<slug>...]
+                                         look for each dossier's quotes on the pages they cite (every film when none is named)
 
 Narration (ElevenLabs; docs/INTEGRATIONS.md)
     python -m sutradhar voice status | plan <slug> | make <slug>
     python -m sutradhar voice requests <slug> | import <slug> <line> <file> [--made made.json] [--words words.json]
-    python -m sutradhar voice times <slug> | restore <slug>
+    python -m sutradhar voice times <slug> | restore <slug> | retime <slug> --tempo T
 
 Release and YouTube (docs/INTEGRATIONS.md)
     python -m sutradhar thumbnail <slug> draw the three thumbnail options and check them
@@ -71,14 +75,16 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import film
+from . import film, quotes
 from . import pipeline as P
+from .documents import load_all
 from .episode import load_episode
 from .gates import report_text
 from .ledger import Candidate, Ledger, LedgerError, check, load_research, resolve, select
 from .ledger.model import LIVE
 from .paths import ROOT, STARTER, build_dir, episode_dir
 from .qa import qa
+from .reader import order_topics
 
 COMMANDS = ("new", "status", "check", "plan", "storyboard", "score", "make", "qa")
 
@@ -96,11 +102,11 @@ def new(slug: str) -> int:
     return 0
 
 
-def run(cmd: str, slug: str, workers: int, approve_flag: bool = False) -> int:
+def run(cmd: str, slug: str, workers: int, approve_flag: bool = False, fresh: bool = False) -> int:
     if cmd == "new":
         return new(slug)
     if cmd == "make":
-        res = P.make(ROOT, slug, workers=workers)
+        res = P.make(ROOT, slug, workers=workers, fresh=fresh)
         return 0 if res["qa"]["passed"] else 2
     if cmd == "storyboard" and approve_flag:
         print(json.dumps(film.approve_storyboard(ROOT, slug), indent=2))
@@ -287,6 +293,8 @@ def build_parser() -> argparse.ArgumentParser:
         p = sub.add_parser(cmd)
         p.add_argument("slug")
         p.add_argument("--workers", type=int, default=4, help="render workers (make)")
+        if cmd == "make":
+            p.add_argument("--fresh", action="store_true", help="draw every plate again, also those that have not changed")
         if cmd == "storyboard":
             p.add_argument("--approve", action="store_true", help="sign off the storyboard before make")
     r = sub.add_parser("run", help="start the next film or carry one on")
@@ -304,6 +312,8 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--voice-chars", type=int, default=0, help="check the budget for a film needing this many characters")
     i = sub.add_parser("topics", help="check topic research and rank its proposals")
     i.add_argument("file")
+    qt = sub.add_parser("quotes", help="look for each dossier's quotes on the pages they cite")
+    qt.add_argument("slugs", nargs="*")
     pk = sub.add_parser("package", help="check the release text and build the release folder")
     pk.add_argument("slug")
     tn = sub.add_parser("thumbnail", help="draw the thumbnail options from the built film and check them")
@@ -332,7 +342,6 @@ def build_parser() -> argparse.ArgumentParser:
     vc.add_argument("--made", help="import: a JSON file saying how the take was made (voice_id, model_id, settings, seed, history_item_id, note)")
     vc.add_argument("--words", help="import: a JSON file of the take's word timings from the provider")
     vc.add_argument("--tempo", type=float, default=1.0, help="retime: narration speed against the recording (1.08 = 8%% quicker)")
-    vc.add_argument("--gap", type=float, default=0.4, help="retime: seconds between one line's last word and the next line's first")
     rp = sub.add_parser("repro", help="check a film can be made again; compare a re-render")
     rp.add_argument("action", choices=("check", "compare", "tools"))
     rp.add_argument("args", nargs="*")
@@ -346,6 +355,23 @@ def build_parser() -> argparse.ArgumentParser:
     lg.add_argument("--yes", action="store_true", help="remove: make the change it showed")
     lg.add_argument("--topics", help="claim: the topic research the story comes from")
     return ap
+
+
+def quotes_cmd(slugs: list[str]) -> int:
+    missing = 0
+    for slug in slugs or sorted(p.parent.parent.name for p in (ROOT / "episodes").glob("*/01_research/dossier.yaml")):
+        d = load_all(episode_dir(ROOT, slug))["research"]
+        if d is None:
+            raise FileNotFoundError(f"{slug} has no 01_research/dossier.yaml")
+        got = quotes.look_up(ROOT, slug, d)
+        absent = [k for k, v in got.items() if v["quote"] == "missing"]
+        missing += len(absent)
+        print(f"{slug}: {sum(v['quote'] == 'found' for v in got.values())} of {len(got)} found on their page")
+        for k in absent:
+            print(f"  not on its page: {k}")
+        for line in quotes.unread(d, got):
+            print(f"  not read: {line}")
+    return 2 if missing else 0
 
 
 def cast_cmd(a) -> int:
@@ -367,7 +393,7 @@ def main(argv=None) -> int:
         if a.command == "ledger":
             return ledger_cmd(a)
         if a.command == "topics":
-            picks = select(Ledger.load(ROOT), load_research(Path(a.file)))
+            picks = select(Ledger.load(ROOT), load_research(Path(a.file)), lambda able: order_topics(ROOT, Path(a.file), able))
             print(json.dumps([p.as_dict() for p in picks], indent=2, ensure_ascii=False))
             return 0 if any(p.ok for p in picks) else 2
         if a.command == "run":
@@ -376,6 +402,8 @@ def main(argv=None) -> int:
             return preflight_cmd(a)
         if a.command == "cast":
             return cast_cmd(a)
+        if a.command == "quotes":
+            return quotes_cmd(a.slugs)
         if a.command == "package":
             from .publish.cli import package
 
@@ -399,8 +427,8 @@ def main(argv=None) -> int:
         if a.command == "voice":
             from .voice.cli import main as voice_main
 
-            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words, tempo=a.tempo, gap=a.gap)
-        return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False))
+            return voice_main(ROOT, a.action, a.args, made=a.made, words=a.words, tempo=a.tempo)
+        return run(a.command, a.slug, a.workers, approve_flag=getattr(a, "approve", False), fresh=getattr(a, "fresh", False))
     except P.GateFailed as e:
         print(f"sutradhar: {e}", file=sys.stderr)
         return 2

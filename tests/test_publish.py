@@ -356,10 +356,10 @@ def test_a_good_release_packages_the_reviewed_film(packaged):
     assert R.verify(packaged, SAMPLE)["video_sha256"] == v.sha256
 
 
-def test_a_captioned_film_with_the_untouched_starter_script_still_cites_its_sources(root):
-    """claim copies the starter's empty script.yaml into every episode; it must not hide the
+def test_a_captioned_film_with_the_untouched_starter_story_still_cites_its_sources(root):
+    """claim copies the starter's empty story.yaml into every episode; it must not hide the
     dossier's sources from the description."""
-    shutil.copy(STARTER / "01_story" / "script.yaml", root / "episodes" / SAMPLE / "01_story" / "script.yaml")
+    shutil.copy(STARTER / "01_story" / "story.yaml", root / "episodes" / SAMPLE / "01_story" / "story.yaml")
     d = load_all(root / "episodes" / SAMPLE)
     assert d["script"] is not None and not d["script"].lines
     assert R.sources_block(d).startswith("Sources:\n- The King and the Sage, telling A")
@@ -1007,8 +1007,8 @@ def scheduling(root, words=""):
 
     st = load_state(root / "episodes" / SAMPLE, SAMPLE)
     c = O.Ctx(root, SAMPLE, st, approved=words)
-    out = O.STAGE_FUNCS["schedule"](c)
-    st.stage("schedule").outputs = out.outputs  # as the run keeps them
+    out = O._schedule(c)
+    st.stage("release").outputs = out.outputs  # as the run keeps them
     O.save_state(root / "episodes" / SAMPLE, st)
     return out
 

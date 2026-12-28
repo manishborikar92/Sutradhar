@@ -115,6 +115,19 @@ def test_a_mark_the_rig_does_not_draw_is_caught():
 
 
 @NODE
+def test_only_forms_of_one_person_and_extras_of_one_kin_may_resemble():
+    code = (
+        "import { mayResemble } from './theatre/cast/likeness.mjs';"
+        "const c = (id, kin) => ({ id, ...(kin ? { kin, crowd: true } : {}) });"
+        "console.log(JSON.stringify([[c('bhima'), c('bhimaVana')], [c('bhimaVana'), c('bhimaLast')], [c('vanara0', 'vanara'), c('vanara1', 'vanara')],"
+        "[c('villager'), c('villager-woman')], [c('nala'), c('nakula')],"
+        "[c('vanara0', 'vanara'), c('riksha0', 'riksha')]].map(([a, b]) => mayResemble(a, b))));"
+    )
+    out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [True, True, True, False, False, False]
+
+
+@NODE
 def test_the_canon_refuses_two_designs_under_one_id():
     code = (
         "import { character } from './theatre/cast/canon.mjs';"
@@ -172,3 +185,20 @@ def test_shivas_serpent_hood_shows_in_every_pose():
     )
     out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [], "the serpent's hood is hidden in these poses"
+
+
+@NODE
+def test_the_dog_stands_on_its_paws_standing_sitting_and_trotting():
+    # a pose whose near paws are not on one ground makes the animal float when it is planted
+    code = """
+import { dog, DOG, trot } from './theatre/cast/index.mjs';
+const rig = dog(), paws = ['FL', 'FR', 'BL', 'BR'];
+console.log(JSON.stringify([DOG.stand, DOG.sit, trot(0), trot(0.5)].map((p) => {
+  const q = rig.plant({ ...p, root: { ...(p.root || {}), x: 0, y: 0, scale: 1 } }, 0);
+  return paws.map((n) => rig.point(q, `l${n}`, [n[0] === 'B' ? -10 : 1, 75])[1]);
+})));
+"""
+    out = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    for ys in json.loads(out):
+        front, back = max(ys[:2]), max(ys[2:])
+        assert abs(front - back) < 16, ys

@@ -17,6 +17,8 @@ playlists:
 queue:
 - {story: kirata-arjuna, playlist: mahadev, place: 40}
 - {story: sampati-wings, playlist: ram-hanuman, place: 10}
+- {story: yudhishthira-dog, tells: Yudhishthira refuses heaven rather than leave the dog that followed him, playlist: rishi-raja,
+  place: 40}
 - {story: dadhichi-vajra, playlist: rishi-raja, place: 10}
 - {story: tripura-one-arrow, playlist: mahadev, place: 30}
 - {story: bhima-hanuman-tail, playlist: ram-hanuman, place: 30}

@@ -1,0 +1,185 @@
+# The telling: scenes of moments, in order. Every time in the film is worked out from it.
+title: सागर पर पुल
+about: Rama's army is stopped by the sea; the Ocean will not simply give way but names one monkey in the army, Nala,
+  and the bridge he builds carries his name.
+characters:
+- {id: rama, want: to take his army across and free Sita, change: from asking the sea to trusting one of his own}
+- {id: ocean, want: to help without becoming anyone's servant, change: from silent water to the one who shows the
+    way}
+- {id: nala, want: to serve Rama, change: from one monkey among many to the builder whose name the bridge carries}
+- {id: monkeys, want: to cross at once, change: from boasting to crossing together on the bridge}
+scenes:
+- beat: a bridge stretches over a dusk sea; its name is hidden
+  emotion: 0.2
+  intensity: 0.7
+  colors: ['#0A1A2A', '#E8C070', '#1A6A7A']
+  feel: {rama: calm}
+  moments:
+  - id: hook
+    say: श्रीराम के लिए समुद्र पर पुल बना। पर महाभारत उस पुल को, किसी और के नाम से पुकारता है। किसके?
+    facts: [build, name]
+    direction: curious
+- beat: title
+  emotion: 0.2
+  intensity: 0.3
+  colors: ['#0A1A2A', '#E8C070']
+  feel: {rama: calm}
+  moments:
+  - id: title
+    say: सागर पर पुल
+    kind: telling
+- beat: Rama, Lakshmana, monkeys and bears reach the shore
+  emotion: -0.2
+  intensity: 0.5
+  colors: ['#14243A', '#C9A46A', '#1A6A7A']
+  feel: {rama: resolve}
+  moments:
+  - id: army
+    say: सीता माता को लंका से छुड़ाने, राम वानरों और भालुओं की सेना लेकर सागर तट पहुँचे।
+    facts: [sita, army, shore]
+    direction: solemn
+- beat: the sea runs to the horizon
+  emotion: -0.4
+  intensity: 0.6
+  colors: ['#08202E', '#3FA7B8', '#E8E2D0']
+  feel: {rama: sorrow}
+  moments:
+  - id: ask
+    say: सामने सौ योजन पानी। राम बोले, इसे पार कैसे करें?
+    facts: [width, ask]
+    direction: grave
+- beat: eager monkeys leap up; not all can cross
+  emotion: 0.1
+  intensity: 0.5
+  colors: ['#14243A', '#D2A04A', '#3FA7B8']
+  feel: {monkeys: pride, rama: calm}
+  moments:
+  - id: boast
+    say: कई वानर बोले, हम पार कर लेंगे! पर सब वानर तो ऐसा नहीं कर सकते थे।
+    facts: [boast, notall]
+    direction: lively
+- beat: a few boats and merchant sails; Rama shakes his head
+  emotion: 0.0
+  intensity: 0.3
+  colors: ['#14243A', '#8A6A3A', '#E8E2D0']
+  feel: {rama: tender}
+  moments:
+  - id: boats
+    say: नाव? इतनी नावें कहाँ? और व्यापारियों का रास्ता क्यों रोकें?
+    facts: [boats, merchants]
+    direction: thoughtful
+- beat: Rama lies on kusa grass by the night sea, fasting
+  emotion: 0.0
+  intensity: 0.2
+  colors: ['#05080F', '#8FA8C0', '#4A7A3A']
+  feel: {rama: resolve}
+  moments:
+  - id: fast
+    say: राम ने तय किया, रास्ता सागर से ही माँगेंगे। वो भोजन छोड़, कुश बिछाकर किनारे लेट गए।
+    facts: [pray, kusa]
+    direction: hushed
+- beat: the Ocean rises, shining with gems, before Rama
+  emotion: 0.5
+  intensity: 0.8
+  colors: ['#05202A', '#3FE0C8', '#FFD27A']
+  feel: {ocean: calm, rama: awe}
+  moments:
+  - id: vision
+    say: तब सागर देवता ने दर्शन दिए। बोले, कहिए, क्या सेवा करूँ?
+    facts: [vision, help]
+    direction: awed
+- beat: Rama asks for a way, bow in hand
+  emotion: -0.3
+  intensity: 0.9
+  colors: ['#1A0A04', '#D2442A', '#3FA7B8']
+  feel: {rama: stern, ocean: fear}
+  moments:
+  - id: demand
+    say: राम बोले, मेरी सेना को रास्ता दो, वरना बाणों से तुम्हें सुखा दूँगा।
+    facts: [dry]
+    direction: firm
+- beat: the Ocean folds his hands and explains
+  emotion: 0.1
+  intensity: 0.5
+  colors: ['#05202A', '#3FA7B8', '#E8E2D0']
+  feel: {ocean: [sorrow, calm], rama: calm}
+  moments:
+  - id: hands
+    say: सागर ने हाथ जोड़े, मैं आपका शत्रु नहीं। पर आज आपके कहने पर हट गया, तो कल हर धनुष वाला हुक्म देगा।
+    facts: [nofoe, others]
+    direction: humble
+- beat: 'a light falls on one monkey in the ranks: Nala'
+  emotion: 0.5
+  intensity: 0.6
+  colors: ['#05202A', '#FFD27A', '#8A5A3A']
+  feel: {ocean: content, nala: awe}
+  moments:
+  - id: nala
+    say: आपकी सेना में नल नाम का वानर है, देवताओं के कारीगर विश्वकर्मा का बेटा।
+    facts: [nala, son]
+    direction: revealing
+- beat: wood, grass and stone rest on the water
+  emotion: 0.6
+  intensity: 0.5
+  colors: ['#08303A', '#8A8A8A', '#4A8A4A']
+  feel: {ocean: tender, nala: awe}
+  moments:
+  - id: float
+    say: वो लकड़ी, घास या पत्थर, जो भी डालेगा, मैं उसे थामे रखूँगा।
+    facts: [float]
+    direction: gentle
+- beat: Rama calls Nala forward and trusts him with the work
+  emotion: 0.7
+  intensity: 0.5
+  colors: ['#1A1208', '#FFB347', '#3FA7B8']
+  feel: {rama: tender, nala: resolve}
+  moments:
+  - id: trust
+    say: राम ने नल को बुलाया, पुल तुम बनाओ। मुझे भरोसा है, ये तुम ही कर सकते हो।
+    facts: [build]
+    direction: warmly
+- beat: the bridge grows across the sea and the army crosses
+  emotion: 0.9
+  intensity: 1.0
+  colors: ['#14243A', '#FFD27A', '#3F8A5A']
+  feel: {nala: content, rama: content}
+  moments:
+  - id: bridge
+    say: और पुल बन गया! दस योजन चौड़ा, सौ योजन लंबा। पूरी सेना सागर पार।
+    facts: [size, crossed]
+    direction: joyful
+- beat: the finished bridge with Nala standing at its head
+  emotion: 0.8
+  intensity: 0.6
+  colors: ['#1A1208', '#FFD27A', '#E8E2D0']
+  feel: {nala: pride, rama: content}
+  moments:
+  - id: name
+    say: महाभारत कहता है, वो पुल दुनिया भर में जिस नाम से जाना जाता है, वो है, नल का पुल।
+    facts: [name]
+    direction: proud
+- beat: a line of shallow shoals seen across today's sea
+  emotion: 0.5
+  intensity: 0.3
+  colors: ['#08303A', '#7ADCC8', '#F2E6C8']
+  feel: {rama: calm}
+  moments:
+  - id: truly
+    say: और सच में, रामेश्वरम से श्रीलंका की ओर, समुद्र में उथली चट्टानों की लंबी कतार है। लोग उसे राम सेतु कहते
+      हैं, और नल सेतु भी।
+    facts: [shoals, nalasetu]
+    direction: soft
+- beat: Nala lays a stone beside Rama; curtain
+  emotion: 0.6
+  intensity: 0.3
+  colors: ['#1A0A04', '#E8C070']
+  feel: {rama: content, nala: content}
+  moments:
+  - id: moral
+    say: बड़ी से बड़ी सेना भी तब आगे बढ़ी, जब हुनर वाले हाथ पहचाने गए।
+    kind: telling
+    direction: wise
+  - id: curtain
+    say: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
+    kind: telling
+    direction: warm

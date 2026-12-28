@@ -14,7 +14,13 @@ from sutradhar.config import config
 from sutradhar.paths import ROOT
 from sutradhar.run.state import STAGES
 
-DOCS = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / ".claude" / "commands" / "new-video.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [
+    ROOT / "README.md",
+    ROOT / "AGENTS.md",
+    ROOT / ".claude" / "commands" / "new-video.md",
+    *sorted((ROOT / "docs").rglob("*.md")),
+    *sorted((ROOT / ".claude" / "skills").rglob("*.md")),
+]
 CMD = re.compile(r"python -m sutradhar ([^`\n#]*)")
 PLACEHOLDER = {"<slug>": "x", "<story>": "x", "<id>": "x", "<other>": "y", "<N>": "1", "<line>": "l1", "<file>": "f.mp3", "<idea or id>": "x"}
 PATH = re.compile(r"`((?:docs|sutradhar|theatre|episodes|ledger|research|tests|\.claude)/[\w./-]+|[\w-]+\.(?:md|yaml|toml|mjs|py))`")
@@ -68,6 +74,24 @@ def test_every_documented_path_exists():
     assert not missing, missing
 
 
+def test_every_episode_file_the_code_and_the_starter_name_exists():
+    """A comment that sends someone to a file nobody writes any more costs them the search."""
+    made = {"01_research/topic.yaml", "01_research/quotes.yaml", "01_story/reading.yaml"}  # written by the run, not copied from the starter
+    files = [
+        ROOT / "config.yaml",
+        *DOCS,
+        *(p for d in ("sutradhar", "theatre") for x in ("*.py", "*.yaml", "*.mjs") for p in (ROOT / d).rglob(x) if "node_modules" not in p.parts),
+    ]
+    starter = ROOT / "sutradhar" / "starter"
+    gone = [
+        f"{f.relative_to(ROOT)}: {n}"
+        for f in files
+        for n in re.findall(r"\b(0\d_[a-z]+(?:/\w+)?\.yaml)\b", f.read_text(encoding="utf-8"))
+        if n not in made and not (starter / n).exists()
+    ]
+    assert not gone, gone
+
+
 def test_every_documented_config_key_exists():
     cfg = config()
     control = yaml.safe_load((ROOT / "ledger" / "control.yaml").read_text(encoding="utf-8"))
@@ -102,6 +126,19 @@ def test_every_stage_has_a_runbook_section_and_integrations_anchors_exist():
     assert set(STAGES) <= heads, set(STAGES) - heads
     integ = (ROOT / "docs" / "INTEGRATIONS.md").read_text(encoding="utf-8")
     assert re.search(r"^## ElevenLabs$", integ, re.M) and re.search(r"^## YouTube$", integ, re.M)
+
+
+def test_the_run_names_skills_that_exist_and_every_one_is_named():
+    from sutradhar.run.orchestrator import skills
+
+    named = {k for stage in STAGES for k in skills(stage)}
+    assert named == {str(p.relative_to(ROOT)) for p in (ROOT / ".claude" / "skills").glob("*/SKILL.md")}
+
+
+def test_little_is_read_before_the_first_word_of_a_story():
+    """The rules, the command, the story skill and the format's guide, at about four letters a token."""
+    first = ["AGENTS.md", ".claude/commands/new-video.md", ".claude/skills/story/SKILL.md", config()["formats"]["short"]["guide"]]
+    assert sum(len((ROOT / f).read_text(encoding="utf-8")) for f in first) / 4 < 5000
 
 
 def test_the_docs_match_the_approved_decisions():

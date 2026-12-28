@@ -192,7 +192,6 @@ sections:
 cues: {}
 events:
 - id: moon-dims
-  t: 1.54
   type: soul
   sync: word
   line: hook
@@ -200,7 +199,6 @@ events:
   occurrence: 1
   gain: 0.25
 - id: moon-grows
-  t: 2.77
   type: chime
   sync: word
   line: hook
@@ -208,7 +206,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: wed
-  t: 12.98
   type: chime
   sync: word
   line: daughters
@@ -216,7 +213,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: rohini-seen
-  t: 19.0
   type: chime
   sync: word
   line: rohini
@@ -224,7 +220,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: lotus-given
-  t: 20.71
   type: cloth
   sync: word
   line: rohini
@@ -232,7 +227,6 @@ events:
   occurrence: 2
   gain: 0.35
 - id: lamps-dim
-  t: 23.86
   type: whoosh
   sync: word
   line: sisters
@@ -240,7 +234,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: sisters-come
-  t: 26.77
   type: step
   sync: word
   line: sisters
@@ -248,7 +241,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: sisters-kneel
-  t: 27.74
   type: cloth
   sync: word
   line: complaint
@@ -256,7 +248,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: counsel
-  t: 33.56
   type: cloth
   sync: word
   line: warning
@@ -264,7 +255,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: turns-away
-  t: 36.76
   type: step
   sync: word
   line: warning
@@ -272,7 +262,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: rage
-  t: 39.08
   type: stamp
   sync: word
   line: curse
@@ -280,7 +269,6 @@ events:
   occurrence: 1
   gain: 0.55
 - id: curse-strikes
-  t: 41.05
   type: vajra
   sync: word
   line: curse
@@ -289,7 +277,6 @@ events:
   gain: 0.8
   priority: story
 - id: wasting
-  t: 42.14
   type: rumble
   sync: word
   line: curse
@@ -297,7 +284,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: night-1
-  t: 45.62
   type: soul
   sync: word
   line: wane
@@ -305,7 +291,6 @@ events:
   occurrence: 1
   gain: 0.25
 - id: night-2
-  t: 46.2
   type: soul
   sync: word
   line: wane
@@ -313,7 +298,6 @@ events:
   occurrence: 2
   gain: 0.25
 - id: withers
-  t: 49.78
   type: whoosh
   sync: word
   line: world
@@ -321,7 +305,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: sprout-falls
-  t: 52.4
   type: cloth
   sync: word
   line: world
@@ -329,7 +312,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: beast-sinks
-  t: 54.65
   type: thud
   sync: word
   line: world
@@ -337,7 +319,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: gods-come
-  t: 57.39
   type: step
   sync: word
   line: gods
@@ -345,7 +326,6 @@ events:
   occurrence: 1
   gain: 0.45
 - id: gods-bow
-  t: 58.96
   type: cloth
   sync: word
   line: gods
@@ -353,7 +333,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: word-seals
-  t: 62.43
   type: thud
   sync: word
   line: word
@@ -361,7 +340,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: way-shown
-  t: 65.86
   type: chime
   sync: word
   line: brahma
@@ -369,7 +347,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: waters-meet
-  t: 69.86
   type: splash
   sync: word
   line: brahma
@@ -377,7 +354,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: refuge
-  t: 71.39
   type: cloth
   sync: word
   line: brahma
@@ -385,7 +361,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: sits
-  t: 73.72
   type: cloth
   sync: word
   line: tapas
@@ -393,7 +368,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: mantra
-  t: 77.69
   type: chime
   sync: word
   line: tapas
@@ -401,7 +375,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: shiva-comes
-  t: 80.58
   type: impact
   sync: word
   line: shiva
@@ -410,7 +383,6 @@ events:
   gain: 0.8
   priority: story
 - id: curse-holds
-  t: 82.62
   type: clink
   sync: word
   line: shiva
@@ -418,7 +390,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: curse-turns
-  t: 85.23
   type: soul
   sync: word
   line: shiva
@@ -426,7 +397,6 @@ events:
   occurrence: 1
   gain: 0.6
 - id: wanes
-  t: 87.37
   type: soul
   sync: word
   line: boon
@@ -434,7 +404,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: waxes
-  t: 89.55
   type: chime
   sync: word
   line: boon
@@ -442,7 +411,6 @@ events:
   occurrence: 1
   gain: 0.35
 - id: stays
-  t: 94.12
   type: soul
   sync: word
   line: somnath
@@ -450,7 +418,6 @@ events:
   occurrence: 1
   gain: 0.4
 - id: first-lamp
-  t: 98.62
   type: chime
   sync: word
   line: somnath
@@ -458,7 +425,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: light-back
-  t: 101.44
   type: soul
   sync: word
   line: prabhasa
@@ -466,7 +432,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: crescent-set
-  t: 109.03
   type: chime
   sync: word
   line: crescent
@@ -474,7 +439,6 @@ events:
   occurrence: 1
   gain: 0.5
 - id: new-star
-  t: 116.5
   type: chime
   sync: word
   line: truly
@@ -482,7 +446,6 @@ events:
   occurrence: 1
   gain: 0.3
 - id: wives-ring
-  t: 119.41
   type: soul
   sync: word
   line: truly
@@ -490,124 +453,12 @@ events:
   occurrence: 1
   gain: 0.35
 - id: curtain-moves
-  t: 127.23
   type: cloth
   sync: word
   line: curtain
   word: सूत्रधार
   occurrence: 1
   gain: 0.5
-texts:
-- id: hook
-  t0: 0.18
-  t1: 7.86
-  text: हर महीने चाँद घटता है... फिर बढ़ता है। पर क्यों? ये कहानी महाभारत और शिव पुराण में मिलती है।
-  kind: caption
-- id: title
-  t0: 7.92
-  t1: 9.51
-  text: चंद्रमा का श्राप
-  kind: caption
-- id: daughters
-  t0: 9.57
-  t1: 14.91
-  text: प्रजापति दक्ष की सत्ताईस बेटियाँ थीं। और सबका विवाह हुआ... चंद्रमा से।
-  kind: caption
-- id: rohini
-  t0: 14.97
-  t1: 22.25
-  text: पर चंद्रमा का मन बस एक पर था, सबसे सुंदर, रोहिणी। वो हर रात रोहिणी के पास ही रहते।
-  kind: caption
-- id: sisters
-  t0: 22.31
-  t1: 27.35
-  text: बाकी छब्बीस बहनें अकेली रह गईं। वो दुखी होकर पिता के पास पहुँचीं।
-  kind: caption
-- id: complaint
-  t0: 27.41
-  t1: 32.45
-  text: उन्होंने कहा, चंद्रमा हमारे साथ नहीं रहते, वो बस रोहिणी के हैं।
-  kind: caption
-- id: warning
-  t0: 32.51
-  t1: 37.59
-  text: दक्ष ने चंद्रमा को समझाया, सब पत्नियों को बराबर मानो। पर वो नहीं माने।
-  kind: caption
-- id: curse
-  t0: 37.65
-  t1: 43.35
-  text: दक्ष क्रोध से भर उठे। और उन्होंने चंद्रमा को श्राप दे दिया, क्षय रोग का।
-  kind: caption
-- id: wane
-  t0: 43.41
-  t1: 47.75
-  text: उसी पल से चंद्रमा की रोशनी, रात दर रात, घटने लगी।
-  kind: caption
-- id: world
-  t0: 47.81
-  t1: 55.81
-  text: और चाँद के साथ धरती भी मुरझाने लगी। जड़ी-बूटियाँ उगनी बंद हो गईं, और हर जीव दुबला होने लगा।
-  kind: caption
-- id: gods
-  t0: 55.87
-  t1: 59.71
-  text: घबराए देवता दक्ष के पास गए, श्राप वापस लेने की विनती की।
-  kind: caption
-- id: word
-  t0: 59.77
-  t1: 63.59
-  text: पर दक्ष बोले, मेरा वचन अब बदला नहीं जा सकता।
-  kind: caption
-- id: brahma
-  t0: 63.65
-  t1: 72.2
-  text: तब शिव पुराण के अनुसार, ब्रह्मा ने राह दिखाई। प्रभास जाओ, जहाँ सरस्वती सागर से मिलती है, और शिव की शरण लो।
-  kind: caption
-- id: tapas
-  t0: 72.26
-  t1: 79.6
-  text: चंद्रमा सागर के किनारे बैठ गए। छह महीने तक तप किया, और महामृत्युंजय मंत्र जपते रहे।
-  kind: caption
-- id: shiva
-  t0: 79.66
-  t1: 86.08
-  text: आख़िर शिव प्रकट हुए। दक्ष का वचन मिट नहीं सकता था, पर शिव ने उसे बदल दिया।
-  kind: caption
-- id: boon
-  t0: 86.14
-  t1: 92.39
-  text: एक पखवाड़ा चंद्रमा घटेंगे, और अगले पखवाड़े फिर बढ़ेंगे। तब से यही होता आया है।
-  kind: caption
-- id: somnath
-  t0: 92.45
-  t1: 99.29
-  text: शिव वहीं सोमेश्वर बनकर बस गए। आज वही जगह सोमनाथ है, बारह ज्योतिर्लिंगों में पहला।
-  kind: caption
-- id: prabhasa
-  t0: 99.35
-  t1: 105.16
-  text: वहीं चंद्रमा को अपनी प्रभा वापस मिली, इसीलिए उस तीर्थ का नाम पड़ा, प्रभास।
-  kind: caption
-- id: crescent
-  t0: 105.22
-  t1: 109.96
-  text: और परंपरा कहती है, उसी चाँद को शिव ने अपने माथे पर सजा लिया।
-  kind: caption
-- id: truly
-  t0: 110.02
-  t1: 120.24
-  text: और सच में, चाँद को तारों का एक चक्कर लगाने में करीब सत्ताईस दिन लगते हैं। हर रात एक नया नक्षत्र। सत्ताईस नक्षत्र, सत्ताईस पत्नियाँ।
-  kind: caption
-- id: ask
-  t0: 120.3
-  t1: 125.36
-  text: आज रात चाँद देखिए, और कमेंट में बताइए, वो घट रहा है या बढ़ रहा है?
-  kind: caption
-- id: curtain
-  t0: 125.42
-  t1: 129.0
-  text: ऐसी ही और कहानियों के लिए, सूत्रधार को फ़ॉलो करें।
-  kind: caption
 pauses:
 - start: 78.7
   end: 79.6

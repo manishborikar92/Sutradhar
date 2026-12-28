@@ -1,27 +1,28 @@
-# Publisher: how the film appears on YouTube. Write it in natural Hinglish (Roman-script Hindi
-# with the English a viewer would use), for the viewer and about the story, never clickbait.
-# How the film was made stays out: AI narration is declared through YouTube's own setting. The
-# sources and the hashtags line are added to the description for you. `python -m sutradhar run`
-# checks it, draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
-title: ""                 # 20-100 characters: the pick from title_options
-title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
-keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
+# Publisher: how the film appears on YouTube. Written in natural Hinglish for the viewer, about the
+# story. The sources and the hashtags line are added to the description; AI narration is declared
+# through YouTube's own setting. `python -m sutradhar run` checks it, draws the thumbnails and
+# writes episodes/<slug>/metadata.md (everything ready to copy).
+title: "Dadhichi: jis rishi ki haddiyon se bana Indra ka vajra"
+title_options:
+  - "Dadhichi: jis rishi ki haddiyon se bana Indra ka vajra"
+  - "Param Vir Chakra par bana vajra kiski haddiyon ka hai?"
+  - "Dadhichi ka daan: ek rishi se uska sharir maanga gaya"
+keywords: ["Dadhichi", "Param Vir Chakra", "Indra", "Vritra", "Vajra", "Mahabharat"]
 description: |
-
-# ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
-#   before "more". Then two or three sentences on what the story is.
-pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
-tags: []                  # a few search phrases: the story, its characters, its text
-hashtags: []              # 2-5, one word each; the format's own first (config.yaml release.format_hashtag)
-thumbnail:                # a Hinglish lockup in the upper sky, in the film's own shape, drawn captions off (`python -m sutradhar thumbnail <slug>`)
-  eyebrow: ""             # optional short Hinglish story tag for the gold top pill, such as the text it comes from
-  headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
-  kicker: ""              # optional short Hinglish context pill below the headline, such as who faces whom
-  options:                # three frames, at least a second apart: hero shot, two-shot/confrontation, payoff
-    - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), eyebrow/headline/kicker overrides
-    - {t: 1.0}
-    - {t: 2.0}
-  pick: 1                 # which option becomes the cover.jpg
-read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
-  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
-  answers: {}             # question: {ok: true|false, note: what in the text shows it}
+  Param Vir Chakra par Indra ka vajra bana hai, aur woh vajra ek rishi ki haddiyon se bana tha.
+  Vritrasur ki sena se haarkar devta Brahma ke paas jaate hain. Raasta ek hi hai: Saraswati ke paar rehne wale rishi Dadhichi se unki haddiyan maangna. Indra sir jhukakar maangte hain, aur Dadhichi haan keh dete hain. Unki reedh se bana vajra hi Vritra ko giraata hai.
+pinned_comment: "Dadhichi ne doosron ke liye apna sharir hi de diya. Aapki nazar mein isse bada daan kis kahani mein hai?"
+tags: ["Dadhichi rishi", "Maharshi Dadhichi ki kahani", "Param Vir Chakra vajra", "Indra ka vajra", "Vritrasur vadh", "Mahabharat ki kahani", "Shiv Puran katha"]
+hashtags: ["#Shorts", "#Dadhichi", "#ParamVirChakra", "#Mahabharat"]
+thumbnail:
+  eyebrow: "Mahabharat"
+  headline: "Haddiyon Ka Daan"
+  kicker: "Rishi Dadhichi"
+  options:
+    - {t: 51.4}
+    - {t: 87.6, headline: "Vajra Kisse Bana?", kicker: "Indra Aur Dadhichi"}
+    - {t: 65.6, headline: "Wahi Karunga", kicker: "Rishi Dadhichi"}
+  pick: 1
+read:
+  digest: ""
+  answers: {}

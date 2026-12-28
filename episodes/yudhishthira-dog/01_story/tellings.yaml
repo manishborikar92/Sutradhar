@@ -1,0 +1,27 @@
+tellings:
+- id: noback
+  eyes: a man who does not look back
+  starts: स्वर्ग का रथ सामने खड़ा था। और युधिष्ठिर ने उसे ठुकरा दिया। एक कुत्ते के लिए। वही युधिष्ठिर, जिन्होंने
+    अपने गिरते हुए भाइयों को मुड़कर भी नहीं देखा था।
+  keeps_back: who the dog is; why he never turned round
+  pitch: 'In the snow a woman falls. Her husband does not turn round. Then his brothers fall, one by one; the last
+    calls out to him, and he walks on. We decide what kind of man he is. Only a stray dog is still at his heel.
+    Then heaven''s chariot comes down for him, and he is told: leave the dog. The man who left everyone stops.'
+- id: gate
+  eyes: Yudhishthira, asked to leave a dog behind
+  starts: स्वर्ग का रथ सामने खड़ा था। बस एक शर्त थी, इस कुत्ते को यहीं छोड़ दो। युधिष्ठिर ने क्या चुना?
+  keeps_back: what he answers, why he left his brothers and not this dog, and who the dog is
+  pitch: 'Heaven''s chariot is waiting for one man, if he leaves a street dog behind. How he came to stand there:
+    he walked out of his kingdom with his family, and one by one they fell, and he never looked back. Only the dog
+    kept up. Now the god asks the cruel question. You left your brothers; why not a dog? His answer changes what
+    we thought of him, and then the dog changes too.'
+- id: dog
+  eyes: a stray dog
+  starts: सात निकले थे। छह इंसान, और उनके पीछे एक कुत्ता। आख़िर में उस कुत्ते के साथ, बस एक बचा।
+  keeps_back: that he is not a dog
+  pitch: A dog attaches himself to six people walking out of a city for ever. He counts them. Six. In the mountains,
+    five. Then four. He says nothing, being a dog. When there is one man left, a chariot arrives, and the dog hears
+    them discuss what is to be done with him.
+chosen: gate
+why: 'The owner''s choice: shown three scripts of this story without labels, he kept the one that opens on the question
+  and tells it through.'

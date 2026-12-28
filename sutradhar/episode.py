@@ -1,8 +1,8 @@
-"""Episode spec (episodes/<slug>/episode.yaml): length, frame format, seed and mastering.
+"""Episode spec (episodes/<slug>/episode.yaml): frame rate, seed and mastering. Its length is the
+story's: the takes and silences of 01_story/story.yaml laid end to end (timing.py).
 
     slug: my-story
     title: { hi: "राजा और ऋषि", en: "The King and the Sage" }
-    duration: 24.0
     seed: 20261211
     audio: { voice_rooms: [{ t: 0, room: hall }] }     # how the narration is prepared, if the film speaks
     master: { lufs: -14.0, true_peak: -1.5 }
@@ -19,6 +19,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from . import timing
 from .config import film_format, format_of
 from .paths import episode_dir
 
@@ -40,7 +41,6 @@ class AudioSpec(BaseModel):
     keys {t: seconds or cue, room: a preset from config sound.rooms (dry, open, chamber, hall,
     cave) or {size, wet, bright}}. With no keys the voice is in open air."""
 
-    speaker_trim_db: dict[str, float] = {}
     line_trim_db: dict[str, float] = {}
     voice_clarity: float = Field(1.0, ge=0.0, le=2.0)
     de_ess_db: float = Field(6.0, ge=0.0, le=12.0)
@@ -55,7 +55,7 @@ class MasterSpec(BaseModel):
 class EpisodeSpec(BaseModel):
     slug: str = Field(pattern=SLUG_RE)
     title: Title = Title()
-    duration: float = Field(gt=3.0)
+    duration: float = Field(ge=0.0)  # worked out from the story (timing.length), never written in the file
     fps: int = 30
     width: int = Field(default_factory=lambda: film_format().size[0])  # both from the film's format (load_episode)
     height: int = Field(default_factory=lambda: film_format().size[1])
@@ -86,7 +86,9 @@ def load_episode(root: Path, slug: str) -> EpisodeSpec:
     d = episode_dir(root, slug)
     data = yaml.safe_load((d / "episode.yaml").read_text(encoding="utf-8"))
     fmt = format_of(root, slug)
-    spec = EpisodeSpec(**data | {"width": fmt.size[0], "height": fmt.size[1]})
+    if "duration" in data:
+        raise ValueError(f"{slug}: a film is as long as its story: take duration out of episode.yaml, and set `hold` in 01_story/story.yaml")
+    spec = EpisodeSpec(**data | {"width": fmt.size[0], "height": fmt.size[1], "duration": timing.length(d)})
     if spec.slug != slug:
         raise ValueError(f"episode.yaml slug {spec.slug!r} does not match folder {slug!r}")
     if spec.duration > fmt.max_duration_s:

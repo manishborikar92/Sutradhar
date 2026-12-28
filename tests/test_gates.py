@@ -6,39 +6,10 @@ import numpy as np
 import pytest
 
 from sutradhar import gates as G
-from sutradhar.documents import Bible, Brief, Story, Timeline
+from sutradhar.documents import Beat, Bible, Brief, Story, Timeline
 from sutradhar.paths import ROOT
 
 DUR = 40.0
-
-
-def story(**kw):
-    beats = [
-        {"t": 0, "end": 8, "beat": "hook", "intensity": 0.6, "colors": ["#ffaa00"]},
-        {"t": 8, "end": 16, "beat": "want", "intensity": 0.3, "colors": ["#aa5500"]},
-        {"t": 16, "end": 26, "beat": "turn", "intensity": 0.7, "colors": ["#550000"]},
-        {"t": 26, "end": 34, "beat": "peak", "intensity": 0.95, "colors": ["#ffffff"]},
-        {"t": 34, "end": 40, "beat": "echo", "intensity": 0.4, "colors": ["#ffaa00"]},
-    ]
-    d = dict(
-        logline="x",
-        arc={
-            "incident": "a sage tests a prince at the lamp",
-            "want": "the prince wants the sage's teaching",
-            "obstacle": "the sage asks a riddle he cannot answer",
-            "turn": "he answers with silence and the lamp flares",
-            "resolution": "the sage lights a second flame for him",
-        },
-        structures=[{"name": n, "summary": "s"} for n in ("journey", "debate", "countdown")],
-        chosen="debate",
-        hook={"t": 1.5, "what": "a lamp flares"},
-        turn_at=22,
-        ending_echo="the same lamp, now two flames",
-        beats=beats,
-        facts=[{"claim": "c", "source": "Mahabharata, Vana Parva"}],
-    )
-    d.update(kw)
-    return Story(**d)
 
 
 def bible(**kw):
@@ -75,34 +46,12 @@ def timeline(**kw):
 
 
 def test_brief_passes_with_empty_registry():
-    assert G.gate_brief(Brief(slug="savitri", topic="Savitri", duration=DUR), []).passed
+    assert G.gate_brief(Brief(slug="savitri", topic="Savitri"), []).passed
 
 
 def test_brief_rejects_repeat_topic():
     reg = [{"slug": "old", "topic": "Savitri"}]
-    assert not G.gate_brief(Brief(slug="savitri", topic="savitri", duration=DUR), reg).passed
-
-
-def test_story_checks_placement_without_prescribing_emotion_or_structure():
-    flat = [dict(b.model_dump(), intensity=0.5) for b in story().beats]
-    assert G.gate_story(story(hook={"t": 1.5, "what": "a flare"}, turn_at=22, beats=flat), DUR).passed
-    for hook in ({"t": 5, "what": "late hook"}, {"t": 41, "what": "late"}, {"what": "missing time"}, {"t": 1, "what": ""}):
-        assert not G.gate_story(story(hook=hook), DUR).checks["hook_in_film"][0]
-    assert not G.gate_story(story(turn_at=-1), DUR).checks["turn_in_film"][0]
-    assert not G.gate_story(story(turn_at=39), DUR).checks["turn_in_film"][0]
-    assert not G.gate_story(story(turn_at=5), DUR).checks["turn_in_film"][0]
-
-
-def test_story_catches_gap_in_beats():
-    bs = [b.model_dump() for b in story().beats]
-    bs[2]["t"] = 17
-    assert not G.gate_story(story(beats=bs), DUR).checks["beats_cover_film"][0]
-
-
-def test_aksharas_counts_conjuncts_once():
-    assert G.aksharas("सावित्री") == 3  # सा वि त्री
-    assert G.aksharas("क्षमा") == 2
-    assert G.aksharas("Yama") == 2
+    assert not G.gate_brief(Brief(slug="savitri", topic="savitri"), reg).passed
 
 
 def test_timeline_reports_times_outside_film():
@@ -176,17 +125,6 @@ def test_sign_off_refuses_a_changed_video_or_failed_gate(tmp_path):
         S.sign_off(rev, mp4)
 
 
-def test_every_beat_says_who_is_in_it():
-    cast = [{"id": "savitri", "want": "w", "change": "c"}, {"id": "yama", "want": "w", "change": "c"}]
-    bs = [dict(b.model_dump(), feel={"savitri": ["grief", "resolve"], "yama": "stern"}) for b in story().beats]
-    assert G.gate_story(story(characters=cast, beats=bs), DUR).checks["beats_declare_who"][0]
-    missing = [dict(b, feel={}) if i == 2 else b for i, b in enumerate(bs)]
-    assert not G.gate_story(story(characters=cast, beats=missing), DUR).checks["beats_declare_who"][0]
-    stranger = [dict(b, feel={"narada": "joy"}) for b in bs]
-    assert not G.gate_story(story(characters=cast, beats=stranger), DUR).checks["beats_declare_who"][0]
-    assert G.gate_story(story(), DUR).passed, "a story with no characters is not asked who is in each beat"
-
-
 def test_sound_continuity_checks():
     sr = 8000
     t = np.arange(sr * 8) / sr
@@ -200,15 +138,6 @@ def test_sound_continuity_checks():
     assert not G.dead_air(dying, sr) and not G.abrupt_cuts(dying, sr)
 
 
-def test_short_beats_and_endings_are_valid_but_empty_intervals_fail():
-    beats = [{"t": i * 2, "end": i * 2 + 2, "beat": f"b{i}", "intensity": 0.3 + 0.03 * i, "colors": ["#ffffff"]} for i in range(19)]
-    beats.append({"t": 38, "end": 40, "beat": "peak", "intensity": 0.95, "colors": ["#ffffff"]})
-    g = G.gate_story(story(beats=beats), DUR)
-    assert g.passed
-    beats[-1]["end"] = 38
-    assert not G.gate_story(story(beats=beats), DUR).checks["beat_intervals"][0]
-
-
 def test_one_musical_texture_and_a_place_the_channel_keeps():
     tl = timeline(
         sections=[dict(t=0, id="room", environment="breeze", pace="still", instruments=["veena"])],
@@ -220,51 +149,6 @@ def test_one_musical_texture_and_a_place_the_channel_keeps():
     assert G.gate_timeline(tl, DUR).passed
     tl.sections[0].t = DUR
     assert not G.gate_timeline(tl, DUR).checks["section_times"][0]
-
-
-def test_story_must_name_one_incident_told_whole():
-    g = G.gate_story(story(arc={"incident": "the whole Ramayana", "want": "", "obstacle": "", "turn": "", "resolution": ""}), DUR)
-    assert not g.checks["one_incident_told_whole"][0]
-    assert G.gate_story(story(), DUR).checks["one_incident_told_whole"][0]
-
-
-def _rt_script():
-    from sutradhar.documents import Line, Script
-
-    return Script(lines=[Line(id="a", text="एक बार की बात है।", facts=["f"]), Line(id="b", text="सब खुश हुए।", facts=["f"])])
-
-
-def test_a_narrated_script_is_read_through_on_its_own_words_before_voices():
-    from sutradhar.config import config
-    from sutradhar.documents import Answer, ReadThrough, script_digest
-    from sutradhar.gates import gate_read_through
-
-    s = _rt_script()
-    assert not gate_read_through(None, s).passed
-    why = "the first line says who and where, enough to follow"
-    questions = list(config()["story_edit"]["questions"])
-    assert len(questions) == 11
-    full = {q: Answer(ok=True, note=why) for q in questions}
-    good = ReadThrough(script=script_digest(s), answers=full)
-    assert gate_read_through(good, s).passed
-    # the script changed since: read it again
-    s2 = _rt_script()
-    s2.lines[1].text = "सब बहुत खुश हुए।"
-    assert not gate_read_through(good, s2).checks["read_on_this_script"][0]
-    # a voice direction is not the words: no new read needed
-    s3 = _rt_script()
-    s3.lines[0].direction = "warmly"
-    assert gate_read_through(good, s3).passed
-    # a no, a missing answer and a bare tick each hold it back
-    no = good.model_copy(update={"answers": {**full, "hook": Answer(ok=False, note="opens on a date, nobody wants to know more")}})
-    assert not gate_read_through(no, s).checks["nothing_left_open"][0]
-    some = good.model_copy(update={"answers": {k: v for k, v in full.items() if k != "ending"}})
-    assert not gate_read_through(some, s).checks["every_question_answered"][0]
-    bare = good.model_copy(update={"answers": {**full, "turns": Answer(ok=True, note="yes")}})
-    assert not gate_read_through(bare, s).checks["answers_say_why"][0]
-    # the editor may ask questions of their own
-    extra = good.model_copy(update={"answers": {**full, "pun": Answer(ok=True, note="the pun on 'yojan' lands in Hindi")}})
-    assert gate_read_through(extra, s).passed
 
 
 def test_timeline_gate_and_sync():
@@ -287,11 +171,11 @@ def test_bible_casts_and_places_from_the_library():
 
 
 def test_bible_casts_everyone_the_story_has_and_names_them():
-    s = story(characters=[{"id": "chandra", "want": "w"}, {"id": "shiva", "want": "w"}])
+    s = Story(characters=[{"id": "chandra", "want": "w"}, {"id": "shiva", "want": "w"}])
     g = G.gate_bible(bible(), s, ROOT)
     assert not g.checks["story_cast"][0] and "shiva" in g.checks["story_cast"][1]
     unnamed = bible(cast=[{"id": "chandra", "identity": "chandra"}])
-    assert not G.gate_bible(unnamed, story(characters=[{"id": "chandra", "want": "w"}]), ROOT).checks["cast_named"][0]
+    assert not G.gate_bible(unnamed, Story(characters=[{"id": "chandra", "want": "w"}]), ROOT).checks["cast_named"][0]
 
 
 def test_bible_band_must_be_playable_and_led_by_its_lead():
@@ -341,12 +225,10 @@ def still(t, *ids, texts=(), head=None):
 
 
 def test_continuity_sees_the_story_and_the_narration_on_screen():
-    st = story(
-        beats=[
-            {"t": 0, "end": 20, "beat": "the moon and his wives", "feel": {"chandra": "joy"}},
-            {"t": 20, "end": 40, "beat": "the curse", "feel": {"daksha": "anger"}},
-        ]
-    )
+    st = [
+        Beat(t=0, end=20, beat="the moon and his wives", feel={"chandra": "joy"}),
+        Beat(t=20, end=40, beat="the curse", feel={"daksha": "anger"}),
+    ]
     stills = [still(5, "chandra", "nakshatra3"), still(25, "daksha"), still(32, "daksha", "chandra")]
     lines = [("चंद्रमा की सत्ताईस बहनें", 2, 8, []), ("दक्ष ने चंद्रमा को श्राप दिया।", 24, 31, [])]
     g = G.gate_continuity(stills, st, bible(), lines)
@@ -354,21 +236,19 @@ def test_continuity_sees_the_story_and_the_narration_on_screen():
 
 
 def test_continuity_catches_a_character_who_is_spoken_of_but_not_seen():
-    st = story(beats=[{"t": 0, "end": 40, "beat": "the curse", "feel": {"daksha": "anger", "chandra": "fear"}}])
+    st = [Beat(t=0, end=40, beat="the curse", feel={"daksha": "anger", "chandra": "fear"})]
     stills = [still(5, "daksha"), still(25, "daksha")]
     g = G.gate_continuity(stills, st, bible(), [("दक्ष ने चंद्रमा को श्राप दिया।", 4, 8, [])])
     assert not g.checks["story_on_screen"][0] and "chandra" in g.checks["story_on_screen"][1]
     assert "chandra named at 4.0s" in g.checks["named_on_screen"][1]
     # a line may name someone on purpose without showing them (a source, reported speech)
-    g = G.gate_continuity(
-        stills, story(beats=[{"t": 0, "end": 40, "beat": "b", "feel": {"daksha": "anger"}}]), bible(), [("दक्ष ने चंद्रमा को श्राप दिया।", 4, 8, ["chandra"])]
-    )
+    g = G.gate_continuity(stills, [Beat(t=0, end=40, beat="b", feel={"daksha": "anger"})], bible(), [("दक्ष ने चंद्रमा को श्राप दिया।", 4, 8, ["chandra"])])
     assert g.passed, g.failures()
 
 
 def test_names_match_whole_words_only():
     """चंद्रमा in a line does not bring चंद्र-anything else on screen, and a danda ends a word."""
-    st = story(beats=[{"t": 0, "end": 40, "beat": "b", "feel": {}}])
+    st = [Beat(t=0, end=40, beat="b", feel={})]
     g = G.gate_continuity([still(5, "daksha")], st, bible(), [("ये दक्षिण की कथा है।", 2, 6, [])])
     assert g.checks["named_on_screen"][0], "दक्षिण is not दक्ष"
     g = G.gate_continuity([still(5)], st, bible(), [("वो दक्ष।", 2, 6, [])])
@@ -376,7 +256,7 @@ def test_names_match_whole_words_only():
 
 
 def test_a_film_too_slow_to_draw_is_stopped_before_its_render():
-    st = story(beats=[{"t": 0, "end": 40, "beat": "b", "feel": {}}])
+    st = [Beat(t=0, end=40, beat="b", feel={})]
     stills = [{**still(t), "ms": ms} for t, ms in ((5, 250), (6, 1400), (7, 260))]
     assert G.gate_continuity(stills, st, bible(), [], max_ms=900).passed, "one slow shot is no fault"
     g = G.gate_continuity([{**s, "ms": s["ms"] * 5} for s in stills], st, bible(), [], max_ms=900)
@@ -384,7 +264,7 @@ def test_a_film_too_slow_to_draw_is_stopped_before_its_render():
 
 
 def test_captions_stay_in_the_safe_zone_and_off_faces():
-    st = story(beats=[{"t": 0, "end": 40, "beat": "b", "feel": {}}])
+    st = [Beat(t=0, end=40, beat="b", feel={})]
     ok = still(5, "daksha", texts=[[200, 1433, 880, 1514]], head=[540, 900])
     assert G.gate_continuity([ok], st, bible(), []).passed
     low = still(6, texts=[[200, 1540, 880, 1660]])
@@ -414,12 +294,3 @@ def test_measure_reads_motion():
     m = F.picture(x)
     assert m["motion_median"] > 5 and m["still_share"] < 0.1
     assert F.picture(np.zeros((40, 128, 72), np.float32))["still_share"] == 1.0
-
-
-def test_a_narrated_film_ends_soon_after_its_last_spoken_word():
-    words = {"last": [["सत्य", 33.2, 34.0]]}
-    assert G.gate_timeline(timeline(), 36.5, words=words).checks["ending_not_drawn_out"][0]
-    g = G.gate_timeline(timeline(), DUR, words=words)
-    assert not g.checks["ending_not_drawn_out"][0], "six seconds of music after the last word"
-    # a film without takes (written or wordless) has no last word to measure from
-    assert G.gate_timeline(timeline(), DUR).checks["ending_not_drawn_out"][0]

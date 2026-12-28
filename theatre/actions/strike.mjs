@@ -11,7 +11,7 @@ import { struck } from './shoot.mjs';
 import { poseOf, put, chestOf, seg, blend, aimHeld, atMoment, unit } from './common.mjs';
 
 /** The far end of a weapon, seen by the hand that holds it. */
-export const TIPS = { mace: [0, -115], sword: [-14, -162], staff: [0, -108], sceptre: [0, -144], bowstave: [-4, -196], trishul: [-64, -286] };
+export const TIPS = { mace: [0, -115], sword: [-14, -162], staff: [0, -108], sceptre: [0, -144], bowstave: [-4, -196], trishul: [-64, -286], hammer: [34, -102] };
 
 /** mark: a stage point to hit in place of the chest of `to`. */
 export function strike({ by, to = null, mark = null, weapon, start, hit: asked, end, breaks = false }) {

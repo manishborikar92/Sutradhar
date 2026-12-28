@@ -1,11 +1,63 @@
-# The one source of time for the picture and the sound. Write it after the narration is recorded:
-# `python -m sutradhar voice times <slug>` lists every word's time.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the lump falls on "put it in", and each depth of the water answers on its own taste.
+bpm: 72
+beats_per_bar: 8
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, t, type: strike, material: wood, priority: story, sync: word, line: <id>, word: <token> }
-texts: []         # - { id: <script line id>, t0, t1, text, kind: subtitle|title|caption }
-pauses: []        # - { start, end, depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: riddle, t: [hook], mood: wonder, pace: slow, environment: "" }
+  - { id: home, t: [home], mood: joy, pace: mid, environment: breeze }
+  - { id: proud, t: [proud], mood: joy, pace: mid, environment: breeze }
+  - { id: question, t: [question], mood: calm, pace: slow, environment: breeze }
+  - { id: silent, t: [silent], mood: sorrow, pace: still, environment: breeze }
+  - { id: salt, t: [salt], mood: calm, pace: slow, environment: crickets }
+  - { id: morning, t: [morning], mood: wonder, pace: slow, environment: breeze }
+  - { id: taste, t: [taste], mood: joy, pace: mid, environment: breeze }
+  - { id: there, t: [there], mood: wonder, pace: slow, environment: "" }
+  - { id: unseen, t: [unseen], mood: divine, pace: slow, environment: breeze }
+  - { id: essence, t: [essence], mood: divine, pace: slow, environment: "" }
+  - { id: tattvam, t: [tattvam], mood: divine, pace: still, environment: "" }
+  - { id: sea, t: [truly], mood: wonder, pace: mid, environment: "" }
+  - { id: layer, t: [layer], mood: tension, pace: mid, environment: "" }
+  - { id: moral, t: [moral], mood: divine, pace: slow, environment: breeze }
+  - { id: curtain, t: [curtain], mood: joy, pace: mid, environment: "" }
+cues: {}
+events:
+  - { id: lump-in, type: splash, sync: word, line: hook, word: डालो, occurrence: 1, gain: 0.55, priority: story }
+  - { id: melts, type: soul, sync: word, line: hook, word: सुबह, occurrence: 1, gain: 0.35 }
+  - { id: really, type: chime, sync: word, line: hook, word: सच, occurrence: 1, gain: 0.35, priority: story }
+  - { id: boy-goes, type: step, sync: word, line: home, word: उम्र, occurrence: 1, gain: 0.4 }
+  - { id: comes-back, type: step, sync: word, line: home, word: चौबीस, occurrence: 1, gain: 0.45, priority: story }
+  - { id: books, type: cloth, sync: word, line: home, word: सारे, occurrence: 1, gain: 0.4 }
+  - { id: knows-all, type: impact, sync: word, line: proud, word: सब, occurrence: 1, gain: 0.35, priority: story }
+  - { id: strut, type: step, sync: word, line: proud, word: चाल, occurrence: 1, gain: 0.5, priority: story }
+  - { id: asks, type: clink, sync: word, line: question, word: बात, occurrence: 1, gain: 0.3 }
+  - { id: books-open, type: cloth, sync: word, line: question, word: अनसुना, occurrence: 1, gain: 0.4 }
+  - { id: books-shut, type: thud, sync: word, line: question, word: अनजाना, occurrence: 1, gain: 0.45, priority: story }
+  - { id: falls-quiet, type: thud, sync: word, line: silent, word: चुप, occurrence: 1, gain: 0.35, priority: story }
+  - { id: joins-palms, type: cloth, sync: word, line: silent, word: सिखाइए, occurrence: 1, gain: 0.35 }
+  - { id: given, type: clink, sync: word, line: salt, word: दी, occurrence: 1, gain: 0.4, priority: story }
+  - { id: dropped, type: splash, sync: word, line: salt, word: डाल, occurrence: 1, gain: 0.55, priority: story }
+  - { id: runs, type: step, sync: word, line: morning, word: सुबह, occurrence: 1, gain: 0.45 }
+  - { id: searches, type: splash, sync: word, line: morning, word: ढूँढा, occurrence: 1, gain: 0.35 }
+  - { id: melted, type: soul, sync: word, line: morning, word: घुल, occurrence: 1, gain: 0.4, priority: story }
+  - { id: from-top, type: splash, sync: word, line: taste, word: ऊपर, occurrence: 1, gain: 0.35 }
+  - { id: salty-1, type: chime, sync: word, line: taste, word: नमकीन, occurrence: 1, gain: 0.4, priority: story }
+  - { id: from-middle, type: splash, sync: word, line: taste, word: बीच, occurrence: 1, gain: 0.35 }
+  - { id: salty-2, type: chime, sync: word, line: taste, word: नमकीन, occurrence: 2, gain: 0.4, priority: story }
+  - { id: from-bottom, type: splash, sync: word, line: taste, word: नीचे, occurrence: 1, gain: 0.35 }
+  - { id: salty-3, type: chime, sync: word, line: taste, word: नमकीन, occurrence: 3, gain: 0.45, priority: story }
+  - { id: everywhere, type: soul, sync: word, line: there, word: हर, occurrence: 1, gain: 0.45, priority: story }
+  - { id: in-body, type: soul, sync: word, line: unseen, word: शरीर, occurrence: 1, gain: 0.45, priority: story }
+  - { id: it-is, type: chime, sync: word, line: unseen, word: है, occurrence: 3, gain: 0.35 }
+  - { id: world-lit, type: soul, sync: word, line: essence, word: जगत, occurrence: 1, gain: 0.45, priority: story }
+  - { id: thou-art, type: impact, sync: word, line: tattvam, word: तत्त्वमसि, occurrence: 1, gain: 0.5, priority: story }
+  - { id: under, type: splash, sync: word, line: truly, word: दिखता, occurrence: 1, gain: 0.35 }
+  - { id: share, type: chime, sync: word, line: truly, word: साढ़े, occurrence: 1, gain: 0.4, priority: story }
+  - { id: settles, type: whoosh, sync: word, line: truly, word: घुला, occurrence: 1, gain: 0.35 }
+  - { id: drawn-out, type: whoosh, sync: word, line: layer, word: निकालकर, occurrence: 1, gain: 0.45 }
+  - { id: spread, type: soul, sync: word, line: layer, word: फैला, occurrence: 1, gain: 0.4, priority: story }
+  - { id: five-hundred, type: rumble, sync: word, line: layer, word: पाँच, occurrence: 1, gain: 0.55, priority: story }
+  - { id: all-about, type: soul, sync: word, line: moral, word: हर, occurrence: 1, gain: 0.45, priority: story }
+  - { id: curtain-moves, type: cloth, t: [curtain, 6], gain: 0.35 }
+pauses: []
+bridges: []

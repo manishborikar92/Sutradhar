@@ -67,13 +67,6 @@ proposals:
     ref: satellite clock
     url: https://courses.ems.psu.edu/geog862/node/1714
     quote: the clocks in the GPS satellites in space appear to run faster by about 38 microseconds a day
-  scores: {hook: 5, curiosity: 5, originality: 4, accuracy: 5, visual: 4}
-  reasons:
-    hook: a short wait that costs a whole age is the strongest twist a viewer can hear in one line
-    curiosity: people ask whether the Puranas knew that time can pass at different rates
-    originality: usually told as a list of yuga numbers, rarely as one scene with a waiting father
-    accuracy: the visit, the wait, Brahma's laugh, the twenty-seven ages and Balarama are plain in Bhagavata 9.3.29-36
-    visual: a king and princess rising through the sky, Brahma's hall of music, ages sweeping past, a changed city
   risks:
   - the count of ages is the Bhagavata's (twenty-seven catur-yugas); the Vishnu Purana says only many successions of ages; the film follows the Bhagavata
   - the plough that shortens Revati is the Vishnu Purana's alone; the film may show it only as that text's telling, or leave it out
@@ -107,13 +100,6 @@ proposals:
     url: https://vedabase.net/sb/4/8/10.htm
     quote: While the child, Dhruva Mahārāja, was trying to get on the lap of his father, Suruci, his stepmother,
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 2, accuracy: 4, visual: 4}
-  reasons:
-    hook: a star everyone can find, named after a child
-    curiosity: well known already, especially to children
-    originality: told very often
-    accuracy: 4.8 and 4.9 tell it plainly; the penance runs long and must be cut hard
-    visual: a palace lap, a forest, a child on one leg, a fixed star
   risks:
   - the story spans months of penance; a whole film would need the wait shown in a few beats
 - story:
@@ -144,13 +130,6 @@ proposals:
     url: https://vedabase.net/sb/8/2/summary.htm
     quote: Because of this, the chief crocodile in that water, who was very powerful, immediately attacked the elephant's leg.
     primary: true
-  scores: {hook: 4, curiosity: 3, originality: 3, accuracy: 4, visual: 5}
-  reasons:
-    hook: a thousand-year struggle is striking
-    curiosity: well known among devotees, less as a story
-    originality: often painted, often told
-    accuracy: 8.2 and 8.3 tell it plainly; the prayer itself is long
-    visual: a lake, an elephant, a crocodile, Garuda in the sky
   risks:
   - the library has no elephant, crocodile or Garuda yet
 rejected:

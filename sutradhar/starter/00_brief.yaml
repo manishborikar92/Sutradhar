@@ -4,7 +4,6 @@ story_id: ""              # set by `run` from the topic research it chose (resea
 topic: ""                 # one line in plain words; checked against every film already made
 format: ""                # the kind of film (config.yaml formats, each with its guide); "" is default_format
 language: hi
-duration: 75.0           # placeholder only. Choose for this story and audience, matching episode.yaml
 fps: 30
 voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
 audience: ""

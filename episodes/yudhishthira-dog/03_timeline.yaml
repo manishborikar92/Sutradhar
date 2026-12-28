@@ -1,0 +1,53 @@
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the falls on the names, the hand on the dog's side on "now", the change on its own word.
+bpm: 66
+beats_per_bar: 8
+offset: 0.0
+sections:
+  - { id: offer, t: [m1], mood: wonder, pace: slow, environment: breeze }
+  - { id: road, t: [m2], mood: calm, pace: slow, environment: breeze }
+  - { id: falls, t: [m3], mood: sorrow, pace: slow, environment: breeze }
+  - { id: bhima, t: [m4], mood: sorrow, pace: slow, environment: breeze }
+  - { id: alone, t: [m6], mood: sorrow, pace: still, environment: breeze }
+  - { id: indra, t: [m7], mood: divine, pace: mid, environment: breeze }
+  - { id: refusal, t: [m8], mood: tension, pace: slow, environment: breeze }
+  - { id: question, t: [m11], mood: tension, pace: still, environment: breeze }
+  - { id: alive, t: [m12], mood: sorrow, pace: slow, environment: breeze }
+  - { id: dharma, t: [m14], mood: divine, pace: mid, environment: breeze }
+  - { id: ascent, t: [m15], mood: joy, pace: mid, environment: breeze }
+  - { id: prints, t: [m16], mood: hope, pace: still, environment: breeze }
+cues: {}
+events:
+  - { id: chariot-seen, type: chime, sync: word, line: m1, word: रथ, occurrence: 1, gain: 0.3 }
+  - { id: one-condition, type: rumble, sync: word, line: m1, word: शर्त, occurrence: 1, gain: 0.3 }
+  - { id: sets-out, type: cloth, sync: word, line: m2, word: छोड़कर, occurrence: 1, gain: 0.3 }
+  - { id: dog-follows, type: step, sync: word, line: m2, word: कुत्ता, occurrence: 1, gain: 0.45 }
+  - { id: draupadi-falls, type: thud, sync: word, line: m3, word: गिरीं, occurrence: 1, gain: 0.5, priority: story }
+  - { id: sahadeva-falls, type: thud, sync: word, line: m3, word: सहदेव, occurrence: 1, gain: 0.4 }
+  - { id: nakula-falls, type: thud, sync: word, line: m3, word: नकुल, occurrence: 1, gain: 0.4 }
+  - { id: arjuna-falls, type: thud, sync: word, line: m3, word: अर्जुन, occurrence: 1, gain: 0.45 }
+  - { id: bhima-falls, type: thud, sync: word, line: m4, word: गिरे, occurrence: 1, gain: 0.7, priority: story }
+  - { id: hand-sinks, type: cloth, sync: word, line: m5, word: था, occurrence: 1, gain: 0.35 }
+  - { id: walks-on, type: step, sync: word, line: m5, word: आगे, occurrence: 1, gain: 0.4 }
+  - { id: only-the-dog, type: step, sync: word, line: m6, word: कुत्ता, occurrence: 1, gain: 0.45 }
+  - { id: chariot-comes, type: whoosh, sync: word, line: m7, word: देवताओं, occurrence: 1, gain: 0.45 }
+  - { id: chariot-lands, type: rumble, sync: word, line: m7, word: इंद्र, occurrence: 1, gain: 0.45, priority: story }
+  - { id: points-to-dog, type: cloth, sync: word, line: m8, word: कुत्ता, occurrence: 1, gain: 0.3 }
+  - { id: no-place, type: impact, sync: word, line: m9, word: नहीं, occurrence: 1, gain: 0.4 }
+  - { id: dog-sits, type: step, sync: word, line: m9, word: छोड़, occurrence: 1, gain: 0.35 }
+  - { id: kneels, type: cloth, sync: word, line: m10, word: छोड़ना, occurrence: 1, gain: 0.3 }
+  - { id: asks, type: rumble, sync: word, line: m11, word: भाइयों, occurrence: 1, gain: 0.3 }
+  - { id: prints-fill, type: soul, sync: word, line: m12, word: लौटा, occurrence: 1, gain: 0.2 }
+  - { id: hand-on-side, type: cloth, sync: word, line: m13, word: अभी, occurrence: 1, gain: 0.3 }
+  - { id: dog-changes, type: soul, sync: word, line: m14, word: बदलने, occurrence: 1, gain: 0.4, priority: story }
+  - { id: dharma-stands, type: impact, sync: word, line: m14, word: खड़े, occurrence: 1, gain: 0.5, priority: story }
+  - { id: father, type: chime, sync: word, line: m14, word: पिता, occurrence: 1, gain: 0.35 }
+  - { id: mounts, type: wood, sync: word, line: m15, word: चढ़कर, occurrence: 1, gain: 0.3 }
+  - { id: rises, type: whoosh, sync: word, line: m15, word: जीते, occurrence: 1, gain: 0.45 }
+  - { id: that-was-dharma, type: chime, sync: word, line: m16, word: धर्म, occurrence: 1, gain: 0.35, priority: story }
+  - { id: looks-back, type: soul, t: [m11, hold, 0.55], gain: 0.2 }
+pauses:
+  - { start: [m5, hold], end: [m6], depth_db: 4, reason: "Bhima's hand is still" }
+  - { start: [m11, hold], end: [m12], depth_db: 5, reason: "he looks back for the first time" }
+  - { start: [m13, hold], end: [m14], depth_db: 5, reason: "his hand rises and falls with the dog's breath" }
+bridges: []

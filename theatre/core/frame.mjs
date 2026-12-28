@@ -6,6 +6,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { FORMAT } from './format.mjs';
 import { DryCanvas } from './dry.mjs';
+import { TraceCanvas } from './trace.mjs';
 import { facts } from '../stage/facts.mjs';
 
 export const [W, H] = FORMAT.size; // the film's format, set by the renderer before this is loaded
@@ -23,13 +24,14 @@ export function registerFonts() {
   fontsReady = true;
 }
 
-let dry = false;
+let make = createCanvas;
 /** From here on every canvas paints nothing (core/dry.mjs): the film is run for its facts. */
-export function runDry() { dry = true; }
+export function runDry() { make = (w, h) => new DryCanvas(w, h); }
+/** From here on every canvas only knows what it would hold (core/trace.mjs): the film is run to see what changed. */
+export function runTraced() { make = (w, h) => new TraceCanvas(w, h); }
 
 export function canvas(w, h) {
-  const size = [Math.max(1, Math.round(w)), Math.max(1, Math.round(h))];
-  return dry ? new DryCanvas(...size) : createCanvas(...size);
+  return make(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
 }
 
 export class Frame {

@@ -39,7 +39,7 @@ def test_the_library_does_every_action_right(said):
     g = G.gate_action(said)
     assert all(ok for ok, _ in g.checks.values()), {k: d for k, (ok, d) in g.checks.items() if not ok}
     assert {a["kind"] for f in said["frames"] for a in f["acts"]} == {
-        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace", "curse",
+        "shoot", "give", "strike", "hurl", "bow", "snatch", "grapple", "embrace", "offer", "aim", "menace", "curse", "haul",
     }  # fmt: skip
     assert {a["where"] for f in said["frames"] for a in f["things"] if a["kind"] == "arrow"} == {"hand", "air"}
 
@@ -132,6 +132,14 @@ PLANTED = [
     ("the blow falls short", BLOW, lambda f: [shift("touch", 60)(a) for a in f["acts"] if a["mark"]], "hands_hold"),
     ("the discus vanishes on its way", THROW, lambda f: f.update(things=[a for a in f["things"] if f["t"] < 11.9]), "reaches_its_mark"),
 ]
+
+
+def test_one_who_fills_the_sky_has_no_size_to_keep(said):
+    facts = copy.deepcopy(said)
+    for f in facts["frames"]:
+        if f["shot"] == GIFT:
+            on("daksha", lambda q: (grow(q), q.update(vast=True)))(f)
+    assert "size_holds" not in failed(facts)
 
 
 @pytest.mark.parametrize(("shot", "fault", "check"), [p[1:] for p in PLANTED], ids=[p[0] for p in PLANTED])
@@ -344,7 +352,7 @@ def test_a_wrong_action_stops_the_run_and_the_render(tmp_path, monkeypatch):
     text = f.read_text(encoding="utf-8")
     assert text.count(right) == 1
     f.write_text(text.replace(right, "puppet(fr, S.king, 'shoot', t, 380, 1560, 1.0, { seed: 1, hold: { F: 'bow' } }"), encoding="utf-8")
-    out = O._film(O.Ctx(root, SAMPLE, state=None))
+    out = O._picture(O.Ctx(root, SAMPLE, state=None))
     assert out.status == "needs_author" and out.repair and any("no arrow" in x for x in out.failures)
     monkeypatch.setattr(P, "check", lambda *a, **k: [])
     monkeypatch.setattr(F, "render", lambda *a, **k: pytest.fail("a film with a wrong action was rendered"))

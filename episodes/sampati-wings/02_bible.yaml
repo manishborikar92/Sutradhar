@@ -1,5 +1,5 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); docs/PRODUCTION.md.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
 tone: "two lights: a sun that fills the sky and burns whoever comes near, and a grey evening by the sea where everyone has given up; when the old bird gives away what he can see, the sun comes back into the grey, gently this time"
 palette: ["#FF9A2E", "#C8381F", "#6E4428", "#3F7EA6", "#F2CF90", "#3D4A62", "#4F6886", "#E2B04A"]
 

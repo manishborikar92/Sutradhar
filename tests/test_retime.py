@@ -1,33 +1,40 @@
-"""voice retime: laying a timeline out again for quicker takes keeps every time with its words."""
+"""voice retime: the takes change their pace, and every time in the film follows them."""
 
-from sutradhar.voice.retime import relay
-from sutradhar.voice.takes import TakeInfo
+import shutil
+
+import pytest
+import yaml
+
+from sutradhar import timing
+from sutradhar.documents import load_doc
+from sutradhar.paths import ROOT, episode_dir
+from sutradhar.voice.retime import retime
+from sutradhar.voice.takes import load_manifest
+
+FILM = "svetaketu-salt"  # recorded, so its takes are in the repository
 
 
-def take(line: str, words: list[list], lead: float = 0.1, tempo: float = 1.0) -> TakeInfo:
-    end = words[-1][2]
-    return TakeInfo(
-        id=line, file=f"{line}.mp3", key="k", text="x", chars=1, duration=end + 0.3, lead=lead, tail=0.3, peak_dbfs=-6.0, rate=5.0, words=words, tempo=tempo
-    )
+@pytest.fixture
+def recorded(tmp_path):
+    shutil.copy(ROOT / "config.yaml", tmp_path / "config.yaml")
+    e = episode_dir(tmp_path, FILM)
+    shutil.copytree(episode_dir(ROOT, FILM), e)
+    first, second = (m.id for m in load_doc(e, "story").moments[:2])
+    tl = {"bpm": 60, "sections": [{"id": "a", "t": 0}, {"id": "b", "t": [second, 1, -0.1]}], "cues": {"quiet": [first, "hold", 0.1]}}
+    (e / "03_timeline.yaml").write_text(yaml.safe_dump(tl), encoding="utf-8")
+    return tmp_path
 
 
-def test_relay_closes_gaps_and_moves_times_with_their_words():
-    old = {"a": take("a", [["w", 0.1, 0.5], ["x", 0.6, 2.1]]), "b": take("b", [["y", 0.1, 1.1]])}
-    # the same takes at 1.1x: every word a tenth sooner within its take
-    new = {k: take(k, [[w, round(s / 1.1, 3), round(e / 1.1, 3)] for w, s, e in t.words], lead=0.09, tempo=1.1) for k, t in old.items()}
-    tl = {
-        "sections": [{"id": "one", "t": 0.0}, {"id": "two", "t": 4.5}],
-        "cues": {"word_b": 5.2, "end": 7.0},
-        "texts": [{"id": "a", "t0": 1.0, "t1": 3.2}, {"id": "b", "t0": 5.0, "t1": 6.2}],
-        "pauses": [{"start": 3.5, "end": 3.8, "reason": "a breath"}],
-    }
-    out, end, f = relay(tl, old, new, gap=0.4)
-    a_end = 1.0 - 0.09 + 2.1 / 1.1
-    # the scene changes between the lines, so the rest keeps a little more than the gap
-    assert abs(out["texts"][1]["t0"] - (a_end + 0.4 * 1.75)) < 0.02
-    # a time inside line b keeps its place in the words
-    assert abs(out["cues"]["word_b"] - (out["texts"][1]["t0"] + 0.2 / 1.1)) < 0.03
-    # the tail after the last word keeps its length, and the map never runs backwards
-    assert end < 7.0 and abs(end - out["cues"]["end"]) < 1e-6
-    xs = [f(x / 10) for x in range(0, 70)]
-    assert all(b >= a for a, b in zip(xs, xs[1:], strict=False))
+def test_a_quicker_read_moves_every_time_with_its_words_and_can_be_undone(recorded):
+    e = episode_dir(recorded, FILM)
+    before, tl = timing.story_slots(e), load_doc(e, "timeline")
+    out = retime(recorded, FILM, 1.1)
+    after, quick = timing.story_slots(e), load_doc(e, "timeline")
+    assert out["duration"] == timing.length(e) < before[-1].end
+    for a, b in zip(before, after, strict=True):
+        assert b.spoken - b.start == pytest.approx((a.spoken - a.start) / 1.1, abs=0.06)
+        assert b.end - b.spoken == pytest.approx(a.end - a.spoken, abs=0.02), "the silences are the writer's"
+    assert quick.sections[1].t < tl.sections[1].t and quick.cues["quiet"] == pytest.approx(after[0].spoken + 0.1, abs=0.01)
+    retime(recorded, FILM, 1.0)
+    assert [x.start for x in timing.story_slots(e)] == pytest.approx([x.start for x in before], abs=0.02)
+    assert all(t.tempo == 1.0 for t in load_manifest(recorded, FILM).values())

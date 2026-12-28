@@ -78,7 +78,6 @@ def test_starter_is_a_valid_episode(tmp_path):
     load_episode(tmp_path, "starter")
     docs = load_all(ep)
     assert docs["bible"] is not None and docs["timeline"] is not None
-    assert docs["brief"].duration == pytest.approx(load_episode(tmp_path, "starter").duration)
 
 
 def test_cli_new_then_check_reports_what_to_fill(monkeypatch, tmp_path, capsys):
@@ -87,7 +86,7 @@ def test_cli_new_then_check_reports_what_to_fill(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(cli, "ROOT", tmp_path)
     assert cli.main(["new", "dawn-test"]) == 0
     ep = tmp_path / "episodes" / "dawn-test"
-    assert (ep / "film.mjs").exists() and (ep / "01_story" / "beats.yaml").exists()
+    assert (ep / "film.mjs").exists() and (ep / "01_story" / "story.yaml").exists()
     assert "slug: dawn-test" in (ep / "episode.yaml").read_text(encoding="utf-8")
     assert cli.main(["new", "dawn-test"]) == 1, "an existing episode is never overwritten"
     assert cli.main(["check", "dawn-test"]) == 2, "an unfilled episode fails its gates"
@@ -127,22 +126,8 @@ def test_every_planning_gate_passes_on_the_sample_film(sample):
     from sutradhar.pipeline import check
 
     gates = {g.stage: g for g in check(sample, SAMPLE, load_episode(sample, SAMPLE).duration)}
-    assert {"brief", "research", "script", "story", "bible", "timeline"} <= set(gates)
+    assert {"brief", "research", "story", "bible", "timeline"} <= set(gates)
     assert all(g.passed for g in gates.values()), [f for g in gates.values() for f in g.failures()]
-
-
-def test_an_untouched_starter_script_does_not_fail_a_captioned_film(sample):
-    """A run copies the starter's empty script.yaml into every episode; a film without narration
-    must not then fail the script gate at make."""
-    from sutradhar.pipeline import check
-
-    ep = sample / "episodes" / SAMPLE
-    (ep / "01_story" / "script.yaml").write_text((STARTER / "01_story" / "script.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    names = [g.stage for g in check(sample, SAMPLE, load_episode(sample, SAMPLE).duration)]
-    assert "script" not in names
-    (ep / "00_brief.yaml").write_text((ep / "00_brief.yaml").read_text(encoding="utf-8").replace("voice: false", "voice: true"), encoding="utf-8")
-    gates = {g.stage: g for g in check(sample, SAMPLE, load_episode(sample, SAMPLE).duration)}
-    assert not gates["script"].passed, "a narrated film still needs its script"
 
 
 def test_export_carries_what_the_film_is_timed_against(sample):

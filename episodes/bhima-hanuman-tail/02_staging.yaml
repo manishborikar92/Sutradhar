@@ -1,0 +1,15 @@
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: "a huge man strains at a monkey tail that lies across a forest path"
+    options:
+      - { id: the-elephants, idea: "Bhima at one end of a rope and elephants at the other, and the elephants are losing", file: staging/open-a.mjs, at: [0.8, 2.6] }
+      - { id: the-tail-held, idea: "the tail already in his hands, the old monkey watching him fail", file: staging/open-b.mjs, at: [0.8, 2.6] }
+      - { id: the-tail-alone, idea: "only the tail, in from one side of the path and out at the other", file: staging/open-c.mjs, at: [0.8, 2.6] }
+    pick: the-elephants
+    why: "the line says his strength first and then what it could not do, so the picture has to win before it loses. The rope he drags elephants with has the same shape as the tail he cannot lift four seconds later; the joke is made without a word."
+  - beat: "one hand, then two; the tail does not move"
+    options:
+      - { id: both-in-it, idea: "he pulls with all he has, and the old monkey only looks on", file: staging/turn-a.mjs, at: [80.4, 81.4] }
+      - { id: only-him, idea: "close on his face and his hands", file: staging/turn-b.mjs, at: [80.4, 81.4] }
+    pick: both-in-it
+    why: "it is only funny, and only frightening, when the one who is not trying is in the picture too. The close view of the sweat comes after it, once we know whose tail it is."

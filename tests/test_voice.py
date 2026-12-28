@@ -12,8 +12,9 @@ import pytest
 import soundfile as sf
 
 from sutradhar import net
+from sutradhar.config import config
 from sutradhar.documents import Line, Script, Section, Text, Timeline
-from sutradhar.gates import aksharas
+from sutradhar.hindi import aksharas
 from sutradhar.paths import ROOT
 from sutradhar.run import orchestrator as O
 from sutradhar.voice import Usage, VoiceAuthError, VoiceQuotaError, status
@@ -177,8 +178,7 @@ def test_only_spoken_lines_are_voiced_and_stitched_to_their_neighbours(root):
     reqs = T.requests(SCRIPT, root)
     assert [r.id for r in reqs] == ["a", "b"]
     assert reqs[1].text == "यम बोले, लौट जाओ, पुत्री।" and reqs[0].next_text == reqs[1].text  # one narrator reads both: stitched
-    own = SCRIPT.model_copy(update={"voices": {"narrator": "VOICE_N"}})
-    assert {r.voice_id for r in T.requests(own, root)} == {"VOICE_N"}
+    assert {r.voice_id for r in reqs} == {config()["elevenlabs"]["voice_id"]}, "one narrator tells every film"
 
 
 def test_words_come_from_character_times():
@@ -252,15 +252,12 @@ def test_an_imported_take_counts_like_a_made_one(root, tmp_path):
 
 
 # ------------------------------------------------------------------ the timeline
-def test_takes_that_fit_their_slots_pass_and_overlaps_fail(root, tmp_path):
+def test_takes_that_fit_the_film_pass(root, tmp_path):
     T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path))
     takes = T.load_manifest(root, "film")
-    assert A.gate_voice_fit(SCRIPT, timeline(), takes, 10, root).passed
-    g = A.gate_voice_fit(SCRIPT, timeline(a=(1.0, 3.0), b=(2.0, 4.0)), takes, 10, root)
-    assert not g.passed and "lines_do_not_overlap" in g.failures()[0]
-    g = A.gate_voice_fit(SCRIPT, timeline(a=(1.0, 1.4)), takes, 10, root)
-    assert any("captions_cover_speech" in f for f in g.failures())
-    g = A.gate_voice_fit(SCRIPT, timeline(), {}, 10, root)
+    assert A.gate_voice_fit(SCRIPT, timeline(), takes, 10).passed
+    assert not A.gate_voice_fit(SCRIPT, timeline(), takes, 4.5).checks["speech_inside_film"][0]
+    g = A.gate_voice_fit(SCRIPT, timeline(), {}, 10)
     assert any("every_line_has_take_and_slot" in f for f in g.failures())
 
 
@@ -290,10 +287,12 @@ def test_word_times_follow_the_take_in_film_time(root, tmp_path):
 def episode(root, monkeypatch):
     e = root / "episodes" / "film"
     (e / "01_story").mkdir()
-    (e / "00_brief.yaml").write_text("slug: film\ntopic: t\nduration: 20\nvoice: true\n", encoding="utf-8")
+    (e / "00_brief.yaml").write_text("slug: film\ntopic: t\nvoice: true\n", encoding="utf-8")
     import yaml
 
-    (e / "01_story/script.yaml").write_text(yaml.safe_dump(SCRIPT.model_dump(), allow_unicode=True), encoding="utf-8")
+    moments = [{"id": x.id, "say": x.text, "kind": x.kind, "facts": x.facts} | ({"hold": 1.0} if x.kind == "caption" else {}) for x in SCRIPT.lines]
+    story = {"scenes": [{"beat": "all of it", "moments": moments}]}
+    (e / "01_story/story.yaml").write_text(yaml.safe_dump(story, allow_unicode=True), encoding="utf-8")
     return O.Ctx(root, "film", O.RunState(slug="film"), log=lambda *a: None)
 
 
@@ -321,8 +320,8 @@ def test_only_what_the_owner_allowed_is_recorded(episode, monkeypatch, capsys):
     assert O.STAGE_FUNCS["voice"](episode).status == "needs_author"
     assert cli.main(episode.root, "requests", ["film"]) == 0
     allow(episode, 100000)
-    script = episode.edir / "01_story/script.yaml"
-    script.write_text(script.read_text(encoding="utf-8").replace("text: ", "text: और ", 1), encoding="utf-8")
+    script = episode.edir / "01_story/story.yaml"
+    script.write_text(script.read_text(encoding="utf-8").replace("say: ", "say: और ", 1), encoding="utf-8")
     assert cli.main(episode.root, "requests", ["film"]) == 2, "a yes is to the words it was given for"
 
 
@@ -579,17 +578,3 @@ def test_import_keeps_provider_word_timings(root, tmp_path):
     assert info.words == [["आज", 0.1, 0.5], ["यम", 0.55, 0.9], ["आएंगे", 0.95, 1.4]]
     assert T.load_manifest(root, "film")["a"].words == info.words
     assert info.source == "import" and info.note == "studio"
-
-
-def test_recorded_takes_say_how_long_a_script_runs_before_its_timeline_is_written(root, tmp_path):
-    from sutradhar.film import recorded_end
-
-    T.synthesize(root, "film", SCRIPT, FakeVoice(tmp_path))
-    blank = Timeline(bpm=60, sections=[])
-    end = recorded_end(root, "film", SCRIPT, blank)
-    assert end == max(z for _, z in A.suggest_times(SCRIPT, T.load_manifest(root, "film")).values())
-    placed = recorded_end(root, "film", SCRIPT, timeline())
-    assert placed > 4.0 and placed != end, "once the lines are placed, their places count"
-    reworded = SCRIPT.model_copy(deep=True)
-    reworded.lines[0].text = "आज यमराज स्वयं आएंगे।"
-    assert recorded_end(root, "film", reworded, blank) is None, "a line not recorded yet leaves only the estimate"

@@ -76,6 +76,19 @@ def test_master_hits_loudness_and_true_peak(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
+def test_the_peak_is_held_in_the_track_the_viewer_gets(tmp_path):
+    """A burst of noise comes out of the AAC encoder higher than it went in: the master leaves it that room."""
+    from sutradhar.audio.master import delivered, master
+
+    t = np.arange(6 * 48000) / 48000
+    x = np.random.default_rng(1).normal(size=t.size) * 0.2 * (t % 1 < 0.03) + 0.1 * np.sin(2 * np.pi * 220 * t)
+    sf.write(tmp_path / "pre.wav", np.stack([x, x], 1), 48000, subtype="FLOAT")
+    master(tmp_path / "pre.wav", tmp_path / "master.wav", lufs=-14.0, true_peak=-1.5)
+    assert delivered(tmp_path / "master.wav") <= -1.5
+    assert [p.name for p in tmp_path.iterdir() if p.suffix == ".m4a"] == []
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
 def test_layered_mix_keeps_length(tmp_path):
     """A silent/minimal layered mix keeps the score's exact length."""
     from sutradhar.audio.layered import layered_mix

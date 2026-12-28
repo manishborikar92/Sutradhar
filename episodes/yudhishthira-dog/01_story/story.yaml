@@ -1,0 +1,199 @@
+title: स्वर्ग और कुत्ता
+about: Heaven is his if he leaves a dog behind.
+kept_back:
+- facts:
+  - dharma
+  - wpdharma
+  until: m14
+- facts:
+  - alive
+  until: m12
+scenes:
+- beat: the offer
+  intensity: 0.6
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  moments:
+  - id: m1
+    say: स्वर्ग का रथ सामने खड़ा था। बस एक शर्त थी, इस कुत्ते को यहीं छोड़ दो। युधिष्ठिर ने क्या चुना?
+    hold: 0.8
+    kind: claim
+    facts:
+    - car
+    - castoff
+    direction: intrigued
+  feel:
+    yudhishthira:
+    - still
+    dog:
+    - waiting
+  emotion: 0.0
+- beat: the last journey
+  intensity: 0.4
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  moments:
+  - id: m2
+    say: राजपाट छोड़कर, राजा युधिष्ठिर अपने भाइयों और द्रौपदी के साथ, आख़िरी यात्रा पर निकले थे। और उनके पीछे पीछे,
+      एक कुत्ता भी चल पड़ा।
+    kind: claim
+    facts:
+    - setout
+    - bark
+    - follows
+  - id: m3
+    say: हिमालय के पार, सबसे पहले द्रौपदी गिरीं, और फिर नहीं उठीं। फिर सहदेव। फिर नकुल। फिर अर्जुन।
+    hold: 0.8
+    kind: claim
+    facts:
+    - himavat
+    - draupadi
+    - sahadeva
+    - nakula
+    - arjuna
+    - dead
+    direction: grave
+    show: one set of footprints after another ends in the snow
+  - id: m4
+    say: आख़िर में भीम गिरे, और पुकारा, भैया, मैं क्यों गिरा?
+    kind: claim
+    facts:
+    - bhima
+    direction: pained
+  - id: m5
+    say: युधिष्ठिर बोले, तुम्हें अपने बल का घमंड था। और बिना पीछे देखे, आगे बढ़ गए।
+    hold: 1.0
+    kind: claim
+    facts:
+    - boast
+    - noback
+    direction: cold
+    show: Bhima's hand sinks onto the snow and lies still; only then does he turn and go on
+  - id: m6
+    say: अब उनके साथ बस एक ही था। वो कुत्ता।
+    hold: 0.8
+    kind: claim
+    facts:
+    - onlydog
+    direction: quiet
+    show: the dog steps in the prints he leaves
+  feel:
+    yudhishthira:
+    - grief held in
+    dog:
+    - faithful
+  emotion: -0.7
+- beat: leave the dog
+  intensity: 0.8
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  moments:
+  - id: m7
+    say: तभी देवताओं के राजा इंद्र, अपना रथ लेकर आए। बोले, आओ, जीते जी स्वर्ग चलो।
+    kind: claim
+    facts:
+    - car
+    - body
+    direction: grand
+  - id: m8
+    say: युधिष्ठिर बोले, ये कुत्ता भी चलेगा। इसने मेरा साथ नहीं छोड़ा।
+    kind: claim
+    facts:
+    - devoted
+    show: he holds the way to the chariot open for the dog
+  - id: m9
+    say: इंद्र बोले, कुत्ते वालों के लिए, स्वर्ग में जगह नहीं है। इसे छोड़ दो।
+    hold: 0.8
+    kind: claim
+    facts:
+    - noplace
+    - castoff
+    direction: firm
+    show: the dog sits down in the snow and waits
+  - id: m10
+    say: युधिष्ठिर बोले, जो मेरे भरोसे है, उसे छोड़ना पाप है। ऐसा स्वर्ग मुझे नहीं चाहिए।
+    kind: claim
+    facts:
+    - sinful
+    - nodesire
+    direction: calm
+  - id: m11
+    say: तब इंद्र ने पूछा, भाइयों को छोड़ आए, द्रौपदी को भी छोड़ आए। फिर एक कुत्ते को क्यों नहीं?
+    hold: 1.8
+    kind: claim
+    facts:
+    - whynot
+    direction: sharp
+    show: he looks back for the first time, down the long line of snow
+  - id: m12
+    say: युधिष्ठिर बोले, वो मर चुके थे। मैं उन्हें लौटा नहीं सकता था। जब तक ज़िंदा थे, मैंने किसी को नहीं छोड़ा।
+    hold: 0.6
+    kind: claim
+    facts:
+    - dead
+    - alive
+    direction: steady
+  - id: m13
+    say: और ये, अभी ज़िंदा है।
+    hold: 1.6
+    kind: telling
+    direction: tender
+    show: his hand is on the dog's side, rising and falling with it
+  feel:
+    yudhishthira:
+    - firm
+    indra:
+    - sure
+    - then curious
+    dog:
+    - waiting
+  emotion: -0.2
+- beat: who the dog was
+  intensity: 0.9
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  moments:
+  - id: m14
+    say: तभी, वो कुत्ता बदलने लगा। और उसकी जगह खड़े थे, स्वयं धर्म देवता। युधिष्ठिर के पिता!
+    hold: 1.2
+    kind: claim
+    facts:
+    - dharma
+    - wpdharma
+    direction: awed
+    show: the hand rests on nothing; someone with his own eyes is standing there
+  - id: m15
+    say: और युधिष्ठिर उसी रथ पर चढ़कर, जीते जी स्वर्ग गए।
+    hold: 0.8
+    kind: claim
+    facts:
+    - ascend
+    - body
+  - id: m16
+    say: जिसे उन्होंने स्वर्ग के लिए भी नहीं छोड़ा, वही तो धर्म था।
+    hold: 2.0
+    kind: claim
+    facts:
+    - dharma
+    direction: softly
+    show: on the empty snow, a man's footprints and a dog's end side by side
+  feel:
+    yudhishthira:
+    - wonder
+    dog:
+    - revealed
+  emotion: 0.8
+characters:
+- id: yudhishthira
+  want: to leave no one behind who is with him
+  change: the man who never looked back stops for a dog
+- id: indra
+  want: to take him up, alone
+  change: 'none: he only asks the question we all have'
+- id: dog
+  want: to see whether he will be left
+  change: he turns out to be Dharma

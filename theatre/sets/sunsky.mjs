@@ -33,7 +33,7 @@ export function blazingSun(fr, c, r, t, { fierce = 0.5, glow = 1 } = {}) {
 }
 
 /** The curve of the earth far below: land, a river and the sea, small as a garden. */
-function earthBelow(c, y) {
+export function earthBelow(c, y) {
   const R = 1500 * U, cy = y + R; c.save(); c.beginPath(); c.arc(W / 2, cy, R, 0, TAU); c.fillStyle = fall(c, y, H + PAD, [[0, '#7fb0a8'], [0.12, '#2f6f7e'], [1, '#12303e']]); c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke(); c.clip();
   const r = prng(44);
   for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (r() - 0.5) * 1.1, d = R - (40 + r() * 560) * U, x = W / 2 + Math.cos(a) * d, yy = cy + Math.sin(a) * d, s = (60 + r() * 150) * U; c.beginPath(); for (let k = 0; k < 9; k++) { const b = (k / 9) * TAU, q = s * (0.7 + 0.45 * r()); c.lineTo(x + Math.cos(b) * q * 1.5, yy + Math.sin(b) * q * 0.55); } c.closePath(); c.fillStyle = ['#8a8a4a', '#6a7a3e', '#a8905a'][i % 3]; c.fill(); c.strokeStyle = rgba(INK, 0.7); c.lineWidth = 2.6; c.stroke(); for (let k = 0; k < 4; k++) { const mx = x + (r() - 0.5) * s * 1.6, my = yy + (r() - 0.5) * s * 0.4, m = s * 0.16; c.beginPath(); c.moveTo(mx - m, my); c.lineTo(mx, my - m * 1.3); c.lineTo(mx + m, my); c.fillStyle = '#5a5a4a'; c.fill(); c.stroke(); } }
