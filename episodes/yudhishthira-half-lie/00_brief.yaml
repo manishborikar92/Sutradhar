@@ -1,0 +1,17 @@
+slug: yudhishthira-half-lie
+story_id: yudhishthira-half-lie
+topic: "The Chariot That Fell Four Fingers"
+format: ""
+language: hi
+fps: 30
+voice: true
+audience: Hindi-speaking Shorts viewers, families and young adults, who may know the Mahabharata war but not what one word under the breath cost
+must_have:
+  - the chariot whose wheels never touch the ground, and the moment they do
+  - Drona asking the one man he believes, and the pause before the answer
+  - the teacher's end only as light and an empty chariot seat
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

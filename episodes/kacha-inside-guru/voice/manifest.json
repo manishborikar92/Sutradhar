@@ -1,0 +1,1645 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-614985192f69.mp3",
+   "key": "614985192f698d6a71f94ad31cad27bc3c6791ac3c9c7fbb5c145e9a47946b38",
+   "text": "एक शिष्य, अपने ही गुरु के पेट में ज़िंदा था। बाहर आए, तो गुरु मरेंगे। न आए, तो ख़ुद मरेगा। बचेगा कौन?",
+   "chars": 101,
+   "duration": 8.8,
+   "lead": 0.02,
+   "tail": 0.2,
+   "peak_dbfs": -1.78,
+   "rate": 4.9,
+   "words": [
+    [
+     "एक",
+     0.08,
+     0.24
+    ],
+    [
+     "शिष्य",
+     0.32,
+     1.12
+    ],
+    [
+     "अपने",
+     1.2,
+     1.52
+    ],
+    [
+     "ही",
+     1.56,
+     1.68
+    ],
+    [
+     "गुरु",
+     1.76,
+     1.92
+    ],
+    [
+     "के",
+     2.0,
+     2.24
+    ],
+    [
+     "पेट",
+     2.28,
+     2.48
+    ],
+    [
+     "में",
+     2.56,
+     2.68
+    ],
+    [
+     "ज़िंदा",
+     2.72,
+     2.96
+    ],
+    [
+     "था",
+     3.04,
+     3.68
+    ],
+    [
+     "बाहर",
+     3.76,
+     4.08
+    ],
+    [
+     "आए",
+     4.16,
+     4.64
+    ],
+    [
+     "तो",
+     4.68,
+     4.8
+    ],
+    [
+     "गुरु",
+     4.827,
+     5.0
+    ],
+    [
+     "मरेंगे",
+     5.04,
+     5.84
+    ],
+    [
+     "न",
+     5.92,
+     6.08
+    ],
+    [
+     "आए",
+     6.16,
+     6.64
+    ],
+    [
+     "तो",
+     6.68,
+     6.8
+    ],
+    [
+     "ख़ुद",
+     6.84,
+     6.96
+    ],
+    [
+     "मरेगा",
+     7.04,
+     7.84
+    ],
+    [
+     "बचेगा",
+     7.92,
+     8.28
+    ],
+    [
+     "कौन",
+     8.32,
+     8.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "p7gibn6VhMVjtneKY1HE",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2c2e7ea2840ce56ac98ad09555e0ef7e1f55770ceb1f4c7ee9ab5b019fe588a1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation PSPpQWSltzvDpFdhTUe7, default settings, one take, 111 credits",
+   "direction": "curious",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-8cb5d2798a64.mp3",
+   "key": "8cb5d2798a64e7931a1b81e3ce62588044c0db39e88f11e6434db7b2ff3fe53c",
+   "text": "गुरु शुक्राचार्य अपनी विद्या से, युद्ध में मरे असुरों को ज़िंदा कर देते थे।",
+   "chars": 75,
+   "duration": 5.44,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -4.21,
+   "rate": 5.47,
+   "words": [
+    [
+     "गुरु",
+     0.0,
+     0.28
+    ],
+    [
+     "शुक्राचार्य",
+     0.32,
+     1.12
+    ],
+    [
+     "अपनी",
+     1.2,
+     1.44
+    ],
+    [
+     "विद्या",
+     1.52,
+     1.84
+    ],
+    [
+     "से",
+     1.92,
+     2.56
+    ],
+    [
+     "युद्ध",
+     2.64,
+     2.88
+    ],
+    [
+     "में",
+     2.96,
+     3.08
+    ],
+    [
+     "मरे",
+     3.12,
+     3.36
+    ],
+    [
+     "असुरों",
+     3.44,
+     3.84
+    ],
+    [
+     "को",
+     3.92,
+     4.08
+    ],
+    [
+     "ज़िंदा",
+     4.16,
+     4.48
+    ],
+    [
+     "कर",
+     4.52,
+     4.64
+    ],
+    [
+     "देते",
+     4.68,
+     4.92
+    ],
+    [
+     "थे",
+     4.96,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "YX65HJQiw2M73OWrdXAM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d94a21e01382727da5b77868b28539f2366eaa050475a69c48f4772eddbcbfd8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation Gh3gzZjGi2ZDRMYSmIvs, default settings, one take, 75 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-54d8dc119713.mp3",
+   "key": "54d8dc11971388cea129408cb0b327c848bbc48f01c33c643d030e511d55d4ac",
+   "text": "देवताओं के पास ये विद्या नहीं थी। तो उन्होंने कच को, शिष्य बनकर इसे सीखने भेजा।",
+   "chars": 79,
+   "duration": 7.2,
+   "lead": 0.0,
+   "tail": 0.22,
+   "peak_dbfs": -2.44,
+   "rate": 4.73,
+   "words": [
+    [
+     "देवताओं",
+     0.0,
+     0.533
+    ],
+    [
+     "के",
+     0.56,
+     0.68
+    ],
+    [
+     "पास",
+     0.72,
+     1.12
+    ],
+    [
+     "ये",
+     1.28,
+     1.44
+    ],
+    [
+     "विद्या",
+     1.48,
+     1.76
+    ],
+    [
+     "नहीं",
+     1.84,
+     2.04
+    ],
+    [
+     "थी",
+     2.08,
+     2.88
+    ],
+    [
+     "तो",
+     2.92,
+     3.0
+    ],
+    [
+     "उन्होंने",
+     3.04,
+     3.52
+    ],
+    [
+     "कच",
+     3.84,
+     4.08
+    ],
+    [
+     "को",
+     4.16,
+     4.72
+    ],
+    [
+     "शिष्य",
+     4.8,
+     5.12
+    ],
+    [
+     "बनकर",
+     5.2,
+     5.6
+    ],
+    [
+     "इसे",
+     5.84,
+     6.08
+    ],
+    [
+     "सीखने",
+     6.16,
+     6.56
+    ],
+    [
+     "भेजा",
+     6.6,
+     7.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gbe28niWxz7sLt1IpNIP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6bcda1b87a0a4e89f7972d178d1e67612751db23d611bbb538adf457f76f7b02",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation EzLEwAZDy0dq0g1BwLTJ, default settings, one take, 79 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-4d862c82f513.mp3",
+   "key": "4d862c82f5132644701ce971ee3b77e6e51977c93b91e225aa8cf6c62572fb5f",
+   "text": "असुर डर गए, ये सीख गया, तो देवता भी मरकर उठने लगेंगे। उन्होंने कच को मार डाला।",
+   "chars": 78,
+   "duration": 6.72,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -2.49,
+   "rate": 5.76,
+   "words": [
+    [
+     "असुर",
+     0.0,
+     0.32
+    ],
+    [
+     "डर",
+     0.48,
+     0.64
+    ],
+    [
+     "गए",
+     0.72,
+     1.44
+    ],
+    [
+     "ये",
+     1.6,
+     1.76
+    ],
+    [
+     "सीख",
+     1.84,
+     2.08
+    ],
+    [
+     "गया",
+     2.12,
+     2.72
+    ],
+    [
+     "तो",
+     2.8,
+     2.96
+    ],
+    [
+     "देवता",
+     3.04,
+     3.36
+    ],
+    [
+     "भी",
+     3.44,
+     3.52
+    ],
+    [
+     "मरकर",
+     3.56,
+     3.84
+    ],
+    [
+     "उठने",
+     3.867,
+     4.08
+    ],
+    [
+     "लगेंगे",
+     4.12,
+     4.96
+    ],
+    [
+     "उन्होंने",
+     5.04,
+     5.36
+    ],
+    [
+     "कच",
+     5.6,
+     5.76
+    ],
+    [
+     "को",
+     5.84,
+     5.92
+    ],
+    [
+     "मार",
+     6.0,
+     6.12
+    ],
+    [
+     "डाला",
+     6.16,
+     6.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "aQ9FKP740NTtIdBmBFBn",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a44d08ec976010da5b228a60f3084f30f0f4d0b8d913c11b8c1596256a4a0a1c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation cMyRxWbNFzhQWn4BnbDB, default settings, one take, 78 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-db325d12d30d.mp3",
+   "key": "db325d12d30d434d6a445f89dfb9b2b515743c5cd866681acf1e262d1115d557",
+   "text": "असुरों ने उसे पीसकर समुद्र में मिला दिया। गुरु ने फिर लौटा लिया।",
+   "chars": 64,
+   "duration": 5.04,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -3.73,
+   "rate": 5.67,
+   "words": [
+    [
+     "असुरों",
+     0.0,
+     0.4
+    ],
+    [
+     "ने",
+     0.44,
+     0.56
+    ],
+    [
+     "उसे",
+     0.6,
+     0.88
+    ],
+    [
+     "पीसकर",
+     0.96,
+     1.52
+    ],
+    [
+     "समुद्र",
+     1.68,
+     2.0
+    ],
+    [
+     "में",
+     2.08,
+     2.16
+    ],
+    [
+     "मिला",
+     2.2,
+     2.4
+    ],
+    [
+     "दिया",
+     2.48,
+     3.28
+    ],
+    [
+     "गुरु",
+     3.44,
+     3.64
+    ],
+    [
+     "ने",
+     3.68,
+     3.92
+    ],
+    [
+     "फिर",
+     4.0,
+     4.16
+    ],
+    [
+     "लौटा",
+     4.2,
+     4.48
+    ],
+    [
+     "लिया",
+     4.52,
+     5.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8XwSxboLwMfJPNbvQ69g",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2eadeb015ed9b98d01a8bdb3ce3f53a54ff9405d188c6e71c5dfd75ec440f684",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation kOD2jiOx533zL6i9uljz, default settings, one take, 64 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-a013a8c41174.mp3",
+   "key": "a013a8c41174cda5a1b3f462ecd12b8e22527fca5992ea1e7389ff1573e1c368",
+   "text": "तब असुरों ने उसे जलाकर, राख मदिरा में घोली, और गुरु को ही पिला दी।",
+   "chars": 66,
+   "duration": 5.36,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -2.18,
+   "rate": 5.69,
+   "words": [
+    [
+     "तब",
+     0.0,
+     0.24
+    ],
+    [
+     "असुरों",
+     0.32,
+     0.68
+    ],
+    [
+     "ने",
+     0.72,
+     0.88
+    ],
+    [
+     "उसे",
+     0.96,
+     1.2
+    ],
+    [
+     "जलाकर",
+     1.28,
+     2.16
+    ],
+    [
+     "राख",
+     2.24,
+     2.56
+    ],
+    [
+     "मदिरा",
+     2.64,
+     2.96
+    ],
+    [
+     "में",
+     3.0,
+     3.12
+    ],
+    [
+     "घोली",
+     3.2,
+     3.84
+    ],
+    [
+     "और",
+     3.88,
+     4.0
+    ],
+    [
+     "गुरु",
+     4.16,
+     4.4
+    ],
+    [
+     "को",
+     4.44,
+     4.56
+    ],
+    [
+     "ही",
+     4.587,
+     4.64
+    ],
+    [
+     "पिला",
+     4.72,
+     4.88
+    ],
+    [
+     "दी",
+     4.96,
+     5.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "GqQGVaI0bW6E2p1dgZjj",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "04c97fcfb79381ef324990f31638f655d8a1421309d37cce8a8d3ae76948103a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation iZzWfBvjSzuGYn7osZAv, default settings, one take, 66 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-8ff7821ed4de.mp3",
+   "key": "8ff7821ed4de5b3c8e7fa3fdd74f250fca9be33a461461a1f4b28339dbbb43f5",
+   "text": "गुरु ने फिर पुकारा, कच! जवाब आया, उनके अपने पेट से।",
+   "chars": 51,
+   "duration": 5.44,
+   "lead": 0.1,
+   "tail": 0.28,
+   "peak_dbfs": -1.92,
+   "rate": 4.74,
+   "words": [
+    [
+     "गुरु",
+     0.16,
+     0.36
+    ],
+    [
+     "ने",
+     0.4,
+     0.64
+    ],
+    [
+     "फिर",
+     0.72,
+     0.88
+    ],
+    [
+     "पुकारा",
+     0.96,
+     1.76
+    ],
+    [
+     "कच",
+     1.8,
+     2.72
+    ],
+    [
+     "जवाब",
+     2.88,
+     3.2
+    ],
+    [
+     "आया",
+     3.24,
+     3.84
+    ],
+    [
+     "उनके",
+     3.88,
+     4.32
+    ],
+    [
+     "अपने",
+     4.373,
+     4.64
+    ],
+    [
+     "पेट",
+     4.68,
+     4.88
+    ],
+    [
+     "से",
+     4.96,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ZTv3jvRlnFaXnV17FMOj",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5137e4c6f5323b900ba9482f8a2c859b2af6a118dde06419b71fe5bb96701aee",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation Xr3yER9278VnS9Gqxook, default settings, one take, 60 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-bc446813eff4.mp3",
+   "key": "bc446813eff46db54327b07605d409b06b14226ec0aa6bb63ddd8a56c131d12f",
+   "text": "वो बेटी से बोले, कच बाहर आया, तो मैं मरूँगा।",
+   "chars": 44,
+   "duration": 4.24,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -2.2,
+   "rate": 4.62,
+   "words": [
+    [
+     "वो",
+     0.0,
+     0.16
+    ],
+    [
+     "बेटी",
+     0.24,
+     0.48
+    ],
+    [
+     "से",
+     0.56,
+     0.64
+    ],
+    [
+     "बोले",
+     0.72,
+     1.32
+    ],
+    [
+     "कच",
+     1.6,
+     1.84
+    ],
+    [
+     "बाहर",
+     2.0,
+     2.32
+    ],
+    [
+     "आया",
+     2.36,
+     2.84
+    ],
+    [
+     "तो",
+     3.04,
+     3.16
+    ],
+    [
+     "मैं",
+     3.2,
+     3.36
+    ],
+    [
+     "मरूँगा",
+     3.44,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "kOsNkSQ7i14r8s5OSQMD",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4d6c1e218546fdb47d25e35204156980a453eeb05e98f198d5754f9ffc811bb5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation O6yXOCTOmKPFk6ndNLPE, default settings, one take, 44 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-9e86883c85c1.mp3",
+   "key": "9e86883c85c13842bff6aa0c48c1f27147f2d03a8ac69947e63469423c08bf59",
+   "text": "देवयानी बोली, कच जाए या आप, मैं जी नहीं पाऊँगी।",
+   "chars": 47,
+   "duration": 4.72,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -2.85,
+   "rate": 4.5,
+   "words": [
+    [
+     "देवयानी",
+     0.0,
+     0.48
+    ],
+    [
+     "बोली",
+     0.56,
+     0.88
+    ],
+    [
+     "कच",
+     1.36,
+     1.6
+    ],
+    [
+     "जाए",
+     1.68,
+     1.92
+    ],
+    [
+     "या",
+     1.96,
+     2.08
+    ],
+    [
+     "आप",
+     2.16,
+     3.04
+    ],
+    [
+     "मैं",
+     3.2,
+     3.44
+    ],
+    [
+     "जी",
+     3.6,
+     3.76
+    ],
+    [
+     "नहीं",
+     3.8,
+     4.0
+    ],
+    [
+     "पाऊँगी",
+     4.08,
+     4.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "fRAGr9NOdiZlCEq8enMs",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6ef3353c36cecd27b374df5effed7f971acf698d9ad40b2a7e34f6ed7648ce0a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation 6tFshWmzPUAyyzGvPEkq, default settings, one take, 47 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-ccd7d1484764.mp3",
+   "key": "ccd7d148476431dbe3550b9af445d1649ad5a20fb8288c3ac4e8a6b7a331949a",
+   "text": "तब गुरु ने, पेट में बैठे कच को ही वो विद्या सिखा दी।",
+   "chars": 52,
+   "duration": 4.24,
+   "lead": 0.04,
+   "tail": 0.34,
+   "peak_dbfs": -2.84,
+   "rate": 5.18,
+   "words": [
+    [
+     "तब",
+     0.0,
+     0.24
+    ],
+    [
+     "गुरु",
+     0.32,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     1.08
+    ],
+    [
+     "पेट",
+     1.28,
+     1.52
+    ],
+    [
+     "में",
+     1.6,
+     1.68
+    ],
+    [
+     "बैठे",
+     1.72,
+     2.0
+    ],
+    [
+     "कच",
+     2.24,
+     2.48
+    ],
+    [
+     "को",
+     2.52,
+     2.64
+    ],
+    [
+     "ही",
+     2.72,
+     2.88
+    ],
+    [
+     "वो",
+     2.92,
+     3.04
+    ],
+    [
+     "विद्या",
+     3.08,
+     3.36
+    ],
+    [
+     "सिखा",
+     3.44,
+     3.68
+    ],
+    [
+     "दी",
+     3.76,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "mOAVn8ZQ5J96poOsUE1Z",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "62c4d3abac9fe16a1f2922598d1b55ce6759d17ef86c86d0c3565603f1546df8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation vEqREbTcUdphuEXdKJRV, default settings, one take, 52 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-a1111f052fe3.mp3",
+   "key": "a1111f052fe38ec83b2bc457b4b01f63e96999acbf3795a8c9d70c68e0747bf2",
+   "text": "वही विद्या, जिसे बचाने के लिए असुर उसे मारते रहे।",
+   "chars": 49,
+   "duration": 4.24,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -3.86,
+   "rate": 5.5,
+   "words": [
+    [
+     "वही",
+     0.0,
+     0.36
+    ],
+    [
+     "विद्या",
+     0.4,
+     1.08
+    ],
+    [
+     "जिसे",
+     1.28,
+     1.52
+    ],
+    [
+     "बचाने",
+     1.6,
+     2.0
+    ],
+    [
+     "के",
+     2.08,
+     2.16
+    ],
+    [
+     "लिए",
+     2.24,
+     2.48
+    ],
+    [
+     "असुर",
+     2.64,
+     2.96
+    ],
+    [
+     "उसे",
+     3.0,
+     3.28
+    ],
+    [
+     "मारते",
+     3.36,
+     3.72
+    ],
+    [
+     "रहे",
+     3.76,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8Tz94R12fAuXOA22UiqP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9a234508c7c27d1754835e7a9cef6eefc6d08a31052b8af25e8ab53441c95235",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation gX10tV6oG9Q79ChlNBOI, default settings, one take, 49 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-664d9a4626ac.mp3",
+   "key": "664d9a4626ac88551e1a973cd301488074ad4a35ea1e472c46d58abeecfb81e8",
+   "text": "गुरु बोले, मेरे बेटे बनकर बाहर आओ। जो सही हो, वही करना।",
+   "chars": 55,
+   "duration": 5.44,
+   "lead": 0.14,
+   "tail": 0.3,
+   "peak_dbfs": -2.94,
+   "rate": 5.2,
+   "words": [
+    [
+     "गुरु",
+     0.16,
+     0.36
+    ],
+    [
+     "बोले",
+     0.4,
+     0.8
+    ],
+    [
+     "मेरे",
+     1.36,
+     1.6
+    ],
+    [
+     "बेटे",
+     1.64,
+     1.88
+    ],
+    [
+     "बनकर",
+     1.92,
+     2.24
+    ],
+    [
+     "बाहर",
+     2.32,
+     2.56
+    ],
+    [
+     "आओ",
+     2.64,
+     3.28
+    ],
+    [
+     "जो",
+     3.44,
+     3.6
+    ],
+    [
+     "सही",
+     3.68,
+     3.92
+    ],
+    [
+     "हो",
+     4.0,
+     4.48
+    ],
+    [
+     "वही",
+     4.56,
+     4.76
+    ],
+    [
+     "करना",
+     4.8,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "fYCJLbm0PxEHXxnHHXbP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "de02a772e2564ecb1f41cc90efb3e2382e3c9c3f049afcb8a385e7742c516b16",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation 1muLHGrFp0kQFts90UPp, default settings, one take, 64 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-fdbf96ad0a29.mp3",
+   "key": "fdbf96ad0a292126295fde13a9b54e0ebc81cbeeb2d1da32cc4e6f5d31825532",
+   "text": "कच बाहर आया। और गुरु गिर पड़े, बेजान।",
+   "chars": 37,
+   "duration": 4.72,
+   "lead": 0.08,
+   "tail": 0.4,
+   "peak_dbfs": -1.5,
+   "rate": 4.25,
+   "words": [
+    [
+     "कच",
+     0.08,
+     0.4
+    ],
+    [
+     "बाहर",
+     0.72,
+     1.04
+    ],
+    [
+     "आया",
+     1.08,
+     1.68
+    ],
+    [
+     "और",
+     2.0,
+     2.16
+    ],
+    [
+     "गुरु",
+     2.32,
+     2.64
+    ],
+    [
+     "गिर",
+     2.88,
+     3.0
+    ],
+    [
+     "पड़े",
+     3.04,
+     3.76
+    ],
+    [
+     "बेजान",
+     3.84,
+     4.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "8nxILS1HxVg4ISCaT4Ud",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ba151e8dbba71f460da446972bc7df6ce6d5604a3205c13894f7af147b17e83b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation 9VndYJqaTekJTvjP9eHZ, default settings, one take, 45 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-2e0489f3f879.mp3",
+   "key": "2e0489f3f8793acdcab1ef2d3aa96b51a5fab470c8937c6a52520fcf1a9458a6",
+   "text": "विद्या मिल चुकी थी। असुरों के गुरु मर चुके थे। कच चाहता, तो चला जाता।",
+   "chars": 69,
+   "duration": 6.16,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -2.33,
+   "rate": 4.76,
+   "words": [
+    [
+     "विद्या",
+     0.0,
+     0.48
+    ],
+    [
+     "मिल",
+     0.56,
+     0.72
+    ],
+    [
+     "चुकी",
+     0.76,
+     0.96
+    ],
+    [
+     "थी",
+     1.04,
+     1.68
+    ],
+    [
+     "असुरों",
+     1.76,
+     2.16
+    ],
+    [
+     "के",
+     2.2,
+     2.32
+    ],
+    [
+     "गुरु",
+     2.4,
+     2.64
+    ],
+    [
+     "मर",
+     2.8,
+     2.96
+    ],
+    [
+     "चुके",
+     3.0,
+     3.2
+    ],
+    [
+     "थे",
+     3.28,
+     3.92
+    ],
+    [
+     "कच",
+     4.0,
+     4.2
+    ],
+    [
+     "चाहता",
+     4.24,
+     4.96
+    ],
+    [
+     "तो",
+     5.12,
+     5.28
+    ],
+    [
+     "चला",
+     5.32,
+     5.52
+    ],
+    [
+     "जाता",
+     5.56,
+     6.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jMh1tHl7JPrfpF7D2SGN",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c82ea91e3d2e0b6ae0c3bba72883cf574eca8b61c11c475296e55a79ade6c82d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation WeQts7Vw5y2i4Kix29sq, default settings, one take, 69 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-43f47b82ef61.mp3",
+   "key": "43f47b82ef613a85a754a0b094f9701f007e6e99b1d9165cb4ba7b171fd38ce9",
+   "text": "पर उसने उसी विद्या से, सबसे पहले अपने गुरु को ज़िंदा किया।",
+   "chars": 58,
+   "duration": 4.64,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -5.23,
+   "rate": 5.94,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.16
+    ],
+    [
+     "उसने",
+     0.2,
+     0.56
+    ],
+    [
+     "उसी",
+     0.64,
+     0.88
+    ],
+    [
+     "विद्या",
+     0.96,
+     1.28
+    ],
+    [
+     "से",
+     1.36,
+     1.92
+    ],
+    [
+     "सबसे",
+     2.08,
+     2.48
+    ],
+    [
+     "पहले",
+     2.52,
+     2.96
+    ],
+    [
+     "अपने",
+     3.013,
+     3.36
+    ],
+    [
+     "गुरु",
+     3.4,
+     3.6
+    ],
+    [
+     "को",
+     3.68,
+     3.76
+    ],
+    [
+     "ज़िंदा",
+     3.78,
+     4.08
+    ],
+    [
+     "किया",
+     4.16,
+     4.72
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "cUUJYFlVvSA6A2Y1Jmx9",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f9d78bdaf7536dc4129f4d6f9523767f16dd5517db96026609c629a8a35793c5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation IocGqd7JRL6t20M2xGWU, default settings, one take, 58 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m17": {
+   "id": "m17",
+   "file": "m17-e6e02b559e42.mp3",
+   "key": "e6e02b559e42e43c32db58eacab10338b704fac120e958ba03388699a2ec64e5",
+   "text": "और बोला, आप मेरे पिता भी हैं, और माँ भी।",
+   "chars": 40,
+   "duration": 3.84,
+   "lead": 0.06,
+   "tail": 0.28,
+   "peak_dbfs": -2.94,
+   "rate": 4.57,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.2
+    ],
+    [
+     "बोला",
+     0.24,
+     0.56
+    ],
+    [
+     "आप",
+     1.12,
+     1.32
+    ],
+    [
+     "मेरे",
+     1.36,
+     1.6
+    ],
+    [
+     "पिता",
+     1.68,
+     1.92
+    ],
+    [
+     "भी",
+     2.0,
+     2.16
+    ],
+    [
+     "हैं",
+     2.24,
+     2.8
+    ],
+    [
+     "और",
+     2.88,
+     3.04
+    ],
+    [
+     "माँ",
+     3.12,
+     3.28
+    ],
+    [
+     "भी",
+     3.36,
+     3.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "q6oAXZOvEJ5F0Pu01UG6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a629fb0021485862f0e5b48c9c436f44b09bb9201aded0fc1c5a015ced99f5c9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation MMgvEWv8TrEwYKTPK0uw, default settings, one take, 40 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-469126f078d8.mp3",
+   "key": "469126f078d82268d2101f8a70c00047b98c79b7ff3f38a0423cb7981fc6c75b",
+   "text": "पर गुरु की बेटी देवयानी बोली, मैं कच के बिना नहीं जिऊँगी। पिता ने उसे ज़िंदा कर दिया।",
+   "chars": 85,
+   "duration": 7.2,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -3.03,
+   "rate": 5.1,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.16
+    ],
+    [
+     "गुरु",
+     0.24,
+     0.44
+    ],
+    [
+     "की",
+     0.48,
+     0.6
+    ],
+    [
+     "बेटी",
+     0.64,
+     0.96
+    ],
+    [
+     "देवयानी",
+     1.04,
+     1.52
+    ],
+    [
+     "बोली",
+     1.56,
+     1.92
+    ],
+    [
+     "मैं",
+     2.48,
+     2.76
+    ],
+    [
+     "कच",
+     2.88,
+     3.12
+    ],
+    [
+     "के",
+     3.16,
+     3.28
+    ],
+    [
+     "बिना",
+     3.32,
+     3.52
+    ],
+    [
+     "नहीं",
+     3.6,
+     3.84
+    ],
+    [
+     "जिऊँगी",
+     3.92,
+     4.4
+    ],
+    [
+     "पिता",
+     5.04,
+     5.28
+    ],
+    [
+     "ने",
+     5.36,
+     5.6
+    ],
+    [
+     "उसे",
+     5.84,
+     6.08
+    ],
+    [
+     "ज़िंदा",
+     6.12,
+     6.4
+    ],
+    [
+     "कर",
+     6.48,
+     6.6
+    ],
+    [
+     "दिया",
+     6.64,
+     7.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "nijAhNUZbW6hhbDwQIFV",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3eebe8c95824dd835b3d3a28e1a1cabfd7972d2375e53ce9b62aacdd21fd05d4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ihdnOAs8gdBsejpDEJs8, generation 5bZUrjt31aowDgKaO5vB, default settings, one take, 85 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

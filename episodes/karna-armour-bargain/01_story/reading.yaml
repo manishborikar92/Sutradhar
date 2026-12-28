@@ -1,0 +1,91 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: bba4e294e16e
+  by: a clean helper
+  keep: price
+  why: He cuts off the one thing that keeps him alive, and not for free. I know who it is, what is strange, and I
+    want to hear the price he named.
+  expects:
+    warned: The beggar is a god in disguise, Karna gives in anyway because he is generous. The question 'what did
+      he do then' is loose, and I half know the answer already.
+    price: He asks for a weapon in return, it comes with a catch, and he still goes through with it knowing it will
+      cost him his life.
+    thief: The man recognises the god at the door and embarrasses him. Mild fun, but 'a man' has no name and nothing
+      is at stake in the first words, so I would probably scroll.
+script: c438597c1081
+round: 2
+by: a clean helper
+stops:
+- after: m1
+  stay: true
+  why: I need to know what Karna asked for in exchange for cutting off the one thing that kept him alive, because
+    I only remembered him as the man who gave it away for free.
+  expect: The stranger is a god or king in disguise, almost certainly Indra as the crown in the shadow gives away,
+    and Karna asks him for a weapon that can kill Arjuna; I already half know that the armour went to Indra and that
+    Karna later dies without it, so only the price is open, and if the film stalls before telling me I will leave.
+- after: m4
+  stay: true
+  why: Karna has now been told who is coming, why, and that giving the armour means death, so I need to know what
+    he asks for in return that could be worth it.
+  expect: Indra comes dressed as a beggar, Karna recognises him and cuts the armour off anyway, but names a price,
+    probably a weapon of Indra's to use against Arjuna. I already know he gives it away, because the opening says
+    so, and the crowned shadow plus the dream mean the beggar's identity is no surprise; only the price and what comes
+    of it are still open.
+- after: m8
+  stay: true
+  why: Karna has just told the beggar he knows he is Indra, so now I want to know what he demands in return for the
+    armour that keeps him alive, which was asked at the start and is still not answered.
+  expect: Indra is embarrassed, Karna names his price, probably a powerful weapon of Indra's that could kill Arjuna,
+    then cuts the armour off his own body and hands it over. I already know he gives it away and that it was not free,
+    because the opening said so, and I knew the beggar was Indra from the dream, so the disguise scene held no surprise;
+    only the price is left.
+- after: m11
+  stay: false
+  why: The one question I was given, what he asked for in return, has just been answered, and the first lines already
+    told me he cuts the armour off, so all that is left is a mild wonder about who the single shot will hit.
+  expect: Karna takes the deal anyway, cuts the armour off bleeding, and later has to spend the one-shot weapon on
+    somebody other than Arjun, so he faces Arjun with neither and dies. I already know that he gives the armour away,
+    that the beggar is Indra (the dream said so), and, from Krishna guarding Arjun, that the weapon will never reach
+    the man he wants it for.
+whole:
+  retell: Karna was born with golden armour that made him unkillable, and the Sun warned him that Indra would come
+    disguised as a beggar to take it for Arjuna's sake. Karna had vowed never to send a beggar away empty, so he saw
+    through the god, demanded his never-missing weapon in exchange, and cut the armour off his own body even after
+    hearing that it would work only once and that Krishna was guarding his target.
+  chooser: Karna chooses to keep his vow and cut off the armour that keeps him alive, at the cost of his own safety,
+    for a single strike he is told may never reach his enemy.
+  over_at: m14
+  cut:
+  - line: m14
+    why: Its first sentence only restates what the cutting in line 13 has just shown; only 'one strike left in his
+      hand' adds anything.
+  confusing:
+  - line: m3
+    why: Nothing says why the Sun god cares enough to warn Karna, so a stranger misses that this is a father pleading
+      with his son.
+  - line: m11
+    why: Krishna arrives by name only, and the viewer must work out that the enemy he protects is Arjuna from line
+      3.
+  out_of_place: []
+  missing:
+  - That the Sun is Karna's father, which would make the warning hurt.
+  - What became of the one strike he paid for with his life's protection.
+  shape:
+    opening: question
+    turn: choice
+    ending: consequence
+  verdict: tell
+  why: Karna knows the beggar, the danger and the poor odds of the bargain and still cuts the armour off, so every
+    step raises the price of one clear choice.
+invented: []
+answers:
+  left-m11: The very next line, he takes the weapon anyway, and the cutting itself are what the whole film has been
+    moving to; only one second of words stands between them.
+  cut-m14: The line changes what he is, from a man no one can kill to a man with one throw; the picture before it
+    shows only the cutting.
+  confusing-m3: That the Sun is his father is a secret in this passage and Karna is not told it; the film keeps to
+    the text and shows only that the Sun is afraid for him.
+  confusing-m11: The dream named Arjuna as his enemy, and the pause after this line lets the viewer join the two.
+  missing-1: The source keeps it from Karna here, so the film does not tell it either.
+  missing-2: What became of the one throw is another story, many books later; the film ends on what he paid.

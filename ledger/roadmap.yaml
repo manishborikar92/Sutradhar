@@ -14,6 +14,12 @@ playlists:
   title: ऋषि, राजा और रहस्य · Sages and Kings
   about: ऋषियों, राजाओं और उनके गहरे प्रश्नों की कथाएँ, उपनिषदों, पुराणों और महाभारत से। Sages, kings and the questions
     they asked, from the old texts.
+- id: mahabharata
+  title: महाभारत के कठिन फ़ैसले · Mahabharata Choices
+  about: महाभारत के वे मोड़, जहाँ किसी को एक कठिन फ़ैसला लेना पड़ा, कथा के क्रम में। Turning points of the Mahabharata,
+    where someone had to choose, in story order.
+  why: Six new films tell the Mahabharata's own people at their hardest choice, from Bhishma's birth to Parikshit's
+    death; Sages and Kings is about questions sages and kings asked, and would lose its thread.
 queue:
 - {story: kirata-arjuna, playlist: mahadev, place: 40}
 - {story: sampati-wings, playlist: ram-hanuman, place: 10}
@@ -27,3 +33,14 @@ queue:
 - {story: svetaketu-salt, playlist: rishi-raja, place: 30}
 - {story: ketaki-curse, playlist: mahadev, place: 10}
 - {story: chandra-kshaya, playlist: mahadev, place: 20}
+- {story: kacha-inside-guru, playlist: rishi-raja, place: 15}
+- {story: ganesha-fathers-axe, playlist: mahadev, place: 50}
+- {story: ganga-seven-sons, playlist: mahabharata, place: 10}
+- {story: mandavya-tries-dharma, playlist: mahabharata, place: 20}
+- {story: karna-armour-bargain, playlist: mahabharata, place: 30}
+- {story: draupadi-frees-ashvatthama, playlist: mahabharata, place: 40}
+- {story: arjuna-babhruvahana, playlist: mahabharata, place: 50}
+- {story: takshaka-pays-the-healer, playlist: mahabharata, place: 60}
+- {story: shiva-runs-from-boon, playlist: mahadev, place: 35}
+- {story: kumbhakarna-loyal-brother, playlist: ram-hanuman, place: 25}
+- {story: yudhishthira-half-lie, playlist: mahabharata, place: 35}

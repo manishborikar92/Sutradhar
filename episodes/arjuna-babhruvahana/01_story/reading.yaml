@@ -1,0 +1,89 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: a443209807b3
+  by: a clean helper
+  keep: why
+  why: 'Arjuna, killed by his own son, and his own wife pushed the boy to it: I know the man, the shock is plain,
+    and I want to know why a wife would do that.'
+  expects:
+    why: We go back to the son meeting his father, the wife goading him into the fight, Arjuna falling, and then her
+      secret reason, probably that this death was saving him from something worse.
+    silent: The accused woman turns out to have had a good reason; but 'this woman' has no name or link to Arjuna
+      in the first words, so I am asking who she is rather than why she is silent.
+    son: The son is insulted, fights and kills his father by mistake or pride, then regrets it; no names in the opening,
+      so it is just some father and son and I would probably scroll.
+script: c89da84cac72
+round: 2
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I need to know why Arjuna's own wife would push his son to kill him, because I had no idea that ever happened.
+  expect: The son comes out to welcome his father, Arjuna insults him for not fighting, and the wife goads the boy
+    into battle, perhaps out of revenge or because of a curse; I suspect she is not the boy's own mother since the
+    film says 'Arjuna's wife' and not 'his mother', and that Arjuna will be brought back to life because I never heard
+    of him dying this way.
+- after: m4
+  stay: true
+  why: I need to know why Arjun's own wife would push his son into killing him, because an insult at the gate does
+    not explain her.
+  expect: The insulted son hesitates, a wife of Arjun steps in and tells him to fight, and he shoots his father down;
+    then her reason comes out, maybe a curse or an old wrong, and perhaps Arjun is brought back. I already know the
+    son wins and who urged him, so the fight has no suspense, and I am slightly unsure whether this wife is the boy's
+    own mother or another one, which nobody has told me.
+- after: m8
+  stay: true
+  why: Arjuna is down and I still do not know why Ulupi, his own wife, pushed the boy into this fight, because 'it
+    will please him' is clearly not her real reason.
+  expect: The son breaks down, his mother blames Ulupi, and Ulupi reveals she did it to save Arjuna from a curse or
+    sin left over from the war, then brings him back with some snake magic. I already suspect she means well, because
+    she kept her eyes on Arjuna and came out on purpose, and I knew from the first line that he would be shot down,
+    so the arrow itself was no shock.
+- after: m13
+  stay: true
+  why: Ulupi had the cure ready all along, so she planned this, and I still do not know why a wife would get her own
+    husband killed by his son.
+  expect: The gem brings Arjuna back to life, and Ulupi explains that he had to fall at his son's hand to be freed
+    from some curse or sin, probably from the war. I already know he will wake up, because her calm silence and the
+    gem give it away, so only her reason is keeping me.
+whole:
+  retell: Arjuna scorns his son for meeting him with gifts instead of weapons, so the boy's stepmother Ulupi goads
+    him into a fight and his second arrow kills his father. While the boy and his mother blame her, she hands over
+    a serpent gem that revives Arjuna, and then reveals that only falling to his own son could free him from the curse
+    and hell he had earned by killing Bhishma unfairly.
+  chooser: Ulupi chooses to have her husband killed by his own son so he can escape hell, at the cost of being blamed
+    for his death by the family.
+  over_at: m16
+  cut:
+  - line: m17
+    why: It spells out what her silence in line 12 and her answer in line 16 already let the viewer feel, and the
+      turning look of the boy's mother could carry it alone.
+  confusing:
+  - line: m2
+    why: It does not say why Arjuna goes about challenging kings, or why his son has a separate kingdom.
+  - line: m16
+    why: Bhishma, the unfair killing and the curse all arrive in one breath, so a viewer new to the story has to take
+      the key reason on trust.
+  out_of_place: []
+  missing:
+  - Why Ulupi did not tell the boy or his mother the truth before the fight or as soon as Arjuna fell.
+  - What the son feels when his father comes back, and any word between the two of them.
+  shape:
+    opening: question
+    turn: reveal
+    ending: consequence
+  verdict: tell
+  why: The opening asks why a wife would set a son on his father, and the answer in line 16 turns her from culprit
+    into rescuer without cheating.
+invented: []
+answers:
+  cut-m17: 'This is the answer to the first line''s accusation, said once and quietly: the woman blamed for his death
+    is the one who saved him.'
+  confusing-m2: The sacrificial horse and its army are in the picture; the words keep to what the meeting needs, a
+    father who came to fight.
+  confusing-m16: 'The picture shows the old man on his bed of arrows while she speaks, and the line gives the three
+    steps in order: the wrong, the curse, the way out.'
+  missing-1: The text records no word from her before the gem; her silence at m12 is the film's own question and makes
+    the answer land.
+  missing-2: At m14 the first thing his arms find is his son, and the silence there belongs to the two of them.

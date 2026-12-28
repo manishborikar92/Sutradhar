@@ -1,0 +1,162 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: mandavya-tries-dharma
+    title_en: The Innocent Man Who Put Justice on Trial
+    title_hi: जिसने धर्मराज को ही सज़ा सुना दी
+    aliases:
+    - अणीमाण्डव्य
+    - माण्डव्य ऋषि
+    - Ani Mandavya
+    - Mandavya Rishi
+    - विदुर का जन्म
+    - Vidur kiske avatar the
+    - यमराज को श्राप
+    anchors:
+    - text: mahabharata
+      start: '1.107'
+      end: '1.108'
+      edition: Ganguli translation
+    characters:
+    - Mandavya|माण्डव्य
+    - Dharma, god of justice|धर्मराज
+    - The king|राजा
+    events:
+    - The sage Mandavya stands under a tree with raised arms, keeping a vow of silence
+    - Fleeing thieves hide the loot and themselves in his hermitage
+    - The guards ask him where they went; he says nothing, and is taken with the thieves
+    - The king condemns them all and the silent sage is impaled, yet does not die
+    - The king learns the truth and begs pardon; the stake cannot be drawn out and is cut off, leaving a piece in
+      his body
+    - Mandavya goes to the god of justice on his throne and asks what sin earned this
+    - The answer is that as a child he once pierced an insect on a blade of grass
+    - Mandavya rules that a child's act is no such sin and condemns the god to be born a man; he is born as Vidura
+    synopsis: 'A sage under a vow of silence will not answer guards hunting thieves, so he is impaled with them.
+      He does not die. The king learns the truth and begs pardon, but a piece of the stake stays in his body for
+      life. So the sage walks to the throne of the god of justice and asks: what was my crime? As a child, you pierced
+      an insect. The sage calls the sentence unjust and sentences the judge: be born as a man. The god is born as
+      Vidura.'
+    notes: Begin with the sage on his feet before the throne of justice, the stake still in him, go back to the
+      thieves and the silence, stop at the god's birth as Vidura.
+  hook: एक बेगुनाह को सूली पर चढ़ा दिया गया। वो मरा नहीं। सीधा न्याय के देवता के दरबार पहुँचा और पूछा, मेरा गुनाह
+    क्या था?
+  choice: Mandavya keeps his vow of silence when one word might have cleared him, and it costs him the stake; then
+    he chooses to judge the judge, and the god of justice pays with a human life.
+  real_world: The question of the age below which a child cannot be held guilty is still settled by law today; the
+    text itself sets such a limit. Check the present Indian law before the film says anything about it.
+  interest:
+  - signal: Navbharat Live ran a Hindi headline asking whether Vidura was truly an incarnation of Dharmaraj, telling
+      the Mandavya story (16 April 2026)
+    source: https://navbharatlive.com/religion/vidur-true-secret-truly-the-incarnation-of-dharmaraj-1676179.html
+  - signal: A Hindi list of 24 famous curses counts Mandavya cursing Yamraj as number three
+    source: https://hindupad.com/pauranik-shraap/
+  - signal: The Divine Tales (7.75 million subscribers) recently posted a Hindi video on the court of Yamraj, 9,623
+      views on 15 November 2026, above most of its neighbours but far from millions
+    source: https://vidiq.com/youtube-stats/channel/@thedivinetales/videos/
+  sources:
+  - title: Mahabharata, Adi Parva, Section CVII (Ganguli)
+    ref: '1.107'
+    url: https://sacred-texts.com/hin/m01/m01108.htm
+    quote: And the officers, acting in ignorance, carried out the sentence by impaling the celebrated Rishi.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section CVIII (Ganguli)
+    ref: '1.108'
+    url: https://sacred-texts.com/hin/m01/m01109.htm
+    quote: a little insect was once pierced by thee on a blade of grass.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section CVIII (Ganguli)
+    ref: '1.108'
+    url: https://sacred-texts.com/hin/m01/m01109.htm
+    quote: Thou shall, therefore, O god of justice, have to be born among men even in the Sudra order.
+    primary: true
+  - title: 'Wikipedia: Vidura'
+    ref: encyclopedia
+    url: https://en.wikipedia.org/wiki/Vidura
+    quote: The rishi Mandavya cursed Yama so that he would be born as a maid's son for getting him impaled without
+      a valid reason.
+  risks:
+  - The curse in the text is birth "in the Sudra order", as a punishment; a caste insult today, so say "born as
+    a man, a servant woman's son" and do not make caste the penalty
+  - Impalement must be shown in silhouette, never the wound
+  - 1.108 gives the age limit twice, first the twelfth year, then fourteen; say "a child" or use fourteen and note
+    it
+  - Retellings turn the insect into butterflies or many insects and give other ages; the text has one little insect
+  - The text says god of justice, Dharma; Hindi viewers will hear Yamraj, so the name Dharmaraj is the safe one
+  - Mandavya first tells the visiting sages that he blames no one but himself; his anger comes only at Dharma's
+    throne
+ranking:
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 2.5
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+1.5: mahabharata used in 3 recent film(s)'
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 3
+  ok: true
+  why:
+  - place 3 for a fresh reader
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 3.5
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+1.5: mahabharata used in 3 recent film(s)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 5.5
+  ok: true
+  why:
+  - place 4 for a fresh reader
+  - '+1.5: mahabharata used in 3 recent film(s)'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganesha-fathers-axe (same story)'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganga-seven-sons (same story)'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kumbhakarna-loyal-brother (same story)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: shiva-runs-from-boon (same story)'

@@ -1,0 +1,27 @@
+tellings:
+- id: accused
+  eyes: the innocent man, who wants to be told what he did
+  starts: एक बेगुनाह को सूली पर चढ़ा दिया गया। वो मरा नहीं। उसने जाकर, न्याय के देवता से पूछा, मेरा गुनाह क्या
+    था?
+  keeps_back: what the crime was, how old he was, and that the judge himself will be sentenced
+  pitch: 'A man who has sworn silence is asked one question by the king''s guards, and does not answer. He is put to death
+    with the thieves, and does not die. The king begs his pardon and gets it. But the king did not know. Did the god
+    of justice? He walks to that throne and asks what he did. The answer is an insect. He asks when. The second answer
+    turns the courtroom round.'
+- id: judge
+  eyes: the god of justice, who has never been asked to explain a verdict
+  starts: न्याय के देवता को भी, एक बार सज़ा सुनाई गई थी। और सज़ा सुनाने वाला, एक इंसान था। आख़िर उनसे कौन सी भूल हो गई?
+  keeps_back: whom he had wronged and over what, and who he became
+  pitch: 'A judge sits on a throne where every deed is written down. No one has ever questioned him. Today a man walks in
+    with a broken piece of a stake still in his body, and asks for his file. It holds one line, about an insect and a blade
+    of grass. The judge reads it out, sure of himself. Then the man asks the date.'
+- id: vidura
+  eyes: Vidura, in the hall where Draupadi is shamed
+  starts: भरी सभा में, सारे राजा चुप थे। बस विदुर बोल उठे। क्योंकि एक ग़लत फ़ैसला, वो पहले भी कर चुके थे। पिछले जन्म में।
+  keeps_back: who Vidura was before he was born, and whom he had condemned
+  pitch: 'The dice are thrown, a queen is weeping, and every king studies the floor. One man raises his hands and speaks.
+    Why he, of all of them? Because once, on another throne, he punished an innocent man, and the man came back to ask him
+    why. This life is his sentence.'
+chosen: accused
+why: It opens on the question the whole film answers, puts us beside the one who was wronged, and keeps both blows, the
+  insect and the child, for the courtroom.

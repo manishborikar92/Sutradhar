@@ -1,0 +1,1535 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-25f36ca4e47d.mp3",
+   "key": "25f36ca4e47dddda5609280a0c8a64daea66377a20ff76c2a2f824c1a035e649",
+   "text": "कर्ण के सीने पर एक कवच था। उसके रहते, उन्हें कोई मार नहीं सकता था। फिर एक दिन, उन्होंने ख़ुद उसे काटकर दे दिया। पर मुफ़्त में नहीं। बदले में क्या माँगा?",
+   "chars": 152,
+   "duration": 12.56,
+   "lead": 0.06,
+   "tail": 0.26,
+   "peak_dbfs": -3.83,
+   "rate": 5.31,
+   "words": [
+    [
+     "कर्ण",
+     0.147,
+     0.32
+    ],
+    [
+     "के",
+     0.4,
+     0.48
+    ],
+    [
+     "सीने",
+     0.64,
+     0.96
+    ],
+    [
+     "पर",
+     1.04,
+     1.36
+    ],
+    [
+     "एक",
+     1.4,
+     1.68
+    ],
+    [
+     "कवच",
+     1.76,
+     2.08
+    ],
+    [
+     "था",
+     2.12,
+     2.8
+    ],
+    [
+     "उसके",
+     2.88,
+     3.12
+    ],
+    [
+     "रहते",
+     3.16,
+     3.92
+    ],
+    [
+     "उन्हें",
+     3.96,
+     4.32
+    ],
+    [
+     "कोई",
+     4.36,
+     4.56
+    ],
+    [
+     "मार",
+     4.64,
+     4.8
+    ],
+    [
+     "नहीं",
+     4.88,
+     5.04
+    ],
+    [
+     "सकता",
+     5.08,
+     5.32
+    ],
+    [
+     "था",
+     5.36,
+     6.08
+    ],
+    [
+     "फिर",
+     6.16,
+     6.28
+    ],
+    [
+     "एक",
+     6.32,
+     6.4
+    ],
+    [
+     "दिन",
+     6.48,
+     7.12
+    ],
+    [
+     "उन्होंने",
+     7.16,
+     7.6
+    ],
+    [
+     "ख़ुद",
+     7.68,
+     7.84
+    ],
+    [
+     "उसे",
+     7.88,
+     8.16
+    ],
+    [
+     "काटकर",
+     8.2,
+     8.6
+    ],
+    [
+     "दे",
+     8.64,
+     8.72
+    ],
+    [
+     "दिया",
+     8.8,
+     9.44
+    ],
+    [
+     "पर",
+     9.52,
+     9.84
+    ],
+    [
+     "मुफ़्त",
+     10.0,
+     10.24
+    ],
+    [
+     "में",
+     10.32,
+     10.4
+    ],
+    [
+     "नहीं",
+     10.44,
+     11.2
+    ],
+    [
+     "बदले",
+     11.36,
+     11.6
+    ],
+    [
+     "में",
+     11.68,
+     11.76
+    ],
+    [
+     "क्या",
+     11.787,
+     11.92
+    ],
+    [
+     "माँगा",
+     11.96,
+     12.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "sNx1Zps4qkvVrp1qBMfA",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c8adc2437dc6c2357d931b8591c2f593ae702a1923dc1f291790b6b4bfdc3767",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation QHYwnee7WmEwdeBBL9Kp, default settings, one take, 164 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-48a6cdcfaeeb.mp3",
+   "key": "48a6cdcfaeeb38bdeb1690fa78a1833a05878edaf4885d924737850799a3db84",
+   "text": "वो सोने का कवच, जन्म से ही उनके शरीर पर था।",
+   "chars": 43,
+   "duration": 3.92,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -4.21,
+   "rate": 5.49,
+   "words": [
+    [
+     "वो",
+     0.0,
+     0.16
+    ],
+    [
+     "सोने",
+     0.24,
+     0.56
+    ],
+    [
+     "का",
+     0.6,
+     0.72
+    ],
+    [
+     "कवच",
+     0.8,
+     1.76
+    ],
+    [
+     "जन्म",
+     1.92,
+     2.16
+    ],
+    [
+     "से",
+     2.24,
+     2.4
+    ],
+    [
+     "ही",
+     2.44,
+     2.56
+    ],
+    [
+     "उनके",
+     2.6,
+     2.88
+    ],
+    [
+     "शरीर",
+     2.92,
+     3.2
+    ],
+    [
+     "पर",
+     3.24,
+     3.36
+    ],
+    [
+     "था",
+     3.44,
+     4.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "LKAIQWuMLAvkxdC5qNuP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ee957cf5a21ea438cc6c21d19981f4bd55e273fb0b13017344768d42ffef0a49",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation ebDkw7bVQTKjMfbrFojo, default settings, one take, 43 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-a531faf52a9a.mp3",
+   "key": "a531faf52a9a06eaab541e2d8c51523d122c0ac1ea6eef4c2156ffeddef7a031",
+   "text": "एक रात, सूर्य देव सपने में बोले, इंद्र भिखारी बनकर, यही कवच माँगने आएँगे। वो तुम्हारे दुश्मन, अर्जुन का भला चाहते हैं।",
+   "chars": 118,
+   "duration": 10.16,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -1.75,
+   "rate": 5.19,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.24
+    ],
+    [
+     "रात",
+     0.32,
+     0.72
+    ],
+    [
+     "सूर्य",
+     1.12,
+     1.44
+    ],
+    [
+     "देव",
+     1.48,
+     1.68
+    ],
+    [
+     "सपने",
+     1.84,
+     2.12
+    ],
+    [
+     "में",
+     2.16,
+     2.32
+    ],
+    [
+     "बोले",
+     2.36,
+     3.0
+    ],
+    [
+     "इंद्र",
+     3.28,
+     3.6
+    ],
+    [
+     "भिखारी",
+     3.68,
+     4.16
+    ],
+    [
+     "बनकर",
+     4.2,
+     4.64
+    ],
+    [
+     "यही",
+     5.12,
+     5.36
+    ],
+    [
+     "कवच",
+     5.44,
+     5.76
+    ],
+    [
+     "माँगने",
+     5.8,
+     6.08
+    ],
+    [
+     "आएँगे",
+     6.16,
+     6.8
+    ],
+    [
+     "वो",
+     7.04,
+     7.12
+    ],
+    [
+     "तुम्हारे",
+     7.2,
+     7.52
+    ],
+    [
+     "दुश्मन",
+     7.6,
+     8.24
+    ],
+    [
+     "अर्जुन",
+     8.4,
+     8.76
+    ],
+    [
+     "का",
+     8.8,
+     8.96
+    ],
+    [
+     "भला",
+     9.04,
+     9.28
+    ],
+    [
+     "चाहते",
+     9.36,
+     9.68
+    ],
+    [
+     "हैं",
+     9.72,
+     10.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2eUgBui1Ijmzuaac9mkE",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "69e93a2e3390364f5535c81c618442d19175415368997ee8162e3fc6d2ceb0b7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation P4Qs0W4DYJxbghklyqPV, default settings, one take, 118 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-a7a823a11241.mp3",
+   "key": "a7a823a11241854c8b7989a06b8b859f9e4615350d431f143e38d2a92fc0ad9d",
+   "text": "मत देना, वरना मारे जाओगे।",
+   "chars": 25,
+   "duration": 2.48,
+   "lead": 0.0,
+   "tail": 0.22,
+   "peak_dbfs": -2.25,
+   "rate": 5.31,
+   "words": [
+    [
+     "मत",
+     0.0,
+     0.24
+    ],
+    [
+     "देना",
+     0.28,
+     0.96
+    ],
+    [
+     "वरना",
+     1.04,
+     1.44
+    ],
+    [
+     "मारे",
+     1.48,
+     1.76
+    ],
+    [
+     "जाओगे",
+     1.84,
+     2.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jAzrLgkUrRFaxMYYS9gS",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fd04ea99473c0a8c82c096b9f1378886f2be81760d8bbaceceee2ef53223898f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation c0acwYs53F1UL79i3iQB, default settings, one take, 25 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-e3dd5ecc3406.mp3",
+   "key": "e3dd5ecc3406f4c6258d49e409d282aa27e55ff672a1e041522934efdfd18dd9",
+   "text": "कर्ण बोले, मेरा वचन है, माँगने वाला ख़ाली हाथ नहीं जाएगा। वचन तोड़ना, मौत से बुरा है।",
+   "chars": 85,
+   "duration": 7.76,
+   "lead": 0.08,
+   "tail": 0.26,
+   "peak_dbfs": -2.04,
+   "rate": 4.85,
+   "words": [
+    [
+     "कर्ण",
+     0.0,
+     0.32
+    ],
+    [
+     "बोले",
+     0.4,
+     0.72
+    ],
+    [
+     "मेरा",
+     1.2,
+     1.44
+    ],
+    [
+     "वचन",
+     1.52,
+     1.84
+    ],
+    [
+     "है",
+     1.88,
+     2.48
+    ],
+    [
+     "माँगने",
+     2.56,
+     2.96
+    ],
+    [
+     "वाला",
+     3.04,
+     3.36
+    ],
+    [
+     "ख़ाली",
+     3.44,
+     3.76
+    ],
+    [
+     "हाथ",
+     3.84,
+     4.0
+    ],
+    [
+     "नहीं",
+     4.08,
+     4.24
+    ],
+    [
+     "जाएगा",
+     4.28,
+     5.2
+    ],
+    [
+     "वचन",
+     5.28,
+     5.6
+    ],
+    [
+     "तोड़ना",
+     5.68,
+     6.56
+    ],
+    [
+     "मौत",
+     6.64,
+     6.88
+    ],
+    [
+     "से",
+     6.96,
+     7.04
+    ],
+    [
+     "बुरा",
+     7.08,
+     7.28
+    ],
+    [
+     "है",
+     7.36,
+     7.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "5XGLBgmSkWFcaSylMfDC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b7fa13d91f64f9189bd0df3a9a2a6f5d96503184b9fa8ec169e407b22779b7fd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation zXh1lk39bdMBLDY4vCNW, default settings, one take, 85 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-95af63790f9e.mp3",
+   "key": "95af63790f9ebfc4781a2e333a6f56ca1da7a1d01282952d621105103e1b13f9",
+   "text": "एक दोपहर, वो भिखारी आ गया। बोला, ये कवच शरीर से काटकर, मुझे दे दो।",
+   "chars": 66,
+   "duration": 6.88,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -3.41,
+   "rate": 4.71,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.2
+    ],
+    [
+     "दोपहर",
+     0.24,
+     1.2
+    ],
+    [
+     "वो",
+     1.28,
+     1.44
+    ],
+    [
+     "भिखारी",
+     1.48,
+     1.84
+    ],
+    [
+     "आ",
+     1.92,
+     2.0
+    ],
+    [
+     "गया",
+     2.04,
+     2.32
+    ],
+    [
+     "बोला",
+     2.8,
+     3.12
+    ],
+    [
+     "ये",
+     3.68,
+     3.76
+    ],
+    [
+     "कवच",
+     3.92,
+     4.32
+    ],
+    [
+     "शरीर",
+     4.64,
+     4.96
+    ],
+    [
+     "से",
+     5.04,
+     5.2
+    ],
+    [
+     "काटकर",
+     5.24,
+     6.0
+    ],
+    [
+     "मुझे",
+     6.04,
+     6.28
+    ],
+    [
+     "दे",
+     6.32,
+     6.4
+    ],
+    [
+     "दो",
+     6.44,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "y1ANzDdSMc3KqbRI6MOJ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "328fa553d7b00e97cecf38b2b1c0f8ee0121cc58a9c983e28ac691f9da604f7b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation cDVdKrUt1WFIdS5Pk6mX, default settings, one take, 66 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-54404551db9d.mp3",
+   "key": "54404551db9d1182ac72eac7cfebe450915cddbd38836844c58914bb2dc037d6",
+   "text": "कर्ण बोले, ज़मीन ले लो, मेरा पूरा राज्य ले लो। भिखारी नहीं माना।",
+   "chars": 64,
+   "duration": 5.92,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -1.62,
+   "rate": 4.27,
+   "words": [
+    [
+     "कर्ण",
+     0.0,
+     0.24
+    ],
+    [
+     "बोले",
+     0.32,
+     0.92
+    ],
+    [
+     "ज़मीन",
+     1.2,
+     1.52
+    ],
+    [
+     "ले",
+     1.56,
+     1.64
+    ],
+    [
+     "लो",
+     1.68,
+     2.32
+    ],
+    [
+     "मेरा",
+     2.4,
+     2.56
+    ],
+    [
+     "पूरा",
+     2.8,
+     3.12
+    ],
+    [
+     "राज्य",
+     3.28,
+     3.6
+    ],
+    [
+     "ले",
+     3.64,
+     3.76
+    ],
+    [
+     "लो",
+     3.8,
+     4.48
+    ],
+    [
+     "भिखारी",
+     4.56,
+     5.04
+    ],
+    [
+     "नहीं",
+     5.08,
+     5.28
+    ],
+    [
+     "माना",
+     5.32,
+     6.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "u9N5vO0d7Fjd8Nr3nJKJ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3c312c8a34a5e8dd997e5bd8c8f2f168082591ef0f976a402a27c169bea94bd5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation unHFyJW9WsVGJbnfSXMn, default settings, one take, 64 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-71db5d24f982.mp3",
+   "key": "71db5d24f9826b5ac579fadb9f3514ded2a1a6a3fd166639e52949c36bb8f6ad",
+   "text": "तब कर्ण मुस्कुराए। बोले, मैं आपको पहचानता हूँ, देवराज इंद्र।",
+   "chars": 60,
+   "duration": 5.44,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -2.04,
+   "rate": 5.12,
+   "words": [
+    [
+     "तब",
+     0.0,
+     0.24
+    ],
+    [
+     "कर्ण",
+     0.32,
+     0.56
+    ],
+    [
+     "मुस्कुराए",
+     0.64,
+     1.52
+    ],
+    [
+     "बोले",
+     1.76,
+     2.36
+    ],
+    [
+     "मैं",
+     2.64,
+     2.8
+    ],
+    [
+     "आपको",
+     2.84,
+     3.12
+    ],
+    [
+     "पहचानता",
+     3.16,
+     3.76
+    ],
+    [
+     "हूँ",
+     3.8,
+     4.32
+    ],
+    [
+     "देवराज",
+     4.4,
+     4.8
+    ],
+    [
+     "इंद्र",
+     4.84,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "nW4ivBtMEjZgilx00kQI",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ea0f383ad672bc80d4adafe5ba9f6702aec9b549128b39dcf4bdfad2e2c36733",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation UlOnVcmFfGFz42XMqJOs, default settings, one take, 60 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-e54b6c22f18d.mp3",
+   "key": "e54b6c22f18d978112ed344a40684c8b9422d91b3148fac406cac52323058134",
+   "text": "फिर बोले, कवच ले जाइए। पर बदले में, अपना वो अस्त्र दीजिए, जो कभी नहीं चूकता।",
+   "chars": 76,
+   "duration": 7.2,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -1.52,
+   "rate": 4.94,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.16
+    ],
+    [
+     "बोले",
+     0.24,
+     0.56
+    ],
+    [
+     "कवच",
+     1.04,
+     1.36
+    ],
+    [
+     "ले",
+     1.4,
+     1.52
+    ],
+    [
+     "जाइए",
+     1.56,
+     2.0
+    ],
+    [
+     "पर",
+     2.56,
+     2.72
+    ],
+    [
+     "बदले",
+     2.76,
+     3.04
+    ],
+    [
+     "में",
+     3.12,
+     3.52
+    ],
+    [
+     "अपना",
+     3.76,
+     4.08
+    ],
+    [
+     "वो",
+     4.24,
+     4.4
+    ],
+    [
+     "अस्त्र",
+     4.44,
+     4.72
+    ],
+    [
+     "दीजिए",
+     4.8,
+     5.52
+    ],
+    [
+     "जो",
+     5.6,
+     5.76
+    ],
+    [
+     "कभी",
+     5.92,
+     6.16
+    ],
+    [
+     "नहीं",
+     6.2,
+     6.373
+    ],
+    [
+     "चूकता",
+     6.4,
+     7.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "xv2oxkrYsUmlMX5o6hHx",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fc7c0bf3dccc4977115819bc8d7897033b25aa07b02fbc870663c3e101de5885",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation pyXffK9bskR1PzPQgAj0, default settings, one take, 76 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-a9fe4d39dba2.mp3",
+   "key": "a9fe4d39dba29176d666b6fa970e6627206f8b38eea1e56444f385549e968026",
+   "text": "इंद्र बोले, ठीक है। पर ये, बस एक दुश्मन को मारेगा।",
+   "chars": 50,
+   "duration": 4.88,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.57,
+   "rate": 4.55,
+   "words": [
+    [
+     "इंद्र",
+     0.0,
+     0.24
+    ],
+    [
+     "बोले",
+     0.32,
+     0.88
+    ],
+    [
+     "ठीक",
+     1.12,
+     1.36
+    ],
+    [
+     "है",
+     1.4,
+     1.8
+    ],
+    [
+     "पर",
+     2.08,
+     2.24
+    ],
+    [
+     "ये",
+     2.28,
+     2.8
+    ],
+    [
+     "बस",
+     3.04,
+     3.36
+    ],
+    [
+     "एक",
+     3.44,
+     3.68
+    ],
+    [
+     "दुश्मन",
+     3.76,
+     4.08
+    ],
+    [
+     "को",
+     4.12,
+     4.2
+    ],
+    [
+     "मारेगा",
+     4.24,
+     4.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dClBaVTPvvIqU2DpCjz1",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fadb6b63248ec7f44dd315458aca9688eed47a3163818fc0022908e66b8ff379",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation SuoKpRA6t89onK0Fe8eL, default settings, one take, 50 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-ae9d1e8b1576.mp3",
+   "key": "ae9d1e8b1576ed231df337caf231e501dbcdaed981785d52616011a4b32bccd5",
+   "text": "और जिसे तुम मारना चाहते हो, उसे ख़ुद कृष्ण बचा रहे हैं।",
+   "chars": 55,
+   "duration": 4.24,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.84,
+   "rate": 6.12,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.2
+    ],
+    [
+     "जिसे",
+     0.24,
+     0.48
+    ],
+    [
+     "तुम",
+     0.52,
+     0.72
+    ],
+    [
+     "मारना",
+     0.8,
+     1.12
+    ],
+    [
+     "चाहते",
+     1.2,
+     1.52
+    ],
+    [
+     "हो",
+     1.6,
+     2.16
+    ],
+    [
+     "उसे",
+     2.2,
+     2.56
+    ],
+    [
+     "ख़ुद",
+     2.6,
+     2.8
+    ],
+    [
+     "कृष्ण",
+     2.96,
+     3.28
+    ],
+    [
+     "बचा",
+     3.32,
+     3.52
+    ],
+    [
+     "रहे",
+     3.56,
+     3.76
+    ],
+    [
+     "हैं",
+     3.84,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "YbUnviVD0cBUhViaDlsa",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4a7fe7ceede245006e33da834cfe151094bf6a1cfc128e20401b67ec55725e63",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation SZaoQ00T9C9DWHT4YQMl, default settings, one take, 55 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-94d5578330c4.mp3",
+   "key": "94d5578330c43cdfbc35f6b41f7e64714eb36b8582ddff119e509898cc9b99ec",
+   "text": "कर्ण बोले, फिर भी दीजिए।",
+   "chars": 24,
+   "duration": 2.4,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -3.05,
+   "rate": 4.9,
+   "words": [
+    [
+     "कर्ण",
+     0.0,
+     0.32
+    ],
+    [
+     "बोले",
+     0.36,
+     1.2
+    ],
+    [
+     "फिर",
+     1.28,
+     1.44
+    ],
+    [
+     "भी",
+     1.52,
+     1.6
+    ],
+    [
+     "दीजिए",
+     1.68,
+     2.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "OYg3kSf4Gbz9HDcwbiio",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f72d2ea732bee1e6e35adf92ee43c821ceea0eda7c6bf0ca044aa1c2a2bf04d8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation JOTI5ud69fXJZAr9mc0H, default settings, one take, 24 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-1aa5f0afc5d7.mp3",
+   "key": "1aa5f0afc5d7c9fb80721e063c8f48392a9f6c2d68aeff8bf78ca8371b8f96c3",
+   "text": "अस्त्र लेकर, उन्होंने अपने ही शरीर से, सोने का कवच काट डाला। चेहरे पर, शिकन तक नहीं आई।",
+   "chars": 87,
+   "duration": 7.52,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -3.79,
+   "rate": 5.49,
+   "words": [
+    [
+     "अस्त्र",
+     0.0,
+     0.4
+    ],
+    [
+     "लेकर",
+     0.44,
+     1.08
+    ],
+    [
+     "उन्होंने",
+     1.28,
+     1.68
+    ],
+    [
+     "अपने",
+     1.72,
+     2.0
+    ],
+    [
+     "ही",
+     2.08,
+     2.16
+    ],
+    [
+     "शरीर",
+     2.24,
+     2.56
+    ],
+    [
+     "से",
+     2.64,
+     3.04
+    ],
+    [
+     "सोने",
+     3.2,
+     3.52
+    ],
+    [
+     "का",
+     3.56,
+     3.72
+    ],
+    [
+     "कवच",
+     3.84,
+     4.08
+    ],
+    [
+     "काट",
+     4.16,
+     4.32
+    ],
+    [
+     "डाला",
+     4.4,
+     5.0
+    ],
+    [
+     "चेहरे",
+     5.28,
+     5.6
+    ],
+    [
+     "पर",
+     5.68,
+     6.12
+    ],
+    [
+     "शिकन",
+     6.32,
+     6.64
+    ],
+    [
+     "तक",
+     6.72,
+     6.84
+    ],
+    [
+     "नहीं",
+     6.88,
+     7.08
+    ],
+    [
+     "आई",
+     7.12,
+     7.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "XEqGCDQRQ2EZxZFwXLQ2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "bc4d0726520975f7ebbb1ea35a0f308793cdafb98177b67bb48299f55907a658",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation SaLoMaM8UOdcjlMKMC4A, default settings, one take, 87 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-334f2b3e8b1f.mp3",
+   "key": "334f2b3e8b1f4fe90d5778fabea6a643232a597d1cf90ef0f6afc2774dc0764c",
+   "text": "जो उन्हें ज़िंदा रखता था, वो जा चुका था। हाथ में बचा, बस एक वार।",
+   "chars": 64,
+   "duration": 6.72,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -3.52,
+   "rate": 3.86,
+   "words": [
+    [
+     "जो",
+     0.0,
+     0.2
+    ],
+    [
+     "उन्हें",
+     0.24,
+     0.48
+    ],
+    [
+     "ज़िंदा",
+     0.56,
+     0.88
+    ],
+    [
+     "रखता",
+     0.96,
+     1.2
+    ],
+    [
+     "था",
+     1.28,
+     2.08
+    ],
+    [
+     "वो",
+     2.16,
+     2.32
+    ],
+    [
+     "जा",
+     2.36,
+     2.48
+    ],
+    [
+     "चुका",
+     2.56,
+     2.8
+    ],
+    [
+     "था",
+     2.88,
+     3.36
+    ],
+    [
+     "हाथ",
+     3.68,
+     4.0
+    ],
+    [
+     "में",
+     4.08,
+     4.2
+    ],
+    [
+     "बचा",
+     4.24,
+     5.04
+    ],
+    [
+     "बस",
+     5.12,
+     5.52
+    ],
+    [
+     "एक",
+     5.84,
+     6.08
+    ],
+    [
+     "वार",
+     6.12,
+     6.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "YgGipOnpTxZcHDrorvHS",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "0a26cb9265023771d8dce6d36c74372c29f617454d8016e4207412ff93375a42",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation NXTrCF9gzMBIuj6bOVbe, default settings, one take, 64 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-9922d4a4d5e1.mp3",
+   "key": "9922d4a4d5e1cd524d0c8baf2b5f312ab836a9a9c86356351b055aa663325036",
+   "text": "कर्ण को कोई मार नहीं सकता था। बस, उन्हें मना करना नहीं आता था।",
+   "chars": 62,
+   "duration": 5.36,
+   "lead": 0.16,
+   "tail": 0.22,
+   "peak_dbfs": -6.28,
+   "rate": 5.42,
+   "words": [
+    [
+     "कर्ण",
+     0.16,
+     0.4
+    ],
+    [
+     "को",
+     0.48,
+     0.64
+    ],
+    [
+     "कोई",
+     0.72,
+     0.96
+    ],
+    [
+     "मार",
+     1.0,
+     1.2
+    ],
+    [
+     "नहीं",
+     1.24,
+     1.44
+    ],
+    [
+     "सकता",
+     1.48,
+     1.72
+    ],
+    [
+     "था",
+     1.76,
+     2.48
+    ],
+    [
+     "बस",
+     2.56,
+     3.44
+    ],
+    [
+     "उन्हें",
+     3.52,
+     3.84
+    ],
+    [
+     "मना",
+     3.88,
+     4.08
+    ],
+    [
+     "करना",
+     4.16,
+     4.4
+    ],
+    [
+     "नहीं",
+     4.48,
+     4.64
+    ],
+    [
+     "आता",
+     4.72,
+     4.92
+    ],
+    [
+     "था",
+     4.96,
+     5.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "srVYFtLT92ffJkmlN65z",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "46a7bec8750b4e230e3b1987013baf82fbb1c5d71a241ea46f6588d4344c3847",
+   "note": "ElevenLabs connector (creative_generate_speech), flow MxTXZOu3ugpvdwykG1vI, generation ZsnFRzg5zT9MioOEGJCn, default settings, one take, 71 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

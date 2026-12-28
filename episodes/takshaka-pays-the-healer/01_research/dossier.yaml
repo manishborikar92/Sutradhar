@@ -1,0 +1,272 @@
+story_id: takshaka-pays-the-healer
+question: Why did the one man who could undo Takshaka's bite turn back, and how did the serpent reach a king whom not
+  even the air could reach?
+sources:
+- id: a40
+  title: The Mahabharata, Book 1, Adi Parva, Section XL
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01041.htm
+  accessed: '2026-12-28'
+- id: a42
+  title: The Mahabharata, Book 1, Adi Parva, Section XLII
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01043.htm
+  accessed: '2026-12-28'
+- id: a43
+  title: The Mahabharata, Book 1, Adi Parva, Section XLIII
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01044.htm
+  accessed: '2026-12-28'
+- id: a50
+  title: The Mahabharata, Book 1, Adi Parva, Section L
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01051.htm
+  accessed: '2026-12-28'
+- id: wp
+  title: Parikshit (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Parikshit
+  accessed: '2026-12-28'
+facts:
+- id: deadsnake
+  claim: In anger the king put a dead snake on the sage's shoulder.
+  source: a40
+  ref: Adi Parva, Section XL
+  quote: And the king in anger thereupon placed upon his shoulder a dead snake, taking it up with the end of his bow.
+- id: silent
+  claim: The sage was under a vow of silence and did not answer him.
+  source: a40
+  ref: Adi Parva, Section XL
+  quote: But that Muni observing then the vow of silence, spoke not unto him a word.
+- id: forgave
+  claim: The sage forgave the king; his son could not, and it was the son who cursed.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: He himself forgave thee that act. But his son could not.
+- id: sevennights
+  claim: 'The curse: Takshaka would bring the king''s death within seven nights.'
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: within seven nights hence, shall (the snake) Takshaka cause thy death
+- id: grief
+  claim: The king was grieved less by his coming death than by what he had done to the sage.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: did not grieve so much for hearing of his death as for having done that act to the
+- id: column
+  claim: He had a mansion raised on one single column.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: caused a mansion to be erected upon one solitary column
+- id: guard
+  claim: It was guarded day and night, with healers and medicines inside.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: It was well-guarded day and night. And for its protection were placed there physicians and medicines
+- id: air
+  claim: Nobody could come near him there; not even the air got in.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: And no one could approach that best of kings there. The air even could not go there
+- id: seventh
+  claim: On the seventh day the learned Kashyapa was on his way to the palace.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: And when the seventh day had arrived, that best of Brahmanas, the learned Kasyapa was coming
+- id: cure
+  claim: He meant to cure the king after the snake had bitten him.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: I would cure the monarch after he is bit by that first of snakes.
+- id: merit
+  claim: He hoped for wealth from it, and for merit too.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: By that I may have wealth and may acquire virtue also.
+- id: oldman
+  claim: Takshaka met him on the road in the shape of an old Brahmana.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: But that prince of snakes, Takshaka, in the form of an old Brahmana, saw Kasyapa approaching on his way
+- id: iam
+  claim: The old man said that he himself was Takshaka, who would burn the king.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: I am that Takshaka, O Brahmana, who shall burn that lord of the earth.
+- id: stop
+  claim: He told the healer to stop, for he could not cure one whom Takshaka had bitten.
+  source: a42
+  ref: Adi Parva, Section XLII
+  quote: Stop, for thou art unable to cure one bit by me.
+- id: blaze
+  claim: Bitten by him, the banyan caught fire on every side.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: And that tree, bit by the illustrious snake, and penetrated by the poison of the serpent, blazed up all around.
+- id: ashes
+  claim: The poison turned the whole tree to ash.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: The tree was reduced to ashes by the poison of that king of snakes.
+- id: tookash
+  claim: Kashyapa took up the ashes.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: But taking up those ashes, Kasyapa spoke these words.
+- id: sprout
+  claim: First he made a sprout, then two leaves on it, and then the rest of the tree.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: And first he created the sprout, then he furnished it with two leaves,
+- id: revived
+  claim: The banyan, burnt to ash, was alive again.
+  source: a50
+  ref: Adi Parva, Section L
+  quote: And the banian, as soon as it was bit by the snake, was converted into ashes. But Kasyapa, O king, revived it.
+- id: more
+  claim: Takshaka offered him more than he hoped to get from the king.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: even I will give thee more than what thou expectest from that king.
+- id: goback
+  claim: He told him to take that wealth and turn back.
+  source: a50
+  ref: Adi Parva, Section L
+  quote: O sinless one, take from me more wealth than what thou expectest from that monarch, and go back!
+- id: forwealth
+  claim: Kashyapa said that he was going there for wealth; given it, he would return.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: I go there for wealth, give it unto me, O snake, so that taking thy gold. I may return.
+- id: yoga
+  claim: Before taking it he sat in meditation upon the king.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: hearing those words of Takshaka, sat in yoga meditation over the king.
+- id: runout
+  claim: In meditation he found that the king's span of life was truly over.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: ascertaining that the period of life of that king of the Pandava race had really run out,
+- id: returned
+  claim: He took as much wealth as he wanted from Takshaka and went back.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: returned, receiving from Takshaka as much wealth as he desired.
+- id: mantras
+  claim: Takshaka heard how carefully the king was protected against poison.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: he heard that the king was living very cautiously, protected by means of poison-neutralising mantras
+- id: ascetics
+  claim: He sent snakes, looking like ascetics, to the king with fruits.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: Then Takshaka sent to the king some snakes in the guise of ascetics taking with them fruits,
+- id: insect
+  claim: In the king's fruit was a small insect with black eyes and a copper colour.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: an ugly insect out of it, of shape scarcely discernible, of eyes black, and of coppery colour.
+- id: tookinsect
+  claim: The king took the insect and spoke to his ministers.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: And that foremost of kings, taking that insect, addressed his councillors, saying,
+- id: sunset
+  claim: The king said that the sun was setting and he had no more fear of poison today.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: The sun is setting; today I have no more tear from poison.
+- id: bitesme
+  claim: 'He said: let this insect become Takshaka and bite me.'
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: let this insect become Takshaka and bite me, so that
+- id: expiate
+  claim: So his sin would be paid for and the curse would not be false.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: so that my sinful act may be expiated and the words of the ascetic rendered true.
+- id: smiled
+  claim: The king smiled; his hour had come.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: And then the monarch smiled, losing his senses, his hour having come.
+- id: neck
+  claim: He put the insect on his own neck.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: And he quickly placed that insect on his neck.
+- id: inside
+  claim: The insect that had come out of the fruit was Takshaka himself.
+  source: a43
+  ref: Adi Parva, Section XLIII
+  quote: Takshaka, who had (in the form of that insect) come out of the fruit that had been offered to the king,
+- id: wpworm
+  claim: Takshaka came to the king as a worm in the fruit, and his bite killed him.
+  source: wp
+  ref: Parikshit
+  quote: Takshaka came to the king in form of a worm in fruits and bit Parikshit, which instantly led to his death.
+- id: wpcurse
+  claim: The curse was death by snakebite in seven days, for the insult to the sage.
+  source: wp
+  ref: Parikshit
+  quote: He cursed Parikshit to die of a snakebite in seven days, for disrespecting his father, Rishi Shamika.
+people:
+- name: King Parikshit
+  wants: to live past the seventh day, and to be rid of what he did to the silent sage
+  fears: Takshaka's poison until the sun sets; more than that, his own act
+  knows: the day and the manner of his death
+  does_not_know: that a healer was coming and turned back; that the visitors are snakes; what the insect is
+  says:
+  - The sun is setting; today I have no more tear (fear) from poison. (1.43)
+  - let this insect become Takshaka and bite me (1.43)
+- name: Kashyapa, the healer
+  wants: wealth, and the merit of saving a good king
+  knows: the cure for any poison; after meditating, that this king's life has run out
+  does_not_know: how Takshaka will get in
+  says:
+  - I would cure the monarch after he is bit by that first of snakes. (1.42)
+  - I go there for wealth, give it unto me, O snake (1.43)
+- name: Takshaka
+  wants: to make the curse come true
+  fears: the one healer who can undo his bite
+  knows: that force will not get him past the guards
+  says:
+  - I am that Takshaka, O Brahmana, who shall burn that lord of the earth. (1.42)
+  - even I will give thee more than what thou expectest from that king. (1.43)
+variants:
+- what: Why the healer went back. In 1.43 he asks for the wealth, then meditates, finds the king's life has run out,
+    and only then takes it and returns. The ministers' retelling in 1.50 and the encyclopedia leave the meditation out.
+  sources:
+  - a43
+  - a50
+  - wp
+  choice: 1.43, with the meditation, the gold and what he saw all told; the healer is not made a plain traitor.
+- what: How the king meets his end. The Bhagavata Purana gives another account, with a seven-day recital; the Mahabharata
+    has the mansion on a column, the fruit and the insect.
+  sources:
+  - a42
+  - a43
+  choice: The Mahabharata's account alone; the recital is not mixed in.
+- what: Whether this Kashyapa is the famous sage of that name. These pages call him a learned Brahmana skilled in curing
+    poison and do not say.
+  sources:
+  - a42
+  - a50
+  choice: The film calls him only the healer (वैद्य).
+not_in_source:
+- that the healer was sorry, or that he was punished for turning back
+- that the king knew what the insect was
+- the Bhagavata's seven-day recital by Shuka
+- that Dhanvantari was the healer (a temple tradition at Mandsaur)
+- that the guards searched the fruit
+verdict: go
+why: A man who has shut out even the air puts his death on his own neck with a smile, and the text gives him the words
+  that explain it; beside him a healer who could have saved him looks once and goes home.

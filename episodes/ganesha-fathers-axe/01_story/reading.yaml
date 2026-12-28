@@ -1,0 +1,82 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 1d7d1ac5d66e
+  by: a clean helper
+  keep: idol
+  why: I have seen that broken tusk on every idol and never asked about it. Being told he could have stopped the blow
+    and did not makes me want the reason.
+  expects:
+    idol: Someone attacks him at the door and he takes the blow on purpose, probably out of respect for whoever the
+      weapon belonged to. I would stay to hear whose axe it was.
+    mother: The mother gets furious and the culprit is named, then forgiven or cursed. The tusk on the ground is a
+      good picture, but 'who did this' is a weaker question, and many people already know it was Parashurama.
+    warrior: 'The angry warrior throws his axe and the child is hurt. A child throwing a great warrior into water
+      is fun, but the first words do not say who the child is, and ''what will he do now'' is easy to guess: he gets
+      angry.'
+script: e9def2c57d62
+round: 1
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I have seen that broken tusk all my life, and I want to know why Ganesha would let a blow land that he could
+    have stopped.
+  expect: Ganesha blocks Parashuram at the door, they fight, and the axe takes the tusk. I already know the axe on
+    his shoulder is what breaks it, and since Shiva is his guru I suspect Ganesha takes the blow out of respect for
+    something connected to Shiva. 'There is a story' sounded like a lecture starting and nearly lost me.
+- after: m4
+  stay: true
+  why: I have seen that broken tusk on every idol and never knew he could have stopped the blow, so I want to know
+    why he let it land.
+  expect: They quarrel at the door, fight, and Parashurama throws his axe, which breaks the tusk; I already know who
+    swings and what breaks, and since he calls Shiva his guru I half suspect the axe was Shiva's gift and Ganesha
+    takes the blow out of respect for his father.
+- after: m8
+  stay: true
+  why: The axe is in the air and Ganesha has just shown he could easily stop it, so I want to know why he lets it
+    hit him.
+  expect: Ganesha recognises something about the axe, most likely that it came from Shiva, Parashurama's guru, and
+    takes the blow on his tusk out of respect, then the parents come out and Parashurama is ashamed. I already know
+    the tusk breaks and that he chose it, and the mention that Shiva is the guru lets me half guess the reason.
+- after: m12
+  stay: true
+  why: Ganesha was clearly strong enough to stop the axe but offered his tusk to it, and I still have not been told
+    what he saw in that axe that made him do it.
+  expect: Ganesha or Shiva says the axe was Shiva's own gift to Parashuram, so Ganesha would not let his father's
+    weapon fail. I half worked that out already, because Shiva is Parashuram's guru and the film keeps making Ganesha
+    look at the axe, so I am staying mainly to have it confirmed and will not wait long.
+whole:
+  retell: Ganesha stops the warrior Parashurama at his parents' door and, when threatened, picks him up and spins
+    him round all the worlds without effort. The humiliated warrior throws his axe, and Ganesha, who could easily
+    stop it, offers his own tusk because he sees it is the axe his father Shiva gave, and he will not let his father's
+    gift strike in vain.
+  chooser: Ganesha chooses to take the blow rather than let his father's axe fail, and it costs him his tusk for ever.
+  over_at: m13
+  cut: []
+  confusing:
+  - line: m15
+    why: Parvati goes from fury to taking the attacker on her lap with nothing said or done by Ganesha or Shiva to
+      change her heart, so the forgiveness looks unearned.
+  out_of_place: []
+  missing:
+  - 'What makes Parvati forgive: a word from Ganesha to his mother would link his choice to her change.'
+  - Shiva's response, since it is his axe, his disciple and his son, and Parvati speaks to him without getting an
+    answer.
+  - What Parashurama understands when he sees that Ganesha let the axe win.
+  shape:
+    opening: question
+    turn: choice
+    ending: fact
+  verdict: tell
+  why: Ganesha is shown to be far stronger before he offers his tusk, so the opening question has real force and its
+    answer, respect for his father's gift, is surprising and moving, though the forgiveness after it is rushed.
+invented: []
+answers:
+  confusing-m15: In the text he falls at her feet and she raises him; the picture gives that its own silence at m14,
+    and her taking the one who hurt her son as a son is the surprise the scene ends on.
+  missing-1: The sources give Ganesha no speech to his mother; m13 tells the viewer his reason and at m14 he looks
+    from the kneeling man to her, which is the plea.
+  missing-2: Shiva says nothing in the text either; his silence is shown at m13, where he sees his own crescent on
+    the fallen blade.
+  missing-3: 'Shown at m14 without words: his hands lie open and empty on the snow beside the axe.'

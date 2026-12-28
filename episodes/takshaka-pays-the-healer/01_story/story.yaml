@@ -1,0 +1,257 @@
+title: राजा को बचाने वाला लौट क्यों गया?
+language: hi
+about: A healer who can undo the serpent's bite turns back on the road, and at sunset the king he could have saved
+  sets the serpent on his own neck.
+characters:
+- id: king
+  want: to outlive the seventh day, and to be free of what he did
+  change: the man who shut out the air sets his own death on his neck, smiling
+- id: healer
+  want: to cure the king and be paid for it
+  change: he can do it, and learns that it would change nothing
+- id: takshaka
+  want: to make the curse come true
+  change: the serpent who burns a tree at a bite makes himself too small to be feared
+kept_back:
+- facts:
+  - insect
+  until: m12
+- facts:
+  - bitesme
+  - expiate
+  until: m14
+- facts:
+  - runout
+  until: m17
+scenes:
+- beat: the healer who could, and did not
+  emotion: -0.2
+  intensity: 0.7
+  colors:
+  - '#3A2410'
+  - '#E0A848'
+  feel:
+    healer:
+    - turned away
+  moments:
+  - id: m1
+    say: एक नाग ने डसा, और पूरा बरगद राख हो गया। वैद्य ने उसी राख से, उसे फिर हरा कर दिया। तो वो राजा को बचाए बिना,
+      घर क्यों लौट गए?
+    kind: claim
+    facts:
+    - blaze
+    - ashes
+    - tookash
+    - sprout
+    - revived
+    - cure
+    - returned
+    show: a small grey heap where a great tree stood; one green leaf stands up in it, and a man's back goes away down
+      the road
+    hold: 0.8
+- beat: the king who shut out the air
+  emotion: -0.2
+  intensity: 0.6
+  colors:
+  - '#1B1230'
+  - '#D69646'
+  feel:
+    king:
+    - watchful
+  moments:
+  - id: m2
+    say: राजा परीक्षित को शाप था, सातवें दिन तक्षक नाग डसेगा। उन्होंने एक खंभे पर महल बनवाया, जहाँ हवा भी न पहुँचे।
+    kind: claim
+    facts:
+    - sevennights
+    - column
+    - air
+    show: a palace high on one single pillar, every shutter closing, one after another
+    hold: 0.6
+- beat: the healer meets the snake on the road
+  emotion: 0.1
+  intensity: 0.7
+  colors:
+  - '#3A2410'
+  - '#E0A848'
+  feel:
+    healer:
+    - sure
+    takshaka:
+    - proud
+  moments:
+  - id: m3
+    say: सातवें दिन एक वैद्य, राजा को बचाने चल पड़े। रास्ते में एक बूढ़ा मिला।
+    kind: claim
+    facts:
+    - seventh
+    - cure
+    - oldman
+    show: far behind the walking healer, the palace stands on its one pillar like a flower on a stalk
+  - id: m4
+    say: बोला, वो नाग मैं ही हूँ। मेरा डसा, कोई नहीं बचा सकता। और बरगद को राख कर दिया।
+    kind: claim
+    facts:
+    - iam
+    - stop
+    - blaze
+    - ashes
+    show: the old man's shadow on the road has no legs, it coils; where the great shade was, only sky and a small
+      grey heap
+    hold: 1.0
+  - id: m5
+    say: वैद्य ने राख उठाई। अंकुर फूटा, फिर दो पत्ते, फिर पूरा बरगद।
+    kind: claim
+    facts:
+    - tookash
+    - sprout
+    - revived
+    show: the shade slides back over both of them, and the old man looks up
+    hold: 1.2
+- beat: the healer looks once and turns back
+  emotion: -0.3
+  intensity: 0.6
+  colors:
+  - '#1F2A1A'
+  - '#C9A24A'
+  feel:
+    healer:
+    - troubled
+    takshaka:
+    - cunning
+  moments:
+  - id: m6
+    say: तब तक्षक बोला, राजा से ज़्यादा धन मैं दूँगा। लौट जाओ।
+    kind: claim
+    facts:
+    - more
+    - goback
+  - id: m7
+    say: वैद्य धन के लिए ही निकले थे। पर पहले, ध्यान में राजा को देखा।
+    kind: claim
+    facts:
+    - forwealth
+    - yoga
+    show: behind his closed eyes a small lamp burns in a high window
+    hold: 0.8
+  - id: m8
+    say: फिर धन लिया, और लौट गए।
+    kind: claim
+    facts:
+    - returned
+    show: he walks away under the green banyan and does not look towards the palace
+    hold: 1.0
+- beat: what the king had done
+  emotion: -0.5
+  intensity: 0.5
+  colors:
+  - '#241433'
+  - '#B8683A'
+  feel:
+    king:
+    - remorse
+  moments:
+  - id: m9
+    say: उधर राजा को, मौत से ज़्यादा अपनी भूल का दुख था। उन्होंने एक मौन ऋषि के कंधे पर, मरा साँप रख दिया था। शाप
+      उसी का था।
+    kind: claim
+    facts:
+    - grief
+    - deadsnake
+    - silent
+    - wpcurse
+    show: his hand goes to his own shoulder and stays there
+    hold: 0.6
+- beat: the last hour of the last day
+  emotion: 0.1
+  intensity: 0.8
+  colors:
+  - '#4A1C1C'
+  - '#F08A3C'
+  feel:
+    king:
+    - relief
+    takshaka:
+    - hidden
+  moments:
+  - id: m10
+    say: आख़िरी शाम आ गई। बस सूरज डूब जाए, तो राजा बच जाएँ।
+    kind: claim
+    facts:
+    - sunset
+  - id: m11
+    say: तभी कुछ तपस्वी, राजा को फल दे गए।
+    kind: claim
+    facts:
+    - ascetics
+    show: as they go down the stair, their shadows slide on the wall without feet
+    hold: 0.6
+  - id: m12
+    say: राजा ने एक फल उठाया। उसमें से नन्हा सा कीड़ा निकला।
+    kind: claim
+    facts:
+    - insect
+    - tookinsect
+    show: the sun touches the edge of the earth; the insect sits still on his palm and looks at him
+    hold: 1.2
+- beat: he puts it on his own neck
+  emotion: -0.6
+  intensity: 1.0
+  colors:
+  - '#2A0E1E'
+  - '#E2632E'
+  feel:
+    king:
+    - lightness
+    - remorse
+    takshaka:
+    - patient
+  moments:
+  - id: m13
+    say: राजा बोले, सूरज डूब रहा है। अब ज़हर का डर नहीं।
+    kind: claim
+    facts:
+    - sunset
+  - id: m14
+    say: चलो, यही कीड़ा तक्षक बनकर मुझे डस ले। मेरा पाप भी उतरे, और शाप भी झूठा न हो।
+    kind: claim
+    facts:
+    - bitesme
+    - expiate
+    direction: smiling
+    hold: 0.6
+  - id: m15
+    say: और मुस्कुराकर, उसे अपनी गर्दन पर रख लिया।
+    kind: claim
+    facts:
+    - smiled
+    - neck
+    show: on the wall the shadow of the insect begins to lengthen, and goes round his neck once
+    hold: 1.6
+  - id: m16
+    say: वो तक्षक ही था।
+    kind: claim
+    facts:
+    - inside
+    - wpworm
+    show: the last edge of the sun goes, and the high window is dark
+    hold: 1.0
+- beat: what the healer had seen
+  emotion: -0.4
+  intensity: 0.5
+  colors:
+  - '#101A2C'
+  - '#8FA36A'
+  feel:
+    healer:
+    - sorrow
+  moments:
+  - id: m17
+    say: वैद्य ने ध्यान में यही देखा था। राजा की उम्र, पूरी हो चुकी थी।
+    kind: claim
+    facts:
+    - yoga
+    - runout
+    show: on the dark road the healer stops, the gold on his shoulder, and one green banyan leaf falls into his open
+      hand
+    hold: 2.0

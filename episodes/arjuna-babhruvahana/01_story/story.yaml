@@ -1,0 +1,275 @@
+title: अर्जुन और उनका बेटा
+language: hi
+about: Arjuna's own wife sets his son on him, and lets everyone hate her for it, because it is the only thing that
+  can save him.
+characters:
+- id: son
+  want: to honour his father, and be thought worthy of him
+  change: gets the praise he wanted, then believes he has killed the man who gave it
+- id: arjuna
+  want: to be met by a warrior, not a host
+  change: learns that his fall was his release
+- id: ulupi
+  want: to free him from the curse
+  change: the one they blame turns out to be the one who saved him
+- id: mother
+  want: her husband alive
+  change: her anger at Ulupi has nowhere left to go
+kept_back:
+- facts:
+  - woke
+  - embrace
+  until: m14
+- facts:
+  - curse
+  - sonwill
+  - freed
+  - ifreed
+  - bhishma
+  - hell
+  - expiation
+  - forgood
+  - wpcurse
+  - shikhandi
+  until: m16
+scenes:
+- beat: the question
+  emotion: -0.3
+  intensity: 0.8
+  colors:
+  - '#2A1608'
+  - '#A8341F'
+  feel:
+    arjuna:
+    - falling
+    son:
+    - horror
+    ulupi:
+    - unreadable
+  moments:
+  - id: m1
+    say: अर्जुन को उनके अपने बेटे ने मार गिराया। और बेटे को भड़काया था, अर्जुन की ही पत्नी ने। क्यों?
+    hold: 0.8
+    kind: claim
+    facts:
+    - fell
+    - chest
+    - fight
+    - blame
+    show: behind the falling archer and the boy with the bow, a woman stands and does not look away
+- beat: the welcome turned down
+  emotion: -0.2
+  intensity: 0.5
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    son:
+    - eager
+    - then stung
+    arjuna:
+    - stern
+  moments:
+  - id: m2
+    say: महाभारत के बाद, अर्जुन राजाओं को ललकारते हुए, बेटे के राज्य पहुँचे।
+    kind: claim
+    facts:
+    - horse
+    - ruler
+    - wpcampaign
+    - wpchallenge
+  - id: m3
+    say: बेटा सिर झुकाए, उपहार लेकर आया।
+    kind: claim
+    facts:
+    - gifts
+    - ruler
+    show: he has come on foot, and his bow is nowhere to be seen
+  - id: m4
+    say: अर्जुन बिगड़कर बोले, मैं हथियार लाया हूँ, और तुम उपहार? कैसे क्षत्रिय हो?
+    hold: 0.8
+    kind: claim
+    facts:
+    - rebuke
+    - arms
+    - gifts
+    show: the tray of gifts sinks slowly in the boy's hands
+- beat: the other mother
+  emotion: 0.0
+  intensity: 0.6
+  colors:
+  - '#10231E'
+  - '#5FA08A'
+  feel:
+    son:
+    - torn
+    ulupi:
+    - resolved
+  moments:
+  - id: m5
+    say: तभी धरती चीरकर निकलीं, बेटे की सौतेली माँ, नागकन्या उलूपी।
+    kind: claim
+    facts:
+    - earth
+    - mother
+    - wpstep
+  - id: m6
+    say: बोलीं, अपने पिता से लड़ो। वो इसी से ख़ुश होंगे।
+    hold: 0.6
+    kind: claim
+    facts:
+    - mother
+    - fight
+    - gratified
+    show: she says it to the boy, but her eyes are on Arjuna
+- beat: two arrows
+  emotion: -0.8
+  intensity: 0.9
+  colors:
+  - '#2A1608'
+  - '#A8341F'
+  feel:
+    son:
+    - proud
+    - then horror
+    arjuna:
+    - proud
+  moments:
+  - id: m7
+    say: बेटे का तीर कंधे में लगा, और अर्जुन सच में ख़ुश हो गए। बोले, शाबाश!
+    kind: claim
+    facts:
+    - shoulder
+    - praise
+    - pleased
+    show: for the first time the boy smiles
+  - id: m8
+    say: जोश में उसका अगला तीर, पिता की छाती में उतर गया।
+    hold: 0.6
+    kind: claim
+    facts:
+    - chest
+  - id: m9
+    say: अर्जुन गिर पड़े। साँसें थम गईं।
+    hold: 1.8
+    kind: claim
+    facts:
+    - fell
+    - still
+    - sheslain
+    direction: grave
+    show: the sacrificial horse stands with no one beside it; the great bow lies in the dust
+- beat: everyone turns on her
+  emotion: -0.9
+  intensity: 0.7
+  colors:
+  - '#1B1420'
+  - '#8C6A7E'
+  feel:
+    son:
+    - guilt
+    mother:
+    - fury
+    - grief
+    ulupi:
+    - holding something back
+  moments:
+  - id: m10
+    say: बेटे की माँ दौड़ी आईं। बोलीं, उलूपी, तुमने मेरे बेटे के हाथों, हमारे पति को मरवा दिया!
+    kind: claim
+    facts:
+    - blame
+    - sheslain
+  - id: m11
+    say: बेटा बोला, मैंने पिता को मार डाला। ये नहीं उठे, तो मैं भी भूखा मर जाऊँगा।
+    kind: claim
+    facts:
+    - slainby
+    - starve
+    - vow
+    direction: broken
+    show: the gifts he brought lie scattered round the body
+  - id: m12
+    say: उलूपी ने सब सुना। और चुप रहीं।
+    hold: 1.4
+    kind: telling
+    show: mother and son sit with their backs to her; she stands alone
+- beat: the gem
+  emotion: 0.4
+  intensity: 0.7
+  colors:
+  - '#10231E'
+  - '#E3B45A'
+  feel:
+    son:
+    - hope
+    arjuna:
+    - waking
+    ulupi:
+    - tender
+  moments:
+  - id: m13
+    say: फिर बोलीं, रोओ मत बेटा, वो हारे नहीं हैं। ये नागमणि, उनकी छाती पर रख दो।
+    hold: 1.6
+    kind: claim
+    facts:
+    - gem
+    - snakes
+    - notbeaten
+    - place
+    show: the boy's shaking hand lays the light where his arrow went in; nothing moves
+  - id: m14
+    say: और अर्जुन उठ बैठे, जैसे लंबी नींद से जागे हों।
+    hold: 0.8
+    kind: claim
+    facts:
+    - placed
+    - woke
+    - embrace
+    show: the first thing his arms find is his son
+- beat: why she did it
+  emotion: 0.5
+  intensity: 0.8
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    arjuna:
+    - puzzled
+    - then moved
+    ulupi:
+    - unburdened
+    mother:
+    - ashamed
+    son:
+    - listening
+  moments:
+  - id: m15
+    say: फिर उलूपी से पूछा, ये सब क्यों? मुझसे कोई भूल हुई थी?
+    kind: claim
+    facts:
+    - hurt
+  - id: m16
+    say: वो बोलीं, आपने पितामह भीष्म को अधर्म से मारा था। देवताओं का शाप था। नरक से आप तभी बचते, जब अपना ही बेटा आपको
+      गिराता।
+    hold: 1.0
+    kind: claim
+    facts:
+    - bhishma
+    - curse
+    - hell
+    - expiation
+    - sonwill
+    - freed
+    - ifreed
+    show: behind her words, an old warrior lies on a bed of arrows
+  - id: m17
+    say: उन्हें बचाने के लिए, उलूपी ने सारा इल्ज़ाम चुपचाप सह लिया।
+    hold: 2.0
+    kind: claim
+    facts:
+    - forgood
+    - ifreed
+    - blame
+    direction: softly
+    show: the boy's mother turns, and for the first time looks Ulupi in the face

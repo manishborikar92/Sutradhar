@@ -1,0 +1,166 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: ganga-seven-sons
+    title_en: The Queen Who Drowned Her Newborn Sons
+    title_hi: रानी अपने ही बेटों को नदी में क्यों बहाती थी
+    aliases:
+    - गंगा और शांतनु
+    - Ganga Shantanu
+    - भीष्म का जन्म
+    - Bhishma birth story
+    - आठ वसु
+    - Ashta Vasu
+    - देवव्रत
+    anchors:
+    - text: mahabharata
+      start: '1.98'
+      end: '1.99'
+      edition: Ganguli translation
+    - text: mahabharata
+      start: '1.96'
+      end: '1.96'
+      edition: Ganguli translation
+    characters:
+    - King Shantanu|राजा शांतनु
+    - Ganga|गंगा
+    - The eighth son, later Bhishma|आठवाँ पुत्र, आगे चलकर भीष्म
+    events:
+    - King Shantanu asks an unknown woman by the river to marry him
+    - She agrees on terms; he must never stop her or speak harshly, or she will leave at once
+    - Each son she bears she throws into the river as soon as he is born
+    - Shantanu is horrified but says nothing, for fear of losing her
+    - When the eighth is born and she smiles and lifts him, he cries out for her to stop
+    - She spares the child and tells him she is Ganga, and that the babies were Vasus, gods cursed to be born human,
+      whom she had promised to free at birth
+    - The marriage ends at that moment, and she goes away with the child
+    synopsis: 'King Shantanu marries a stranger who sets one term: never question me, or I leave. She bears a son
+      and throws him into the river. Then another, and another. He is horrified but silent, afraid to lose her.
+      When she lifts the eighth, he shouts at her to stop. She spares the boy and says who she is: Ganga, freeing
+      gods cursed to be born as men. His word is broken, so she leaves, taking the child. That boy becomes Bhishma.'
+    notes: Begin at the river with the king silent beside her, stop when Ganga walks into the water with the eighth
+      child; one closing line says the boy became Bhishma.
+  hook: रानी ने अपना नवजात बेटा नदी में बहा दिया। एक नहीं, सात बार। राजा सब देखता रहा, पर चुप रहा। आखिर क्यों?
+  choice: Shantanu keeps silent through seven sons to keep his wife, then breaks his word to save the eighth; it
+    costs him the woman he loved, and for years the boy as well.
+  interest:
+  - signal: Aaj Tak ran a Hindi photo essay whose headline asks why Ganga drowned her own children and how Bhishma
+      lived (address dated 22 August 2025)
+    source: https://www.aajtak.in/interactive/photo-essay/mahabharata-story-ganga-bhishma-goddess-ganga-drowned-her-own-children-how-bhishma-survived-ntcpvp-301-22-08-2025
+  - signal: The Daily Jagran ran the same question as a headline on 9 December 2026
+    source: https://www.thedailyjagran.com/spiritual/why-did-goddess-ganga-have-to-drown-her-own-children-the-story-behind-bhishmas-birth-10339217
+  - signal: ZEE5 lists an episode of the 1988 BR Chopra Mahabharat at an address named king-shantanus-promise-to-ganga
+    source: https://zee5.com/mr/tv-shows/details/mahabharat/0-6-3331/king-shantanus-promise-to-ganga/0-1-manual-2a58908gb9bg
+  sources:
+  - title: Mahabharata, Adi Parva, Section XCVIII (Ganguli)
+    ref: '1.98'
+    url: https://sacred-texts.com/hin/m01/m01099.htm
+    quote: But I shall certainly leave thee the moment thou interferest with me or speakest to me an unkind word.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section XCVIII (Ganguli)
+    ref: '1.98'
+    url: https://sacred-texts.com/hin/m01/m01099.htm
+    quote: But he spoke not a word about it lest his wife should leave him.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section XCVIII (Ganguli)
+    ref: '1.98'
+    url: https://sacred-texts.com/hin/m01/m01099.htm
+    quote: Kill it not! Who art thou and whose? Why dost thou kill thy own children?
+    primary: true
+  - title: Mahabharata, Adi Parva, Section XCIX (Ganguli)
+    ref: '1.99'
+    url: https://sacred-texts.com/hin/m01/m01100.htm
+    quote: And taking with her the child, she went away to the region she chose.
+    primary: true
+  - title: 'The Daily Jagran: Why Did Goddess Ganga Have To Drown Her Own Children?'
+    ref: news article
+    url: https://www.thedailyjagran.com/spiritual/why-did-goddess-ganga-have-to-drown-her-own-children-the-story-behind-bhishmas-birth-10339217
+    quote: Goddess Ganga drowned her first seven children to free them from a divine curse.
+  risks:
+  - Infants drowned by their mother is a hard picture and may limit reach or advertising; show cloth, lamp and water,
+    never a struggling child
+  - Ganga is worshipped; the film must not leave her a murderess, so the reason has to land clearly
+  - The section never prints the word seven for the drowned; it says eight were born and he stopped her at the eighth
+  - The wording is uneven on the child's fate; 1.98 has her ask the king to raise him, 1.99 has her take him away,
+    and 1.100 has her return him grown
+  - Some retellings, Aaj Tak's among them, add a curse on the couple from Brahma's court; keep it out
+  - Among the best known stories of the Mahabharata, so much of the audience knows the answer already
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 4
+  ok: true
+  why:
+  - place 4 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 4.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 5
+  ok: true
+  why:
+  - place 5 for a fresh reader
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 5.0
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 6.0
+  ok: true
+  why:
+  - place 3 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 7.0
+  ok: true
+  why:
+  - place 6 for a fresh reader
+  - '+1: lead(s) [''siv''] in a recent film'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 8
+  ok: true
+  why:
+  - place 8 for a fresh reader
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 11.0
+  ok: true
+  why:
+  - place 7 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+  - '+1: lead(s) [''yudistir''] in a recent film'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'

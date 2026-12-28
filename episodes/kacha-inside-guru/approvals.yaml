@@ -1,0 +1,7 @@
+# The owner's yes at each of the film's two stops, written by `run <slug> --approved`. Never by hand.
+go_ahead:
+  shown: 6692333410fd
+  at: '2026-12-28T05:57:30Z'
+  words: Request my approval only for the first episode's generated voiceover.
+  chars: 1086
+  spent: 1086

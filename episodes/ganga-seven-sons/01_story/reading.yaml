@@ -1,0 +1,93 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: e1002f24637d
+  by: a clean helper
+  keep: mother
+  why: 'A queen puts her own newborn in the river, seven times: it is clear at once, it is horrible, and I cannot
+    leave without knowing what reason a mother could have.'
+  expects:
+    eighth: The eighth brother is saved by his father and grows up to be someone famous; 'lost in the river' sounds
+      like an accident and 'he' is nobody yet, so the pull is weak.
+    promise: The king keeps quiet while she drowns the child, again and again, until he finally breaks his word and
+      loses her; a good trap, and my second choice, but the promise takes a moment to matter.
+    mother: The king watches in silence because of some promise, stops her at the eighth, and she reveals she is no
+      ordinary woman and that the babies were being freed, not murdered.
+script: 6442f1030db7
+round: 4
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I need to know why a mother would drown seven of her own newborns, and whether the king who promised silence
+    will finally stop her.
+  expect: The king stays quiet seven times, breaks his promise at the eighth child, and she explains and leaves; 'seven
+    times' plus the condition already tells me the eighth is saved, and I half remember she is Ganga herself, the
+    boy is Bhishma and there was some curse she was freeing them from, though not the details.
+- after: m4
+  stay: true
+  why: I need to know why a mother would drown seven of her own newborns, and whether the king who promised silence
+    will finally stop her.
+  expect: He keeps silent through seven sons, breaks at the eighth and stops her, and she tells him who she is and
+    leaves as she warned. I already know there will be exactly seven, so the eighth must be the one he saves, and
+    from Shantanu and the river I guess she is Ganga and the saved boy is Bhishma; I only half remember that the babies
+    were under some curse, so the reason still pulls.
+- after: m8
+  stay: true
+  why: I still have no answer to why a mother would drown seven sons and call it good for them, and now I also need
+    to see whether the king finally stops her at the eighth.
+  expect: Shantanu breaks his promise and stops her, she reveals who she is and why she did it, some curse the babies
+    were being freed from, then leaves him with the eighth son alive. I already guess the eighth is saved because
+    the opening counted only seven, and that she is the river herself, Ganga.
+- after: m12
+  stay: false
+  why: 'The only question I was here for, why a mother drowns seven newborns, is now answered: she is Ganga and they
+    were gods cursed into human life whom she was setting free, so the rest feels like explanation.'
+  expect: She explains that the gods had asked her to release them at birth, then leaves with or hands over the eighth
+    son, who grows up to be Bhishma. I already know the eighth lives because she said so, and that she goes because
+    the condition was broken, and the names Ganga and Shantanu together give away Bhishma to anyone who half remembers
+    the Mahabharata.
+whole:
+  retell: 'A queen marries King Shantanu on the condition that he never stops her, then gives seven newborn sons to
+    the river while he stays silent for fear of losing her; when he finally stops her at the eighth, she reveals she
+    is the river Ganga and the babies were cursed gods who had begged her to free them from life on earth at once.
+    The eighth son lives, but she leaves with him, and he comes back years later to make a vow of his own that he
+    never breaks: he is Bhishma.'
+  chooser: Shantanu chooses, seven times, to keep his word and his wife at the cost of his sons, and at the eighth
+    breaks his word to save the child at the cost of losing her, and the boy too for years.
+  over_at: m16
+  cut: []
+  confusing:
+  - line: m10
+    why: She says this son will live, but if he is also one of the cursed gods who asked to be freed at once, it is
+      never said what living means for him, so his rescue may be a harm by the film's own logic.
+  - line: m16
+    why: He gives up throne and marriage with no hint of why or for whom, so a viewer who does not know Bhishma gets
+      a huge sacrifice as a bare fact.
+  out_of_place: []
+  missing:
+  - Whether the eighth son, by being saved, has to serve out the curse that his seven brothers escaped, which would
+    tie his hard life to his father's cry.
+  - One phrase on what made the son take his vow.
+  - Why Ganga takes the saved son away from the father who saved him.
+  shape:
+    opening: question
+    turn: choice
+    ending: consequence
+  verdict: tell
+  why: A father's silence and then his cry carry a real cost, the reveal truly turns the horror of the opening into
+    mercy, and the broken promise answered by an unbroken one gives it an ending worth passing on, even though the
+    last vow comes without its reason.
+invented: []
+answers:
+  left-m12: The next line gives the half of the answer that turns horror into mercy, that they asked for it themselves;
+    after it the film needs only the cost.
+  confusing-m10: 'The text itself leaves both true, and so does the film: he is saved, and he stays; the last line
+    shows what that life became.'
+  confusing-m16: The film ends on the echo, a broken promise and an unbroken one; why he made his vow is a story of
+    its own and a film of its own.
+  missing-1: The sources differ on what the eighth had to serve, so the film does not claim it.
+  missing-2: Naming the second marriage took a long line that two readers found hurried; the picture shows him laying
+    the crown at his father's feet.
+  missing-3: 'It is the price she named before the wedding: the day he stops her, she goes; the child in her arms
+    is alive.'

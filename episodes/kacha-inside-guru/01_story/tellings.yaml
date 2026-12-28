@@ -1,0 +1,28 @@
+tellings:
+- id: inside
+  eyes: the pupil and the teacher, who cannot both live
+  starts: एक शिष्य, अपने ही गुरु के पेट में ज़िंदा था। बाहर आए, तो गुरु मरेंगे। न आए, तो ख़ुद मरेगा। बचेगा कौन?
+  keeps_back: how he got there, what the teacher gives him inside, and what he does once he is out
+  pitch: 'A pupil is alive inside his teacher. If he comes out the teacher dies; if he stays, he does. How he got
+    there: the gods sent him to learn how the dead are raised, and the asuras kept killing him to stop it. The last
+    time they hid him where no one could call him from. Now the teacher must choose, then the pupil, free and holding
+    the secret, with his enemies'' teacher dead at his feet.'
+- id: daughter
+  eyes: Devayani, who made her father call
+  starts: पिता बोले, कच को बचाऊँ, तो मैं मरूँगा। देवयानी ने ही ज़िद की थी, कच को वापस बुलाओ। अब वो किसे चुने?
+  keeps_back: where Kacha is, and that there is a way for both
+  pitch: Twice she has lost the boy she loves and twice her father has called him back from the dead because she
+    begged. The third evening she begs again. This time her father puts a hand to his stomach and looks at her.
+    She has asked for one life, and the price is the other. She cannot choose, and says so. So her father stops
+    asking her.
+- id: asuras
+  eyes: the asuras, guarding a secret
+  starts: असुरों ने एक ही लड़के को तीन बार मारा, ताकि एक राज़ बचा रहे। और इसी वजह से, वो राज़ खुल गया। कैसे?
+  keeps_back: where they hid him, and why that hiding place undid them
+  pitch: 'They have one advantage: their teacher raises their dead. Then he takes in the son of the gods'' priest.
+    They kill the boy; the teacher raises him. They scatter him in the sea; he is raised. So they find the perfect
+    hiding place, and serve it to the teacher in a cup. It is so perfect that only the secret itself can get the
+    boy out.'
+chosen: inside
+why: The impossible fact and the whole bind are understood in one breath by someone who knows no names, and it keeps
+  back both how he got there and how it ends. The turn of the asuras telling is kept as a line in the middle.

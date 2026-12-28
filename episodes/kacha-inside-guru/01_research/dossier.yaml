@@ -1,0 +1,258 @@
+story_id: kacha-inside-guru
+question: How did Kacha come to be alive inside his teacher's stomach, and how could both of them live?
+sources:
+- id: mbh
+  title: The Mahabharata, Book 1, Adi Parva, Section LXXVI
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01077.htm
+  accessed: '2026-12-28'
+- id: matsya
+  title: Matsya Purana, chapter 25, the Kacha and Devayani episode
+  kind: translation
+  edition: English translation on vedapath.app
+  url: https://vedapath.app/en/matsya-purana/inquiry-into-yayatis-story-and-the-kachadevayani-episode
+  accessed: '2026-12-28'
+- id: wp
+  title: Kacha (sage) (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Kacha_(sage)
+  accessed: '2026-12-28'
+facts:
+- id: war
+  claim: The gods and the asuras fought again and again for the rule of the three worlds.
+  source: mbh
+  ref: Adi Parva 76
+  quote: frequent encounters for the sovereignty of the three worlds with everything in them
+- id: revives
+  claim: Shukra brought the slain asuras back to life by the power of his knowledge.
+  source: mbh
+  ref: Adi Parva 76
+  quote: were all revived by the seer Sukra by the power of his knowledge
+- id: nogods
+  claim: 'The gods had no such help: their own priest did not know the science that revives.'
+  source: mbh
+  ref: Adi Parva 76
+  quote: revive them, because he knew not the science called Sanjivani
+- id: sent
+  claim: The gods asked Kacha to win the knowledge that Shukra held.
+  source: mbh
+  ref: Adi Parva 76
+  quote: That knowledge which resides in Sukra, that Brahmana of immeasurable prowess, make thy own as soon as thou
+    canst.
+- id: son
+  claim: 'Kacha told Shukra openly whose son he was: Vrihaspati''s, the priest of the gods.'
+  source: mbh
+  ref: Adi Parva 76
+  quote: I am the grandson of the Rishi Angiras and son of Vrihaspati.
+- id: welcome
+  claim: Shukra welcomed him and took him as a pupil.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Welcome art thou, O Kacha! I accept thy speech.
+- id: motive
+  claim: The asuras killed him to keep the knowledge of reviving the dead from being carried away.
+  source: mbh
+  ref: Adi Parva 76
+  quote: from their desire of protecting the knowledge of reviving the dead from being conveyed by him
+- id: first
+  claim: They killed him in the woods, cut the body up and gave it to jackals and wolves.
+  source: mbh
+  ref: Adi Parva 76
+  quote: they hacked his body into pieces and gave them to be devoured by jackals
+- id: without
+  claim: Devayani told her father she would not live without Kacha.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Truly do I say, O father, that without him I will not live.
+- id: back1
+  claim: Called by the science, Kacha came back to his teacher.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Kacha appeared before him in the gladness of heart
+- id: second
+  claim: The second time they ground him to a paste and mixed it into the sea.
+  source: mbh
+  ref: Adi Parva 76
+  quote: pounding him into a paste they mixed it with the water of the ocean
+- id: back2
+  claim: Called again, he came back again and told them what had happened.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Kacha appearing before his preceptor and his daughter told everything as it had happened
+- id: burnt
+  claim: The third time they killed him, burned him and made ashes of him.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Then slaying him for the third time and burning him and reducing him to ashes
+- id: wine
+  claim: They gave the ashes to his own teacher, mixed in his wine.
+  source: mbh
+  ref: Adi Parva 76
+  quote: the Asuras gave those ashes to the preceptor himself, mixing them with his wine
+- id: dear
+  claim: Devayani told her father that Kacha was dear to her.
+  source: mbh
+  ref: Adi Parva 76
+  quote: The handsome Kacha is, O father, dear unto me.
+- id: feeble
+  claim: Kacha answered in a weak voice from inside his teacher's stomach.
+  source: mbh
+  ref: Adi Parva 76
+  quote: feebly replied from within the stomach of his preceptor
+- id: iam
+  claim: He asked his teacher to be gracious, and said that he was Kacha.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Be graceful unto me, O lord! I am Kacha that worshippeth thee.
+- id: given
+  claim: He said the asuras had burned him and given him to Shukra with the wine.
+  source: mbh
+  ref: Adi Parva 76
+  quote: slain by the Asuras and burnt and reduced to powder, I have been given to thee with thy wine.
+- id: mydeath
+  claim: Shukra said that Kacha's life could be had only by his own death.
+  source: mbh
+  ref: Adi Parva 76
+  quote: It is with my death that Kacha can get his life back.
+- id: rip
+  claim: There was no way out but through his torn stomach.
+  source: mbh
+  ref: Adi Parva 76
+  quote: There is no other way of his coming out except by ripping open my stomach.
+- id: nolife
+  claim: No one comes out of his stomach alive.
+  source: mbh
+  ref: Adi Parva 76
+  quote: None can come out of my stomach with life.
+- id: same
+  claim: Devayani said Kacha's death and her father's were the same to her.
+  source: mbh
+  ref: Adi Parva 76
+  quote: The death of Kacha and thy own death are to me the same!
+- id: alsodie
+  claim: If her father died too, she would not be able to live.
+  source: mbh
+  ref: Adi Parva 76
+  quote: If thou also diest, I shall not be able to bear my life.
+- id: teach
+  claim: Shukra taught Kacha the science while he was still inside.
+  source: mbh
+  ref: Adi Parva 76
+  quote: therefore, accept thou the science I impart to thee.
+- id: asson
+  claim: He told him to begin life again as his son.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Start thou into life as my son. And possessed of the knowledge received from me,
+- id: graceful
+  claim: He told him to act rightly once he was out; he did not ask to be revived.
+  source: mbh
+  ref: Adi Parva 76
+  quote: take care that, on coming out of my body, thou dost act gracefully.
+- id: out
+  claim: Kacha tore the stomach open and came out like the evening moon.
+  source: mbh
+  ref: Adi Parva 76
+  quote: ripped open his stomach, came out like the moon at evening
+- id: remains
+  claim: He saw the body of his teacher lying there.
+  source: mbh
+  ref: Adi Parva 76
+  quote: And beholding the remains of his preceptor lying like a heap of penances
+- id: raised
+  claim: Kacha brought his teacher back to life with the science he had just learned.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Kacha revived him, aided by the science he had learned.
+- id: bows
+  claim: He honoured him and then spoke.
+  source: mbh
+  ref: Adi Parva 76
+  quote: Worshipping him with regard, Kacha said unto his preceptor
+- id: parents
+  claim: Kacha said he held such a teacher to be both father and mother.
+  source: mbh
+  ref: Adi Parva 76
+  quote: him do I regard both as my father and mother
+- id: mtwine
+  claim: In the Matsya Purana too, the asuras serve him to his teacher in liquor.
+  source: matsya
+  ref: Matsya Purana 25.51
+  quote: By the Asuras I have been offered to you in the sacrificial liquor (surā).
+- id: mtteach
+  claim: In the Matsya Purana too, Shukra gives him the life-restoring knowledge.
+  source: matsya
+  ref: Matsya Purana 25.54
+  quote: receive from me this life-restoring knowledge, the Sañjīvanī.
+- id: wpthird
+  claim: The third time the asuras burned Kacha and gave him to Shukra in wine.
+  source: wp
+  ref: Kacha (sage), article text
+  quote: In their third attempt, the asuras burn the body of Kacha, mix it with ashes and wine, offer it to Shukra
+    to drink.
+- id: wpraised
+  claim: Coming out killed Shukra, and Kacha brought him back.
+  source: wp
+  ref: Kacha (sage), article text
+  quote: when the disciple bursts out of Shukra's belly, killing him, he revives his acharya by chanting the mantra.
+people:
+- name: Shukra
+  wants: to keep his daughter alive, and not to be made a party to the killing of a pupil
+  fears: Devayani's death; the sin the asuras are pushing on him
+  knows: the science that brings the slain back; that only his own death lets Kacha out
+  does_not_know: what he has drunk, until the voice answers; whether Kacha will raise him
+  says:
+  - It is with my death that Kacha can get his life back. (1.76)
+  - Start thou into life as my son. (1.76)
+  - take care that, on coming out of my body, thou dost act gracefully. (1.76)
+- name: Kacha
+  wants: the science the gods sent him for
+  fears: 'what will happen to his teacher: he answers from the stomach afraid of the consequence to him'
+  knows: who killed him and how he came there
+  does_not_know: that he will be taught the science inside
+  says:
+  - I am Kacha that worshippeth thee. (1.76)
+  - him do I regard both as my father and mother (1.76)
+- name: Devayani
+  wants: Kacha alive, and her father too
+  fears: losing either
+  knows: that her father can call the dead
+  does_not_know: at first, what this call will cost
+  says:
+  - Truly do I say, O father, that without him I will not live. (1.76)
+  - The death of Kacha and thy own death are to me the same! (1.76)
+- name: the asuras
+  wants: to keep their teacher's science from reaching the gods
+  fears: losing the one thing that makes them hard to defeat
+  knows: that Kacha is the son of the gods' priest
+  does_not_know: that hiding him in Shukra forces the science out
+  says: []
+variants:
+- what: Whether Shukra asks to be revived. In Ganguli he only tells Kacha to act gracefully once out; the Wikipedia
+    retelling makes the revival part of the plan.
+  sources:
+  - mbh
+  - wp
+  choice: 'Ganguli: Shukra does not ask. He says only, do what is right.'
+- what: 'How the asuras hid him the third time. All agree on ashes in Shukra''s drink: wine in the Mahabharata,
+    sacrificial liquor in the Matsya Purana.'
+  sources:
+  - mbh
+  - matsya
+  - wp
+  choice: Wine, as in the Mahabharata.
+- what: What the science is called and how it is used. Retellings speak of a chanted Mritasanjivani mantra; Ganguli
+    of a science that calls the dead back.
+  sources:
+  - mbh
+  - wp
+  choice: Only "vidya", which calls the dead; no mantra is quoted.
+not_in_source:
+- 'that Kacha came in secret: he tells Shukra whose son he is'
+- that Kacha hesitated, or thought of leaving his teacher dead; the film says only that he could have gone
+- 'a love story with an answer from Kacha: the proposal, the refusal and the curses are in 1.77 and stay out'
+- 'that the ban on wine is for everyone: it is addressed to Brahmanas, and the film leaves it out'
+verdict: go
+why: An impossible bind with one way out, where the crime meant to guard the secret is what gives it away.

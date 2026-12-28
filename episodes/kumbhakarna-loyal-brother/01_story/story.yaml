@@ -1,0 +1,238 @@
+title: कुंभकर्ण ने रावण को ग़लत कहा, फिर भी लड़ा
+about: A giant tells his brother that the war is his own fault, and then goes out to stand between him and Rama.
+characters:
+- id: kumbhakarna
+  want: to tell his brother the truth and not to leave him
+  change: the joke of the story becomes the one who pays for it
+- id: ravana
+  want: to be saved without being told he was wrong
+  change: admits it when there is no one left to save him
+- id: rama
+  want: to bring Sita home
+  change: 'none: he stands where he is'
+kept_back:
+- facts:
+  - affection
+  - willfight
+  until: m11
+- facts:
+  - head
+  until: m16
+- facts:
+  - cametrue
+  - faint
+  - seetha
+  until: m17
+scenes:
+- beat: the contradiction
+  emotion: -0.2
+  intensity: 0.6
+  colors:
+  - '#0E1220'
+  - '#C8763A'
+  feel:
+    kumbhakarna:
+    - unafraid
+    ravana:
+    - stung
+  moments:
+  - id: m1
+    say: कुंभकर्ण ने रावण से मुँह पर कहा, ग़लती आपकी है। फिर उसी के लिए, राम से लड़ने निकल पड़ा। क्यों?
+    hold: 0.6
+    kind: claim
+    facts:
+    - arrogance
+    - fruit
+    - wpwrong
+    - wployal
+    direction: curious
+    show: a giant's shadow covers the throne and the king on it
+- beat: waking the giant
+  emotion: 0.5
+  intensity: 0.5
+  colors:
+  - '#2A1A0C'
+  - '#E0A040'
+  feel:
+    kumbhakarna:
+    - fast asleep
+    - hungry
+  moments:
+  - id: m2
+    say: राम की सेना, लंका को घेरे खड़ी थी, क्योंकि रावण सीता को उठा लाया था। हारते रावण को याद आया अपना भाई, जो महीनों
+      से सो रहा था।
+    kind: claim
+    facts:
+    - besiege
+    - abduct
+    - defeated
+    - months
+  - id: m3
+    say: कानों में घड़ों पानी डाला। हज़ार ढोल बजे। वो हिला तक नहीं।
+    kind: claim
+    facts:
+    - drums
+    - water
+    show: each snore blows the drummers back a step
+  - id: m4
+    say: फिर उस पर हज़ार हाथी दौड़ाए गए। तब जाकर उसने, एक जम्हाई ली।
+    hold: 0.8
+    kind: claim
+    facts:
+    - elephants
+    - yawn
+    show: the elephants slide off as his chest rises
+  - id: m5
+    say: पहले खाने का पहाड़ साफ़ किया, फिर पूछा, मुझे जगाया क्यों?
+    kind: claim
+    facts:
+    - food
+    - ate
+    - whywoken
+    show: the last empty pot rolls away across the floor
+- beat: the truth to his face
+  emotion: -0.4
+  intensity: 0.8
+  colors:
+  - '#1C0F1E'
+  - '#B8452E'
+  feel:
+    kumbhakarna:
+    - amused
+    - then grave
+    ravana:
+    - pleading
+    - then furious
+  moments:
+  - id: m6
+    say: रावण बोला, अपने भाई के लिए, लंका को बचा लो।
+    kind: claim
+    facts:
+    - forbrother
+    - onlyold
+    show: Ravana's arms reach only a little way round him
+  - id: m7
+    say: कुंभकर्ण ज़ोर से हँस पड़ा।
+    hold: 1.0
+    kind: claim
+    facts:
+    - laugh
+    show: the lamps shake; along the hall every courtier looks at the floor
+  - id: m8
+    say: बोला, ये आपके ही पाप का फल है। विभीषण ने भी यही समझाया था, आपने नहीं सुना।
+    kind: claim
+    facts:
+    - fruit
+    - vibhishana
+    direction: grave
+    show: an empty seat beside the throne
+  - id: m9
+    say: रावण भड़क उठा, उपदेश मत दो! मुझसे प्यार है, तो मेरी ग़लती संभाल लो।
+    kind: claim
+    facts:
+    - eyebrows
+    - teacher
+    - iflove
+    - undo
+    direction: angry
+- beat: a brother's choice
+  emotion: 0.0
+  intensity: 0.7
+  colors:
+  - '#141A2E'
+  - '#D69646'
+  feel:
+    kumbhakarna:
+    - torn
+    - then sure
+    ravana:
+    - afraid under his anger
+  moments:
+  - id: m10
+    hold: 1.6
+    show: the giant looks down; against his knee the great king is no bigger than a child
+  - id: m11
+    say: तब वो धीरे से बोला, भाई हूँ, इसीलिए सच कहा। और भाई हूँ, इसीलिए लड़ूँगा।
+    hold: 0.8
+    kind: claim
+    facts:
+    - softly
+    - affection
+    - willfight
+    direction: tender
+  - id: m12
+    say: मुझे मारे बिना, राम आप तक नहीं पहुँचेंगे।
+    hold: 0.6
+    kind: claim
+    facts:
+    - overme
+    show: he steps between his brother and the open gate
+  - id: m13
+    hold: 1.4
+    show: Ravana hangs his own chain on him with both hands; the giant folds his brother in his arms, bows, and goes
+      out into the light
+- beat: the mountain falls
+  emotion: -0.6
+  intensity: 1.0
+  colors:
+  - '#1A0E0A'
+  - '#E05A2A'
+  feel:
+    kumbhakarna:
+    - unstoppable
+    rama:
+    - still
+  moments:
+  - id: m14
+    say: उसे देखते ही वानर सेना भागी। पर राम, नहीं हिले।
+    kind: claim
+    facts:
+    - flee
+    - unmoving
+  - id: m15
+    say: उनके बाणों से उसकी भुजाएँ गिरीं, फिर पैर। वो तब भी बढ़ता रहा।
+    kind: claim
+    facts:
+    - arm1
+    - arm2
+    - feet
+    - ranon
+    show: against a red sky a mountain loses one ridge after another, and still its shadow comes on
+  - id: m16
+    say: फिर एक आख़िरी बाण, और पहाड़ ढह गया।
+    hold: 1.5
+    kind: claim
+    facts:
+    - head
+    show: dust; the chain Ravana gave him comes to rest on the ground
+- beat: what it cost
+  emotion: -0.9
+  intensity: 0.7
+  colors:
+  - '#0E1220'
+  - '#8A7A9A'
+  feel:
+    ravana:
+    - broken
+  moments:
+  - id: m17
+    say: ख़बर सुनते ही, रावण गिर पड़ा। बोला, अब न राज्य चाहिए, न सीता। जिसने सच कहा था, उसी को उसने मरने भेज दिया
+      था।
+    hold: 1.2
+    kind: claim
+    facts:
+    - faint
+    - seetha
+    - fruit
+    - iflove
+    direction: broken
+    show: two empty seats beside the throne now
+  - id: m18
+    say: पर इस बार कुंभकर्ण को, हज़ार हाथी भी नहीं जगा सकते थे।
+    hold: 2.0
+    kind: claim
+    facts:
+    - head
+    - elephants
+    direction: softly
+    show: in the empty cave the elephants stand still beside the hollow where he slept

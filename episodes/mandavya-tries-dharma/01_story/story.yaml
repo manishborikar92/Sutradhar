@@ -1,0 +1,232 @@
+title: जिसने न्याय के देवता से हिसाब माँगा
+language: hi
+about: An innocent man asks the god of justice what his crime was, and the answer condemns the judge.
+characters:
+- id: mandavya
+  want: to be told what he did
+  change: the man who would not say one word to save himself speaks, and it becomes law
+- id: king
+  want: his thieves punished
+  change: he learns whom he condemned and begs for pardon
+- id: dharmaraj
+  want: every act to have its consequence
+  change: the judge is judged, and is born a man
+kept_back:
+- facts:
+  - insect
+  until: m11
+- facts:
+  - child
+  until: m13
+- facts:
+  - sentence
+  until: m16
+- facts:
+  - vidura
+  - wpcurse
+  until: m17
+scenes:
+- beat: the question of a man who should be dead
+  emotion: -0.3
+  intensity: 0.8
+  colors:
+  - '#1A1424'
+  - '#D69646'
+  feel:
+    mandavya:
+    - unbowed
+    dharmaraj:
+    - still
+  moments:
+  - id: m1
+    say: एक बेगुनाह को सूली पर चढ़ा दिया गया। वो मरा नहीं। उसने जाकर, न्याय के देवता से पूछा, मेरा गुनाह क्या था?
+    kind: claim
+    facts:
+    - stake
+    - alive
+    - abode
+    - question
+    hold: 0.8
+    show: a thin man, small and dark against the light, at the foot of an enormous throne
+- beat: he will not say one word
+  emotion: -0.4
+  intensity: 0.6
+  colors:
+  - '#23301F'
+  - '#D69646'
+  feel:
+    mandavya:
+    - calm
+  moments:
+  - id: m2
+    say: वो थे ऋषि माण्डव्य, बरसों से मौन व्रत में।
+    kind: claim
+    facts:
+    - vow
+    - robbers
+    show: a creeper has climbed one raised arm and flowered there
+  - id: m3
+    say: एक दिन, भागते हुए चोर उनकी कुटिया में छिप गए।
+    kind: claim
+    facts:
+    - robbers
+    - hid
+    show: a sack of silver is pushed behind his water pots, and the door mat falls shut
+  - id: m4
+    say: सिपाहियों ने आकर उनसे पूछा, चोर किधर गए?
+    kind: claim
+    facts:
+    - asked
+  - id: m5
+    say: बोल देते, तो शायद बच जाते। पर माण्डव्य ने, व्रत नहीं तोड़ा।
+    kind: claim
+    facts:
+    - silent
+    hold: 1.2
+    show: the torches lean in close to his face; his lips do not move
+- beat: the stake
+  emotion: -0.8
+  intensity: 0.8
+  colors:
+  - '#1B1020'
+  - '#B4482E'
+  feel:
+    mandavya:
+    - enduring
+    king:
+    - certain
+    - then horrified
+  moments:
+  - id: m6
+    say: चोर वहीं मिले। और राजा ने चोरों के साथ, माण्डव्य को भी सूली की सज़ा दे दी।
+    kind: claim
+    facts:
+    - found
+    - sentenced
+    - stake
+    direction: grave
+  - id: m7
+    say: दिन पर दिन बीते, पर उनकी साँस नहीं रुकी। ये उनके तप की ताक़त थी।
+    kind: claim
+    facts:
+    - alive
+    - tapas
+    hold: 1.2
+    show: far off on a hill, one thin upright line against the moon, and birds settling round it in the dark
+  - id: m8
+    say: ये सुनकर राजा ने आकर माफ़ी माँगी, और माण्डव्य ने माफ़ कर दिया।
+    kind: claim
+    facts:
+    - told
+    - pardon
+    - pacified
+    show: the crown lies in the dust at the sage's feet
+  - id: m9
+    say: राजा तो अनजान था। पर क्या न्याय के देवता, धर्मराज भी?
+    kind: telling
+    show: he leans on a staff and climbs, alone, out of the world and into cloud
+- beat: his crime
+  emotion: -0.5
+  intensity: 1.0
+  colors:
+  - '#1A1424'
+  - '#E0B050'
+  feel:
+    mandavya:
+    - cold anger
+    dharmaraj:
+    - sure
+  moments:
+  - id: m10
+    say: उनके सिंहासन के सामने, माण्डव्य बोले, मेरा पाप बताइए।
+    kind: claim
+    facts:
+    - throne
+    - question
+  - id: m11
+    say: धर्मराज बोले, तुमने एक कीड़े को, घास के तिनके में पिरो दिया था।
+    kind: claim
+    facts:
+    - insect
+    hold: 1.2
+    show: one blade of grass, upright against the moon, with a speck on it; the same line as the stake on the hill
+  - id: m12
+    say: माण्डव्य ने पूछा, कब?
+    kind: claim
+    facts:
+    - when
+    direction: cold
+    hold: 0.6
+  - id: m13
+    say: जवाब मिला, जब तुम बच्चे थे।
+    kind: claim
+    facts:
+    - child
+    direction: quiet
+    hold: 1.8
+    show: a small boy squats in the sun with a blade of grass, smiling, and looks up at us
+- beat: the judge is judged
+  emotion: 0.2
+  intensity: 1.0
+  colors:
+  - '#1A1424'
+  - '#F0D9A0'
+  feel:
+    mandavya:
+    - blazing
+    dharmaraj:
+    - silenced
+  moments:
+  - id: m14
+    say: माण्डव्य बोले, एक बच्चे की नासमझी पर, सूली?
+    kind: claim
+    facts:
+    - child
+    - disproportion
+    direction: angry
+  - id: m15
+    say: आज से, चौदह साल से छोटे बच्चे की भूल, पाप नहीं गिनी जाएगी।
+    kind: claim
+    facts:
+    - law
+    - fourteen
+  - id: m16
+    say: और इस ग़लत फ़ैसले की सज़ा, आपको मिलेगी। इंसान बनकर जन्म लीजिए।
+    kind: claim
+    facts:
+    - disproportion
+    - sentence
+    direction: firm
+    hold: 1.6
+    show: the god lowers his eyes; when the light fades the throne is empty
+- beat: the sentence served
+  emotion: 0.6
+  intensity: 0.7
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    dharmaraj:
+    - resolute
+  moments:
+  - id: m17
+    say: न्याय के देवता, विदुर बनकर जन्मे। वही विदुर, जो भरी सभा में द्रौपदी के अपमान पर बोले, जब सारे राजा चुप थे।
+    kind: claim
+    facts:
+    - vidura
+    - wpcurse
+    - draupadi
+    - kingssilent
+    - spoke
+    - wpprotest
+    show: in a hall of bowed crowns, one plain man is on his feet with the judge's own eyes
+  - id: m18
+    say: इस बार, वो बेगुनाह के साथ खड़े थे।
+    kind: claim
+    facts:
+    - stake
+    - spoke
+    - persecuted
+    direction: softly
+    hold: 2.0
+    show: his shadow on the floor falls between her and the court

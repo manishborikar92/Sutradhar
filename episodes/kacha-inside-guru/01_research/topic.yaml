@@ -1,0 +1,160 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: kacha-inside-guru
+    title_en: The Student Inside His Teacher's Stomach
+    title_hi: गुरु के पेट में ज़िंदा शिष्य
+    aliases:
+    - कच और देवयानी
+    - Kacha Devayani
+    - शुक्राचार्य और कच
+    - Kach Shukracharya
+    - मृत संजीवनी विद्या
+    - Sanjivani Vidya
+    anchors:
+    - text: mahabharata
+      start: '1.76'
+      end: '1.76'
+      edition: Ganguli translation
+    characters:
+    - Shukracharya|शुक्राचार्य
+    - Kacha|कच
+    - Devayani|देवयानी
+    - Asuras|असुर
+    events:
+    - The gods send Kacha to learn from Shukra, guru of the asuras, the knowledge that brings the dead back
+    - The asuras kill Kacha and feed him to jackals and wolves; Shukra calls him back
+    - They kill him again, grind him to paste and mix him into the sea; Shukra calls him back again
+    - The third time they burn him and give Shukra the ashes in his own wine
+    - Devayani refuses to live without Kacha, so Shukra calls, and Kacha answers from inside his stomach
+    - Shukra sees that Kacha can come out only by tearing him open, and teaches him the secret there
+    - Kacha comes out, Shukra falls dead, and Kacha uses the new knowledge to raise him
+    - Shukra lays a ban on wine for Brahmanas
+    synopsis: The gods send young Kacha to learn from Shukra, the asuras' guru, how to raise the dead. The asuras
+      kill him twice, and twice Shukra revives him. The third time they burn him and stir the ashes into Shukra's
+      wine. When Shukra calls, Kacha answers from his stomach. He can come out only by killing his teacher. Shukra
+      teaches him the secret there. Kacha tears his way out, then raises Shukra from the dead.
+    notes: Begin with the voice answering from inside the stomach, go back quickly over the three killings, stop
+      when the pupil raises the teacher; the ban on wine can be the last line. Leave out the later quarrel of 1.77.
+  hook: गुरु ने मरे हुए शिष्य को पुकारा। जवाब उनके अपने पेट से आया। शिष्य बाहर निकला, तो गुरु मरेंगे। अब कौन बचेगा?
+  choice: Shukra chooses to hand his enemies' pupil the one secret that keeps the asuras winning, and to be torn
+    open, trusting that the boy will raise him; it costs him his life for a moment and the secret for good.
+  interest:
+  - signal: Amar Chitra Katha has a title "Kacha and Devayani", still offered on its app and Kindle
+    source: https://www.amarchitrakatha.com/mythologies/kacha-and-devayani/
+  - signal: An analytics page shows 409,003 views beside a Hindi video on Shukracharya and Khuda (added July 2024).
+      It is about Shukra, not this story, and the page does not say clearly whether the figure is the video or the
+      channel
+    source: https://analytics.wizdeo.com/fr/videos/view/_stzjUAqYzM
+  sources:
+  - title: Mahabharata, Adi Parva, Section LXXVI (Ganguli)
+    ref: '1.76'
+    url: https://sacred-texts.com/hin/m01/m01077.htm
+    quote: the Asuras gave those ashes to the preceptor himself, mixing them with his wine.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section LXXVI (Ganguli)
+    ref: '1.76'
+    url: https://sacred-texts.com/hin/m01/m01077.htm
+    quote: It is with my death that Kacha can get his life back.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section LXXVI (Ganguli)
+    ref: '1.76'
+    url: https://sacred-texts.com/hin/m01/m01077.htm
+    quote: Kacha revived him, aided by the science he had learned.
+    primary: true
+  - title: 'Hindu Blog: Story Of Kacha - He Came Out Of The Stomach Of Shukracharya'
+    ref: retelling
+    url: https://www.hindu-blog.com/2021/03/story-of-kacha-he-came-out-of-stomach-shukracharya.html
+    quote: Soon Kacha emerged from the stomach of Shukracharya.
+  risks:
+  - Gore (fed to wolves, ground to paste, stomach torn open) must be shown by puppet and shadow only
+  - Kacha comes as the gods' agent; the asuras' anger has a reason and should not be drawn as plain evil
+  - The word "Mritasanjivani" and a chanted mantra are popular wording; Ganguli speaks of the "science" of reviving
+  - Shukra does not beg to be revived; he only tells Kacha to act gracefully once out
+  - Retellings make it a love story; in 1.76 Devayani says he is dear to her, and the proposal, refusal and two
+    curses come in 1.77
+  - The ban on wine is addressed to Brahmanas, not to everyone
+ranking:
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 3.5
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 5.5
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+  - '+1: lead(s) [''arjun''] in a recent film'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 5.5
+  ok: true
+  why:
+  - place 3 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 6.5
+  ok: true
+  why:
+  - place 4 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 7.5
+  ok: true
+  why:
+  - place 7 for a fresh reader
+  - '+0.5: valmiki-ramayana used in 1 recent film(s)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 8
+  ok: true
+  why:
+  - place 8 for a fresh reader
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 8.5
+  ok: true
+  why:
+  - place 6 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 8.5
+  ok: true
+  why:
+  - place 5 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+  - '+1: lead(s) [''yudistir''] in a recent film'
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 10
+  ok: true
+  why:
+  - place 10 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 11.5
+  ok: true
+  why:
+  - place 9 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 12.0
+  ok: true
+  why:
+  - place 11 for a fresh reader
+  - '+1: lead(s) [''siv''] in a recent film'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'

@@ -1,0 +1,1605 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-3acb8d35c9e3.mp3",
+   "key": "3acb8d35c9e3265cced2a3864a637a7cf710513145df1c3126d26e980114248d",
+   "text": "एक बेगुनाह को सूली पर चढ़ा दिया गया। वो मरा नहीं। उसने जाकर, न्याय के देवता से पूछा, मेरा गुनाह क्या था?",
+   "chars": 104,
+   "duration": 9.04,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -2.46,
+   "rate": 5.0,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.32
+    ],
+    [
+     "बेगुनाह",
+     0.36,
+     0.88
+    ],
+    [
+     "को",
+     0.96,
+     1.2
+    ],
+    [
+     "सूली",
+     1.36,
+     1.68
+    ],
+    [
+     "पर",
+     1.72,
+     1.84
+    ],
+    [
+     "चढ़ा",
+     1.92,
+     2.08
+    ],
+    [
+     "दिया",
+     2.16,
+     2.36
+    ],
+    [
+     "गया",
+     2.4,
+     2.96
+    ],
+    [
+     "वो",
+     3.28,
+     3.44
+    ],
+    [
+     "मरा",
+     3.52,
+     3.76
+    ],
+    [
+     "नहीं",
+     3.8,
+     4.36
+    ],
+    [
+     "उसने",
+     4.64,
+     4.96
+    ],
+    [
+     "जाकर",
+     5.0,
+     5.68
+    ],
+    [
+     "न्याय",
+     5.76,
+     6.08
+    ],
+    [
+     "के",
+     6.12,
+     6.24
+    ],
+    [
+     "देवता",
+     6.28,
+     6.56
+    ],
+    [
+     "से",
+     6.64,
+     6.72
+    ],
+    [
+     "पूछा",
+     6.8,
+     7.2
+    ],
+    [
+     "मेरा",
+     7.76,
+     8.0
+    ],
+    [
+     "गुनाह",
+     8.08,
+     8.36
+    ],
+    [
+     "क्या",
+     8.4,
+     8.56
+    ],
+    [
+     "था",
+     8.64,
+     9.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "c0XhOSv9DjvLBVdomJXg",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "734436a9ae2959f7a7f59966819527e689b383f26a55f22655aef103f03b35db",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation h6NkJ53AWDZb0KCQ34mA, default settings, one take, 104 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-dd6b93a944c5.mp3",
+   "key": "dd6b93a944c588f657fe9fd3868f93a06f64a6fe11c0e187eaec5ba943834f57",
+   "text": "वो थे ऋषि माण्डव्य, बरसों से मौन व्रत में।",
+   "chars": 42,
+   "duration": 4.48,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -3.31,
+   "rate": 3.86,
+   "words": [
+    [
+     "वो",
+     0.0,
+     0.24
+    ],
+    [
+     "थे",
+     0.32,
+     0.64
+    ],
+    [
+     "ऋषि",
+     0.72,
+     1.04
+    ],
+    [
+     "माण्डव्य",
+     1.12,
+     2.4
+    ],
+    [
+     "बरसों",
+     2.56,
+     3.04
+    ],
+    [
+     "से",
+     3.12,
+     3.28
+    ],
+    [
+     "मौन",
+     3.44,
+     3.68
+    ],
+    [
+     "व्रत",
+     3.72,
+     3.92
+    ],
+    [
+     "में",
+     4.0,
+     4.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gLqv9wMpMrQ3P6MBBkEQ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "aba8e6a09eb34388de1b5ebc4a66bb66ef8d3e3450aaba517a7de0a1f79ff447",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation DZRsarqY6stzSuFWMDf0, default settings, one take, 42 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-b1dde89cda3f.mp3",
+   "key": "b1dde89cda3fa29ba44bbc73ce45b26fb84640fe12bd4bff6f0ef9cce6b40763",
+   "text": "एक दिन, भागते हुए चोर उनकी कुटिया में छिप गए।",
+   "chars": 45,
+   "duration": 3.6,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -3.88,
+   "rate": 6.63,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.2
+    ],
+    [
+     "दिन",
+     0.24,
+     0.68
+    ],
+    [
+     "भागते",
+     0.88,
+     1.28
+    ],
+    [
+     "हुए",
+     1.32,
+     1.52
+    ],
+    [
+     "चोर",
+     1.6,
+     1.92
+    ],
+    [
+     "उनकी",
+     2.08,
+     2.4
+    ],
+    [
+     "कुटिया",
+     2.44,
+     2.72
+    ],
+    [
+     "में",
+     2.8,
+     2.88
+    ],
+    [
+     "छिप",
+     2.92,
+     3.12
+    ],
+    [
+     "गए",
+     3.16,
+     3.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "vM3UhC2hHU7KcXSGsqmk",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "36ee2042e7d8ad661931de866c7e3ab3fd2bd66e08a3f847bd4c7a5f9b12d8b8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation or6bp6XLXVxtWAyMrjlG, default settings, one take, 45 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-8b280336a347.mp3",
+   "key": "8b280336a3479c8aecdfd14871e75986a343745be0340c13c27d74c89c5c0d0c",
+   "text": "सिपाहियों ने आकर उनसे पूछा, चोर किधर गए?",
+   "chars": 40,
+   "duration": 3.04,
+   "lead": 0.04,
+   "tail": 0.16,
+   "peak_dbfs": -2.83,
+   "rate": 7.04,
+   "words": [
+    [
+     "सिपाहियों",
+     0.0,
+     0.533
+    ],
+    [
+     "ने",
+     0.56,
+     0.64
+    ],
+    [
+     "आकर",
+     0.72,
+     0.92
+    ],
+    [
+     "उनसे",
+     0.96,
+     1.2
+    ],
+    [
+     "पूछा",
+     1.24,
+     2.08
+    ],
+    [
+     "चोर",
+     2.16,
+     2.36
+    ],
+    [
+     "किधर",
+     2.4,
+     2.64
+    ],
+    [
+     "गए",
+     2.68,
+     3.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "FJuGoGRdUH318EoEaxrC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cdb115b35690b8c6b8ca203df52d767c408400ffff6e07875299f0b8bba3ba16",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation un02At0fZbEvk5wHP7Ib, default settings, one take, 40 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-bf9898366e97.mp3",
+   "key": "bf9898366e97af83c4154f782005b1575d6c3674213c102ee7c7de1a71ab4108",
+   "text": "बोल देते, तो शायद बच जाते। पर माण्डव्य ने, व्रत नहीं तोड़ा।",
+   "chars": 59,
+   "duration": 5.6,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -4.1,
+   "rate": 4.51,
+   "words": [
+    [
+     "बोल",
+     0.0,
+     0.32
+    ],
+    [
+     "देते",
+     0.36,
+     1.12
+    ],
+    [
+     "तो",
+     1.2,
+     1.36
+    ],
+    [
+     "शायद",
+     1.44,
+     1.76
+    ],
+    [
+     "बच",
+     1.84,
+     2.0
+    ],
+    [
+     "जाते",
+     2.04,
+     2.72
+    ],
+    [
+     "पर",
+     3.04,
+     3.12
+    ],
+    [
+     "माण्डव्य",
+     3.2,
+     3.68
+    ],
+    [
+     "ने",
+     3.76,
+     4.32
+    ],
+    [
+     "व्रत",
+     4.48,
+     4.72
+    ],
+    [
+     "नहीं",
+     4.8,
+     5.0
+    ],
+    [
+     "तोड़ा",
+     5.04,
+     5.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "v9PmCidjT1oK2lMjjpCi",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c9129c42fe255b5d5428702942262bdba9f1788498dac473117e2f4de6b2a0e5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation qt1YSdCbNirKrzcEvlWI, default settings, one take, 59 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-8462c26d43f3.mp3",
+   "key": "8462c26d43f37ca7ba25d0cc05f28985cc64237d28d60f274f48b02ac1ea94c6",
+   "text": "चोर वहीं मिले। और राजा ने चोरों के साथ, माण्डव्य को भी सूली की सज़ा दे दी।",
+   "chars": 74,
+   "duration": 6.72,
+   "lead": 0.1,
+   "tail": 0.26,
+   "peak_dbfs": -3.14,
+   "rate": 4.4,
+   "words": [
+    [
+     "चोर",
+     0.16,
+     0.56
+    ],
+    [
+     "वहीं",
+     0.88,
+     1.12
+    ],
+    [
+     "मिले",
+     1.16,
+     1.8
+    ],
+    [
+     "और",
+     2.08,
+     2.2
+    ],
+    [
+     "राजा",
+     2.24,
+     2.56
+    ],
+    [
+     "ने",
+     2.64,
+     2.72
+    ],
+    [
+     "चोरों",
+     2.96,
+     3.28
+    ],
+    [
+     "के",
+     3.32,
+     3.44
+    ],
+    [
+     "साथ",
+     3.52,
+     4.16
+    ],
+    [
+     "माण्डव्य",
+     4.24,
+     4.72
+    ],
+    [
+     "को",
+     4.8,
+     4.92
+    ],
+    [
+     "भी",
+     4.96,
+     5.12
+    ],
+    [
+     "सूली",
+     5.28,
+     5.6
+    ],
+    [
+     "की",
+     5.64,
+     5.76
+    ],
+    [
+     "सज़ा",
+     5.84,
+     6.08
+    ],
+    [
+     "दे",
+     6.12,
+     6.24
+    ],
+    [
+     "दी",
+     6.28,
+     6.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "cx52bRnw6BzvcFODYvS5",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b54b49287888edb526a4289089b268c1c138390ca6987ea2b121c6bc1d1e681c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation zpW34aLDjJMqoizZl82H, default settings, one take, 82 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-9d532a33b5fa.mp3",
+   "key": "9d532a33b5fac41df92252c760b3fe0cfb96260639846b04540ccda8343b03c8",
+   "text": "दिन पर दिन बीते, पर उनकी साँस नहीं रुकी। ये उनके तप की ताक़त थी।",
+   "chars": 64,
+   "duration": 6.16,
+   "lead": 0.0,
+   "tail": 0.28,
+   "peak_dbfs": -3.23,
+   "rate": 5.1,
+   "words": [
+    [
+     "दिन",
+     0.0,
+     0.32
+    ],
+    [
+     "पर",
+     0.4,
+     0.48
+    ],
+    [
+     "दिन",
+     0.56,
+     0.72
+    ],
+    [
+     "बीते",
+     0.8,
+     1.76
+    ],
+    [
+     "पर",
+     1.84,
+     1.92
+    ],
+    [
+     "उनकी",
+     1.96,
+     2.32
+    ],
+    [
+     "साँस",
+     2.4,
+     2.72
+    ],
+    [
+     "नहीं",
+     2.8,
+     2.96
+    ],
+    [
+     "रुकी",
+     2.987,
+     3.84
+    ],
+    [
+     "ये",
+     4.0,
+     4.24
+    ],
+    [
+     "उनके",
+     4.4,
+     4.64
+    ],
+    [
+     "तप",
+     4.88,
+     5.04
+    ],
+    [
+     "की",
+     5.12,
+     5.28
+    ],
+    [
+     "ताक़त",
+     5.32,
+     5.68
+    ],
+    [
+     "थी",
+     5.72,
+     6.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Gb2HmBosiucNsnIKLlHY",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ccfda58fcef70b82dccabfdcacccc84373a0921e5ae5ebc45043a23c55ce2877",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation bzbSJ9AR4xRMhIDMr4Al, default settings, one take, 64 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-97c6c6f16879.mp3",
+   "key": "97c6c6f1687906b011d7ea897cb730990b748fb02e709df21c867ee085128944",
+   "text": "ये सुनकर राजा ने आकर माफ़ी माँगी, और माण्डव्य ने माफ़ कर दिया।",
+   "chars": 62,
+   "duration": 4.96,
+   "lead": 0.0,
+   "tail": 0.24,
+   "peak_dbfs": -3.63,
+   "rate": 5.72,
+   "words": [
+    [
+     "ये",
+     0.0,
+     0.24
+    ],
+    [
+     "सुनकर",
+     0.28,
+     0.72
+    ],
+    [
+     "राजा",
+     0.96,
+     1.2
+    ],
+    [
+     "ने",
+     1.28,
+     1.36
+    ],
+    [
+     "आकर",
+     1.44,
+     1.68
+    ],
+    [
+     "माफ़ी",
+     1.76,
+     2.08
+    ],
+    [
+     "माँगी",
+     2.12,
+     2.8
+    ],
+    [
+     "और",
+     2.88,
+     3.04
+    ],
+    [
+     "माण्डव्य",
+     3.08,
+     3.52
+    ],
+    [
+     "ने",
+     3.6,
+     3.76
+    ],
+    [
+     "माफ़",
+     4.0,
+     4.24
+    ],
+    [
+     "कर",
+     4.28,
+     4.36
+    ],
+    [
+     "दिया",
+     4.4,
+     5.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "OJbVT7y5KKL3ToWMJEz2",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1952f0bc5c37e258cf847cea08e1256c8deb4a1e5f69ae9bb14bbf03c9cbfece",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation 8l0EbMH4hsIkX70uAUlP, default settings, one take, 62 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-f672f41d7264.mp3",
+   "key": "f672f41d726405f1529c5a65f7f8a9576e271fe05bdda5ce709edb38ab1300f4",
+   "text": "राजा तो अनजान था। पर क्या न्याय के देवता, धर्मराज भी?",
+   "chars": 53,
+   "duration": 5.04,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -4.69,
+   "rate": 4.58,
+   "words": [
+    [
+     "राजा",
+     0.0,
+     0.4
+    ],
+    [
+     "तो",
+     0.44,
+     0.56
+    ],
+    [
+     "अनजान",
+     0.6,
+     0.96
+    ],
+    [
+     "था",
+     1.04,
+     1.36
+    ],
+    [
+     "पर",
+     1.84,
+     2.0
+    ],
+    [
+     "क्या",
+     2.08,
+     2.32
+    ],
+    [
+     "न्याय",
+     2.72,
+     2.96
+    ],
+    [
+     "के",
+     3.04,
+     3.12
+    ],
+    [
+     "देवता",
+     3.2,
+     4.0
+    ],
+    [
+     "धर्मराज",
+     4.08,
+     4.56
+    ],
+    [
+     "भी",
+     4.64,
+     5.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "reFJrlRdqRRf9G0sGyEm",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6b1c593817741215de80e4fb6ee04dfa3a38eea16375fd9f3acd0c64c42b32a3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation F7qLA2WjEIy2Xo76sGxx, default settings, one take, 53 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-e8802f6f5735.mp3",
+   "key": "e8802f6f57351f4a18025e5b2e3321717df70768967882da6d9162ab9e2d0193",
+   "text": "उनके सिंहासन के सामने, माण्डव्य बोले, मेरा पाप बताइए।",
+   "chars": 53,
+   "duration": 4.88,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -4.07,
+   "rate": 5.24,
+   "words": [
+    [
+     "उनके",
+     0.0,
+     0.28
+    ],
+    [
+     "सिंहासन",
+     0.32,
+     0.88
+    ],
+    [
+     "के",
+     0.92,
+     1.04
+    ],
+    [
+     "सामने",
+     1.08,
+     1.92
+    ],
+    [
+     "माण्डव्य",
+     2.0,
+     2.4
+    ],
+    [
+     "बोले",
+     2.48,
+     3.36
+    ],
+    [
+     "मेरा",
+     3.44,
+     3.68
+    ],
+    [
+     "पाप",
+     3.84,
+     4.08
+    ],
+    [
+     "बताइए",
+     4.12,
+     4.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "4W9lBPMtTxZVKiE2ULox",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "93c911df6de4c097ee266a3eb955fc27a7725d3a85628e86180c05f25dcb866d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation 98dAlNQo5G59ixmGdn1n, default settings, one take, 53 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-459e16a3219b.mp3",
+   "key": "459e16a3219bae4898700aee6905c384ffb127d3ab123bc084749b8608cd8425",
+   "text": "धर्मराज बोले, तुमने एक कीड़े को, घास के तिनके में पिरो दिया था।",
+   "chars": 63,
+   "duration": 5.28,
+   "lead": 0.02,
+   "tail": 0.24,
+   "peak_dbfs": -4.02,
+   "rate": 5.18,
+   "words": [
+    [
+     "धर्मराज",
+     0.0,
+     0.56
+    ],
+    [
+     "बोले",
+     0.6,
+     1.16
+    ],
+    [
+     "तुमने",
+     1.44,
+     1.76
+    ],
+    [
+     "एक",
+     1.84,
+     2.0
+    ],
+    [
+     "कीड़े",
+     2.16,
+     2.48
+    ],
+    [
+     "को",
+     2.56,
+     3.12
+    ],
+    [
+     "घास",
+     3.2,
+     3.52
+    ],
+    [
+     "के",
+     3.6,
+     3.76
+    ],
+    [
+     "तिनके",
+     3.84,
+     4.16
+    ],
+    [
+     "में",
+     4.2,
+     4.32
+    ],
+    [
+     "पिरो",
+     4.347,
+     4.56
+    ],
+    [
+     "दिया",
+     4.6,
+     4.8
+    ],
+    [
+     "था",
+     4.84,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "RVcMvES9xoGzvuLosybi",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f718ab8656c404d28a250c199c058e0ded958b69d8335fd7120a7a5a03a8a570",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation El36LLz6eKwqbEu3IEyz, default settings, one take, 63 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-a22f45465ad4.mp3",
+   "key": "a22f45465ad44b7656bfac340e8ebc9e73f8bbc2f4af6f6a58a27bb52f435805",
+   "text": "माण्डव्य ने पूछा, कब?",
+   "chars": 21,
+   "duration": 2.32,
+   "lead": 0.14,
+   "tail": 0.34,
+   "peak_dbfs": -3.77,
+   "rate": 4.35,
+   "words": [
+    [
+     "माण्डव्य",
+     0.16,
+     0.64
+    ],
+    [
+     "ने",
+     0.68,
+     0.76
+    ],
+    [
+     "पूछा",
+     0.8,
+     1.2
+    ],
+    [
+     "कब",
+     1.68,
+     2.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "l1jDuIORF8AFys3LyyCP",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ae5a91a90a057be10ab83a663688e20b5acae455c3f29f5afc97519a06e005c5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation 4CREvOXvU5ymc9Q5xXoG, default settings, one take, 28 credits",
+   "direction": "cold",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-24cd19b64259.mp3",
+   "key": "24cd19b642592f68e6182b6e2917b70275a83ffb7cf8e262ea83bdd7e9173e50",
+   "text": "जवाब मिला, जब तुम बच्चे थे।",
+   "chars": 27,
+   "duration": 2.8,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -5.58,
+   "rate": 4.92,
+   "words": [
+    [
+     "जवाब",
+     0.24,
+     0.56
+    ],
+    [
+     "मिला",
+     0.6,
+     1.28
+    ],
+    [
+     "जब",
+     1.6,
+     1.76
+    ],
+    [
+     "तुम",
+     1.787,
+     1.92
+    ],
+    [
+     "बच्चे",
+     2.0,
+     2.32
+    ],
+    [
+     "थे",
+     2.4,
+     2.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "aN8vayXjt18QPF30Wk9o",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6ecac93441786eb8e248a11f86e76a72fb3e54f2a74462616466618a82485a7c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation YI0VJMZsi8nEvMn1n20E, default settings, one take, 35 credits",
+   "direction": "quiet",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-ae498f1d9234.mp3",
+   "key": "ae498f1d92342634dbff033580ba145d6ba4b057a55c5949bb07530de69bdbc2",
+   "text": "माण्डव्य बोले, एक बच्चे की नासमझी पर, सूली?",
+   "chars": 43,
+   "duration": 4.0,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -1.74,
+   "rate": 4.95,
+   "words": [
+    [
+     "माण्डव्य",
+     0.16,
+     0.64
+    ],
+    [
+     "बोले",
+     0.72,
+     1.28
+    ],
+    [
+     "एक",
+     1.36,
+     1.6
+    ],
+    [
+     "बच्चे",
+     1.68,
+     1.92
+    ],
+    [
+     "की",
+     2.0,
+     2.16
+    ],
+    [
+     "नासमझी",
+     2.2,
+     2.72
+    ],
+    [
+     "पर",
+     2.76,
+     3.28
+    ],
+    [
+     "सूली",
+     3.32,
+     4.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "qno2OxaytPq0IveBmwtz",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9baac30794b36cc55beaf94c5861fdda688841c5958b3cc3cd8a20264d7cdee2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation bUZ50E5g9kQ0DlYaR8xQ, default settings, one take, 51 credits",
+   "direction": "angry",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-3421792927fa.mp3",
+   "key": "3421792927fa9778b8ec0f53403bc72f55ca0311f8fcd0ce12a97c1bd1f58fd1",
+   "text": "आज से, चौदह साल से छोटे बच्चे की भूल, पाप नहीं गिनी जाएगी।",
+   "chars": 58,
+   "duration": 5.52,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -2.85,
+   "rate": 4.77,
+   "words": [
+    [
+     "आज",
+     0.0,
+     0.32
+    ],
+    [
+     "से",
+     0.36,
+     1.12
+    ],
+    [
+     "चौदह",
+     1.2,
+     1.52
+    ],
+    [
+     "साल",
+     1.6,
+     1.84
+    ],
+    [
+     "से",
+     1.92,
+     2.24
+    ],
+    [
+     "छोटे",
+     2.32,
+     2.64
+    ],
+    [
+     "बच्चे",
+     2.72,
+     2.96
+    ],
+    [
+     "की",
+     3.04,
+     3.2
+    ],
+    [
+     "भूल",
+     3.28,
+     4.0
+    ],
+    [
+     "पाप",
+     4.04,
+     4.32
+    ],
+    [
+     "नहीं",
+     4.4,
+     4.6
+    ],
+    [
+     "गिनी",
+     4.64,
+     4.8
+    ],
+    [
+     "जाएगी",
+     4.88,
+     5.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "VHJjnJxMR9KatA4yzTTB",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "293048e8af44a13c0da9ef1cef94cff123435eaa048c89afa6686ab71e0d6863",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation Oni8x0EvPv7GH0QLB6ET, default settings, one take, 58 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-9c569ce7d932.mp3",
+   "key": "9c569ce7d93262813f76a07417596a20b351a678e8373dc1472dc63352ad31c7",
+   "text": "और इस ग़लत फ़ैसले की सज़ा, आपको मिलेगी। इंसान बनकर जन्म लीजिए।",
+   "chars": 62,
+   "duration": 5.36,
+   "lead": 0.02,
+   "tail": 0.24,
+   "peak_dbfs": -2.13,
+   "rate": 6.08,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.16
+    ],
+    [
+     "इस",
+     0.2,
+     0.4
+    ],
+    [
+     "ग़लत",
+     0.42,
+     0.72
+    ],
+    [
+     "फ़ैसले",
+     0.8,
+     1.12
+    ],
+    [
+     "की",
+     1.16,
+     1.28
+    ],
+    [
+     "सज़ा",
+     1.36,
+     2.08
+    ],
+    [
+     "आपको",
+     2.2,
+     2.44
+    ],
+    [
+     "मिलेगी",
+     2.48,
+     3.36
+    ],
+    [
+     "इंसान",
+     3.44,
+     4.0
+    ],
+    [
+     "बनकर",
+     4.08,
+     4.4
+    ],
+    [
+     "जन्म",
+     4.48,
+     4.64
+    ],
+    [
+     "लीजिए",
+     4.72,
+     5.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "egJeCySGPobjHmr4PfNI",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "894bee6197b803cec5ce7fa55073e5d6da24f8fa280efa7d6fe5f9f5452fb38e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation 1n23a0FT141GaMPgdJuE, default settings, one take, 69 credits",
+   "direction": "firm",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m17": {
+   "id": "m17",
+   "file": "m17-1cf4bf2b1565.mp3",
+   "key": "1cf4bf2b156513f5e006640641effd36c82e9f7775770efa5ce16a8986d1ad97",
+   "text": "न्याय के देवता, विदुर बनकर जन्मे। वही विदुर, जो भरी सभा में द्रौपदी के अपमान पर बोले, जब सारे राजा चुप थे।",
+   "chars": 106,
+   "duration": 9.6,
+   "lead": 0.04,
+   "tail": 0.36,
+   "peak_dbfs": -1.2,
+   "rate": 5.11,
+   "words": [
+    [
+     "न्याय",
+     0.0,
+     0.4
+    ],
+    [
+     "के",
+     0.48,
+     0.56
+    ],
+    [
+     "देवता",
+     0.64,
+     1.68
+    ],
+    [
+     "विदुर",
+     1.76,
+     2.08
+    ],
+    [
+     "बनकर",
+     2.12,
+     2.4
+    ],
+    [
+     "जन्मे",
+     2.48,
+     3.28
+    ],
+    [
+     "वही",
+     3.36,
+     3.6
+    ],
+    [
+     "विदुर",
+     3.64,
+     4.32
+    ],
+    [
+     "जो",
+     4.36,
+     4.56
+    ],
+    [
+     "भरी",
+     4.64,
+     4.88
+    ],
+    [
+     "सभा",
+     4.96,
+     5.2
+    ],
+    [
+     "में",
+     5.28,
+     5.52
+    ],
+    [
+     "द्रौपदी",
+     5.6,
+     6.08
+    ],
+    [
+     "के",
+     6.12,
+     6.32
+    ],
+    [
+     "अपमान",
+     6.4,
+     6.8
+    ],
+    [
+     "पर",
+     6.88,
+     6.96
+    ],
+    [
+     "बोले",
+     7.04,
+     7.68
+    ],
+    [
+     "जब",
+     7.72,
+     8.0
+    ],
+    [
+     "सारे",
+     8.04,
+     8.32
+    ],
+    [
+     "राजा",
+     8.4,
+     8.64
+    ],
+    [
+     "चुप",
+     8.88,
+     9.04
+    ],
+    [
+     "थे",
+     9.12,
+     9.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "MgCSloVj5OcaTyDsVMDn",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "2f82634b17b36a4f3169b1588f737ec6f1b0101142f5a6d9233faa14b9198ba9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation dhnE9l6tna6KmF3I5Vsy, default settings, one take, 106 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m18": {
+   "id": "m18",
+   "file": "m18-fb3c41d15d52.mp3",
+   "key": "fb3c41d15d52b8151eeed0828bf99ac1f269793db3227f39803d3727380c3004",
+   "text": "इस बार, वो बेगुनाह के साथ खड़े थे।",
+   "chars": 34,
+   "duration": 3.2,
+   "lead": 0.08,
+   "tail": 0.24,
+   "peak_dbfs": -7.12,
+   "rate": 5.21,
+   "words": [
+    [
+     "इस",
+     0.08,
+     0.24
+    ],
+    [
+     "बार",
+     0.32,
+     0.92
+    ],
+    [
+     "वो",
+     1.2,
+     1.36
+    ],
+    [
+     "बेगुनाह",
+     1.52,
+     2.0
+    ],
+    [
+     "के",
+     2.08,
+     2.16
+    ],
+    [
+     "साथ",
+     2.24,
+     2.48
+    ],
+    [
+     "खड़े",
+     2.52,
+     2.72
+    ],
+    [
+     "थे",
+     2.8,
+     3.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "INtdpgXbuZCa3eaDSQoM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "59676a4d51b3223710cf22dee8dde79343612331d4f52f3bce9d521e7b75173b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow n8FB59StU8Gh3S8MLHH5, generation z7h32xRaF8W1txJnjH27, default settings, one take, 43 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

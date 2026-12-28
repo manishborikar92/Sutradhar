@@ -1,0 +1,160 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: yudhishthira-half-lie
+    title_en: The Chariot That Fell Four Fingers
+    title_hi: चार अंगुल ऊपर चलने वाला रथ
+    aliases:
+    - अश्वत्थामा हतो
+    - नरो वा कुंजरो वा
+    - Ashwatthama hatah
+    - युधिष्ठिर का रथ
+    - Yudhishthir ka rath
+    - द्रोणाचार्य वध
+    - Dronacharya vadh
+    anchors:
+    - text: mahabharata
+      start: '7.191'
+      end: '7.193'
+      edition: Ganguli translation
+    characters:
+    - Yudhishthira|युधिष्ठिर
+    - Drona|द्रोणाचार्य
+    - Krishna|कृष्ण
+    - Bhima|भीम
+    - Arjuna|अर्जुन
+    - Dhrishtadyumna|धृष्टद्युम्न
+    events:
+    - Drona is destroying the Pandava army and no one can stop him while he holds a weapon
+    - Krishna says he will stop only if he hears that his son Ashvatthama is dead; Arjuna refuses the plan
+    - Bhima kills an elephant of his own army named Ashvatthama and shouts that Ashvatthama is dead
+    - Drona does not believe it and asks the one man who has never lied
+    - Yudhishthira says that Ashvatthama is dead, and adds the word elephant so low that it is not heard
+    - His chariot, which had always ridden four fingers above the earth, touches the ground
+    - Drona fights on without heart, then lays down his weapons and sits in meditation
+    - Dhrishtadyumna beheads him while Arjuna shouts to bring the teacher alive
+    synopsis: Drona is wiping out the Pandava army. Krishna says only news of his son's death will stop him. Bhima
+      kills an elephant with the son's name and shouts it. Drona will believe one man only, Yudhishthira, who has
+      never lied. Afraid of the lie and hungry for victory, Yudhishthira says Ashvatthama is dead, and murmurs the
+      word elephant. His chariot, which always rode four fingers above the earth, touches the ground. Drona lays
+      down his weapons and is beheaded where he sits.
+    notes: Begin on the floating wheels, then Drona's question; stop on the wheels in the dust after Drona's death.
+      Do not go on to Ashvatthama's revenge.
+  hook: युधिष्ठिर का रथ ज़मीन से चार अंगुल ऊपर चलता था। फिर उसने गुरु से एक बात कही, और पहिये धूल में आ गिरे। क्या
+    कहा?
+  choice: Yudhishthira chooses victory over the truth he was known for; it costs him the chariot's height, his name
+    for truth, and the life of his own teacher.
+  interest:
+  - signal: Some twenty-five videos on the first results page, most of them recent, ask why his chariot ran above
+      the ground; the best seen are a 1-month-old film with 71K views, a Short with 46K, and a 4-day-old Short with
+      40K
+    source: YouTube search "युधिष्ठिर का रथ जमीन से ऊपर अश्वत्थामा हतो", seen 2026-12-28
+  - signal: Prabhat Khabar ran an article on the chariot that flew four fingers above the ground
+    source: https://www.prabhatkhabar.com/automobile/yudhishthirs-chariot-used-to-fly-4-fingers-above-ground-came-down-to-earth-because-of-a-lie-vwt
+  sources:
+  - title: Mahabharata, Drona Parva, section 191 (Ganguli)
+    ref: '7.191'
+    url: https://sacred-texts.com/hin/m07/m07187.htm
+    quote: Before this, Yudhishthira's car had stayed at a height of four fingers' breadth from the surface of the
+      earth
+    primary: true
+  - title: Mahabharata, Drona Parva, section 191 (Ganguli)
+    ref: '7.191'
+    url: https://sacred-texts.com/hin/m07/m07187.htm
+    quote: Drona firmly believed that Yudhishthira would never speak an untruth
+    primary: true
+  - title: Mahabharata, Drona Parva, section 193 (Ganguli)
+    ref: '7.193'
+    url: https://sacred-texts.com/hin/m07/m07189.htm
+    quote: O son of Drupada, bring the preceptor alive, do not slay him.
+    primary: true
+  - title: Mahabharata, Drona Parva, section 194 (Kripa retells it to the son)
+    ref: '7.194'
+    url: https://sacred-texts.com/hin/m07/m07190.htm
+    quote: Let some man falsely tell him that Aswatthaman has been slain in battle.
+    primary: true
+  risks:
+  - Krishna's conch drowning the word elephant is not in this text; Yudhishthira himself says it indistinctly.
+  - The famous line "नरो वा कुंजरो वा" is not in the English text read; there he says the name and adds the word
+    elephant under his breath.
+  - Drona does not drop his weapons at once. He fights on through section 192 and lays them down in 193 after Bhima's
+    rebuke; a film may shorten this but must not say "उसी पल".
+  - Krishna advises the lie. It is in the text, but viewers can be touchy; let him give his reason (to save lives).
+  - Yudhishthira already leads the film about the dog, so this is his second.
+  - The text gives no reason for the floating chariot beyond setting it beside the lie; "because he never lied"
+    is a fair reading, not a quotation.
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 2
+  ok: true
+  why:
+  - place 2 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 2.5
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+1.5: mahabharata used in 3 recent film(s)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 4.5
+  ok: true
+  why:
+  - place 3 for a fresh reader
+  - '+1.5: mahabharata used in 3 recent film(s)'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganesha-fathers-axe (same story)'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganga-seven-sons (same story)'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kumbhakarna-loyal-brother (same story)'
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: mandavya-tries-dharma (same story)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: shiva-runs-from-boon (same story)'

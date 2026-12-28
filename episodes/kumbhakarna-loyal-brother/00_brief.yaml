@@ -1,0 +1,18 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: kumbhakarna-loyal-brother
+story_id: kumbhakarna-loyal-brother              # set by `run` from the topic research it chose (research/topics/)
+topic: "The Brother Who Said No and Went Anyway"                 # one line in plain words; checked against every film already made
+format: ""                # the kind of film (config.yaml formats, each with its guide); "" is default_format
+language: hi
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: "Hindi-speaking Shorts viewers, families and young adults, who know Kumbhakarna only as the giant who sleeps"
+must_have:
+  - the waking, quick and funny, that ends in one yawn under a thousand elephants
+  - the giant telling Ravana to his face that this is the fruit of his own act, and then choosing him
+  - Ravana's grief, and his admission that comes too late
+  - one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - 9:16, one incident told whole, at a pace the viewer can follow

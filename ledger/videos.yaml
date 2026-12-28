@@ -906,3 +906,595 @@ videos:
   - at: '2026-12-26T05:18:38Z'
     status: in_production
     why: run run-20261226T051837
+- slug: kacha-inside-guru
+  story:
+    id: kacha-inside-guru
+    title_en: The Student Inside His Teacher's Stomach
+    title_hi: गुरु के पेट में ज़िंदा शिष्य
+    aliases:
+    - कच और देवयानी
+    - Kacha Devayani
+    - शुक्राचार्य और कच
+    - Kach Shukracharya
+    - मृत संजीवनी विद्या
+    - Sanjivani Vidya
+    anchors:
+    - text: mahabharata
+      start: '1.76'
+      end: '1.76'
+      edition: Ganguli translation
+    characters:
+    - Shukracharya|शुक्राचार्य
+    - Kacha|कच
+    - Devayani|देवयानी
+    - Asuras|असुर
+    events:
+    - The gods send Kacha to learn from Shukra, guru of the asuras, the knowledge that brings the dead back
+    - The asuras kill Kacha and feed him to jackals and wolves; Shukra calls him back
+    - They kill him again, grind him to paste and mix him into the sea; Shukra calls him back again
+    - The third time they burn him and give Shukra the ashes in his own wine
+    - Devayani refuses to live without Kacha, so Shukra calls, and Kacha answers from inside his stomach
+    - Shukra sees that Kacha can come out only by tearing him open, and teaches him the secret there
+    - Kacha comes out, Shukra falls dead, and Kacha uses the new knowledge to raise him
+    - Shukra lays a ban on wine for Brahmanas
+    synopsis: The gods send young Kacha to learn from Shukra, the asuras' guru, how to raise the dead. The asuras
+      kill him twice, and twice Shukra revives him. The third time they burn him and stir the ashes into Shukra's
+      wine. When Shukra calls, Kacha answers from his stomach. He can come out only by killing his teacher. Shukra
+      teaches him the secret there. Kacha tears his way out, then raises Shukra from the dead.
+    notes: Begin with the voice answering from inside the stomach, go back quickly over the three killings, stop
+      when the pupil raises the teacher; the ban on wine can be the last line. Leave out the later quarrel of 1.77.
+  status: in_production
+  claim:
+    by: run-20261228T054954
+    at: '2026-12-28T05:49:54Z'
+    slug: kacha-inside-guru
+  topic: The Student Inside His Teacher's Stomach
+  history:
+  - at: '2026-12-28T05:49:54Z'
+    status: claimed
+    why: claimed by run-20261228T054954
+  - at: '2026-12-28T05:49:54Z'
+    status: in_production
+    why: run run-20261228T054954
+- slug: karna-armour-bargain
+  story:
+    id: karna-armour-bargain
+    title_en: Karna Cuts Off His Own Armour
+    title_hi: कर्ण ने अपना कवच काट दिया
+    aliases:
+    - कवच कुंडल दान
+    - Kavach Kundal
+    - दानवीर कर्ण
+    - Danveer Karna
+    - सूर्यपुत्र कर्ण
+    - Suryaputra Karn
+    - वासवी शक्ति
+    anchors:
+    - text: mahabharata
+      start: '3.298'
+      end: '3.300'
+      edition: Ganguli translation
+    - text: mahabharata
+      start: '3.308'
+      end: '3.308'
+      edition: Ganguli translation
+    characters:
+    - Karna|कर्ण
+    - Surya|सूर्य देव
+    - Indra|इंद्र
+    events:
+    - The Sun comes to Karna in a dream and warns him that Indra will come as a beggar for his armour and earrings
+    - Karna says he fears untruth more than death and will not send a Brahmana away
+    - The Sun then asks him at least to demand an unfailing weapon in return
+    - Indra comes disguised as a Brahmana and asks for the armour Karna was born with
+    - Karna offers land, cattle and his whole kingdom instead, and the beggar refuses them all
+    - Karna tells him he has known all along that he is Indra, and asks for the weapon that never misses
+    - Indra gives it for one use only, against one mighty enemy
+    - Karna cuts the armour from his own body, hands it over still dripping, and his face does not change
+    synopsis: Karna is born wearing armour no weapon can pierce. The Sun warns him in a dream that Indra will come
+      as a beggar to take it, so that Arjuna can kill him. Karna answers that he fears a broken word more than death.
+      The beggar comes, and refuses land, cattle and a kingdom. Karna tells him he knows who he is, and asks for
+      a weapon that never fails. It will work once. Then he cuts the armour from his own body and hands it over,
+      dripping, without a wince.
+    notes: Begin on the dream warning; stop as he hands over the dripping armour with one arrow of hope in his other
+      hand. The single use of the dart is the last thought, not a new story.
+  status: in_production
+  claim:
+    by: run-20261228T061127
+    at: '2026-12-28T06:11:27Z'
+    slug: karna-armour-bargain
+  topic: Karna Cuts Off His Own Armour
+  history:
+  - at: '2026-12-28T06:11:27Z'
+    status: claimed
+    why: claimed by run-20261228T061127
+  - at: '2026-12-28T06:11:27Z'
+    status: in_production
+    why: run run-20261228T061127
+- slug: arjuna-babhruvahana
+  story:
+    id: arjuna-babhruvahana
+    title_en: The Son Who Killed Arjuna
+    title_hi: अर्जुन को उसके बेटे ने मारा
+    aliases:
+    - बभ्रुवाहन
+    - बब्रुवाहन
+    - Babruvahana
+    - Babhruvahana
+    - Arjun Babruvahan yudh
+    - अर्जुन वध
+    - उलूपी
+    - Ulupi
+    anchors:
+    - text: mahabharata
+      start: '14.79'
+      end: '14.81'
+      edition: Ganguli translation
+    characters:
+    - Arjuna|अर्जुन
+    - Babhruvahana|बभ्रुवाहन
+    - Ulupi|उलूपी
+    - Chitrangada|चित्रांगदा
+    events:
+    - After the great war Arjuna follows the sacrificial horse into Manipura, where his own son is king
+    - The son comes out with gifts and folded hands, and Arjuna shames him for not fighting
+    - Ulupi, Arjuna's serpent wife, rises from the earth and urges the boy to fight his father
+    - The son shoots Arjuna through the chest, sees him fall, and faints
+    - Chitrangada finds her husband slain by her son, and mother and son both vow to starve beside the body
+    - Ulupi brings the serpents' gem of life and has the son lay it on his father's chest
+    - Arjuna wakes as if from sleep and asks why everyone is weeping
+    - Ulupi explains that the Vasus had cursed him for how Bhishma fell, and only defeat by his son could free him
+    synopsis: After the great war Arjuna reaches Manipura, the kingdom of the son he hardly knows. Babhruvahana
+      greets him with gifts, and Arjuna shames him for not fighting. Pushed by his stepmother Ulupi, the boy fights
+      and strikes his father down. He and his mother vow to die beside the body. Then Ulupi brings a serpent gem
+      that wakes Arjuna, and tells why she did it. He was cursed for the unfair killing of Bhishma, and only his
+      own son's arrow could clear the debt.
+    notes: Begin on the son with gifts and Arjuna's insult; hold Ulupi's reason back to the end; stop when Arjuna
+      wakes and learns the debt is paid. Leave out his refusal to enter the city.
+  status: in_production
+  claim:
+    by: run-20261228T061129
+    at: '2026-12-28T06:11:29Z'
+    slug: arjuna-babhruvahana
+  topic: The Son Who Killed Arjuna
+  history:
+  - at: '2026-12-28T06:11:29Z'
+    status: claimed
+    why: claimed by run-20261228T061129
+  - at: '2026-12-28T06:11:29Z'
+    status: in_production
+    why: run run-20261228T061129
+- slug: ganga-seven-sons
+  story:
+    id: ganga-seven-sons
+    title_en: The Queen Who Drowned Her Newborn Sons
+    title_hi: रानी अपने ही बेटों को नदी में क्यों बहाती थी
+    aliases:
+    - गंगा और शांतनु
+    - Ganga Shantanu
+    - भीष्म का जन्म
+    - Bhishma birth story
+    - आठ वसु
+    - Ashta Vasu
+    - देवव्रत
+    anchors:
+    - text: mahabharata
+      start: '1.98'
+      end: '1.99'
+      edition: Ganguli translation
+    - text: mahabharata
+      start: '1.96'
+      end: '1.96'
+      edition: Ganguli translation
+    characters:
+    - King Shantanu|राजा शांतनु
+    - Ganga|गंगा
+    - The eighth son, later Bhishma|आठवाँ पुत्र, आगे चलकर भीष्म
+    events:
+    - King Shantanu asks an unknown woman by the river to marry him
+    - She agrees on terms; he must never stop her or speak harshly, or she will leave at once
+    - Each son she bears she throws into the river as soon as he is born
+    - Shantanu is horrified but says nothing, for fear of losing her
+    - When the eighth is born and she smiles and lifts him, he cries out for her to stop
+    - She spares the child and tells him she is Ganga, and that the babies were Vasus, gods cursed to be born human,
+      whom she had promised to free at birth
+    - The marriage ends at that moment, and she goes away with the child
+    synopsis: 'King Shantanu marries a stranger who sets one term: never question me, or I leave. She bears a son
+      and throws him into the river. Then another, and another. He is horrified but silent, afraid to lose her.
+      When she lifts the eighth, he shouts at her to stop. She spares the boy and says who she is: Ganga, freeing
+      gods cursed to be born as men. His word is broken, so she leaves, taking the child. That boy becomes Bhishma.'
+    notes: Begin at the river with the king silent beside her, stop when Ganga walks into the water with the eighth
+      child; one closing line says the boy became Bhishma.
+  status: in_production
+  claim:
+    by: run-20261228T061132
+    at: '2026-12-28T06:11:32Z'
+    slug: ganga-seven-sons
+  topic: The Queen Who Drowned Her Newborn Sons
+  history:
+  - at: '2026-12-28T06:11:32Z'
+    status: claimed
+    why: claimed by run-20261228T061132
+  - at: '2026-12-28T06:11:32Z'
+    status: in_production
+    why: run run-20261228T061132
+- slug: kumbhakarna-loyal-brother
+  story:
+    id: kumbhakarna-loyal-brother
+    title_en: The Brother Who Said No and Went Anyway
+    title_hi: कुंभकर्ण ने रावण को ग़लत कहा, फिर भी लड़ा
+    aliases:
+    - कुंभकरण
+    - कुम्भकर्ण
+    - Kumbhkaran
+    - Kumbhakarna
+    - कुंभकरण वध
+    - 6 महीने की नींद
+    - निद्रासन इंद्रासन
+    anchors:
+    - text: valmiki-ramayana
+      start: '6.60'
+      end: '6.63'
+      edition: valmikiramayan.net prose
+    - text: valmiki-ramayana
+      start: '6.67'
+      end: '6.67'
+      edition: valmikiramayan.net prose
+    - text: valmiki-ramayana
+      start: '7.10'
+      end: '7.10'
+      edition: Hari Prasad Shastri translation
+    characters:
+    - Kumbhakarna|कुंभकर्ण
+    - Ravana|रावण
+    - Rama|राम
+    - Brahma|ब्रह्मा
+    events:
+    - Lanka is losing, and Ravana sends for the giant brother who sleeps for months
+    - Drums, blows and water fail; a thousand elephants walking on him wake him
+    - It is told that he sleeps because of Brahma, who gave six months of sleep and one day awake
+    - Kumbhakarna laughs and tells Ravana that this is the fruit of his own wrong, and that Vibhishana was right
+    - Ravana, stung, asks whether he loves him or not, and to mend the wrong with his strength
+    - Kumbhakarna says he spoke as a brother, and that Rama will reach Ravana only after killing him
+    - He goes out and breaks the monkey army until Rama cuts off his arms, his feet and his head
+    synopsis: Lanka is losing, so Ravana wakes his giant brother, who sleeps six months for one day awake. It takes
+      a thousand elephants walking on him. Kumbhakarna hears what has happened and tells Ravana the truth. This
+      is the fruit of your own wrong, and Vibhishana had warned you. Ravana says, if you love me, help me. Kumbhakarna
+      answers that he spoke as a brother, and as a brother he will fight. Rama will reach you only over my body.
+      He goes out, and Rama kills him.
+    notes: Begin on the elephants, let the sleep be one line, make the court scene the heart, and stop as the giant
+      falls. Do not open Vibhishana's own story.
+  status: in_production
+  claim:
+    by: run-20261228T061146
+    at: '2026-12-28T06:11:46Z'
+    slug: kumbhakarna-loyal-brother
+  topic: The Brother Who Said No and Went Anyway
+  history:
+  - at: '2026-12-28T06:11:46Z'
+    status: claimed
+    why: claimed by run-20261228T061146
+  - at: '2026-12-28T06:11:46Z'
+    status: in_production
+    why: run run-20261228T061146
+- slug: shiva-runs-from-boon
+  story:
+    id: shiva-runs-from-boon
+    title_en: The Day Shiva Ran From His Own Boon
+    title_hi: जब शिव अपने ही वरदान से भागे
+    aliases:
+    - Vrikasura
+    - वृकासुर
+    - Bhasmasur
+    - भस्मासुर
+    - Bhasmasura
+    - शिव और भस्मासुर
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: 10.88.13
+      end: 10.88.40
+      edition: BBT translation
+    characters:
+    - Shiva|शिव
+    - Vrikasura|वृकासुर
+    - Vishnu|विष्णु
+    - Narada|नारद
+    events:
+    - Vrika asks Narada which god is quickest to please, and Narada names Shiva
+    - At Kedara he offers his own flesh to the fire, and on the seventh day lifts a blade to his own head
+    - Shiva rises from the fire, stops him and offers any boon
+    - He asks that whoever's head he touches shall die, and Shiva, troubled, still grants it
+    - The demon reaches for Shiva's own head to test it, and Shiva flees across earth and sky
+    - No god can help; at Vaikuntha Vishnu comes out as a young student
+    - The boy says Shiva's word cannot be trusted, so test it on your own head
+    - Vrika puts his hand on his head, and it bursts as if struck by lightning
+    synopsis: A demon wants the fastest god, and Narada sends him to Shiva. He burns his own flesh, and is about
+      to cut off his head when Shiva stops him and offers a boon. He asks that any head he touches shall perish.
+      Shiva is uneasy, but his word is given. The demon at once reaches for Shiva's head. Shiva runs through the
+      worlds, and no god can help. Vishnu, as a boy student, gently says the boon must be false; try it on yourself.
+      The demon does, and falls dead.
+    notes: Begin on Shiva running; go back to the fire; stop as the hand comes down on the demon's own head, with
+      one line from Vishnu.
+  status: in_production
+  claim:
+    by: run-20261228T061148
+    at: '2026-12-28T06:11:49Z'
+    slug: shiva-runs-from-boon
+  topic: The Day Shiva Ran From His Own Boon
+  history:
+  - at: '2026-12-28T06:11:49Z'
+    status: claimed
+    why: claimed by run-20261228T061148
+  - at: '2026-12-28T06:11:49Z'
+    status: in_production
+    why: run run-20261228T061148
+- slug: ganesha-fathers-axe
+  story:
+    id: ganesha-fathers-axe
+    title_en: Ganesha and His Father's Axe
+    title_hi: गणेश ने पिता के फरसे के आगे दाँत क्यों कर दिया
+    aliases:
+    - Ekadanta
+    - एकदंत
+    - गणेश जी का दाँत कैसे टूटा
+    - Parashurama and Ganesha
+    - परशुराम और गणेश
+    - Ganesh Parshuram yudh
+    kind: purana
+    anchors:
+    - text: brahmanda-purana
+      start: 2.3.41
+      end: 2.3.42
+      edition: G. V. Tagare translation
+    characters:
+    - Ganesha|गणेश
+    - Parashurama|परशुराम
+    - Parvati|पार्वती
+    - Shiva|शिव
+    - Radha|राधा
+    - Krishna|कृष्ण
+    events:
+    - Parashurama comes victorious to Kailasa to bow to his guru Shiva
+    - Ganesha stops him at the door because Shiva and Parvati are resting inside
+    - They argue and grapple, and Parashurama raises his axe
+    - Ganesha lifts him, carries him through all the worlds, throws him in the waters and sets him back where he
+      stood
+    - Humiliated, Parashurama hurls the axe
+    - Ganesha sees it is the axe his father gave, will not let it go in vain, and takes it on his left tusk
+    - The tusk falls bloodied like a struck mountain and the earth shakes; Parvati says she will leave with both
+      sons
+    - Krishna comes with Radha, whose touch heals the wound, and Parvati takes Parashurama on her lap
+    synopsis: 'Parashurama comes to Kailasa to bow to Shiva, but young Ganesha bars the door: his parents are resting.
+      They grapple. Ganesha lifts the great warrior, shows him every world and puts him back. Shamed, Parashurama
+      throws his axe. Ganesha knows it: his own father gave it. He will not let a gift of his father fail, so he
+      takes it on his tusk, and the tusk falls. Parvati, furious, threatens to leave. Krishna and Radha calm her,
+      and she takes Parashurama on her lap.'
+    notes: Begin at the door; stop with the one tusk and the name Ekadanta, with Parvati's anger kept to a few lines.
+  status: in_production
+  claim:
+    by: run-20261228T061151
+    at: '2026-12-28T06:11:51Z'
+    slug: ganesha-fathers-axe
+  topic: Ganesha and His Father's Axe
+  history:
+  - at: '2026-12-28T06:11:51Z'
+    status: claimed
+    why: claimed by run-20261228T061151
+  - at: '2026-12-28T06:11:51Z'
+    status: in_production
+    why: run run-20261228T061151
+- slug: mandavya-tries-dharma
+  story:
+    id: mandavya-tries-dharma
+    title_en: The Innocent Man Who Put Justice on Trial
+    title_hi: जिसने धर्मराज को ही सज़ा सुना दी
+    aliases:
+    - अणीमाण्डव्य
+    - माण्डव्य ऋषि
+    - Ani Mandavya
+    - Mandavya Rishi
+    - विदुर का जन्म
+    - Vidur kiske avatar the
+    - यमराज को श्राप
+    anchors:
+    - text: mahabharata
+      start: '1.107'
+      end: '1.108'
+      edition: Ganguli translation
+    characters:
+    - Mandavya|माण्डव्य
+    - Dharma, god of justice|धर्मराज
+    - The king|राजा
+    events:
+    - The sage Mandavya stands under a tree with raised arms, keeping a vow of silence
+    - Fleeing thieves hide the loot and themselves in his hermitage
+    - The guards ask him where they went; he says nothing, and is taken with the thieves
+    - The king condemns them all and the silent sage is impaled, yet does not die
+    - The king learns the truth and begs pardon; the stake cannot be drawn out and is cut off, leaving a piece in
+      his body
+    - Mandavya goes to the god of justice on his throne and asks what sin earned this
+    - The answer is that as a child he once pierced an insect on a blade of grass
+    - Mandavya rules that a child's act is no such sin and condemns the god to be born a man; he is born as Vidura
+    synopsis: 'A sage under a vow of silence will not answer guards hunting thieves, so he is impaled with them.
+      He does not die. The king learns the truth and begs pardon, but a piece of the stake stays in his body for
+      life. So the sage walks to the throne of the god of justice and asks: what was my crime? As a child, you pierced
+      an insect. The sage calls the sentence unjust and sentences the judge: be born as a man. The god is born as
+      Vidura.'
+    notes: Begin with the sage on his feet before the throne of justice, the stake still in him, go back to the
+      thieves and the silence, stop at the god's birth as Vidura.
+  status: in_production
+  claim:
+    by: run-20261228T061154
+    at: '2026-12-28T06:11:54Z'
+    slug: mandavya-tries-dharma
+  topic: The Innocent Man Who Put Justice on Trial
+  history:
+  - at: '2026-12-28T06:11:54Z'
+    status: claimed
+    why: claimed by run-20261228T061154
+  - at: '2026-12-28T06:11:54Z'
+    status: in_production
+    why: run run-20261228T061154
+- slug: yudhishthira-half-lie
+  story:
+    id: yudhishthira-half-lie
+    title_en: The Chariot That Fell Four Fingers
+    title_hi: चार अंगुल ऊपर चलने वाला रथ
+    aliases:
+    - अश्वत्थामा हतो
+    - नरो वा कुंजरो वा
+    - Ashwatthama hatah
+    - युधिष्ठिर का रथ
+    - Yudhishthir ka rath
+    - द्रोणाचार्य वध
+    - Dronacharya vadh
+    anchors:
+    - text: mahabharata
+      start: '7.191'
+      end: '7.193'
+      edition: Ganguli translation
+    characters:
+    - Yudhishthira|युधिष्ठिर
+    - Drona|द्रोणाचार्य
+    - Krishna|कृष्ण
+    - Bhima|भीम
+    - Arjuna|अर्जुन
+    - Dhrishtadyumna|धृष्टद्युम्न
+    events:
+    - Drona is destroying the Pandava army and no one can stop him while he holds a weapon
+    - Krishna says he will stop only if he hears that his son Ashvatthama is dead; Arjuna refuses the plan
+    - Bhima kills an elephant of his own army named Ashvatthama and shouts that Ashvatthama is dead
+    - Drona does not believe it and asks the one man who has never lied
+    - Yudhishthira says that Ashvatthama is dead, and adds the word elephant so low that it is not heard
+    - His chariot, which had always ridden four fingers above the earth, touches the ground
+    - Drona fights on without heart, then lays down his weapons and sits in meditation
+    - Dhrishtadyumna beheads him while Arjuna shouts to bring the teacher alive
+    synopsis: Drona is wiping out the Pandava army. Krishna says only news of his son's death will stop him. Bhima
+      kills an elephant with the son's name and shouts it. Drona will believe one man only, Yudhishthira, who has
+      never lied. Afraid of the lie and hungry for victory, Yudhishthira says Ashvatthama is dead, and murmurs the
+      word elephant. His chariot, which always rode four fingers above the earth, touches the ground. Drona lays
+      down his weapons and is beheaded where he sits.
+    notes: Begin on the floating wheels, then Drona's question; stop on the wheels in the dust after Drona's death.
+      Do not go on to Ashvatthama's revenge.
+  status: in_production
+  claim:
+    by: run-20261228T061157
+    at: '2026-12-28T06:11:57Z'
+    slug: yudhishthira-half-lie
+  topic: The Chariot That Fell Four Fingers
+  history:
+  - at: '2026-12-28T06:11:57Z'
+    status: claimed
+    why: claimed by run-20261228T061157
+  - at: '2026-12-28T06:11:57Z'
+    status: in_production
+    why: run run-20261228T061157
+- slug: draupadi-frees-ashvatthama
+  story:
+    id: draupadi-frees-ashvatthama
+    title_en: Draupadi Frees the Man Who Killed Her Sons
+    title_hi: द्रौपदी ने अपने बेटों के हत्यारे को क्यों छोड़ा
+    aliases:
+    - Ashwatthama
+    - अश्वत्थामा
+    - Draupadi ke paanch putra
+    - द्रौपदी के पाँच पुत्र
+    - उपपांडव
+    - Ashwatthama mani
+    - अश्वत्थामा की मणि
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: 1.7.13
+      end: 1.7.58
+      edition: BBT translation
+    characters:
+    - Draupadi|द्रौपदी
+    - Ashvatthama|अश्वत्थामा
+    - Arjuna|अर्जुन
+    - Krishna|कृष्ण
+    - Bhima|भीम
+    - Kripi|कृपी
+    events:
+    - At the war's end Ashvatthama beheads Draupadi's five sons in their sleep
+    - Arjuna vows to bring her the killer's head to stand on as she bathes
+    - Arjuna chases him, answers his brahmastra, and drags him back bound like an animal
+    - Krishna urges Arjuna to kill him, but Arjuna leaves him to Draupadi
+    - Draupadi bows to him and says release him, he is our teacher's son
+    - She says his mother must not weep as she weeps
+    - Bhima demands his death, and Krishna asks Arjuna to satisfy them both
+    - Arjuna cuts off his hair and the jewel from his head and drives him out
+    synopsis: The war is over when Ashvatthama kills Draupadi's five sons in their sleep. Arjuna swears to bring
+      her his head, and drags him back tied like an animal. Krishna says kill him; Bhima says kill him. Draupadi,
+      still weeping, bows and says release him. He is their teacher's son, and his mother Kripi has already lost
+      her husband; let her not weep like me. Arjuna cuts away his hair and the jewel from his head, and drives him
+      out of the camp alive.
+    notes: Begin with the bound man thrown before her; stop on her line about his mother and the jewel cut away.
+  status: in_production
+  claim:
+    by: run-20261228T062254
+    at: '2026-12-28T06:22:54Z'
+    slug: draupadi-frees-ashvatthama
+  topic: Draupadi Frees the Man Who Killed Her Sons
+  history:
+  - at: '2026-12-28T06:22:54Z'
+    status: claimed
+    why: claimed by run-20261228T062254
+  - at: '2026-12-28T06:22:54Z'
+    status: in_production
+    why: run run-20261228T062254
+- slug: takshaka-pays-the-healer
+  story:
+    id: takshaka-pays-the-healer
+    title_en: The Healer Who Took the Serpent's Gold
+    title_hi: राजा को बचाने वाला रास्ते में बिक गया
+    aliases:
+    - तक्षक और कश्यप
+    - Takshaka Kashyapa
+    - राजा परीक्षित की मृत्यु
+    - Raja Parikshit Takshak Nag
+    - परीक्षित को श्राप
+    anchors:
+    - text: mahabharata
+      start: '1.42'
+      end: '1.43'
+      edition: Ganguli translation
+    - text: mahabharata
+      start: '1.50'
+      end: '1.50'
+      edition: Ganguli translation
+    characters:
+    - Kashyapa|कश्यप
+    - Takshaka|तक्षक
+    - King Parikshit|राजा परीक्षित
+    events:
+    - King Parikshit is cursed to die within seven nights by the bite of the serpent king Takshaka
+    - He shuts himself in a guarded mansion raised on a single column
+    - On the seventh day the healer Kashyapa sets out to cure him, hoping for wealth and merit
+    - Takshaka, dressed as an old Brahmana, stops him on the road and burns a banyan to ash with one bite
+    - Kashyapa grows the tree back from its ashes, from sprout to full crown
+    - Takshaka offers more than the king would pay; Kashyapa sees that the king's life has run out, takes the wealth
+      and goes home
+    - Serpents dressed as ascetics bring the king fruit with Takshaka hidden inside
+    - The king laughs, sets the small insect on his own neck, and Takshaka bites
+    synopsis: King Parikshit is cursed to die of Takshaka's bite within seven nights, and hides in a mansion on
+      one pillar. The healer Kashyapa is walking to save him. Takshaka stops him and burns a banyan to ash with
+      one bite; Kashyapa brings the tree back to life. So the serpent offers him more gold than the king would.
+      Kashyapa sees in meditation that the king's time is over, takes the gold and turns back. That evening Takshaka,
+      hidden in a fruit, kills the king.
+    notes: Begin on the road with the burnt tree turning green, give the curse in one line, stop when the king puts
+      the insect on his own neck; the last picture may be the healer walking home with the gold.
+  status: in_production
+  claim:
+    by: run-20261228T063424
+    at: '2026-12-28T06:34:25Z'
+    slug: takshaka-pays-the-healer
+  topic: The Healer Who Took the Serpent's Gold
+  history:
+  - at: '2026-12-28T06:34:25Z'
+    status: claimed
+    why: claimed by run-20261228T063424
+  - at: '2026-12-28T06:34:25Z'
+    status: in_production
+    why: run run-20261228T063424

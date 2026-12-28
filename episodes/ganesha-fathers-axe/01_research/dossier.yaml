@@ -1,0 +1,267 @@
+story_id: ganesha-fathers-axe
+question: Ganesha could have stopped Parashurama's axe. Why did he let it take his tusk, and how was the quarrel settled?
+sources:
+- id: bp41
+  title: The Brahmanda Purana, Part 2 (Upodghata-pada), Chapter 41
+  kind: translation
+  edition: G. V. Tagare, Motilal Banarsidass, as published on wisdomlib.org
+  url: https://www.wisdomlib.org/hinduism/book/the-brahmanda-purana/d/doc362898.html
+  accessed: '2026-12-28'
+- id: bp42
+  title: The Brahmanda Purana, Part 2 (Upodghata-pada), Chapter 42
+  kind: translation
+  edition: G. V. Tagare, Motilal Banarsidass, as published on wisdomlib.org
+  url: https://www.wisdomlib.org/hinduism/book/the-brahmanda-purana/d/doc362899.html
+  accessed: '2026-12-28'
+- id: gm
+  title: Kailasha - Parashurama encountering Ganesha
+  kind: secondary
+  edition: greenmesg.org, summary of Brahmanda Purana 41 to 43
+  url: https://www.greenmesg.org/bharatavarsha/scriptures/puranas/brahmanda_purana/parashurama/kailasha-parashurama_encountering_ganesha.php
+  accessed: '2026-12-28'
+- id: wa
+  title: Mythological anecdotes of Ganesha (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Mythological_anecdotes_of_Ganesha
+  accessed: '2026-12-28'
+- id: wg
+  title: Ganesha (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Ganesha
+  accessed: '2026-12-28'
+facts:
+- id: image
+  claim: Ganesha is known by his one whole tusk; the other is broken.
+  source: wg
+  ref: Iconography, Common attributes
+  quote: Ganesha's earliest name was Ekadanta (One Tusked), referring to his single whole tusk, the other being broken.
+- id: setoff
+  claim: After his war Parashurama set off for Kailasa to see Shiva.
+  source: bp41
+  ref: 2.3.41.16
+  quote: he set off in order to visit Lord Śiva, the resident of the Kailāsa mountain.
+- id: battle
+  claim: In that war he had taken up his axe and fought with it.
+  source: bp41
+  ref: 2.3.41.3
+  quote: On seeing his heroic sons who were proficient in battle, Rāma took up his axe and fought with them in battle.
+- id: onebyone
+  claim: He killed the enemy warriors one by one.
+  source: bp41
+  ref: 2.3.41.13
+  quote: He killed those heroic warriors one by one.
+- id: favour
+  claim: He had won his war by Shiva's favour, he says.
+  source: bp41
+  ref: 2.3.41.37-40
+  quote: all these had been killed by me, due to the favour of Śambhu.
+- id: door
+  claim: Ganesha was sitting at the entrance of Shiva's palace, with his brother Karttikeya.
+  source: bp41
+  ref: 2.3.41.31-32
+  quote: At the eastern entrance he saw Kārttikeya and Vināyaka seated.
+- id: asleep
+  claim: Ganesha told him to wait, because Shiva was resting inside with Parvati.
+  source: bp41
+  ref: 2.3.41.34-37
+  quote: Mahādeva is sleeping now in the company of Umā.
+- id: bow
+  claim: Parashurama said he would go in and bow to Parvati and Shiva.
+  source: bp41
+  ref: 2.3.41.37-40
+  quote: bow down to Pārvatī and Śaṅkara, the sovereigns of the Universe
+- id: parents
+  claim: Parashurama argued that they are the father and mother of all the worlds.
+  source: bp41
+  ref: 2.3.41.50
+  quote: they are the parents of all the worlds, Pārvatī and Parameśvara
+- id: barred
+  claim: As he went forward, Ganesha got up and held him back.
+  source: bp41
+  ref: 2.3.41.51
+  quote: Vināyaka got up in a hurry and restrained him.
+- id: raised
+  claim: Angry, Parashurama took up his axe to throw it at Ganesha.
+  source: bp41
+  ref: 2.3.41.53
+  quote: took up his axe and attempted to hurl it at Gaṇeśa.
+- id: lifted
+  claim: Ganesha lifted Parashurama and carried him through the worlds.
+  source: bp41
+  ref: 2.3.41.54
+  quote: he lifted Bhārgava by means of his hand quickly and took him to the different worlds
+- id: gmlifted
+  claim: He took him through the various worlds.
+  source: gm
+  ref: Parashurama encountering Ganesha
+  quote: Ganesha lifted Parashurama and took him through various worlds
+- id: waters
+  claim: He threw him into the waters.
+  source: bp41
+  ref: 2.3.41.55
+  quote: He then lifted him up once again and hurled him into the midst of the waters rapidly.
+- id: afraid
+  claim: Parashurama feared for his life.
+  source: bp41
+  ref: 2.3.41.55
+  quote: This made Bhārgava frightened and he became desirous of protecting his own life.
+- id: back
+  claim: Then Ganesha put him back on the very spot where he had been standing.
+  source: bp41
+  ref: 2.3.41.55
+  quote: brought him to the same place where he was standing before.
+- id: calm
+  claim: Afterwards Ganesha stood in front of him unmoved, as if nothing had happened.
+  source: bp42
+  ref: 2.3.42.2
+  quote: On seeing Gaṇeśa stationed there unaffected and unconcerned in front of him, Rāma
+- id: defeat
+  claim: Parashurama was thinking of his own defeat.
+  source: bp42
+  ref: 2.3.42.1
+  quote: and grief, considering his own defeat and discomfiture.
+- id: hurled
+  claim: Furious, he threw his axe at Ganesha.
+  source: bp42
+  ref: 2.3.42.2
+  quote: Rāma became much infuriated. He hurled his axe at him.
+- id: tusk
+  claim: Ganesha received the axe on his tusk.
+  source: bp42
+  ref: 2.3.42.3
+  quote: Hence, he received it with his left tooth (tusk).
+- id: fell
+  claim: The axe cut the tusk off and it fell to the ground.
+  source: bp42
+  ref: 2.3.42.4
+  quote: Chopped off by the axe, the tusk fell on the ground, covered with blood
+- id: mountain
+  claim: It fell the way a mountain falls when lightning strikes it.
+  source: bp42
+  ref: 2.3.42.4
+  quote: covered with blood like a mountain that fell on the ground
+- id: father
+  claim: Ganesha saw that it was the axe his father had given, and he did not want it to go in vain.
+  source: bp42
+  ref: 2.3.42.3
+  quote: Perceiving that the axe had been given to him by his father, Gaṇeśa became desirous of maning it not to go in vain.
+- id: gmfather
+  claim: Because Shiva had given the axe, Ganesha took it on his tusk.
+  source: gm
+  ref: Parashurama encountering Ganesha
+  quote: Since the axe was given by Lord Shiva, Ganesha received it with his left tusk.
+- id: wafather
+  claim: He let himself be struck out of respect for his father.
+  source: wa
+  ref: Broken tusk
+  quote: allowed himself, out of respect for his father, to be struck and lost his tusk as a result
+- id: came
+  claim: Parvati and Shiva came out.
+  source: bp42
+  ref: 2.3.42.7
+  quote: the sovereigns (of the world) Pārvatī and Śaṅkara came there.
+- id: saw
+  claim: Parvati saw Ganesha before her with one tusk.
+  source: bp42
+  ref: 2.3.42.8
+  quote: In front of her, Pārvatī saw Heramba (i.e. Gaṇeśa) with bent snout and single tusk.
+- id: angry
+  claim: When she heard what had happened she was angry.
+  source: bp42
+  ref: 2.3.42.10
+  quote: Pārvatī, the mother of all the worlds, became angry.
+- id: likeson
+  claim: She told Shiva that this disciple of his had been treated like his own sons.
+  source: bp42
+  ref: 2.3.42.11-13
+  quote: this is your disciple Bhārgava who was treated on a par with your sons.
+- id: fee
+  claim: And his return gift to his teacher was to cut off that teacher's son's tusk.
+  source: bp42
+  ref: 2.3.42.11-13
+  quote: he has now given you the requisite fees viz. he has chopped off your own son’s tusk
+- id: leaving
+  claim: She said she would go to her father's house and take both her sons.
+  source: bp42
+  ref: 2.3.42.15
+  quote: I shall go to the abode of my own father accompanied by both of my sons.
+- id: silent
+  claim: Shiva said nothing, and in his mind called Krishna.
+  source: bp42
+  ref: 2.3.42.17-18
+  quote: did not utter any word good or bad, O lord of the Earth. He mentally remembered lord Kṛṣṇa
+- id: radhacame
+  claim: Krishna came, and Radha with him.
+  source: bp42
+  ref: 2.3.42.21-23
+  quote: The glorious unvanquished lord was accompanied by Rādhā and Śrīdāman.
+- id: cheek
+  claim: Radha took Ganesha on her lap and touched his cheek.
+  source: bp42
+  ref: 2.3.42.51-52
+  quote: Rādhā placed Gajānana on her lap, sniffed at his head and touched his cheeks with her hand.
+- id: healed
+  claim: At her touch the wound healed.
+  source: bp42
+  ref: 2.3.42.52
+  quote: Immediately after being touched, the wound in the cheek healed completely.
+- id: appeased
+  claim: Radha calmed Parvati, and she was glad again.
+  source: bp42
+  ref: 2.3.42.53
+  quote: On being appeased by Rādhā, Pārvatī became delighted.
+- id: feet
+  claim: Parashurama had fallen at Parvati's feet; she raised him.
+  source: bp42
+  ref: 2.3.42.53
+  quote: With her hand, she lifted up Rāma who had fallen at her feet.
+- id: lap
+  claim: Parvati took Parashurama on her lap.
+  source: bp42
+  ref: 2.3.42.54
+  quote: Pārvatī placed him on her lap and became extremely pleased after sniffing at his head.
+- id: name
+  claim: From this he is Ekadanta, the one with a single tusk.
+  source: bp42
+  ref: 2.3.42.39
+  quote: Today, O gentle lady, he has been made Ekadanta.
+people:
+- name: Ganesha
+  wants: that no one disturbs his parents; then, that his father's gift is not made worthless
+  knows: that he is stronger; whose axe it is
+  says:
+  - O great Sir, stay for a while. (2.3.41.34)
+- name: Parashurama
+  wants: to bow to the teacher by whose favour he won
+  fears: for his life, in the waters
+  does_not_know: that the one he hurts takes the blow for the sake of the teacher they share
+  says:
+  - they are the parents of all the worlds, Pārvatī and Parameśvara (2.3.41.50)
+- name: Parvati
+  wants: that someone take her son's side
+  knows: that Shiva had treated the disciple like a son
+  says:
+  - I shall go to the abode of my own father accompanied by both of my sons. (2.3.42.15)
+- name: Shiva
+  wants: peace between a son and a disciple
+  says:
+  - nothing; he remembers Krishna (2.3.42.17-18)
+variants:
+- what: How the tusk broke. Another well-known tradition has Ganesha break it himself to write the Mahabharata for Vyasa.
+  sources: [bp42, wa]
+  choice: The Brahmanda Purana's telling; the script calls it one story (एक कथा) and never says it is the only one.
+- what: Hand or trunk. The translation has Ganesha lift Parashurama with his hand (nijakarena in the Sanskrit); popular versions say trunk.
+  sources: [bp41, gm]
+  choice: The words only say he lifted him; the picture uses his hand.
+- what: Which tusk. The text says the left one; images differ.
+  sources: [bp42, gm]
+  choice: The words do not name the side; the picture follows the text.
+not_in_source:
+- that Ganesha says anything about the axe (his reason is the narrator's)
+- that Parashurama apologises in words
+- that the broken tusk is ever restored; only the wound on the cheek heals
+- that Krishna names a guilty one
+verdict: go
+why: Something every viewer has seen all their life, with a choice behind it that can be told in one line, and a mother's anger that ends in an embrace.

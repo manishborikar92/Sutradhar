@@ -1,0 +1,216 @@
+title: चार अंगुल ऊपर
+language: hi
+about: A man whose word is always believed spends it once, and hides the truth in one word under his breath.
+characters:
+- id: yudhishthira
+  want: to win without lying
+  change: the man whose wheels never touched the ground leaves tracks like everyone else
+- id: drona
+  want: to know whether his son is alive
+  change: he believes the one man he trusts, and puts down his bow
+- id: krishna
+  want: to stop the slaughter of the army
+  change: 'none: he gives his reason and leaves the choice'
+- id: bhima
+  want: to make Drona stop
+  change: his own shout was not enough; he needs his brother's name
+- id: arjuna
+  want: his teacher alive
+  change: he shouts for his teacher and is not heard
+kept_back:
+- facts:
+  - elephant
+  - under
+  - wpunder
+  until: m8
+scenes:
+- beat: a chariot comes down
+  emotion: 0.1
+  intensity: 0.6
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    yudhishthira:
+    - calm
+  moments:
+  - id: m1
+    say: युधिष्ठिर का रथ, ज़मीन से चार अंगुल ऊपर चलता था। फिर उन्होंने एक बात कही, और पहिये धूल में उतर आए। ऐसा क्या कह दिया था?
+    kind: claim
+    facts:
+    - float
+    - touch
+    direction: intrigued
+    show: the horses' hooves and the wheels pass over the dust and leave no track; a thin band of light runs under them
+    hold: 0.8
+- beat: only one piece of news can stop the teacher
+  emotion: -0.4
+  intensity: 0.7
+  colors:
+  - '#2B0F0A'
+  - '#C8552B'
+  feel:
+    drona:
+    - fierce
+    krishna:
+    - grave
+    bhima:
+    - ashamed
+  moments:
+  - id: m2
+    say: महाभारत के युद्ध में, पांडवों के अपने गुरु द्रोण, उन्हीं की सेना मिटा रहे थे।
+    kind: claim
+    facts:
+    - teacher
+    - otherside
+    - carnage
+    show: one old white-bearded archer on a chariot, and a whole line of shields falling back from him
+  - id: m3
+    say: कृष्ण बोले, ये तभी रुकेंगे, जब सुनेंगे कि इनका बेटा अश्वत्थामा मारा गया।
+    kind: claim
+    facts:
+    - laysdown
+    - willcease
+    - falsely
+  - id: m4
+    say: बेटा तो ज़िंदा था। फिर भी भीम ने, यही पुकार दिया।
+    kind: claim
+    facts:
+    - untrue
+    - falsely
+    - bashful
+    - shout
+    show: far behind Drona his son is fighting, alive; Bhima shouts with his eyes on the ground
+    hold: 0.4
+- beat: he asks the one man who does not lie
+  emotion: -0.5
+  intensity: 0.8
+  colors:
+  - '#1C1420'
+  - '#B98A4A'
+  feel:
+    drona:
+    - shaken
+    - hoping
+    krishna:
+    - urgent
+    yudhishthira:
+    - afraid
+    - torn
+  moments:
+  - id: m5
+    say: पर द्रोण को यक़ीन नहीं हुआ। युधिष्ठिर कभी झूठ नहीं बोलते थे। तो गुरु ने उन्हीं से पूछा, क्या मेरा बेटा सचमुच मारा गया?
+    kind: claim
+    facts:
+    - disbelief
+    - nolie
+    - onlyhim
+    - asked
+    show: across the whole battlefield the old man looks at the one chariot that does not touch the ground; Yudhishthira cannot meet his eyes
+    hold: 1.0
+  - id: m6
+    say: कृष्ण ने युधिष्ठिर से कहा, द्रोण आधा दिन और लड़े, तो सेना नहीं बचेगी। जान बचाने के लिए बोला झूठ, पाप नहीं।
+    kind: claim
+    facts:
+    - halfday
+    - savelife
+  - id: m7
+    say: युधिष्ठिर झूठ से डरते थे। पर जीतना भी चाहते थे।
+    kind: claim
+    facts:
+    - torn
+    show: his fingers close on the chariot rail; below him the wheels still hang in the air
+    hold: 1.4
+- beat: one word under the breath
+  emotion: -0.7
+  intensity: 1.0
+  colors:
+  - '#17120F'
+  - '#8C6A45'
+  feel:
+    yudhishthira:
+    - guilt
+    drona:
+    - broken
+  moments:
+  - id: m8
+    say: वो बोले, अश्वत्थामा मारा गया। फिर होंठों में ही, एक शब्द और जोड़ा। हाथी।
+    kind: claim
+    facts:
+    - said
+    - under
+    - wpunder
+    direction: hushed
+    show: his lips barely move on the last word; the old man has already turned away
+    hold: 1.0
+  - id: m9
+    say: भीम ने एक हाथी मारा था। उसका नाम भी अश्वत्थामा था।
+    kind: claim
+    facts:
+    - elephant
+    show: a great grey side lying still behind the lines, a bell on its neck
+    hold: 0.4
+  - id: m10
+    show: the band of light under the wheel grows thin, and goes out; the rim meets the dust
+    hold: 1.8
+  - id: m11
+    say: और रथ ने, ज़मीन छू ली।
+    kind: claim
+    facts:
+    - float
+    - touch
+    hold: 0.8
+- beat: what it cost
+  emotion: -0.9
+  intensity: 0.8
+  colors:
+  - '#2A1608'
+  - '#F0C878'
+  feel:
+    drona:
+    - emptied
+    - at peace
+    bhima:
+    - hard
+    arjuna:
+    - pleading
+    yudhishthira:
+    - silent
+  moments:
+  - id: m12
+    say: द्रोण लड़ते रहे, पर पहले जैसे नहीं। तब भीम ने कहा, ये ख़ुद युधिष्ठिर ने बताया है।
+    kind: claim
+    facts:
+    - weaker
+    - kingsaid
+  - id: m13
+    say: गुरु ने धनुष रख दिया। बेटे का नाम पुकारा, और ध्यान में बैठ गए।
+    kind: claim
+    facts:
+    - bowdown
+    - callsson
+    - sits
+    hold: 0.6
+  - id: m14
+    say: एक योद्धा तलवार लेकर दौड़ा। अर्जुन चिल्लाए, गुरु को मत मारो!
+    kind: claim
+    facts:
+    - sword
+    - alive
+  - id: m15
+    show: a light rises where he sat, as if the sky had two suns; when it fades the seat is empty and the bow lies across it
+    hold: 2.0
+  - id: m16
+    say: पर गुरु देह छोड़ चुके थे।
+    kind: claim
+    facts:
+    - heaven
+    - suns
+    - unaware
+    hold: 0.8
+  - id: m17
+    say: उन्हें बचाने के लिए, एक शब्द काफ़ी था। युधिष्ठिर ने वो शब्द कहा भी था। पर होंठों में।
+    kind: telling
+    direction: softly
+    show: his chariot moves off, and for the first time it leaves two tracks behind it in the dust
+    hold: 2.0

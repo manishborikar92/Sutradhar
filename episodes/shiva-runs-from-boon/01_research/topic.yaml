@@ -1,0 +1,158 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: shiva-runs-from-boon
+    title_en: The Day Shiva Ran From His Own Boon
+    title_hi: जब शिव अपने ही वरदान से भागे
+    aliases:
+    - Vrikasura
+    - वृकासुर
+    - Bhasmasur
+    - भस्मासुर
+    - Bhasmasura
+    - शिव और भस्मासुर
+    kind: purana
+    anchors:
+    - text: bhagavata-purana
+      start: 10.88.13
+      end: 10.88.40
+      edition: BBT translation
+    characters:
+    - Shiva|शिव
+    - Vrikasura|वृकासुर
+    - Vishnu|विष्णु
+    - Narada|नारद
+    events:
+    - Vrika asks Narada which god is quickest to please, and Narada names Shiva
+    - At Kedara he offers his own flesh to the fire, and on the seventh day lifts a blade to his own head
+    - Shiva rises from the fire, stops him and offers any boon
+    - He asks that whoever's head he touches shall die, and Shiva, troubled, still grants it
+    - The demon reaches for Shiva's own head to test it, and Shiva flees across earth and sky
+    - No god can help; at Vaikuntha Vishnu comes out as a young student
+    - The boy says Shiva's word cannot be trusted, so test it on your own head
+    - Vrika puts his hand on his head, and it bursts as if struck by lightning
+    synopsis: A demon wants the fastest god, and Narada sends him to Shiva. He burns his own flesh, and is about
+      to cut off his head when Shiva stops him and offers a boon. He asks that any head he touches shall perish.
+      Shiva is uneasy, but his word is given. The demon at once reaches for Shiva's head. Shiva runs through the
+      worlds, and no god can help. Vishnu, as a boy student, gently says the boon must be false; try it on yourself.
+      The demon does, and falls dead.
+    notes: Begin on Shiva running; go back to the fire; stop as the hand comes down on the demon's own head, with
+      one line from Vishnu.
+  hook: शिव ने एक असुर को वरदान दिया, और उसी पल उन्हें उससे जान बचाकर भागना पड़ा। ऐसा क्या माँगा था उसने?
+  choice: Shiva feels the danger and still keeps his word, and pays by running for his life from his own gift. The
+    demon chooses to test it on the giver, and dies of it.
+  interest:
+  - signal: Hindi Short titled "भगवान शिव इस असुर से डर कर क्यों भागे ?" by Factogram, 28,495,408 views, published
+      27 July 2022
+    source: https://socialcounts.org/youtube-video-analytics/--iQVp4Xtfs
+  - signal: Folk dances and dance poses in Bhojpuri and Himachali tradition carry the Bhasmasura story
+    source: https://en.wikipedia.org/wiki/Bhasmasura
+  - signal: Gupta Dham cave in Rohtas, Bihar, a Shiva pilgrim site, is tied to Bhasmasura in local folklore
+    source: https://en.wikipedia.org/wiki/Gupta_Dham
+  sources:
+  - title: Srimad Bhagavatam 10.88 (BBT)
+    ref: 10.88.21
+    url: https://vedabase.io/en/library/sb/10/88/
+    quote: May death come to whomever I touch upon the head with my hand.
+    primary: true
+  - title: Srimad Bhagavatam 10.88, Shiva flees
+    ref: 10.88.24
+    url: https://vedabase.io/en/library/sb/10/88/
+    quote: As the demon pursued him, Lord Śiva fled swiftly from his abode in the north, shaking with terror.
+    primary: true
+  - title: Srimad Bhagavatam 10.88, the end of the demon
+    ref: 10.88.36
+    url: https://vedabase.io/en/library/sb/10/88/
+    quote: Instantly his head shattered as if struck by a lightning bolt, and the demon fell down dead.
+    primary: true
+  - title: Bhagavata Purana, God Rudra Saved (second translation)
+    ref: 10.88.21
+    url: https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128969.html
+    quote: May every body die on whose head I shall lay my palm.
+    primary: true
+  risks:
+  - The famous version (name Bhasmasura, Mohini dancing, turning to ash) is not here. In the text he is Vrika, Vishnu
+    is a boy student, and the head bursts. Viewers will say "where is Mohini"; the film should use that as its surprise.
+  - Shiva shaking with terror, in a Vaishnava text, can offend Shiva devotees. Show him as bound by his word, never
+    as a coward or a fool.
+  - Vishnu wins by speaking ill of Shiva and lying. Make plain it is a trick.
+  - The text says the demon also desired Gauri. Leave it out or keep it to a hint.
+  - Self-cutting before the fire should be left to a line and a blade held back, not shown.
+  - Told very often already, so the picture and the untold details have to carry it.
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 3
+  ok: true
+  why:
+  - place 3 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 3.5
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 4
+  ok: true
+  why:
+  - place 4 for a fresh reader
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 4.5
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 5
+  ok: true
+  why:
+  - place 5 for a fresh reader
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 9.5
+  ok: true
+  why:
+  - place 6 for a fresh reader
+  - '+2.5: mahabharata used in 5 recent film(s)'
+  - '+1: lead(s) [''yudistir''] in a recent film'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganga-seven-sons (same story)'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kumbhakarna-loyal-brother (same story)'

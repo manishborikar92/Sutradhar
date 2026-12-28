@@ -1,0 +1,86 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 0f905eca8e29
+  by: a clean helper
+  keep: boy
+  why: A killer even Shiva has to run from is stopped by a small student with one question. I need to know what that
+    question was, and I cannot guess it from the first words.
+  expects:
+    hand: Shiva runs, then someone, probably Vishnu, tricks the demon into touching his own head. The danger is clear
+      and quick, but 'who will stop him' feels like a story I already know.
+    rescue: The demon asks for the power to kill by touch and turns it on Shiva. The question is about the boon, which
+      I would guess at once, and the opening takes a moment to follow.
+    boy: The boy flatters or doubts the demon until he tests the hand on his own head. I would stay to hear the exact
+      question, though it does give away that the demon gets stopped.
+script: e9ab71e1c044
+round: 4
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I want to hear the one question a small student could ask that stops a demon even Shiva had to run from.
+  expect: The film goes back to how the demon won the boon, then the boy asks something like 'have you tested it on
+    yourself?' and the demon touches his own head and dies; I half remember Bhasmasura ending that way, with Mohini's
+    dance, and I suspect the boy is Vishnu in disguise, so only the exact words of the question hold me and a long
+    backstory would lose me.
+- after: m4
+  stay: true
+  why: I want to know what single question a small student could ask that stops an asura even Shiva is running from.
+  expect: Shiva, moved by the penance, offers a boon, the asura asks for the killing touch and at once tries it on
+    Shiva, who runs until the student steps into the road. I already know the boon and the chase from the opening,
+    so this penance part is only filling in and must be quick; I also already guess that the student is a god in disguise,
+    probably Vishnu, and that the question will get the asura to put his hand on his own head.
+- after: m8
+  stay: true
+  why: I need to hear the one question a small student asks that can stop a demon even Shiva has to run from.
+  expect: Shiva runs with the demon behind him until the boy with the grass meets them on the road and asks something
+    that makes the demon doubt the boon and put his hand on his own head, so he dies by it; I can already guess that
+    ending, and that the boy is a god in disguise, probably Vishnu, but not the exact words of the question.
+- after: m13
+  stay: false
+  why: The one question the film promised me, what the student asked, has just been answered, and since I was told
+    at the start that it stopped the demon, I already know he will touch his own head and die.
+  expect: The demon, full of doubt, puts his hand on his own head and burns to ash; Shiva is safe, and the boy turns
+    out to be Vishnu in disguise. I think I was not meant to be sure of either yet, but the opening gave away that
+    the demon is stopped, the rule about the hand on the head makes the trick plain as soon as the boy says to test
+    it, and a calm unarmed boy appearing from nowhere is obviously a god. Who the boy is remains the only thing unsaid,
+    and I have guessed it.
+whole:
+  retell: 'A demon about to cut off his own head for Shiva is stopped by Shiva, who catches his hands and grants him
+    a boon: whoever''s head he touches dies. He tries it on Shiva at once and chases him to the end of earth and sky,
+    until a small student asks whether he has ever tested it and suggests his own head. He hesitates, does it, and
+    is dust; the student was Vishnu, and this time nobody was there to catch the demon''s hands.'
+  chooser: Shiva sees the danger and still keeps his word, at the cost of being hunted by his own boon; the demon
+    then chooses to test his hand on his own head and pays with his life.
+  over_at: m17
+  cut:
+  - line: m16
+    why: Only its first sentence, 'वरदान सच्चा था', can go, because the white light and the dust have just shown it;
+      the Vishnu reveal must stay.
+  confusing:
+  - line: m15
+    why: In line 14 he stops as if he senses the danger, then he puts the hand on his head anyway with no thought
+      or push shown, so the decisive act is left for me to explain.
+  out_of_place: []
+  missing:
+  - 'What tips the demon from hesitation to doing it: pride, doubt of Shiva, or fear of looking a fool.'
+  - Why he wants the power to kill at all, since he goes from offering his own head to asking for death with no motive
+    given.
+  shape:
+    opening: statement
+    turn: reversal
+    ending: picture
+  verdict: tell
+  why: The chain is clear and causal, and the last line turns the caught wrists of line 4 into a real ending, which
+    outweighs the thinly motivated final act.
+invented: []
+answers:
+  left-m13: 'From here the viewer waits for his hand to move, not for news: the longest silence of the film is the
+    hand turning towards his own head.'
+  cut-m16: The line says that Shiva's word held, which matters as much as the demon's end; without it the boy's doubt
+    would stand as true.
+  confusing-m15: The text says he did it in utter forgetfulness; the pause before it is the doubt the boy has put
+    in him, and the doubt is what moves the hand.
+  missing-1: 'The doubt itself tips him: a boon he has never tested, and a boy who smiles at it.'
+  missing-2: The text gives him no reason but wanting power at once, and the film does not make one up.

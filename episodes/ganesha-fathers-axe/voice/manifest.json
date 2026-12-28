@@ -1,0 +1,1510 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-b2e5629a860a.mp3",
+   "key": "b2e5629a860ac04827b1d89b4a9b7ac12b95ba249e109a8943074a53aa125088",
+   "text": "गणेश जी की मूर्ति में, एक दाँत टूटा होता है। जिस वार से टूटा, गणेश उसे रोक सकते थे। फिर रोका क्यों नहीं?",
+   "chars": 104,
+   "duration": 9.36,
+   "lead": 0.12,
+   "tail": 0.3,
+   "peak_dbfs": -4.22,
+   "rate": 4.7,
+   "words": [
+    [
+     "गणेश",
+     0.24,
+     0.56
+    ],
+    [
+     "जी",
+     0.64,
+     0.72
+    ],
+    [
+     "की",
+     0.8,
+     0.88
+    ],
+    [
+     "मूर्ति",
+     1.04,
+     1.36
+    ],
+    [
+     "में",
+     1.44,
+     2.0
+    ],
+    [
+     "एक",
+     2.04,
+     2.24
+    ],
+    [
+     "दाँत",
+     2.4,
+     2.72
+    ],
+    [
+     "टूटा",
+     2.8,
+     3.04
+    ],
+    [
+     "होता",
+     3.08,
+     3.32
+    ],
+    [
+     "है",
+     3.36,
+     4.08
+    ],
+    [
+     "जिस",
+     4.16,
+     4.32
+    ],
+    [
+     "वार",
+     4.48,
+     4.72
+    ],
+    [
+     "से",
+     4.8,
+     4.88
+    ],
+    [
+     "टूटा",
+     4.96,
+     5.76
+    ],
+    [
+     "गणेश",
+     5.84,
+     6.16
+    ],
+    [
+     "उसे",
+     6.2,
+     6.4
+    ],
+    [
+     "रोक",
+     6.48,
+     6.64
+    ],
+    [
+     "सकते",
+     6.72,
+     6.96
+    ],
+    [
+     "थे",
+     7.0,
+     7.6
+    ],
+    [
+     "फिर",
+     7.68,
+     7.92
+    ],
+    [
+     "रोका",
+     8.32,
+     8.56
+    ],
+    [
+     "क्यों",
+     8.64,
+     8.773
+    ],
+    [
+     "नहीं",
+     8.8,
+     9.36
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "x9Qkj4NMV8z7GwqJLrWs",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d9af191007707661b3ba21b3772173be4bfbd71be532c92f848cbad961022e04",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation ZIw1zHTddgWNIBnDdEFy, default settings, one take, 116 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-201f54c68503.mp3",
+   "key": "201f54c68503585d79b0653ccc6fd31b915a233200106f3445f8df541a2c9056",
+   "text": "एक कथा है। परशुराम युद्ध जीतकर, अपने गुरु शिव को प्रणाम करने, कैलास पहुँचे।",
+   "chars": 75,
+   "duration": 7.04,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -4.14,
+   "rate": 5.33,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.32
+    ],
+    [
+     "कथा",
+     0.48,
+     0.8
+    ],
+    [
+     "है",
+     0.84,
+     1.36
+    ],
+    [
+     "परशुराम",
+     1.68,
+     2.32
+    ],
+    [
+     "युद्ध",
+     2.48,
+     2.72
+    ],
+    [
+     "जीतकर",
+     2.8,
+     3.6
+    ],
+    [
+     "अपने",
+     3.68,
+     3.96
+    ],
+    [
+     "गुरु",
+     4.0,
+     4.24
+    ],
+    [
+     "शिव",
+     4.4,
+     4.64
+    ],
+    [
+     "को",
+     4.68,
+     4.8
+    ],
+    [
+     "प्रणाम",
+     4.88,
+     5.2
+    ],
+    [
+     "करने",
+     5.28,
+     5.92
+    ],
+    [
+     "कैलास",
+     5.96,
+     6.32
+    ],
+    [
+     "पहुँचे",
+     6.4,
+     7.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zT8WLk9ucjOzs0Q6Khop",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cc48b8c53658bda31a83ceb3222d563ce3e3178bba5df084f3d5db99e345b98f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation MTtI8BO86APNuXvQBOP7, default settings, one take, 75 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-9f5058c87a8d.mp3",
+   "key": "9f5058c87a8d16699705e80e1a468b7887e9e06ea3befc549c44ce7efb2476d2",
+   "text": "दरवाज़े पर गणेश ने कहा, ज़रा रुकिए, माता पिता आराम कर रहे हैं।",
+   "chars": 62,
+   "duration": 5.28,
+   "lead": 0.04,
+   "tail": 0.26,
+   "peak_dbfs": -2.66,
+   "rate": 5.82,
+   "words": [
+    [
+     "दरवाज़े",
+     0.0,
+     0.48
+    ],
+    [
+     "पर",
+     0.56,
+     0.72
+    ],
+    [
+     "गणेश",
+     0.8,
+     1.12
+    ],
+    [
+     "ने",
+     1.147,
+     1.2
+    ],
+    [
+     "कहा",
+     1.28,
+     1.8
+    ],
+    [
+     "ज़रा",
+     2.08,
+     2.28
+    ],
+    [
+     "रुकिए",
+     2.32,
+     3.12
+    ],
+    [
+     "माता",
+     3.2,
+     3.48
+    ],
+    [
+     "पिता",
+     3.52,
+     3.84
+    ],
+    [
+     "आराम",
+     4.08,
+     4.4
+    ],
+    [
+     "कर",
+     4.48,
+     4.56
+    ],
+    [
+     "रहे",
+     4.6,
+     4.8
+    ],
+    [
+     "हैं",
+     4.84,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "82vrBSTiYtA1tGfJZCq1",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9739289ed0e04f39889e84bd0657f21cced600fc40c124ae8ca9850a1997c14b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation FJvB7VrxoBCiLIA9EcYk, default settings, one take, 62 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-75c037d490b6.mp3",
+   "key": "75c037d490b6947330c8e14280e3d4970e24c34f4ea3df7e99689609054badad",
+   "text": "परशुराम बोले, वो तो सारे जग के माता पिता हैं। मैं अंदर जाऊँगा।",
+   "chars": 62,
+   "duration": 5.28,
+   "lead": 0.08,
+   "tail": 0.2,
+   "peak_dbfs": -2.42,
+   "rate": 5.2,
+   "words": [
+    [
+     "परशुराम",
+     0.08,
+     0.56
+    ],
+    [
+     "बोले",
+     0.6,
+     1.16
+    ],
+    [
+     "वो",
+     1.44,
+     1.6
+    ],
+    [
+     "तो",
+     1.68,
+     1.92
+    ],
+    [
+     "सारे",
+     2.0,
+     2.4
+    ],
+    [
+     "जग",
+     2.56,
+     2.72
+    ],
+    [
+     "के",
+     2.8,
+     2.88
+    ],
+    [
+     "माता",
+     2.96,
+     3.2
+    ],
+    [
+     "पिता",
+     3.28,
+     3.52
+    ],
+    [
+     "हैं",
+     3.56,
+     4.16
+    ],
+    [
+     "मैं",
+     4.24,
+     4.36
+    ],
+    [
+     "अंदर",
+     4.4,
+     4.64
+    ],
+    [
+     "जाऊँगा",
+     4.68,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "LDbWNgVVvxhHoWw7Ijml",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cdf755f296544e9a2b0add982834bddc941eff08a9f08afbd36e8fd0eef2bb7c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation 8EayK3jBbNoQnxRpEnKF, default settings, one take, 70 credits",
+   "direction": "proud",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-3f7b97559d70.mp3",
+   "key": "3f7b97559d708d260341f2b2eae76ede025b0573d278114570d4da2b2fc58930",
+   "text": "गणेश ने रास्ता रोका, तो परशुराम ने फरसा उठा लिया।",
+   "chars": 49,
+   "duration": 4.0,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -4.49,
+   "rate": 5.91,
+   "words": [
+    [
+     "गणेश",
+     0.0,
+     0.4
+    ],
+    [
+     "ने",
+     0.48,
+     0.56
+    ],
+    [
+     "रास्ता",
+     0.64,
+     1.0
+    ],
+    [
+     "रोका",
+     1.04,
+     1.6
+    ],
+    [
+     "तो",
+     1.76,
+     1.92
+    ],
+    [
+     "परशुराम",
+     1.96,
+     2.48
+    ],
+    [
+     "ने",
+     2.56,
+     2.76
+    ],
+    [
+     "फरसा",
+     2.88,
+     3.2
+    ],
+    [
+     "उठा",
+     3.24,
+     3.44
+    ],
+    [
+     "लिया",
+     3.48,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gyqkGOvyGmD1Cyvd7llC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "610861c4cd4a7074d8f1d7cbc05d0b7f9765b8f7e3855803a6a953edd48fb8c5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation zCNOMP9oinejJUds9LYi, default settings, one take, 49 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-fc1bb726f13c.mp3",
+   "key": "fc1bb726f13c437d3336e1bff4e31075bfcd31bda9c821a6f6daf6a9c6f4b1e6",
+   "text": "और गणेश ने, परशुराम को ही उठा लिया।",
+   "chars": 35,
+   "duration": 2.96,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -3.67,
+   "rate": 6.49,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.2
+    ],
+    [
+     "गणेश",
+     0.24,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     1.08
+    ],
+    [
+     "परशुराम",
+     1.28,
+     1.84
+    ],
+    [
+     "को",
+     1.88,
+     1.96
+    ],
+    [
+     "ही",
+     2.0,
+     2.08
+    ],
+    [
+     "उठा",
+     2.12,
+     2.32
+    ],
+    [
+     "लिया",
+     2.4,
+     3.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "t390sVLQhW81dvot5OqK",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fc7ef1093430e673835c5c459ffcd89eb8468e248bd418dde6302f6877392ada",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation a8FHZcGMSpzde0kbHWXm, default settings, one take, 35 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-c909d8640eb8.mp3",
+   "key": "c909d8640eb8724793101075c3d4ccf1da2a6dd2fc1db10a9418c69d269dce89",
+   "text": "सारे लोक घुमाकर, वापस वहीं खड़ा कर दिया, जैसे कुछ हुआ ही न हो।",
+   "chars": 62,
+   "duration": 5.44,
+   "lead": 0.0,
+   "tail": 0.32,
+   "peak_dbfs": -3.44,
+   "rate": 5.47,
+   "words": [
+    [
+     "सारे",
+     0.0,
+     0.4
+    ],
+    [
+     "लोक",
+     0.48,
+     0.72
+    ],
+    [
+     "घुमाकर",
+     0.76,
+     1.68
+    ],
+    [
+     "वापस",
+     1.76,
+     2.16
+    ],
+    [
+     "वहीं",
+     2.24,
+     2.48
+    ],
+    [
+     "खड़ा",
+     2.56,
+     2.72
+    ],
+    [
+     "कर",
+     2.8,
+     2.88
+    ],
+    [
+     "दिया",
+     2.96,
+     3.6
+    ],
+    [
+     "जैसे",
+     3.68,
+     3.96
+    ],
+    [
+     "कुछ",
+     4.0,
+     4.24
+    ],
+    [
+     "हुआ",
+     4.48,
+     4.72
+    ],
+    [
+     "ही",
+     4.76,
+     4.84
+    ],
+    [
+     "न",
+     4.88,
+     4.96
+    ],
+    [
+     "हो",
+     5.0,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "MkZo3zFgcLpi45uaPGvN",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d1d17bd40d38af09b5ad6e9cc19145543abfc745d5439de3b57065f2d4352e54",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation AGtQXvgh0fWkdS06ocNh, default settings, one take, 62 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-e7ae1ee121b4.mp3",
+   "key": "e7ae1ee121b45f2e422dcf6621c3af6610817e42ccc6d08a16d5f3434b65a520",
+   "text": "हारे हुए परशुराम ने, ग़ुस्से में फरसा फेंक दिया।",
+   "chars": 48,
+   "duration": 3.76,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -3.0,
+   "rate": 5.81,
+   "words": [
+    [
+     "हारे",
+     0.0,
+     0.32
+    ],
+    [
+     "हुए",
+     0.4,
+     0.64
+    ],
+    [
+     "परशुराम",
+     0.68,
+     1.2
+    ],
+    [
+     "ने",
+     1.28,
+     1.84
+    ],
+    [
+     "ग़ुस्से",
+     1.92,
+     2.28
+    ],
+    [
+     "में",
+     2.32,
+     2.56
+    ],
+    [
+     "फरसा",
+     2.64,
+     2.96
+    ],
+    [
+     "फेंक",
+     3.0,
+     3.2
+    ],
+    [
+     "दिया",
+     3.24,
+     3.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "RLSPYDixZGOKWFT5u72i",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b20f0f5048990cf3aa0ad10a6d33c4722d43d17f1938e0872062aad1cd9ce522",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation bxFFkBX0He58ne4D7u5T, default settings, one take, 48 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-fd7e939253bb.mp3",
+   "key": "fd7e939253bb5b973fc8f2b99e2dbe385e46aaad379bf32b5fa1b6c897e8d1ac",
+   "text": "गणेश ने फरसे को देखा, और अपना दाँत आगे कर दिया।",
+   "chars": 47,
+   "duration": 4.24,
+   "lead": 0.24,
+   "tail": 0.36,
+   "peak_dbfs": -5.5,
+   "rate": 6.32,
+   "words": [
+    [
+     "गणेश",
+     0.24,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     0.8
+    ],
+    [
+     "फरसे",
+     0.88,
+     1.2
+    ],
+    [
+     "को",
+     1.24,
+     1.36
+    ],
+    [
+     "देखा",
+     1.4,
+     2.24
+    ],
+    [
+     "और",
+     2.28,
+     2.4
+    ],
+    [
+     "अपना",
+     2.453,
+     2.76
+    ],
+    [
+     "दाँत",
+     2.88,
+     3.2
+    ],
+    [
+     "आगे",
+     3.24,
+     3.44
+    ],
+    [
+     "कर",
+     3.48,
+     3.56
+    ],
+    [
+     "दिया",
+     3.6,
+     4.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "kRVg4MbPafxkboHjuZIH",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c9a9bec19ed45d435919e38d728b44e94f2106f1f84adb797b2470ee9e779368",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation MxMpv8a0HkgvreiDcOHs, default settings, one take, 56 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-a7f7f07a63ae.mp3",
+   "key": "a7f7f07a63ae59817effd805c50f59efb37aa6281d897b15ffc6f8c116fba9bd",
+   "text": "दाँत कटकर गिरा, जैसे कोई पहाड़ टूटा हो।",
+   "chars": 39,
+   "duration": 3.68,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -1.56,
+   "rate": 5.29,
+   "words": [
+    [
+     "दाँत",
+     0.0,
+     0.48
+    ],
+    [
+     "कटकर",
+     0.64,
+     1.04
+    ],
+    [
+     "गिरा",
+     1.08,
+     1.76
+    ],
+    [
+     "जैसे",
+     1.84,
+     2.12
+    ],
+    [
+     "कोई",
+     2.16,
+     2.4
+    ],
+    [
+     "पहाड़",
+     2.48,
+     2.88
+    ],
+    [
+     "टूटा",
+     2.96,
+     3.2
+    ],
+    [
+     "हो",
+     3.28,
+     3.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Lp9Mgh1VBBF7ywbqsAjr",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5df57d8ebf37ac9dffd0c7c25d9ec0390fb4c5d0f01820fa27652ecf8c30f08f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation rmIf8mawg6fj8nLTNrXf, default settings, one take, 39 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-b03fd8a9206a.mp3",
+   "key": "b03fd8a9206a90adf4d5fa6b4eecf68ce73d86cd782e81adb44641201eba9107",
+   "text": "पार्वती बाहर आईं, तो भड़क उठीं। शिव से बोलीं, जिसे आपने बेटे जैसा रखा, उसी ने हमारे बेटे का दाँत काट दिया!",
+   "chars": 106,
+   "duration": 7.92,
+   "lead": 0.1,
+   "tail": 0.32,
+   "peak_dbfs": -2.0,
+   "rate": 6.0,
+   "words": [
+    [
+     "पार्वती",
+     0.08,
+     0.48
+    ],
+    [
+     "बाहर",
+     0.64,
+     0.92
+    ],
+    [
+     "आईं",
+     0.96,
+     1.44
+    ],
+    [
+     "तो",
+     1.493,
+     1.6
+    ],
+    [
+     "भड़क",
+     1.68,
+     1.92
+    ],
+    [
+     "उठीं",
+     1.96,
+     2.64
+    ],
+    [
+     "शिव",
+     2.72,
+     2.88
+    ],
+    [
+     "से",
+     2.92,
+     3.04
+    ],
+    [
+     "बोलीं",
+     3.08,
+     3.68
+    ],
+    [
+     "जिसे",
+     3.76,
+     4.0
+    ],
+    [
+     "आपने",
+     4.08,
+     4.4
+    ],
+    [
+     "बेटे",
+     4.44,
+     4.68
+    ],
+    [
+     "जैसा",
+     4.72,
+     4.96
+    ],
+    [
+     "रखा",
+     5.04,
+     5.68
+    ],
+    [
+     "उसी",
+     5.72,
+     5.92
+    ],
+    [
+     "ने",
+     5.96,
+     6.08
+    ],
+    [
+     "हमारे",
+     6.12,
+     6.4
+    ],
+    [
+     "बेटे",
+     6.427,
+     6.6
+    ],
+    [
+     "का",
+     6.64,
+     6.8
+    ],
+    [
+     "दाँत",
+     6.88,
+     7.12
+    ],
+    [
+     "काट",
+     7.16,
+     7.28
+    ],
+    [
+     "दिया",
+     7.36,
+     7.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "qAniNSMC2VpRI3YQz9Th",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "90d04d2be1662cfdb34526236f18e6370ee17fec03ebd6648d549404e6ce1237",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation VI2QmTWuTdRlxKd0jFNZ, default settings, one take, 114 credits",
+   "direction": "angry",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-ed86ffbad7c0.mp3",
+   "key": "ed86ffbad7c029a418fb20808be01ce8bab05426ab299e8a496a2cc44ce005b9",
+   "text": "पर गणेश के चेहरे पर, कोई शिकायत नहीं थी।",
+   "chars": 40,
+   "duration": 3.44,
+   "lead": 0.04,
+   "tail": 0.26,
+   "peak_dbfs": -4.52,
+   "rate": 6.37,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.16
+    ],
+    [
+     "गणेश",
+     0.24,
+     0.56
+    ],
+    [
+     "के",
+     0.64,
+     0.8
+    ],
+    [
+     "चेहरे",
+     0.84,
+     1.12
+    ],
+    [
+     "पर",
+     1.2,
+     1.92
+    ],
+    [
+     "कोई",
+     2.0,
+     2.24
+    ],
+    [
+     "शिकायत",
+     2.32,
+     2.72
+    ],
+    [
+     "नहीं",
+     2.76,
+     2.92
+    ],
+    [
+     "थी",
+     2.96,
+     3.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dFglS3DcXxaLbgava3If",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "46301346de96ec0380a786a7ac304fb9f6a7750aa44d68096ba196489ff69f6e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation 44ml9THbYFYUjNZiM4Zq, default settings, one take, 40 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-554cde93a603.mp3",
+   "key": "554cde93a6033c175ee9fec82b1e907ab92e0347b4a85b604c240292bea3b82b",
+   "text": "उन्होंने वो फरसा पहचान लिया था। वो उनके पिता शिव का ही दिया हुआ था। पिता का दिया फरसा, ख़ाली कैसे जाने देते?",
+   "chars": 108,
+   "duration": 8.32,
+   "lead": 0.12,
+   "tail": 0.3,
+   "peak_dbfs": -5.66,
+   "rate": 5.7,
+   "words": [
+    [
+     "उन्होंने",
+     0.08,
+     0.48
+    ],
+    [
+     "वो",
+     0.52,
+     0.64
+    ],
+    [
+     "फरसा",
+     0.72,
+     1.04
+    ],
+    [
+     "पहचान",
+     1.12,
+     1.52
+    ],
+    [
+     "लिया",
+     1.6,
+     1.76
+    ],
+    [
+     "था",
+     1.84,
+     2.56
+    ],
+    [
+     "वो",
+     2.64,
+     2.72
+    ],
+    [
+     "उनके",
+     2.76,
+     3.04
+    ],
+    [
+     "पिता",
+     3.067,
+     3.28
+    ],
+    [
+     "शिव",
+     3.44,
+     3.6
+    ],
+    [
+     "का",
+     3.68,
+     3.76
+    ],
+    [
+     "ही",
+     3.8,
+     3.92
+    ],
+    [
+     "दिया",
+     3.96,
+     4.16
+    ],
+    [
+     "हुआ",
+     4.2,
+     4.4
+    ],
+    [
+     "था",
+     4.44,
+     5.04
+    ],
+    [
+     "पिता",
+     5.08,
+     5.36
+    ],
+    [
+     "का",
+     5.4,
+     5.52
+    ],
+    [
+     "दिया",
+     5.56,
+     5.76
+    ],
+    [
+     "फरसा",
+     5.84,
+     6.72
+    ],
+    [
+     "ख़ाली",
+     6.88,
+     7.16
+    ],
+    [
+     "कैसे",
+     7.2,
+     7.44
+    ],
+    [
+     "जाने",
+     7.48,
+     7.68
+    ],
+    [
+     "देते",
+     7.72,
+     8.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "FYtvEA92nGN1IeouP1Ai",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8f5be599a1a90ba28da374d6eb4f05d603b44eb220ab01eaced311abfd5cc38e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation vEmk4dRcIC6yHKnxY4ae, default settings, one take, 117 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-7dbb20d6774e.mp3",
+   "key": "7dbb20d6774e1bb901651ce4a835f97df332193032631cbc0bb9cfc8ccc6eeed",
+   "text": "परशुराम, पार्वती के पैरों में गिर पड़े।",
+   "chars": 39,
+   "duration": 2.96,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -4.77,
+   "rate": 6.06,
+   "words": [
+    [
+     "परशुराम",
+     0.0,
+     0.96
+    ],
+    [
+     "पार्वती",
+     1.04,
+     1.52
+    ],
+    [
+     "के",
+     1.56,
+     1.76
+    ],
+    [
+     "पैरों",
+     1.8,
+     2.08
+    ],
+    [
+     "में",
+     2.107,
+     2.2
+    ],
+    [
+     "गिर",
+     2.24,
+     2.4
+    ],
+    [
+     "पड़े",
+     2.44,
+     3.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "d5h1TQZsJhtFWBlhPk6B",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "51cf03bebfbc9107756f9e7db3e331448f89c12794caac9707744e76927db08f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation kd3gzQTYms1IvHsokJhP, default settings, one take, 39 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-1c720d861c57.mp3",
+   "key": "1c720d861c579b361280c801786f348afa0d78c7250542ba58267ea164a2a93d",
+   "text": "और उसी माँ ने, उन्हें बेटे की तरह गोद में बिठा लिया।",
+   "chars": 52,
+   "duration": 4.24,
+   "lead": 0.1,
+   "tail": 0.24,
+   "peak_dbfs": -4.8,
+   "rate": 5.38,
+   "words": [
+    [
+     "और",
+     0.08,
+     0.32
+    ],
+    [
+     "उसी",
+     0.4,
+     0.64
+    ],
+    [
+     "माँ",
+     0.72,
+     0.92
+    ],
+    [
+     "ने",
+     0.96,
+     1.36
+    ],
+    [
+     "उन्हें",
+     1.6,
+     1.96
+    ],
+    [
+     "बेटे",
+     2.08,
+     2.4
+    ],
+    [
+     "की",
+     2.44,
+     2.56
+    ],
+    [
+     "तरह",
+     2.6,
+     2.88
+    ],
+    [
+     "गोद",
+     3.04,
+     3.28
+    ],
+    [
+     "में",
+     3.32,
+     3.413
+    ],
+    [
+     "बिठा",
+     3.44,
+     3.68
+    ],
+    [
+     "लिया",
+     3.72,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "mipwtWdZv4DI0gQ76wcd",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fb3afde3a27631f71e2df2142e2532bd9549f0ef002c69352ed7880afa31915b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation 3xh1ZzmptFakyZiGXq0Q, default settings, one take, 61 credits",
+   "direction": "tender",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-390d8f0c5bfc.mp3",
+   "key": "390d8f0c5bfce5920c95186e9cdee17c205bfb27dcab10249acaf50c6f21075d",
+   "text": "पर दाँत टूटा ही रहा। इसीलिए गणेश कहलाए, एकदंत।",
+   "chars": 46,
+   "duration": 5.28,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.75,
+   "rate": 4.78,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.16
+    ],
+    [
+     "दाँत",
+     0.24,
+     0.72
+    ],
+    [
+     "टूटा",
+     0.88,
+     1.2
+    ],
+    [
+     "ही",
+     1.24,
+     1.32
+    ],
+    [
+     "रहा",
+     1.36,
+     1.96
+    ],
+    [
+     "इसीलिए",
+     2.24,
+     2.8
+    ],
+    [
+     "गणेश",
+     3.04,
+     3.36
+    ],
+    [
+     "कहलाए",
+     3.44,
+     4.12
+    ],
+    [
+     "एकदंत",
+     4.32,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "UyzAojox3I69wfMQMMv9",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e704710ce80a3b3f665f838c828ca122c91dc00cfe31f27b60e51e69ed379ca1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Td8Yx39C8mnQJ7osI5n3, generation nlbtmheM1VIZdfeYDMJb, default settings, one take, 46 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

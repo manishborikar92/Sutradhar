@@ -1,0 +1,258 @@
+story_id: mandavya-tries-dharma
+question: What had Mandavya done to be impaled though innocent, what did the god of justice answer him, and what became
+  of the judge?
+sources:
+- id: a107
+  title: The Mahabharata, Book 1, Adi Parva, Section CVII
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01108.htm
+  accessed: '2026-12-28'
+- id: a108
+  title: The Mahabharata, Book 1, Adi Parva, Section CVIII
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01109.htm
+  accessed: '2026-12-28'
+- id: a106
+  title: The Mahabharata, Book 1, Adi Parva, Section CVI
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m01/m01107.htm
+  accessed: '2026-12-28'
+- id: s67
+  title: The Mahabharata, Book 2, Sabha Parva, Section LXVII
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m02/m02067.htm
+  accessed: '2026-12-28'
+- id: wp
+  title: Vidura (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Vidura
+  accessed: '2026-12-28'
+facts:
+- id: vow
+  claim: Mandavya sat under a tree at his hermitage with his arms raised, keeping a vow of silence.
+  source: a107
+  ref: Adi Parva 107
+  quote: with his arms upraised in the observance of the vow of silence
+- id: robbers
+  claim: He had kept this up for years when robbers carrying loot came into his hermitage.
+  source: a107
+  ref: Adi Parva 107
+  quote: And as he sat there for years together, one day there came into his asylum a number of robbers
+- id: hid
+  claim: Afraid of the guards on their heels, the robbers hid the loot and themselves there.
+  source: a107
+  ref: Adi Parva 107
+  quote: hid their booty there, and in fear concealed themselves thereabout before the guards came
+- id: asked
+  claim: The king's guards asked him which way the thieves had gone.
+  source: a107
+  ref: Adi Parva 107
+  quote: O best of Brahmanas, which way have the thieves taken?
+- id: silent
+  claim: He did not answer them with a single word.
+  source: a107
+  ref: Adi Parva 107
+  quote: the ascetic, O king, said not a word, good or otherwise, in reply.
+- id: found
+  claim: The guards searched the hermitage and found both the thieves and the loot.
+  source: a107
+  ref: Adi Parva 107
+  quote: on searching that asylum soon discovered the thieves concealed thereabout together with the plunder.
+- id: sentenced
+  claim: The king sentenced him to death together with the thieves.
+  source: a107
+  ref: Adi Parva 107
+  quote: The king sentenced him to be executed along with his supposed associates.
+- id: stake
+  claim: The officers, who did not know he was innocent, put the sage on the stake.
+  source: a107
+  ref: Adi Parva 107
+  quote: And the officers, acting in ignorance, carried out the sentence by impaling the celebrated Rishi.
+- id: tapas
+  claim: The sage kept himself alive on the stake by the power of his austerity.
+  source: a107
+  ref: Adi Parva 107
+  quote: the Rishi by his ascetic power not only preserved his life
+- id: alive
+  claim: On the stake, with no food, he stayed alive for a long time.
+  source: a107
+  ref: Adi Parva 107
+  quote: though impaled and kept without food, remained in that state for a long time without dying.
+- id: told
+  claim: The officers saw he was still alive and told the king.
+  source: a108
+  ref: Adi Parva 108
+  quote: the officers of justice, seeing him alive, informed the king of it.
+- id: pardon
+  claim: The king came and begged his pardon, saying he had acted without knowing.
+  source: a108
+  ref: Adi Parva 108
+  quote: I have offended against thee in ignorance. I beseech thee to pardon me for the same.
+- id: pacified
+  claim: The sage forgave the king.
+  source: a108
+  ref: Adi Parva 108
+  quote: Thus addressed by the king, the Muni was pacified.
+- id: cutoff
+  claim: The stake would not come out, so the king had it cut off where it left the body.
+  source: a108
+  ref: Adi Parva 108
+  quote: But not succeeding therein, he cut it off at the point just outside the body.
+- id: piece
+  claim: He went on living and walking with a piece of the stake inside him.
+  source: a108
+  ref: Adi Parva 108
+  quote: The Muni, with a portion of the stake within his body, walked about
+- id: abode
+  claim: One day he went to the home of the god of justice.
+  source: a108
+  ref: Adi Parva 108
+  quote: that Brahamana acquainted with the highest truth of religion went unto the abode of the god of justice.
+- id: throne
+  claim: He found the god on his throne and spoke to him in reproach.
+  source: a108
+  ref: Adi Parva 108
+  quote: beholding the god there seated on his throne, the Rishi reproached him
+- id: question
+  claim: He asked what sin, done without knowing it, he was being punished for.
+  source: a108
+  ref: Adi Parva 108
+  quote: What, pray, is that sinful act committed by me unconsciously, for which I am bearing this punishment?
+- id: insect
+  claim: The god said he had once pierced a little insect on a blade of grass.
+  source: a108
+  ref: Adi Parva 108
+  quote: a little insect was once pierced by thee on a blade of grass.
+- id: when
+  claim: Mandavya asked when he had done it.
+  source: a108
+  ref: Adi Parva 108
+  quote: O tell me truly when this act was committed by me.
+- id: child
+  claim: The answer was that he had done it as a child.
+  source: a108
+  ref: Adi Parva 108
+  quote: Told in reply by the god of justice that he had committed it, when a child, the Rishi said,
+- id: disproportion
+  claim: He told the god that so heavy a punishment for so small a fault was out of all measure.
+  source: a108
+  ref: Adi Parva 108
+  quote: The punishment thou hast inflicted on me for such a venial offence hath been disproportionate in severity.
+- id: law
+  claim: He laid down a new limit for the consequences of acts, from that day on.
+  source: a108
+  ref: Adi Parva 108
+  quote: from this day I establish this limit in respect of the consequence of acts
+- id: fourteen
+  claim: What a child below fourteen does will not be counted a sin.
+  source: a108
+  ref: Adi Parva 108
+  quote: that an act shall not be sinful when committed by one below the age of fourteen.
+- id: sentence
+  claim: He sentenced the god of justice to be born as a human being.
+  source: a108
+  ref: Adi Parva 108
+  quote: Thou shall, therefore, O god of justice, have to be born among men
+- id: vidura
+  claim: The god of justice was born on earth as Vidura because of that curse.
+  source: a106
+  ref: Adi Parva 106
+  quote: was the god of justice born on earth under the curse of the illustrious Rishi Mandavya.
+- id: draupadi
+  claim: In the court Draupadi had asked her question and stood weeping, and Vidura named it to them.
+  source: s67
+  ref: Sabha Parva 67
+  quote: Ye that are in this assembly, Draupadi having put her question is weeping helplessly.
+- id: kingssilent
+  claim: The kings who sat there said nothing.
+  source: s67
+  ref: Sabha Parva 67
+  quote: But those kings answered him not one word, good or ill.
+- id: spoke
+  claim: Vidura silenced the hall with his hands and spoke up.
+  source: s67
+  ref: Sabha Parva 67
+  quote: waving his hands and silencing every one, spake these words
+- id: persecuted
+  claim: He told the court that its silence was an assault on what is right.
+  source: s67
+  ref: Sabha Parva 67
+  quote: Virtue and morality are being persecuted by such conduct.
+- id: wpcurse
+  claim: Vidura is the god (Yama, Dharma) born human by Mandavya's curse for an unjust impalement.
+  source: wp
+  ref: Vidura
+  quote: The rishi Mandavya cursed Yama so that he would be born as a maid's son for getting him impaled without a
+    valid reason.
+- id: wpprotest
+  claim: Vidura, with the prince Vikarna, spoke against the humiliation of Draupadi.
+  source: wp
+  ref: Vidura
+  quote: Vidura was the only one who protested against the humiliation of Draupadi in the Kaurava court.
+people:
+- name: Mandavya
+  wants: first to keep his vow; then to be told what he did
+  fears: nothing the king can do to him
+  knows: that he is innocent of the theft
+  does_not_know: what he once did as a child
+  says:
+  - What, pray, is that sinful act committed by me unconsciously, for which I am bearing this punishment? (1.108)
+  - O tell me truly when this act was committed by me. (1.108)
+- name: Dharma, the god of justice
+  wants: every act, however small, to have its consequence
+  knows: the one act the sage has forgotten
+  does_not_know: that the verdict will be turned on him
+  says:
+  - a little insect was once pierced by thee on a blade of grass. (1.108)
+- name: the king
+  wants: his thieves punished; then to be forgiven
+  does_not_know: whom he has condemned
+  says:
+  - I have offended against thee in ignorance. I beseech thee to pardon me for the same. (1.108)
+- name: Vidura
+  wants: the court to answer Draupadi
+  knows: that to stay silent there is itself a wrong
+  says:
+  - Virtue and morality are being persecuted by such conduct. (2.67)
+variants:
+- what: 'The age. The same speech first says up to the twelfth year, then lays down the rule: below fourteen.'
+  sources:
+  - a108
+  choice: The rule he lays down, below fourteen; his own age is only ever "a child", as in the text.
+- what: What was pierced. The text has one little insect; popular tellings have butterflies, or many insects, or a
+    bird.
+  sources:
+  - a108
+  choice: One little insect, on one blade of grass.
+- what: The form of the curse. The text words it as a birth in the order held lowest; Wikipedia says a maid's son;
+    both are a birth as a human being, as Vidura.
+  sources:
+  - a108
+  - a106
+  - wp
+  choice: He is sentenced to be born a human being. No rank or caste is named as a penalty; the people of that rank
+    are not a punishment.
+- what: Who is judged. The translation says the god of justice, Dharma; Wikipedia and popular tellings say Yama.
+  sources:
+  - a108
+  - wp
+  choice: Dharmaraj, the god of justice; the film does not say Yamraj.
+- what: Who spoke for Draupadi. Vikarna spoke first and was not answered; then Vidura spoke.
+  sources:
+  - s67
+  - wp
+  choice: The film never says that Vidura alone spoke; it says the kings sat silent and he spoke.
+not_in_source:
+- that Mandavya knew where the thieves were hiding
+- that the thieves were killed beside him, or what became of them
+- that he was angry with the king
+- that the insect died, or that there were many
+- that the god argued back, or begged
+verdict: go
+why: An innocent man wins his case against the judge himself; the crime, when it is named at last, is smaller than
+  anyone guesses.

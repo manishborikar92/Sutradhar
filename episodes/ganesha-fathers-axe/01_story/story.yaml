@@ -1,0 +1,237 @@
+title: गणेश जी का टूटा दाँत
+language: hi
+about: Ganesha, who could have stopped the axe, offers his tusk to it because his father gave it.
+kept_back:
+- facts:
+  - father
+  - gmfather
+  - wafather
+  until: m13
+- facts:
+  - lap
+  until: m15
+scenes:
+- beat: the question we never asked
+  emotion: 0.0
+  intensity: 0.5
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    ganesha:
+    - still
+  moments:
+  - id: m1
+    say: गणेश जी की मूर्ति में, एक दाँत टूटा होता है। जिस वार से टूटा, गणेश उसे रोक सकते थे। फिर रोका क्यों नहीं?
+    direction: intrigued
+    facts:
+    - image
+    - lifted
+    - tusk
+    show: lamplight moves over a small clay Ganesha and stops at the stump of the tusk
+    hold: 0.8
+- beat: the door on Kailasa
+  emotion: 0.1
+  intensity: 0.4
+  colors:
+  - '#10243A'
+  - '#C9A25B'
+  feel:
+    ganesha:
+    - polite
+    - firm
+    parashurama:
+    - proud
+    - eager
+  moments:
+  - id: m2
+    say: एक कथा है। परशुराम युद्ध जीतकर, अपने गुरु शिव को प्रणाम करने, कैलास पहुँचे।
+    facts:
+    - setoff
+    - bow
+    - favour
+    - onebyone
+    - likeson
+    show: he climbs through the snow with the axe on his shoulder, its blade nicked and shining
+  - id: m3
+    say: दरवाज़े पर गणेश ने कहा, ज़रा रुकिए, माता पिता आराम कर रहे हैं।
+    facts:
+    - door
+    - asleep
+  - id: m4
+    say: परशुराम बोले, वो तो सारे जग के माता पिता हैं। मैं अंदर जाऊँगा।
+    direction: proud
+    facts:
+    - parents
+    - bow
+- beat: the warrior is picked up
+  emotion: 0.2
+  intensity: 0.8
+  colors:
+  - '#10243A'
+  - '#E07A3A'
+  feel:
+    ganesha:
+    - calm
+    parashurama:
+    - angry
+    - afraid
+  moments:
+  - id: m5
+    say: गणेश ने रास्ता रोका, तो परशुराम ने फरसा उठा लिया।
+    facts:
+    - barred
+    - raised
+  - id: m6
+    say: और गणेश ने, परशुराम को ही उठा लिया।
+    facts:
+    - lifted
+    show: the axe is still raised, but the feet under it have left the ground
+    hold: 0.8
+  - id: m7
+    say: सारे लोक घुमाकर, वापस वहीं खड़ा कर दिया, जैसे कुछ हुआ ही न हो।
+    facts:
+    - lifted
+    - gmlifted
+    - back
+    - calm
+    show: the warrior's knees shake; Ganesha's shawl has not a fold out of place
+    hold: 0.8
+- beat: the axe
+  emotion: -0.5
+  intensity: 1.0
+  colors:
+  - '#1A0F1E'
+  - '#D8443A'
+  feel:
+    ganesha:
+    - recognition
+    - resolve
+    parashurama:
+    - shame
+    - fury
+  moments:
+  - id: m8
+    say: हारे हुए परशुराम ने, ग़ुस्से में फरसा फेंक दिया।
+    facts:
+    - defeat
+    - hurled
+  - id: m9
+    say: गणेश ने फरसे को देखा, और अपना दाँत आगे कर दिया।
+    direction: hushed
+    facts:
+    - tusk
+    show: everything slows; in his eye the turning blade grows, and his face softens
+    hold: 1.6
+  - id: m10
+    say: दाँत कटकर गिरा, जैसे कोई पहाड़ टूटा हो।
+    facts:
+    - fell
+    - mountain
+    show: only the white tusk in the snow, red petals of the garland scattered round it
+    hold: 1.0
+- beat: the mother
+  emotion: -0.3
+  intensity: 0.8
+  colors:
+  - '#3A0F14'
+  - '#E2B04A'
+  feel:
+    parvati:
+    - anger
+    - hurt
+    shiva:
+    - silent
+    ganesha:
+    - still
+    parashurama:
+    - ashamed
+  moments:
+  - id: m11
+    say: पार्वती बाहर आईं, तो भड़क उठीं। शिव से बोलीं, जिसे आपने बेटे जैसा रखा, उसी ने हमारे बेटे का दाँत काट दिया!
+    direction: angry
+    facts:
+    - came
+    - saw
+    - angry
+    - likeson
+    - fee
+    show: she stands between her son and the warrior, one arm around Ganesha
+  - id: m12
+    say: पर गणेश के चेहरे पर, कोई शिकायत नहीं थी।
+    kind: telling
+    hold: 0.8
+    show: he is not looking at his mother or at his tusk; he is looking at the axe on the ground
+- beat: whose axe it was
+  emotion: 0.3
+  intensity: 0.9
+  colors:
+  - '#17304A'
+  - '#E2B04A'
+  feel:
+    ganesha:
+    - at peace
+    shiva:
+    - silent
+    - moved
+    parashurama:
+    - ashamed
+  moments:
+  - id: m13
+    say: उन्होंने वो फरसा पहचान लिया था। वो उनके पिता शिव का ही दिया हुआ था। पिता का दिया फरसा, ख़ाली कैसे जाने देते?
+    direction: softly
+    facts:
+    - father
+    - gmfather
+    - wafather
+    show: in the fallen blade, Shiva's crescent moon shines
+    hold: 1.6
+- beat: the lap
+  emotion: 0.7
+  intensity: 0.6
+  colors:
+  - '#17304A'
+  - '#F0C878'
+  feel:
+    parvati:
+    - softened
+    parashurama:
+    - ashamed
+    - forgiven
+    ganesha:
+    - at peace
+  moments:
+  - id: m14
+    say: परशुराम, पार्वती के पैरों में गिर पड़े।
+    facts:
+    - feet
+    show: his empty hands lie open on the snow; Ganesha looks from him to his mother
+    hold: 1.4
+  - id: m15
+    say: और उसी माँ ने, उन्हें बेटे की तरह गोद में बिठा लिया।
+    direction: tender
+    facts:
+    - feet
+    - lap
+    - likeson
+    hold: 1.2
+  - id: m16
+    say: पर दाँत टूटा ही रहा। इसीलिए गणेश कहलाए, एकदंत।
+    facts:
+    - name
+    - saw
+    show: the clay Ganesha again, the lamp steady on the broken tusk
+    hold: 2.0
+characters:
+- id: ganesha
+  want: to guard his parents' rest and his father's word
+  change: the one who cannot be beaten chooses to be hurt
+- id: parashurama
+  want: to bow to his teacher
+  change: from the winner of every fight to a son forgiven
+- id: parvati
+  want: justice for her son
+  change: takes the one who hurt him as a son
+- id: shiva
+  want: not to lose either of them
+  change: 'none: he is silent, and sees his own axe on the ground'

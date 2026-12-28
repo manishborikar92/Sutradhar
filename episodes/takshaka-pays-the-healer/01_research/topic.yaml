@@ -1,0 +1,163 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: takshaka-pays-the-healer
+    title_en: The Healer Who Took the Serpent's Gold
+    title_hi: राजा को बचाने वाला रास्ते में बिक गया
+    aliases:
+    - तक्षक और कश्यप
+    - Takshaka Kashyapa
+    - राजा परीक्षित की मृत्यु
+    - Raja Parikshit Takshak Nag
+    - परीक्षित को श्राप
+    anchors:
+    - text: mahabharata
+      start: '1.42'
+      end: '1.43'
+      edition: Ganguli translation
+    - text: mahabharata
+      start: '1.50'
+      end: '1.50'
+      edition: Ganguli translation
+    characters:
+    - Kashyapa|कश्यप
+    - Takshaka|तक्षक
+    - King Parikshit|राजा परीक्षित
+    events:
+    - King Parikshit is cursed to die within seven nights by the bite of the serpent king Takshaka
+    - He shuts himself in a guarded mansion raised on a single column
+    - On the seventh day the healer Kashyapa sets out to cure him, hoping for wealth and merit
+    - Takshaka, dressed as an old Brahmana, stops him on the road and burns a banyan to ash with one bite
+    - Kashyapa grows the tree back from its ashes, from sprout to full crown
+    - Takshaka offers more than the king would pay; Kashyapa sees that the king's life has run out, takes the wealth
+      and goes home
+    - Serpents dressed as ascetics bring the king fruit with Takshaka hidden inside
+    - The king laughs, sets the small insect on his own neck, and Takshaka bites
+    synopsis: King Parikshit is cursed to die of Takshaka's bite within seven nights, and hides in a mansion on
+      one pillar. The healer Kashyapa is walking to save him. Takshaka stops him and burns a banyan to ash with
+      one bite; Kashyapa brings the tree back to life. So the serpent offers him more gold than the king would.
+      Kashyapa sees in meditation that the king's time is over, takes the gold and turns back. That evening Takshaka,
+      hidden in a fruit, kills the king.
+    notes: Begin on the road with the burnt tree turning green, give the curse in one line, stop when the king puts
+      the insect on his own neck; the last picture may be the healer walking home with the gold.
+  hook: साँप ने डसकर पूरा बरगद राख कर दिया। वैद्य ने उसे फिर हरा कर दिया। फिर वो राजा को बचाने क्यों नहीं गया?
+  choice: Kashyapa, the one man able to undo the bite, chooses between the dying king and the serpent's gold; he
+    takes the gold and the king dies. What it costs Kashyapa himself the text never says.
+  interest:
+  - signal: Aaj Tak ran a Hindi photo essay on how King Parikshit died, with the serpent piling up wealth before
+      the Brahmana Kashyapa (address dated 18 July 2025)
+    source: https://www.aajtak.in/interactive/photo-essay/mahabharata-story-how-did-king-parikshit-die-what-was-the-curse-that-caused-the-terrible-naag-yagya-ntcpvp-273-18-07-2025
+  - signal: 'Two living temples to Takshaka came up in search: Takshakeshwar Nath in Prayagraj and Taxakeshwar in
+      Mandsaur district'
+    source: https://en.wikipedia.org/wiki/Taxakeshwar_Temple,_Mandsaur and srimandir.com in search results
+  - signal: Hindu Blog gave the Takshaka and Kashyapa meeting its own article (address dated November 2026)
+    source: https://www.hindu-blog.com/2026/11/serpents-and-wealth-takshakakashyapa.html
+  sources:
+  - title: Mahabharata, Adi Parva, Section XLIII (Ganguli)
+    ref: '1.43'
+    url: https://sacred-texts.com/hin/m01/m01044.htm
+    quote: The tree was reduced to ashes by the poison of that king of snakes.
+    primary: true
+  - title: Mahabharata, Adi Parva, Section XLIII (Ganguli)
+    ref: '1.43'
+    url: https://sacred-texts.com/hin/m01/m01044.htm
+    quote: ascertaining that the period of life of that king of the Pandava race had really run out
+    primary: true
+  - title: Mahabharata, Adi Parva, Section L (Ganguli), the ministers retell it
+    ref: '1.50'
+    url: https://sacred-texts.com/hin/m01/m01051.htm
+    quote: O sinless one, take from me more wealth than what thou expectest from that monarch, and go back!
+    primary: true
+  - title: Mahabharata, Adi Parva, Section XLII (Ganguli)
+    ref: '1.42'
+    url: https://sacred-texts.com/hin/m01/m01043.htm
+    quote: I am that Takshaka, O Brahmana, who shall burn that lord of the earth.
+    primary: true
+  - title: 'Wikipedia: Parikshit'
+    ref: encyclopedia
+    url: https://en.wikipedia.org/wiki/Parikshit
+    quote: But Takshaka changed the mind of the sage by offering him more wealth.
+  risks:
+  - In 1.43 Kashyapa asks for the wealth first, then meditates and finds the king's life has run out; leaving out
+    the meditation makes him a plain traitor, which is unfair to the text
+  - The retelling in 1.50 has the bribe without the meditation, and there Janamejaya blames Takshaka, not the healer
+  - Kashyapa here is a Brahmana skilled in curing poison; whether he is the famous sage Kashyapa is not said on
+    these pages
+  - A temple tradition at Mandsaur puts the physician Dhanvantari in his place; that is local tradition, not this
+    text
+  - The well-known Bhagavata account, with Shuka's seven-day recital, is another version and must not be mixed in
+  - The king's fault (a dead snake laid on a silent sage, 1.49) needs one clause or the curse looks causeless
+ranking:
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 2.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+1: mahabharata used in 2 recent film(s)'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 0.0
+  ok: false
+  why:
+  - 'review: draupadi-frees-ashvatthama (characters and events overlap 0.35 (review from 0.35))'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: draupadi-frees-ashvatthama (same story)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganesha-fathers-axe (same story)'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganga-seven-sons (same story)'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kumbhakarna-loyal-brother (same story)'
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: mandavya-tries-dharma (same story)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: shiva-runs-from-boon (same story)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: yudhishthira-half-lie (same story)'

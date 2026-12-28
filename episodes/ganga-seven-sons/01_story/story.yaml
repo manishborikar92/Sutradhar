@@ -1,0 +1,275 @@
+title: राजा सात बार चुप रहा
+language: hi
+about: A king may not ask his wife why she gives their newborn sons to the river; when he finally cries out, he learns
+  the reason and loses her.
+kept_back:
+- facts:
+  - ganga
+  - iamriver
+  until: m11
+- facts:
+  - celestials
+  - cursed
+  - begged
+  - soon
+  - asborn
+  - promised
+  - freeing
+  - sevenfreed
+  until: m12
+- facts:
+  - forfather
+  - throne
+  - vow
+  - wpfather
+  until: m16
+- facts:
+  - bhishma
+  - kept
+  - askedbreak
+  until: m16
+characters:
+- id: shantanu
+  want: to keep the wife he loves without losing his children
+  change: the man who says nothing seven times cries out at the eighth, and loses her
+- id: ganga
+  want: to keep her promise and free each child at birth
+  change: none in her; what changes is what we think of her
+- id: bhishma
+  want: to let his father marry again and be happy
+  change: the child in her arms becomes the man who never breaks his word
+scenes:
+- beat: the question
+  emotion: -0.5
+  intensity: 0.7
+  colors:
+  - '#0E1B33'
+  - '#D9A25F'
+  feel:
+    ganga:
+    - calm
+    shantanu:
+    - horror held in
+  moments:
+  - id: m1
+    say: रानी ने अपना नवजात बेटा नदी में बहा दिया। एक नहीं, सात बार। एक माँ ऐसा क्यों करेगी?
+    kind: claim
+    facts:
+    - river
+    - seven
+    direction: hushed
+    show: a queen comes up the river steps at night with an empty shawl over her arm; behind her one small lamp goes
+      away on the water
+    hold: 0.8
+- beat: the promise
+  emotion: 0.4
+  intensity: 0.4
+  colors:
+  - '#1E3A3A'
+  - '#E8B86B'
+  feel:
+    shantanu:
+    - in love
+    ganga:
+    - serious
+  moments:
+  - id: m2
+    say: विवाह से पहले, रानी ने राजा शांतनु से कहा था, मैं कुछ भी करूँ, रोकना मत। जिस दिन रोका, चली जाऊँगी।
+    kind: claim
+    facts:
+    - propose
+    - nointerfere
+    - leave
+    show: they stand under a flowering tree on the bank; he holds out his hand
+  - id: m3
+    say: शांतनु मान गए। ये भी नहीं पूछा, तुम हो कौन।
+    kind: claim
+    facts:
+    - agreed
+    - asknothing
+    show: he laughs with joy; she does not
+    hold: 0.6
+- beat: the first son
+  emotion: -0.7
+  intensity: 0.6
+  colors:
+  - '#0E1B33'
+  - '#C9803F'
+  feel:
+    shantanu:
+    - joy
+    - then dread
+    ganga:
+    - tender
+  moments:
+  - id: m4
+    say: पहला बेटा हुआ, तो रानी उसे लेकर नदी की ओर चल दीं।
+    kind: claim
+    facts:
+    - eight
+    - river
+    show: a cradle hung with flowers is still rocking, and nobody is in it
+  - id: m5
+    say: धीरे से कहा, ये तुम्हारे भले के लिए है। और ख़ाली गोद लौट आईं।
+    kind: claim
+    facts:
+    - forgood
+    direction: softly
+    show: only rings of ripples widening round one floating lamp
+    hold: 1.8
+- beat: the silence
+  emotion: -0.8
+  intensity: 0.7
+  colors:
+  - '#0A1228'
+  - '#8C5A3C'
+  feel:
+    shantanu:
+    - torn
+    - afraid
+    ganga:
+    - calm
+  moments:
+  - id: m6
+    say: शांतनु तड़प उठे। पर रोकते, तो रानी भी चली जातीं। वो चुप रहे।
+    kind: claim
+    facts:
+    - displeased
+    - silent
+    show: his hand rises toward her and closes on air
+  - id: m7
+    say: ऐसे ही, सात बेटे चले गए।
+    kind: claim
+    facts:
+    - river
+    - seven
+    direction: grave
+    show: seven lamps in a line on the dark water, and the king alone on the steps
+    hold: 1.4
+- beat: the eighth
+  emotion: -0.4
+  intensity: 1.0
+  colors:
+  - '#1A0F24'
+  - '#E0632E'
+  feel:
+    shantanu:
+    - desperate
+    ganga:
+    - smiling
+    - then still
+  moments:
+  - id: m8
+    say: फिर रानी, आठवें को भी ले चलीं।
+    kind: claim
+    facts:
+    - eight
+    show: the wrapped bundle is held close against her shoulder
+  - id: m9
+    say: इस बार शांतनु चीख़ पड़े, रुक जाओ! कौन हो तुम? अपने ही बच्चों के साथ ऐसा क्यों?
+    kind: claim
+    facts:
+    - cry
+    direction: pained
+    show: he stands between her and the water with both arms spread
+    hold: 1.0
+  - id: m10
+    say: रानी रुक गईं। बोलीं, ये बेटा जिएगा। पर वचन टूट गया, अब मैं जाऊँगी।
+    kind: claim
+    facts:
+    - spare
+    - over
+    - leave
+- beat: who she is
+  emotion: 0.5
+  intensity: 0.9
+  colors:
+  - '#123A5C'
+  - '#F1D9A0'
+  feel:
+    ganga:
+    - radiant
+    - motherly
+    shantanu:
+    - awe
+  moments:
+  - id: m11
+    say: जिस नदी को मैंने बेटे सौंपे, वो नदी मैं ही हूँ। मैं गंगा हूँ।
+    kind: claim
+    facts:
+    - ganga
+    - iamriver
+    - river
+    show: her sari runs down the steps and becomes the river; a crown of light stands behind her
+    hold: 1.6
+  - id: m12
+    say: मेरे बेटे देवता थे, एक श्राप से इंसान बने हुए।
+    kind: claim
+    facts:
+    - celestials
+    - cursed
+    show: eight shining figures kneel before the river with folded hands
+  - id: m13
+    say: उन्होंने ही कहा था, जन्म देते ही हमें अपने जल में ले लीजिए, ताकि हमें धरती पर न रहना पड़े। यही उनका भला था।
+    kind: claim
+    facts:
+    - iamriver
+    - begged
+    - asborn
+    - soon
+    - freeing
+    - celestials
+    - forgood
+    show: the seven lamps lift off the water and become stars
+    hold: 1.2
+- beat: what the word cost
+  emotion: -0.6
+  intensity: 0.6
+  colors:
+  - '#0E1B33'
+  - '#6F8FA8'
+  feel:
+    shantanu:
+    - bereft
+    ganga:
+    - leaving
+  moments:
+  - id: m14
+    say: फिर गंगा, आठवें बेटे को गोद में लिए, चली गईं।
+    kind: claim
+    facts:
+    - takes
+    show: a king sits beside an empty cradle
+    hold: 1.2
+- beat: the son's word
+  emotion: 0.6
+  intensity: 0.8
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    bhishma:
+    - resolved
+    shantanu:
+    - humbled
+  moments:
+  - id: m15
+    say: बरसों बाद वो बेटा लौटा। पिता का वचन, उसी के लिए टूटा था।
+    kind: claim
+    facts:
+    - returns
+    - cry
+    - over
+    show: a tall young man comes back up the same river steps and stands before his father
+    hold: 0.6
+  - id: m16
+    say: फिर उसने भी एक वचन दिया, न राजा बनूँगा, न कभी विवाह करूँगा। वो वचन, कभी नहीं टूटा। वही थे, भीष्म।
+    kind: claim
+    facts:
+    - throne
+    - vow
+    - askedbreak
+    - kept
+    - bhishma
+    show: he takes off a prince's crown and lays it down on the step; one lamp comes to rest at his feet
+    hold: 2.0

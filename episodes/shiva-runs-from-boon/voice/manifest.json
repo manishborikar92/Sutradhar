@@ -1,0 +1,1615 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-3755de3a9c68.mp3",
+   "key": "3755de3a9c68fcea1b8898b69f6459834d954276f420f2aa7a670f537b0b35da",
+   "text": "एक असुर जिसके सिर पर हाथ रख दे, वो मर जाए। और ये वरदान देने वाले शिव को ही, उससे भागना पड़ा।",
+   "chars": 92,
+   "duration": 8.16,
+   "lead": 0.06,
+   "tail": 0.34,
+   "peak_dbfs": -2.47,
+   "rate": 5.8,
+   "words": [
+    [
+     "एक",
+     0.331,
+     0.4
+    ],
+    [
+     "असुर",
+     0.48,
+     0.8
+    ],
+    [
+     "जिसके",
+     0.88,
+     1.28
+    ],
+    [
+     "सिर",
+     1.32,
+     1.44
+    ],
+    [
+     "पर",
+     1.52,
+     1.76
+    ],
+    [
+     "हाथ",
+     1.8,
+     2.08
+    ],
+    [
+     "रख",
+     2.12,
+     2.24
+    ],
+    [
+     "दे",
+     2.32,
+     2.88
+    ],
+    [
+     "वो",
+     2.92,
+     3.04
+    ],
+    [
+     "मर",
+     3.12,
+     3.28
+    ],
+    [
+     "जाए",
+     3.36,
+     4.08
+    ],
+    [
+     "और",
+     4.16,
+     4.24
+    ],
+    [
+     "ये",
+     4.32,
+     4.48
+    ],
+    [
+     "वरदान",
+     4.56,
+     4.96
+    ],
+    [
+     "देने",
+     5.0,
+     5.2
+    ],
+    [
+     "वाले",
+     5.28,
+     5.56
+    ],
+    [
+     "शिव",
+     5.68,
+     5.92
+    ],
+    [
+     "को",
+     5.96,
+     6.08
+    ],
+    [
+     "ही",
+     6.16,
+     6.64
+    ],
+    [
+     "उससे",
+     6.68,
+     6.96
+    ],
+    [
+     "भागना",
+     7.12,
+     7.52
+    ],
+    [
+     "पड़ा",
+     7.56,
+     8.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "XwCVrVijTX3P1JiUEvkA",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "da8b3d2406c46617d5110506386ba267590bd0bd490ddf2e048cc6a6de3477e8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation kPVQdjgVLFLkVju7abQd, default settings, one take, 104 credits",
+   "direction": "intrigued",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-9dbed7c2c897.mp3",
+   "key": "9dbed7c2c897432e7e746f09bce5acc67682b13db8a9799d2a03d33302598a4d",
+   "text": "फिर एक छोटे से विद्यार्थी ने, असुर को बस एक सवाल से रोक दिया। वो सवाल क्या था?",
+   "chars": 78,
+   "duration": 5.84,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -4.34,
+   "rate": 5.91,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.16
+    ],
+    [
+     "एक",
+     0.213,
+     0.32
+    ],
+    [
+     "छोटे",
+     0.4,
+     0.72
+    ],
+    [
+     "से",
+     0.8,
+     0.88
+    ],
+    [
+     "विद्यार्थी",
+     0.96,
+     1.44
+    ],
+    [
+     "ने",
+     1.52,
+     2.08
+    ],
+    [
+     "असुर",
+     2.12,
+     2.36
+    ],
+    [
+     "को",
+     2.4,
+     2.56
+    ],
+    [
+     "बस",
+     2.6,
+     2.88
+    ],
+    [
+     "एक",
+     2.96,
+     3.2
+    ],
+    [
+     "सवाल",
+     3.28,
+     3.52
+    ],
+    [
+     "से",
+     3.6,
+     3.68
+    ],
+    [
+     "रोक",
+     3.72,
+     3.84
+    ],
+    [
+     "दिया",
+     3.92,
+     4.72
+    ],
+    [
+     "वो",
+     4.76,
+     4.88
+    ],
+    [
+     "सवाल",
+     4.96,
+     5.2
+    ],
+    [
+     "क्या",
+     5.28,
+     5.4
+    ],
+    [
+     "था",
+     5.44,
+     5.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "uzsFLIxblbt6FZCL4zUf",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "79f28bb3ffa0add2e64de3a8c180740dc63277f2199e5bfc36d02de084f5a7da",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation XbAkGvjsD12ajgEAnBOF, default settings, one take, 78 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-b865a34fe899.mp3",
+   "key": "b865a34fe899ce2b1cd2122119e338687b4e1f4ff02654d2f627c4eed795a211",
+   "text": "ये असुर, केदारनाथ में शिव की तपस्या कर रहा था। सातवें दिन भी वो नहीं आए, तो अपना ही सिर चढ़ाने चला।",
+   "chars": 99,
+   "duration": 7.92,
+   "lead": 0.0,
+   "tail": 0.18,
+   "peak_dbfs": -3.37,
+   "rate": 5.68,
+   "words": [
+    [
+     "ये",
+     0.0,
+     0.24
+    ],
+    [
+     "असुर",
+     0.32,
+     0.92
+    ],
+    [
+     "केदारनाथ",
+     1.12,
+     1.84
+    ],
+    [
+     "में",
+     1.88,
+     2.0
+    ],
+    [
+     "शिव",
+     2.16,
+     2.32
+    ],
+    [
+     "की",
+     2.4,
+     2.48
+    ],
+    [
+     "तपस्या",
+     2.56,
+     2.96
+    ],
+    [
+     "कर",
+     3.04,
+     3.12
+    ],
+    [
+     "रहा",
+     3.2,
+     3.36
+    ],
+    [
+     "था",
+     3.44,
+     3.92
+    ],
+    [
+     "सातवें",
+     4.24,
+     4.64
+    ],
+    [
+     "दिन",
+     4.68,
+     4.8
+    ],
+    [
+     "भी",
+     4.88,
+     4.96
+    ],
+    [
+     "वो",
+     5.0,
+     5.12
+    ],
+    [
+     "नहीं",
+     5.16,
+     5.36
+    ],
+    [
+     "आए",
+     5.44,
+     5.84
+    ],
+    [
+     "तो",
+     6.0,
+     6.24
+    ],
+    [
+     "अपना",
+     6.4,
+     6.72
+    ],
+    [
+     "ही",
+     6.76,
+     6.84
+    ],
+    [
+     "सिर",
+     6.88,
+     7.04
+    ],
+    [
+     "चढ़ाने",
+     7.12,
+     7.44
+    ],
+    [
+     "चला",
+     7.48,
+     8.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "HogBuaQ2YIrR4lon1T8K",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7020a33d39bd4a35de986bd04956995c009898b9c5cb66b9ba60da1614ce00fa",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation iDp15RMcAu0J6GKJSNQa, default settings, one take, 99 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-ebf4a2c47d3d.mp3",
+   "key": "ebf4a2c47d3dcf11afdea6aed7d90889c272b5097fb16c22ab17f161813e651f",
+   "text": "तभी शिव प्रकट हुए, और उसके दोनों हाथ पकड़ लिए।",
+   "chars": 46,
+   "duration": 3.84,
+   "lead": 0.04,
+   "tail": 0.26,
+   "peak_dbfs": -3.85,
+   "rate": 6.5,
+   "words": [
+    [
+     "तभी",
+     0.0,
+     0.32
+    ],
+    [
+     "शिव",
+     0.48,
+     0.72
+    ],
+    [
+     "प्रकट",
+     0.8,
+     1.04
+    ],
+    [
+     "हुए",
+     1.12,
+     1.76
+    ],
+    [
+     "और",
+     1.84,
+     1.96
+    ],
+    [
+     "उसके",
+     2.0,
+     2.24
+    ],
+    [
+     "दोनों",
+     2.4,
+     2.72
+    ],
+    [
+     "हाथ",
+     2.8,
+     3.04
+    ],
+    [
+     "पकड़",
+     3.08,
+     3.333
+    ],
+    [
+     "लिए",
+     3.36,
+     3.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zxVQgSHoXNLMJUmtBrc9",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ec7ca789416c5b59d2ecd9bd3f6ce8601369d359212dc099b52b8809d4326f74",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation KP0gznMBgnu6egxUkb69, default settings, one take, 46 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-0f14d526000e.mp3",
+   "key": "0f14d526000e4eab09deeb3f951692cbc4c18c4f02c09de71d13700d9e6b5653",
+   "text": "और असुर ने, उन्हीं हाथों में मौत की ताक़त माँग ली।",
+   "chars": 50,
+   "duration": 4.32,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -1.95,
+   "rate": 4.95,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.24
+    ],
+    [
+     "असुर",
+     0.32,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     1.16
+    ],
+    [
+     "उन्हीं",
+     1.44,
+     1.76
+    ],
+    [
+     "हाथों",
+     1.84,
+     2.24
+    ],
+    [
+     "में",
+     2.28,
+     2.48
+    ],
+    [
+     "मौत",
+     2.72,
+     2.96
+    ],
+    [
+     "की",
+     3.04,
+     3.12
+    ],
+    [
+     "ताक़त",
+     3.28,
+     3.6
+    ],
+    [
+     "माँग",
+     3.68,
+     3.84
+    ],
+    [
+     "ली",
+     3.92,
+     4.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "7DmRTjikYz6iSGKaZDJm",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8c87858e46938b8e2a20a67df83b0a4d91b4c40756429d731e5d2cf61f69724b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation 6ua1yAF3D9LNytdP7lK2, default settings, one take, 50 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-2aa1f763218d.mp3",
+   "key": "2aa1f763218d05acc8dbedd3591ec718e20343e81cce483024fc44746886314d",
+   "text": "शिव को ख़तरा दिखा। पर वो वचन दे चुके थे। बोले, ऐसा ही हो।",
+   "chars": 57,
+   "duration": 5.36,
+   "lead": 0.04,
+   "tail": 0.36,
+   "peak_dbfs": -3.05,
+   "rate": 4.84,
+   "words": [
+    [
+     "शिव",
+     0.0,
+     0.32
+    ],
+    [
+     "को",
+     0.36,
+     0.48
+    ],
+    [
+     "ख़तरा",
+     0.56,
+     0.88
+    ],
+    [
+     "दिखा",
+     0.92,
+     1.28
+    ],
+    [
+     "पर",
+     1.76,
+     1.92
+    ],
+    [
+     "वो",
+     1.96,
+     2.08
+    ],
+    [
+     "वचन",
+     2.16,
+     2.4
+    ],
+    [
+     "दे",
+     2.48,
+     2.56
+    ],
+    [
+     "चुके",
+     2.64,
+     2.84
+    ],
+    [
+     "थे",
+     2.88,
+     3.28
+    ],
+    [
+     "बोले",
+     3.52,
+     3.84
+    ],
+    [
+     "ऐसा",
+     4.32,
+     4.64
+    ],
+    [
+     "ही",
+     4.68,
+     4.8
+    ],
+    [
+     "हो",
+     4.84,
+     5.44
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "unguXgBifsJXvXPEQqgy",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e846ca5623c0e35a89d13ed07fb4917aeba8cfc795d5a4a27ac47d67aebf67b1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation vU13lsEAtfIIAcLTsY6E, default settings, one take, 57 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-b7c7b8fd3bbe.mp3",
+   "key": "b7c7b8fd3bbe52f0e7c272e221f87f99a98909292fb5713748012e90ca974474",
+   "text": "असुर बोला, सच है या नहीं, पहले तुम्हीं पर देखता हूँ!",
+   "chars": 52,
+   "duration": 4.56,
+   "lead": 0.02,
+   "tail": 0.18,
+   "peak_dbfs": -2.89,
+   "rate": 5.05,
+   "words": [
+    [
+     "असुर",
+     0.0,
+     0.32
+    ],
+    [
+     "बोला",
+     0.36,
+     1.28
+    ],
+    [
+     "सच",
+     1.44,
+     1.68
+    ],
+    [
+     "है",
+     1.76,
+     1.92
+    ],
+    [
+     "या",
+     2.0,
+     2.08
+    ],
+    [
+     "नहीं",
+     2.16,
+     2.96
+    ],
+    [
+     "पहले",
+     3.0,
+     3.28
+    ],
+    [
+     "तुम्हीं",
+     3.44,
+     3.72
+    ],
+    [
+     "पर",
+     3.76,
+     3.84
+    ],
+    [
+     "देखता",
+     3.92,
+     4.24
+    ],
+    [
+     "हूँ",
+     4.28,
+     4.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zgsrkQ43IJ1qz767lw91",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c79d50a43fb94e433878424821b9eec8d103bf433a13438f6788202e44bc6d10",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation GPDMd4pyDwXOS62xPDYc, default settings, one take, 52 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-54106f5be216.mp3",
+   "key": "54106f5be21639212c921a4fc4093fbf3794d88e8527721b6df013027a6681b1",
+   "text": "शिव आगे थे, असुर पीछे। धरती ख़त्म हुई, आकाश ख़त्म हुआ, पर वो हाथ नहीं रुका।",
+   "chars": 75,
+   "duration": 7.52,
+   "lead": 0.02,
+   "tail": 0.32,
+   "peak_dbfs": -2.61,
+   "rate": 4.6,
+   "words": [
+    [
+     "शिव",
+     0.0,
+     0.32
+    ],
+    [
+     "आगे",
+     0.4,
+     0.72
+    ],
+    [
+     "थे",
+     0.8,
+     1.2
+    ],
+    [
+     "असुर",
+     1.44,
+     1.76
+    ],
+    [
+     "पीछे",
+     1.84,
+     2.56
+    ],
+    [
+     "धरती",
+     2.88,
+     3.2
+    ],
+    [
+     "ख़त्म",
+     3.28,
+     3.6
+    ],
+    [
+     "हुई",
+     3.64,
+     4.24
+    ],
+    [
+     "आकाश",
+     4.32,
+     4.8
+    ],
+    [
+     "ख़त्म",
+     4.88,
+     5.12
+    ],
+    [
+     "हुआ",
+     5.2,
+     5.84
+    ],
+    [
+     "पर",
+     5.92,
+     6.0
+    ],
+    [
+     "वो",
+     6.08,
+     6.24
+    ],
+    [
+     "हाथ",
+     6.32,
+     6.64
+    ],
+    [
+     "नहीं",
+     6.68,
+     6.853
+    ],
+    [
+     "रुका",
+     6.88,
+     7.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Ohdya518ZEdzdcjFtbux",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7b9753b349e296dc7772312017c8da0e64e1bb82c6dfb64835ca162b298a2105",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation q3f8LWR0vEIaLfOpU6co, default settings, one take, 75 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-140e398b686c.mp3",
+   "key": "140e398b686c8b058f3664301307925ef58f73f949e6b8683be8ecade42581ea",
+   "text": "तब वो विद्यार्थी, अकेला, असुर के सामने आ गया।",
+   "chars": 45,
+   "duration": 4.24,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -2.01,
+   "rate": 4.77,
+   "words": [
+    [
+     "तब",
+     0.0,
+     0.24
+    ],
+    [
+     "वो",
+     0.267,
+     0.32
+    ],
+    [
+     "विद्यार्थी",
+     0.4,
+     1.6
+    ],
+    [
+     "अकेला",
+     1.68,
+     2.72
+    ],
+    [
+     "असुर",
+     2.8,
+     3.04
+    ],
+    [
+     "के",
+     3.12,
+     3.2
+    ],
+    [
+     "सामने",
+     3.28,
+     3.6
+    ],
+    [
+     "आ",
+     3.64,
+     3.68
+    ],
+    [
+     "गया",
+     3.76,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "HuwnpMvfYwBMiID7DWVj",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7cd5a189542cb021fb367e3dcf329b10f460af1adb1c35c9d228300989bcae40",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation 35veuDTJ3PcxBaogHCYh, default settings, one take, 45 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-ed9e6f86002e.mp3",
+   "key": "ed9e6f86002e767f7225126270eb2249aae73d3531c9fe177393bf2d9532c9e8",
+   "text": "बोला, आप थक गए होंगे। ज़रा बैठिए, बात क्या है?",
+   "chars": 46,
+   "duration": 4.48,
+   "lead": 0.02,
+   "tail": 0.18,
+   "peak_dbfs": -3.86,
+   "rate": 4.44,
+   "words": [
+    [
+     "बोला",
+     0.0,
+     0.48
+    ],
+    [
+     "आप",
+     0.96,
+     1.28
+    ],
+    [
+     "थक",
+     1.52,
+     1.68
+    ],
+    [
+     "गए",
+     1.72,
+     1.84
+    ],
+    [
+     "होंगे",
+     1.92,
+     2.48
+    ],
+    [
+     "ज़रा",
+     2.72,
+     2.92
+    ],
+    [
+     "बैठिए",
+     2.96,
+     3.68
+    ],
+    [
+     "बात",
+     3.76,
+     3.92
+    ],
+    [
+     "क्या",
+     4.0,
+     4.16
+    ],
+    [
+     "है",
+     4.2,
+     4.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2uOq2NMKOGN2egOj1Kkz",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ed0a4465a5db83919e6db14bade6a71e8e567c3934dfdd823e38f5c07b51a10d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation 1K2Pn82Xmtew4w03bbiQ, default settings, one take, 46 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-46dfea430f88.mp3",
+   "key": "46dfea430f88cad15e68c42eb5dd3b318adf739f567e3b00842b7965732e491d",
+   "text": "असुर ने सब बता दिया। विद्यार्थी ने पूछा, पर आज़माया है? ये वरदान झूठा निकला, तो?",
+   "chars": 80,
+   "duration": 7.68,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -2.4,
+   "rate": 4.57,
+   "words": [
+    [
+     "असुर",
+     0.0,
+     0.32
+    ],
+    [
+     "ने",
+     0.36,
+     0.56
+    ],
+    [
+     "सब",
+     0.64,
+     0.8
+    ],
+    [
+     "बता",
+     0.88,
+     1.04
+    ],
+    [
+     "दिया",
+     1.12,
+     2.0
+    ],
+    [
+     "विद्यार्थी",
+     2.08,
+     2.52
+    ],
+    [
+     "ने",
+     2.56,
+     2.64
+    ],
+    [
+     "पूछा",
+     2.68,
+     3.04
+    ],
+    [
+     "पर",
+     3.52,
+     3.84
+    ],
+    [
+     "आज़माया",
+     4.16,
+     4.64
+    ],
+    [
+     "है",
+     4.68,
+     4.88
+    ],
+    [
+     "ये",
+     5.44,
+     5.52
+    ],
+    [
+     "वरदान",
+     5.56,
+     6.0
+    ],
+    [
+     "झूठा",
+     6.08,
+     6.4
+    ],
+    [
+     "निकला",
+     6.44,
+     7.2
+    ],
+    [
+     "तो",
+     7.24,
+     7.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "qVTAGczP3zuO2T3N5q2r",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "7afdebd1f72369ec154d374f3ceb60b1b3a8cd103cc2a6406b419bc9d31193c8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation lZAskxIZsSMgKXskYgzY, default settings, one take, 80 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-89b281d69092.mp3",
+   "key": "89b281d690927f72b781f26639a71ad2d52251ba7c5272db5e956c0b7857681b",
+   "text": "अपने ही सिर पर हाथ रखकर, देख लीजिए।",
+   "chars": 35,
+   "duration": 3.04,
+   "lead": 0.02,
+   "tail": 0.32,
+   "peak_dbfs": -4.6,
+   "rate": 7.04,
+   "words": [
+    [
+     "अपने",
+     0.0,
+     0.36
+    ],
+    [
+     "ही",
+     0.4,
+     0.48
+    ],
+    [
+     "सिर",
+     0.56,
+     0.68
+    ],
+    [
+     "पर",
+     0.72,
+     0.88
+    ],
+    [
+     "हाथ",
+     0.96,
+     1.2
+    ],
+    [
+     "रखकर",
+     1.28,
+     1.92
+    ],
+    [
+     "देख",
+     2.16,
+     2.36
+    ],
+    [
+     "लीजिए",
+     2.4,
+     3.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Vbyg3nGukszBlAXIhBSo",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8feb365b13005031aa29ca51aa233eaa1bf668ea8de0c30bb8bfdb2a8a8fbdcc",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation ZfNixGofq6bNsxgNBZz2, default settings, one take, 35 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-ab5b4e0e056b.mp3",
+   "key": "ab5b4e0e056bfdda974c559beda25b83966bd38ac86722ff9704cdeb44d7d2b9",
+   "text": "पहली बार, वो हाथ रुक गया।",
+   "chars": 25,
+   "duration": 2.8,
+   "lead": 0.12,
+   "tail": 0.34,
+   "peak_dbfs": -4.7,
+   "rate": 5.13,
+   "words": [
+    [
+     "पहली",
+     0.08,
+     0.4
+    ],
+    [
+     "बार",
+     0.56,
+     1.12
+    ],
+    [
+     "वो",
+     1.36,
+     1.52
+    ],
+    [
+     "हाथ",
+     1.6,
+     1.92
+    ],
+    [
+     "रुक",
+     1.96,
+     2.16
+    ],
+    [
+     "गया",
+     2.2,
+     2.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "uNmCA7k4RD28OFuYqCuc",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "db4446740454e40b654a04d6e7f02ea1191e8edb38f8ef799546c5a0b477b8af",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation cmxu9AVYDcJOAEkPQ1AL, default settings, one take, 34 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-d327249777b4.mp3",
+   "key": "d327249777b40b86a95f61550b844f78b5556b4b626deb96e87938590fa88fbb",
+   "text": "और उसने वो हाथ, अपने सिर पर रख दिया।",
+   "chars": 36,
+   "duration": 3.04,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -3.49,
+   "rate": 6.99,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.187
+    ],
+    [
+     "उसने",
+     0.213,
+     0.44
+    ],
+    [
+     "वो",
+     0.48,
+     0.64
+    ],
+    [
+     "हाथ",
+     0.68,
+     1.52
+    ],
+    [
+     "अपने",
+     1.56,
+     1.84
+    ],
+    [
+     "सिर",
+     1.92,
+     2.08
+    ],
+    [
+     "पर",
+     2.16,
+     2.24
+    ],
+    [
+     "रख",
+     2.32,
+     2.4
+    ],
+    [
+     "दिया",
+     2.48,
+     3.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "LlEQ78hLWRFAGPnvozpd",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "aef9056f7b326f587bee6ea605415c5daea1a2945c97e5a5ebb5cf1d90e1800c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation 7lLgIllfYzk10rckeJYB, default settings, one take, 36 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-9154138b3d97.mp3",
+   "key": "9154138b3d973862f7dde775810419f96411906bf6e11a64eb7ac4b3816c521d",
+   "text": "वरदान सच्चा था। और वो विद्यार्थी, भगवान विष्णु थे।",
+   "chars": 50,
+   "duration": 5.12,
+   "lead": 0.14,
+   "tail": 0.3,
+   "peak_dbfs": -4.45,
+   "rate": 4.27,
+   "words": [
+    [
+     "वरदान",
+     0.16,
+     0.72
+    ],
+    [
+     "सच्चा",
+     1.12,
+     1.44
+    ],
+    [
+     "था",
+     1.52,
+     2.0
+    ],
+    [
+     "और",
+     2.24,
+     2.36
+    ],
+    [
+     "वो",
+     2.4,
+     2.48
+    ],
+    [
+     "विद्यार्थी",
+     2.56,
+     3.48
+    ],
+    [
+     "भगवान",
+     3.76,
+     4.16
+    ],
+    [
+     "विष्णु",
+     4.24,
+     4.56
+    ],
+    [
+     "थे",
+     4.64,
+     5.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "iPODJdoliGYWaMdxGmX5",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "94f39d7121d9c00e739b996f9a6ed2b34099936337f2db7f477fbb92fa177931",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation cvHLqXuic2sksUyfQF6v, default settings, one take, 59 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m17": {
+   "id": "m17",
+   "file": "m17-c7280314ebba.mp3",
+   "key": "c7280314ebbacf4cc64bbb4623b2196ddc9d951e8204ed9827583e717d825f20",
+   "text": "केदारनाथ में, शिव ने उसके हाथ पकड़ लिए थे। इस बार, पकड़ने वाला कोई नहीं था।",
+   "chars": 75,
+   "duration": 6.88,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -3.18,
+   "rate": 5.34,
+   "words": [
+    [
+     "केदारनाथ",
+     0.0,
+     0.64
+    ],
+    [
+     "में",
+     0.72,
+     1.44
+    ],
+    [
+     "शिव",
+     1.6,
+     1.76
+    ],
+    [
+     "ने",
+     1.84,
+     1.92
+    ],
+    [
+     "उसके",
+     1.96,
+     2.32
+    ],
+    [
+     "हाथ",
+     2.36,
+     2.64
+    ],
+    [
+     "पकड़",
+     2.68,
+     2.933
+    ],
+    [
+     "लिए",
+     2.96,
+     3.12
+    ],
+    [
+     "थे",
+     3.2,
+     3.92
+    ],
+    [
+     "इस",
+     4.0,
+     4.16
+    ],
+    [
+     "बार",
+     4.2,
+     4.96
+    ],
+    [
+     "पकड़ने",
+     5.04,
+     5.44
+    ],
+    [
+     "वाला",
+     5.467,
+     5.76
+    ],
+    [
+     "कोई",
+     5.84,
+     6.08
+    ],
+    [
+     "नहीं",
+     6.16,
+     6.32
+    ],
+    [
+     "था",
+     6.4,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "sF3w0BCOTcxJBhqMqaRb",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "eba2f7c0d588c912d054eb0d1cb597b9b1f6d0dc16e076bc7acdaa0215578bcd",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation yGu1EUgmHfC31fZdBpaO, default settings, one take, 75 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-a3276434a4a9.mp3",
+   "key": "a3276434a4a9e171ecad6e65a2053a17501a0891f852152169f4d03866ad8148",
+   "text": "बोले, मैं तो जल से भी प्रसन्न हो जाता हूँ। माँगो, क्या चाहिए?",
+   "chars": 61,
+   "duration": 5.28,
+   "lead": 0.14,
+   "tail": 0.16,
+   "peak_dbfs": -3.46,
+   "rate": 4.22,
+   "words": [
+    [
+     "बोले",
+     0.16,
+     0.84
+    ],
+    [
+     "मैं",
+     1.12,
+     1.28
+    ],
+    [
+     "तो",
+     1.36,
+     1.52
+    ],
+    [
+     "जल",
+     1.6,
+     1.84
+    ],
+    [
+     "से",
+     1.92,
+     2.04
+    ],
+    [
+     "भी",
+     2.08,
+     2.16
+    ],
+    [
+     "प्रसन्न",
+     2.24,
+     2.64
+    ],
+    [
+     "हो",
+     2.68,
+     2.76
+    ],
+    [
+     "जाता",
+     2.8,
+     3.08
+    ],
+    [
+     "हूँ",
+     3.12,
+     3.28
+    ],
+    [
+     "माँगो",
+     3.76,
+     4.48
+    ],
+    [
+     "क्या",
+     4.56,
+     4.68
+    ],
+    [
+     "चाहिए",
+     4.72,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "D6SgdqiPzpxFnbfGLNwG",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fbdea591c32a6615a97e700cee8e7073fd18ba47716695b76bde403768df909c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow 5sm0aE90fH59YGQubilI, generation d4YifgV4B1HOYn1jChcU, default settings, one take, 70 credits",
+   "direction": "tender",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

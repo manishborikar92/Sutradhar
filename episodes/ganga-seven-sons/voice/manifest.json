@@ -1,0 +1,1605 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-975f25ce8ee8.mp3",
+   "key": "975f25ce8ee806b7b37bed06ab64a09b342e071164b78853d54585e324d76e89",
+   "text": "रानी ने अपना नवजात बेटा नदी में बहा दिया। एक नहीं, सात बार। एक माँ ऐसा क्यों करेगी?",
+   "chars": 83,
+   "duration": 8.16,
+   "lead": 0.22,
+   "tail": 0.2,
+   "peak_dbfs": -5.13,
+   "rate": 4.65,
+   "words": [
+    [
+     "रानी",
+     0.24,
+     0.56
+    ],
+    [
+     "ने",
+     0.64,
+     0.72
+    ],
+    [
+     "अपना",
+     0.76,
+     1.04
+    ],
+    [
+     "नवजात",
+     1.12,
+     1.52
+    ],
+    [
+     "बेटा",
+     1.6,
+     1.92
+    ],
+    [
+     "नदी",
+     2.32,
+     2.56
+    ],
+    [
+     "में",
+     2.6,
+     2.72
+    ],
+    [
+     "बहा",
+     2.76,
+     2.96
+    ],
+    [
+     "दिया",
+     3.04,
+     3.76
+    ],
+    [
+     "एक",
+     3.84,
+     4.0
+    ],
+    [
+     "नहीं",
+     4.08,
+     4.8
+    ],
+    [
+     "सात",
+     4.96,
+     5.2
+    ],
+    [
+     "बार",
+     5.28,
+     6.08
+    ],
+    [
+     "एक",
+     6.16,
+     6.4
+    ],
+    [
+     "माँ",
+     6.48,
+     6.72
+    ],
+    [
+     "ऐसा",
+     7.04,
+     7.28
+    ],
+    [
+     "क्यों",
+     7.36,
+     7.52
+    ],
+    [
+     "करेगी",
+     7.6,
+     8.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "G3GzeWd0oFWLFQ38DJU6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f619ca7113fd6cd5e87f041c468820527f331e993f63e01298d28946f61bbc4d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation JdTu6BfGG54LdvmFzkWF, default settings, one take, 92 credits",
+   "direction": "hushed",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-6a2049d114d9.mp3",
+   "key": "6a2049d114d9eae0292cbdc195a5eeb4edab4ae1270b9d6ebd8a167b7ad6732a",
+   "text": "विवाह से पहले, रानी ने राजा शांतनु से कहा था, मैं कुछ भी करूँ, रोकना मत। जिस दिन रोका, चली जाऊँगी।",
+   "chars": 98,
+   "duration": 9.28,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -2.23,
+   "rate": 4.57,
+   "words": [
+    [
+     "विवाह",
+     0.0,
+     0.4
+    ],
+    [
+     "से",
+     0.48,
+     0.56
+    ],
+    [
+     "पहले",
+     0.64,
+     1.52
+    ],
+    [
+     "रानी",
+     1.6,
+     1.92
+    ],
+    [
+     "ने",
+     1.96,
+     2.16
+    ],
+    [
+     "राजा",
+     2.2,
+     2.48
+    ],
+    [
+     "शांतनु",
+     2.56,
+     2.96
+    ],
+    [
+     "से",
+     3.0,
+     3.12
+    ],
+    [
+     "कहा",
+     3.16,
+     3.32
+    ],
+    [
+     "था",
+     3.36,
+     3.6
+    ],
+    [
+     "मैं",
+     4.16,
+     4.4
+    ],
+    [
+     "कुछ",
+     4.44,
+     4.64
+    ],
+    [
+     "भी",
+     4.72,
+     4.8
+    ],
+    [
+     "करूँ",
+     4.88,
+     5.68
+    ],
+    [
+     "रोकना",
+     5.76,
+     6.08
+    ],
+    [
+     "मत",
+     6.16,
+     6.48
+    ],
+    [
+     "जिस",
+     7.12,
+     7.28
+    ],
+    [
+     "दिन",
+     7.36,
+     7.44
+    ],
+    [
+     "रोका",
+     7.52,
+     8.32
+    ],
+    [
+     "चली",
+     8.4,
+     8.56
+    ],
+    [
+     "जाऊँगी",
+     8.64,
+     9.36
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "d68gUBRTFjRrS38brfol",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a399f4847141d50c5c1cc01d61079b87b10dcc29fca3d2ac3affeece3198c506",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation h1PjKhq1TFjQkBabu7tL, default settings, one take, 98 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-d9a87eed443b.mp3",
+   "key": "d9a87eed443ba8f0f9130e1a5f74755eaa87af4713290b1c56ba0008f25e37b6",
+   "text": "शांतनु मान गए। ये भी नहीं पूछा, तुम हो कौन।",
+   "chars": 43,
+   "duration": 4.48,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -5.2,
+   "rate": 4.31,
+   "words": [
+    [
+     "शांतनु",
+     0.0,
+     0.56
+    ],
+    [
+     "मान",
+     0.6,
+     0.8
+    ],
+    [
+     "गए",
+     0.88,
+     1.52
+    ],
+    [
+     "ये",
+     1.92,
+     2.08
+    ],
+    [
+     "भी",
+     2.16,
+     2.24
+    ],
+    [
+     "नहीं",
+     2.28,
+     2.48
+    ],
+    [
+     "पूछा",
+     2.52,
+     3.28
+    ],
+    [
+     "तुम",
+     3.32,
+     3.6
+    ],
+    [
+     "हो",
+     3.68,
+     3.84
+    ],
+    [
+     "कौन",
+     3.92,
+     4.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "o0ogzgavafmbNLoXPjbT",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cb11238fa7297b5cbb8b9b94668b81fde3d9110a09b549eefb81b20bb11b4b32",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation UHTcvZBu3f4GW3JTTOfv, default settings, one take, 43 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-35640e033896.mp3",
+   "key": "35640e03389619cf483b93fcc6b5acb5ced231785133094808646a961c307b88",
+   "text": "शांतनु तड़प उठे। पर रोकते, तो रानी भी चली जातीं। वो चुप रहे।",
+   "chars": 60,
+   "duration": 6.24,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -4.15,
+   "rate": 4.41,
+   "words": [
+    [
+     "शांतनु",
+     0.0,
+     0.64
+    ],
+    [
+     "तड़प",
+     0.72,
+     0.96
+    ],
+    [
+     "उठे",
+     1.04,
+     1.36
+    ],
+    [
+     "पर",
+     2.0,
+     2.16
+    ],
+    [
+     "रोकते",
+     2.2,
+     2.96
+    ],
+    [
+     "तो",
+     3.2,
+     3.36
+    ],
+    [
+     "रानी",
+     3.4,
+     3.68
+    ],
+    [
+     "भी",
+     3.72,
+     3.84
+    ],
+    [
+     "चली",
+     3.88,
+     4.04
+    ],
+    [
+     "जातीं",
+     4.08,
+     4.84
+    ],
+    [
+     "वो",
+     5.2,
+     5.36
+    ],
+    [
+     "चुप",
+     5.44,
+     5.6
+    ],
+    [
+     "रहे",
+     5.68,
+     6.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "axOCMayAhffiFG3PHoCr",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3e2ed559a994bc1819b47917379f4f0d478f4b5289bd0635a555638f142bd2cf",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation KVxpqkIAZQGjd8FFeOjx, default settings, one take, 60 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-86d731d19551.mp3",
+   "key": "86d731d19551f9d17c0b92387502d71de0e7b56436623daa4586ef6c01d365ab",
+   "text": "ऐसे ही, सात बेटे चले गए।",
+   "chars": 24,
+   "duration": 2.96,
+   "lead": 0.18,
+   "tail": 0.24,
+   "peak_dbfs": -4.19,
+   "rate": 4.33,
+   "words": [
+    [
+     "ऐसे",
+     0.24,
+     0.48
+    ],
+    [
+     "ही",
+     0.56,
+     1.08
+    ],
+    [
+     "सात",
+     1.36,
+     1.68
+    ],
+    [
+     "बेटे",
+     1.76,
+     2.08
+    ],
+    [
+     "चले",
+     2.16,
+     2.4
+    ],
+    [
+     "गए",
+     2.48,
+     3.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "w1TaLsFyarsEsFt0IHBv",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "86342d17f1a80f324100c99e607dde22cf8045aed57fa97dcef903b03e33e5f3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation 3B1aBgChKCrXhYFEcB1O, default settings, one take, 32 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-6eb5452955f0.mp3",
+   "key": "6eb5452955f00203c46790d33caaa1b66a74d584a465a558223c02e91fe8a0d9",
+   "text": "फिर रानी, आठवें को भी ले चलीं।",
+   "chars": 30,
+   "duration": 2.56,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.11,
+   "rate": 5.36,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.16
+    ],
+    [
+     "रानी",
+     0.24,
+     0.88
+    ],
+    [
+     "आठवें",
+     1.12,
+     1.52
+    ],
+    [
+     "को",
+     1.56,
+     1.68
+    ],
+    [
+     "भी",
+     1.72,
+     1.8
+    ],
+    [
+     "ले",
+     1.84,
+     1.92
+    ],
+    [
+     "चलीं",
+     2.0,
+     2.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "7Yk5YkjZPz89wbQvQ4XR",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "12d54854b17cb620afc3b5d5845d48f6f6bd9478d26f1f5d8f7b9b0556a7dd70",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation x2x9fuY060MAopk2hz1p, default settings, one take, 30 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-386781bb37fd.mp3",
+   "key": "386781bb37fdc4ecb50f4d396e3ffc6345f11eaaf00c7effdd4e4db602910f18",
+   "text": "इस बार शांतनु चीख़ पड़े, रुक जाओ! कौन हो तुम? अपने ही बच्चों के साथ ऐसा क्यों?",
+   "chars": 78,
+   "duration": 6.72,
+   "lead": 0.08,
+   "tail": 0.3,
+   "peak_dbfs": -1.88,
+   "rate": 5.05,
+   "words": [
+    [
+     "इस",
+     0.08,
+     0.32
+    ],
+    [
+     "बार",
+     0.36,
+     0.64
+    ],
+    [
+     "शांतनु",
+     1.12,
+     1.68
+    ],
+    [
+     "चीख़",
+     1.72,
+     1.973
+    ],
+    [
+     "पड़े",
+     2.0,
+     2.56
+    ],
+    [
+     "रुक",
+     2.64,
+     2.8
+    ],
+    [
+     "जाओ",
+     2.88,
+     3.52
+    ],
+    [
+     "कौन",
+     3.6,
+     3.76
+    ],
+    [
+     "हो",
+     3.84,
+     3.92
+    ],
+    [
+     "तुम",
+     3.96,
+     4.56
+    ],
+    [
+     "अपने",
+     4.64,
+     4.853
+    ],
+    [
+     "ही",
+     4.88,
+     4.96
+    ],
+    [
+     "बच्चों",
+     5.04,
+     5.28
+    ],
+    [
+     "के",
+     5.32,
+     5.44
+    ],
+    [
+     "साथ",
+     5.48,
+     5.68
+    ],
+    [
+     "ऐसा",
+     5.72,
+     6.0
+    ],
+    [
+     "क्यों",
+     6.04,
+     6.72
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "qYy9y2bS48dJpq6NayKO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1853b0f5c5b0061bd8a57e799cd4150cc4fa75a00a8d0de4c919d74d2ae52f17",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation NEO3dcSNBQQLo2JEQhQw, default settings, one take, 87 credits",
+   "direction": "pained",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-62741fe72bb9.mp3",
+   "key": "62741fe72bb9668645fda6dd720b8b8ac770da2b39ccf6fd1d49d84a74691a39",
+   "text": "रानी रुक गईं। बोलीं, ये बेटा जिएगा। पर वचन टूट गया, अब मैं जाऊँगी।",
+   "chars": 66,
+   "duration": 6.88,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -3.59,
+   "rate": 4.45,
+   "words": [
+    [
+     "रानी",
+     0.0,
+     0.32
+    ],
+    [
+     "रुक",
+     0.4,
+     0.56
+    ],
+    [
+     "गईं",
+     0.64,
+     1.16
+    ],
+    [
+     "बोलीं",
+     1.44,
+     2.187
+    ],
+    [
+     "ये",
+     2.4,
+     2.56
+    ],
+    [
+     "बेटा",
+     2.64,
+     2.88
+    ],
+    [
+     "जिएगा",
+     2.96,
+     3.52
+    ],
+    [
+     "पर",
+     4.0,
+     4.16
+    ],
+    [
+     "वचन",
+     4.24,
+     4.56
+    ],
+    [
+     "टूट",
+     4.6,
+     4.8
+    ],
+    [
+     "गया",
+     4.88,
+     5.68
+    ],
+    [
+     "अब",
+     5.76,
+     5.92
+    ],
+    [
+     "मैं",
+     5.96,
+     6.08
+    ],
+    [
+     "जाऊँगी",
+     6.16,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "KS9JiU2QKIonIwKd34oX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "eedae7c4c1a881d7d6526e6478e6e1739df18107b2a507efa9879f698cf6ed11",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation TIaeETWdMWc1LvXhGWHh, default settings, one take, 66 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-2c581ea54aad.mp3",
+   "key": "2c581ea54aade1a6c51c8836071a1feb95c99ab7340e70ae2c803e16b8bafacf",
+   "text": "फिर गंगा, आठवें बेटे को गोद में लिए, चली गईं।",
+   "chars": 45,
+   "duration": 3.84,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -1.85,
+   "rate": 5.31,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.16
+    ],
+    [
+     "गंगा",
+     0.24,
+     0.88
+    ],
+    [
+     "आठवें",
+     1.12,
+     1.48
+    ],
+    [
+     "बेटे",
+     1.52,
+     1.76
+    ],
+    [
+     "को",
+     1.8,
+     1.92
+    ],
+    [
+     "गोद",
+     2.0,
+     2.24
+    ],
+    [
+     "में",
+     2.32,
+     2.4
+    ],
+    [
+     "लिए",
+     2.44,
+     3.04
+    ],
+    [
+     "चली",
+     3.12,
+     3.36
+    ],
+    [
+     "गईं",
+     3.4,
+     3.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dVcwX6Fg44EgUSILCOq5",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "cc1b20340d3172749d11ca553654cb86c667446c418cff8b7a02cec8205be8b9",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation qnOKIxzlvztUfRKPnVLX, default settings, one take, 45 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-430dee6218db.mp3",
+   "key": "430dee6218db7ce19aa3f68a7b592fb9caaf02103a6fec3cc84bd597db01d725",
+   "text": "बरसों बाद वो बेटा लौटा। पिता का वचन, उसी के लिए टूटा था।",
+   "chars": 56,
+   "duration": 5.44,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.91,
+   "rate": 4.63,
+   "words": [
+    [
+     "बरसों",
+     0.0,
+     0.64
+    ],
+    [
+     "बाद",
+     0.72,
+     0.96
+    ],
+    [
+     "वो",
+     1.04,
+     1.12
+    ],
+    [
+     "बेटा",
+     1.2,
+     1.44
+    ],
+    [
+     "लौटा",
+     1.52,
+     2.24
+    ],
+    [
+     "पिता",
+     2.56,
+     2.8
+    ],
+    [
+     "का",
+     2.88,
+     3.0
+    ],
+    [
+     "वचन",
+     3.04,
+     3.92
+    ],
+    [
+     "उसी",
+     4.0,
+     4.24
+    ],
+    [
+     "के",
+     4.32,
+     4.44
+    ],
+    [
+     "लिए",
+     4.48,
+     4.56
+    ],
+    [
+     "टूटा",
+     4.64,
+     4.92
+    ],
+    [
+     "था",
+     4.96,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1B3ImcSEd2DBB2f407o3",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8fec01763c29874f3db8f27211e81f83b54a1033e7a134257c3cbb596eabb1e4",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation ZWra4YfMJvWQVzFMpHI6, default settings, one take, 56 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-1e84628a5958.mp3",
+   "key": "1e84628a59584d64fca01f60603066ba565ab8c73b7def6b5aa8ad39bcec53a6",
+   "text": "फिर उसने भी एक वचन दिया, न राजा बनूँगा, न कभी विवाह करूँगा। वो वचन, कभी नहीं टूटा। वही थे, भीष्म।",
+   "chars": 97,
+   "duration": 10.32,
+   "lead": 0.06,
+   "tail": 0.24,
+   "peak_dbfs": -3.09,
+   "rate": 4.29,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.24
+    ],
+    [
+     "उसने",
+     0.32,
+     0.64
+    ],
+    [
+     "भी",
+     0.68,
+     0.8
+    ],
+    [
+     "एक",
+     0.84,
+     0.96
+    ],
+    [
+     "वचन",
+     1.0,
+     1.2
+    ],
+    [
+     "दिया",
+     1.28,
+     2.16
+    ],
+    [
+     "न",
+     2.24,
+     2.32
+    ],
+    [
+     "राजा",
+     2.4,
+     2.68
+    ],
+    [
+     "बनूँगा",
+     2.72,
+     3.52
+    ],
+    [
+     "न",
+     3.6,
+     3.68
+    ],
+    [
+     "कभी",
+     3.76,
+     4.0
+    ],
+    [
+     "विवाह",
+     4.08,
+     4.4
+    ],
+    [
+     "करूँगा",
+     4.48,
+     5.28
+    ],
+    [
+     "वो",
+     5.68,
+     5.84
+    ],
+    [
+     "वचन",
+     5.92,
+     6.56
+    ],
+    [
+     "कभी",
+     6.8,
+     7.12
+    ],
+    [
+     "नहीं",
+     7.2,
+     7.36
+    ],
+    [
+     "टूटा",
+     7.44,
+     8.12
+    ],
+    [
+     "वही",
+     8.48,
+     8.72
+    ],
+    [
+     "थे",
+     8.8,
+     9.44
+    ],
+    [
+     "भीष्म",
+     9.6,
+     10.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "z7WIcgg4A2HlrtOIihcK",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "025cb22a6fd46f4881a259caae0b0cbe6a63832b665c489c90e75a03d29de5c3",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation HaU6DbdfY0YIwGYIL3GQ, default settings, one take, 97 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-a118c9b74ffe.mp3",
+   "key": "a118c9b74ffe95c14688cb599972d0d0ad1788fd29c183b95d2039407b0689da",
+   "text": "पहला बेटा हुआ, तो रानी उसे लेकर नदी की ओर चल दीं।",
+   "chars": 49,
+   "duration": 4.0,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -4.66,
+   "rate": 6.25,
+   "words": [
+    [
+     "पहला",
+     0.0,
+     0.32
+    ],
+    [
+     "बेटा",
+     0.4,
+     0.64
+    ],
+    [
+     "हुआ",
+     0.72,
+     1.24
+    ],
+    [
+     "तो",
+     1.44,
+     1.52
+    ],
+    [
+     "रानी",
+     1.6,
+     1.92
+    ],
+    [
+     "उसे",
+     1.96,
+     2.16
+    ],
+    [
+     "लेकर",
+     2.24,
+     2.56
+    ],
+    [
+     "नदी",
+     2.72,
+     2.96
+    ],
+    [
+     "की",
+     3.04,
+     3.12
+    ],
+    [
+     "ओर",
+     3.16,
+     3.28
+    ],
+    [
+     "चल",
+     3.36,
+     3.52
+    ],
+    [
+     "दीं",
+     3.56,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "v4bDklINU3xMF5e7cuJL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "6b951fc022f11834d55269713d1244dd626736fcfc8964189946748581f31dbe",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation enOdFNaNASRwiIf4ENxG, default settings, one take, 49 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-c036d8819b8d.mp3",
+   "key": "c036d8819b8d0ff50d077cdced6ee857067ba08a5a92ed55144d7ed6e1064109",
+   "text": "धीरे से कहा, ये तुम्हारे भले के लिए है। और ख़ाली गोद लौट आईं।",
+   "chars": 61,
+   "duration": 5.68,
+   "lead": 0.18,
+   "tail": 0.3,
+   "peak_dbfs": -3.47,
+   "rate": 4.81,
+   "words": [
+    [
+     "धीरे",
+     0.24,
+     0.52
+    ],
+    [
+     "से",
+     0.56,
+     0.68
+    ],
+    [
+     "कहा",
+     0.72,
+     1.04
+    ],
+    [
+     "ये",
+     1.6,
+     1.84
+    ],
+    [
+     "तुम्हारे",
+     2.16,
+     2.56
+    ],
+    [
+     "भले",
+     2.6,
+     2.8
+    ],
+    [
+     "के",
+     2.88,
+     3.0
+    ],
+    [
+     "लिए",
+     3.04,
+     3.2
+    ],
+    [
+     "है",
+     3.24,
+     3.92
+    ],
+    [
+     "और",
+     4.0,
+     4.16
+    ],
+    [
+     "ख़ाली",
+     4.2,
+     4.56
+    ],
+    [
+     "गोद",
+     4.72,
+     4.96
+    ],
+    [
+     "लौट",
+     5.0,
+     5.2
+    ],
+    [
+     "आईं",
+     5.24,
+     5.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "2ELPDovsxDn1bHkESmJy",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b235ab3d4a563354a1ea807b52d913c64b5875b8ce561dfe1db599cbb0a99b09",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation rWRXGaU8wBFjdcOsFjl0, default settings, one take, 70 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-7789c546645e.mp3",
+   "key": "7789c546645e928f99aa86653de05682448fe3492c44d9e5e756cf71e637f9ae",
+   "text": "जिस नदी को मैंने बेटे सौंपे, वो नदी मैं ही हूँ। मैं गंगा हूँ।",
+   "chars": 61,
+   "duration": 6.32,
+   "lead": 0.0,
+   "tail": 0.28,
+   "peak_dbfs": -3.16,
+   "rate": 3.48,
+   "words": [
+    [
+     "जिस",
+     0.0,
+     0.24
+    ],
+    [
+     "नदी",
+     0.32,
+     0.56
+    ],
+    [
+     "को",
+     0.64,
+     0.76
+    ],
+    [
+     "मैंने",
+     0.8,
+     1.12
+    ],
+    [
+     "बेटे",
+     1.2,
+     1.44
+    ],
+    [
+     "सौंपे",
+     1.52,
+     2.48
+    ],
+    [
+     "वो",
+     2.56,
+     2.72
+    ],
+    [
+     "नदी",
+     2.8,
+     3.12
+    ],
+    [
+     "मैं",
+     3.52,
+     3.68
+    ],
+    [
+     "ही",
+     3.76,
+     3.84
+    ],
+    [
+     "हूँ",
+     3.92,
+     4.16
+    ],
+    [
+     "मैं",
+     4.8,
+     5.12
+    ],
+    [
+     "गंगा",
+     5.44,
+     5.76
+    ],
+    [
+     "हूँ",
+     5.84,
+     6.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "DArk47pAR7W2EkYcLxTX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "219992d6a6ca36076a5742c95fa2446fb5ea08cdd3fe36ee46ab2115b6ff908a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation yrM39bhLoq3Qckg0A8jh, default settings, one take, 61 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-8a3bb4ba2cf5.mp3",
+   "key": "8a3bb4ba2cf5fd51ca17864096faa2e4f310139d2283cf16c6cabb28e457cec7",
+   "text": "मेरे बेटे देवता थे, एक श्राप से इंसान बने हुए।",
+   "chars": 46,
+   "duration": 4.4,
+   "lead": 0.0,
+   "tail": 0.3,
+   "peak_dbfs": -4.17,
+   "rate": 4.88,
+   "words": [
+    [
+     "मेरे",
+     0.0,
+     0.24
+    ],
+    [
+     "बेटे",
+     0.32,
+     0.56
+    ],
+    [
+     "देवता",
+     0.72,
+     1.12
+    ],
+    [
+     "थे",
+     1.2,
+     1.92
+    ],
+    [
+     "एक",
+     2.0,
+     2.24
+    ],
+    [
+     "श्राप",
+     2.28,
+     2.64
+    ],
+    [
+     "से",
+     2.72,
+     2.96
+    ],
+    [
+     "इंसान",
+     3.04,
+     3.52
+    ],
+    [
+     "बने",
+     3.6,
+     3.8
+    ],
+    [
+     "हुए",
+     3.84,
+     4.48
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ZwyN4W2iwkVp1l2KpEK0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "72572bd6b7a887ac60d2029bab25bd7d2fe8cb716257015f27d5c3479c434e51",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation TM94UxLO7ab3uiHPq6QA, default settings, one take, 46 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-9c437be6165f.mp3",
+   "key": "9c437be6165fc315bc58e0a11d68a561847fd49b568dbfe64be43401ca847377",
+   "text": "उन्होंने ही कहा था, जन्म देते ही हमें अपने जल में ले लीजिए, ताकि हमें धरती पर न रहना पड़े। यही उनका भला था।",
+   "chars": 107,
+   "duration": 9.04,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -4.24,
+   "rate": 5.4,
+   "words": [
+    [
+     "उन्होंने",
+     0.0,
+     0.4
+    ],
+    [
+     "ही",
+     0.48,
+     0.56
+    ],
+    [
+     "कहा",
+     0.64,
+     0.8
+    ],
+    [
+     "था",
+     0.88,
+     1.6
+    ],
+    [
+     "जन्म",
+     1.76,
+     2.0
+    ],
+    [
+     "देते",
+     2.08,
+     2.4
+    ],
+    [
+     "ही",
+     2.44,
+     2.64
+    ],
+    [
+     "हमें",
+     2.96,
+     3.147
+    ],
+    [
+     "अपने",
+     3.173,
+     3.44
+    ],
+    [
+     "जल",
+     3.52,
+     3.68
+    ],
+    [
+     "में",
+     3.72,
+     3.84
+    ],
+    [
+     "ले",
+     3.867,
+     3.92
+    ],
+    [
+     "लीजिए",
+     4.0,
+     4.72
+    ],
+    [
+     "ताकि",
+     4.8,
+     5.04
+    ],
+    [
+     "हमें",
+     5.12,
+     5.36
+    ],
+    [
+     "धरती",
+     5.76,
+     6.16
+    ],
+    [
+     "पर",
+     6.2,
+     6.32
+    ],
+    [
+     "न",
+     6.4,
+     6.48
+    ],
+    [
+     "रहना",
+     6.52,
+     6.72
+    ],
+    [
+     "पड़े",
+     6.8,
+     7.32
+    ],
+    [
+     "यही",
+     7.6,
+     7.92
+    ],
+    [
+     "उनका",
+     7.96,
+     8.2
+    ],
+    [
+     "भला",
+     8.24,
+     8.48
+    ],
+    [
+     "था",
+     8.52,
+     9.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1Y2Zx1EH49t4cLitCg8h",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "0878748f5c13424ed91086d3a1111f78a9ef21c3416d5764636f312c96f5daf5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow Y1xipYgliZqqL5LjB3XK, generation mS9qpJbX0LC6QwmSVJfv, default settings, one take, 107 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

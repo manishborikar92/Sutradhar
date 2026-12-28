@@ -1,0 +1,1560 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-3244a8b6f544.mp3",
+   "key": "3244a8b6f5448704a2f7cd8b04723cc978b11b4e88177690c0f37ae2aeb90c3b",
+   "text": "द्रौपदी के पाँच बेटों का हत्यारा, उनके सामने बँधा खड़ा था। और द्रौपदी बोलीं, इसे छोड़ दो। आख़िर क्यों?",
+   "chars": 102,
+   "duration": 8.8,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -4.42,
+   "rate": 4.56,
+   "words": [
+    [
+     "द्रौपदी",
+     0.0,
+     0.56
+    ],
+    [
+     "के",
+     0.64,
+     0.88
+    ],
+    [
+     "पाँच",
+     0.92,
+     1.2
+    ],
+    [
+     "बेटों",
+     1.28,
+     1.6
+    ],
+    [
+     "का",
+     1.64,
+     1.76
+    ],
+    [
+     "हत्यारा",
+     1.8,
+     2.88
+    ],
+    [
+     "उनके",
+     2.96,
+     3.28
+    ],
+    [
+     "सामने",
+     3.32,
+     3.68
+    ],
+    [
+     "बँधा",
+     3.72,
+     3.92
+    ],
+    [
+     "खड़ा",
+     4.0,
+     4.16
+    ],
+    [
+     "था",
+     4.24,
+     5.04
+    ],
+    [
+     "और",
+     5.12,
+     5.24
+    ],
+    [
+     "द्रौपदी",
+     5.28,
+     5.68
+    ],
+    [
+     "बोलीं",
+     5.72,
+     6.28
+    ],
+    [
+     "इसे",
+     6.56,
+     6.8
+    ],
+    [
+     "छोड़",
+     6.88,
+     7.093
+    ],
+    [
+     "दो",
+     7.12,
+     7.36
+    ],
+    [
+     "आख़िर",
+     7.84,
+     8.16
+    ],
+    [
+     "क्यों",
+     8.24,
+     8.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "4anLwomkWKOTJA7I5ya6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c52d9bb4b8cc1cdb2f8dcabde61e6f4eb3f82b971cb50e1d8a3c500c0e825969",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation iPbhNseSg5PfZ0Ypvn45, default settings, one take, 102 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-6df1f7ee4618.mp3",
+   "key": "6df1f7ee4618137a456582c346aa49002bd166b31af879088849fab5a79ade5e",
+   "text": "भागवत में कथा ऐसे आती है। महाभारत का युद्ध थम चुका था। पाँचों बेटे सोए, और फिर कभी नहीं उठे।",
+   "chars": 92,
+   "duration": 9.44,
+   "lead": 0.12,
+   "tail": 0.36,
+   "peak_dbfs": -2.12,
+   "rate": 4.58,
+   "words": [
+    [
+     "भागवत",
+     0.24,
+     0.72
+    ],
+    [
+     "में",
+     0.8,
+     0.96
+    ],
+    [
+     "कथा",
+     1.04,
+     1.52
+    ],
+    [
+     "ऐसे",
+     1.6,
+     1.88
+    ],
+    [
+     "आती",
+     1.92,
+     2.16
+    ],
+    [
+     "है",
+     2.24,
+     2.48
+    ],
+    [
+     "महाभारत",
+     3.2,
+     3.76
+    ],
+    [
+     "का",
+     3.84,
+     3.92
+    ],
+    [
+     "युद्ध",
+     4.0,
+     4.32
+    ],
+    [
+     "थम",
+     4.48,
+     4.64
+    ],
+    [
+     "चुका",
+     4.72,
+     4.96
+    ],
+    [
+     "था",
+     5.04,
+     5.68
+    ],
+    [
+     "पाँचों",
+     5.72,
+     6.053
+    ],
+    [
+     "बेटे",
+     6.08,
+     6.4
+    ],
+    [
+     "सोए",
+     6.48,
+     7.28
+    ],
+    [
+     "और",
+     7.36,
+     7.48
+    ],
+    [
+     "फिर",
+     7.52,
+     7.76
+    ],
+    [
+     "कभी",
+     8.24,
+     8.48
+    ],
+    [
+     "नहीं",
+     8.52,
+     8.72
+    ],
+    [
+     "उठे",
+     8.8,
+     9.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1sXUq8fwzEO4ssqQrhVm",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8976f57e43aeaaa8d70731c79163df5a2e73ad76f0a5f091aa2841869fc7ff53",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation S4kdxE0ifNXUMoIual86, default settings, one take, 100 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-fcfbd5018d43.mp3",
+   "key": "fcfbd5018d4365762cfff675e9d8a5a47e9592913b669a198ef70d4481181bdb",
+   "text": "अर्जुन ने रोती हुई द्रौपदी से क़सम खाई, उस हत्यारे का सिर लाऊँगा।",
+   "chars": 65,
+   "duration": 5.44,
+   "lead": 0.02,
+   "tail": 0.32,
+   "peak_dbfs": -1.85,
+   "rate": 5.49,
+   "words": [
+    [
+     "अर्जुन",
+     0.0,
+     0.32
+    ],
+    [
+     "ने",
+     0.4,
+     0.56
+    ],
+    [
+     "रोती",
+     0.64,
+     0.96
+    ],
+    [
+     "हुई",
+     1.04,
+     1.2
+    ],
+    [
+     "द्रौपदी",
+     1.28,
+     1.68
+    ],
+    [
+     "से",
+     1.76,
+     2.0
+    ],
+    [
+     "क़सम",
+     2.04,
+     2.32
+    ],
+    [
+     "खाई",
+     2.4,
+     3.28
+    ],
+    [
+     "उस",
+     3.36,
+     3.52
+    ],
+    [
+     "हत्यारे",
+     3.6,
+     4.08
+    ],
+    [
+     "का",
+     4.12,
+     4.32
+    ],
+    [
+     "सिर",
+     4.4,
+     4.56
+    ],
+    [
+     "लाऊँगा",
+     4.64,
+     5.52
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jwFNgwtDBPCCeDRUUvVA",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "861c443e898d3ba5386910f45de14e1cc393373d544054a141e31b49eecb434e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation LK03ZuHJCCv6ay6pBZSh, default settings, one take, 65 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-6999aa478d39.mp3",
+   "key": "6999aa478d39078b734ecd912a8e5361df3a717fbc5c8cb9cb14ddc3b67fca58",
+   "text": "पर वो हत्यारा, अर्जुन के अपने गुरु द्रोण का बेटा था। अश्वत्थामा, जो सिर पर मणि लेकर जन्मा था।",
+   "chars": 93,
+   "duration": 8.08,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.71,
+   "rate": 4.9,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.16
+    ],
+    [
+     "वो",
+     0.187,
+     0.24
+    ],
+    [
+     "हत्यारा",
+     0.32,
+     1.44
+    ],
+    [
+     "अर्जुन",
+     1.52,
+     1.84
+    ],
+    [
+     "के",
+     1.92,
+     2.16
+    ],
+    [
+     "अपने",
+     2.2,
+     2.52
+    ],
+    [
+     "गुरु",
+     2.56,
+     2.8
+    ],
+    [
+     "द्रोण",
+     2.96,
+     3.28
+    ],
+    [
+     "का",
+     3.32,
+     3.44
+    ],
+    [
+     "बेटा",
+     3.48,
+     3.72
+    ],
+    [
+     "था",
+     3.76,
+     4.28
+    ],
+    [
+     "अश्वत्थामा",
+     4.56,
+     5.76
+    ],
+    [
+     "जो",
+     5.84,
+     6.0
+    ],
+    [
+     "सिर",
+     6.08,
+     6.24
+    ],
+    [
+     "पर",
+     6.32,
+     6.56
+    ],
+    [
+     "मणि",
+     6.64,
+     6.88
+    ],
+    [
+     "लेकर",
+     6.92,
+     7.2
+    ],
+    [
+     "जन्मा",
+     7.24,
+     7.52
+    ],
+    [
+     "था",
+     7.6,
+     8.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "MQeZkd6xAZ7YVUN1SivW",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "78bcd9ded0de19a0367529694512f02ccf3afd6b72ceb070d2332347dfc1604d",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation JgUIlx0ayRd6CfJd8ZaD, default settings, one take, 93 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-68f54daea2ab.mp3",
+   "key": "68f54daea2ab38d058b7f0c337bee02a860e402f8ddb8628adcee13977fdcef1",
+   "text": "वो पकड़ा गया, तो श्रीकृष्ण ने अर्जुन को परखा। बोले, इसने सोते बच्चों को मारा है। मार दो इसे।",
+   "chars": 92,
+   "duration": 7.6,
+   "lead": 0.06,
+   "tail": 0.26,
+   "peak_dbfs": -1.33,
+   "rate": 4.95,
+   "words": [
+    [
+     "वो",
+     0.0,
+     0.16
+    ],
+    [
+     "पकड़ा",
+     0.24,
+     0.52
+    ],
+    [
+     "गया",
+     0.56,
+     1.2
+    ],
+    [
+     "तो",
+     1.24,
+     1.36
+    ],
+    [
+     "श्रीकृष्ण",
+     1.44,
+     2.0
+    ],
+    [
+     "ने",
+     2.08,
+     2.32
+    ],
+    [
+     "अर्जुन",
+     2.36,
+     2.64
+    ],
+    [
+     "को",
+     2.72,
+     2.8
+    ],
+    [
+     "परखा",
+     2.88,
+     3.28
+    ],
+    [
+     "बोले",
+     3.76,
+     4.32
+    ],
+    [
+     "इसने",
+     4.56,
+     4.96
+    ],
+    [
+     "सोते",
+     5.04,
+     5.36
+    ],
+    [
+     "बच्चों",
+     5.44,
+     5.68
+    ],
+    [
+     "को",
+     5.72,
+     5.8
+    ],
+    [
+     "मारा",
+     5.84,
+     6.08
+    ],
+    [
+     "है",
+     6.12,
+     6.64
+    ],
+    [
+     "मार",
+     6.72,
+     6.88
+    ],
+    [
+     "दो",
+     6.92,
+     7.04
+    ],
+    [
+     "इसे",
+     7.08,
+     7.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "x4iXVApMKa4qpgHLqQIM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "84755e6078f4052be9793960ddcbf97c576817c75576904e102b71f043177dad",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation ivE4ZTrCjmg3pdgigUia, default settings, one take, 92 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-abf0dd97b803.mp3",
+   "key": "abf0dd97b8039f6b1573505d109660b8a94d3adc908330c17e53cb4a0cc1e953",
+   "text": "पर अर्जुन का हाथ नहीं उठा। वो उसे, द्रौपदी के सामने ले आए।",
+   "chars": 58,
+   "duration": 5.12,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -2.75,
+   "rate": 5.21,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.24
+    ],
+    [
+     "अर्जुन",
+     0.28,
+     0.6
+    ],
+    [
+     "का",
+     0.64,
+     0.8
+    ],
+    [
+     "हाथ",
+     0.88,
+     1.2
+    ],
+    [
+     "नहीं",
+     1.28,
+     1.48
+    ],
+    [
+     "उठा",
+     1.52,
+     2.16
+    ],
+    [
+     "वो",
+     2.48,
+     2.6
+    ],
+    [
+     "उसे",
+     2.64,
+     3.24
+    ],
+    [
+     "द्रौपदी",
+     3.44,
+     3.84
+    ],
+    [
+     "के",
+     3.88,
+     4.0
+    ],
+    [
+     "सामने",
+     4.08,
+     4.44
+    ],
+    [
+     "ले",
+     4.48,
+     4.6
+    ],
+    [
+     "आए",
+     4.64,
+     5.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "nktG8lLBuUrmQQjYUbYC",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fbb0dfe60abdc5ac24cc256496bd3dc3e668fdb325ba340102e76e5ef79d8993",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation 0sTh4mlTcCQnORyTJOjE, default settings, one take, 58 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-afa490a84ad5.mp3",
+   "key": "afa490a84ad5a71a26c64cb761725e39ae81f7141b3f2fd22efcdc0e84a376da",
+   "text": "और द्रौपदी ने उसी के आगे, सिर झुका दिया।",
+   "chars": 40,
+   "duration": 3.6,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -4.12,
+   "rate": 5.06,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.2
+    ],
+    [
+     "द्रौपदी",
+     0.24,
+     0.64
+    ],
+    [
+     "ने",
+     0.72,
+     0.88
+    ],
+    [
+     "उसी",
+     1.12,
+     1.36
+    ],
+    [
+     "के",
+     1.44,
+     1.52
+    ],
+    [
+     "आगे",
+     1.6,
+     2.24
+    ],
+    [
+     "सिर",
+     2.56,
+     2.72
+    ],
+    [
+     "झुका",
+     2.8,
+     3.04
+    ],
+    [
+     "दिया",
+     3.12,
+     3.68
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "t8nWw5JtIqfSxajQkCA7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "13a9ff51794a5d1c683b26f65d1a96defbd65b4386eacdb494d532bc649f4e82",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation pQ4oBsrXXP18vHXfKXUa, default settings, one take, 40 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-7fbaa2f51698.mp3",
+   "key": "7fbaa2f516983d6adcebbad9ee16d0f1a9e823b07da5da5533a6b18f8dbb3302",
+   "text": "बोलीं, इसे छोड़ दो। जिन गुरु ने तुम्हें धनुष सिखाया, वो आज भी इसी बेटे में ज़िंदा हैं।",
+   "chars": 86,
+   "duration": 6.88,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -3.07,
+   "rate": 4.85,
+   "words": [
+    [
+     "बोलीं",
+     0.0,
+     0.6
+    ],
+    [
+     "इसे",
+     0.8,
+     1.04
+    ],
+    [
+     "छोड़",
+     1.12,
+     1.333
+    ],
+    [
+     "दो",
+     1.36,
+     2.0
+    ],
+    [
+     "जिन",
+     2.16,
+     2.32
+    ],
+    [
+     "गुरु",
+     2.4,
+     2.56
+    ],
+    [
+     "ने",
+     2.64,
+     2.72
+    ],
+    [
+     "तुम्हें",
+     2.8,
+     3.0
+    ],
+    [
+     "धनुष",
+     3.04,
+     3.36
+    ],
+    [
+     "सिखाया",
+     3.4,
+     4.32
+    ],
+    [
+     "वो",
+     4.4,
+     4.64
+    ],
+    [
+     "आज",
+     4.72,
+     4.96
+    ],
+    [
+     "भी",
+     5.04,
+     5.36
+    ],
+    [
+     "इसी",
+     5.4,
+     5.68
+    ],
+    [
+     "बेटे",
+     5.72,
+     5.96
+    ],
+    [
+     "में",
+     6.0,
+     6.08
+    ],
+    [
+     "ज़िंदा",
+     6.12,
+     6.4
+    ],
+    [
+     "हैं",
+     6.48,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "a5XSRVwCvXdRyBPsc9Md",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8b02adf826203a3787b6217f89e0e4aae73eaedfc85dc5aedeb07587c2658eaa",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation jdcx0IbIZctFx5ql7r3h, default settings, one take, 86 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-86af6eab6879.mp3",
+   "key": "86af6eab68792a050fcc0ba36a91548c5e7464f32fd52ad0ef5b8150057a2383",
+   "text": "पर ये, उनकी पूरी बात नहीं थी।",
+   "chars": 29,
+   "duration": 3.04,
+   "lead": 0.06,
+   "tail": 0.24,
+   "peak_dbfs": -4.9,
+   "rate": 4.74,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.24
+    ],
+    [
+     "ये",
+     0.32,
+     0.8
+    ],
+    [
+     "उनकी",
+     1.28,
+     1.68
+    ],
+    [
+     "पूरी",
+     1.72,
+     2.0
+    ],
+    [
+     "बात",
+     2.04,
+     2.24
+    ],
+    [
+     "नहीं",
+     2.32,
+     2.48
+    ],
+    [
+     "थी",
+     2.56,
+     3.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "DUrUx6Q4N9DdWcykSPZZ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "faec805e910e2321f0f1447e5355fe66ed088f3d514ed4f28cfdf033d14bb127",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation f5M3XNDAZwRiepQmjfXw, default settings, one take, 29 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-f3474fcf3668.mp3",
+   "key": "f3474fcf3668bb8e1e677747341e5d0e992ef5b908c7a6aee4a7a887220f07af",
+   "text": "भीम गरज उठे, नहीं, इसे मरना ही होगा।",
+   "chars": 36,
+   "duration": 4.0,
+   "lead": 0.02,
+   "tail": 0.24,
+   "peak_dbfs": -1.56,
+   "rate": 4.55,
+   "words": [
+    [
+     "भीम",
+     0.0,
+     0.48
+    ],
+    [
+     "गरज",
+     0.56,
+     0.8
+    ],
+    [
+     "उठे",
+     0.84,
+     1.6
+    ],
+    [
+     "नहीं",
+     1.68,
+     2.48
+    ],
+    [
+     "इसे",
+     2.52,
+     2.8
+    ],
+    [
+     "मरना",
+     2.88,
+     3.2
+    ],
+    [
+     "ही",
+     3.253,
+     3.36
+    ],
+    [
+     "होगा",
+     3.413,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "JVxvUzeW8Nqi2uVsQdCi",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c00e913ca880bf2120aa2077ecfb5c862f2acb232d5f54eccb7bbc0cb54bb1ba",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation 4UyJPoZEQjf8kbgzXEOR, default settings, one take, 36 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-505e730c0a04.mp3",
+   "key": "505e730c0a0418c3e4988240ce61e8dcecd03ca5398ecec8d79fe46472a6de97",
+   "text": "तब श्रीकृष्ण मुस्कुराए। बोले, अर्जुन, अपनी क़सम भी निभाओ, और द्रौपदी की बात भी रखो।",
+   "chars": 83,
+   "duration": 7.84,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -3.42,
+   "rate": 4.63,
+   "words": [
+    [
+     "तब",
+     0.0,
+     0.24
+    ],
+    [
+     "श्रीकृष्ण",
+     0.32,
+     0.88
+    ],
+    [
+     "मुस्कुराए",
+     0.907,
+     1.76
+    ],
+    [
+     "बोले",
+     2.0,
+     2.4
+    ],
+    [
+     "अर्जुन",
+     2.88,
+     3.6
+    ],
+    [
+     "अपनी",
+     3.84,
+     4.16
+    ],
+    [
+     "क़सम",
+     4.24,
+     4.48
+    ],
+    [
+     "भी",
+     4.52,
+     4.64
+    ],
+    [
+     "निभाओ",
+     4.68,
+     5.52
+    ],
+    [
+     "और",
+     5.6,
+     5.84
+    ],
+    [
+     "द्रौपदी",
+     6.16,
+     6.64
+    ],
+    [
+     "की",
+     6.68,
+     6.8
+    ],
+    [
+     "बात",
+     6.84,
+     7.04
+    ],
+    [
+     "भी",
+     7.12,
+     7.2
+    ],
+    [
+     "रखो",
+     7.28,
+     7.84
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "nzr9JMJFv8YJ9BXKs6IA",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3ee386a8b890b5966d99d47a613a9529d95c1d6f88b2dd6b86c2286fde551c87",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation 0u7Czz9DfcDaxkLaF1Gy, default settings, one take, 83 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-4d7a51194efc.mp3",
+   "key": "4d7a51194efccc079ab665acecbec1143b9fa54e279cd73717334d9aaf7b0e7c",
+   "text": "अर्जुन समझ गए। तलवार चली, पर सिर नहीं कटा। कटे उसके बाल, और वो मणि।",
+   "chars": 67,
+   "duration": 7.04,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -1.94,
+   "rate": 5.01,
+   "words": [
+    [
+     "अर्जुन",
+     0.0,
+     0.4
+    ],
+    [
+     "समझ",
+     0.48,
+     0.72
+    ],
+    [
+     "गए",
+     0.8,
+     1.32
+    ],
+    [
+     "तलवार",
+     1.6,
+     2.0
+    ],
+    [
+     "चली",
+     2.08,
+     2.88
+    ],
+    [
+     "पर",
+     2.92,
+     3.12
+    ],
+    [
+     "सिर",
+     3.28,
+     3.44
+    ],
+    [
+     "नहीं",
+     3.52,
+     3.733
+    ],
+    [
+     "कटा",
+     3.787,
+     4.4
+    ],
+    [
+     "कटे",
+     4.48,
+     4.72
+    ],
+    [
+     "उसके",
+     4.8,
+     5.12
+    ],
+    [
+     "बाल",
+     5.2,
+     6.0
+    ],
+    [
+     "और",
+     6.08,
+     6.2
+    ],
+    [
+     "वो",
+     6.24,
+     6.4
+    ],
+    [
+     "मणि",
+     6.48,
+     7.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "F546DTxNedJlG36TqPTT",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "838c95f2bac4adf0066afc4dc17ae164406ab245c17c850473b671d8a580ed06",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation CJur5AlVYIuOSnTN730t, default settings, one take, 67 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-fa07bb24b804.mp3",
+   "key": "fa07bb24b8044e2550ef6ea1fa63279d7e01185d861fc8f2525cd42552221702",
+   "text": "उसके लिए, ये मौत जैसी सज़ा थी। फिर उसे शिविर से निकाल दिया गया।",
+   "chars": 63,
+   "duration": 5.68,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -3.92,
+   "rate": 5.19,
+   "words": [
+    [
+     "उसके",
+     0.0,
+     0.32
+    ],
+    [
+     "लिए",
+     0.4,
+     1.04
+    ],
+    [
+     "ये",
+     1.12,
+     1.28
+    ],
+    [
+     "मौत",
+     1.36,
+     1.76
+    ],
+    [
+     "जैसी",
+     1.84,
+     2.16
+    ],
+    [
+     "सज़ा",
+     2.24,
+     2.48
+    ],
+    [
+     "थी",
+     2.56,
+     3.52
+    ],
+    [
+     "फिर",
+     3.56,
+     3.68
+    ],
+    [
+     "उसे",
+     3.72,
+     4.0
+    ],
+    [
+     "शिविर",
+     4.16,
+     4.4
+    ],
+    [
+     "से",
+     4.48,
+     4.56
+    ],
+    [
+     "निकाल",
+     4.64,
+     4.88
+    ],
+    [
+     "दिया",
+     4.96,
+     5.16
+    ],
+    [
+     "गया",
+     5.2,
+     5.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "dpHYtyo1nD427C04IO0s",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "93051511d19ab0bd7b62abbe83dd966235371fa642c1c5f502197d32d1f0a4fc",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation tyRJGDna4vIuyA2xgXT2, default settings, one take, 63 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-0b34b529549c.mp3",
+   "key": "0b34b529549c6c2dc490e440206dbc826bbe75815c4d89480ccc56a1fe49f189",
+   "text": "पर उसे छुड़ाते हुए, द्रौपदी ने आख़िर में ये कहा था।",
+   "chars": 51,
+   "duration": 3.92,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -3.85,
+   "rate": 5.71,
+   "words": [
+    [
+     "पर",
+     0.0,
+     0.12
+    ],
+    [
+     "उसे",
+     0.16,
+     0.4
+    ],
+    [
+     "छुड़ाते",
+     0.44,
+     0.88
+    ],
+    [
+     "हुए",
+     0.96,
+     1.48
+    ],
+    [
+     "द्रौपदी",
+     1.68,
+     2.08
+    ],
+    [
+     "ने",
+     2.16,
+     2.4
+    ],
+    [
+     "आख़िर",
+     2.48,
+     2.8
+    ],
+    [
+     "में",
+     2.88,
+     3.04
+    ],
+    [
+     "ये",
+     3.08,
+     3.2
+    ],
+    [
+     "कहा",
+     3.28,
+     3.44
+    ],
+    [
+     "था",
+     3.52,
+     4.0
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "zwrzjD3EmKqWCvUbMxir",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b9c0dfd857c635f3ca28b031f4c149c8fd74f1a56c34f06980f66441b8acf9c2",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation rz9oC0ZW5Mw0sfGNVhs5, default settings, one take, 51 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-2da091f2be97.mp3",
+   "key": "2da091f2be977ddf2420f8f7b1ab53831ac9504c68a94322ebaa7bd2bd9ecef8",
+   "text": "मैं अपने बेटों के लिए रो रही हूँ।",
+   "chars": 33,
+   "duration": 2.32,
+   "lead": 0.22,
+   "tail": 0.24,
+   "peak_dbfs": -2.09,
+   "rate": 6.99,
+   "words": [
+    [
+     "मैं",
+     0.24,
+     0.373
+    ],
+    [
+     "अपने",
+     0.427,
+     0.72
+    ],
+    [
+     "बेटों",
+     0.8,
+     1.12
+    ],
+    [
+     "के",
+     1.2,
+     1.28
+    ],
+    [
+     "लिए",
+     1.32,
+     1.44
+    ],
+    [
+     "रो",
+     1.52,
+     1.6
+    ],
+    [
+     "रही",
+     1.68,
+     1.92
+    ],
+    [
+     "हूँ",
+     1.96,
+     2.4
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "r2xZ2dgYK8RUfyeDZV30",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "14a912b322ab13130d1b333954f229d214942d886e7eb64bd0117a8b2bb74070",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation xpz84R3oDFmWI1mFB3wx, default settings, one take, 42 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-4b7bb34b1ce5.mp3",
+   "key": "4b7bb34b1ce5acc145dff16f22fd9e3a664b8bdc7f517641be87129f10e731ac",
+   "text": "इसकी माँ को, मेरी तरह मत रुलाओ।",
+   "chars": 31,
+   "duration": 2.96,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.17,
+   "rate": 5.56,
+   "words": [
+    [
+     "इसकी",
+     0.0,
+     0.32
+    ],
+    [
+     "माँ",
+     0.4,
+     0.6
+    ],
+    [
+     "को",
+     0.64,
+     1.2
+    ],
+    [
+     "मेरी",
+     1.52,
+     1.76
+    ],
+    [
+     "तरह",
+     1.84,
+     2.08
+    ],
+    [
+     "मत",
+     2.16,
+     2.32
+    ],
+    [
+     "रुलाओ",
+     2.36,
+     3.04
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "gW9u829Rbz0PrQkFUGGO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "b9aa02d67c24ac7f15870526905ccb7506abe9c8bda767fafcf31bc9816b751e",
+   "note": "ElevenLabs connector (creative_generate_speech), flow ugncZ0voFBoSsTfrECno, generation HU2SyFsLkI0fBDAi0Om8, default settings, one take, 31 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

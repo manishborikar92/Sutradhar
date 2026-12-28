@@ -1,0 +1,19 @@
+# Producer: what we are making and the limits. Fill every field; `python -m sutradhar check <slug>` runs the gates.
+slug: mandavya-tries-dharma
+story_id: mandavya-tries-dharma              # set by `run` from the topic research it chose (research/topics/)
+topic: "The Innocent Man Who Put Justice on Trial"                 # one line in plain words; checked against every film already made
+format: ""                # the kind of film (config.yaml formats, each with its guide); "" is default_format
+language: hi
+fps: 30
+voice: true               # narrated by default (within elevenlabs.film_credit_budget); set false only if explicitly instructed
+audience: Hindi-speaking Shorts viewers, families and young adults, who know Vidura and the dice game but not whose birth his was
+must_have:
+- the guards ask, and the silent sage does not answer
+- the question before the throne, and the answer in two blows, an insect, then a child
+- the verdict on the judge, and his life as Vidura
+- one narrator only; the characters act and never speak
+limits:
+  - no AI images, video, music or effects; everything drawn and synthesized in code (the only AI audio is the ElevenLabs narration)
+  - no 3D
+  - one incident told whole, at a pace the viewer can follow
+  - 9:16, one incident told whole, at a pace the viewer can follow

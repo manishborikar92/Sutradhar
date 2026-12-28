@@ -1,0 +1,1595 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-c4ddbceae55d.mp3",
+   "key": "c4ddbceae55dc8f48cdd7f5cb7fa9305ecd59b82e61073987c30c736e0bf00de",
+   "text": "अर्जुन को उनके अपने बेटे ने मार गिराया। और बेटे को भड़काया था, अर्जुन की ही पत्नी ने। क्यों?",
+   "chars": 92,
+   "duration": 6.88,
+   "lead": 0.04,
+   "tail": 0.2,
+   "peak_dbfs": -3.43,
+   "rate": 5.57,
+   "words": [
+    [
+     "अर्जुन",
+     0.0,
+     0.4
+    ],
+    [
+     "को",
+     0.48,
+     0.72
+    ],
+    [
+     "उनके",
+     0.8,
+     1.2
+    ],
+    [
+     "अपने",
+     1.253,
+     1.52
+    ],
+    [
+     "बेटे",
+     1.56,
+     1.8
+    ],
+    [
+     "ने",
+     1.84,
+     1.92
+    ],
+    [
+     "मार",
+     1.96,
+     2.08
+    ],
+    [
+     "गिराया",
+     2.16,
+     2.96
+    ],
+    [
+     "और",
+     3.04,
+     3.2
+    ],
+    [
+     "बेटे",
+     3.24,
+     3.52
+    ],
+    [
+     "को",
+     3.56,
+     3.68
+    ],
+    [
+     "भड़काया",
+     3.72,
+     4.12
+    ],
+    [
+     "था",
+     4.16,
+     4.72
+    ],
+    [
+     "अर्जुन",
+     4.76,
+     5.08
+    ],
+    [
+     "की",
+     5.12,
+     5.227
+    ],
+    [
+     "ही",
+     5.253,
+     5.36
+    ],
+    [
+     "पत्नी",
+     5.44,
+     5.68
+    ],
+    [
+     "ने",
+     5.76,
+     6.4
+    ],
+    [
+     "क्यों",
+     6.44,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "7wSjUWTrKlX7sM4yvsBj",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "dab12a2dc6be63dfe259b565695e9a76a57b66a93f5cc62266c19ecf48921c85",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation YKexOrWMszD6GbJqTpmf, default settings, one take, 92 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-4963702ec950.mp3",
+   "key": "4963702ec950c0e9e2bf39e07753739c7de8d50ab8e0921927e7dd1be43c7a49",
+   "text": "महाभारत के बाद, अर्जुन राजाओं को ललकारते हुए, बेटे के राज्य पहुँचे।",
+   "chars": 67,
+   "duration": 5.68,
+   "lead": 0.02,
+   "tail": 0.28,
+   "peak_dbfs": -3.18,
+   "rate": 5.58,
+   "words": [
+    [
+     "महाभारत",
+     0.0,
+     0.64
+    ],
+    [
+     "के",
+     0.68,
+     0.8
+    ],
+    [
+     "बाद",
+     0.88,
+     1.52
+    ],
+    [
+     "अर्जुन",
+     1.6,
+     2.0
+    ],
+    [
+     "राजाओं",
+     2.08,
+     2.6
+    ],
+    [
+     "को",
+     2.64,
+     2.72
+    ],
+    [
+     "ललकारते",
+     2.8,
+     3.36
+    ],
+    [
+     "हुए",
+     3.44,
+     3.76
+    ],
+    [
+     "बेटे",
+     4.16,
+     4.48
+    ],
+    [
+     "के",
+     4.52,
+     4.64
+    ],
+    [
+     "राज्य",
+     4.68,
+     4.96
+    ],
+    [
+     "पहुँचे",
+     5.0,
+     5.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "wsIZYj6iMrghMsi1SGw6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "db1eadcb34ae15acbd5bafaec571fb9fe8836d8e8f8e269e96e0827cc5c02f6a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation urQZXTS2t9pxXl37cQj3, default settings, one take, 67 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-4c3fcba42066.mp3",
+   "key": "4c3fcba42066652c8c8398ad41d3c946c0ab274b6b73fed4ed00c33d7dc87b29",
+   "text": "बेटा सिर झुकाए, उपहार लेकर आया।",
+   "chars": 31,
+   "duration": 3.12,
+   "lead": 0.0,
+   "tail": 0.24,
+   "peak_dbfs": -3.19,
+   "rate": 5.56,
+   "words": [
+    [
+     "बेटा",
+     0.0,
+     0.4
+    ],
+    [
+     "सिर",
+     0.56,
+     0.72
+    ],
+    [
+     "झुकाए",
+     0.8,
+     1.68
+    ],
+    [
+     "उपहार",
+     1.76,
+     2.24
+    ],
+    [
+     "लेकर",
+     2.28,
+     2.56
+    ],
+    [
+     "आया",
+     2.6,
+     3.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "vcIf62MIVFzIy3pt93A0",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "acb0c2ab7d7a841945cdd79fc8e3a613a5b1c5f3c65c6b06535e018b7b3e44bf",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation JLfJId00lDttzMSTAS6K, default settings, one take, 31 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-cb6d24a02109.mp3",
+   "key": "cb6d24a0210980f487786c1710105b82a02eca0814ea54424f83436981dc30b9",
+   "text": "अर्जुन बिगड़कर बोले, मैं हथियार लाया हूँ, और तुम उपहार? कैसे क्षत्रिय हो?",
+   "chars": 73,
+   "duration": 5.84,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -1.47,
+   "rate": 5.76,
+   "words": [
+    [
+     "अर्जुन",
+     0.0,
+     0.32
+    ],
+    [
+     "बिगड़कर",
+     0.48,
+     0.88
+    ],
+    [
+     "बोले",
+     0.92,
+     1.6
+    ],
+    [
+     "मैं",
+     1.68,
+     1.88
+    ],
+    [
+     "हथियार",
+     1.92,
+     2.32
+    ],
+    [
+     "लाया",
+     2.4,
+     2.6
+    ],
+    [
+     "हूँ",
+     2.64,
+     3.12
+    ],
+    [
+     "और",
+     3.2,
+     3.28
+    ],
+    [
+     "तुम",
+     3.32,
+     3.44
+    ],
+    [
+     "उपहार",
+     3.52,
+     4.56
+    ],
+    [
+     "कैसे",
+     4.64,
+     4.96
+    ],
+    [
+     "क्षत्रिय",
+     5.0,
+     5.44
+    ],
+    [
+     "हो",
+     5.48,
+     5.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "VTAplsVcC9UjSGs1jyLV",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fc824eebc72b210c616fa665bb16507bbccb15b22d078e4fdb7574e003de1afe",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation eSwv6SBeFq6SxPNvh6fL, default settings, one take, 73 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-cfbb0379176d.mp3",
+   "key": "cfbb0379176d100f9524feb9a0f9ee49d17a012da340ee62cb4ef2680710740d",
+   "text": "तभी धरती चीरकर निकलीं, बेटे की सौतेली माँ, नागकन्या उलूपी।",
+   "chars": 58,
+   "duration": 6.16,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -2.78,
+   "rate": 4.48,
+   "words": [
+    [
+     "तभी",
+     0.0,
+     0.32
+    ],
+    [
+     "धरती",
+     0.4,
+     0.88
+    ],
+    [
+     "चीरकर",
+     0.96,
+     1.44
+    ],
+    [
+     "निकलीं",
+     1.48,
+     2.32
+    ],
+    [
+     "बेटे",
+     2.4,
+     2.72
+    ],
+    [
+     "की",
+     2.8,
+     2.96
+    ],
+    [
+     "सौतेली",
+     3.0,
+     3.48
+    ],
+    [
+     "माँ",
+     3.52,
+     4.16
+    ],
+    [
+     "नागकन्या",
+     4.32,
+     5.04
+    ],
+    [
+     "उलूपी",
+     5.36,
+     6.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "Bi8nxACJR9KGtV2aB00f",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "fc219e4559b87facea336f0afc17075803f1601cc48eb22a3bdfa544cc2d265b",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation NrAQ8VRKWJU3my9ZDu5s, default settings, one take, 58 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-3237f4995aa3.mp3",
+   "key": "3237f4995aa31e7a64c20c23db588c2cad687cf8aff34cf531727be7fe5538c2",
+   "text": "बोलीं, अपने पिता से लड़ो। वो इसी से ख़ुश होंगे।",
+   "chars": 47,
+   "duration": 3.84,
+   "lead": 0.02,
+   "tail": 0.24,
+   "peak_dbfs": -3.32,
+   "rate": 5.03,
+   "words": [
+    [
+     "बोलीं",
+     0.0,
+     0.64
+    ],
+    [
+     "अपने",
+     0.88,
+     1.2
+    ],
+    [
+     "पिता",
+     1.28,
+     1.52
+    ],
+    [
+     "से",
+     1.56,
+     1.68
+    ],
+    [
+     "लड़ो",
+     1.72,
+     2.4
+    ],
+    [
+     "वो",
+     2.44,
+     2.56
+    ],
+    [
+     "इसी",
+     2.64,
+     2.8
+    ],
+    [
+     "से",
+     2.88,
+     3.0
+    ],
+    [
+     "ख़ुश",
+     3.04,
+     3.2
+    ],
+    [
+     "होंगे",
+     3.28,
+     3.92
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "jpLXV1DgovBxr7kibhiI",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ea8d243e2b15f6d476eb315d6c4168e2b0e711b8675ee0bc69f56281702c8826",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation eq7yHqEtK7bagtq5Yu2u, default settings, one take, 47 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-fb59f0a58753.mp3",
+   "key": "fb59f0a5875308df637bf01e9e9f0cd36f28339fec073b3f936e954c728c57e0",
+   "text": "बेटे का तीर कंधे में लगा, और अर्जुन सच में ख़ुश हो गए। बोले, शाबाश!",
+   "chars": 67,
+   "duration": 6.48,
+   "lead": 0.02,
+   "tail": 0.1,
+   "peak_dbfs": -1.4,
+   "rate": 4.4,
+   "words": [
+    [
+     "बेटे",
+     0.0,
+     0.4
+    ],
+    [
+     "का",
+     0.44,
+     0.56
+    ],
+    [
+     "तीर",
+     0.64,
+     0.96
+    ],
+    [
+     "कंधे",
+     1.0,
+     1.36
+    ],
+    [
+     "में",
+     1.4,
+     1.493
+    ],
+    [
+     "लगा",
+     1.52,
+     2.24
+    ],
+    [
+     "और",
+     2.32,
+     2.48
+    ],
+    [
+     "अर्जुन",
+     2.507,
+     2.88
+    ],
+    [
+     "सच",
+     3.04,
+     3.28
+    ],
+    [
+     "में",
+     3.32,
+     3.44
+    ],
+    [
+     "ख़ुश",
+     3.48,
+     3.68
+    ],
+    [
+     "हो",
+     3.72,
+     3.8
+    ],
+    [
+     "गए",
+     3.84,
+     4.4
+    ],
+    [
+     "बोले",
+     4.48,
+     5.12
+    ],
+    [
+     "शाबाश",
+     5.28,
+     6.56
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "fAG6OLsELMa6hzhJe0ZW",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "0fc622c321010ccccfe9d1a1b27f6c28781e5200304fa8fe2dc9fdf9cdb0f696",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation EG6t5uelzI8fsgvuXW8U, default settings, one take, 67 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-8badae681340.mp3",
+   "key": "8badae681340975f03a2a8c906ed2200cc3b2b8a00d9c2925c8326220f9e029e",
+   "text": "जोश में उसका अगला तीर, पिता की छाती में उतर गया।",
+   "chars": 48,
+   "duration": 4.0,
+   "lead": 0.04,
+   "tail": 0.26,
+   "peak_dbfs": -2.15,
+   "rate": 5.95,
+   "words": [
+    [
+     "जोश",
+     0.0,
+     0.4
+    ],
+    [
+     "में",
+     0.48,
+     0.6
+    ],
+    [
+     "उसका",
+     0.64,
+     1.04
+    ],
+    [
+     "अगला",
+     1.08,
+     1.36
+    ],
+    [
+     "तीर",
+     1.44,
+     2.16
+    ],
+    [
+     "पिता",
+     2.2,
+     2.4
+    ],
+    [
+     "की",
+     2.48,
+     2.72
+    ],
+    [
+     "छाती",
+     2.8,
+     3.08
+    ],
+    [
+     "में",
+     3.12,
+     3.227
+    ],
+    [
+     "उतर",
+     3.253,
+     3.44
+    ],
+    [
+     "गया",
+     3.52,
+     4.08
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "KMsz58rxt8w9wgUrmkBo",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c7418d02df82917d6b12ab13b8228125f189129f4c2504173a92f81421d9cb9a",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation kavOe9HxI46nyDH91QV9, default settings, one take, 48 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-0fa9bfc53550.mp3",
+   "key": "0fa9bfc535507e247ec007bd15bbf15f3628dfb97118824ab8774a933c1a4f10",
+   "text": "अर्जुन गिर पड़े। साँसें थम गईं।",
+   "chars": 31,
+   "duration": 3.04,
+   "lead": 0.14,
+   "tail": 0.26,
+   "peak_dbfs": -3.72,
+   "rate": 4.92,
+   "words": [
+    [
+     "अर्जुन",
+     0.16,
+     0.48
+    ],
+    [
+     "गिर",
+     0.64,
+     0.76
+    ],
+    [
+     "पड़े",
+     0.8,
+     1.48
+    ],
+    [
+     "साँसें",
+     1.84,
+     2.24
+    ],
+    [
+     "थम",
+     2.32,
+     2.48
+    ],
+    [
+     "गईं",
+     2.56,
+     3.12
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "NvwZVDjRMJVBs1LPpKdu",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3b693cbc242cb32e267123e0bd699d7182ccd1b8df57010b0873c9f984de3bd7",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation pj2iY6FxKHhclSCOocvJ, default settings, one take, 39 credits",
+   "direction": "grave",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-794124773ad7.mp3",
+   "key": "794124773ad7941c3a01d0ce01315389322731eda39322dd1da30db0d45ea887",
+   "text": "बेटे की माँ दौड़ी आईं। बोलीं, उलूपी, तुमने मेरे बेटे के हाथों, हमारे पति को मरवा दिया!",
+   "chars": 86,
+   "duration": 6.56,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -2.68,
+   "rate": 5.41,
+   "words": [
+    [
+     "बेटे",
+     0.0,
+     0.36
+    ],
+    [
+     "की",
+     0.4,
+     0.56
+    ],
+    [
+     "माँ",
+     0.6,
+     0.8
+    ],
+    [
+     "दौड़ी",
+     0.88,
+     1.12
+    ],
+    [
+     "आईं",
+     1.2,
+     1.64
+    ],
+    [
+     "बोलीं",
+     1.84,
+     2.16
+    ],
+    [
+     "उलूपी",
+     2.56,
+     3.44
+    ],
+    [
+     "तुमने",
+     3.48,
+     3.72
+    ],
+    [
+     "मेरे",
+     3.76,
+     3.92
+    ],
+    [
+     "बेटे",
+     4.0,
+     4.24
+    ],
+    [
+     "के",
+     4.28,
+     4.36
+    ],
+    [
+     "हाथों",
+     4.4,
+     5.04
+    ],
+    [
+     "हमारे",
+     5.12,
+     5.44
+    ],
+    [
+     "पति",
+     5.48,
+     5.68
+    ],
+    [
+     "को",
+     5.72,
+     5.8
+    ],
+    [
+     "मरवा",
+     5.84,
+     6.04
+    ],
+    [
+     "दिया",
+     6.08,
+     6.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "uID5nINrTJuWQyZOr370",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d5e6e49d21cace0087d1f9356ba028301a343327f4270979ddb8585f5ed238fe",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation 0ZMezOLsT8Pd8vffi5uW, default settings, one take, 86 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-5288b44f48f0.mp3",
+   "key": "5288b44f48f0572068dc1da2711340d39a13692e326a864d81d24b35bc95aef8",
+   "text": "बेटा बोला, मैंने पिता को मार डाला। ये नहीं उठे, तो मैं भी भूखा मर जाऊँगा।",
+   "chars": 73,
+   "duration": 6.88,
+   "lead": 0.16,
+   "tail": 0.26,
+   "peak_dbfs": -3.41,
+   "rate": 4.33,
+   "words": [
+    [
+     "बेटा",
+     0.24,
+     0.48
+    ],
+    [
+     "बोला",
+     0.56,
+     0.88
+    ],
+    [
+     "मैंने",
+     1.52,
+     1.92
+    ],
+    [
+     "पिता",
+     1.973,
+     2.16
+    ],
+    [
+     "को",
+     2.24,
+     2.4
+    ],
+    [
+     "मार",
+     2.48,
+     2.64
+    ],
+    [
+     "डाला",
+     2.72,
+     3.6
+    ],
+    [
+     "ये",
+     3.76,
+     3.84
+    ],
+    [
+     "नहीं",
+     3.92,
+     4.12
+    ],
+    [
+     "उठे",
+     4.16,
+     4.96
+    ],
+    [
+     "तो",
+     5.0,
+     5.12
+    ],
+    [
+     "मैं",
+     5.2,
+     5.36
+    ],
+    [
+     "भी",
+     5.44,
+     5.6
+    ],
+    [
+     "भूखा",
+     5.64,
+     6.0
+    ],
+    [
+     "मर",
+     6.04,
+     6.16
+    ],
+    [
+     "जाऊँगा",
+     6.24,
+     6.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "JTtCFe2RYxrbV6XEhNnW",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "1d418a6e04f9ef934265b45299233bba92b36fa87fca5f4cfdaa1f8039050dfc",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation 1gXJ12jvYbUd0MFN7ZWi, default settings, one take, 82 credits",
+   "direction": "broken",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-744c0220cc0d.mp3",
+   "key": "744c0220cc0d733ab6f88700f94bb702a84ee0f389c0f33f48f532e8b21c5654",
+   "text": "उलूपी ने सब सुना। और चुप रहीं।",
+   "chars": 30,
+   "duration": 3.36,
+   "lead": 0.04,
+   "tail": 0.26,
+   "peak_dbfs": -3.46,
+   "rate": 4.58,
+   "words": [
+    [
+     "उलूपी",
+     0.0,
+     0.44
+    ],
+    [
+     "ने",
+     0.48,
+     0.72
+    ],
+    [
+     "सब",
+     0.8,
+     0.96
+    ],
+    [
+     "सुना",
+     1.04,
+     1.44
+    ],
+    [
+     "और",
+     2.0,
+     2.32
+    ],
+    [
+     "चुप",
+     2.64,
+     2.8
+    ],
+    [
+     "रहीं",
+     2.84,
+     3.36
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ngVMEVX9sfbbXnK75z4k",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "05fb2b878cfc62bcfdb33a93836f00d5cdc8b3dec3eef0010e4901e10c86a21c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation TuoEf4dHq50zUpIOi8Ec, default settings, one take, 30 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-6c652f4291e3.mp3",
+   "key": "6c652f4291e33d3f878abab3e717bdf08ddc0525406467c92137fc9ab9baa87c",
+   "text": "फिर बोलीं, रोओ मत बेटा, वो हारे नहीं हैं। ये नागमणि, उनकी छाती पर रख दो।",
+   "chars": 72,
+   "duration": 6.72,
+   "lead": 0.04,
+   "tail": 0.32,
+   "peak_dbfs": -2.7,
+   "rate": 4.87,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.16
+    ],
+    [
+     "बोलीं",
+     0.24,
+     0.56
+    ],
+    [
+     "रोओ",
+     1.12,
+     1.36
+    ],
+    [
+     "मत",
+     1.4,
+     1.52
+    ],
+    [
+     "बेटा",
+     1.6,
+     2.4
+    ],
+    [
+     "वो",
+     2.48,
+     2.64
+    ],
+    [
+     "हारे",
+     2.72,
+     3.04
+    ],
+    [
+     "नहीं",
+     3.08,
+     3.28
+    ],
+    [
+     "हैं",
+     3.36,
+     3.88
+    ],
+    [
+     "ये",
+     4.24,
+     4.32
+    ],
+    [
+     "नागमणि",
+     4.36,
+     5.28
+    ],
+    [
+     "उनकी",
+     5.36,
+     5.6
+    ],
+    [
+     "छाती",
+     5.64,
+     5.92
+    ],
+    [
+     "पर",
+     5.96,
+     6.04
+    ],
+    [
+     "रख",
+     6.08,
+     6.2
+    ],
+    [
+     "दो",
+     6.24,
+     6.8
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "P9M4j6YtedD1g7XU87Bm",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "35852c8a6fd24cb36ec2579677cebd9ec8c18c43952fe23855af0cc12ff905bb",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation y4U6C6DDmX6bXNiPqHE6, default settings, one take, 72 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-17b4b9d39c91.mp3",
+   "key": "17b4b9d39c910c5fcb9c7435f1a72e7b5c18a1b49316aa44e51930bdbb1ea76e",
+   "text": "और अर्जुन उठ बैठे, जैसे लंबी नींद से जागे हों।",
+   "chars": 46,
+   "duration": 4.24,
+   "lead": 0.02,
+   "tail": 0.26,
+   "peak_dbfs": -3.91,
+   "rate": 4.8,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.2
+    ],
+    [
+     "अर्जुन",
+     0.24,
+     0.72
+    ],
+    [
+     "उठ",
+     0.76,
+     0.88
+    ],
+    [
+     "बैठे",
+     0.96,
+     1.84
+    ],
+    [
+     "जैसे",
+     1.92,
+     2.24
+    ],
+    [
+     "लंबी",
+     2.32,
+     2.88
+    ],
+    [
+     "नींद",
+     2.96,
+     3.28
+    ],
+    [
+     "से",
+     3.32,
+     3.44
+    ],
+    [
+     "जागे",
+     3.48,
+     3.76
+    ],
+    [
+     "हों",
+     3.8,
+     4.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "KXNmiDZf5Bz93Vabdou6",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "ce8406525b0b3c69f6e5b67bbf86713c1cc15cba73ea904ffcf0c352fdb43140",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation 6g7MXnRADEQGgpZe1DH1, default settings, one take, 46 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-f9b081d48090.mp3",
+   "key": "f9b081d48090fd24a77fe244f7778b25f8c3d1920bf839cd2148fb2fafe53e9d",
+   "text": "फिर उलूपी से पूछा, ये सब क्यों? मुझसे कोई भूल हुई थी?",
+   "chars": 53,
+   "duration": 4.88,
+   "lead": 0.06,
+   "tail": 0.18,
+   "peak_dbfs": -4.45,
+   "rate": 4.74,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.24
+    ],
+    [
+     "उलूपी",
+     0.32,
+     0.64
+    ],
+    [
+     "से",
+     0.72,
+     0.8
+    ],
+    [
+     "पूछा",
+     0.88,
+     1.52
+    ],
+    [
+     "ये",
+     1.84,
+     2.0
+    ],
+    [
+     "सब",
+     2.04,
+     2.24
+    ],
+    [
+     "क्यों",
+     2.28,
+     3.04
+    ],
+    [
+     "मुझसे",
+     3.12,
+     3.44
+    ],
+    [
+     "कोई",
+     3.48,
+     3.76
+    ],
+    [
+     "भूल",
+     4.0,
+     4.24
+    ],
+    [
+     "हुई",
+     4.28,
+     4.44
+    ],
+    [
+     "थी",
+     4.48,
+     4.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1v189i9Q6lb3THyXYUUX",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8cb61a53fdeba35aa599213be491b77f060479e1d47230ffa9370228bd843009",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation IW224h5R3rq9qLnzvM6i, default settings, one take, 53 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-ccea5627cf19.mp3",
+   "key": "ccea5627cf19bc2160e2eb56c479cd424dc371831d112898baff9138b7b9bdac",
+   "text": "वो बोलीं, आपने पितामह भीष्म को अधर्म से मारा था। देवताओं का शाप था। नरक से आप तभी बचते, जब अपना ही बेटा आपको गिराता।",
+   "chars": 116,
+   "duration": 10.08,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -2.06,
+   "rate": 5.44,
+   "words": [
+    [
+     "वो",
+     0.0,
+     0.16
+    ],
+    [
+     "बोलीं",
+     0.24,
+     0.64
+    ],
+    [
+     "आपने",
+     1.12,
+     1.44
+    ],
+    [
+     "पितामह",
+     1.52,
+     2.0
+    ],
+    [
+     "भीष्म",
+     2.08,
+     2.48
+    ],
+    [
+     "को",
+     2.56,
+     2.72
+    ],
+    [
+     "अधर्म",
+     2.88,
+     3.2
+    ],
+    [
+     "से",
+     3.28,
+     3.36
+    ],
+    [
+     "मारा",
+     3.4,
+     3.6
+    ],
+    [
+     "था",
+     3.68,
+     4.12
+    ],
+    [
+     "देवताओं",
+     4.4,
+     4.88
+    ],
+    [
+     "का",
+     4.92,
+     5.04
+    ],
+    [
+     "शाप",
+     5.12,
+     5.36
+    ],
+    [
+     "था",
+     5.44,
+     5.68
+    ],
+    [
+     "नरक",
+     6.16,
+     6.4
+    ],
+    [
+     "से",
+     6.48,
+     6.6
+    ],
+    [
+     "आप",
+     6.64,
+     6.8
+    ],
+    [
+     "तभी",
+     6.88,
+     7.12
+    ],
+    [
+     "बचते",
+     7.2,
+     7.92
+    ],
+    [
+     "जब",
+     8.0,
+     8.24
+    ],
+    [
+     "अपना",
+     8.28,
+     8.6
+    ],
+    [
+     "ही",
+     8.64,
+     8.72
+    ],
+    [
+     "बेटा",
+     8.8,
+     9.04
+    ],
+    [
+     "आपको",
+     9.08,
+     9.28
+    ],
+    [
+     "गिराता",
+     9.32,
+     10.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "ngX8O2LRzuZJMZq39iea",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "34861efbc404de8edad96290cd747c8cb04d3fa92629c5f34de304d197516260",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation 8eAbnzbIngwWGsm4xlXI, default settings, one take, 116 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m17": {
+   "id": "m17",
+   "file": "m17-2c56d8670c3e.mp3",
+   "key": "2c56d8670c3ea17c569090e67f07072b3c26ef6551d5e589f51e6efdc56f8e84",
+   "text": "उन्हें बचाने के लिए, उलूपी ने सारा इल्ज़ाम चुपचाप सह लिया।",
+   "chars": 58,
+   "duration": 4.88,
+   "lead": 0.12,
+   "tail": 0.24,
+   "peak_dbfs": -4.38,
+   "rate": 5.53,
+   "words": [
+    [
+     "उन्हें",
+     0.08,
+     0.36
+    ],
+    [
+     "बचाने",
+     0.4,
+     0.76
+    ],
+    [
+     "के",
+     0.8,
+     0.92
+    ],
+    [
+     "लिए",
+     0.96,
+     1.48
+    ],
+    [
+     "उलूपी",
+     1.76,
+     2.16
+    ],
+    [
+     "ने",
+     2.2,
+     2.4
+    ],
+    [
+     "सारा",
+     2.48,
+     2.8
+    ],
+    [
+     "इल्ज़ाम",
+     2.84,
+     3.28
+    ],
+    [
+     "चुपचाप",
+     3.6,
+     4.16
+    ],
+    [
+     "सह",
+     4.2,
+     4.32
+    ],
+    [
+     "लिया",
+     4.4,
+     4.96
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "frqDdGx9hnkIZU7dFkCQ",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "4f6810c62945f4950a44407ec3e735e8d2b929e242f7c21dafbb954d30ca2300",
+   "note": "ElevenLabs connector (creative_generate_speech), flow CYu3j7XvLlzVFpQtCtdE, generation bPxnUxl2X4HO3WMHM3fh, default settings, one take, 67 credits",
+   "direction": "softly",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}
