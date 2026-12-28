@@ -1,0 +1,29 @@
+tellings:
+- id: warned
+  eyes: Karna, who knows what is coming
+  starts: एक भिखारी, कर्ण की जान माँगने आया। कर्ण जानते थे, वो असल में कौन है। फिर उन्होंने क्या किया?
+  keeps_back: his answer, what he asks for in return, and how little it is worth
+  pitch: A beggar will come for the one thing that keeps you alive. You know the day, you know who he really is, and
+    you have sworn never to send a beggar away. Karna offers him land, cows, a kingdom. The beggar shakes his head.
+    Then Karna smiles, calls him by his name, and names a price. The price turns out to be a poor one. He pays all
+    the same.
+- id: thief
+  eyes: Indra, a god in rags who thinks no one knows him
+  starts: देवताओं के राजा, फटे कपड़े पहनकर, एक आदमी के दरवाज़े पर भीख माँगने आए। उन्हें लगा, कोई पहचानेगा नहीं।
+  keeps_back: that Karna has known from the first moment
+  pitch: A king of gods puts on rags to cheat a man out of his armour. It goes well. The man is polite, he offers
+    fields, cows, a kingdom. The god keeps his head down and repeats his one request. Then the man smiles at him.
+    He has known since before the knock. Now it is the god who has to give something, and to watch what his errand
+    costs.
+- id: price
+  eyes: someone who wants to know what a life is worth
+  starts: कर्ण के सीने पर एक कवच था। उसके रहते, उन्हें कोई मार नहीं सकता था। फिर एक दिन, उन्होंने ख़ुद उसे काटकर दे
+    दिया। पर मुफ़्त में नहीं। बदले में क्या माँगा?
+  keeps_back: what the price was, who made it nearly worthless, and that he paid it knowing both
+  pitch: 'No one could kill him while he wore it, and he cut it off himself. Not for nothing. He knew the beggar was
+    a god, he offered him a kingdom instead, and then he named his price: the weapon that never misses. The god agreed,
+    and then read him the small print. One throw. And the man you want is guarded by Krishna. Karna listened to all
+    of it, and picked up the blade.'
+chosen: price
+why: It gives away what everyone half knows, that he hands the armour over, and makes the viewer wait for what almost
+  nobody knows, what he asked for in return and how little it was worth.

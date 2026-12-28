@@ -1,0 +1,257 @@
+story_id: karna-armour-bargain
+question: What did Karna do when the beggar he had been warned about came for the armour that kept him alive?
+sources:
+- id: vp298
+  title: The Mahabharata, Book 3, Vana Parva, Section 298
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m03/m03298.htm
+  accessed: '2026-12-28'
+- id: vp299
+  title: The Mahabharata, Book 3, Vana Parva, Section 299
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m03/m03299.htm
+  accessed: '2026-12-28'
+- id: vp300
+  title: The Mahabharata, Book 3, Vana Parva, Section 300
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m03/m03300.htm
+  accessed: '2026-12-28'
+- id: vp307
+  title: The Mahabharata, Book 3, Vana Parva, Section 307
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m03/m03307.htm
+  accessed: '2026-12-28'
+- id: vp308
+  title: The Mahabharata, Book 3, Vana Parva, Section 308
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m03/m03308.htm
+  accessed: '2026-12-28'
+- id: wp
+  title: Karna (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Karna
+  accessed: '2026-12-28'
+facts:
+- id: dream
+  claim: Surya, the Sun, came to Karna at night in his dreams.
+  source: vp298
+  ref: Vana Parva 298
+  quote: showed himself, O Bharata, unto him in his dreams
+- id: born
+  claim: Karna was born with the ear-rings and the mail.
+  source: vp298
+  ref: Vana Parva 298
+  quote: ear-rings and mail with both of which I was born
+- id: golden
+  claim: The mail he was born with was golden.
+  source: vp307
+  ref: Vana Parva 307
+  quote: And the infant was furnished with golden mail
+- id: safe
+  claim: With them on him, no enemy could kill him in battle.
+  source: vp298
+  ref: Vana Parva 298
+  quote: be incapable of being slain by foes in battle!
+- id: unslayable
+  claim: Karna says himself that because of them nothing in the worlds can kill him.
+  source: vp308
+  ref: Vana Parva 308
+  quote: It is for these that I am unslayable in the worlds.
+- id: beg
+  claim: The Sun warned him that Indra would come to beg for the ear-rings and the mail.
+  source: vp298
+  ref: Vana Parva 298
+  quote: the subduer himself of Paka will come to beg of thee thy ear-rings and coat of mail
+- id: pandu
+  claim: Indra would do it for the good of the Pandavas, disguised as a Brahmana.
+  source: vp298
+  ref: Vana Parva 298
+  quote: moved by the desire of benefiting the sons of Pandu, will come unto thee, disguised as a Brahmana!
+- id: arjuna
+  claim: With them, the Sun said, Arjuna would never be able to defeat him.
+  source: vp299
+  ref: Vana Parva 299
+  quote: But when furnished with thy ear-rings, Arjuna will never be able to vanquish thee in fight
+- id: rivals
+  claim: Karna and Arjuna were rivals who kept challenging each other.
+  source: vp307
+  ref: Vana Parva 307
+  quote: Karna always used to challenge Arjuna, and Arjuna, on his part, used to challenge him.
+- id: wprival
+  claim: Karna was the main challenger of Arjuna.
+  source: wp
+  ref: Karna and the Pandavas
+  quote: The Mahabharata mentions Karna as the main challenger of Arjuna at sporting and skills competitions.
+- id: refuse
+  claim: The Sun told him to refuse Indra when he asked.
+  source: vp299
+  ref: Vana Parva 299
+  quote: When the wielder of the thunder-bolt asketh thee for them, do thou never give him thy ear-rings!
+- id: death
+  claim: If he gave them away, the Sun said, he would die.
+  source: vp298
+  ref: Vana Parva 298
+  quote: thy life being shortened, thou wilt meet with death!
+- id: untruth
+  claim: Karna said he feared untruth more than death.
+  source: vp300
+  ref: Vana Parva 300
+  quote: Death itself is not fraught with such terrors for me as untruth!
+- id: vow
+  claim: He asked to be allowed to keep his vow.
+  source: vp300
+  ref: Vana Parva 300
+  quote: Permit me now, O foremost of celestials, to observe my vow,
+- id: condition
+  claim: 'Then the Sun told him to give them to Indra only on a condition: a weapon in return.'
+  source: vp300
+  ref: Vana Parva 300
+  quote: On this condition shouldst thou give the ear-rings unto Sakra.
+- id: nothing
+  claim: At his midday worship there was nothing he would refuse a Brahmana who asked.
+  source: vp307
+  ref: Vana Parva 307
+  quote: And at that time there was nothing that he would not give away to the twice-born ones.
+- id: came
+  claim: 'Indra came disguised as a Brahmana and said: give me.'
+  source: vp307
+  ref: Vana Parva 307
+  quote: And Indra, assuming the guise of a Brahmana, appeared before him (at such a time) and said, 'Give me!'
+- id: cutask
+  claim: He asked Karna to cut off the mail born with his body, and the ear-rings, and give them.
+  source: vp308
+  ref: Vana Parva 308
+  quote: cutting off (from thy person) this coat of mail born with thy body, and these ear-rings also, bestow them
+    on me!
+- id: land
+  claim: Karna offered him land, cows and fields instead.
+  source: vp308
+  ref: Vana Parva 308
+  quote: I will give thee homestead land, and fair damsels, and kine, and fields
+- id: kingdom
+  claim: He offered him the whole kingdom.
+  source: vp308
+  ref: Vana Parva 308
+  quote: accept from me the entire kingdom of the earth, rid of enemies and full of prosperity!
+- id: noother
+  claim: The Brahmana would ask for nothing else.
+  source: vp308
+  ref: Vana Parva 308
+  quote: that Brahmana did not ask for any other boon.
+- id: smile
+  claim: Then Karna spoke to him with a smile.
+  source: vp308
+  ref: Vana Parva 308
+  quote: Radha's son again spake unto him with a smile,
+- id: knew
+  claim: Karna told him he had recognised him as Indra even before this.
+  source: vp308
+  ref: Vana Parva 308
+  quote: O god of gods, even before this, I had recognised thee, O Lord!
+- id: exchange
+  claim: He would give the mail and ear-rings only in exchange for something from Indra.
+  source: vp308
+  ref: Vana Parva 308
+  quote: take my earrings and excellent mail in exchange for something conferred by thee on me!
+- id: dart
+  claim: The weapon he asked for was one that cannot be baffled.
+  source: vp308
+  ref: Vana Parva 308
+  quote: a dart incapable of being baffled, and competent to destroy hosts of enemies
+- id: one
+  claim: In his hand, Indra said, it would kill only one enemy.
+  source: vp308
+  ref: Vana Parva 308
+  quote: In thy hand, however, this dart, O son of Suta, will slay only one powerful enemy of thine.
+- id: wponce
+  claim: The weapon could be used once only, and Karna meant it for Arjuna.
+  source: wp
+  ref: the war, after the exchange of the armour
+  quote: Karna keeps the Indra's missile in reserve since it could only be used once, and aims to kill Arjuna with
+    it.
+- id: protected
+  claim: Indra told him the man he wanted to kill had a great protector.
+  source: vp308
+  ref: Vana Parva 308
+  quote: But that one whom thou seekest to slay, is protected by an illustrious personage.
+- id: krishna
+  claim: The protector is Krishna.
+  source: vp308
+  ref: Vana Parva 308
+  quote: even that Krishna himself, is protecting him!
+- id: evenso
+  claim: Karna asked for the weapon all the same.
+  source: vp308
+  ref: Vana Parva 308
+  quote: Even if this be so, do thou, O illustrious one give me the weapon that will destroy only one powerful foe!
+- id: took
+  claim: He took the weapon in his hand, and then began to cut the mail away.
+  source: vp308
+  ref: Vana Parva 308
+  quote: taking the blazing dart, Karna began to peel off his natural mail.
+- id: gave
+  claim: He cut the mail from his own body and gave it to Indra.
+  source: vp308
+  ref: Vana Parva 308
+  quote: Karna cutting off the excellent mail from his person, gave it to Vasava, still dripping.
+- id: face
+  claim: His face did not twist as he did it.
+  source: vp308
+  ref: Vana Parva 308
+  quote: Karna betrayed no contortions of face while peeling his mail.
+people:
+- name: Karna
+  wants: to keep his word to anyone who asks, to be spoken of for it, and to beat Arjuna
+  fears: untruth, more than death
+  knows: who the beggar is, why he has come, and that giving means he can be killed
+  does_not_know: 'until Indra says it: that the weapon works on one enemy only and that the man he means it for
+    is protected by Krishna'
+  says:
+  - Death itself is not fraught with such terrors for me as untruth! (3.300)
+  - O god of gods, even before this, I had recognised thee, O Lord! (3.308)
+- name: Surya
+  wants: to keep Karna alive
+  fears: that Karna will give everything away
+  knows: what Indra is planning, and a secret he will not tell
+  does_not_know: whether Karna will listen
+  says:
+  - Of what use is fame to the dead whose bodies have been reduced to ashes? (3.299)
+- name: Indra
+  wants: the armour, for the sake of the Pandavas
+  fears: nothing here; Karna tells him he will be laughed at for this
+  knows: that Karna refuses no one at that hour
+  does_not_know: that Karna has been told, until Karna says so
+  says:
+  - But that one whom thou seekest to slay, is protected by an illustrious personage. (3.308)
+variants:
+- what: Whether the armour was a free gift. In popular and television tellings Karna gives at once and an ashamed
+    Indra rewards him afterwards; in Ganguli Karna asks for the weapon first and cuts only after he has it.
+  sources:
+  - vp308
+  - wp
+  choice: 'The text: a bargain, asked for before a cut is made.'
+- what: Whether Karna knows his visitor. Popular tellings often have him find out afterwards or be told by Indra;
+    here the Sun warned him and he says he had recognised Indra already.
+  sources:
+  - vp298
+  - vp308
+  choice: He is warned and he recognises him.
+- what: What the Sun is to Karna. The reader of the epic knows; in this passage the Sun speaks of love and of a
+    secret and does not tell him.
+  sources:
+  - vp299
+  choice: The film says nothing of it and gives nothing away.
+not_in_source:
+- that the Sun tells Karna he is his father
+- that Karna wept or cried out
+- that Indra was ashamed and offered the weapon as a reward
+- that the armour was a free gift
+verdict: go
+why: 'A man who is warned, knows who is asking and what it will cost, tries to buy his way out, bargains, and pays
+  anyway: one choice, with a price that grows as he makes it.'

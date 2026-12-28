@@ -1,0 +1,161 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: karna-armour-bargain
+    title_en: Karna Cuts Off His Own Armour
+    title_hi: कर्ण ने अपना कवच काट दिया
+    aliases:
+    - कवच कुंडल दान
+    - Kavach Kundal
+    - दानवीर कर्ण
+    - Danveer Karna
+    - सूर्यपुत्र कर्ण
+    - Suryaputra Karn
+    - वासवी शक्ति
+    anchors:
+    - text: mahabharata
+      start: '3.298'
+      end: '3.300'
+      edition: Ganguli translation
+    - text: mahabharata
+      start: '3.308'
+      end: '3.308'
+      edition: Ganguli translation
+    characters:
+    - Karna|कर्ण
+    - Surya|सूर्य देव
+    - Indra|इंद्र
+    events:
+    - The Sun comes to Karna in a dream and warns him that Indra will come as a beggar for his armour and earrings
+    - Karna says he fears untruth more than death and will not send a Brahmana away
+    - The Sun then asks him at least to demand an unfailing weapon in return
+    - Indra comes disguised as a Brahmana and asks for the armour Karna was born with
+    - Karna offers land, cattle and his whole kingdom instead, and the beggar refuses them all
+    - Karna tells him he has known all along that he is Indra, and asks for the weapon that never misses
+    - Indra gives it for one use only, against one mighty enemy
+    - Karna cuts the armour from his own body, hands it over still dripping, and his face does not change
+    synopsis: Karna is born wearing armour no weapon can pierce. The Sun warns him in a dream that Indra will come
+      as a beggar to take it, so that Arjuna can kill him. Karna answers that he fears a broken word more than death.
+      The beggar comes, and refuses land, cattle and a kingdom. Karna tells him he knows who he is, and asks for
+      a weapon that never fails. It will work once. Then he cuts the armour from his own body and hands it over,
+      dripping, without a wince.
+    notes: Begin on the dream warning; stop as he hands over the dripping armour with one arrow of hope in his other
+      hand. The single use of the dart is the last thought, not a new story.
+  hook: कर्ण को पहले ही बता दिया गया था, एक भिखारी आएगा और उसकी जान माँगेगा। भिखारी आया। कर्ण ने पहचान भी लिया।
+    फिर?
+  choice: Karna, warned and undeceived, chooses his word over his life and cuts away the one thing that kept him
+    from being killed; he gets one throw of one weapon for it.
+  interest:
+  - signal: A Short of Karna giving the armour to Indra shows 45M views; others show 230K, 126K and 85K
+    source: YouTube search "कर्ण कवच कुंडल दान इंद्र", seen 2026-12-28
+  sources:
+  - title: Mahabharata, Vana Parva, section 298 (Ganguli)
+    ref: '3.298'
+    url: https://sacred-texts.com/hin/m03/m03298.htm
+    quote: For persons like us, it is not fit to save life by a blame-worthy act.
+    primary: true
+  - title: Mahabharata, Vana Parva, section 300 (Ganguli)
+    ref: '3.300'
+    url: https://sacred-texts.com/hin/m03/m03300.htm
+    quote: Death itself is not fraught with such terrors for me as untruth!
+    primary: true
+  - title: Mahabharata, Vana Parva, section 308 (Ganguli)
+    ref: '3.308'
+    url: https://sacred-texts.com/hin/m03/m03308.htm
+    quote: And Karna cutting off the excellent mail from his person, gave it to Vasava, still dripping.
+    primary: true
+  - title: Mahabharata, Vana Parva, section 299 (Ganguli)
+    ref: '3.299'
+    url: https://sacred-texts.com/hin/m03/m03299.htm
+    quote: Of what use is fame to the dead whose bodies have been reduced to ashes?
+    primary: true
+  risks:
+  - It is not a free gift in the text. Karna says that otherwise he will not give them, and asks for the weapon
+    first. Television's pure giver, rewarded afterwards by an ashamed Indra, is not this text.
+  - In this passage the Sun says he speaks out of love and hints at a secret kept by fate; he does not tell Karna
+    that he is his father.
+  - The scene has blood. Show light and torn gold, not flesh.
+  - Indra looks bad, as the text intends; keep him troubled rather than wicked.
+  - Heavily covered. The fresh angle is that Karna knew, and bargained.
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 4
+  ok: true
+  why:
+  - place 4 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 4.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 5
+  ok: true
+  why:
+  - place 5 for a fresh reader
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 5.0
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 6.0
+  ok: true
+  why:
+  - place 3 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 7.0
+  ok: true
+  why:
+  - place 6 for a fresh reader
+  - '+1: lead(s) [''siv''] in a recent film'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 10
+  ok: true
+  why:
+  - place 10 for a fresh reader
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 11.0
+  ok: true
+  why:
+  - place 7 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+  - '+1: lead(s) [''arjun''] in a recent film'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 12.0
+  ok: true
+  why:
+  - place 9 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 12.0
+  ok: true
+  why:
+  - place 8 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+  - '+1: lead(s) [''yudistir''] in a recent film'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'

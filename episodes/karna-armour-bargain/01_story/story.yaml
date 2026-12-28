@@ -1,0 +1,220 @@
+title: कर्ण और भिखारी
+language: hi
+about: A man who cannot be killed is asked for the armour that makes it so, knows who is asking, and bargains.
+characters:
+- id: karna
+  want: to keep his word, and to beat Arjuna
+  change: from the man no one can kill to a man with one throw
+- id: surya
+  want: to keep him alive
+  change: stops arguing and tells him at least to ask a price
+- id: indra
+  want: the armour, unrecognised
+  change: from a beggar who is sure of himself to a god who has been seen
+kept_back:
+- facts:
+  - condition
+  - dart
+  until: m9
+- facts:
+  - one
+  - wponce
+  - protected
+  - krishna
+  until: m10
+- facts:
+  - took
+  - face
+  until: m13
+scenes:
+- beat: the beggar at the door
+  intensity: 0.6
+  emotion: -0.1
+  colors:
+  - '#3A1D0C'
+  - '#E0A040'
+  feel:
+    karna:
+    - still
+    indra:
+    - hidden
+  moments:
+  - id: m1
+    say: कर्ण के सीने पर एक कवच था। उसके रहते, उन्हें कोई मार नहीं सकता था। फिर एक दिन, उन्होंने ख़ुद उसे काटकर दे
+      दिया। पर मुफ़्त में नहीं। बदले में क्या माँगा?
+    hold: 0.6
+    kind: claim
+    facts:
+    - safe
+    - unslayable
+    - gave
+    - exchange
+    direction: intrigued
+    show: a plate of gold lies on a stranger's open palm; the shadow that palm throws on the ground wears a crown
+- beat: the warning in the dream
+  intensity: 0.5
+  emotion: -0.2
+  colors:
+  - '#141A3C'
+  - '#F0B84A'
+  feel:
+    karna:
+    - calm
+    - unbending
+    surya:
+    - afraid for him
+  moments:
+  - id: m2
+    say: वो सोने का कवच, जन्म से ही उनके शरीर पर था।
+    kind: claim
+    facts:
+    - born
+    - golden
+    show: arrows reach the gold and fall as sparks
+  - id: m3
+    say: एक रात, सूर्य देव सपने में बोले, इंद्र भिखारी बनकर, यही कवच माँगने आएँगे। वो तुम्हारे दुश्मन, अर्जुन का भला
+      चाहते हैं।
+    kind: claim
+    facts:
+    - dream
+    - arjuna
+    - rivals
+    - wprival
+    - beg
+    - pandu
+  - id: m4
+    say: मत देना, वरना मारे जाओगे।
+    kind: claim
+    facts:
+    - refuse
+    - death
+    show: the gold on his sleeping chest dims for a moment, like a lamp in wind
+  - id: m5
+    say: कर्ण बोले, मेरा वचन है, माँगने वाला ख़ाली हाथ नहीं जाएगा। वचन तोड़ना, मौत से बुरा है।
+    hold: 0.8
+    kind: claim
+    facts:
+    - vow
+    - untruth
+    - nothing
+    show: the Sun lowers his eyes; he has no answer to that
+- beat: he offers everything else
+  intensity: 0.6
+  emotion: -0.2
+  colors:
+  - '#4A2A10'
+  - '#F2C46A'
+  feel:
+    karna:
+    - generous
+    - then sure
+    indra:
+    - stubborn
+    - then caught
+  moments:
+  - id: m6
+    say: एक दोपहर, वो भिखारी आ गया। बोला, ये कवच शरीर से काटकर, मुझे दे दो।
+    hold: 1.0
+    kind: claim
+    facts:
+    - came
+    - cutask
+    - nothing
+    show: Karna's own hand comes to rest on the gold over his heart
+  - id: m7
+    say: कर्ण बोले, ज़मीन ले लो, मेरा पूरा राज्य ले लो। भिखारी नहीं माना।
+    kind: claim
+    facts:
+    - land
+    - kingdom
+    - noother
+    show: the offered things pile up behind him; the beggar does not turn his head
+  - id: m8
+    say: तब कर्ण मुस्कुराए। बोले, मैं आपको पहचानता हूँ, देवराज इंद्र।
+    hold: 1.4
+    kind: claim
+    facts:
+    - smile
+    - knew
+    show: the rags hold still; under them, one ring of a god shows
+- beat: the bargain
+  intensity: 0.75
+  emotion: -0.1
+  colors:
+  - '#22143A'
+  - '#E8C25A'
+  feel:
+    karna:
+    - bold
+    - then unmoved
+    indra:
+    - troubled
+  moments:
+  - id: m9
+    say: फिर बोले, कवच ले जाइए। पर बदले में, अपना वो अस्त्र दीजिए, जो कभी नहीं चूकता।
+    kind: claim
+    facts:
+    - condition
+    - exchange
+    - dart
+  - id: m10
+    say: इंद्र बोले, ठीक है। पर ये, बस एक दुश्मन को मारेगा।
+    kind: claim
+    facts:
+    - one
+    - wponce
+  - id: m11
+    say: और जिसे तुम मारना चाहते हो, उसे ख़ुद कृष्ण बचा रहे हैं।
+    hold: 1.2
+    kind: claim
+    facts:
+    - protected
+    - krishna
+    show: the weapon lies burning between them, and neither hand moves
+  - id: m12
+    say: कर्ण बोले, फिर भी दीजिए।
+    kind: claim
+    facts:
+    - evenso
+    hold: 0.8
+- beat: the price
+  intensity: 0.95
+  emotion: -0.6
+  colors:
+  - '#1A0E0A'
+  - '#FFD27A'
+  feel:
+    karna:
+    - unflinching
+    - then bare
+    indra:
+    - cannot look
+  moments:
+  - id: m13
+    say: अस्त्र लेकर, उन्होंने अपने ही शरीर से, सोने का कवच काट डाला। चेहरे पर, शिकन तक नहीं आई।
+    hold: 2.0
+    kind: claim
+    facts:
+    - took
+    - gave
+    - golden
+    - face
+    show: light pours out along a torn golden edge, plate by plate; only his face is steady, and the god is the one
+      who looks away
+  - id: m14
+    say: जो उन्हें ज़िंदा रखता था, वो जा चुका था। हाथ में बचा, बस एक वार।
+    kind: claim
+    facts:
+    - gave
+    - safe
+    - one
+    show: for the first time the wind moves the plain cloth on his chest
+  - id: m15
+    say: कर्ण को कोई मार नहीं सकता था। बस, उन्हें मना करना नहीं आता था।
+    hold: 1.6
+    kind: claim
+    facts:
+    - unslayable
+    - nothing
+    direction: softly
+    show: he stands alone in the midday sun with one small flame in his fist, and his shadow has lost its shine
