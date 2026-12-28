@@ -1,0 +1,253 @@
+title: गुरु के पेट में शिष्य
+language: hi
+about: A pupil can leave his teacher's stomach only by killing him, and the teacher trusts him with the way.
+characters:
+- id: shukra
+  want: to save the pupil without losing his daughter
+  change: gives away the secret he alone held, and dies trusting a boy from the other side
+- id: kacha
+  want: the knowledge that raises the dead
+  change: came for a secret and leaves as his teacher's son
+- id: devayani
+  want: both of them alive
+  change: asks for one life and learns it costs the other
+- id: asuras
+  want: to keep the secret on their side
+  change: their own cleverness gives it away
+kept_back:
+- facts:
+  - wine
+  - wpthird
+  - mtwine
+  - burnt
+  until: m7
+- facts:
+  - teach
+  - mtteach
+  until: m11
+- facts:
+  - raised
+  - parents
+  until: m16
+scenes:
+- beat: the bind
+  emotion: -0.3
+  intensity: 0.8
+  colors:
+  - '#1E0E14'
+  - '#C8553A'
+  feel:
+    shukra:
+    - alarm
+    kacha:
+    - trapped
+  moments:
+  - id: m1
+    say: एक शिष्य, अपने ही गुरु के पेट में ज़िंदा था। बाहर आए, तो गुरु मरेंगे। न आए, तो ख़ुद मरेगा। बचेगा कौन?
+    hold: 0.8
+    kind: claim
+    facts:
+    - feeble
+    - mydeath
+    - rip
+    direction: curious
+    show: an old sage stands with both hands on his own stomach; behind them a small light moves
+- beat: why he was sent
+  emotion: 0.1
+  intensity: 0.4
+  colors:
+  - '#2A1608'
+  - '#D69646'
+  feel:
+    shukra:
+    - mastery
+    kacha:
+    - resolve
+  moments:
+  - id: m2
+    say: गुरु शुक्राचार्य अपनी विद्या से, युद्ध में मरे असुरों को ज़िंदा कर देते थे।
+    kind: claim
+    facts:
+    - war
+    - revives
+    show: fallen asura puppets rise on their strings as he lifts his palm
+  - id: m3
+    say: देवताओं के पास ये विद्या नहीं थी। तो उन्होंने कच को, शिष्य बनकर इसे सीखने भेजा।
+    kind: claim
+    facts:
+    - nogods
+    - sent
+    show: on the gods' side the fallen stay down; a boy with a small bundle walks past them
+- beat: the killings
+  emotion: -0.6
+  intensity: 0.7
+  colors:
+  - '#141B2C'
+  - '#B8462E'
+  feel:
+    asuras:
+    - fear
+    - cunning
+    devayani:
+    - dread
+    kacha:
+    - trusting
+    shukra:
+    - tender
+  moments:
+  - id: m4
+    say: असुर डर गए, ये सीख गया, तो देवता भी मरकर उठने लगेंगे। उन्होंने कच को मार डाला।
+    kind: claim
+    facts:
+    - motive
+    - first
+    show: the cattle come home at dusk with no one behind them
+  - id: m5
+    say: पर गुरु की बेटी देवयानी बोली, मैं कच के बिना नहीं जिऊँगी। पिता ने उसे ज़िंदा कर दिया।
+    kind: claim
+    facts:
+    - without
+    - back1
+    show: the boy steps out of the trees, leaves still in his hair
+  - id: m6
+    say: असुरों ने उसे पीसकर समुद्र में मिला दिया। गुरु ने फिर लौटा लिया।
+    kind: claim
+    facts:
+    - second
+    - back2
+    show: a wave draws back and leaves wet footprints walking up the sand
+  - id: m7
+    say: तब असुरों ने उसे जलाकर, राख मदिरा में घोली, और गुरु को ही पिला दी।
+    hold: 1.2
+    kind: claim
+    facts:
+    - burnt
+    - wine
+    - wpthird
+    - mtwine
+    show: he drinks to the last drop and hands the cup back with a smile; they bow very low
+- beat: the voice
+  emotion: -0.5
+  intensity: 0.9
+  colors:
+  - '#1E0E14'
+  - '#C8553A'
+  feel:
+    shukra:
+    - shock
+    - grief
+    devayani:
+    - torn
+    kacha:
+    - afraid for his teacher
+  moments:
+  - id: m8
+    say: गुरु ने फिर पुकारा, कच! जवाब आया, उनके अपने पेट से।
+    hold: 1.6
+    kind: claim
+    facts:
+    - feeble
+    direction: hushed
+    show: he looks to the door, then the trees, then slowly down
+  - id: m9
+    say: वो बेटी से बोले, कच बाहर आया, तो मैं मरूँगा।
+    kind: claim
+    facts:
+    - rip
+    - mydeath
+    show: he does not take his hand from his stomach; the light under it beats like a second heart
+  - id: m10
+    say: देवयानी बोली, कच जाए या आप, मैं जी नहीं पाऊँगी।
+    hold: 1.4
+    kind: claim
+    facts:
+    - same
+    - alsodie
+    show: her hand is on her father's, over the light
+- beat: the secret given
+  emotion: 0.2
+  intensity: 0.9
+  colors:
+  - '#2A1608'
+  - '#E0A94E'
+  feel:
+    shukra:
+    - decided
+    kacha:
+    - wonder
+    asuras:
+    - unaware
+  moments:
+  - id: m11
+    say: तब गुरु ने, पेट में बैठे कच को ही वो विद्या सिखा दी।
+    kind: claim
+    facts:
+    - teach
+    - mtteach
+    show: he bends his head and whispers down to himself; the small light grows letters
+  - id: m12
+    say: वही विद्या, जिसे बचाने के लिए असुर उसे मारते रहे।
+    hold: 1.0
+    kind: claim
+    facts:
+    - motive
+    - burnt
+    show: outside, the asuras are laughing over the empty cup
+  - id: m13
+    say: गुरु बोले, मेरे बेटे बनकर बाहर आओ। जो सही हो, वही करना।
+    hold: 0.6
+    kind: claim
+    facts:
+    - asson
+    - graceful
+    direction: softly
+    show: his palm rests flat on the light, as on the head of a child
+- beat: the pupil is free to go
+  emotion: 0.6
+  intensity: 1.0
+  colors:
+  - '#0F1A30'
+  - '#E8D9A8'
+  feel:
+    shukra:
+    - still
+    - then alive
+    kacha:
+    - alone
+    - then a son
+    devayani:
+    - holding her breath
+  moments:
+  - id: m14
+    say: कच बाहर आया। और गुरु गिर पड़े, बेजान।
+    hold: 1.6
+    kind: claim
+    facts:
+    - out
+    - remains
+    - wpraised
+    direction: grave
+    show: a full moon rises out of the bent dark shape, and the shape sinks and does not move; Devayani's lamp goes out in her hand
+  - id: m15
+    say: विद्या मिल चुकी थी। असुरों के गुरु मर चुके थे। कच चाहता, तो चला जाता।
+    hold: 1.2
+    kind: claim
+    facts:
+    - teach
+    - remains
+    show: the open door, the road home; his shadow already lies on it
+  - id: m16
+    say: पर उसने उसी विद्या से, सबसे पहले अपने गुरु को ज़िंदा किया।
+    hold: 0.8
+    kind: claim
+    facts:
+    - raised
+    show: the old fingers close round the young hand, and Devayani falls to her knees beside them both
+  - id: m17
+    say: और बोला, आप मेरे पिता भी हैं, और माँ भी।
+    hold: 2.0
+    kind: claim
+    facts:
+    - bows
+    - parents
+    show: Shukra's hand goes to his own stomach, then to the boy's head

@@ -1,0 +1,95 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 0dbf01ee2291
+  by: a clean helper
+  keep: inside
+  why: In one line I know who it is (a pupil), what is strange (he is alive inside his own teacher's stomach) and
+    what is at stake (one of the two must die), and I need to know who survives. I also want to know how he got
+    in there.
+  expects:
+    asuras: The boy keeps being killed and brought back, and the last hiding place forces the teacher to say the
+      secret aloud, so the boy learns it. The irony is good, but at first I do not know who the boy is or what the
+      secret is, so it pulls me less.
+    daughter: The father finds a way to save both, perhaps by teaching the boy something before he comes out. But
+      the first words throw two names at me, and I do not know why saving Kach would kill the father, so I might
+      scroll before it is explained.
+    inside: The teacher teaches the pupil the secret of raising the dead while he is still inside, the pupil comes
+      out and the teacher dies, and then the pupil must decide whether to bring him back or run off with the secret.
+      I think he brings him back.
+script: 238408a11312
+round: 1
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I need to know how a living disciple ended up inside his own guru's stomach, and how either of them gets
+    out of it when one of the two has to die.
+  expect: 'Next I think the film goes back to who the disciple is and how he got into the stomach, probably something
+    to do with the war and the guru''s power to revive the dead. I already suspect the way out, which I think I
+    was not meant to yet: since the guru''s knowledge brings the dead back, the disciple could learn it inside,
+    come out, and revive the guru, so perhaps both survive.'
+- after: m4
+  stay: true
+  why: Kacha has just been killed, yet the opening said he was alive inside his own guru's stomach, so I need to
+    find out how he got in there and which of the two dies when he comes out.
+  expect: 'The guru revives Kacha with his power, the asuras kill him again and somehow get his remains into the
+    guru''s stomach, perhaps in food or drink, so reviving him wakes him inside. I already suspect the way out,
+    which I was probably not meant to: since the guru can raise the dead, he can teach Kacha the power from inside,
+    let him come out, and be raised by him in turn, so both survive and Kacha gets what he was sent for. I also
+    know this first death is not final, because the opening showed him alive later.'
+- after: m8
+  stay: true
+  why: Kacha is now alive inside his guru's own stomach and has just answered him, so I need to find out how he
+    gets out without killing the guru, and which of the two survives.
+  expect: I think the guru will have to teach Kacha the reviving knowledge while he is still in the stomach, so
+    Kacha comes out, the guru dies, and Kacha brings him back to life; both survive. I can already guess this because
+    I was told that Kacha was sent to learn exactly that knowledge and that it raises the dead, and the first line
+    had already told me he would end up alive in the stomach, so the voice from the belly was no surprise. What
+    I do not know is whether the guru will agree to give the secret to the enemy's side, whether Kacha will really
+    revive him once he has it, and what happens with Devayani.
+- after: m13
+  stay: true
+  why: Kach was sent by the gods to take this very knowledge and now has it, so I need to see whether, once he comes
+    out and the guru dies, he brings his enemies' guru back or simply leaves with it.
+  expect: Kach comes out, the guru dies, and Kach uses the knowledge he was just taught to bring him back, so both
+    live. I could already guess this from the moment the guru taught him, because that is the only way out of the
+    opening question; 'come out as my son, do what is right' makes it nearly certain and leaves only a small doubt
+    about Kach's loyalty. After that I expect something about Devyani's love for him, perhaps that being the guru's
+    son now stands in the way, and Kach going back to the gods with the knowledge.
+whole:
+  retell: The gods send young Kacha to learn the art of raising the dead from Shukracharya, the asuras' guru, and
+    the asuras keep killing him until they burn him and feed his ashes to the guru in wine. Kacha answers alive
+    from inside the guru's stomach, and since coming out will kill the guru, the guru teaches him the secret art
+    right there. Kacha comes out, the guru falls dead, and instead of running home with the prize Kacha uses it
+    first to bring his teacher back.
+  chooser: Shukracharya chooses to teach Kacha the guarded art and let him out, at the cost of his own life and
+    his side's one advantage, with only trust that he will be revived; Kacha then chooses to revive him rather than
+    walk away, which costs him little on screen.
+  over_at: m16
+  cut: []
+  confusing:
+  - line: m11
+    why: It never says that Kacha could use the art to revive the guru from outside, so for a while the teaching
+      looks like it only solves half the problem.
+  out_of_place: []
+  missing:
+  - 'What Kacha feels at the open door: the temptation to leave is stated by the narrator, but nothing pulls at
+    him or makes going back cost him anything.'
+  - Any earlier moment of warmth between guru and pupil, so that the trust in line 13 and the return in line 16
+    are earned and not only announced.
+  - Devyani's reaction when her father falls and rises, since her plea forced the choice and she then vanishes.
+  shape:
+    opening: question
+    turn: choice
+    ending: speech
+  verdict: tell
+  why: The impossible either-or of the opening is truly played out, the asuras' own trick hands Kacha the secret
+    they were guarding, and it is settled by an act of trust that is repaid, with every line following from the
+    last.
+invented: []
+answers:
+  confusing-m11: That gap is the film's second question; the viewer works out the way back alone at m15, just before Kacha takes it.
+  missing-1: 'The picture carries it: at m15 the door stands open, the road home is lit and his shadow already lies on it, in the longest pause of the scene.'
+  missing-2: 'Three returns from death are the warmth between them; the sources give no other scene, and m13 shows the teacher''s palm resting on him as on a child.'
+  missing-3: 'Shown without words: her lamp goes out at m14 when her father falls, and at m16 she kneels beside them both.'

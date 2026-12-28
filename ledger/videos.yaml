@@ -906,3 +906,53 @@ videos:
   - at: '2026-12-26T05:18:38Z'
     status: in_production
     why: run run-20261226T051837
+- slug: kacha-inside-guru
+  story:
+    id: kacha-inside-guru
+    title_en: The Student Inside His Teacher's Stomach
+    title_hi: गुरु के पेट में ज़िंदा शिष्य
+    aliases:
+    - कच और देवयानी
+    - Kacha Devayani
+    - शुक्राचार्य और कच
+    - Kach Shukracharya
+    - मृत संजीवनी विद्या
+    - Sanjivani Vidya
+    anchors:
+    - text: mahabharata
+      start: '1.76'
+      end: '1.76'
+      edition: Ganguli translation
+    characters:
+    - Shukracharya|शुक्राचार्य
+    - Kacha|कच
+    - Devayani|देवयानी
+    - Asuras|असुर
+    events:
+    - The gods send Kacha to learn from Shukra, guru of the asuras, the knowledge that brings the dead back
+    - The asuras kill Kacha and feed him to jackals and wolves; Shukra calls him back
+    - They kill him again, grind him to paste and mix him into the sea; Shukra calls him back again
+    - The third time they burn him and give Shukra the ashes in his own wine
+    - Devayani refuses to live without Kacha, so Shukra calls, and Kacha answers from inside his stomach
+    - Shukra sees that Kacha can come out only by tearing him open, and teaches him the secret there
+    - Kacha comes out, Shukra falls dead, and Kacha uses the new knowledge to raise him
+    - Shukra lays a ban on wine for Brahmanas
+    synopsis: The gods send young Kacha to learn from Shukra, the asuras' guru, how to raise the dead. The asuras
+      kill him twice, and twice Shukra revives him. The third time they burn him and stir the ashes into Shukra's
+      wine. When Shukra calls, Kacha answers from his stomach. He can come out only by killing his teacher. Shukra
+      teaches him the secret there. Kacha tears his way out, then raises Shukra from the dead.
+    notes: Begin with the voice answering from inside the stomach, go back quickly over the three killings, stop
+      when the pupil raises the teacher; the ban on wine can be the last line. Leave out the later quarrel of 1.77.
+  status: in_production
+  claim:
+    by: run-20261228T054954
+    at: '2026-12-28T05:49:54Z'
+    slug: kacha-inside-guru
+  topic: The Student Inside His Teacher's Stomach
+  history:
+  - at: '2026-12-28T05:49:54Z'
+    status: claimed
+    why: claimed by run-20261228T054954
+  - at: '2026-12-28T05:49:54Z'
+    status: in_production
+    why: run run-20261228T054954
