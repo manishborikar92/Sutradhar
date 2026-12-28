@@ -1,0 +1,231 @@
+title: द्रौपदी का फ़ैसला
+about: A mother must decide whether the man who killed her five sons lives.
+characters:
+- id: draupadi
+  want: that no other mother should weep as she weeps
+  change: the one who was promised a head asks for a life
+- id: arjuna
+  want: to keep his word and not kill his teacher's son
+  change: he finds a way to do both
+- id: ashvatthama
+  want: to live
+  change: he walks out alive, with nothing left on his head
+- id: krishna
+  want: to see whether Arjuna finds the right way
+  change: 'none: he sets the riddle'
+- id: bhima
+  want: the killer dead
+  change: 'none: he says what the viewer feels'
+kept_back:
+- facts:
+  - notlikeme
+  - mysons
+  until: m14
+- facts:
+  - hairjewel
+  - asgood
+  - capital
+  until: m12
+scenes:
+- beat: let him go
+  emotion: -0.4
+  intensity: 0.7
+  colors: &id001
+  - '#2A1608'
+  - '#D69646'
+  moments:
+  - id: m1
+    say: द्रौपदी के पाँच बेटों का हत्यारा, उनके सामने बँधा खड़ा था। और द्रौपदी बोलीं, इसे छोड़ दो। आख़िर क्यों?
+    hold: 0.8
+    kind: claim
+    facts:
+    - sleeping
+    - bound
+    - handed
+    - release
+    show: the man in ropes does not lift his eyes; hers do not leave him
+  feel:
+    draupadi:
+    - grief held in
+    ashvatthama:
+    - shame
+- beat: five empty beds
+  emotion: -0.9
+  intensity: 0.5
+  colors: &id002
+  - '#14182E'
+  - '#7C86B8'
+  moments:
+  - id: m2
+    say: भागवत में कथा ऐसे आती है। महाभारत का युद्ध थम चुका था। पाँचों बेटे सोए, और फिर कभी नहीं उठे।
+    hold: 1.4
+    kind: claim
+    facts:
+    - warover
+    - sleeping
+    direction: grave
+    show: five small empty beds in a row, one lamp going out
+  - id: m3
+    say: अर्जुन ने रोती हुई द्रौपदी से क़सम खाई, उस हत्यारे का सिर लाऊँगा।
+    kind: claim
+    facts:
+    - weeps
+    - vow
+    - vow2
+    show: her fingers hold a small blanket and do not let go
+  feel:
+    draupadi:
+    - broken
+    arjuna:
+    - fury
+- beat: the hand that would not rise
+  emotion: -0.5
+  intensity: 0.8
+  colors: *id001
+  moments:
+  - id: m4
+    say: पर वो हत्यारा, अर्जुन के अपने गुरु द्रोण का बेटा था। अश्वत्थामा, जो सिर पर मणि लेकर जन्मा था।
+    kind: claim
+    facts:
+    - sleeping
+    - teacherson
+    - borngem
+    show: the face turns into the torchlight, a jewel burning on its forehead, and Arjuna knows it
+  - id: m5
+    say: वो पकड़ा गया, तो श्रीकृष्ण ने अर्जुन को परखा। बोले, इसने सोते बच्चों को मारा है। मार दो इसे।
+    kind: claim
+    facts:
+    - bound
+    - sleepboys
+    - killhim
+    - examining
+  - id: m6
+    say: पर अर्जुन का हाथ नहीं उठा। वो उसे, द्रौपदी के सामने ले आए।
+    hold: 1.0
+    kind: claim
+    facts:
+    - unwilling
+    - handed
+    show: the end of the rope is laid in her open hand
+  feel:
+    arjuna:
+    - torn
+    krishna:
+    - testing
+    ashvatthama:
+    - afraid
+- beat: she bows
+  emotion: -0.3
+  intensity: 0.6
+  colors: *id001
+  moments:
+  - id: m7
+    say: और द्रौपदी ने उसी के आगे, सिर झुका दिया।
+    hold: 1.0
+    kind: claim
+    facts:
+    - bowed
+    show: he had braced for a blow; he looks up for the first time
+  - id: m8
+    say: बोलीं, इसे छोड़ दो। जिन गुरु ने तुम्हें धनुष सिखाया, वो आज भी इसी बेटे में ज़िंदा हैं।
+    kind: claim
+    facts:
+    - release
+    - learned
+    - livesin
+    show: Arjuna's hand closes on his own bow
+  - id: m9
+    say: पर ये, उनकी पूरी बात नहीं थी।
+    hold: 0.8
+    kind: claim
+    show: she is not looking at the man at all, but past him, into the dark
+    facts:
+    - mother
+  feel:
+    draupadi:
+    - gentle
+    - hiding something
+    ashvatthama:
+    - stunned
+    arjuna:
+    - torn
+- beat: the riddle
+  emotion: 0.1
+  intensity: 0.9
+  colors: *id001
+  moments:
+  - id: m10
+    say: भीम गरज उठे, नहीं, इसे मरना ही होगा।
+    kind: claim
+    facts:
+    - bhima
+    - bhimawhy
+    show: the mace comes down and the lamps jump
+  - id: m11
+    say: तब श्रीकृष्ण मुस्कुराए। बोले, अर्जुन, अपनी क़सम भी निभाओ, और द्रौपदी की बात भी रखो।
+    hold: 1.4
+    kind: claim
+    facts:
+    - smile
+    - both
+    - pleaseall
+    - riddle
+    show: Arjuna looks from Bhima to Draupadi, and down at his sword
+  - id: m12
+    say: अर्जुन समझ गए। तलवार चली, पर सिर नहीं कटा। कटे उसके बाल, और वो मणि।
+    hold: 1.0
+    kind: claim
+    facts:
+    - understood
+    - hairjewel
+    show: the jewel rolls to a stop on the floor, still glowing, then dark
+  - id: m13
+    say: उसके लिए, ये मौत जैसी सज़ा थी। फिर उसे शिविर से निकाल दिया गया।
+    kind: claim
+    facts:
+    - asgood
+    - capital
+    - drivenout
+    show: the ropes lie on the ground; a small bent figure goes out past the last tent, alive
+  feel:
+    bhima:
+    - rage
+    krishna:
+    - amused
+    - knowing
+    arjuna:
+    - clear
+    ashvatthama:
+    - emptied
+- beat: the other mother
+  emotion: -0.2
+  intensity: 1.0
+  colors: *id002
+  moments:
+  - id: m14
+    say: पर उसे छुड़ाते हुए, द्रौपदी ने आख़िर में ये कहा था।
+    hold: 1.0
+    kind: claim
+    facts:
+    - mother
+    show: she sits by the five empty beds and folds the small blanket
+  - id: m15
+    say: मैं अपने बेटों के लिए रो रही हूँ।
+    hold: 0.8
+    kind: claim
+    facts:
+    - mysons
+    direction: softly
+    show: she says it with her hand flat on the smallest bed
+  - id: m16
+    say: इसकी माँ को, मेरी तरह मत रुलाओ।
+    hold: 2.8
+    kind: claim
+    facts:
+    - notlikeme
+    - mother
+    show: far away an old woman keeps a lamp lit at her door; the two lamps burn alike
+  feel:
+    draupadi:
+    - grief
+    - mercy

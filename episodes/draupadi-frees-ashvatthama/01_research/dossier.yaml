@@ -1,0 +1,265 @@
+story_id: draupadi-frees-ashvatthama
+question: Why did Draupadi have the man who killed her five sons set free, and how was he then punished without being
+  killed?
+sources:
+- id: sb
+  title: 'Srimad-Bhagavatam, Canto 1, Chapter 7: The Son of Drona Punished'
+  kind: translation
+  edition: A. C. Bhaktivedanta Swami Prabhupada (BBT), vedabase.io
+  url: https://vedabase.io/en/library/sb/1/7/
+  accessed: '2026-12-28'
+- id: tagare
+  title: 'The Bhagavata Purana, Skandha 1, Chapter 7: Punishment of Asvatthaman'
+  kind: translation
+  edition: G. V. Tagare, as published on wisdomlib.org
+  url: https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1122455.html
+  accessed: '2026-12-28'
+- id: sb55
+  title: Srimad-Bhagavatam 1.7.55, verse page with commentary
+  kind: secondary
+  edition: A. C. Bhaktivedanta Swami Prabhupada (BBT), vedabase.io
+  url: https://vedabase.io/en/library/sb/1/7/55/
+  accessed: '2026-12-28'
+- id: mb
+  title: The Mahabharata, Book 10, Sauptika Parva, Section 11
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m10/m10011.htm
+  accessed: '2026-12-28'
+facts:
+- id: warover
+  claim: 'It happened when the warriors of both sides had fallen on the battlefield: the war was at its end.'
+  source: sb
+  ref: 1.7.13-14
+  quote: the respective warriors of both camps, namely the Kauravas and the Pāṇḍavas, were killed
+- id: sleeping
+  claim: Ashvatthama killed Draupadi's five sons while they slept.
+  source: sb
+  ref: 1.7.13-14
+  quote: beheaded the five sleeping sons of Draupadī and delivered the heads as a prize
+- id: motive
+  claim: He did it thinking it would please his master, Duryodhana.
+  source: tagare
+  ref: 1.7.14
+  quote: thinking that it would be liked by the master (Duryodhana)
+- id: weeps
+  claim: When she heard, Draupadi wept.
+  source: sb
+  ref: 1.7.15
+  quote: began to cry in distress with eyes full of tears
+- id: vow
+  claim: Arjuna promised to lay the killer's head before her.
+  source: sb
+  ref: 1.7.16
+  quote: when I present you with the head of that brāhmaṇa
+- id: vow2
+  claim: 'Krishna reminds him of that promise: he would bring her the head of the man who killed her sons.'
+  source: tagare
+  ref: 1.7.38
+  quote: I shall bring to you the head of the man who killed your sons.
+- id: teacherson
+  claim: Arjuna went after Ashvatthama, who was the son of his own teacher of arms.
+  source: sb
+  ref: 1.7.17
+  quote: he set out to follow Aśvatthāmā, the son of his martial teacher
+- id: bound
+  claim: Arjuna caught him and tied him with ropes like an animal.
+  source: sb
+  ref: 1.7.33
+  quote: arrested the son of Gautamī and bound him with ropes like an animal
+- id: sleepboys
+  claim: Krishna said to Arjuna on the way that this man had killed boys in their sleep.
+  source: sb
+  ref: 1.7.35
+  quote: he has killed innocent boys in their sleep
+- id: killhim
+  claim: Krishna told Arjuna to kill him at once.
+  source: sb
+  ref: 1.7.39
+  quote: He is but the burnt remnants of his family. Kill him immediately.
+- id: examining
+  claim: When Krishna told him to kill, he was testing Arjuna.
+  source: sb
+  ref: 1.7.40
+  quote: Although Kṛṣṇa, who was examining Arjuna in religion
+- id: unwilling
+  claim: Arjuna did not want to kill him.
+  source: sb
+  ref: 1.7.40
+  quote: Arjuna, a great soul, did not like the idea of killing him
+- id: handed
+  claim: At the camp he handed the killer over to Draupadi, who was mourning her sons.
+  source: sb
+  ref: 1.7.41
+  quote: entrusted the murderer unto his dear wife, who was lamenting for her murdered sons
+- id: silent
+  claim: Ashvatthama was brought to her in ropes, silent for what he had done.
+  source: sb
+  ref: 1.7.42
+  quote: who was bound with ropes like an animal and silent for having enacted the most inglorious murder
+- id: bowed
+  claim: Draupadi bowed to him.
+  source: tagare
+  ref: 1.7.42
+  quote: the good-natured Draupadī bowed to him out of pity.
+- id: release
+  claim: 'She said: release him; he is to be honoured as our teacher.'
+  source: sb
+  ref: 1.7.43
+  quote: Release him, release him, for he is a brāhmaṇa, our spiritual master.
+- id: learned
+  claim: She reminded Arjuna that he had learned the bow by Drona's kindness.
+  source: sb
+  ref: 1.7.44
+  quote: It was by Droṇācārya’s mercy that you learned the military art of throwing arrows
+- id: livesin
+  claim: She said Drona still lives, in his son.
+  source: sb
+  ref: 1.7.45
+  quote: He [Droṇācārya] is certainly still existing, being represented by his son.
+- id: widow
+  claim: Drona is dead and his wife Kripi has outlived him; this son is why she lives on.
+  source: sb
+  ref: 1.7.45
+  quote: His wife Kṛpī did not undergo a satī with him because she had a son.
+- id: notlikeme
+  claim: 'She said: do not make Drona''s wife cry as I cry.'
+  source: sb
+  ref: 1.7.47
+  quote: My lord, do not make the wife of Droṇācārya cry like me.
+- id: mysons
+  claim: She weeps for the death of her sons.
+  source: sb
+  ref: 1.7.47
+  quote: I am aggrieved for the death of my sons. She need not cry constantly like me.
+- id: mother
+  claim: 'The same words in the second translation: let his mother not weep as I weep.'
+  source: tagare
+  ref: 1.7.47
+  quote: Let not his mother Gautamī who regards her husband as a god, weep just as I constantly do,
+- id: bhima
+  claim: Bhima angrily disagreed and wanted him killed.
+  source: sb
+  ref: 1.7.51
+  quote: Bhīma, however, angrily disagreed with them and recommended killing this culprit
+- id: bhimawhy
+  claim: 'Bhima''s reason: he had killed sleeping children for nothing.'
+  source: tagare
+  ref: 1.7.51
+  quote: as he killed the sleeping children in vain neither in the interest of his master nor his own.
+- id: smile
+  claim: Krishna looked at Arjuna and spoke as if smiling.
+  source: sb
+  ref: 1.7.52
+  quote: saw the face of His dear friend Arjuna, and He began to speak as if smiling.
+- id: riddle
+  claim: Krishna said that he is not to be killed, and also that he must be killed.
+  source: sb
+  ref: 1.7.53-54
+  quote: A friend of a brāhmaṇa is not to be killed, but if he is an aggressor he must be killed.
+- id: both
+  claim: He told Arjuna to keep his word to his wife and to satisfy Bhima as well.
+  source: sb
+  ref: 1.7.53-54
+  quote: You have to fulfill your promise to your wife, and you must also act to the satisfaction of Bhīmasena and
+    Me.
+- id: pleaseall
+  claim: He was to do what would content Bhima, Draupadi and Krishna, all three.
+  source: tagare
+  ref: 1.7.54
+  quote: Do what is agreeable to Bhīma, Pāñcālī and me as well.
+- id: understood
+  claim: Arjuna understood what Krishna meant.
+  source: sb
+  ref: 1.7.55
+  quote: Just then Arjuna could understand the motive of the Lord by His equivocal orders
+- id: hairjewel
+  claim: With his sword he cut away the hair and the jewel from Ashvatthama's head.
+  source: sb
+  ref: 1.7.55
+  quote: with his sword he severed both hair and jewel from the head of Aśvatthāmā.
+- id: borngem
+  claim: Ashvatthama had been born with that gem on his head.
+  source: mb
+  ref: Sauptika Parva 11
+  quote: I have heard that Drona's son hath a gem on his head, born with him.
+- id: asgood
+  claim: It was as good as taking his head, and still his life was spared.
+  source: sb55
+  ref: 1.7.55 purport
+  quote: This was as good as cutting off his head, and yet his life was saved for all practical purposes.
+- id: capital
+  claim: Shaving the head, taking the wealth and driving a man out counts as putting him to death.
+  source: tagare
+  ref: 1.7.57
+  quote: is a (veritable) capital punishment to unworthy Brāhmaṇas
+- id: drivenout
+  claim: He was untied and driven out of the camp.
+  source: sb
+  ref: 1.7.56
+  quote: Thus he was unbound and driven out of the camp.
+- id: mbslay
+  claim: 'In the Mahabharata Draupadi asks the opposite: she wants him killed and his gem brought to her.'
+  source: mb
+  ref: Sauptika Parva 11
+  quote: I shall see that gem brought to me after the slaughter of that wretch in battle
+people:
+- name: Draupadi
+  wants: that no other mother should weep as she weeps
+  fears: another mother left with nobody
+  knows: that Kripi has lost her husband and has only this son
+  does_not_know: how Arjuna can spare the man and still keep his word to her
+  says:
+  - Release him, release him (1.7.43)
+  - My lord, do not make the wife of Droṇācārya cry like me. (1.7.47)
+- name: Arjuna
+  wants: to keep his word to Draupadi and not to kill his teacher's son
+  fears: breaking his promise
+  knows: whose son the killer is
+  does_not_know: until Krishna speaks, that both can be done
+  says:
+  - I shall bring to you the head of the man who killed your sons. (1.7.38, Krishna quoting him)
+- name: Krishna
+  wants: to see whether Arjuna finds the right way; the text says he was examining him
+  knows: that both can be done
+  says:
+  - Kill him immediately. (1.7.39)
+  - You have to fulfill your promise to your wife (1.7.54)
+- name: Bhima
+  wants: the killer dead
+  says:
+  - he killed the sleeping children in vain (1.7.51)
+- name: Ashvatthama
+  wants: earlier, to please his fallen master; now he is silent
+  fears: 'death: he fled for his life when he saw Arjuna'
+  does_not_know: that she will ask for his release
+variants:
+- what: What Draupadi wants. In the Bhagavata she asks for his release; in the Mahabharata (Sauptika Parva 11) she
+    demands his death and his gem, or she will sit and fast.
+  sources:
+  - sb
+  - mb
+  choice: The film follows the Bhagavata and says so in its second scene; it never says this is the only telling.
+- what: Her reasons. She first names him their teacher's son, one to be honoured as a brahmin; then his mother; then
+    the harm that comes to kings who anger such families.
+  sources:
+  - sb
+  - tagare
+  choice: The teacher's son is told in its place as gratitude to Drona; the mother is told last, openly as one more
+    thing she had said that day; the birth of the man and the warning to kings stay out.
+- what: Where the gem was. The Bhagavata says only that it was on his head; the Mahabharata says he was born with
+    it.
+  sources:
+  - sb
+  - mb
+  choice: Told as the gem he was born with; both texts have it taken from him.
+not_in_source:
+- 'Krishna''s curse and the undying, wandering Ashvatthama: not in this chapter'
+- Kripi being present, or her son reaching her
+- 'Krishna saying outright take the head and spare the life: he gives a twofold command (not to be killed, must be
+  killed, keep your promise), and the film puts its sense in plain words'
+- 'the wife of Drona being alone: only that Drona is dead and she has this son; the film says no more than his mother'
+- the chase and the two great weapons are in the chapter, but the film leaves them out
+verdict: go
+why: One mother decides over the man who took her sons, against a promise made to her; a riddle with a clever answer,
+  and a last line that turns the question round.

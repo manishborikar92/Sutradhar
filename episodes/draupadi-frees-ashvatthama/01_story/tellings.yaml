@@ -1,0 +1,27 @@
+tellings:
+- id: onemore
+  eyes: Draupadi, asked to decide over the man who killed her sons
+  starts: द्रौपदी के पाँच बेटों का हत्यारा, उनके सामने बँधा खड़ा था। और द्रौपदी बोलीं, इसे छोड़ दो। आख़िर क्यों?
+  keeps_back: who the killer is, how he is punished without dying, and the last thing she said about him
+  pitch: 'A mother looks at the bound man who killed her five sons, and says: let him go. She gives a reason, and it
+    does not seem enough. Her husband has sworn to bring her this very head; his brother roars for it. Krishna smiles
+    and tells Arjuna to please them all. The sword comes down, and nobody dies. Only then do we hear the other thing
+    she said that day.'
+- id: oath
+  eyes: Arjuna, caught between two promises
+  starts: अर्जुन ने क़सम खाई थी कि उस हत्यारे का सिर लाएँगे। पर जिसके लिए क़सम खाई, उसी ने कहा, इसे मत मारो। अब क़सम
+    का क्या?
+  keeps_back: that the killer is his teacher's son, and what the sword cuts
+  pitch: Arjuna promises his weeping wife a head. He runs the man down, and it is the boy he grew up beside, the son
+    of the teacher who gave him his bow. Krishna says strike, and his hand will not move. He leaves it to her, and she
+    forgives. Now he is a man with a sworn word and nobody to kill, until Krishna sets him a riddle.
+- id: othermother
+  eyes: Kripi, the mother of the killer, waiting far away
+  starts: एक माँ अपने इकलौते बेटे की राह देख रही थी। उसे नहीं पता था कि आज उसकी ज़िंदगी, किसी और माँ के हाथ में है।
+  keeps_back: what her son has done, and to whom
+  pitch: 'An old widow has one son left. She does not know that he went at the war''s end to where five boys slept. She
+    does not know that he stands in ropes before their mother. Two women who never meet in this story: one has lost everything,
+    and the other is about to, if the first one says a single word.'
+chosen: onemore
+why: It opens on the plainest contradiction, tells the story in order, and can keep her true last word for the final
+  breath, where the other two must give it away early or start from someone the viewer does not know.

@@ -1,0 +1,87 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 06bd276c7e12
+  by: a clean helper
+  keep: onemore
+  why: The man who killed her five sons is tied up in front of her and she says let him go. It is instantly clear,
+    it feels wrong, and I need her reason.
+  expects:
+    oath: Arjun finds some clever way to keep the vow without killing him. A decent puzzle, but 'that killer' and
+      'the one he swore for' are not named, so I have to work out who is who.
+    onemore: She gives a reason about another mother's grief, everyone argues, and he is punished without being killed.
+      I would stay to hear if her reason is good enough.
+    othermother: Some mother's son is in danger and another mother decides. No names, no idea who they are or why
+      I should care, so I scroll.
+script: 443252e4ccbb
+round: 2
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: I need to know what could make a mother say 'let him go' about the man who murdered her five sons.
+  expect: The film shows the night killing, the chase and capture, then Draupadi says she does not want his mother
+    to weep as she does; I half know the killer is Ashvatthama, the guru's son, who loses the gem on his forehead,
+    and I can guess the mother's-grief reason already, so I stay to hear her say it, not because I am baffled.
+- after: m4
+  stay: true
+  why: I need to know why a mother who has just lost five sons would tell them to free the man who killed them, when
+    her husband has sworn to bring his head.
+  expect: Arjuna chases and catches Ashvatthama, brings him tied to Draupadi, and she says to let him go, probably
+    because he is the teacher's son and his mother would grieve as she does; then Arjuna must keep his vow some other
+    way, likely by taking the jewel. I already know he is caught alive and that she asks for his release, and the
+    line about the guru's son together with the jewel on his forehead already hints at both the reason and the way
+    out.
+- after: m8
+  stay: false
+  why: 'The one question the film gave me was why she would free her sons'' killer, and she has just answered it:
+    his father, Arjuna''s teacher, lives on in him; that feels like the end, and nobody has raised a new question.'
+  expect: She probably adds that his mother should not weep as she does, Arjuna gives in, and the man is let go, perhaps
+    losing the jewel on his forehead so that Arjuna's vow to bring his head is somehow kept. I knew from the first
+    line that she says to free him, so his capture and Krishna's test had no suspense, and the jewel was pointed out
+    so clearly that I guess it is what gets taken; the vow is the only loose end and it does not pull me enough.
+- after: m12
+  stay: true
+  why: 'I still do not have her real reason: I was told that sparing him for the teacher''s sake was not all she said,
+    and I want to hear what could make a mother let her five sons'' killer go.'
+  expect: He is thrown out alive and shamed without his jewel, and then we hear the rest of what Draupadi said, most
+    likely that his mother is alive and she does not want another mother to weep as she does. I half guess that already
+    from her holding the blanket and looking past him into the dark, and the business of the vow and the hair felt
+    like a detour from it.
+whole:
+  retell: 'The man who murdered Draupadi''s five sleeping sons is dragged before her in ropes, and she says to let
+    him go. Arjuna, who swore to bring his head, cuts off his hair and the jewel he was born with instead, and he
+    is driven out alive. Her real reason comes last: she is weeping for her children, and does not want his mother
+    to weep the same way.'
+  chooser: Draupadi chooses to spare her sons' killer, and it costs her the revenge she was promised while her grief
+    stays whole; Arjuna is also caught between his oath and his teacher's son.
+  over_at: m16
+  cut: []
+  confusing:
+  - line: m5
+    why: We are told Krishna is testing Arjuna but never what the test is or whether Arjuna passes it, so his order
+      to kill and his later smile are hard to square.
+  - line: m13
+    why: That losing hair and a jewel equals death is simply asserted, so a newcomer may feel the killer got off lightly.
+  out_of_place: []
+  missing:
+  - Why Ashvatthama killed sleeping children, which is never given even in a phrase
+  - Any sign of what her mercy does to him beyond one look up
+  shape:
+    opening: question
+    turn: choice
+    ending: speech
+  verdict: tell
+  why: The opening asks why a mother would free her sons' killer, and the film holds back the true answer until the
+    last line, where it hurts most.
+invented: []
+answers:
+  left-m8: The next line, two seconds later, says that this was not all she said, and that opens the question again
+    until the last line.
+  confusing-m5: The line now says outright that he is testing Arjuna, and the smile at m11 shows that the hand which
+    would not rise was the right answer.
+  confusing-m13: The jewel is named at m4 as what he was born with, and its light goes out at m12; the sources themselves
+    call it as good as his head.
+  missing-1: Naming Duryodhana and the night raid would bring in a second story; what matters here is that they were
+    asleep.
+  missing-2: He looks up at m7 for the first time, and goes out at m13 small and bent; the film stays with her.
