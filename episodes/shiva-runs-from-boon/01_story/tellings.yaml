@@ -1,0 +1,29 @@
+tellings:
+- id: hand
+  eyes: Shiva, and the hand coming after him
+  starts: भगवान शिव को, अपने ही वरदान से भागना पड़ा। एक असुर जिसके सिर पर हाथ रख दे, वो मर जाए। और वो हाथ, अब शिव
+    के ही सिर की ओर बढ़ रहा था। इसे रोके कौन?
+  keeps_back: who beats the hand and how; that the demon has never seen the boon work
+  pitch: 'A god is running from his own gift: a hand that kills whoever it touches. How did he come to give it? He
+    had caught that very hand once, to save its owner''s life. Now no god can stop it, and we are asked what we would
+    do. Then a young student steps into the road, bows, and asks a question.'
+- id: rescue
+  eyes: the demon whose life Shiva saved
+  starts: एक असुर अपना ही सिर काटने चला था, कि शिव ने उसके दोनों हाथ पकड़ लिए। और कुछ ही देर में, वही हाथ, शिव की
+    जान के पीछे पड़े थे। ऐसा क्या माँग लिया था उसने?
+  keeps_back: what he asks for; that the next time nobody will hold his hands
+  pitch: A demon in a hurry wants the god who is quickest to please. Seven days at a fire, and he lifts a blade to
+    his own neck; the god catches his arms. Ask for anything, he is told. What he asks makes the god fall silent,
+    and give it. He tries it first on the one who saved him.
+- id: boy
+  eyes: a young student who stops what no god can stop
+  starts: एक असुर जिसके सिर पर हाथ रख दे, वो मर जाए। और ये वरदान देने वाले शिव को ही, उससे भागना पड़ा। फिर एक छोटे
+    से विद्यार्थी ने, असुर को बस एक सवाल से रोक दिया। वो सवाल क्या था?
+  keeps_back: the question itself, and who the student is
+  pitch: A hand that kills whoever it touches, and the god who gave it that power is the one running from it. No god
+    can stop it. One young student does, with one question. How did Shiva come to give such a gift? He had caught
+    that very hand once, to save its owner's life. Now the boy bows, tells the killer that he looks tired, listens
+    to it all, and asks.
+chosen: boy
+why: It gives the rule and the danger in one breath and then promises something nobody expects, a child who wins with
+  a question; those who know a dancing Mohini do not know this question.

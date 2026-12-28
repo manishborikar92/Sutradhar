@@ -1,0 +1,25 @@
+# The film's bible: what it looks and sounds like, who is in it and where it happens.
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
+# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
+tone: ""                  # the feeling of the whole film, in a sentence
+palette: []               # 3..8 colours the film's light and costumes keep to
+
+cast: []
+# - id: king               # the id the story, the film and the puppet carry
+#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
+#   role: "a young king who walks to the sage for his blessing"
+#   names: ["राजा"]        # every form in which the narration names them
+
+places: []
+# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+
+music:
+  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
+  lead: bansuri           # the instrument that carries the melody through the film
+  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
+  tonic: D                # the Sa the score is pitched on (C .. B)
+  tempo: 0                # beats a minute, 0 for free time
+  meter: free
+  form: ""                # how the music is shaped over the film, in a sentence
+
+sound_world: []           # the places and materials the effects come from

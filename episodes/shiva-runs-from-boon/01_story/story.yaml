@@ -1,0 +1,244 @@
+title: जब शिव को भागना पड़ा
+language: hi
+about: A hand no one can stop is beaten by one question to the man who owns it.
+characters:
+- id: shiva
+  want: to give what he has promised, and to save the one who asks
+  change: he pays for his word by running from it, and his word proves true
+- id: vrikasura
+  want: power, at once
+  change: the certainty that frightened every world gives way to one doubt
+- id: student
+  want: to make the demon look at his own hand
+  change: he turns out to be Vishnu
+- id: vishnu
+  want: to save Shiva and leave his word unbroken
+  change: shows himself only when it is over
+kept_back:
+- facts:
+  - abode
+  - student
+  - boy
+  until: m16
+- facts:
+  - doubt
+  until: m12
+- facts:
+  - ownhead
+  until: m13
+- facts:
+  - did
+  - did2
+  until: m15
+- facts:
+  - fell
+  - sins
+  - ashes
+  until: m16
+scenes:
+- beat: a god runs from his own gift
+  emotion: -0.2
+  intensity: 0.8
+  colors:
+  - '#1B2440'
+  - '#D08A3C'
+  feel:
+    shiva:
+    - alert
+    - bound
+    vrikasura:
+    - greedy
+  moments:
+  - id: m1
+    say: एक असुर जिसके सिर पर हाथ रख दे, वो मर जाए। और ये वरदान देने वाले शिव को ही, उससे भागना पड़ा।
+    kind: claim
+    facts:
+    - boon
+    - granted
+    - fled
+    direction: intrigued
+    show: the crescent moon in his hair streams past the stars; behind it comes only an open palm
+  - id: m2
+    say: फिर एक छोटे से विद्यार्थी ने, असुर को बस एक सवाल से रोक दिया। वो सवाल क्या था?
+    hold: 0.8
+    kind: claim
+    facts:
+    - bowed
+    - told
+    show: a boy with a bundle of grass stands alone on a wide road; the shadow of a great open palm slides over him
+      and stops
+- beat: the god catches his arms, and gives his word
+  emotion: 0.2
+  intensity: 0.6
+  colors:
+  - '#2A1608'
+  - '#E07B2E'
+  feel:
+    shiva:
+    - compassion
+    - unease
+    vrikasura:
+    - desperate
+    - then sly
+  moments:
+  - id: m3
+    say: ये असुर, केदारनाथ में शिव की तपस्या कर रहा था। सातवें दिन भी वो नहीं आए, तो अपना ही सिर चढ़ाने चला।
+    hold: 0.4
+    kind: claim
+    facts:
+    - kedar
+    - seventh
+    show: the blade is only a shadow going up on the snow
+  - id: m4
+    say: तभी शिव प्रकट हुए, और उसके दोनों हाथ पकड़ लिए।
+    hold: 0.8
+    kind: claim
+    facts:
+    - rose
+    - arms
+    - arms2
+    show: the axe drops into the snow; two calm hands are closed round his wrists
+  - id: m5
+    say: बोले, मैं तो जल से भी प्रसन्न हो जाता हूँ। माँगो, क्या चाहिए?
+    kind: claim
+    facts:
+    - water
+    - ask
+    direction: tender
+  - id: m6
+    say: और असुर ने, उन्हीं हाथों में मौत की ताक़त माँग ली।
+    hold: 1.2
+    kind: claim
+    facts:
+    - boon
+    - boon2
+    - arms
+    show: the hands that held his wrists slowly let go
+  - id: m7
+    say: शिव को ख़तरा दिखा। पर वो वचन दे चुके थे। बोले, ऐसा ही हो।
+    hold: 0.6
+    kind: claim
+    facts:
+    - uneasy
+    - granted
+    - ask
+    show: the snake at his neck lifts its head and looks at the demon's palm
+- beat: the gift turns on its giver, and nobody can stop it
+  emotion: -0.7
+  intensity: 0.95
+  colors:
+  - '#141A33'
+  - '#8FA3C8'
+  feel:
+    shiva:
+    - resolve
+    - danger
+    vrikasura:
+    - hunger
+  moments:
+  - id: m8
+    say: असुर बोला, सच है या नहीं, पहले तुम्हीं पर देखता हूँ!
+    hold: 0.6
+    kind: claim
+    facts:
+    - test
+    - test2
+    show: his fingers open over the crescent moon
+  - id: m9
+    say: शिव आगे थे, असुर पीछे। धरती ख़त्म हुई, आकाश ख़त्म हुआ, पर वो हाथ नहीं रुका।
+    kind: claim
+    facts:
+    - fled
+    show: mountains, sea and stars pass under them, the hand always one finger short
+    hold: 1.0
+- beat: someone does not run
+  emotion: 0.0
+  intensity: 0.5
+  colors:
+  - '#23301F'
+  - '#E3B45C'
+  feel:
+    student:
+    - gentle
+    - unafraid
+    vrikasura:
+    - weary
+    - flattered
+  moments:
+  - id: m10
+    say: तब वो विद्यार्थी, अकेला, असुर के सामने आ गया।
+    hold: 0.6
+    kind: claim
+    facts:
+    - bowed
+    show: a boy with a bundle of grass, alone on the wide road, no weapon anywhere
+  - id: m11
+    say: बोला, आप थक गए होंगे। ज़रा बैठिए, बात क्या है?
+    kind: claim
+    facts:
+    - bowed
+    - tired
+    - rest
+  - id: m12
+    say: असुर ने सब बता दिया। विद्यार्थी ने पूछा, पर आज़माया है? ये वरदान झूठा निकला, तो?
+    hold: 1.0
+    kind: claim
+    facts:
+    - told
+    - doubt
+    - test
+    show: the boy smiles as if he had asked the time of day
+  - id: m13
+    say: अपने ही सिर पर हाथ रखकर, देख लीजिए।
+    kind: claim
+    facts:
+    - ownhead
+    hold: 0.6
+    show: the demon's certain face; for the first time his eyes go to his own hand
+- beat: the boon was true
+  emotion: 0.4
+  intensity: 0.9
+  colors:
+  - '#23301F'
+  - '#E3B45C'
+  feel:
+    vrikasura:
+    - doubt
+    shiva:
+    - stillness
+    student:
+    - still
+    vishnu:
+    - revealed
+  moments:
+  - id: m14
+    say: पहली बार, वो हाथ रुक गया।
+    hold: 1.4
+    kind: telling
+    direction: hushed
+    show: the palm hangs in the air, turned towards his own face
+  - id: m15
+    say: और उसने वो हाथ, अपने सिर पर रख दिया।
+    hold: 2.4
+    kind: claim
+    facts:
+    - did
+    - did2
+    show: white light fills the frame; then no sound, and dust settling on an empty road
+  - id: m16
+    say: वरदान सच्चा था। और वो विद्यार्थी, भगवान विष्णु थे।
+    hold: 1.4
+    kind: claim
+    facts:
+    - fell
+    - student
+    direction: softly
+    show: petals come down through the dust; the boy is gone, and he who stands there wears a peacock-blue glow and
+      a calm smile
+  - id: m17
+    say: केदारनाथ में, शिव ने उसके हाथ पकड़ लिए थे। इस बार, पकड़ने वाला कोई नहीं था।
+    hold: 2.0
+    kind: claim
+    facts:
+    - arms
+    show: Shiva stands on the road, looking at his own two open hands

@@ -1,0 +1,247 @@
+story_id: shiva-runs-from-boon
+question: How was a hand that kills whoever it touches, and that no god could stop, beaten in the Bhagavata's own
+  telling, and why did Shiva grant it?
+sources:
+- id: sb
+  title: Srimad Bhagavatam, Canto 10, Chapter 88, Lord Shiva Saved from Vrikasura
+  kind: translation
+  edition: Bhaktivedanta Book Trust (disciples of A. C. Bhaktivedanta Swami Prabhupada), vedabase.io
+  url: https://vedabase.io/en/library/sb/10/88/
+  accessed: '2026-12-28'
+- id: gvt
+  title: The Bhagavata Purana, Book 10, Chapter 88, God Rudra Saved
+  kind: translation
+  edition: G. V. Tagare, Motilal Banarsidass, as published on wisdomlib.org
+  url: https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128969.html
+  accessed: '2026-12-28'
+- id: wp
+  title: Bhasmasura (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Bhasmasura
+  accessed: '2026-12-28'
+facts:
+- id: asks
+  claim: The demon Vrika asked the sage Narada which of the three great gods is the quickest to please.
+  source: sb
+  ref: Bhagavata Purana 10.88.14
+  quote: The wicked fellow asked him which of the three chief gods could be pleased most quickly.
+- id: quick
+  claim: 'Narada named Shiva: even a small virtue in a devotee is enough to please him.'
+  source: sb
+  ref: Bhagavata Purana 10.88.15
+  quote: He quickly becomes pleased by seeing his worshiper’s slightest good qualities
+- id: kedar
+  claim: At Kedarnath he offered his own body, piece by piece, into the sacred fire.
+  source: sb
+  ref: Bhagavata Purana 10.88.17
+  quote: taking pieces of flesh from his own body and offering them as oblations into the sacred fire
+- id: seventh
+  claim: Shiva had not appeared, and on the seventh day he took up a blade to cut off his own head.
+  source: sb
+  ref: Bhagavata Purana 10.88.18-19
+  quote: he took up a hatchet and prepared to cut off his head
+- id: rose
+  claim: Then Shiva himself came up out of the fire.
+  source: sb
+  ref: Bhagavata Purana 10.88.18-19
+  quote: the supremely merciful Lord Śiva rose up out of the sacrificial fire
+- id: arms
+  claim: Shiva caught both his arms and kept him from killing himself.
+  source: sb
+  ref: Bhagavata Purana 10.88.18-19
+  quote: grabbed both arms of the demon to stop him from killing himself
+- id: arms2
+  claim: 'A second translation has the same: Shiva held both his arms and prevented it.'
+  source: gvt
+  ref: Bhagavata Purana 10.88.19
+  quote: he held both of his arms with his own and prevented him from that act
+- id: needless
+  claim: Shiva told him he had tortured his body for nothing.
+  source: gvt
+  ref: Bhagavata Purana 10.88.20
+  quote: You have unnecessarily tortured your body so cruelly.
+- id: water
+  claim: Shiva said that water offered with devotion is enough to please him.
+  source: gvt
+  ref: Bhagavata Purana 10.88.20
+  quote: I am pleased even if water is reverentially offered to me by people devoted to me.
+- id: ask
+  claim: Shiva told him to ask for anything and gave his word that it would be granted.
+  source: sb
+  ref: Bhagavata Purana 10.88.20
+  quote: Ask from me whatever you want, and I will bestow that boon upon you.
+- id: boon
+  claim: He asked that anyone on whose head he lays his hand should die.
+  source: sb
+  ref: Bhagavata Purana 10.88.21
+  quote: May death come to whomever I touch upon the head with my hand.
+- id: boon2
+  claim: The second translation gives the same wish.
+  source: gvt
+  ref: Bhagavata Purana 10.88.21
+  quote: May every body die on whose head I shall lay my palm.
+- id: uneasy
+  claim: Hearing the wish, Shiva was troubled for a moment.
+  source: sb
+  ref: Bhagavata Purana 10.88.22
+  quote: Upon hearing this, Lord Rudra seemed somewhat disturbed.
+- id: granted
+  claim: 'He granted it all the same, knowing what it was: milk given to a snake.'
+  source: sb
+  ref: Bhagavata Purana 10.88.22
+  quote: granting Vṛka the benediction with an ironic smile, as if giving milk to a poisonous snake
+- id: test
+  claim: To see whether the boon worked, the demon reached for the head of Shiva himself.
+  source: sb
+  ref: Bhagavata Purana 10.88.23
+  quote: To test Lord Śambhu’s benediction, the demon then tried to put his hand on the Lord’s head.
+- id: test2
+  claim: 'The second translation: he stepped up to lay his hand on Shiva in order to test the boon.'
+  source: gvt
+  ref: Bhagavata Purana 10.88.23
+  quote: with a view to testing the efficacy of that boon, he advanced to place his hand upon the head of god Śiva
+    himself.
+- id: fled
+  claim: Shiva ran to the ends of the earth and of the sky with the demon behind him.
+  source: sb
+  ref: Bhagavata Purana 10.88.24
+  quote: He ran as far as the limits of the earth, the sky and the corners of the universe.
+- id: silent
+  claim: The gods stood silent; none knew a way to counter the boon.
+  source: sb
+  ref: Bhagavata Purana 10.88.25
+  quote: The great demigods could only remain silent, not knowing how to counteract the benediction.
+- id: abode
+  claim: At last Shiva reached the shining abode of Vishnu.
+  source: sb
+  ref: Bhagavata Purana 10.88.25-26
+  quote: Then Lord Śiva reached the luminous realm of Vaikuṇṭha, beyond all darkness
+- id: student
+  claim: Vishnu took the form of a young student and came to meet the demon.
+  source: sb
+  ref: Bhagavata Purana 10.88.27-28
+  quote: Thus by His mystic Yoga-māyā potency He assumed the form of a brahmacārī student
+- id: boy
+  claim: The second translation says he became a small boy.
+  source: gvt
+  ref: Bhagavata Purana 10.88.27
+  quote: assumed the form of a small boy by his Yoga-māyā
+- id: bowed
+  claim: A young student, grass in his hand, met the demon and greeted him humbly.
+  source: sb
+  ref: Bhagavata Purana 10.88.27-28
+  quote: Holding kuśa grass in His hand, He humbly greeted the demon.
+- id: tired
+  claim: He told the demon he looked tired and asked why he had come so far.
+  source: sb
+  ref: Bhagavata Purana 10.88.29
+  quote: My dear son of Śakuni, you appear tired. Why have you come such a great distance?
+- id: rest
+  claim: He asked him to rest for a while.
+  source: gvt
+  ref: Bhagavata Purana 10.88.29
+  quote: Have you come from a long distance? Have rest for a short while
+- id: told
+  claim: The demon told him the whole story.
+  source: sb
+  ref: Bhagavata Purana 10.88.31
+  quote: He described to the Lord everything he had done.
+- id: doubt
+  claim: 'The student put the promise in doubt: it may not be true.'
+  source: sb
+  ref: Bhagavata Purana 10.88.32
+  quote: If this is the case, We cannot believe what Śiva says.
+- id: ownhead
+  claim: He told him to put his hand on his own head at once and see.
+  source: sb
+  ref: Bhagavata Purana 10.88.33
+  quote: then without delay put your hand on your head and see what happens.
+- id: did
+  claim: The demon, not realizing what he was doing, laid the hand on his own head.
+  source: sb
+  ref: Bhagavata Purana 10.88.35
+  quote: foolish Vṛka, without realizing what he was doing, placed his hand on his head.
+- id: did2
+  claim: 'The second translation: in utter forgetfulness he put the palm on his own head.'
+  source: gvt
+  ref: Bhagavata Purana 10.88.35
+  quote: in utter forgetfulness placed his palm on his own head.
+- id: fell
+  claim: 'The boon worked: he fell dead that instant.'
+  source: sb
+  ref: Bhagavata Purana 10.88.36
+  quote: Instantly his head shattered as if struck by a lightning bolt, and the demon fell down dead.
+- id: sins
+  claim: Vishnu tells Shiva that the demon was destroyed by his own doing.
+  source: sb
+  ref: Bhagavata Purana 10.88.38-39
+  quote: how this wicked man has been killed by his own sinful reactions
+- id: ashes
+  claim: In the popular telling the demon is called Bhasmasura and is burnt to ashes by his own hand.
+  source: wp
+  ref: article, the paragraph on Mohini
+  quote: The moment his hand touched his head, he was burnt to ashes.
+people:
+- name: Shiva
+  wants: to give a devotee what he asks, and to stop him from hurting himself
+  fears: what his own gift will do
+  knows: that the wish is dangerous, before he grants it
+  does_not_know: how such a hand can be stopped once the word is given
+  says:
+  - You have unnecessarily tortured your body so cruelly. (10.88.20)
+  - Ask from me whatever you want, and I will bestow that boon upon you. (10.88.20)
+- name: Vrikasura
+  wants: power, from whichever god gives it fastest
+  fears: 'that he has been given nothing: he wants to test the boon at once'
+  knows: that no one can stand against his hand
+  does_not_know: whether the boon really works; he has never seen it work
+  says:
+  - May death come to whomever I touch upon the head with my hand. (10.88.21)
+- name: Vishnu
+  wants: to save Shiva without breaking the word Shiva gave
+  fears: ''
+  knows: that the demon was testing the boon, so he can be made to doubt it
+  does_not_know: ''
+  says:
+  - you appear tired. Why have you come such a great distance? (10.88.29)
+  - then without delay put your hand on your head and see what happens. (10.88.33)
+variants:
+- what: How Vishnu wins. In the popular story he comes as the dancer Mohini and the demon copies her steps; in the
+    Bhagavata he is a young student who talks to him.
+  sources:
+  - sb
+  - gvt
+  - wp
+  choice: The student and his question, as the Bhagavata has it. No Mohini, no dance.
+- what: The demon's name and end. Popularly Bhasmasura, burnt to ashes; in the Bhagavata Vrika, whose head bursts
+    as if struck by lightning.
+  sources:
+  - sb
+  - gvt
+  - wp
+  choice: He is Vrikasura; his end is only a flash, silence and settling dust. The name Bhasmasura is not spoken,
+    because those who know it would know the ending.
+- what: 'Where Shiva finds Vishnu: Vaikuntha in one translation, Shvetadvipa in the other.'
+  sources:
+  - sb
+  - gvt
+  choice: Only 'the abode of Vishnu', true of both.
+- what: Why he reaches for Shiva. Both say it was to test the boon; both add that he desired Gauri.
+  sources:
+  - sb
+  - gvt
+  choice: 'The test only: it is what the ending turns on. The other motive stays out.'
+- what: What the student says of Shiva. The text gives him disparaging words about Shiva as a trick.
+  sources:
+  - sb
+  - gvt
+  choice: 'The film gives only the doubt: what if the boon is false? The disparaging words are not repeated.'
+not_in_source:
+- Mohini and her dance
+- the name Bhasmasura
+- that Shiva considered taking the boon back
+- that Shiva did not know the wish was dangerous
+verdict: go
+why: 'A puzzle with a fair clue and an ending few have heard: the hand no one could stop is beaten by its owner''s
+  own doubt, and the boon proves true.'
