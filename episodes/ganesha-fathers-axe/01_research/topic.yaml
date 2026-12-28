@@ -1,0 +1,165 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: ganesha-fathers-axe
+    title_en: Ganesha and His Father's Axe
+    title_hi: गणेश ने पिता के फरसे के आगे दाँत क्यों कर दिया
+    aliases:
+    - Ekadanta
+    - एकदंत
+    - गणेश जी का दाँत कैसे टूटा
+    - Parashurama and Ganesha
+    - परशुराम और गणेश
+    - Ganesh Parshuram yudh
+    kind: purana
+    anchors:
+    - text: brahmanda-purana
+      start: 2.3.41
+      end: 2.3.42
+      edition: G. V. Tagare translation
+    characters:
+    - Ganesha|गणेश
+    - Parashurama|परशुराम
+    - Parvati|पार्वती
+    - Shiva|शिव
+    - Radha|राधा
+    - Krishna|कृष्ण
+    events:
+    - Parashurama comes victorious to Kailasa to bow to his guru Shiva
+    - Ganesha stops him at the door because Shiva and Parvati are resting inside
+    - They argue and grapple, and Parashurama raises his axe
+    - Ganesha lifts him, carries him through all the worlds, throws him in the waters and sets him back where he
+      stood
+    - Humiliated, Parashurama hurls the axe
+    - Ganesha sees it is the axe his father gave, will not let it go in vain, and takes it on his left tusk
+    - The tusk falls bloodied like a struck mountain and the earth shakes; Parvati says she will leave with both
+      sons
+    - Krishna comes with Radha, whose touch heals the wound, and Parvati takes Parashurama on her lap
+    synopsis: 'Parashurama comes to Kailasa to bow to Shiva, but young Ganesha bars the door: his parents are resting.
+      They grapple. Ganesha lifts the great warrior, shows him every world and puts him back. Shamed, Parashurama
+      throws his axe. Ganesha knows it: his own father gave it. He will not let a gift of his father fail, so he
+      takes it on his tusk, and the tusk falls. Parvati, furious, threatens to leave. Krishna and Radha calm her,
+      and she takes Parashurama on her lap.'
+    notes: Begin at the door; stop with the one tusk and the name Ekadanta, with Parvati's anger kept to a few lines.
+  hook: जिस गणेश ने परशुराम को हाथ से उठाकर सारे लोक घुमा दिया, उसी ने उनके फरसे के आगे अपना दाँत कर दिया। क्यों?
+  choice: Ganesha, who has just shown he is far stronger, chooses to honour his father's gift rather than protect
+    himself, and loses his tusk for good.
+  real_world: Every Ganesha image has one broken tusk, and Ekadant Sankashti Chaturthi (5 May in 2026) carries the
+    name.
+  interest:
+  - signal: Ekdant Sankashti Chaturthi 2026 article gives the Parashurama story as the reason for the name
+    source: https://www.thedailyjagran.com/spiritual/ekdant-sankashti-chaturthi-2026-date-time-moonrise-timings-significance-and-rituals-10310578
+  - signal: The television serial Vighnaharta Ganesh spent an episode titled Ekadantaya Dayavanta on this clash
+      (22 December 2017)
+    source: https://thetvdb.com/series/vighnaharta-ganesh/episodes/6456228
+  - signal: Search results for the question in Hindi and English are full of recent explainers on who broke the
+      tooth; no YouTube view count could be read
+    source: https://sundayguardianlive.com/trending/who-is-gowri-to-ganesha-heres-who-broke-his-tooth-why-lord-ganesha-is-called-ekdant-know-the-mythological-story-gauri-connection-more-284332/
+  sources:
+  - title: Brahmanda Purana ch. 42 (Tagare)
+    ref: 2.3.42.3
+    url: https://www.wisdomlib.org/hinduism/book/the-brahmanda-purana/d/doc362899.html
+    quote: Hence, he received it with his left tooth (tusk).
+    primary: true
+  - title: Brahmanda Purana ch. 42, the axe recognised (maning is the page's own misprint)
+    ref: 2.3.42.3
+    url: https://www.wisdomlib.org/hinduism/book/the-brahmanda-purana/d/doc362899.html
+    quote: Perceiving that the axe had been given to him by his father, Gaṇeśa became desirous of maning it not
+      to go in vain.
+    primary: true
+  - title: Brahmanda Purana ch. 41, Ganesha lifts Parashurama
+    ref: 2.3.41.54-55
+    url: https://www.wisdomlib.org/hinduism/book/the-brahmanda-purana/d/doc362898.html
+    quote: he lifted Bhārgava by means of his hand quickly
+    primary: true
+  - title: Brahmanda Purana ch. 42, Parvati to Shiva
+    ref: 2.3.42.10-16
+    url: https://www.wisdomlib.org/hinduism/book/the-brahmanda-purana/d/doc362899.html
+    quote: I shall go to the abode of my own father accompanied by both of my sons.
+    primary: true
+  risks:
+  - A rival story is as well known - Ganesha broke the tusk himself to write the Mahabharata for Vyasa. Expect it
+    in the comments.
+  - The translation says hand where popular versions say trunk; the Sanskrit was not checked. A puppet trunk would
+    need that check first.
+  - The quarrel is about Shiva and Parvati in private, and Ganesha argues it at length. Say only that they are resting.
+  - Ganesha gives no speech about the axe; his reason is told by the narrator of the text. Any line for him is ours.
+  - Parashurama is revered; he must be shown ashamed and forgiven, not as a villain. The text never has him apologise
+    in words.
+  - Krishna and Radha arriving as peacemakers surprises viewers, and is one group too many for a short film.
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 3
+  ok: true
+  why:
+  - place 3 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 3.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+2: mahabharata used in 4 recent film(s)'
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 4
+  ok: true
+  why:
+  - place 4 for a fresh reader
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 4.0
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+2: mahabharata used in 4 recent film(s)'
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 7.0
+  ok: true
+  why:
+  - place 5 for a fresh reader
+  - '+2: mahabharata used in 4 recent film(s)'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganga-seven-sons (same story)'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kumbhakarna-loyal-brother (same story)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: shiva-runs-from-boon (same story)'

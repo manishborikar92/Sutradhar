@@ -1,0 +1,24 @@
+tellings:
+- id: idol
+  eyes: ours, looking at an image we have always known
+  starts: गणेश जी की मूर्ति में, एक दाँत टूटा होता है। जिस वार से टूटा, गणेश उसे रोक सकते थे। फिर रोका क्यों नहीं?
+  keeps_back: whose axe it was, and why he offered his tusk to it
+  pitch: You have seen the broken tusk all your life. It broke at a door on Kailasa, where Ganesha asked a returning warrior to
+    wait. The warrior raised his axe; Ganesha picked him up, showed him every world and put him back. Then the axe flew,
+    and the one who could stop anything held out his tusk. Only when it lies on the ground do we learn whose axe it was.
+- id: mother
+  eyes: Parvati, who comes out to find it done
+  starts: पार्वती बाहर आईं, तो उनके बेटे गणेश का एक दाँत ज़मीन पर पड़ा था। और बेटा, बिल्कुल शांत खड़ा था। ये किसने किया?
+  keeps_back: that her son let it happen, and for whose sake
+  pitch: A mother comes to her door and finds her son's tusk on the ground. The man who did it is her husband's favourite
+    pupil, whom they had treated like a son. She will leave this house. But her son is not angry. Going back, we see that he
+    had already beaten the man, and that he chose this; and then she must decide what to do with the one at her feet.
+- id: warrior
+  eyes: Parashurama, who has never lost
+  starts: परशुराम सबसे बड़ा युद्ध जीतकर लौटे थे। और एक बच्चे ने उन्हें, हाथ से उठाकर पानी में फेंक दिया। अब वो क्या करेंगे?
+  keeps_back: that the child will let him win
+  pitch: The warrior no king could stand against is stopped at a door by his teacher's son, lifted like a toy and put down
+    again. Shamed, he throws the one weapon that never failed him. It does not fail this time either, and he has to look at
+    what he has done to his own teacher's child, and at the mother walking towards him.
+chosen: idol
+why: It opens on something every viewer has seen at home and never asked about, and its question can be held until the tusk is already on the ground.
