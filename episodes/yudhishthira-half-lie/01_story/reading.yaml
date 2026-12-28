@@ -1,0 +1,23 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: ff960d7ed2fe
+  by: a clean helper
+  keep: wheels
+  why: I know the man, and a chariot that floats and then drops because of one sentence is something I can see at
+    once. I want to know what words could be heavy enough to do that.
+  expects:
+    wheels: The man who never lies tells his teacher that the son is dead, whispers the part that makes it technically
+      true, and the wheels come down. I half know the lie, but I would stay to see the moment they touch the ground.
+    bhima: The elephant has the same name as the teacher's son, so Bhima can shout that he is dead. Killing an elephant
+      for its name is odd and catchy, but most people here already know the name, so the question is answered before
+      the film starts.
+    father: The father believes his honest enemy, gives up and dies, and then we learn that the son was alive. It
+      is the saddest of the three, but the first words do not say who the father or the enemy is, and the closing
+      'why' is a bit vague.
+script: ''
+round: 0
+by: ''
+stops: []
+invented: []
+answers: {}

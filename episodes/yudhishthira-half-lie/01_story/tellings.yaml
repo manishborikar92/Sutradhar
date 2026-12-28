@@ -1,0 +1,25 @@
+tellings:
+- id: wheels
+  eyes: Yudhishthira, whose chariot never touches the ground
+  starts: युधिष्ठिर का रथ, ज़मीन से चार अंगुल ऊपर चलता था। फिर उन्होंने एक बात कही, और पहिये धूल में उतर आए। ऐसा क्या कह दिया था?
+  keeps_back: the word he said under his breath, and who it was that really died
+  pitch: A chariot rides four fingers above the dust, and one day it comes down, because of something its rider said. What? His own teacher is
+    destroying his army and will stop for nothing but the news of his son's death. The son is alive. The teacher will believe one man only. We
+    hear what that man says aloud, and then the one word he hardly says at all. The wheels touch.
+- id: father
+  eyes: Drona, a father who hears his son is dead
+  starts: रणभूमि में एक पिता से कहा गया, तुम्हारा बेटा मारा गया। उन्हें यक़ीन नहीं हुआ। सच जानने के लिए, उन्होंने अपने दुश्मन से ही पूछा। क्यों?
+  keeps_back: that his son is alive, until he has laid down his bow
+  pitch: We stay with the old teacher. Someone shouts that his only son is dead, and his knees go. He does not believe it. Across the field, among
+    his enemies, stands a pupil who has never lied, so he asks him. The pupil says yes, and mutters something. The father fights on, badly, then
+    sits down and calls his son's name. Only then do we learn that the son is alive.
+- id: bhima
+  eyes: Bhima, who told the lie nobody believed
+  starts: भीम ने अपनी ही सेना का एक हाथी मार डाला। सिर्फ़ उसके नाम की वजह से। क्या था उस हाथी का नाम?
+  keeps_back: whose name the elephant shares, and that the lie will need his brother's mouth
+  pitch: A warrior kills an elephant of his own army for its name. Ashamed, he walks up to the greatest archer alive and shouts that name as if
+    a man had died. It nearly works. But nobody trusts him enough. So the lie has to be carried to the one brother who does not tell them, and
+    Bhima watches what it does to him.
+chosen: wheels
+why: Its question can be asked in one breath, has a picture nobody has seen, and its answer is one tiny word that comes late; the elephant stays
+  hidden until that word.

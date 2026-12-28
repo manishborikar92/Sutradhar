@@ -1,0 +1,29 @@
+tellings:
+- id: brother
+  eyes: Kumbhakarna, between the truth and his brother
+  starts: कुंभकर्ण ने रावण से मुँह पर कहा, ग़लती आपकी है। फिर उसी के लिए, राम से लड़ने निकल पड़ा। क्यों?
+  keeps_back: his answer to Ravana, and what it costs them both
+  pitch: 'A giant tells the king to his face that this war is his own doing. Then he fights for him. Why? Back to
+    the start: drums, water, a thousand elephants, one yawn. He eats, he laughs at the king, he says the thing nobody
+    dares. The king is furious, then small: if you love me, mend it. The giant looks down at his brother and answers
+    both at once. Too late, the king learns he was right.'
+- id: servants
+  eyes: the servants who have to wake him
+  starts: रावण का हुक्म था, कुंभकर्ण को जगाना ही है। दिक़्क़त ये थी, कि वो हज़ार ढोल से भी नहीं जागता था। और जागकर
+    उसने जो कहा, वो रावण ने सोचा भी नहीं था।
+  keeps_back: what he will say to Ravana once he is up
+  pitch: 'It is the worst job in Lanka: wake the giant. They shout, they drum, they pour water in his ears, they bring
+    in elephants. He yawns. They think their trouble is over. Then they stand along the wall while the giant laughs
+    at the king and tells him whose fault this is, and nobody in the hall breathes. Then they go back to an empty
+    cave.'
+- id: ravana
+  eyes: Ravana, when the news has come
+  starts: रावण ने सीता के लिए, पूरी लंका दाँव पर लगा दी। फिर एक दिन ख़ुद बोला, अब न राज्य चाहिए, न सीता। उस दिन, उसने
+    क्या खो दिया था?
+  keeps_back: that it was a brother, that he had told him the truth, and that Ravana had sent him himself
+  pitch: The proudest king in the world lies on the floor and says he wants neither his kingdom nor Sita. What has
+    he lost? He had woken his sleeping brother with a thousand elephants, because he was afraid. The brother laughed,
+    told him he was wrong, and he shouted him down. If you love me, he said, fight.
+chosen: brother
+why: 'Two fresh readers kept it: one clean contradiction between people the viewer can place at once, and it turns
+  the sleeping joke everyone knows into a man with a choice.'

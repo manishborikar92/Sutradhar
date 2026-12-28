@@ -1,0 +1,324 @@
+story_id: kumbhakarna-loyal-brother
+question: Why did Kumbhakarna, who told Ravana to his face that the war was his own fault, go out and fight Rama
+  for him?
+sources:
+- id: yk60
+  title: Valmiki Ramayana, Yuddha Kanda, Sarga 60 (Ravana has Kumbhakarna woken)
+  kind: translation
+  edition: valmikiramayan.net, English prose translation
+  url: https://valmikiramayan.net/utf8/yuddha/sarga60/yuddha_60_prose.htm
+  accessed: '2026-12-28'
+- id: yk62
+  title: Valmiki Ramayana, Yuddha Kanda, Sarga 62 (Kumbhakarna meets Ravana)
+  kind: translation
+  edition: valmikiramayan.net, English prose translation
+  url: https://valmikiramayan.net/utf8/yuddha/sarga62/yuddha_62_prose.htm
+  accessed: '2026-12-28'
+- id: yk63
+  title: Valmiki Ramayana, Yuddha Kanda, Sarga 63 (Kumbhakarna rebukes Ravana)
+  kind: translation
+  edition: valmikiramayan.net, English prose translation
+  url: https://valmikiramayan.net/utf8/yuddha/sarga63/yuddha_63_prose.htm
+  accessed: '2026-12-28'
+- id: yk65
+  title: Valmiki Ramayana, Yuddha Kanda, Sarga 65 (Kumbhakarna sets out)
+  kind: translation
+  edition: valmikiramayan.net, English prose translation
+  url: https://valmikiramayan.net/utf8/yuddha/sarga65/yuddha_65_prose.htm
+  accessed: '2026-12-28'
+- id: yk67
+  title: Valmiki Ramayana, Yuddha Kanda, Sarga 67 (Rama kills Kumbhakarna)
+  kind: translation
+  edition: valmikiramayan.net, English prose translation
+  url: https://valmikiramayan.net/utf8/yuddha/sarga67/yuddha_67_prose.htm
+  accessed: '2026-12-28'
+- id: yk68
+  title: Valmiki Ramayana, Yuddha Kanda, Sarga 68 (Ravana laments Kumbhakarna)
+  kind: translation
+  edition: valmikiramayan.net, English prose translation
+  url: https://valmikiramayan.net/utf8/yuddha/sarga68/yuddha_68_prose.htm
+  accessed: '2026-12-28'
+- id: wp
+  title: Kumbhakarna (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Kumbhakarna
+  accessed: '2026-12-28'
+facts:
+- id: abduct
+  claim: Rama is at war with Lanka because Sita was carried off.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: There is a tumultuous peril for us from Rama, who is furious on account of Seetha's abduction.
+- id: besiege
+  claim: The monkey army has laid siege to Lanka.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: Monkeys, whose forms are as large as mountains, are besieging Lanka.
+- id: defeated
+  claim: Ravana has himself been beaten by Rama.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: I who am equal to Mahendra the Lord of Celestials have been defeated by a mere man!
+- id: months
+  claim: Kumbhakarna sleeps for months at a time.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: The demon sleeps for nine, seven, ten or eight months.
+- id: drums
+  claim: A thousand drums were beaten around the sleeper.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: Then, they beat a thousand drums all around with sticks of refined gold.
+- id: water
+  claim: Pitchers of water poured into his ears did not make him stir.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: Some poured hundreds of pitchers of water into his ears but Kumbhakarna, plunged in deep sleep, did not
+    stir.
+- id: elephants
+  claim: A thousand elephants running up and down on his body began to wake him.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: A thousand elephants ran up and down on his body till Kumbhakarna lightly woke up and became aware of the
+    pressure.
+- id: yawn
+  claim: He woke with a yawn like a storm out of a mountain.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: That mighty demon, being awake, yawned, heaving a sigh, like unto a tempest arising from a mountain.
+- id: food
+  claim: A great heap of food had been piled up before him.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: Those excellent demons piled up a great mass of wonderful food with the meat of deers, buffaloes and pigs.
+- id: ate
+  claim: Awake and hungry, he ate before he asked anything.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: Then, the hungry Kumbhakarna, the enemy of Indra, ate the meat and being thirsty drank the blood
+- id: whywoken
+  claim: He asked why he had been woken so suddenly.
+  source: yk60
+  ref: Yuddha Kanda 60
+  quote: For what reason have you thus wakened me so suddenly?
+- id: embrace
+  claim: Ravana rose and embraced him.
+  source: yk62
+  ref: Yuddha Kanda 62
+  quote: Rising up from his seat, Ravana embraced him.
+- id: onlyold
+  claim: Ravana asked him to protect Lanka, where only children and the old were left.
+  source: yk62
+  ref: Yuddha Kanda 62
+  quote: you protect this city of Lanka, where only the children and the aged are left over.
+- id: neverasked
+  claim: Ravana said he had never begged anyone like this before.
+  source: yk62
+  ref: Yuddha Kanda 62
+  quote: In this way, I did not request anyone ever before.
+- id: forbrother
+  claim: Ravana asked him to do it for his brother's sake.
+  source: yk62
+  ref: Yuddha Kanda 62
+  quote: For the sake of your brother, perform this act, which is very difficult to do.
+- id: laugh
+  claim: Hearing Ravana's lament, Kumbhakarna laughed out loud.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: 'Hearing the lamentation of Ravana, Kumbhakarna laughed at a full volume and spoke as follows:'
+- id: fruit
+  claim: He told Ravana that this was the punishment of his own sinful act.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: a punishment for your sinful act has indeed reached your fast.
+- id: arrogance
+  claim: He told Ravana that he had not seen it coming because of the pride of power.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: You did not conceive this consequence, only because of your sheer arrogance of power.
+- id: vibhishana
+  claim: He said that the advice Vibhishana had given earlier was the right one.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: That advice which was tendered to you earlier by vibhishana is beneficial to us.
+- id: eyebrows
+  claim: Ravana's brows knotted in anger.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: On hearing those words of Kumbhakarna, Ravana, on his part, twisted his eye-brows in anger
+- id: teacher
+  claim: Ravana asked why he was lecturing him like a revered teacher.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: Why are you advising me like a venerable great teacher?
+- id: iflove
+  claim: Ravana appealed to his affection for him.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: If you have affection indeed for me or if you discover your own prowess
+- id: undo
+  claim: Ravana owned that the trouble came of his own wrong conduct and asked him to undo it by his strength.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: you nullify the hardship, born out of my wicked conduct, by your prowess.
+- id: softly
+  claim: Seeing Ravana enraged, Kumbhakarna answered slowly and gently.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: understanding that he is quite enraged, Kumbhakarna spoke slowly and smoothly.
+- id: affection
+  claim: He said he had given that advice because they were brothers and he loved him.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: I gave this advice, because of our relation and brotherly affection.
+- id: willfight
+  claim: He said that out of a brother's affection he would destroy the enemy in battle.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: See that which is to be done and this juncture, out of affection by a brother
+- id: overme
+  claim: He said Rama would kill Ravana only after killing him.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: Rama will indeed kill you, only after killing me.
+- id: boast
+  claim: He promised to destroy Rama, so he did not go out expecting to die.
+  source: yk63
+  ref: Yuddha Kanda 63
+  quote: I shall destroy him, for whose account, you are feeling anguished.
+- id: chain
+  claim: Ravana himself put jewels and a chain on him.
+  source: yk65
+  ref: Yuddha Kanda 65
+  quote: Ravana placed on the person of Kumbhakarna, armlets, rings, excellent jewellery and a handsome chain.
+- id: farewell
+  claim: He embraced his brother, walked round him in respect and set out.
+  source: yk65
+  ref: Yuddha Kanda 65
+  quote: Embracing his brother and even circumambulating him, the mighty Kumbhakarna sallied forth
+- id: bowed
+  claim: He bowed down to Ravana before he left.
+  source: yk65
+  ref: Yuddha Kanda 65
+  quote: after offering salutation to him by bowing down to him respectfully
+- id: flee
+  claim: The monkeys ran at the sight of him.
+  source: yk65
+  ref: Yuddha Kanda 65
+  quote: the monkeys then ran away to all directions
+- id: unmoving
+  claim: Rama stood where he was, unmoving as a mountain.
+  source: yk67
+  ref: Yuddha Kanda 67
+  quote: But, see Rama the son of Dasaratha, standing here unmoving like a mountain.
+- id: arm1
+  claim: Rama's weapon took off one arm.
+  source: yk67
+  ref: Yuddha Kanda 67
+  quote: By that weapon, he chopped off Kumbhakarna's arm along with the hammer.
+- id: arm2
+  claim: Then the other arm.
+  source: yk67
+  ref: Yuddha Kanda 67
+  quote: Rama chopped off Kumbhakarna's remaining arm
+- id: feet
+  claim: Then his feet.
+  source: yk67
+  ref: Yuddha Kanda 67
+  quote: Rama chopped off the feet of the demon in that battle.
+- id: ranon
+  claim: Even so he went on rushing at Rama.
+  source: yk67
+  ref: Yuddha Kanda 67
+  quote: Kumbhakarna whose arms and feet were cut off, ran (with thighs) quickly towards Rama
+- id: head
+  claim: Rama's arrow brought down his head, big as a mountain.
+  source: yk67
+  ref: Yuddha Kanda 67
+  quote: That demon's head, equal in size to a mountain, struck by Rama's arrow, fell down.
+- id: faint
+  claim: Ravana fell down in a faint at the news of his death.
+  source: yk68
+  ref: Yuddha Kanda 68
+  quote: Hearing that the mighty Kumbhakarna was killed in battle, Ravana was tormented with grief and fell down,
+    fainted.
+- id: seetha
+  claim: Ravana asked what use the kingdom or Sita was to him now.
+  source: yk68
+  ref: Yuddha Kanda 68
+  quote: I have nothing to do with a kingdom and what shall I do with Seetha?
+- id: nolife
+  claim: Ravana said he did not want to live without Kumbhakarna.
+  source: yk68
+  ref: Yuddha Kanda 68
+  quote: I have no intention to live, bereft of Kumbhakarna.
+- id: cametrue
+  claim: Ravana admitted that Vibhishana's words, which he had refused, had come true.
+  source: yk68
+  ref: Yuddha Kanda 68
+  quote: Those words of that great-souled Vibhishana, which I did not accept due to ignorance, have come true.
+- id: wpwrong
+  claim: Kumbhakarna tried to make Ravana see that he was doing wrong.
+  source: wp
+  ref: Kumbhakarna
+  quote: Kumbhakarna tried to convince Ravana that what he was doing was wrong
+- id: wployal
+  claim: He chose to fight out of loyalty and love for his brother and his land.
+  source: wp
+  ref: Kumbhakarna
+  quote: Kumbhakarna chose to fight in the battle due to loyalty and affection for his brother and homeland.
+- id: wpelephants
+  claim: He woke only after a thousand elephants had walked over him.
+  source: wp
+  ref: Kumbhakarna
+  quote: He decided he needed the help of his brother Kumbhakarna, who woke up only after 1,000 elephants walked
+    over him.
+people:
+- name: Kumbhakarna
+  wants: 'to be a true brother: to tell him the truth, and not to leave him'
+  fears: nothing he says; he is sure of his strength
+  knows: that the war is the fruit of Ravana's own act and that Vibhishana's advice was right
+  does_not_know: 'that he will not come back: he promises to kill Rama'
+  says:
+  - I gave this advice, because of our relation and brotherly affection. (6.63)
+  - Rama will indeed kill you, only after killing me. (6.63)
+- name: Ravana
+  wants: to be saved from the war he began, without being told so
+  fears: Rama's arrows; he has just been beaten
+  knows: 'that the trouble came of his own conduct: he says so in his anger'
+  does_not_know: what it will cost him, until the news comes
+  says:
+  - Why are you advising me like a venerable great teacher? (6.63)
+  - I have nothing to do with a kingdom and what shall I do with Seetha? (6.68)
+- name: Rama
+  wants: to win back Sita
+  knows: 'who is coming: Vibhishana has told him (6.61)'
+  says:
+  - O leader of the demons! Come on. Do not regret. (6.67)
+variants:
+- what: Why he sleeps. In 6.61 Brahma curses him and softens it to six months at Ravana's plea; in 7.10 he asks
+    for sleep himself with Sarasvati on his tongue.
+  sources:
+  - yk60
+  - wp
+  choice: The cause is left out. The film says only that he sleeps for months at a time, as 6.60 does.
+- what: Whether he knew that he would die. Television and later poets say so; in 6.63 he promises to kill Rama.
+  sources:
+  - yk63
+  choice: 'Valmiki: he says only that Rama will have to kill him first. The film never says he knew.'
+- what: Whom Ravana says was right at the end.
+  sources:
+  - yk63
+  - yk68
+  choice: Vibhishana, as in 6.68; Kumbhakarna had called the same advice right in 6.63.
+not_in_source:
+- the pun of Indrasana and Nidrasana
+- a talk between Kumbhakarna and Vibhishana on the battlefield (not in 6.67)
+- that he went out certain of his death
+- 'that what he ate on waking was all of the heap: the text gives the heap, and then that he ate his fill'
+- that he told Ravana at this meeting to give Sita back
+- 'that he might have gone back to sleep: no one says so'
+verdict: go
+why: A man tells his brother the hard truth and then stands between him and its consequence; both halves are in
+  the text in his own words, and so is what it cost the brother who asked.

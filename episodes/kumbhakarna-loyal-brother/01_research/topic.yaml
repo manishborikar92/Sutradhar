@@ -1,0 +1,174 @@
+from: research/topics/2026-12-28-hard-choices.yaml
+chosen:
+  story:
+    id: kumbhakarna-loyal-brother
+    title_en: The Brother Who Said No and Went Anyway
+    title_hi: कुंभकर्ण ने रावण को ग़लत कहा, फिर भी लड़ा
+    aliases:
+    - कुंभकरण
+    - कुम्भकर्ण
+    - Kumbhkaran
+    - Kumbhakarna
+    - कुंभकरण वध
+    - 6 महीने की नींद
+    - निद्रासन इंद्रासन
+    anchors:
+    - text: valmiki-ramayana
+      start: '6.60'
+      end: '6.63'
+      edition: valmikiramayan.net prose
+    - text: valmiki-ramayana
+      start: '6.67'
+      end: '6.67'
+      edition: valmikiramayan.net prose
+    - text: valmiki-ramayana
+      start: '7.10'
+      end: '7.10'
+      edition: Hari Prasad Shastri translation
+    characters:
+    - Kumbhakarna|कुंभकर्ण
+    - Ravana|रावण
+    - Rama|राम
+    - Brahma|ब्रह्मा
+    events:
+    - Lanka is losing, and Ravana sends for the giant brother who sleeps for months
+    - Drums, blows and water fail; a thousand elephants walking on him wake him
+    - It is told that he sleeps because of Brahma, who gave six months of sleep and one day awake
+    - Kumbhakarna laughs and tells Ravana that this is the fruit of his own wrong, and that Vibhishana was right
+    - Ravana, stung, asks whether he loves him or not, and to mend the wrong with his strength
+    - Kumbhakarna says he spoke as a brother, and that Rama will reach Ravana only after killing him
+    - He goes out and breaks the monkey army until Rama cuts off his arms, his feet and his head
+    synopsis: Lanka is losing, so Ravana wakes his giant brother, who sleeps six months for one day awake. It takes
+      a thousand elephants walking on him. Kumbhakarna hears what has happened and tells Ravana the truth. This
+      is the fruit of your own wrong, and Vibhishana had warned you. Ravana says, if you love me, help me. Kumbhakarna
+      answers that he spoke as a brother, and as a brother he will fight. Rama will reach you only over my body.
+      He goes out, and Rama kills him.
+    notes: Begin on the elephants, let the sleep be one line, make the court scene the heart, and stop as the giant
+      falls. Do not open Vibhishana's own story.
+  hook: कुंभकर्ण को जगाने के लिए हज़ार हाथी उसके ऊपर दौड़ाए गए। उसने रावण को मुँह पर ग़लत कहा। फिर उसी के लिए लड़ने
+    क्यों गया?
+  choice: Kumbhakarna sees that his brother is wrong and says it to his face, then chooses blood over right and
+    dies soon after he is woken.
+  interest:
+  - signal: Ramanand Sagar's Ramayan EP 62 (Kumbhakarna goes to war, talks with Vibhishana, dies) shows 84M views
+      on the Ramayan channel, 22M and 6.8M on Tilak
+    source: YouTube, beside watch?v=k092DfRqArY, seen 2026-12-28
+  - signal: EP 61 (waking him, his counsel to Ravana) shows 25M views
+    source: https://www.youtube.com/watch?v=k092DfRqArY, seen 2026-12-28
+  - signal: News sites answer "कुंभकर्ण 6 महीने क्यों सोता था", most recently on 28 November 2026
+    source: https://navbharatlive.com/religion/why-did-kumbhakarna-sleep-for-6-months-ssk08
+  sources:
+  - title: Valmiki Ramayana, Yuddha Kanda 63 (prose)
+    ref: '6.63'
+    url: https://valmikiramayan.net/utf8/yuddha/sarga63/yuddha_63_prose.htm
+    quote: I gave this advice, because of our relation and brotherly affection.
+    primary: true
+  - title: Valmiki Ramayana, Yuddha Kanda 63 (prose)
+    ref: '6.63'
+    url: https://valmikiramayan.net/utf8/yuddha/sarga63/yuddha_63_prose.htm
+    quote: Rama will indeed kill you, only after killing me.
+    primary: true
+  - title: Valmiki Ramayana, Yuddha Kanda 61 (prose)
+    ref: '6.61'
+    url: https://valmikiramayan.net/utf8/yuddha/sarga61/yuddha_61_prose.htm
+    quote: He will indeed sleep for six months and wake-up for a day.
+    primary: true
+  - title: Ramayana of Valmiki, Uttara Kanda 10 (Shastri)
+    ref: '7.10'
+    url: https://www.wisdomlib.org/hinduism/book/the-ramayana-of-valmiki/d/doc424771.html
+    quote: To sleep for innumerable years, O Lord of Lords, this is my desire!
+    primary: true
+  - title: Valmiki Ramayana, Yuddha Kanda 67 (prose)
+    ref: '6.67'
+    url: https://valmikiramayan.net/utf8/yuddha/sarga67/yuddha_67_prose.htm
+    quote: That demon's head, equal in size to a mountain, struck by Rama's arrow, fell down.
+    primary: true
+  risks:
+  - The two accounts of the sleep differ. In 6.61 it is Brahma's curse, softened at Ravana's plea to six months;
+    in 7.10 Sarasvati enters his mouth and he asks for sleep himself. Use one only.
+  - The slip of the tongue between Indrasana and Nidrasana is a popular pun, not in the pages read.
+  - He is not going to a death he knows is certain. In 6.63 he boasts that he will kill Rama and destroy the monkey
+    army. "He knew he would die" is television and later poets.
+  - The moving talk with Vibhishana on the field, which draws many of the television views, was not found in the
+    page read for 6.67.
+  - In 6.63 he blames Ravana's wrong act and his deafness to advice; plain blame for seizing Sita is in 6.12, an
+    earlier council. He even says Sita may be unhappy.
+  - He loses arms, feet and head one after another; keep the violence as falling shapes.
+  - A loyal death for a wrong cause must not read as praise of Ravana.
+ranking:
+- id: barbarik-severed-head
+  title: The Head That Watched the War
+  place: 3
+  ok: true
+  why:
+  - place 3 for a fresh reader
+- id: ganesha-fathers-axe
+  title: Ganesha and His Father's Axe
+  place: 4
+  ok: true
+  why:
+  - place 4 for a fresh reader
+- id: takshaka-pays-the-healer
+  title: The Healer Who Took the Serpent's Gold
+  place: 4.0
+  ok: true
+  why:
+  - place 1 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: mandavya-tries-dharma
+  title: The Innocent Man Who Put Justice on Trial
+  place: 5.0
+  ok: true
+  why:
+  - place 2 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+- id: shiva-runs-from-boon
+  title: The Day Shiva Ran From His Own Boon
+  place: 5
+  ok: true
+  why:
+  - place 5 for a fresh reader
+- id: kumbhakarna-loyal-brother
+  title: The Brother Who Said No and Went Anyway
+  place: 7
+  ok: true
+  why:
+  - place 7 for a fresh reader
+- id: yudhishthira-half-lie
+  title: The Chariot That Fell Four Fingers
+  place: 10.0
+  ok: true
+  why:
+  - place 6 for a fresh reader
+  - '+3: mahabharata used in 6 recent film(s)'
+  - '+1: lead(s) [''yudistir''] in a recent film'
+- id: arjuna-babhruvahana
+  title: The Son Who Killed Arjuna
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: arjuna-babhruvahana (same story)'
+- id: draupadi-frees-ashvatthama
+  title: Draupadi Frees the Man Who Killed Her Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'review: bhima-hanuman-tail (characters and events overlap 0.38 (review from 0.35))'
+- id: ganga-seven-sons
+  title: The Queen Who Drowned Her Newborn Sons
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: ganga-seven-sons (same story)'
+- id: kacha-inside-guru
+  title: The Student Inside His Teacher's Stomach
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: kacha-inside-guru (same story)'
+- id: karna-armour-bargain
+  title: Karna Cuts Off His Own Armour
+  place: 0.0
+  ok: false
+  why:
+  - 'duplicate: karna-armour-bargain (same story)'

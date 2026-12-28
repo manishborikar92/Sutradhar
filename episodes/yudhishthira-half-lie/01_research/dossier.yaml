@@ -1,0 +1,272 @@
+story_id: yudhishthira-half-lie
+question: What exactly did Yudhishthira say to Drona, why, what happened to his chariot, and how did Drona die?
+sources:
+- id: d191
+  title: The Mahabharata, Book 7, Drona Parva, Section 191
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m07/m07187.htm
+  accessed: '2026-12-28'
+- id: d192
+  title: The Mahabharata, Book 7, Drona Parva, Section 192
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m07/m07188.htm
+  accessed: '2026-12-28'
+- id: d193
+  title: The Mahabharata, Book 7, Drona Parva, Section 193
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m07/m07189.htm
+  accessed: '2026-12-28'
+- id: d194
+  title: The Mahabharata, Book 7, Drona Parva, Section 194 (Kripa retells it to the son)
+  kind: translation
+  edition: Kisari Mohan Ganguli (1883-1896), as published on sacred-texts.com
+  url: https://sacred-texts.com/hin/m07/m07190.htm
+  accessed: '2026-12-28'
+- id: wdp
+  title: Drona Parva (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Drona_Parva
+  accessed: '2026-12-28'
+- id: wd
+  title: Drona (Wikipedia)
+  kind: secondary
+  edition: English Wikipedia
+  url: https://en.wikipedia.org/wiki/Drona
+  accessed: '2026-12-28'
+facts:
+- id: float
+  claim: Until then Yudhishthira's chariot had stayed four fingers above the ground.
+  source: d191
+  ref: Drona Parva 191
+  quote: Yudhishthira's car had stayed at a height of four fingers' breadth from the surface of the earth
+- id: touch
+  claim: After he said the untruth, his chariot and horses touched the ground.
+  source: d191
+  ref: Drona Parva 191
+  quote: after, however, he had said that untruth, his (vehicle and) animals touched the earth
+- id: teacher
+  claim: Drona was the royal teacher of both the Kauravas and the Pandavas.
+  source: wd
+  ref: lead
+  quote: He initially serves as the royal preceptor of the Kauravas and the Pandavas of the Kuru dynasty
+- id: otherside
+  claim: In the war he was bound to fight for the Kauravas, against the Pandavas.
+  source: wd
+  ref: Kurukshetra war
+  quote: Drona was duty-bound to fight for the Kauravas, and thus against his favorite Pandavas.
+- id: carnage
+  claim: Drona was making a great slaughter of the warriors on the Pandavas' side.
+  source: d191
+  ref: Drona Parva 191
+  quote: Then Drona caused a great carnage among the Panchalas
+- id: unbeaten
+  claim: Krishna said not even the gods could defeat Drona by force in battle.
+  source: d191
+  ref: Drona Parva 191
+  quote: This foremost of all bowmen is incapable of being ever vanquished by force in battle, by the very gods
+- id: laysdown
+  claim: Krishna said he could be killed only once he put his weapons aside.
+  source: d191
+  ref: Drona Parva 191
+  quote: When, however, he lays aside his weapons, he becomes capable of being slain on the field even by human beings.
+- id: willcease
+  claim: Krishna thought Drona would stop fighting on the fall of his son Ashvatthama.
+  source: d191
+  ref: Drona Parva 191
+  quote: Upon the full of (his son) Aswatthaman he will cease to fight, I think.
+- id: falsely
+  claim: Krishna's plan was to have someone tell him, falsely, that Ashvatthama was dead.
+  source: d194
+  ref: Drona Parva 194
+  quote: Let some man falsely tell him that Aswatthaman has been slain in battle.
+- id: onlyson
+  claim: Ashvatthama was Drona's only son.
+  source: d193
+  ref: Drona Parva 193
+  quote: for the sake of an only son, why dost thou not feel ashamed?
+- id: arjunano
+  claim: Arjuna did not approve of the plan.
+  source: d191
+  ref: Drona Parva 191
+  quote: This advice, however, O kin was not approved by Kunti's son, Dhananjaya
+- id: elephant
+  claim: Bhima had killed an elephant of their own army whose name was also Ashvatthama.
+  source: d191
+  ref: Drona Parva 191
+  quote: elephant named Aswatthaman, of his own army, belonging to Indravarman
+- id: bashful
+  claim: Bhima went up to Drona with some shame.
+  source: d191
+  ref: Drona Parva 191
+  quote: Approaching Drona then in that battle with some bashfulness
+- id: shout
+  claim: Bhima shouted aloud that Ashvatthama had been killed.
+  source: d191
+  ref: Drona Parva 191
+  quote: Bhimasena began to exclaim aloud, 'Aswatthaman hath been slain.'
+- id: untrue
+  claim: Bhima knew the truth and said what was untrue; the son was alive.
+  source: d191
+  ref: Drona Parva 191
+  quote: Keeping the true fact within his mind, he said what was untrue
+- id: shaken
+  claim: At the news Drona's body seemed to give way.
+  source: d191
+  ref: Drona Parva 191
+  quote: Drona's limbs seemed to dissolve like sands in water
+- id: disbelief
+  claim: But he soon decided that the news was false.
+  source: d191
+  ref: Drona Parva 191
+  quote: he soon came to regard that intelligence as false
+- id: onlyhim
+  claim: Drona asked Yudhishthira, and nobody else.
+  source: d191
+  ref: Drona Parva 191
+  quote: that bull among Brahmanas asked Yudhishthira and not any body else
+- id: asked
+  claim: Suspecting the news was false, he asked Yudhishthira whether his son was really dead.
+  source: d194
+  ref: Drona Parva 194
+  quote: Suspecting the intelligence to be false, thy father, so affectionate towards thee, enquired of Yudhishthira
+- id: nolie
+  claim: Drona was sure Yudhishthira would not lie even to rule the three worlds.
+  source: d191
+  ref: Drona Parva 191
+  quote: would never speak an untruth even for the sake of the sovereignty of the three worlds
+- id: halfday
+  claim: Krishna told Yudhishthira that if Drona fought half a day more, his army would be wiped out.
+  source: d191
+  ref: Drona Parva 191
+  quote: If Drona fighteth, filled with rage, for even half-a-day, I tell thee truly, thy army will then be annihilated
+- id: savelife
+  claim: Krishna told him that an untruth told to save a life carries no sin.
+  source: d191
+  ref: Drona Parva 191
+  quote: By telling an untruth for saving a life, one is not touched by sin
+- id: torn
+  claim: Yudhishthira was afraid to lie, yet wanted victory.
+  source: d191
+  ref: Drona Parva 191
+  quote: Fearing to utter an untruth, but earnestly desirous of victory
+- id: said
+  claim: He said clearly that Ashvatthama was dead.
+  source: d191
+  ref: Drona Parva 191
+  quote: Yudhishthira distinctly said that Aswatthaman was dead
+- id: under
+  claim: He added the word elephant indistinctly after the name.
+  source: d191
+  ref: Drona Parva 191
+  quote: adding indistinctly the world elephant (after the name)
+- id: wpunder
+  claim: He said Ashvatthama is dead and muttered elephant under his breath.
+  source: wdp
+  ref: Drona-vadha
+  quote: Yudhishthira replies, "Ashwatthaman is dead," muttering the word "elephant" under his breath.
+- id: weaker
+  claim: After that Drona fought on, but could not fight as before.
+  source: d192
+  ref: Drona Parva 192
+  quote: Though filled with great energy, he could not however, fight as before.
+- id: kingsaid
+  claim: Later Bhima told Drona that Yudhishthira himself had said it.
+  source: d193
+  ref: Drona Parva 193
+  quote: King Yudhishthira the just hath told thee this.
+- id: nodoubt
+  claim: Bhima told him not to doubt it.
+  source: d193
+  ref: Drona Parva 193
+  quote: It behoveth thee not to doubt this fact.
+- id: bowdown
+  claim: At these words of Bhima, Drona put down his bow.
+  source: d193
+  ref: Drona Parva 193
+  quote: Thus addressed by Bhima, Drona laid aside his bow.
+- id: callsson
+  claim: He called out the name of his son.
+  source: d193
+  ref: Drona Parva 193
+  quote: he began loudly to take the name of Aswatthaman
+- id: sits
+  claim: He sat down on his chariot in meditation.
+  source: d193
+  ref: Drona Parva 193
+  quote: sitting down on the terrace of his car, he devoted himself to Yoga
+- id: alive
+  claim: Arjuna cried out to bring the teacher alive and not to kill him.
+  source: d193
+  ref: Drona Parva 193
+  quote: O son of Drupada, bring the preceptor alive, do not slay him.
+- id: sword
+  claim: Drupada's son Dhrishtadyumna took a sword and ran at Drona.
+  source: d193
+  ref: Drona Parva 193
+  quote: he took up a sword, and jumping down from his vehicle, rushed quickly against Drona
+- id: suns
+  claim: As Drona went up there seemed to be two suns in the sky.
+  source: d193
+  ref: Drona Parva 193
+  quote: it seemed to us that there were then two suns in the firmament
+- id: heaven
+  claim: The teacher went to heaven from his meditation.
+  source: d193
+  ref: Drona Parva 193
+  quote: repaired to heaven that is so difficult of being attained even by the pious
+- id: unaware
+  claim: The man with the sword stood beside him and did not know he had gone.
+  source: d193
+  ref: Drona Parva 193
+  quote: Dhrishtadyumna stood, unconscious of it all, beside him.
+people:
+- name: Yudhishthira
+  wants: to win the war, and to save the men Drona is killing
+  fears: a lie, and what follows from one
+  knows: that the dead Ashvatthama is an elephant
+  does_not_know: what his chariot will do
+  says:
+  - that Aswatthaman was dead, with the word elephant indistinct after the name (7.191)
+- name: Drona
+  wants: to know whether his only son is alive
+  fears: that the news is true
+  knows: that this one man has never lied to him
+  does_not_know: that Ashvatthama is also an elephant's name, and that his son is alive
+  says:
+  - O Karna, O Kripa, O Duryodhana ... I lay aside my weapons. (7.193)
+- name: Krishna
+  wants: to save the Pandava army from being wiped out
+  knows: that Drona can be stopped by nothing else
+  says:
+  - By telling an untruth for saving a life, one is not touched by sin. (7.191)
+- name: Bhima
+  wants: to make Drona stop
+  knows: the truth, which is why he is ashamed as he shouts
+  says:
+  - Aswatthaman hath been slain. (7.191)
+  - King Yudhishthira the just hath told thee this. (7.193)
+- name: Arjuna
+  wants: his teacher alive
+  says:
+  - bring the preceptor alive, do not slay him (7.193)
+variants:
+- what: How the word elephant was lost. In popular tellings Krishna's conch or the drums drown it; here Yudhishthira says it indistinctly himself.
+  sources: [d191, d194, wdp]
+  choice: He says it under his breath himself; no conch, no drums.
+- what: When Drona stops. Popular tellings have him drop his weapons at once; in the text he fights on through section 192 and stops when Bhima reminds him who said it.
+  sources: [d191, d192, d193]
+  choice: He fights on, weakened, and puts down the bow at Bhima's words.
+- what: Drona's death. The secondary source says only that he was beheaded in meditation; in the text he has already risen to heaven as light when the sword reaches him.
+  sources: [d193, wdp]
+  choice: The light and the empty seat; the blow is not shown or told.
+not_in_source:
+- the famous Sanskrit line about a man or an elephant, which is not in the English text read
+- Krishna's conch or drums covering the word
+- a stated reason why the chariot floated; the text only sets it beside the untruth
+- that Drona laid down his weapons at that very moment
+verdict: go
+why: One man known for one thing has to spend it, the picture of its cost is the wheel touching dust, and the answer to the opening is a single word.

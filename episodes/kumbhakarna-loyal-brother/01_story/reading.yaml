@@ -1,0 +1,76 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 089d96933dd4
+  by: a clean helper
+  keep: brother
+  why: He tells Ravan to his face that he is wrong, then walks out to fight Ram for him anyway. That contradiction
+    is clear in one breath and I want to know why he does it.
+  expects:
+    ravana: Ravan has lost his brother and regrets not listening. I can guess that Kumbhakarna or a son died, so
+      the question does not hold me very hard, and the opening is more gloomy than strange.
+    servants: A funny waking-up scene with drums and elephants, then he scolds Ravan. I have seen the waking scene
+      many times, and 'he said something unexpected' is a vague tease.
+    brother: He gets woken, tells Ravan the war is his own fault, and then goes to die out of love for his brother,
+      though he knows the side is wrong. Ravan understands it too late.
+script: 2efccb285e7a
+round: 1
+by: a clean helper
+stops:
+- after: m2
+  stay: false
+  why: The 'why' already has its obvious answer, he fights because Ravana is his brother, and right after asking
+    it the film drops back to the Lanka recap every Indian viewer knows instead of giving me a reason to doubt that
+    answer.
+  expect: They wake the giant with noise and food, he scolds Ravana for taking Sita, says a brother does not desert
+    a brother, goes out and is killed by Ram; the word 'brother' in the second part gives away the reason the opening
+    asked for, and I already know he dies.
+- after: m4
+  stay: false
+  why: The question was why he fights for a man he calls wrong, but 'his brother' already answers it, and since
+    then I have only watched the drums-and-elephants waking gag that everyone in India knows, which moves nothing
+    forward.
+  expect: He wakes, eats a mountain of food, hears about Sita, tells Ravan to his face that he is wrong, then goes
+    out to fight because a brother does not abandon a brother, and Ram kills him. I already know the scolding and
+    the going to battle from the first line, and I can guess the reason and the death.
+- after: m9
+  stay: false
+  why: 'The only question was why he fights for a brother he calls wrong, and Ravana''s line ''if you love me, fix
+    my mistake'' has just handed me the answer: because he is his brother.'
+  expect: Kumbhakarna agrees out of love, goes out knowing he will die, fights hugely and is killed by Rama, perhaps
+    after meeting Vibhishana. I already know he goes, that Ravana is losing, and that loyalty is the reason, which
+    I think was meant to be held back.
+- after: m14
+  stay: false
+  why: The one question the film asked, why he fights for a brother he calls wrong, was fully answered with 'I am
+    your brother, so I told the truth, and I am your brother, so I will fight', and what is left is a battle whose
+    result I already know.
+  expect: Kumbhakarna fights hugely, Rama cuts him down with arrows, and Ravana grieves. I already know Rama wins
+    the war, and the line 'without killing me Rama will not reach you' as good as tells me he dies.
+whole:
+  retell: With Rama's army at the gates, Ravana has his giant brother Kumbhakarna woken by a thousand elephants,
+    and the giant laughs and tells him to his face that this is the fruit of his own sin. Then, because he is his
+    brother, he goes out to fight for him anyway and is cut down piece by piece, and Ravana collapses on learning
+    he has sent to his death the one who told him the truth.
+  chooser: Kumbhakarna chooses to fight for a brother he knows is in the wrong, at the cost of his life.
+  over_at: m18
+  cut: []
+  confusing:
+  - line: m8
+    why: Vibhishana is named with no word on who he is, so a newcomer gets only an empty seat to work out that he
+      is another brother who has left.
+  - line: m13
+    why: The chain, the embrace, the bow and the exit are packed into little more than a second, so the farewell
+      and the chain that matters in line 16 can be missed.
+  out_of_place: []
+  missing:
+  - A longer beat of farewell between the brothers, since everything after it depends on that embrace.
+  shape:
+    opening: question
+    turn: choice
+    ending: consequence
+  verdict: tell
+  why: The opening question gets a moving answer in line 11, that the same brotherhood makes him tell the truth
+    and die for the man who ignored it, and the comic elephants return at the end as grief.
+invented: []
+answers: {}
