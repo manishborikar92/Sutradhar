@@ -1,0 +1,1710 @@
+{
+ "version": 1,
+ "lines": {
+  "m1": {
+   "id": "m1",
+   "file": "m1-19b1491df3b8.mp3",
+   "key": "19b1491df3b8050c2c149849bc85a80eefd3fe67632fc9678f36e9b1d1da1108",
+   "text": "एक नाग ने डसा, और पूरा बरगद राख हो गया। वैद्य ने उसी राख से, उसे फिर हरा कर दिया। तो वो राजा को बचाए बिना, घर क्यों लौट गए?",
+   "chars": 123,
+   "duration": 11.2,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -1.58,
+   "rate": 5.02,
+   "words": [
+    [
+     "एक",
+     0.0,
+     0.24
+    ],
+    [
+     "नाग",
+     0.32,
+     0.64
+    ],
+    [
+     "ने",
+     0.68,
+     0.8
+    ],
+    [
+     "डसा",
+     0.88,
+     1.6
+    ],
+    [
+     "और",
+     1.68,
+     1.84
+    ],
+    [
+     "पूरा",
+     1.92,
+     2.24
+    ],
+    [
+     "बरगद",
+     2.48,
+     2.88
+    ],
+    [
+     "राख",
+     3.04,
+     3.28
+    ],
+    [
+     "हो",
+     3.36,
+     3.44
+    ],
+    [
+     "गया",
+     3.52,
+     4.24
+    ],
+    [
+     "वैद्य",
+     4.32,
+     4.64
+    ],
+    [
+     "ने",
+     4.72,
+     4.96
+    ],
+    [
+     "उसी",
+     5.04,
+     5.28
+    ],
+    [
+     "राख",
+     5.36,
+     5.6
+    ],
+    [
+     "से",
+     5.68,
+     6.08
+    ],
+    [
+     "उसे",
+     6.12,
+     6.4
+    ],
+    [
+     "फिर",
+     6.48,
+     6.64
+    ],
+    [
+     "हरा",
+     6.68,
+     6.88
+    ],
+    [
+     "कर",
+     6.96,
+     7.04
+    ],
+    [
+     "दिया",
+     7.12,
+     7.84
+    ],
+    [
+     "तो",
+     7.88,
+     8.0
+    ],
+    [
+     "वो",
+     8.04,
+     8.24
+    ],
+    [
+     "राजा",
+     8.56,
+     8.88
+    ],
+    [
+     "को",
+     8.96,
+     9.04
+    ],
+    [
+     "बचाए",
+     9.12,
+     9.44
+    ],
+    [
+     "बिना",
+     9.48,
+     10.08
+    ],
+    [
+     "घर",
+     10.16,
+     10.32
+    ],
+    [
+     "क्यों",
+     10.4,
+     10.533
+    ],
+    [
+     "लौट",
+     10.56,
+     10.72
+    ],
+    [
+     "गए",
+     10.8,
+     11.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "3m26Da3BOK7nAPyIZVHo",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "da5934154a92a2074d7c0f9d6b421cbdb2e4c7baa663578fcab775906b2de562",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation qqODrEtS8UUIn9NCvhEs, default settings, one take, 123 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m2": {
+   "id": "m2",
+   "file": "m2-695e38b2d0c6.mp3",
+   "key": "695e38b2d0c6dabe6911c381b46cdc159df1e276b237af64557efbb36fdc8ecf",
+   "text": "राजा परीक्षित को शाप था, सातवें दिन तक्षक नाग डसेगा। उन्होंने एक खंभे पर महल बनवाया, जहाँ हवा भी न पहुँचे।",
+   "chars": 106,
+   "duration": 9.68,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -3.14,
+   "rate": 5.14,
+   "words": [
+    [
+     "राजा",
+     0.0,
+     0.4
+    ],
+    [
+     "परीक्षित",
+     0.48,
+     0.96
+    ],
+    [
+     "को",
+     1.0,
+     1.12
+    ],
+    [
+     "शाप",
+     1.2,
+     1.52
+    ],
+    [
+     "था",
+     1.6,
+     2.32
+    ],
+    [
+     "सातवें",
+     2.4,
+     2.88
+    ],
+    [
+     "दिन",
+     2.96,
+     3.12
+    ],
+    [
+     "तक्षक",
+     3.36,
+     3.76
+    ],
+    [
+     "नाग",
+     3.84,
+     4.08
+    ],
+    [
+     "डसेगा",
+     4.16,
+     5.04
+    ],
+    [
+     "उन्होंने",
+     5.12,
+     5.6
+    ],
+    [
+     "एक",
+     5.68,
+     5.92
+    ],
+    [
+     "खंभे",
+     6.0,
+     6.32
+    ],
+    [
+     "पर",
+     6.4,
+     6.56
+    ],
+    [
+     "महल",
+     6.64,
+     6.88
+    ],
+    [
+     "बनवाया",
+     6.92,
+     7.76
+    ],
+    [
+     "जहाँ",
+     7.84,
+     8.28
+    ],
+    [
+     "हवा",
+     8.4,
+     8.64
+    ],
+    [
+     "भी",
+     8.68,
+     8.8
+    ],
+    [
+     "न",
+     8.88,
+     8.96
+    ],
+    [
+     "पहुँचे",
+     9.0,
+     9.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "4T0oxHVSbfrOJh5b9b53",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "3ba010aec53fef443cafda7c466750080bf6ad4e59b8a02c8b75a9f9dce138de",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation 0FsopBaR8D0MRuTpwFW6, default settings, one take, 106 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m3": {
+   "id": "m3",
+   "file": "m3-d6f8481e373b.mp3",
+   "key": "d6f8481e373b2825417077a557a4705b1443254abe3efd72784b120faf7bf9d1",
+   "text": "सातवें दिन एक वैद्य, राजा को बचाने चल पड़े। रास्ते में एक बूढ़ा मिला।",
+   "chars": 69,
+   "duration": 6.08,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -2.39,
+   "rate": 4.83,
+   "words": [
+    [
+     "सातवें",
+     0.0,
+     0.52
+    ],
+    [
+     "दिन",
+     0.56,
+     0.88
+    ],
+    [
+     "एक",
+     1.04,
+     1.28
+    ],
+    [
+     "वैद्य",
+     1.36,
+     2.08
+    ],
+    [
+     "राजा",
+     2.16,
+     2.4
+    ],
+    [
+     "को",
+     2.48,
+     2.56
+    ],
+    [
+     "बचाने",
+     2.64,
+     2.96
+    ],
+    [
+     "चल",
+     3.04,
+     3.16
+    ],
+    [
+     "पड़े",
+     3.2,
+     3.72
+    ],
+    [
+     "रास्ते",
+     4.0,
+     4.4
+    ],
+    [
+     "में",
+     4.48,
+     4.8
+    ],
+    [
+     "एक",
+     4.84,
+     5.04
+    ],
+    [
+     "बूढ़ा",
+     5.12,
+     5.44
+    ],
+    [
+     "मिला",
+     5.52,
+     6.16
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "MBx24MbwlxGAULERhKIi",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "09800ade8a45e20647221ecf4a4e06a193206dc48dc315a56773a27ce2fc842f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation qNzEzhGK38onNN1QIDOi, default settings, one take, 69 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m4": {
+   "id": "m4",
+   "file": "m4-718c507f2803.mp3",
+   "key": "718c507f280330a45ba03543e406c21bc054bedfdb20063813dabec01c33edde",
+   "text": "बोला, वो नाग मैं ही हूँ। मेरा डसा, कोई नहीं बचा सकता। और बरगद को राख कर दिया।",
+   "chars": 77,
+   "duration": 8.16,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -2.25,
+   "rate": 4.3,
+   "words": [
+    [
+     "बोला",
+     0.0,
+     0.48
+    ],
+    [
+     "वो",
+     0.96,
+     1.12
+    ],
+    [
+     "नाग",
+     1.2,
+     1.6
+    ],
+    [
+     "मैं",
+     1.76,
+     1.92
+    ],
+    [
+     "ही",
+     2.0,
+     2.08
+    ],
+    [
+     "हूँ",
+     2.16,
+     2.4
+    ],
+    [
+     "मेरा",
+     2.96,
+     3.28
+    ],
+    [
+     "डसा",
+     3.36,
+     4.24
+    ],
+    [
+     "कोई",
+     4.28,
+     4.56
+    ],
+    [
+     "नहीं",
+     4.6,
+     4.773
+    ],
+    [
+     "बचा",
+     4.8,
+     5.04
+    ],
+    [
+     "सकता",
+     5.12,
+     5.52
+    ],
+    [
+     "और",
+     6.08,
+     6.24
+    ],
+    [
+     "बरगद",
+     6.32,
+     6.72
+    ],
+    [
+     "को",
+     6.76,
+     6.96
+    ],
+    [
+     "राख",
+     7.12,
+     7.44
+    ],
+    [
+     "कर",
+     7.48,
+     7.6
+    ],
+    [
+     "दिया",
+     7.68,
+     8.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "b2U8Ya4Wo4JIuy5jKnnM",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "d5b54bc862498a9b0b047b5c5c41d3128c53641438a08825e4ace4d906f6241f",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation AbCcn9WPlCPrDT0HITHi, default settings, one take, 77 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m5": {
+   "id": "m5",
+   "file": "m5-274a6b331fb5.mp3",
+   "key": "274a6b331fb5243d40748adca09b388b14325446a692731b00c395f3d4f661f0",
+   "text": "वैद्य ने राख उठाई। अंकुर फूटा, फिर दो पत्ते, फिर पूरा बरगद।",
+   "chars": 59,
+   "duration": 5.68,
+   "lead": 0.02,
+   "tail": 0.22,
+   "peak_dbfs": -3.08,
+   "rate": 4.78,
+   "words": [
+    [
+     "वैद्य",
+     0.0,
+     0.4
+    ],
+    [
+     "ने",
+     0.44,
+     0.56
+    ],
+    [
+     "राख",
+     0.64,
+     0.88
+    ],
+    [
+     "उठाई",
+     0.92,
+     1.56
+    ],
+    [
+     "अंकुर",
+     1.84,
+     2.16
+    ],
+    [
+     "फूटा",
+     2.24,
+     3.04
+    ],
+    [
+     "फिर",
+     3.12,
+     3.28
+    ],
+    [
+     "दो",
+     3.32,
+     3.44
+    ],
+    [
+     "पत्ते",
+     3.52,
+     4.24
+    ],
+    [
+     "फिर",
+     4.32,
+     4.48
+    ],
+    [
+     "पूरा",
+     4.64,
+     4.96
+    ],
+    [
+     "बरगद",
+     5.04,
+     5.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "BTfXjy64sycSMg8eCWIO",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "98b46484b6cb397923dabb9c42ee6e7d8f61aee196473c9be4b0146112d1174c",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation oZEc30A7AQuxxQp3cuOo, default settings, one take, 59 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m6": {
+   "id": "m6",
+   "file": "m6-16fce0b1c683.mp3",
+   "key": "16fce0b1c6839eea2cf3656c8a12f4c65537e22eba2c15558ff5740dbe1d16e9",
+   "text": "तब तक्षक बोला, राजा से ज़्यादा धन मैं दूँगा। लौट जाओ।",
+   "chars": 53,
+   "duration": 5.2,
+   "lead": 0.08,
+   "tail": 0.36,
+   "peak_dbfs": -3.25,
+   "rate": 4.41,
+   "words": [
+    [
+     "तब",
+     0.0,
+     0.24
+    ],
+    [
+     "तक्षक",
+     0.32,
+     0.72
+    ],
+    [
+     "बोला",
+     0.76,
+     1.36
+    ],
+    [
+     "राजा",
+     1.68,
+     2.08
+    ],
+    [
+     "से",
+     2.16,
+     2.32
+    ],
+    [
+     "ज़्यादा",
+     2.4,
+     2.72
+    ],
+    [
+     "धन",
+     2.8,
+     3.12
+    ],
+    [
+     "मैं",
+     3.28,
+     3.48
+    ],
+    [
+     "दूँगा",
+     3.52,
+     4.16
+    ],
+    [
+     "लौट",
+     4.4,
+     4.64
+    ],
+    [
+     "जाओ",
+     4.68,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "eeBWRt8j54EQmOTFsW9y",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "8acea02f4a0ef77f3b37ee122cc0199372a4bd2805f2ea8269096685d9d216d6",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation WJNK7B4KdiWzJPZSvtS6, default settings, one take, 53 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m7": {
+   "id": "m7",
+   "file": "m7-816be09e2b12.mp3",
+   "key": "816be09e2b1234ec83c4760f9a6aae77301e94fbc9c02ef836151318a89eb407",
+   "text": "वैद्य धन के लिए ही निकले थे। पर पहले, ध्यान में राजा को देखा।",
+   "chars": 61,
+   "duration": 5.28,
+   "lead": 0.0,
+   "tail": 0.28,
+   "peak_dbfs": -3.33,
+   "rate": 5.0,
+   "words": [
+    [
+     "वैद्य",
+     0.0,
+     0.48
+    ],
+    [
+     "धन",
+     0.56,
+     0.8
+    ],
+    [
+     "के",
+     0.88,
+     0.96
+    ],
+    [
+     "लिए",
+     1.0,
+     1.12
+    ],
+    [
+     "ही",
+     1.2,
+     1.28
+    ],
+    [
+     "निकले",
+     1.32,
+     1.6
+    ],
+    [
+     "थे",
+     1.64,
+     2.12
+    ],
+    [
+     "पर",
+     2.4,
+     2.56
+    ],
+    [
+     "पहले",
+     2.64,
+     3.04
+    ],
+    [
+     "ध्यान",
+     3.52,
+     3.84
+    ],
+    [
+     "में",
+     3.92,
+     4.08
+    ],
+    [
+     "राजा",
+     4.16,
+     4.44
+    ],
+    [
+     "को",
+     4.48,
+     4.6
+    ],
+    [
+     "देखा",
+     4.64,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1TQJU6MO1EeULy1kXlie",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9509beaf37f3530aae70451a57f07ede7b6db0847e5a4f203797a2e0d98c82e8",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation 7IWOsTNvvATIa9KxkHDH, default settings, one take, 61 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m8": {
+   "id": "m8",
+   "file": "m8-62548fa62939.mp3",
+   "key": "62548fa62939dd4391c86e434c83c74d7a8ab34af833daaca44cf82e2ccca375",
+   "text": "फिर धन लिया, और लौट गए।",
+   "chars": 23,
+   "duration": 2.24,
+   "lead": 0.06,
+   "tail": 0.22,
+   "peak_dbfs": -3.48,
+   "rate": 6.12,
+   "words": [
+    [
+     "फिर",
+     0.0,
+     0.24
+    ],
+    [
+     "धन",
+     0.32,
+     0.56
+    ],
+    [
+     "लिया",
+     0.6,
+     1.12
+    ],
+    [
+     "और",
+     1.36,
+     1.48
+    ],
+    [
+     "लौट",
+     1.52,
+     1.76
+    ],
+    [
+     "गए",
+     1.84,
+     2.32
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "RWD3euMSDdQfWvJGupDL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "c3dc1b71b7eed8df883b9bcb27c8ac069fc1b74a5e7ea8ad5af539001b1103ba",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation hoFZsnAFURDoxJR6xUtq, default settings, one take, 23 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m9": {
+   "id": "m9",
+   "file": "m9-ad319dd0b829.mp3",
+   "key": "ad319dd0b829b2cb083f08b08219276cfa98c42f04b0c23bfbd695b19d2da6a0",
+   "text": "उधर राजा को, मौत से ज़्यादा अपनी भूल का दुख था। उन्होंने एक मौन ऋषि के कंधे पर, मरा साँप रख दिया था। शाप उसी का था।",
+   "chars": 115,
+   "duration": 10.8,
+   "lead": 0.04,
+   "tail": 0.22,
+   "peak_dbfs": -3.96,
+   "rate": 4.65,
+   "words": [
+    [
+     "उधर",
+     0.0,
+     0.32
+    ],
+    [
+     "राजा",
+     0.4,
+     0.72
+    ],
+    [
+     "को",
+     0.8,
+     1.36
+    ],
+    [
+     "मौत",
+     1.68,
+     2.0
+    ],
+    [
+     "से",
+     2.04,
+     2.16
+    ],
+    [
+     "ज़्यादा",
+     2.24,
+     2.64
+    ],
+    [
+     "अपनी",
+     2.88,
+     3.12
+    ],
+    [
+     "भूल",
+     3.28,
+     3.6
+    ],
+    [
+     "का",
+     3.68,
+     3.76
+    ],
+    [
+     "दुख",
+     3.84,
+     4.0
+    ],
+    [
+     "था",
+     4.04,
+     4.8
+    ],
+    [
+     "उन्होंने",
+     4.88,
+     5.253
+    ],
+    [
+     "एक",
+     5.307,
+     5.44
+    ],
+    [
+     "मौन",
+     5.6,
+     5.84
+    ],
+    [
+     "ऋषि",
+     5.92,
+     6.16
+    ],
+    [
+     "के",
+     6.2,
+     6.32
+    ],
+    [
+     "कंधे",
+     6.36,
+     6.64
+    ],
+    [
+     "पर",
+     6.72,
+     7.16
+    ],
+    [
+     "मरा",
+     7.36,
+     7.68
+    ],
+    [
+     "साँप",
+     7.76,
+     8.08
+    ],
+    [
+     "रख",
+     8.12,
+     8.24
+    ],
+    [
+     "दिया",
+     8.28,
+     8.44
+    ],
+    [
+     "था",
+     8.48,
+     9.2
+    ],
+    [
+     "शाप",
+     9.36,
+     9.84
+    ],
+    [
+     "उसी",
+     9.92,
+     10.16
+    ],
+    [
+     "का",
+     10.2,
+     10.32
+    ],
+    [
+     "था",
+     10.36,
+     10.88
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "7eQEWIV58rH8nuvEkg5N",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "0bd66b839ecf070afea249c9d4633b6e4630ea2c9dcbd600836b7d6ad5ec5829",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation gKWqI8go3KSounAYnfKu, default settings, one take, 115 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m10": {
+   "id": "m10",
+   "file": "m10-536f3d8863ea.mp3",
+   "key": "536f3d8863eae1efd1b70f14b3af0f91b27991ae0987d37956a4da4b7f3467e5",
+   "text": "आख़िरी शाम आ गई। बस सूरज डूब जाए, तो राजा बच जाएँ।",
+   "chars": 50,
+   "duration": 5.68,
+   "lead": 0.02,
+   "tail": 0.3,
+   "peak_dbfs": -3.98,
+   "rate": 4.48,
+   "words": [
+    [
+     "आख़िरी",
+     0.0,
+     0.48
+    ],
+    [
+     "शाम",
+     0.56,
+     0.8
+    ],
+    [
+     "आ",
+     0.88,
+     0.96
+    ],
+    [
+     "गई",
+     1.04,
+     1.36
+    ],
+    [
+     "बस",
+     1.92,
+     2.32
+    ],
+    [
+     "सूरज",
+     2.8,
+     3.2
+    ],
+    [
+     "डूब",
+     3.24,
+     3.44
+    ],
+    [
+     "जाए",
+     3.52,
+     4.08
+    ],
+    [
+     "तो",
+     4.32,
+     4.48
+    ],
+    [
+     "राजा",
+     4.52,
+     4.8
+    ],
+    [
+     "बच",
+     4.88,
+     5.04
+    ],
+    [
+     "जाएँ",
+     5.12,
+     5.76
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "A2z8CWfqMmOd3cu7I1Kb",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "a5ed76f123c11d03e21c15998953691e8e4775a9b2a45696701d1e42e09e8ee1",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation 4jxPu99UZY41F94p3YF2, default settings, one take, 50 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m11": {
+   "id": "m11",
+   "file": "m11-b9a08c2c2f13.mp3",
+   "key": "b9a08c2c2f13293b8a93c09bed15bd28b93c3cb14793718a7156e91458159bd3",
+   "text": "तभी कुछ तपस्वी, राजा को फल दे गए।",
+   "chars": 33,
+   "duration": 3.12,
+   "lead": 0.06,
+   "tail": 0.28,
+   "peak_dbfs": -3.72,
+   "rate": 5.4,
+   "words": [
+    [
+     "तभी",
+     0.0,
+     0.32
+    ],
+    [
+     "कुछ",
+     0.36,
+     0.56
+    ],
+    [
+     "तपस्वी",
+     0.64,
+     1.4
+    ],
+    [
+     "राजा",
+     1.6,
+     1.92
+    ],
+    [
+     "को",
+     2.0,
+     2.08
+    ],
+    [
+     "फल",
+     2.24,
+     2.4
+    ],
+    [
+     "दे",
+     2.48,
+     2.56
+    ],
+    [
+     "गए",
+     2.64,
+     3.2
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "7updMyVVWSMnGroHy78D",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "f0377d32723ebad00e636c012fecff50e019a52a20e563602186e7d4fc8641cb",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation n1F3wQe9DyBNjn4Amr97, default settings, one take, 33 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m12": {
+   "id": "m12",
+   "file": "m12-f9a609f3bf92.mp3",
+   "key": "f9a609f3bf929ad675d8b491fa6c4746528368aa2a4e4e0438acf1c240186a6b",
+   "text": "राजा ने एक फल उठाया। उसमें से नन्हा सा कीड़ा निकला।",
+   "chars": 51,
+   "duration": 4.56,
+   "lead": 0.02,
+   "tail": 0.24,
+   "peak_dbfs": -2.43,
+   "rate": 5.12,
+   "words": [
+    [
+     "राजा",
+     0.0,
+     0.36
+    ],
+    [
+     "ने",
+     0.4,
+     0.64
+    ],
+    [
+     "एक",
+     0.68,
+     0.88
+    ],
+    [
+     "फल",
+     0.96,
+     1.12
+    ],
+    [
+     "उठाया",
+     1.2,
+     2.08
+    ],
+    [
+     "उसमें",
+     2.16,
+     2.44
+    ],
+    [
+     "से",
+     2.48,
+     2.72
+    ],
+    [
+     "नन्हा",
+     2.96,
+     3.4
+    ],
+    [
+     "सा",
+     3.44,
+     3.6
+    ],
+    [
+     "कीड़ा",
+     3.68,
+     3.92
+    ],
+    [
+     "निकला",
+     4.0,
+     4.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1NFd5cWoryvq86h1dNYL",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "13d755e30fd79941e686153e6d883c6aed986fc88b379b201ec30f952e753598",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation H6UOBDCMxXkSWOlwIQ0U, default settings, one take, 51 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m13": {
+   "id": "m13",
+   "file": "m13-bc01dd500343.mp3",
+   "key": "bc01dd500343fe27f2fab61a2297c3ae75bcc2029060a76c215d8b66c84e291e",
+   "text": "राजा बोले, सूरज डूब रहा है। अब ज़हर का डर नहीं।",
+   "chars": 47,
+   "duration": 4.56,
+   "lead": 0.04,
+   "tail": 0.3,
+   "peak_dbfs": -4.01,
+   "rate": 5.21,
+   "words": [
+    [
+     "राजा",
+     0.0,
+     0.32
+    ],
+    [
+     "बोले",
+     0.4,
+     0.72
+    ],
+    [
+     "सूरज",
+     1.28,
+     1.68
+    ],
+    [
+     "डूब",
+     1.76,
+     1.92
+    ],
+    [
+     "रहा",
+     2.0,
+     2.24
+    ],
+    [
+     "है",
+     2.28,
+     2.96
+    ],
+    [
+     "अब",
+     3.04,
+     3.28
+    ],
+    [
+     "ज़हर",
+     3.36,
+     3.6
+    ],
+    [
+     "का",
+     3.68,
+     3.76
+    ],
+    [
+     "डर",
+     3.8,
+     3.92
+    ],
+    [
+     "नहीं",
+     4.0,
+     4.64
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "aEhNA69wPNaaLoQw2cO4",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "5a7925821a9e29b10804bbd1c1be4aa50eab0812e941aa23861c1aa21646e596",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation CUclgENCmFwBeL53d0PS, default settings, one take, 47 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m14": {
+   "id": "m14",
+   "file": "m14-878f7eaa4bb2.mp3",
+   "key": "878f7eaa4bb29d5e1d6fbcf2a90cbd1786b8caa624ae7533b919bd81744f9716",
+   "text": "चलो, यही कीड़ा तक्षक बनकर मुझे डस ले। मेरा पाप भी उतरे, और शाप भी झूठा न हो।",
+   "chars": 76,
+   "duration": 8.16,
+   "lead": 0.06,
+   "tail": 0.34,
+   "peak_dbfs": -1.32,
+   "rate": 4.51,
+   "words": [
+    [
+     "चलो",
+     0.88,
+     1.76
+    ],
+    [
+     "यही",
+     1.92,
+     2.16
+    ],
+    [
+     "कीड़ा",
+     2.24,
+     2.56
+    ],
+    [
+     "तक्षक",
+     2.8,
+     3.2
+    ],
+    [
+     "बनकर",
+     3.24,
+     3.52
+    ],
+    [
+     "मुझे",
+     3.56,
+     3.84
+    ],
+    [
+     "डस",
+     3.92,
+     4.16
+    ],
+    [
+     "ले",
+     4.2,
+     4.8
+    ],
+    [
+     "मेरा",
+     4.88,
+     5.12
+    ],
+    [
+     "पाप",
+     5.2,
+     5.44
+    ],
+    [
+     "भी",
+     5.48,
+     5.6
+    ],
+    [
+     "उतरे",
+     5.64,
+     6.24
+    ],
+    [
+     "और",
+     6.32,
+     6.48
+    ],
+    [
+     "शाप",
+     6.56,
+     6.88
+    ],
+    [
+     "भी",
+     6.92,
+     7.04
+    ],
+    [
+     "झूठा",
+     7.2,
+     7.52
+    ],
+    [
+     "न",
+     7.6,
+     7.68
+    ],
+    [
+     "हो",
+     7.72,
+     8.24
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "CkR3JvqXPmQ8hmZGPQ3l",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9d57089ca1a9523e66cfb463260c69ced757fd5f04fe27b1e869562a216159fb",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation C4Ui6H7kyDaK1mFJYQnW, default settings, one take, 86 credits",
+   "direction": "smiling",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m15": {
+   "id": "m15",
+   "file": "m15-b40362d30cab.mp3",
+   "key": "b40362d30cab7f7e0408ebab1cfe321a89ffc5158c28225b9d7031e34e25709f",
+   "text": "और मुस्कुराकर, उसे अपनी गर्दन पर रख लिया।",
+   "chars": 41,
+   "duration": 3.2,
+   "lead": 0.04,
+   "tail": 0.24,
+   "peak_dbfs": -1.61,
+   "rate": 7.19,
+   "words": [
+    [
+     "और",
+     0.0,
+     0.2
+    ],
+    [
+     "मुस्कुराकर",
+     0.24,
+     1.2
+    ],
+    [
+     "उसे",
+     1.44,
+     1.68
+    ],
+    [
+     "अपनी",
+     1.733,
+     2.0
+    ],
+    [
+     "गर्दन",
+     2.04,
+     2.32
+    ],
+    [
+     "पर",
+     2.4,
+     2.48
+    ],
+    [
+     "रख",
+     2.56,
+     2.64
+    ],
+    [
+     "लिया",
+     2.72,
+     3.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "1cqg1KgbiwMNimfJCCkn",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "e645b1f97a29251de997dc6cb8378672f6b1f403a28ddc6b1cea47e4a521d594",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation X8qjzoSBdXVu7F7oeid3, default settings, one take, 41 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m16": {
+   "id": "m16",
+   "file": "m16-a81ade188f0f.mp3",
+   "key": "a81ade188f0fff34019c4d482d8c37fb32e4db098ddc1c05531b54dca114a24b",
+   "text": "वो तक्षक ही था।",
+   "chars": 15,
+   "duration": 1.52,
+   "lead": 0.04,
+   "tail": 0.28,
+   "peak_dbfs": -3.78,
+   "rate": 5.0,
+   "words": [
+    [
+     "वो",
+     0.0,
+     0.24
+    ],
+    [
+     "तक्षक",
+     0.32,
+     0.72
+    ],
+    [
+     "ही",
+     0.8,
+     0.88
+    ],
+    [
+     "था",
+     0.96,
+     1.6
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "459gSDOc6nDiqm6prXLq",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "60602f436f08e16265b39eb7227a3391ee52028fe8a360d98666e9d6d4a1f323",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation 9y4Wy1n6DvPiu7b7CMzk, default settings, one take, 15 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  },
+  "m17": {
+   "id": "m17",
+   "file": "m17-faef97631077.mp3",
+   "key": "faef976310779e79270d32c0072c162c6de6095afdaa06f84b9f29a06c785041",
+   "text": "वैद्य ने ध्यान में यही देखा था। राजा की उम्र, पूरी हो चुकी थी।",
+   "chars": 62,
+   "duration": 5.2,
+   "lead": 0.02,
+   "tail": 0.32,
+   "peak_dbfs": -3.35,
+   "rate": 4.53,
+   "words": [
+    [
+     "वैद्य",
+     0.0,
+     0.4
+    ],
+    [
+     "ने",
+     0.48,
+     0.64
+    ],
+    [
+     "ध्यान",
+     0.72,
+     0.96
+    ],
+    [
+     "में",
+     1.04,
+     1.2
+    ],
+    [
+     "यही",
+     1.28,
+     1.44
+    ],
+    [
+     "देखा",
+     1.52,
+     1.76
+    ],
+    [
+     "था",
+     1.84,
+     2.08
+    ],
+    [
+     "राजा",
+     2.72,
+     3.04
+    ],
+    [
+     "की",
+     3.12,
+     3.28
+    ],
+    [
+     "उम्र",
+     3.32,
+     3.92
+    ],
+    [
+     "पूरी",
+     3.96,
+     4.24
+    ],
+    [
+     "हो",
+     4.28,
+     4.36
+    ],
+    [
+     "चुकी",
+     4.4,
+     4.64
+    ],
+    [
+     "थी",
+     4.72,
+     5.28
+    ]
+   ],
+   "source": "import",
+   "voice_id": "uuyFQegRan8rpIQCGu9K",
+   "model_id": "eleven_v4",
+   "seed": null,
+   "request_id": "",
+   "history_item_id": "iipyNzQneD8RLvg5g3r7",
+   "settings": {},
+   "output_format": "",
+   "language": "",
+   "previous_text": "",
+   "next_text": "",
+   "sha256": "9ffe43bc48bb974d83d85e66b02085b018f7af276d7e8303960a4b4fabcc8bb5",
+   "note": "ElevenLabs connector (creative_generate_speech), flow siAYZgbvmZ3kImEUOZH8, generation 7sRBjfyRr48CAP5MHTun, default settings, one take, 62 credits",
+   "direction": "",
+   "tempo": 1.0,
+   "derived_from": ""
+  }
+ }
+}

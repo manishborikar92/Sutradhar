@@ -1,0 +1,99 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 6ff046b9d229
+  by: a clean helper
+  keep: tree
+  why: A whole banyan burnt to ash by one bite and grown back is something I can see at once, and then the one man
+    who could save the king simply goes home. I need to know why, though 'the king' drops in without a word on who
+    he is or why a snake wants him.
+  expects:
+    sunset: The snake is hidden in something brought in, surely the fruit, and it bites him just before sunset. The
+      first words never say there was a curse, so 'he would have been saved' leaves me asking saved from what.
+    neck: He gets careless or proud at the last minute, picks up some small creature as a joke, and it turns out to
+      be the snake. A good odd question, but the doomed king in a sealed palace feels like a story I have heard, and
+      the healer sounds like a detour.
+    tree: 'The healer was not simply bought: when he shut his eyes he saw that the king''s time was up and no cure
+      would hold, so he took the gold and left. Then the king dies that evening and I stop hating him.'
+script: 35baddd8882c
+round: 2
+by: a clean helper
+stops:
+- after: m1
+  stay: true
+  why: I need to know why a healer who can turn a banyan's ashes green again would turn back home without saving the
+    king.
+  expect: The film goes back to a king doomed to die of the snake's bite and a healer on his way to him; the snake
+    tests him on the tree, sees he can win, and then buys him off or talks him out of it, so the king dies. I already
+    half guess that it is a bribe or fate, because the opening tells me the healer had the power and left anyway,
+    but I do not know which.
+- after: m4
+  stay: true
+  why: The healer can beat the very snake that is going to kill the king, so I still need to know what makes him turn
+    around and go home, though only just, because this last beat replays the burnt tree I was already shown.
+  expect: He will bring the banyan back to life from the ash, the snake will see he can be beaten, and will talk him
+    out of it, probably with a bribe or by telling him the king's time is up anyway; then the snake gets into the
+    sealed palace and the king dies. I already know from the opening line that the tree goes green again and that
+    he goes home without saving the king, so the coming revival holds no suspense, and the old man being the snake
+    was obvious from his shadow; only the reason is left.
+- after: m8
+  stay: true
+  why: The healer could plainly have saved the king and had come for money anyway, yet he looked at the king in meditation
+    before taking it, and I need to know what he saw there that made him turn back.
+  expect: He saw that the king's lifespan was already used up, so no cure would hold and he took the money; then Takshaka
+    gets into the sealed one-pillar palace by some trick, probably hidden in something small, and the king dies. I
+    already half guess the 'his time was over' answer from the meditation line and the burning lamp, and the greed
+    answer was handed to me when Takshaka offered more money, so only the exact thing he saw and how the snake gets
+    in are still open.
+- after: m13
+  stay: true
+  why: The king has just relaxed with the insect sitting on his palm and the sun not yet down, and I need to see what
+    he does with it and be told what the healer saw in his meditation that made him turn back.
+  expect: The insect is Takshak, who grows back into the serpent and bites the king before the sun sets, and the palace
+    burns to ash; I already guess this from the footless shadows of the ascetics and the insect that looks at him,
+    and I also already guess that the healer saw the king's life was over anyway, so the opening question is half
+    answered for me and only its confirmation is left.
+whole:
+  retell: King Parikshit is cursed to die of the serpent Takshaka's bite on the seventh day, and the one healer who
+    could save him, who has just raised a banyan from its ashes, takes the serpent's gold and goes home. The king,
+    sorry for having insulted a silent sage, finds a tiny insect in a fruit at sunset and, thinking himself safe,
+    puts it on his own neck with a smile so the curse will not be a lie. It is Takshaka, and the healer had already
+    seen in meditation that the king's life was over.
+  chooser: The king chooses to put the insect on his own neck to pay for his fault, and it costs him his life, though
+    he half believes it is harmless; the healer chooses gold over trying to save him, but his vision takes most of
+    the cost out of that choice.
+  over_at: m17
+  cut: []
+  confusing:
+  - line: m11
+    why: The palace was sealed so that not even air could enter, yet ascetics walk in with fruit, and only the footless
+      shadows hint that they are the serpent's own.
+  - line: m14
+    why: The king goes from relief at being safe to inviting the bite in one breath, so it is unclear whether he is
+      joking, performing a token penance or truly offering his life.
+  out_of_place: []
+  missing:
+  - 'What the healer felt on taking the gold: whether he was at peace, ashamed or relieved, since he says nothing
+    after his vision.'
+  - Some sign of who sent the ascetics, for a viewer who misses the shadows.
+  - A moment more of the king's guilt before the last evening, since his fault is told in one quick line and his final
+    act rests on it.
+  shape:
+    opening: question
+    turn: choice
+    ending: reveal
+  verdict: tell
+  why: The opening question is held back honestly and answered only in the last line, and in between the king puts
+    his own death on his neck with a smile, which is a moment I would retell even though the answer that his time
+    was up is a little neat.
+invented: []
+answers:
+  confusing-m11: 'That is the serpent''s way in, and the picture tells it: the ascetics'' shadows slide on the wall
+    without feet; the viewer should know a moment before the king does.'
+  confusing-m14: The king's own words in the text hold both, relief and guilt; the direction is a smile, and the long
+    silence after m15 lets the viewer decide.
+  missing-1: 'The last picture answers it: he stops on the dark road with the gold on his shoulder and one green leaf
+    in his hand.'
+  missing-2: The shadows without feet say it, twice, on the road and on the palace stair.
+  missing-3: His hand goes to his own shoulder at m9 and stays there; the same gesture returns when he sets the insect
+    on his neck.

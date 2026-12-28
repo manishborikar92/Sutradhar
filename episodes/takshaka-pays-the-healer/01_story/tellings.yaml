@@ -1,0 +1,30 @@
+tellings:
+- id: neck
+  eyes: the king who shut out even the air
+  starts: राजा को शाप था, सातवें दिन उन्हें नाग डसेगा। उन्होंने एक खंभे पर ऐसा महल बनवाया, जहाँ हवा भी न पहुँचे। फिर
+    उसी नाग को, ख़ुद अपनी गर्दन पर क्यों रखा?
+  keeps_back: how the snake got in, what the healer saw, and the king's own reason for the last thing he did
+  pitch: A king knows the day a snake will kill him, and seals himself in so tightly that air cannot enter. Yet we
+    are told he will set that snake on his own neck. A healer is on the road; the snake burns a tree to ash, he makes
+    it green, looks once at the king in his mind, and goes home. What did he see? The sun is almost down. Then a small
+    thing crawls out of a fruit.
+- id: tree
+  eyes: the healer on the road
+  starts: एक नाग ने डसा, और पूरा बरगद राख हो गया। वैद्य ने उसी राख से, उसे फिर हरा कर दिया। तो वो राजा को बचाए बिना,
+    घर क्यों लौट गए?
+  keeps_back: what he saw when he closed his eyes
+  pitch: A healer hurries to a king who will be bitten today. An old man stops him, says he is the snake, and burns
+    a whole banyan with one bite. The healer grows it back from the ash. He can do it; he can save the king. The snake
+    offers gold. He shuts his eyes for a moment, takes the gold, and walks home. We hate him, until evening.
+- id: sunset
+  eyes: the king's ministers, counting the last hour
+  starts: बस सूरज डूबने की देर थी, और राजा बच जाते। सात दिन से, हवा तक उनके पास नहीं पहुँची थी। फिर नाग उस महल में
+    घुसा कैसे?
+  keeps_back: that he is already in the room, inside the fruit
+  pitch: One evening is left. If the sun goes down, the curse has failed. The ministers have shut every way in, and
+    nobody has come but some gentle ascetics with fruit. The king is light at heart for the first time in seven days,
+    and he shares the fruit. Out of his comes a tiny insect. He laughs, and makes a joke. It is the joke that kills
+    him.
+chosen: tree
+why: 'A fresh reader kept it: a man who can plainly undo the bite and does not is a question that makes the viewer
+  angry and curious, and the king''s own end stays a surprise.'
