@@ -1,0 +1,86 @@
+# What a fresh reader made of the story, written by `run`. Yours to fill in: `answers`, the points you
+# leave standing and why ({name of the point: why}). A changed script is read again.
+tellings:
+  of: 707a82ea3f35
+  by: a clean helper
+  keep: accused
+  why: An innocent man is impaled, survives, and goes to the god of justice to ask what his crime was. I am on his
+    side at once, and I want to hear what answer could possibly be good enough.
+  expects:
+    judge: 'The god turns out to have punished someone too harshly and is sentenced for it. The idea is good, but
+      the opening is abstract: I do not know who the man is or what was done to him, so I care less.'
+    vidura: Vidur's past life is explained as a punishment. I know the dice hall already and have seen it many times,
+      and the past-life turn feels like a detour, so I would probably scroll.
+    accused: The god names some tiny sin, the man shows it was far too small or that he was only a child, and the
+      god himself gets punished. I want to see him win that argument.
+script: b3010dd2faec
+round: 2
+by: a clean helper
+stops:
+- after: m2
+  stay: true
+  why: An innocent man survived being impaled and went to ask the god of justice what his crime was, and I want to
+    hear what that god can possibly answer.
+  expect: Something criminal happens near him, he cannot defend himself because of his vow of silence, he is impaled,
+    and then the god names some tiny old fault that does not deserve it. I already know he survives and reaches the
+    god, so the arrest and the punishment will drag if they are told slowly, and the vow of silence already tells
+    me how he got blamed.
+- after: m4
+  stay: true
+  why: I want to hear what crime the god of justice can possibly name for an innocent man who was impaled for keeping
+    a vow of silence.
+  expect: He stays silent, the soldiers find the thieves and silver in his hut and impale him with them, he survives
+    and confronts the god, who gives some tiny old fault as the reason; I already know the impaling and the survival
+    from the opening, so this middle part has no suspense, only the god's answer does.
+- after: m9
+  stay: true
+  why: An innocent man who was impaled for keeping his vow of silence is now going to face the god of justice, and
+    I want to hear what crime the god can possibly name to justify it.
+  expect: He asks Dharmaraj what his crime was, and the god names some small or forgotten wrong, maybe from childhood
+    or a past life, that is far too tiny for such a punishment; Mandavya then gets angry and judges or curses the
+    god himself. I already knew from the opening that he survives and goes to ask this, so the middle part with the
+    days passing and the king's apology only caught up with what I had been told, and the last line hints that the
+    god is not innocent.
+- after: m14
+  stay: true
+  why: I have the answer to what his crime was, and it is so unfair that I now need to know what the god of justice
+    says back to him, and whether this man can make a god pay for a wrong verdict.
+  expect: Mandavya turns the tables and passes sentence on Dharmaraj himself, probably a curse, and perhaps declares
+    that a child's mistakes should not count as sin. The question from the opening is already answered, and I could
+    tell early on that he would survive the stake and forgive the king, so only this last reversal is still holding
+    me.
+whole:
+  retell: A sage under a vow of silence will not speak even to save himself, so he is impaled along with the thieves
+    who hid in his hut, and survives. He climbs to the god of justice to ask what his crime was, and learns it was
+    spearing an insect on a grass blade as a small child. He rules that a child's mistake is no sin and sentences
+    the judge himself to be born human, as Vidura, who later speaks up for Draupadi when every king is silent.
+  chooser: Mandavya chooses to keep his vow of silence when a word might have saved him, and it costs him the stake.
+  over_at: m16
+  cut: []
+  confusing:
+  - line: m15
+    why: Nothing has prepared us for a sage having the authority to rewrite the law and sentence the god of justice,
+      so his power has to be taken on trust.
+  - line: m17
+    why: Vidura and Draupadi's humiliation arrive as new names from another story, and a viewer who does not know
+      them gets only the outline of why this matters.
+  out_of_place: []
+  missing:
+  - 'How Dharmaraj answers the charge: he accepts the sentence without a word, so the trial has no resistance'
+  - What the ordeal felt like to Mandavya, whose pain is passed over as the power of his penance
+  shape:
+    opening: question
+    turn: reversal
+    ending: consequence
+  verdict: tell
+  why: One strong question drives the whole film, its answer is shockingly small, and the judge ends up being judged
+    by the man he wronged.
+invented: []
+answers:
+  confusing-m15: m7 has told us of the power of his austerity, which kept him alive on the stake; that is the authority
+    the text gives him.
+  confusing-m17: The line says who Vidura is by what he does, he speaks when kings are silent before an insult; the
+    picture shows the hall.
+  missing-1: The god has no answer, and the empty throne after his eyes go down is the picture of that.
+  missing-2: Shown far off and in silence on purpose, one thin line against the moon; the film does not dwell on the
+    wound.
