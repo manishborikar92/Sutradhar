@@ -1,0 +1,5 @@
+# The advice this film goes against, and what it gains by it. A failed check marked "advice" passes
+# with a reason here, in a sentence; the owner reads these before the film is scheduled. A strict
+# check has no way round: fix the film.
+because:
+  unlike_recent_pictures: "the Chandogya Upanishad sets Svetaketu's return and salt lesson at his father Uddalaka's hermitage; keeping the opening there grounds the father-son dialogue from frame one"

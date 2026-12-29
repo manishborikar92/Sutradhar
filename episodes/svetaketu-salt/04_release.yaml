@@ -25,5 +25,20 @@ thumbnail:
     - {t: 26.4, headline: "Bas Ek Sawaal", kicker: "Uddalaka Aur Shvetaketu"}
   pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
-  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
-  answers: {}             # question: {ok: true|false, note: what in the text shows it}
+  digest: "00ab6e4452e7"  # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
+  answers:
+    for_the_viewer:
+      ok: true
+      note: "Every title, description line, tag, hashtag, and comment speaks purely about Shvetaketu, Uddalaka, the salt lesson, tat tvam asi, and sea salt, with no mention of tools or AI narration."
+    natural:
+      ok: true
+      note: "Reads as natural Roman-script Hinglish written for someone who loves Upanishad stories ('har ghoont namkeen thi', 'namak kahin nahi tha', 'tat tvam asi ka matlab')."
+    honest:
+      ok: true
+      note: "Promises only the salt-in-water teaching from the Chandogya Upanishad and the sea-salt comparison shown in the film, with sources listed."
+    found:
+      ok: true
+      note: "Uses search terms viewers actually type: Shvetaketu ki kahani, Uddalaka aur Shvetaketu, tat tvam asi ka matlab, Chandogya Upanishad ki kahani."
+    comment:
+      ok: true
+      note: "Asks a story-specific question inviting viewers to share a lesson someone taught them by experience rather than telling directly."

@@ -24,5 +24,20 @@ thumbnail:
     - {t: 90.8, headline: "Kaun Tha Nal?", kicker: "Ram Setu Ka Kaarigar"}
   pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
-  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
-  answers: {}             # question: {ok: true|false, note: what in the text shows it}
+  digest: "8fa8356445ce"  # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
+  answers:
+    for_the_viewer:
+      ok: true
+      note: "Every title, description line, tag, hashtag, and comment speaks purely about Ram Setu, Nala, Samudra Dev, and Rameshwaram, with no mention of tools or AI narration."
+    natural:
+      ok: true
+      note: "Reads as natural Roman-script Hinglish written for someone who loves Ramayana and Mahabharata stories ('Nal ke naam se yaad karta hai', 'kush bichhakar raasta maangte hain')."
+    honest:
+      ok: true
+      note: "Promises only the Mahabharata Vana Parva account of Samudra naming Nala to build the bridge, with Mahabharata 281-282 and Wikipedia sources listed."
+    found:
+      ok: true
+      note: "Uses common search terms viewers actually type: Ram Setu ki kahani, Nal Setu, Samudra Dev aur Ram, Vana Parva, Rameshwaram Ram Setu."
+    comment:
+      ok: true
+      note: "Asks a story-specific question on why Samudra chose to name Nala rather than simply parting the water himself."

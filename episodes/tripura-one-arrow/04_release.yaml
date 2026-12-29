@@ -24,5 +24,20 @@ thumbnail:
     - {t: 103.8, headline: "Teen Nagar, Ek Teer", kicker: "Shiv Bane Tripurari"}
   pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
-  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
-  answers: {}             # question: {ok: true|false, note: what in the text shows it}
+  digest: "853e81f56906"  # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
+  answers:
+    for_the_viewer:
+      ok: true
+      note: "Every title, description line, tag, hashtag, and comment speaks purely about Shiva, the three flying cities, and the single arrow, with no mention of tools, pipeline, or AI narration."
+    natural:
+      ok: true
+      note: "Reads as natural Roman-script Hinglish written for a viewer who loves these stories ('teen udte nagar', 'dharti rath banti hai', 'hazaar saal intezaar karte hain')."
+    honest:
+      ok: true
+      note: "Promises only the story of the three cities and Shiva waiting a thousand years to loose one arrow, citing Mahabharata Karna Parva 33-34 and Drona Parva 202."
+    found:
+      ok: true
+      note: "Uses common search terms viewers look up: Tripurasur vadh, Shiv ji ki kahani, Tripurari Purnima, Kartik Purnima ki kahani, Dev Deepawali Kashi, Shiv ka rath."
+    comment:
+      ok: true
+      note: "Asks a story-specific question weighing the gods' combined strength against Shiva's thousand-year patience before shooting."

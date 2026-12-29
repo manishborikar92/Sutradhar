@@ -24,5 +24,20 @@ thumbnail:
     - {t: 65.6, headline: "Wahi Karunga", kicker: "Rishi Dadhichi"}
   pick: 1
 read:
-  digest: ""
-  answers: {}
+  digest: "292cfedcf43b"
+  answers:
+    for_the_viewer:
+      ok: true
+      note: "Every title, description line, tag, hashtag, and comment speaks purely about Dadhichi, Indra's vajra, and Vritra, with no mention of tools, pipeline, or AI narration (left to YouTube's setting)."
+    natural:
+      ok: true
+      note: "Reads as natural Roman-script Hinglish written for someone who loves Puranic stories ('raasta ek hi hai', 'sir jhukakar maangte hain', 'haan keh dete hain')."
+    honest:
+      ok: true
+      note: "Promises only the Param Vir Chakra vajra link and Dadhichi's gift shown in the film, with Mahabharata, Shiva Purana, and Param Vir Chakra sources listed."
+    found:
+      ok: true
+      note: "Uses common search terms viewers actually type: Dadhichi rishi, Param Vir Chakra vajra, Indra ka vajra, Vritrasur vadh, Mahabharat ki kahani."
+    comment:
+      ok: true
+      note: "Asks a story-specific question comparing Dadhichi's sacrifice of his body with other great gifts in mythology."

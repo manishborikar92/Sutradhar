@@ -24,5 +24,20 @@ thumbnail:
     - {t: 107.2, headline: "Parvat Jitna Roop", kicker: "Bhim Aur Hanuman"}
   pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
-  digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
-  answers: {}             # question: {ok: true|false, note: what in the text shows it}
+  digest: "b7e6766fe191"  # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
+  answers:
+    for_the_viewer:
+      ok: true
+      note: "Every title, description line, tag, hashtag, and comment speaks purely about Bhima, Hanuman, the tail, and Arjuna's flag, with no mention of tools, pipeline, or AI narration."
+    natural:
+      ok: true
+      note: "Reads as natural Roman-script Hinglish written for someone who loves Mahabharata stories ('poonch jo hili tak nahi', 'bina jaane ki woh kaun hai', 'jhuka hua sir')."
+    honest:
+      ok: true
+      note: "Promises only the meeting of Bhima and Hanuman, the unmovable tail, and the promise on Arjuna's flag, citing Mahabharata Vana Parva 145-150, 177 and Bhishma Parva 25."
+    found:
+      ok: true
+      note: "Uses search terms viewers actually type: Bhim aur Hanuman ki kahani, Hanuman ki poonch, Kapidhwaj Arjun, Vana Parva, Bhim ka ghamand."
+    comment:
+      ok: true
+      note: "Asks a story-specific question about the exact moment a viewer realized the old monkey was Hanuman himself."

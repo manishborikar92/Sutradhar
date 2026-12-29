@@ -41,7 +41,7 @@ videos:
       Daksha's word cannot be taken back, so the moon goes to Prabhasa, where the Sarasvati meets the western sea,
       and worships Shiva; the curse is softened so that he wanes for half the month and waxes for the other half,
       and Shiva stays there as Somanatha.
-  status: scheduled
+  status: verified
   claim:
     by: run-20261224T122204
     at: '2026-12-24T12:22:04Z'
@@ -66,7 +66,7 @@ videos:
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: SmCQzne6qVU
     url: https://youtu.be/SmCQzne6qVU
-    privacy: private
+    privacy: public
     uploaded_at: '2026-12-24T14:49:35Z'
     upload_status: processed
     thumbnail: set
@@ -147,6 +147,9 @@ videos:
   - at: '2026-12-25T03:28:44Z'
     status: scheduled
     why: moved from 2026-12-27T13:00:00Z to 2026-12-28T13:00:00Z
+  - at: '2026-12-28T14:53:35Z'
+    status: verified
+    why: public on the channel
 - slug: ketaki-curse
   story:
     id: ketaki-curse
@@ -183,7 +186,7 @@ videos:
       flower falling from the middle of the column, takes it as his witness and claims he saw the top. Shiva comes
       out of the column to punish the lie; Vishnu pleads and Shiva forgives Brahma, but he bars the flower from
       his worship and lets it hang only in the canopy above him.
-  status: scheduled
+  status: verified
   claim:
     by: run-20261224T100149
     at: '2026-12-24T10:01:49Z'
@@ -207,7 +210,7 @@ videos:
     channel_id: UCfuoX2JogzVfq-UJnt1DQLw
     id: OvX2IUQ1wzs
     url: https://youtu.be/OvX2IUQ1wzs
-    privacy: private
+    privacy: public
     uploaded_at: '2026-12-24T11:45:26Z'
     upload_status: processed
     thumbnail: set
@@ -320,6 +323,9 @@ videos:
   - at: '2026-12-25T03:28:36Z'
     status: scheduled
     why: moved from 2026-12-25T13:00:00Z to 2026-12-26T13:00:00Z
+  - at: '2026-12-28T14:53:35Z'
+    status: verified
+    why: public on the channel
 - slug: dadhichi-vajra
   story:
     id: dadhichi-vajra
@@ -359,12 +365,38 @@ videos:
       ask the sage for his own body. Dadhichi agrees and gives up his life; the divine smith shapes his bones into
       the vajra, and with it Indra slays Vritra.
     notes: One incident, the gift of the bones. Pippalada's birth (Shiva Purana 3.24.32 on) is a separate story.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261221T104841
     at: '2026-12-21T10:48:41Z'
     slug: dadhichi-vajra
   topic: The sage whose bones became Indra's thunderbolt
+  source_commit: 6693ab7
+  approved_at: '2026-12-28T17:10:15Z'
+  sha256: 256faf72ec35d1611ecd476fd8e190d29e7c539f2da51dec840b74d4fe78648e
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: 'Dadhichi: jis rishi ki haddiyon se bana Indra ka vajra'
+    publish_at: '2027-01-01T13:00:00Z'
+    marker: sutradhar-r4a1f92a77e07
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: D71XVRAoX_c
+    url: https://youtu.be/D71XVRAoX_c
+    privacy: private
+    uploaded_at: '2026-12-28T19:20:07Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-28T19:21:45Z'
+    captions_id: AUieDaZG4ZoP3g56xQN_VA8FBL_OxoiO6lZdIGY8f-IkK-UvgWT7Pg
+    captions: uploaded
+    playlist: rishi-raja
   history:
   - at: '2026-12-21T10:48:41Z'
     status: claimed
@@ -372,6 +404,27 @@ videos:
   - at: '2026-12-21T10:48:41Z'
     status: in_production
     why: run run-20261221T104841
+  - at: '2026-12-28T17:07:01Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-28T17:07:20Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-28T17:09:12Z'
+    status: packaged
+    why: given 2027-01-01T13:00:00Z
+  - at: '2026-12-28T17:10:15Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-28T19:19:16Z'
+    status: uploading
+    why: upload started for 2027-01-01T13:00:00Z
+  - at: '2026-12-28T19:20:07Z'
+    status: uploaded
+    why: YouTube id D71XVRAoX_c
+  - at: '2026-12-28T19:21:55Z'
+    status: scheduled
+    why: private, public at 2027-01-01T13:00:00Z
 - slug: kakudmi-revati
   story:
     id: kakudmi-revati
@@ -416,12 +469,38 @@ videos:
       king comes back to a world he does not know and gives Revati to Balarama.'
     notes: One incident, the visit to Brahma and its answer. The plough that shortens Revati is in the Vishnu Purana,
       not the Bhagavata.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261221T115557
     at: '2026-12-21T11:55:57Z'
     slug: kakudmi-revati
   topic: The king who waited out one song and lost the ages
+  source_commit: 6693ab7
+  approved_at: '2026-12-28T18:06:40Z'
+  sha256: d2156200588587929333cc5b067c4c747f163a96b056c53c284bc480c8e70031
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: Raja Kakudmi ek geet sunne ruke, aur dharti par 27 chaturyug beet gaye
+    publish_at: '2027-01-07T13:00:00Z'
+    marker: sutradhar-rf53dcdda74c9
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: IkhOLCYJOc4
+    url: https://youtu.be/IkhOLCYJOc4
+    privacy: private
+    uploaded_at: '2026-12-28T19:26:55Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-28T19:28:02Z'
+    captions_id: AUieDaZpw-egELRRjMUYtEUpddaUBmdOJQdIjPQZFbf84lt57EVkEw
+    captions: uploaded
+    playlist: rishi-raja
   history:
   - at: '2026-12-21T11:55:57Z'
     status: claimed
@@ -429,6 +508,27 @@ videos:
   - at: '2026-12-21T11:55:57Z'
     status: in_production
     why: run run-20261221T115557
+  - at: '2026-12-28T18:06:04Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-28T18:06:21Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-28T18:06:32Z'
+    status: packaged
+    why: given 2027-01-07T13:00:00Z
+  - at: '2026-12-28T18:06:40Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-28T19:26:22Z'
+    status: uploading
+    why: upload started for 2027-01-07T13:00:00Z
+  - at: '2026-12-28T19:26:55Z'
+    status: uploaded
+    why: YouTube id IkhOLCYJOc4
+  - at: '2026-12-28T19:28:09Z'
+    status: scheduled
+    why: private, public at 2027-01-07T13:00:00Z
 - slug: svetaketu-salt
   story:
     id: svetaketu-salt
@@ -468,12 +568,38 @@ videos:
       it. So, says the father, the True is in you, unseen but everywhere: tat tvam asi, thou art that.'
     notes: One incident, the son's return and the salt lesson (6.1 frames it, 6.13 is the lesson). The banyan seed
       of 6.12 and the other examples are left out.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261221T124138
     at: '2026-12-21T12:41:38Z'
     slug: svetaketu-salt
   topic: The salt that vanished in the water
+  source_commit: 6693ab7
+  approved_at: '2026-12-28T19:18:35Z'
+  sha256: 3cf773b91dba1b87bd9ab4d24d168dbc1cee63e08e634202cfc7ccfcb4bcbf45
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: 'Shvetaketu aur namak: pita ne paani se samjhaya tat tvam asi'
+    publish_at: '2027-01-11T13:00:00Z'
+    marker: sutradhar-r2c132eb78057
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: m3U-rDuO1A8
+    url: https://youtu.be/m3U-rDuO1A8
+    privacy: private
+    uploaded_at: '2026-12-28T19:30:45Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-28T19:31:52Z'
+    captions_id: AUieDaYmbVOMsyXQ22xzsPWbYoyFT_0t4JCsJ57KInBPVWsB_HhWZQ
+    captions: uploaded
+    playlist: rishi-raja
   history:
   - at: '2026-12-21T12:41:38Z'
     status: claimed
@@ -481,6 +607,27 @@ videos:
   - at: '2026-12-21T12:41:38Z'
     status: in_production
     why: run run-20261221T124138
+  - at: '2026-12-28T19:18:10Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-28T19:18:17Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-28T19:18:26Z'
+    status: packaged
+    why: given 2027-01-11T13:00:00Z
+  - at: '2026-12-28T19:18:35Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-28T19:30:16Z'
+    status: uploading
+    why: upload started for 2027-01-11T13:00:00Z
+  - at: '2026-12-28T19:30:45Z'
+    status: uploaded
+    why: YouTube id m3U-rDuO1A8
+  - at: '2026-12-28T19:31:58Z'
+    status: scheduled
+    why: private, public at 2027-01-11T13:00:00Z
 - slug: sampati-wings
   story:
     id: sampati-wings
@@ -738,12 +885,38 @@ videos:
       to think twice, he tries to move its tail and cannot. The monkey is his elder brother Hanuman, who had lain
       there to keep him safe, and who now promises to be with the Pandavas in the war.
     notes: One meeting. Hanuman's long talk on the four ages and on the duties of kings is left out.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261222T102818
     at: '2026-12-22T10:28:18Z'
     slug: bhima-hanuman-tail
   topic: Bhima and the old monkey's tail
+  source_commit: 6693ab7
+  approved_at: '2026-12-28T17:36:18Z'
+  sha256: 2ba31eeda5d1cb9dd4589301625db1689aff60f97972ba54c0fb95256e57fb83
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: 'Bhim aur Hanuman: boodhe bandar ki poonch jo hili tak nahi'
+    publish_at: '2027-01-05T13:00:00Z'
+    marker: sutradhar-rf0c6984c8a53
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: LZ6nFIaqJow
+    url: https://youtu.be/LZ6nFIaqJow
+    privacy: private
+    uploaded_at: '2026-12-28T19:24:52Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-28T19:26:02Z'
+    captions_id: AUieDaYtAZPP-Tq0fpCyKPy0D_O4N2kTBV3Qvbk-wg45fQ5x4ryQXQ
+    captions: uploaded
+    playlist: ram-hanuman
   history:
   - at: '2026-12-22T10:28:18Z'
     status: claimed
@@ -751,6 +924,27 @@ videos:
   - at: '2026-12-22T10:28:18Z'
     status: in_production
     why: run run-20261222T102818
+  - at: '2026-12-28T17:36:04Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-28T17:36:09Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-28T17:36:13Z'
+    status: packaged
+    why: given 2027-01-05T13:00:00Z
+  - at: '2026-12-28T17:36:18Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-28T19:24:15Z'
+    status: uploading
+    why: upload started for 2027-01-05T13:00:00Z
+  - at: '2026-12-28T19:24:52Z'
+    status: uploaded
+    why: YouTube id LZ6nFIaqJow
+  - at: '2026-12-28T19:26:09Z'
+    status: scheduled
+    why: private, public at 2027-01-05T13:00:00Z
 - slug: tripura-one-arrow
   story:
     id: tripura-one-arrow
@@ -788,12 +982,38 @@ videos:
       Shiva half their strength and make him a chariot out of the whole world. He waits with the bow drawn, and
       when the cities meet he looses one arrow.
     notes: One undertaking. The child on Parvati's lap (Drona Parva) and Rama of the Bhrigus are left out.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261222T104628
     at: '2026-12-22T10:46:28Z'
     slug: tripura-one-arrow
   topic: Three cities and one arrow
+  source_commit: 6693ab7
+  approved_at: '2026-12-28T17:10:15Z'
+  sha256: 36e96b5a4732eeed5ca83c2937b148867fd798759966a8f8fb01a558d29cc2d0
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: 'Shiv aur Tripura: teen udte nagar, aur sirf ek teer'
+    publish_at: '2027-01-03T13:00:00Z'
+    marker: sutradhar-r0683be05ce8d
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: zAeEzeRMuXc
+    url: https://youtu.be/zAeEzeRMuXc
+    privacy: private
+    uploaded_at: '2026-12-28T19:22:50Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-28T19:23:58Z'
+    captions_id: AUieDaZV1-PJ1evSaY9x7QvBu59zhnQRfmXwhvGw95IxZGAaXM4s0Q
+    captions: uploaded
+    playlist: mahadev
   history:
   - at: '2026-12-22T10:46:28Z'
     status: claimed
@@ -801,6 +1021,27 @@ videos:
   - at: '2026-12-22T10:46:28Z'
     status: in_production
     why: run run-20261222T104628
+  - at: '2026-12-28T17:07:03Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-28T17:07:09Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-28T17:09:34Z'
+    status: packaged
+    why: given 2027-01-03T13:00:00Z
+  - at: '2026-12-28T17:10:15Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-28T19:22:12Z'
+    status: uploading
+    why: upload started for 2027-01-03T13:00:00Z
+  - at: '2026-12-28T19:22:50Z'
+    status: uploaded
+    why: YouTube id zAeEzeRMuXc
+  - at: '2026-12-28T19:24:05Z'
+    status: scheduled
+    why: private, public at 2027-01-03T13:00:00Z
 - slug: nala-setu
   story:
     id: nala-setu
@@ -837,12 +1078,38 @@ videos:
       not move aside, but names a monkey in Rama's own army, Nala, on whose work he will hold up wood and stone.
       The bridge is built and is known as Nala's bridge.
     notes: One problem and its answer. Vibhishana, the spies and the war are left out.
-  status: in_production
+  status: scheduled
   claim:
     by: run-20261222T123419
     at: '2026-12-22T12:34:19Z'
     slug: nala-setu
   topic: The bridge that carries Nala's name
+  source_commit: 6693ab7
+  approved_at: '2026-12-28T18:43:36Z'
+  sha256: cda813e1d64c1ec4052fd3a455346a2751e3db20792734bf8e1272087b32c2c2
+  made_with:
+    python: 3.12.10
+    numpy: 2.5.5
+    scipy: 1.18.1
+    os: Windows AMD64
+    node: 24.22.1
+    ffmpeg: 7.1-essentials_build-www.gyan.dev
+    canvas: 1.2.1
+  youtube:
+    title: Ram Setu ko Mahabharat kis naam se bulata hai? Nal ka pul
+    publish_at: '2027-01-09T13:00:00Z'
+    marker: sutradhar-rac8296d2da5a
+    channel_id: UCfuoX2JogzVfq-UJnt1DQLw
+    id: gPkbs5snyPM
+    url: https://youtu.be/gPkbs5snyPM
+    privacy: private
+    uploaded_at: '2026-12-28T19:28:53Z'
+    upload_status: processed
+    thumbnail: set
+    thumbnail_at: '2026-12-28T19:30:00Z'
+    captions_id: AUieDaZsTkeZWsaS50IC9ro-TjPUc-sFLr3seGqbGG96aNttecGcYQ
+    captions: uploaded
+    playlist: ram-hanuman
   history:
   - at: '2026-12-22T12:34:19Z'
     status: claimed
@@ -850,6 +1117,27 @@ videos:
   - at: '2026-12-22T12:34:19Z'
     status: in_production
     why: run run-20261222T123419
+  - at: '2026-12-28T18:43:11Z'
+    status: produced
+    why: watched and passed its review
+  - at: '2026-12-28T18:43:22Z'
+    status: packaged
+    why: release folder built
+  - at: '2026-12-28T18:43:30Z'
+    status: packaged
+    why: given 2027-01-09T13:00:00Z
+  - at: '2026-12-28T18:43:36Z'
+    status: packaged
+    why: the owner approved the film, its title and its time
+  - at: '2026-12-28T19:28:22Z'
+    status: uploading
+    why: upload started for 2027-01-09T13:00:00Z
+  - at: '2026-12-28T19:28:53Z'
+    status: uploaded
+    why: YouTube id gPkbs5snyPM
+  - at: '2026-12-28T19:30:06Z'
+    status: scheduled
+    why: private, public at 2027-01-09T13:00:00Z
 - slug: yudhishthira-dog
   story:
     id: yudhishthira-dog
