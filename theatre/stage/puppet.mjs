@@ -8,10 +8,10 @@ import { figure } from './facts.mjs';
 import { drawLit } from './light.mjs';
 
 /** A puppet on its stand: performance keys, a place on the stage, a size. */
-export function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed = 3, halo = 0.45, haloColor = '#ffcf7a', face = null, board = true, alpha = 1, hold = null, moon = null, speak = null, wreath = null, aloft = false, shadow = null } = {}) {
+export function puppet(fr, rig, keys, t, x, ground, scale, { flip = false, seed = 3, halo = 0.45, haloColor = '#ffcf7a', face = null, board = true, alpha = 1, hold = null, moon = null, speak = null, wreath = null, mail = null, wind = null, aloft = false, shadow = null } = {}) {
   const k = typeof keys === 'string' ? [[0, keys]] : keys;
   // the references' puppets are never frozen: they breathe and sway between gestures
-  const p = posed(rig, k, t, x, ground, scale, { flip, seed, face, hold, moon, speak, wreath });
+  const p = posed(rig, k, t, x, ground, scale, { flip, seed, face, hold, moon, speak, wreath, mail, wind });
   const named = k.filter(([kt]) => kt <= t).at(-1)?.[1] ?? k[0][1];
   return show(fr, rig, p, { x, ground, scale, flip, halo, haloColor, board, alpha, aloft, shadow, posed: typeof named === 'string' ? named : null });
 }
@@ -57,13 +57,15 @@ function subject(ctx, rig, p, ground, scale, alpha) {
 }
 
 /** A puppet's pose on the stage without drawing it (for the camera, and for the action library). */
-export function posed(rig, keys, t, x, ground, scale, { flip = false, seed = 3, face = null, hold = null, moon = null, speak = null, wreath = null } = {}) {
+export function posed(rig, keys, t, x, ground, scale, { flip = false, seed = 3, face = null, hold = null, moon = null, speak = null, wreath = null, mail = null, wind = null } = {}) {
   const k = typeof keys === 'string' ? [[0, keys]] : keys;
   const p = perform(k, t, { seed, face, speak, life: 1.6 });
   p.root = { ...(p.root || {}), x, y: 0, scale, flip };
   if (hold) p.hold = hold;
   if (moon != null) p.moon = moon; // the crescent in Shiva's jata: 0 before he takes it, 1 after
   if (wreath != null) p.wreath = wreath; // a garland laid on the head: 0 none, 1 there
+  if (mail != null) p.mail = mail; // the mail one was born in: 1 whole .. 0 cut away
+  if (wind != null) p.wind = wind; // what the wind does to a loose cloth: 0 still .. 1
   return rig.plant(p, ground);
 }
 

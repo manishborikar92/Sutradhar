@@ -30,8 +30,8 @@ export const name = character({
 - The rig's vocabulary is wide on purpose: hair (`fall`, `cap`, `curls`, `mane`, `wild`, `braid`,
   `veil`, `bun`, a student's `shikha`, a `streak` of grey), beards (`full`, `long`, `short`), moustaches (with a `curl`),
   crowns (`tiered`, with its own `tiers`, `plume` and `finial` when a design needs them, `kirita`,
-  `jatamukuta`, `jata`, `flame`, `horns`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
-  `upper` cloth (`shawl` or the sacrificer's `hide`), a star `tikka`, and what each hand
+  `jatamukuta`, `jata`, `flame`, `horns`, a `diadem`, a sun's `rays`), ear ornaments (`rim`, `drop`), garment `motif`s, extra `heads` and `arms`, an
+  `upper` cloth (`shawl`, a plain `stole` the wind can take, or the sacrificer's `hide`), `mail` grown on the body (a player's `mail`, 1 to 0, says how much is left), a star `tikka`, and what each hand
   `holds` (lotus, kamandalu, Vedas, mala, sceptre, staff, mace, bow, vajra, hammer). Someone who has given up the
   world is `plain` (no gold at all, a cord for a belt) in a `bark` garment, a bare head's hair grown to the
   `brow`. A character the vocabulary

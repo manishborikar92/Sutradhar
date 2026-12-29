@@ -389,3 +389,18 @@ export const rajkumar = kin('rajkumar', 4, (k) => ({
   garment: [{ color: '#c8583a', border: '#f6dc96', pleat: '#f6dc96' }, { color: '#4a8a5a', border: '#f0c65a', pleat: '#f0c65a' }, { color: '#e8d8b0', border: '#c8452e', pleat: '#c8452e' }, { color: '#6a4a94', border: '#f0c65a', pleat: '#f0c65a' }][k],
   sash: ['#2f7f86', '#d8a03a', '#4a6ab0', '#e0905a'][k],
 }));
+
+export const surya = character({
+  id: 'surya',
+  about: 'Surya (Vivasvan, Savitr), the Sun: red as vermilion and shining, handsome in his moustache, a crown of rays on his head, dressed to the ankles in the northern way, a lotus in either hand (Vishnudharmottara 3.67; Brihat Samhita 58.46-48).',
+  marks: ['crown of rays', 'red-gold skin', 'holds a lotus', 'yellow garment'],
+  skin: '#e07a44',
+  hair: { color: '#3a160e', length: 58 },
+  face: { moustache: 1.5, tilak: 'dot', beard: { style: 'short', color: '#3a160e' }, earJewel: '#fff0b0', ear: { rim: 'petals', drop: 'bead' }, liner: true, eye: 1.12 },
+  crown: { type: 'rays', color: '#f0be46', jewel: '#d8402c' },
+  garment: { color: '#f2c640', border: '#d8402c', pleat: '#d8402c', dots: '#fff4c8', length: 206, flare: 1.16 },
+  jewel: '#d8402c',
+  sash: '#d8402c',
+  holds: { B: 'lotus', F: 'lotus' },
+  build: { chest: 1.12, waist: 1.02, limb: 1.05 },
+});

@@ -233,3 +233,46 @@ export const indra = character({
   holds: { B: 'vajra' },
   build: { chest: 1.12, waist: 1.02, limb: 1.06 },
 });
+
+export const karna = character({
+  id: 'karna',
+  about: 'Karna (Vaikartana, Radheya), king of Anga: born in golden mail and bright ear-rings that nothing could pierce, tall and long-armed, a worshipper of the Sun who refused no one who asked (Mahabharata, Vana Parva 298-308; Adi Parva 111). The mail is part of his body: a pose says how much of it is left.',
+  marks: ['golden mail', 'diadem', 'long mane', 'curled moustache'],
+  mail: '#e8b53a',
+  skin: '#b9794a',
+  hair: { brow: true, color: '#1a120e', style: 'mane', length: 46 },
+  face: { moustache: 1.6, curl: true, tilak: 'line', liner: true, eye: 1.08 },
+  crown: { type: 'diadem', color: '#e2b13a', jewel: '#c8402c' },
+  garment: { color: '#a62f2a', border: '#e8b53a', pleat: '#f0dca8', dots: '#f6d27c', length: 138 },
+  upper: { kind: 'stole', color: '#f3e8cc', border: '#c8402c' },
+  thread: '#fff4dc',
+  build: { chest: 1.1, waist: 0.98, limb: 1.06, arm: 1.05 },
+});
+
+export const karnaShishu = character({
+  id: 'karnaShishu',
+  about: 'Karna newly born: an infant already in his golden mail and ear-rings (Mahabharata, Vana Parva 307).',
+  marks: ['golden mail', 'bare head', 'clean-shaven', 'slight build'],
+  mail: '#e8b53a',
+  child: true,
+  headScale: 1.62,
+  skin: '#c88a5a',
+  hair: { brow: true, color: '#1a120e', style: 'cap' },
+  face: { eye: 1.3 },
+  garment: { color: '#f3e8cc', border: '#e8b53a', pleat: '#e8b53a', motif: 'none', length: 70 },
+  build: { chest: 0.86, waist: 0.92, limb: 1.05, arm: 0.66, leg: 0.6 },
+});
+
+export const indraBhikshu = character({
+  id: 'indraBhikshu',
+  about: 'Indra come begging in the guise of a Brahmana: a ragged cloth drawn over his head, a grey beard, a staff, and no jewel on him (Mahabharata, Vana Parva 307-308).',
+  marks: ['hooded', 'no ornaments', 'long beard', 'holds a staff', 'bark cloth'],
+  plain: true,
+  skin: '#c79a56',
+  hair: { color: '#6e5a44', cloth: '#7f6a50', border: '#54422e', style: 'veil', length: 78 },
+  face: { moustache: 1.3, droop: true, moustacheColor: '#a89c8a', beard: { style: 'long', color: '#a89c8a' } },
+  garment: { color: '#7f6a50', pattern: 'bark', motif: 'none', border: '#54422e', pleat: '#6a563e', length: 150 },
+  upper: { kind: 'shawl', color: '#6e5a44', border: '#54422e' },
+  holds: { B: 'staff' },
+  build: { chest: 1.02, waist: 0.98 },
+});
