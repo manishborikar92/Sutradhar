@@ -1,25 +1,37 @@
 # The film's bible: what it looks and sounds like, who is in it and where it happens.
-# Cast and sets come from the theatre library (theatre/cast, theatre/sets); a character or a place
-# the library lacks is added there first, so the next film can use it (.claude/skills/stage/characters.md).
-tone: ""                  # the feeling of the whole film, in a sentence
-palette: []               # 3..8 colours the film's light and costumes keep to
+# Cast and sets come from the theatre library (theatre/cast, theatre/sets); .claude/skills/stage/characters.md.
+tone: "a hot, still noon and one man who will not say no: the gold on him is the brightest thing in every picture, until he takes it off himself and is only a man in the sun"
+palette: ["#DD9438", "#E8B53A", "#A62F2A", "#7F6A50", "#2A1448", "#A878FF", "#FFF3C8", "#5F9A90"]
 
-cast: []
-# - id: king               # the id the story, the film and the puppet carry
-#   identity: yudhishthira # the library entry (theatre/cast); "nakshatra(3)" for one that takes an argument
-#   role: "a young king who walks to the sage for his blessing"
-#   names: ["राजा"]        # every form in which the narration names them
+cast:
+  - { id: karna, identity: karna, forms: [karna, karnaShishu], role: "on the left, looking right; he hardly moves, and never looks at what he is losing", names: ["कर्ण"] }
+  - { id: indra, identity: indra, forms: [indra, indraBhikshu], role: "on the right, looking left: a hooded beggar until he is named, then the king of the gods, who has to stand there and be paid", names: ["इंद्र", "भिखारी"] }
+  - { id: surya, identity: surya, role: "the Sun, in a dream: the one who pleads", names: ["सूर्य"] }
+  - { id: arjuna, identity: arjuna, role: "the enemy, only ever seen from far off, in a round of light", names: ["अर्जुन"] }
+  - { id: krishna, identity: krishna, role: "who stands before Arjuna with one arm out", names: ["कृष्ण"] }
+  - { id: warriors, identity: "rajkumar(1)", role: "princes whose swords do nothing to him", names: [] }
+  - { id: elder, identity: villagerElder, role: "one of the many who asked and did not go away with empty hands", names: [] }
 
-places: []
-# - { id: hut, set: nightStage, what: "the clearing before the sage's hut" }   # set: a theatre/sets function, or film
+places:
+  - { id: terrace, set: riverTerrace, what: "Karna's terrace over the Ganga at noon, his city across the water; the light goes out of the sky when the god's weapon burns there" }
+  - { id: dark, set: film, what: "a dark cloth under one lamp: the gold, the blade, the shadow with a crown" }
+  - { id: field, set: battlefield, what: "a field of war, where nothing can reach him" }
+  - { id: river, set: ghats, what: "the river by night, its steps empty and its lamps out, and a basket going down it with a shining child asleep in it" }
+  - { id: chamber, set: bedChamber, what: "his sleeping room, the window open on the night" }
+  - { id: dream, set: wideSky, what: "a bank of cloud in a dream, the sun standing on it in the middle of the night" }
+  - { id: flight, set: wideSky, what: "the night sky the weapon crosses" }
 
 music:
-  ensemble: []            # from config.yaml sound.keep.instruments; score.py plays these
-  lead: bansuri           # the instrument that carries the melody through the film
-  mode: ""                # a scale from sutradhar/audio/theory.py SCALES
-  tonic: D                # the Sa the score is pitched on (C .. B)
-  tempo: 0                # beats a minute, 0 for free time
-  meter: free
-  form: ""                # how the music is shaped over the film, in a sentence
+  ensemble: [tanpura, shruti box, synth pad, ravanhatta, bansuri, santoor, swarmandal, temple bell, shankh, low drum, damru, mridangam, dholak, veena]
+  lead: ravanhatta
+  mode: asavari
+  tonic: C#
+  tempo: 69
+  meter: "6 (dadra, slow)"
+  form: "Asavari, sorrow that keeps its back straight. The gold has a sound of its own, santoor and a bell together, heard whenever it is seen and once more, broken into single notes, as it is cut; the Sun has the bansuri. A drum walks with the beggar. When he is named everything stops. After the gold has gone the bell is not heard again, only the ravanhatta, and one struck string for the one throw"
 
-sound_world: []           # the places and materials the effects come from
+sound_world:
+  - swords and arrows breaking on metal
+  - a staff on paving stones
+  - a river at noon, felt more than heard
+  - something burning that is not a fire

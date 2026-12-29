@@ -1,13 +1,16 @@
-# Director: how the film's key scenes could be shown, tried before the film is drawn. At least the
-# hook and the turn, each staged two or three ways that differ in what the viewer feels, not in
-# small numbers. Each option is a film.mjs of its own in staging/, holding only that scene's plates.
-# The run draws them side by side; then set each scene's pick, and why it is the better picture.
-#
-# scenes:
-#   - beat: The arrow strikes            # a scene of 01_story/story.yaml, by its beat
-#     options:
-#       - { id: over-shoulder, idea: "we stand behind the archer and see what he sees", file: staging/strike-a.mjs, at: [21.4, 22.0] }
-#       - { id: from-the-boar, idea: "the arrow comes straight at us, the archer tiny behind it", file: staging/strike-b.mjs, at: [21.4, 22.0] }
-#     pick: ""
-#     why: ""
-scenes: []
+# Director: the opening and the turn, each tried before the film was drawn.
+scenes:
+  - beat: the beggar at the door
+    options:
+      - { id: gold-first, idea: "close on the gold until it gives off light, then up to the face of the man it is on", file: staging/open-a.mjs, at: [0.9, 2.2] }
+      - { id: small-at-noon, idea: "the whole terrace at noon, one man at prayer far off in it", file: staging/open-b.mjs, at: [0.9, 2.2] }
+      - { id: already-gone, idea: "begin at the end: the armour on a beggar's palm, a crowned shadow behind him", file: staging/open-c.mjs, at: [0.9, 2.2] }
+    pick: gold-first
+    why: "the first words are about the thing on his chest, and everything after is about losing it, so it has to be the first thing seen and the brightest. The whole terrace makes him small before we know why he matters. The beggar's palm is the better question, so it is kept for the words that ask it, nine seconds in."
+  - beat: the price
+    options:
+      - { id: hand-and-face, idea: "his own hand at the torn edge, as close as the picture goes, then his face, which does not change", file: staging/turn-a.mjs, at: [82.4, 84.8] }
+      - { id: god-looks-away, idea: "the two of them, wide: he cuts, and the god who asked for it cannot watch", file: staging/turn-b.mjs, at: [82.4, 84.8] }
+      - { id: kept-from-us, idea: "only the god's face, and the gold light going out of it", file: staging/turn-c.mjs, at: [82.4, 84.8] }
+    pick: hand-and-face
+    why: "the line is about a face that does not crease, so we must see what is being done to him and then that face, with nothing between them. The god looking away is kept for the silence after the line, when it is the only thing left to see."

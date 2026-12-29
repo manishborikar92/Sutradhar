@@ -3,25 +3,27 @@
 # How the film was made stays out: AI narration is declared through YouTube's own setting. The
 # sources and the hashtags line are added to the description for you. `python -m sutradhar run`
 # checks it, draws the thumbnails and writes episodes/<slug>/metadata.md (everything ready to copy).
-title: ""                 # 20-100 characters: the pick from title_options
-title_options: []         # three different titles, e.g. "Raja ne rishi se aashirvaad kaise paaya"
-keywords: []              # what a viewer searches: the story's names; one in the title's first 40 characters
+title: "Karna ne apna kavach kyun diya? Bhikhari ko pehchaan kar bhi"
+title_options:
+  - "Karna ne apna kavach kyun diya? Bhikhari ko pehchaan kar bhi"
+  - "Karna ka kavach maangne aaya bhikhari asal mein kaun tha?"
+  - "Kavach ke badle Karna ne Indra se kya maanga?"
+keywords: ["Karna", "Karna ka kavach", "Kavach Kundal", "Indra", "Surya Dev", "Mahabharata", "Vasavi Shakti", "Arjuna"]
 description: |
-
-# ^ the first line is the hook (under 140 characters, with a keyword): it is all a phone shows
-#   before "more". Then two or three sentences on what the story is.
-pinned_comment: ""        # the channel's comment, posted and pinned by hand: one question only this story raises
-tags: []                  # a few search phrases: the story, its characters, its text
-hashtags: []              # 2-5, one word each; the format's own first (config.yaml release.format_hashtag)
-thumbnail:                # a Hinglish lockup in the upper sky, in the film's own shape, drawn captions off (`python -m sutradhar thumbnail <slug>`)
-  eyebrow: ""             # optional short Hinglish story tag for the gold top pill, such as the text it comes from
-  headline: ""            # 1-4 words in Hinglish: the story's hook (e.g. "Sab Kuch Thukraya!")
-  kicker: ""              # optional short Hinglish context pill below the headline, such as who faces whom
-  options:                # three frames, at least a second apart: hero shot, two-shot/confrontation, payoff
-    - {t: 0.0}            # also: place (auto|top|bottom), zoom (1-3), eyebrow/headline/kicker overrides
-    - {t: 1.0}
-    - {t: 2.0}
-  pick: 1                 # which option becomes the cover.jpg
+  Karna jaante the ki kavach maangne aaya bhikhari Indra hai. Phir bhi unhone na nahi kaha.
+  Janm se unke seene par sone ka kavach tha, aur uske rehte unhe koi maar nahi sakta tha. Surya Dev ne sapne mein rok diya tha, mat dena. Par Karna ka vachan tha ki maangne wala khaali haath nahi jaayega. To unhone kavach de diya, aur badle mein ek aisa astra maanga jo kabhi nahi chookta, bas ek hi baar ke liye. Mahabharata ke Vana Parva ki kahani. Aisi aur kahaniyon ke liye channel ko follow kijiye.
+pinned_comment: "Jab pata chal hi gaya tha ki saamne Indra hain, tab Karna ko kavach dena chahiye tha ya vachan todna behtar tha?"
+tags: ["Karna ki kahani", "Karna kavach kundal", "Karna aur Indra", "Surya Dev aur Karna", "Mahabharata ki kahani", "Vasavi Shakti", "daanveer Karna"]
+hashtags: ["#Shorts", "#Mahabharata", "#Karna", "#KavachKundal"]
+thumbnail:
+  eyebrow: "Mahabharata"
+  headline: "Kavach Kyun Diya?"
+  kicker: "Karna Aur Bhikhari"
+  options:
+    - {t: 10.4}
+    - {t: 81.0, headline: "Khud Kaat Diya!", kicker: "Karna Ka Kavach"}
+    - {t: 78.9, headline: "Badle Mein Kya?", kicker: "Karna Aur Indra"}
+  pick: 1
 read:                     # after metadata.md: read it as a viewer would meet it, then answer config.yaml release.read_questions
   digest: ""              # the public text's digest that `python -m sutradhar metadata <slug>` prints; changed text is read again
   answers: {}             # question: {ok: true|false, note: what in the text shows it}

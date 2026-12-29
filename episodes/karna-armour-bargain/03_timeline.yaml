@@ -1,12 +1,70 @@
-# What the picture and the sound share, laid over the story. When each line is spoken is worked out from
-# its take (`python -m sutradhar voice times <slug>` shows it), so nothing here copies a line's time.
-# Write a time as an anchor and it moves with the voice: [m1] is when moment m1 starts, [m1, 3, -0.2] is
-# 0.2 s before its word number 3, [m1, hold, 0.5] is 0.5 s into the silence after it. Seconds work too.
-bpm: 66
-beats_per_bar: 4
+# What the picture and the sound share, laid over the story. Every time is an anchor on the narration's words, so it
+# moves with the voice: the sword breaks on "kill", the beggar's staff lands as he arrives, the god is seen on his own name.
+bpm: 69
+beats_per_bar: 6
 offset: 0.0
-sections: []      # - { id, t, environment: crickets | breeze | "", mood, pace: still|slow|mid|fast, instruments: [] }
-cues: {}          # name: seconds, shared with score.py and film.mjs
-events: []        # - { id, type: strike, priority: story, sync: word, line: m1, word: <token> }, or with a t and no sync
-pauses: []        # - { start: [m1, hold], end: [m2], depth_db: 4, reason: "a moment to listen" }: the music dips, the bed goes on
-bridges: []       # a sound carried across a change of place: { t, kind: J|L, sound }
+sections:
+  - { id: price, t: [m1], mood: wonder, pace: mid, environment: "" }
+  - { id: born, t: [m2], mood: wonder, pace: mid, environment: "" }
+  - { id: dream, t: [m3], mood: calm, pace: slow, environment: crickets }
+  - { id: warned, t: [m4], mood: tension, pace: slow, environment: "" }
+  - { id: word, t: [m5], mood: calm, pace: slow, environment: "" }
+  - { id: noon, t: [m6], mood: calm, pace: slow, environment: breeze }
+  - { id: offers, t: [m7], mood: hope, pace: mid, environment: breeze }
+  - { id: known, t: [m8], mood: still, pace: still, environment: breeze }
+  - { id: bargain, t: [m9], mood: tension, pace: mid, environment: "" }
+  - { id: terms, t: [m10], mood: tension, pace: slow, environment: "" }
+  - { id: guarded, t: [m11], mood: sorrow, pace: slow, environment: "" }
+  - { id: evenso, t: [m12], mood: still, pace: still, environment: "" }
+  - { id: cutting, t: [m13], mood: sorrow, pace: slow, environment: "" }
+  - { id: gone, t: [m14], mood: sorrow, pace: slow, environment: breeze }
+  - { id: man, t: [m15], mood: sorrow, pace: still, environment: breeze }
+cues: {}
+events:
+  - { id: gold, type: chime, sync: word, line: m1, word: कवच, occurrence: 1, gain: 0.45, priority: story }
+  - { id: sword-breaks, type: clink, sync: word, line: m1, word: मार, occurrence: 1, gain: 0.55, priority: story }
+  - { id: blade, type: clink, sync: word, line: m1, word: काटकर, occurrence: 1, gain: 0.35 }
+  - { id: on-palm, type: chime, sync: word, line: m1, word: मुफ़्त, occurrence: 1, gain: 0.4, priority: story }
+  - { id: what-price, type: impact, sync: word, line: m1, word: माँगा, occurrence: 1, gain: 0.4, priority: story }
+  - { id: arrows, type: clink, sync: word, line: m2, word: सोने, occurrence: 1, gain: 0.45, priority: story }
+  - { id: newborn, type: chime, sync: word, line: m2, word: जन्म, occurrence: 1, gain: 0.4 }
+  - { id: sun-comes, type: soul, sync: word, line: m3, word: सूर्य, occurrence: 1, gain: 0.45, priority: story }
+  - { id: disguise, type: cloth, sync: word, line: m3, word: भिखारी, occurrence: 1, gain: 0.45 }
+  - { id: asked-for, type: chime, sync: word, line: m3, word: कवच, occurrence: 1, gain: 0.3 }
+  - { id: enemy, type: bow, sync: word, line: m3, word: अर्जुन, occurrence: 1, gain: 0.45, priority: story }
+  - { id: refuse, type: impact, sync: word, line: m4, word: मत, occurrence: 1, gain: 0.4, priority: story }
+  - { id: dims, type: whoosh, sync: word, line: m4, word: मारे, occurrence: 1, gain: 0.4 }
+  - { id: his-word, type: thud, sync: word, line: m5, word: वचन, occurrence: 1, gain: 0.35, priority: story }
+  - { id: alms, type: clink, sync: word, line: m5, word: ख़ाली, occurrence: 1, gain: 0.35 }
+  - { id: worse, type: impact, sync: word, line: m5, word: मौत, occurrence: 1, gain: 0.4, priority: story }
+  - { id: comes, type: step, sync: word, line: m6, word: वो, occurrence: 1, gain: 0.45 }
+  - { id: staff, type: wood, sync: word, line: m6, word: आ, occurrence: 1, gain: 0.5, priority: story }
+  - { id: points, type: cloth, sync: word, line: m6, word: कवच, occurrence: 1, gain: 0.35 }
+  - { id: cut-it, type: chop, sync: word, line: m6, word: काटकर, occurrence: 1, gain: 0.4, priority: story }
+  - { id: land, type: wood, sync: word, line: m7, word: ज़मीन, occurrence: 1, gain: 0.4 }
+  - { id: realm, type: wood, sync: word, line: m7, word: राज्य, occurrence: 1, gain: 0.45, priority: story }
+  - { id: will-not, type: wood, sync: word, line: m7, word: नहीं, occurrence: 1, gain: 0.45 }
+  - { id: smiles, type: chime, sync: word, line: m8, word: मुस्कुराए, occurrence: 1, gain: 0.35 }
+  - { id: recognised, type: thud, sync: word, line: m8, word: पहचानता, occurrence: 1, gain: 0.35, priority: story }
+  - { id: named, type: impact, sync: word, line: m8, word: इंद्र, occurrence: 1, gain: 0.5, priority: story }
+  - { id: revealed, type: soul, t: [m8, hold, 0.5], gain: 0.5, priority: story }
+  - { id: take-it, type: chime, sync: word, line: m9, word: कवच, occurrence: 1, gain: 0.35 }
+  - { id: weapon, type: vajra, sync: word, line: m9, word: अस्त्र, occurrence: 1, gain: 0.5, priority: story }
+  - { id: never-misses, type: impact, sync: word, line: m9, word: चूकता, occurrence: 1, gain: 0.5, priority: story }
+  - { id: agreed, type: vajra, sync: word, line: m10, word: ठीक, occurrence: 1, gain: 0.45, priority: story }
+  - { id: only-one, type: impact, sync: word, line: m10, word: मारेगा, occurrence: 1, gain: 0.45, priority: story }
+  - { id: the-man, type: bow, sync: word, line: m11, word: मारना, occurrence: 1, gain: 0.35 }
+  - { id: guard, type: soul, sync: word, line: m11, word: कृष्ण, occurrence: 1, gain: 0.45, priority: story }
+  - { id: even-so, type: thud, sync: word, line: m12, word: फिर, occurrence: 1, gain: 0.4, priority: story }
+  - { id: taken, type: vajra, sync: word, line: m13, word: लेकर, occurrence: 1, gain: 0.45, priority: story }
+  - { id: begins, type: clink, sync: word, line: m13, word: शरीर, occurrence: 1, gain: 0.4 }
+  - { id: cuts, type: chop, sync: word, line: m13, word: काट, occurrence: 1, gain: 0.5, priority: story }
+  - { id: last-plate, type: chime, t: [m13, hold, 1.35], gain: 0.45, priority: story }
+  - { id: handed-over, type: clink, sync: word, line: m14, word: रखता, occurrence: 1, gain: 0.4 }
+  - { id: wind, type: cloth, sync: word, line: m14, word: जा, occurrence: 1, gain: 0.5, priority: story }
+  - { id: one-throw, type: vajra, sync: word, line: m14, word: वार, occurrence: 1, gain: 0.5, priority: story }
+  - { id: last-word, type: thud, sync: word, line: m15, word: आता, occurrence: 1, gain: 0.3 }
+pauses:
+  - { start: [m8, hold], end: [m9], depth_db: 5, reason: "a god has been called by his name and has nothing to say" }
+  - { start: [m13, hold], end: [m14], depth_db: 4, reason: "the last of the gold comes away" }
+bridges: []
